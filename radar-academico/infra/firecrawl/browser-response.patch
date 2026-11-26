@@ -1,0 +1,56 @@
+diff --git a/apps/local/src/browser.rs b/apps/local/src/browser.rs
+--- a/apps/local/src/browser.rs
++++ b/apps/local/src/browser.rs
+@@ -420,5 +420,11 @@
+     screenshot: bool,
+     watch: &NetWatch,
+   ) -> Result<Rendered, String> {
++    let mut document_events = if guard::pilot_scope().is_some() {
++      use chromiumoxide::cdp::browser_protocol::network;
++      let events = page.event_listener::<network::EventResponseReceived>().await.map_err(|e| e.to_string())?;
++      page.execute(network::EnableParams::default()).await.map_err(|e| e.to_string())?;
++      Some(events)
++    } else { None };
+     if let Err(e) = page.goto(url.as_str()).await {
+       // The guard may have refused this address or one it redirected to.
+@@ -434,22 +440,21 @@
+       return Err(reason.unwrap_or_else(|| format!("navigation failed: {e}")));
+     }
+-    let response = page.wait_for_navigation_response().await.ok().flatten();
+-
+-    // Which address each connection reaches is enforced by the guard proxy
+-    // Chrome runs behind, for this response and everything else the page
+-    // loads, so there is nothing further to check here.
+-    let status = response
+-      .as_ref()
+-      .and_then(|r| r.response.as_ref())
+-      .map(|resp| resp.status as u16);
+-
+-    if guard::pilot_scope().is_some() {
+-      let acceptable = response.as_ref().and_then(|r| r.response.as_ref()).is_some_and(|resp| {
+-        (200..300).contains(&(resp.status as u16))
+-          && matches!(resp.mime_type.as_str(), "text/html" | "application/xhtml+xml")
+-      });
+-      if !acceptable {
+-        return Err("Radar pilot: response status or HTML type could not be confirmed".into());
+-      }
+-    }
++    let status = if let Some(events) = document_events.as_mut() {
++      let status = tokio::time::timeout(Duration::from_secs(2), async {
++        while let Some(event) = events.next().await {
++          let resp = &event.response;
++          if event.r#type == ResourceType::Document && resp.url == url.as_str() {
++            let value = resp.status as u16;
++            if (200..300).contains(&value) && matches!(resp.mime_type.as_str(), "text/html" | "application/xhtml+xml") {
++              return Some(value);
++            }
++          }
++        }
++        None
++      }).await.ok().flatten();
++      Some(status.ok_or("Radar: browser response status or HTML type not confirmed")?)
++    } else {
++      page.wait_for_navigation_response().await.ok().flatten()
++        .and_then(|r| r.response.as_ref().map(|resp| resp.status as u16))
++    };
+     let trace = std::env::var_os("FIRECRAWL_LOCAL_TRACE").is_some();

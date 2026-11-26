@@ -12,6 +12,8 @@ RUN git init && git remote add origin https://github.com/firecrawl/firecrawl.git
 COPY browser-scope.patch /tmp/browser-scope.patch
 RUN git apply /tmp/browser-scope.patch \
     && cargo build --locked --release --manifest-path apps/local/Cargo.toml --bin firecrawl-local
+COPY browser-response.patch /tmp/browser-response.patch
+RUN git apply /tmp/browser-response.patch && cargo build --locked --release --manifest-path apps/local/Cargo.toml --bin firecrawl-local
 
 FROM node:22-bookworm-slim
 ARG FIRECRAWL_REV=68291b7a8c27d60b848a58f26e271be808912735
