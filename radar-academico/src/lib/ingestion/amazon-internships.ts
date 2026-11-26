@@ -29,7 +29,7 @@ export function amazonInternshipLinks(content: string) {
   }
   const links = search.jobs.flatMap(raw => {
     const row = asObject(raw);
-    if (!row || row.country_code !== "BR" || typeof row.title !== "string" ||
+    if (!row || (row.country_code !== "BR" && row.country_code !== "BRA") || typeof row.title !== "string" ||
         !internTitle.test(row.title) || !techTitle.test(row.title) || typeof row.job_path !== "string") return [];
     const url = new URL(row.job_path, origin).href;
     if (amazonInternshipId(url) !== String(row.id_icims)) return [];
@@ -44,13 +44,13 @@ export function normalizeAmazonInternship(html: string, url: string, source: Off
   const $ = load(html);
   const title = clean($("h1").first().text());
   if (!internTitle.test(title) || !techTitle.test(title) || !new RegExp(`\\bJob ID:\\s*${id}\\b`, "i").test($("title").text())) return null;
-  const jobDetails = $("h2").filter((_, element) => clean($(element).text()) === "Job details").first().closest("section");
-  const locations = jobDetails.find('[class*="location"]').toArray().map(element => clean($(element).text()));
+  const jobDetails = $("h2").filter((_, element) => clean($(element).text()) === "Job details").first().closest(".sidebar,section");
+  const locations = jobDetails.find(".location-icon .association-content li, .location").toArray().map(element => clean($(element).text()));
   const brazil = locations.find(location => /^BRA,\s*(?:[A-Z]{2},\s*\p{L}|Virtual\b)/u.test(location));
   if (!brazil) return null;
-  const [,, city] = brazil.split(/,\s*/, 3);
-  const state = brazilianStateCode(brazil.split(/,\s*/, 3)[1]);
-  const location = normalizeBrazilianLocation({ stateCode: state, cityName: state ? city : null });
+  const [, region, city] = brazil.split(/,\s*/, 3);
+  const state = brazilianStateCode(region);
+  const location = normalizeBrazilianLocation({ stateCode: state, cityName: state === "SP" && city === "Sao Paulo" ? "São Paulo" : state ? city : null });
   if (location.status === "invalid") return null;
   const applicationUrl = `${origin}/applicant/jobs/${id}/apply`;
   const application = $("a[href]").toArray().some(element => {
@@ -62,11 +62,12 @@ export function normalizeAmazonInternship(html: string, url: string, source: Off
     }
   });
   if (!application) return null;
-  const qualifications = $("h2").filter((_, element) => clean($(element).text()) === "Basic Qualifications").first().closest("section").clone();
+  const qualifications = $("h2").filter((_, element) => clean($(element).text()) === "Basic Qualifications").first().closest(".section,section").clone();
   qualifications.find("h2").remove();
   qualifications.find("br,p,li").append(" ");
   const requirements = clean(qualifications.text()).slice(0, 2400);
   if (!requirements) return null;
+  $("script,style,noscript").remove();
   const body = clean($("body").text());
   if (/applications? (?:close[sd]?|deadline)|apply by \d|inscri[cç][aã]o at[eé] \d/i.test(body)) return null;
   const compensation = /monthly salary ranging from R\$\s*([\d,.]+) to R\$\s*([\d,.]+)/i.exec(body);

@@ -77,7 +77,7 @@ export function parseJobFeed(payload: unknown, source: OfficialSource): JobFeed 
     }
     const applicationUrl = b.provider === "ashby" ? str(j.applyUrl) : page.href;
     if (!jobPostingUrl(source.id, applicationUrl) || jobUrlPostingId(source.id, applicationUrl) !== postingId) throw Error("Application outside audited board");
-    const conflict = workplace === "remote" && /\b(?:must|mandatory|required to) (?:work |be )?(?:on[ -]site|in (?:the )?office)|\bhybrid (?:role|position|work)\b/i.test(description);
+    const conflict = workplace === "remote" && /\b(?:must|mandatory|required to) (?:work |be )?(?:on[ -]site|in (?:the )?office)|\bhybrid (?:role|position|work (?:schedule|arrangement|model|policy))\b/i.test(description);
     const experience = /\b(\d{1,2})\+\s*(?:years|anos) (?:of )?(?:experience|in (?:software|engineering))/i.exec(description);
     const date = b.provider === "ashby" ? j.publishedAt : j.first_published;
     const employment = readEmployment({ version: 1, provider: b.provider, postingId, requisitionId, roleFamily: family,

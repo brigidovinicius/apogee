@@ -46,7 +46,7 @@ export function normalizeEditorialRound(html: string, url: string, source: Offic
       applicationUrl: apply, applicantType: "graduate_professional", benefitType: "academic_scholarship", categories: ["bolsas", "intercambios"],
     };
   } else {
-    const deadline = /through (January|February) (\d{1,2}), (2027) at (\d{1,2}):(\d{2}) (AM|PM) CST\. Registration stays open until the submission deadline/i.exec(text);
+    const deadline = /(?:through|to) (January|February) (\d{1,2}), (2027) at (\d{1,2}):(\d{2}) (AM|PM) CST\. Registration stays open until the submission deadline/i.exec(text);
     if (!deadline || !/can international students participate\?\s*yes/i.test(text) ||
         !/December 19, 2026/i.test(text) || !$('a[href^="https://cosmohacks.devpost.com"]').length ||
         Number(deadline[4]) < 1 || Number(deadline[4]) > 12) return null;
