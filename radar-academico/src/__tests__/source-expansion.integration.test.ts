@@ -15,7 +15,9 @@ import { loadActiveOfficialSources } from "@/lib/ingestion/official-source-regis
 import { prepareSourceExpansion } from "@/lib/discovery/source-expansion";
 import { recheckKnownOpportunities } from "@/lib/ingestion/recheck";
 import { discoveryDocument } from "@/lib/discovery/documents";
-import { saveDiscoveryLeads } from "@/lib/discovery/watchlist";
+import { crawlDiscovery } from "@/lib/discovery/crawl";
+import { knownOpportunityUrls, saveDiscoveryLeads } from "@/lib/discovery/watchlist";
+import { NED_FELLOWSHIP_INDEX, NED_FELLOWSHIP_TARGET, NED_NEWS_FEED, prepareNedFellowship } from "@/lib/ingestion/ned-fellowships";
 
 const parent = "https://official.example.org/";
 const target = "exp-source-expansion-test";
@@ -57,6 +59,103 @@ async function addLead(legacy = false) {
   await state.db!.query(`insert into discovery_leads(target_id,url,title,processing_status,processing_reason,processing_attempts)
     values($1,$2,$3,$4,$5,$6)`, [target, url, title, legacy ? "blocked" : "pending", legacy ? "scope_unverified" : null, legacy ? 1 : 0]);
 }
+
+it('follows a NED announcement into two distinct automatically published fellowships', async () => {
+  const index = NED_FELLOWSHIP_INDEX;
+  const announcement = 'https://www.ned.org/ned-opens-applications-for-2027-2028-democracy-fellowships/';
+  const hurford = index + 'hurford-youth-fellows-program/';
+  const reagan = index + 'reagan-fascell-democracy-fellows-program/applying-for-a-fellowship/';
+  const indexHtml = `<link rel="alternate" type="application/rss+xml" href="${NED_NEWS_FEED}"><main></main>`;
+  const announcementHtml = `<main><article class="post"><header class="entry-header"><h1>NED Opens Applications</h1></header>
+    <div class="entry-content"><a href="${hurford}">Learn more and apply.</a>
+    <a href="${reagan}">Learn more and apply.</a><a href="https://example.org/">Learn more and apply.</a></div></article></main>`;
+  const hurfordHtml = `<main><article class="page"><header class="entry-header"><h1>Hurford Youth Fellows Program</h1></header>
+    <div class="entry-content"><h2>Call for Applications</h2>
+    <p>NED invites youth leaders from around the world to apply for the 2027 Hurford Youth Fellows Program in Washington, DC.</p>
+    <p>Eligibility: Applicants must be 30 or younger.</p><p>Financial Support: Each fellow receives a monthly stipend and roundtrip travel.</p>
+    <p>How to Apply: Use the <a href="https://hurford.nedfellowships.org/">Online Application System</a>.</p>
+    <ul><li><strong>Applications:</strong> December 7, 2026</li><li>Recommendation Letters: December 11, 2026</li></ul></div></article></main>`;
+  const section = (heading: string, content: string) => `<li><h3>${heading}</h3><div class="faq-content"><p>${content}</p></div></li>`;
+  const reaganHtml = `<main><div class="faq-page"><ul class="faq-list">
+    ${section('About the Reagan-Fascell Democracy Fellowship', 'The programme takes place in Washington, D.C.')}
+    ${section('Scholarly Track', 'The program is intended primarily for practitioners from around the world.')}
+    ${section('Eligibility', 'Practitioners must have experience supporting democracy.')}
+    ${section('How to Apply', 'Create an account through <a href="https://www.nedfellowships.org/">our online portal</a>.')}
+    ${section('Application Deadlines', 'The application deadline for the 2027-2028 Reagan-Fascell Democracy Fellows Program is January 5, 2027, with letters of recommendation due by no later than January 12, 2027.')}
+    ${section('Program Details', 'Financial Support: Each fellow receives a monthly stipend and health insurance.')}
+    </ul></div></main>`;
+  const fixture: Record<string, [string, string]> = {
+    [index]: ['index.html', indexHtml],
+    [NED_NEWS_FEED]: ['feed.xml', `<rss><channel><item><link>${announcement}?utm_source=rss</link></item>
+      <item><link>${index}generic-news/</link></item></channel></rss>`],
+    [announcement]: ['announcement.html', announcementHtml],
+    [hurford]: ['hurford.html', hurfordHtml],
+    [reagan]: ['reagan-apply.html', reaganHtml],
+  };
+  const captureDirectory = process.env.RADAR_TEST_NED_CAPTURE_DIR;
+  const captures = new Map<string, ReturnType<typeof resource> & { finalUrl: string }>();
+  for (const [pageUrl, [file, fallback]] of Object.entries(fixture)) {
+    const html = captureDirectory ? await readFile(`${captureDirectory}/${file}`, 'utf8') : fallback;
+    captures.set(pageUrl, { ...resource(html), finalUrl: pageUrl,
+      contentType: file.endsWith('.xml') ? 'application/rss+xml' : 'text/html' });
+  }
+  await state.db!.query(`insert into discovery_targets(id,name,organizer,kind,official_url,evidence_url,topics,
+    enabled,official_verified_at,official_verified_url,official_verified_by,official_review_note,priority)
+    values($1,'Fellowships','National Endowment for Democracy','site',$2,$2,array['bolsas','intercambios','eligibility-br-required'],
+      true,now(),$2,'test','Fonte e escopo verificados para teste de regressão.',60)`, [NED_FELLOWSHIP_TARGET,index]);
+  try {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-26T21:00:00Z'));
+    vi.mocked(fetchOfficialResource).mockImplementation(async requested => {
+      const capture = captures.get(requested);
+      if (!capture) throw Error('Unexpected URL: ' + requested);
+      return capture;
+    });
+    const root = captures.get(index)!;
+    const source = { id: NED_FELLOWSHIP_TARGET } as Parameters<typeof crawlDiscovery>[1];
+    const ned = { id: source.id, official_url: index, name: 'Fellowships' };
+    const calls = discoveryDocument(captures.get(announcement)!, announcement, index);
+    expect(calls.links.map(link => link.url)).toEqual([hurford, reagan]);
+    const crawled = await crawlDiscovery(ned, source, root, root.hash, new Set(), false);
+    expect(crawled).toMatchObject({ pagesChecked: 3, failures: 0 });
+    expect(crawled.leads.map(link => link.url).sort()).toEqual([hurford, reagan].sort());
+    if (!captureDirectory) expect(crawled.leads.every(link =>
+      JSON.stringify(link.discoveryPath) === JSON.stringify([index, NED_NEWS_FEED, announcement]))).toBe(true);
+    expect(await saveDiscoveryLeads(source.id, crawled.leads)).toBe(2);
+    expect(await runScheduledLeadProcessing()).toMatchObject({ created: 2, published: 2, sourcesRegistered: 2, failed: 0 });
+    const records = await state.db!.query(`select o.verification_method,(o.deadline_at at time zone 'UTC')::date::text deadline,
+      o.deadline_precision,x.source_page_url,x.application_url
+      from opportunities o join opportunity_sources x on x.opportunity_id=o.id order by o.deadline_at`);
+    expect(records.rows).toEqual([
+      { verification_method: 'automatic', deadline: '2026-12-07', deadline_precision: 'date_only', source_page_url: hurford, application_url: 'https://hurford.nedfellowships.org/' },
+      { verification_method: 'automatic', deadline: '2027-01-05', deadline_precision: 'date_only', source_page_url: reagan, application_url: 'https://www.nedfellowships.org/' },
+    ]);
+    const again = await crawlDiscovery(ned, source, root, root.hash, await knownOpportunityUrls(), false);
+    expect(again.leads).toEqual([]);
+    expect(await runScheduledLeadProcessing()).toMatchObject({ created: 0, published: 0 });
+    const programmeSources = (await loadActiveOfficialSources()).filter(source => [hurford, reagan].includes(source.baseUrl));
+    expect(programmeSources).toHaveLength(2);
+    const hurfordSource = programmeSources.find(source => source.baseUrl === hurford)!;
+    const excluded = hurfordHtml.replace('</div></article>', '<p>Residents of Brazil are not eligible.</p></div></article>');
+    expect(prepareNedFellowship(excluded, hurfordSource)).toEqual({ reason: 'eligibility_br_excluded' });
+    const unfunded = hurfordHtml.replace('Each fellow receives a monthly stipend and roundtrip travel.', 'A stipend is not provided.');
+    expect(prepareNedFellowship(unfunded, hurfordSource)).toEqual({ reason: 'missing_evidence' });
+    expect(() => discoveryDocument({ ...root, finalUrl: 'https://www.ned.org/' }, index, index)).toThrow('NED discovery URL changed');
+
+    vi.setSystemTime(new Date('2027-01-06T12:00:00Z'));
+    await state.db!.query('update opportunities set next_source_check_at=now()');
+    for (const source of programmeSources) {
+      expect(await recheckKnownOpportunities(source, 1, async body => body.toString('utf8')))
+        .toMatchObject({ pagesChecked: 1, failed: 0, published: 0 });
+    }
+    expect((await state.db!.query("select count(*)::integer as n from opportunities where published_at is null and opportunity_status='closed'")).rows)
+      .toEqual([{ n: 2 }]);
+  } finally {
+    vi.useRealTimers();
+    await state.db!.query('delete from discovery_leads where target_id=$1', [NED_FELLOWSHIP_TARGET]);
+    await state.db!.query('delete from discovery_targets where id=$1', [NED_FELLOWSHIP_TARGET]);
+  }
+});
 
 it.each([
   {rules:'Open to entrants from all countries.',published:1,reason:null},

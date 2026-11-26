@@ -6,6 +6,7 @@ import { structuredEvents } from './structured-events';
 import { singleOpportunityArticle, normalizeDiscoveredPage, discoveredPageFailureReason } from './discovered-page';
 import type { OfficialSource, OpportunityCandidate } from './types';
 import { weMakeDevsEligibilityText, isWeMakeDevsHackathonSource } from './normalize-wemakedevs';
+import { prepareNedFellowship } from './ned-fellowships';
 
 export const BRAZIL_ELIGIBILITY_TOPIC = 'eligibility-br-required';
 const policyNote = 'radar:eligibility-br-required:v1';
@@ -43,6 +44,8 @@ function documentText(html: string) {
 
 /** One additional rules page, within the same audited host/path and request budget. */
 export async function prepareDiscoveredPage(html: string, source: OfficialSource, reserveRulePage: () => boolean = () => true): Promise<{ candidate: OpportunityCandidate } | { reason: string }> {
+  const fellowship = prepareNedFellowship(html, source);
+  if (fellowship) return fellowship;
   let proof: { source_url: string; excerpt: string; supporting_url?: string; supporting_sha256?: string } | undefined;
   if (requiresBrazilEligibility(source)) {
     const { links: pageLinks, text } = documentText(html);

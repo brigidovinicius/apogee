@@ -5,6 +5,7 @@ import { structuredEvents } from "@/lib/ingestion/structured-events";
 import { eventHasNotStarted } from "@/lib/ingestion/event-start";
 import { parseHtml } from "@/lib/ingestion/parse-html";
 import { discoveryLinkIssue } from "./link-selection";
+import { isNedFellowshipAnnouncement, nedFellowshipName, NED_FELLOWSHIP_INDEX, NED_NEWS_FEED } from "@/lib/ingestion/ned-fellowships";
 
 const navigationLabel = /^(?:[«»\s]*(?:anterior|próximo)[«»\s]*|agenda de eventos|calendário de eventos|próximos eventos|todos os eventos|cursos|eventos e cursos|calendário de inscrições|inscrições e acompanhamento|chamadas (?:abertas|andamento)|ver todos os palestrantes|programação|destaques|a feira|acesso à informação)$/i;
 export type DiscoveredLink = { url: string; title: string; excerpt: string; discoveryPath?: string[] };
@@ -35,11 +36,58 @@ function resolved(value: string, base: string) {
   try { return candidateUrl(new URL(value, base).href); } catch { return null; }
 }
 
+/** The NED feed and announcement are discovery pages. Only linked programme
+ * details are leads. This also keeps unrelated news out of the fellowship queue. */
+function nedDiscovery(text: string, url: string, html: boolean) {
+  const links: DiscoveredLink[] = [], pages: string[] = [];
+  const $ = cheerio.load(text, { xml: !html });
+  if (!html && url === NED_NEWS_FEED) {
+    $('rss > channel > item > link').each((_, node) => {
+      const next = resolved($(node).text().trim(), url);
+      if (next && isNedFellowshipAnnouncement(next) && pages.length < 2 && !pages.includes(next)) pages.push(next);
+    });
+  }
+  if (!html) return { links, pages };
+
+  $('nav,footer,aside,script,style,[hidden],[aria-hidden="true"]').remove();
+  const listing = url === NED_FELLOWSHIP_INDEX;
+  const article = $('main article.post');
+  const announcement = isNedFellowshipAnnouncement(url) && article.length === 1 &&
+    /\bopens applications\b/i.test(article.children('header.entry-header').find('h1').text());
+  if (!listing && !announcement) return { links, pages };
+  $('header').remove();
+  if (listing && $('head link[rel~="alternate"][type="application/rss+xml"]').toArray().some(node =>
+    resolved($(node).attr('href') ?? '', url) === NED_NEWS_FEED && !/\bnofollow\b/i.test($(node).attr('rel') ?? ''))) pages.push(NED_NEWS_FEED);
+  const area = listing ? $('main') : article.children('.entry-content');
+  if (area.length !== 1) return { links, pages };
+  area.find('a[href]').each((_, node) => {
+    const a = $(node), raw = a.attr('href') ?? '', label = a.text().replace(/\s+/g, ' ').trim();
+    if (/\bnofollow\b/i.test(a.attr('rel') ?? '') || (!listing && !/^learn more and apply\.?$/i.test(label))) return;
+    // The audited index still links the Reagan application page over HTTP.
+    // Upgrade only these exact programme links at the institutional index.
+    const href = listing ? raw.replace(/^http:\/\/www\.ned\.org\//, 'https://www.ned.org/') : raw;
+    const next = resolved(href, url);
+    if (!next) return;
+    const title = nedFellowshipName(next);
+    if (title && !links.some(link => link.url === next)) {
+      links.push({ url: next, title, excerpt: `${title}. Link da página oficial do NED.` });
+    } else if (listing && isNedFellowshipAnnouncement(next) && resolved(raw, url) === next &&
+      pages.length < 3 && !pages.includes(next)) {
+      pages.push(next);
+    }
+  });
+  return { links, pages };
+}
+
 /** Parse public HTML/XML only. XML entities and external document declarations never run. */
 export function discoveryDocument(resource: DiscoveryResource, url: string, root: string, now = new Date()) {
   const text = resource.body.toString("utf8");
   const html = /text\/html|application\/xhtml/i.test(resource.contentType);
   if (!html && (!/xml|rss|atom/i.test(resource.contentType) || /<!DOCTYPE|<!ENTITY/i.test(text))) throw Error("Unsupported discovery document");
+  if (root === NED_FELLOWSHIP_INDEX) {
+    if (resource.finalUrl !== url) throw Error("NED discovery URL changed");
+    return { ...nedDiscovery(text, url, html), eventCalendars: [] };
+  }
   const links: DiscoveredLink[] = [], pages: string[] = [], eventCalendars: string[] = [];
   const addPage = (raw: string) => {
     const next = resolved(raw, url);
@@ -140,6 +188,7 @@ export function discoveryDocument(resource: DiscoveryResource, url: string, root
 export function discoveryEdge(resource: DiscoveryResource, from: string, to: string, root: string) {
   const parsed = discoveryDocument(resource, from, root);
   if (parsed.pages.includes(to) || parsed.links.some(l => l.url === to)) return true;
+  if (root === NED_FELLOWSHIP_INDEX) return false;
   if (/text\/html|application\/xhtml/i.test(resource.contentType)) {
     const text = resource.body.toString("utf8");
     const $ = cheerio.load(text);

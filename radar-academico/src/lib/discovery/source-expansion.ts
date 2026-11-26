@@ -11,6 +11,7 @@ import { structuredEvents } from "@/lib/ingestion/structured-events";
 import { eventOrganizerVerified } from "@/lib/ingestion/public-event";
 import type { OfficialSource, OpportunityCandidate } from "@/lib/ingestion/types";
 import { auditedUfscChild, auditedUfscTarget } from '@/lib/ingestion/ufsc-discovery-policy';
+import { NED_FELLOWSHIP_INDEX } from '@/lib/ingestion/ned-fellowships';
 
 export type ExpansionLead = {
   url: string; title: string; target_id: string; target_official_url: string;
@@ -86,6 +87,7 @@ export async function prepareSourceExpansion(lead: ExpansionLead): Promise<Prepa
   }
   if (url !== path.at(-1) && !discoveryEdge(referring, path.at(-1)!, url, parent)) return { reason: "source_link_missing" };
   const resource = url === path.at(-1) ? referring : await fetchOfficialResource(url, source, 2 * 1024 * 1024);
+  if (parent === NED_FELLOWSHIP_INDEX && resource.finalUrl !== url) return { reason: "source_changed" };
   if (!/text\/html|application\/xhtml/i.test(resource.contentType)) return { reason: "unsupported_content" };
   if (foreign) {
     const events = structuredEvents(resource.body.toString("utf8"));

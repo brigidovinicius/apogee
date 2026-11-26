@@ -14,7 +14,7 @@ export function discoveryLinks(html: string, target: DiscoveryTarget, mappedSour
   // A known source can expose a new call; persistence, rather than source scope,
   // decides whether an opportunity already exists.
   void mappedSources;
-  return discoveryDocument({ body: Buffer.from(html), contentType: "text/html" }, target.official_url, target.official_url, now)
+  return discoveryDocument({ body: Buffer.from(html), contentType: "text/html", finalUrl: target.official_url }, target.official_url, target.official_url, now)
     .links.filter(link => !knownUrls.has(link.url)).slice(0, 30);
 }
 
