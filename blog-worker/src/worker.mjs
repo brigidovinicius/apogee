@@ -118,14 +118,20 @@ export async function tick({store,config,identity,provider,apiProvider,download}
     }
     let automatic=!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only&&store.nextAutomaticWork?await store.nextAutomaticWork(config.policy):null;
     if(!automatic&&!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only&&store.prepareAutomaticResearch){
-      let researchPolicy=config.policy;
+      let researchPolicy=config.policy,googleResearchError=null;
       try{if(store.checkResearchBudget)await store.checkResearchBudget(comparisonReservationPolicy(config.policy));}
       catch(error){
         if(!(error instanceof Blocked))throw error;
-        if(!GOOGLE_FALLBACK_REASONS.has(error.code)||!config.openai?.enabled||!apiProvider||!store.checkAPIResearchBudget)return {collection,research,generation:{status:'blocked',reason:error.code}};
-        try{await store.checkAPIResearchBudget(config,identity);}catch(apiError){if(apiError instanceof Blocked)return {collection,research,generation:{status:'blocked',reason:apiError.code}};throw apiError;}
-        researchPolicy=apiOperationPolicy(config.policy,config.openai,'comparison');
+        if(!GOOGLE_FALLBACK_REASONS.has(error.code))return {collection,research,generation:{status:'blocked',reason:error.code}};
+        googleResearchError=error;
       }
+      // A supplementary source must not disappear merely because its full,
+      // protected context fits the free API but not the Google transport.
+      // Planning never reserves a request; both dispatches still recheck caps.
+      if(config.openai?.enabled&&config.openai.comparison_enabled&&apiProvider&&store.checkAPIResearchBudget){
+        try{await store.checkAPIResearchBudget(config,identity);researchPolicy=apiOperationPolicy(config.policy,config.openai,'comparison');}
+        catch(apiError){if(!(apiError instanceof Blocked))throw apiError;if(googleResearchError)return {collection,research,generation:{status:'blocked',reason:apiError.code}};}
+      }else if(googleResearchError)return {collection,research,generation:{status:'blocked',reason:googleResearchError.code}};
       if(storage.capture_allowed)research=await store.prepareAutomaticResearch(researchPolicy);
       automatic=store.nextAutomaticWork?await store.nextAutomaticWork(config.policy):null;
     }

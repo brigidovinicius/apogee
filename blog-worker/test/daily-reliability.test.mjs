@@ -46,7 +46,7 @@ test('API comparisons retain literal source quotes and protected facts with the 
  assert.equal(r.background,false);assert.equal(r.service_tier,'default');assert.equal(r.max_output_tokens,2000);
  assert.ok(r.input.includes('quote_units'));assert.ok(Buffer.byteLength(JSON.stringify(r))+1024<=18000);
 });
-test('API recovery fits a Google-sized dossier by compacting repeated labels and protected facts, without changing source values or the byte cap',()=>{
+test('API recovery compacts repeated labels and protected facts without changing source values',()=>{
  const p=apiOperationPolicy(editorial,openai,'comparison');let proved=false;
  for(let length=30;length<=180&&!proved;length++){
   const d=dossierFixture(2);d.claims=[];
@@ -63,7 +63,7 @@ test('API recovery fits a Google-sized dossier by compacting repeated labels and
   const expanded={...request,instructions:original.instructions,input:original.input};
   if(Buffer.byteLength(JSON.stringify(expanded))+1024<=p.input_tokens_cap_including_overhead)continue;
   assert.ok(Buffer.byteLength(JSON.stringify(request))+1024<=p.input_tokens_cap_including_overhead);
-  assert.equal(p.input_tokens_cap_including_overhead,18000);assert.equal(request.max_output_tokens,2000);assert.match(request.instructions,/90%/);proved=true;
+  assert.equal(p.input_tokens_cap_including_overhead,24000);assert.equal(request.max_output_tokens,2000);assert.match(request.instructions,/90%/);proved=true;
  }
  assert.ok(proved,'a dossier previously rejected only by duplicate serialization fits without dropping evidence');
 });
@@ -80,6 +80,29 @@ test('local Google token and quota blocks cannot starve comparisons or covers wh
  for(const method of ['reserveComparison','reserveImage'])for(const reason of ['google_token_limit','google_call_limit','google_quota_low','google_auth_required']){
   const h=harness(method,{googleBlock:reason}),result=await h.run();assert.equal(result.generation.provider,'openai_api');assert.deepEqual(h.calls,['api']);assert.equal(result.generation.fallback_reason,reason);
  }
+});
+test('a Google transport limit can use the authorized free comparison lane but cannot enable an absent API',async()=>{
+ const h=harness('reserveComparison',{googleBlock:'input_limit'}),r=await h.run();assert.equal(r.generation.provider,'openai_api');assert.deepEqual(h.calls,['api']);
+ const disabled=harness('reserveComparison',{googleBlock:'input_limit',config:{...openai,enabled:false}});
+ assert.equal((await disabled.run()).generation.reason,'input_limit');assert.deepEqual(disabled.calls,[]);
+});
+test('three-source recovery fits the bounded API request while keeping all original text and protected claims',()=>{
+ const p=apiOperationPolicy(editorial,openai,'comparison');let proved=false;
+ for(let length=30;length<=180&&!proved;length++){
+  const d=dossierFixture(2);d.claims=[];
+  d.documents.push({...d.documents[0],id:'E3',url:'https://www.nasa.gov/supplement-fixture/',origin_url:'https://www.nasa.gov/supplement-fixture/'});
+  for(const [i,doc] of d.documents.entries()){doc.text=('Literal synthetic source '+i+' preserves qualifications and "original" evidence. ').repeat(length).trim();doc.content_hash=dossierHash(doc.text);}
+  d.previous_critical_claims=[{id:'C1',text:'Protected critical fact that must remain in the enriched research.'}];
+  d.previous_unresolved_claims=[{id:'C2',text:'Protected unresolved limitation, not a reason to omit a source.',critical:false}];
+  let r;try{r=buildComparisonRequest(d,p);}catch(e){if(e.code==='input_limit')continue;throw e;}
+  try{buildComparisonRequest(d,{...p,input_tokens_cap_including_overhead:18000});continue;}catch(e){assert.equal(e.code,'input_limit');}
+  const sent=JSON.parse(r.input),docs=sent.documents.map(row=>Object.fromEntries(sent.document_columns.map((key,i)=>[key,row[i]])));
+  for(const [i,doc] of docs.entries())assert.equal(Object.values(doc.quote_units).join(' '),d.documents[i].text);
+  assert.deepEqual(sent.protected_claims,[['C2',d.previous_unresolved_claims[0].text,false],['C1',d.previous_critical_claims[0].text,true]]);
+  assert.ok(Buffer.byteLength(JSON.stringify(r))+1024<=24000);assert.equal(p.daily_budget_micro_usd_cap,250000);assert.equal(p.article_budget_micro_usd_cap_including_all_attempts,50000);
+  assert.equal(p.editorial_policy.google_daily_tokens_cap,180000);assert.throws(()=>validatePolicy({...p,input_tokens_cap_including_overhead:24001}),/policy_limit/);proved=true;
+ }
+ assert.ok(proved,'a full three-source dossier and protected facts fit without deleting context');
 });
 test('an expired/blocked API returns text to Google and cannot bypass the free-credit requirement',async()=>{
  for(const reason of ['benefit_unverified','free_credit_exhausted','credit_envelope_unverified','price_unapproved_or_expired','daily_budget']){
@@ -100,6 +123,22 @@ test('model-free research continues through an attested API lane when Google cap
   checkResearchBudget:async()=>fail('google_token_limit'),checkAPIResearchBudget:async()=>{checked++;},prepareAutomaticResearch:async p=>{prepared++;plannedProvider=p.provider;return {prepared:0};}};
  const r=await tick({store,config:{policy:editorial,sources:[],catalog:[],openai},identity,provider:async()=>assert.fail(),apiProvider:async()=>assert.fail()});
  assert.equal(checked,1);assert.equal(prepared,1);assert.equal(plannedProvider,'openai_api');assert.equal(r.generation.reason,'waiting_for_evidence');
+});
+test('an authorized free API plans the full recovery envelope even when Google has capacity',async()=>{
+ let planned=null,checks=0;
+ const store={recover:async()=>{},maintenance:async()=>({capture_allowed:true}),nextAutomaticWork:async()=>null,checkResearchBudget:async()=>{},
+  checkAPIResearchBudget:async()=>{checks++;},prepareAutomaticResearch:async p=>{planned=p;return {prepared:0};}};
+ await tick({store,config:{policy:editorial,sources:[],catalog:[],openai},identity,provider:async()=>assert.fail(),apiProvider:async()=>assert.fail()});
+ assert.equal(checks,1);assert.equal(planned.provider,'openai_api');assert.equal(planned.input_tokens_cap_including_overhead,24000);
+});
+test('research falls back to the Google envelope when free API authorization is unavailable',async()=>{
+ for(const reason of ['free_credit_exhausted','price_unapproved_or_expired','daily_budget']){
+  let planned=null;
+  const store={recover:async()=>{},maintenance:async()=>({capture_allowed:true}),nextAutomaticWork:async()=>null,checkResearchBudget:async()=>{},
+   checkAPIResearchBudget:async()=>fail(reason),prepareAutomaticResearch:async p=>{planned=p;return {prepared:0};}};
+  await tick({store,config:{policy:editorial,sources:[],catalog:[],openai},identity,provider:async()=>assert.fail(),apiProvider:async()=>assert.fail()});
+  assert.equal(planned.provider,'google_subscription');assert.equal(planned.input_tokens_cap_including_overhead,12000);
+ }
 });
 test('image credit rejection is proven zero generation; other HTTP errors keep the reservation',async()=>{
  const p=apiOperationPolicy(editorial,openai,'image'),body={model:p.image_model_id,prompt:'Photo of neutral computer hardware on a workbench.',n:1,size:p.image_size,quality:p.image_quality,output_format:'webp',output_compression:80,background:'opaque',moderation:'auto'};

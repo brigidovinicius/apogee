@@ -28,7 +28,7 @@ export function validatePolicy(p) {
   if(p?.schema_version!==1 || p.provider!=='openai_api' || p.allowed_balance_type!=='included_subscription_benefit_only'
     || p.timezone!=='America/Sao_Paulo' || p.budget_currency!=='USD' || typeof p.generation_enabled!=='boolean'
     || typeof p.policy_id!=='string' || !p.policy_id || disabled.some(k=>p[k]!==false) || required.some(k=>p[k]!==true))fail('invalid_policy');
-  const caps=hybrid?{...ceilings,new_drafts_per_day_cap:10,new_drafts_per_week_cap:70,input_tokens_cap_including_overhead:p.api_operation==='comparison'?18000:12000,
+  const caps=hybrid?{...ceilings,new_drafts_per_day_cap:10,new_drafts_per_week_cap:70,input_tokens_cap_including_overhead:p.api_operation==='comparison'?24000:12000,
     max_primary_evidence_documents:10,max_provider_attempts_per_article_including_repairs:3}:ceilings;
   for(const [k,max] of Object.entries(caps))if(!Number.isSafeInteger(p[k])||p[k]<1||p[k]>max)fail('policy_limit');
   if(hybrid&&['new_drafts_per_day_cap','new_drafts_per_week_cap','max_primary_evidence_documents','max_provider_attempts_per_article_including_repairs'].some(k=>p[k]!==p.editorial_policy[k]))fail('invalid_policy');

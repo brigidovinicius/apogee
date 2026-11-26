@@ -25,7 +25,7 @@ export function apiOperationPolicy(editorial,config,kind='text'){
     max_provider_attempts_per_article_including_repairs:editorial.max_provider_attempts_per_article_including_repairs,
     ...(config.schema_version===2?{api_operation:kind}:{}),
     ...(kind==='image'?{image_model_id:config.image_model_id,image_quality:config.image_quality,image_size:'1536x1024',image_input_tokens_cap:1024,image_output_tokens_reservation:1400}:{}),
-    input_tokens_cap_including_overhead:kind==='comparison'?18000:12000,cycle_budget_micro_usd_cap:config.cycle_budget_micro_usd_cap,
+    input_tokens_cap_including_overhead:kind==='comparison'?24000:12000,cycle_budget_micro_usd_cap:config.cycle_budget_micro_usd_cap,
     daily_budget_micro_usd_cap:config.daily_budget_micro_usd_cap,
     article_budget_micro_usd_cap_including_all_attempts:config.article_budget_micro_usd_cap});
 }
@@ -36,5 +36,5 @@ export const API_FALLBACK_REASONS=new Set(['openai_disabled','openai_operation_d
   'price_missing','price_unapproved_or_expired','cycle_budget','daily_budget','article_budget','input_limit',
   'attempt_limit','openai_credit_limit','reservation_expired','image_price_missing','image_price_unapproved_or_expired']);
 export const GOOGLE_FALLBACK_REASONS=new Set(['google_token_limit','google_call_limit','google_quota_exhausted','google_quota_low',
-  'google_quota_unavailable','google_auth_required','google_access_unverified','google_access_unavailable','google_subscription_unverified',
+  'google_quota_unavailable','input_limit','google_auth_required','google_access_unverified','google_access_unavailable','google_subscription_unverified',
   'google_client_unavailable','credentials_missing']);
