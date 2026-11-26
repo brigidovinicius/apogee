@@ -7,6 +7,7 @@ import { BoundedCache } from "./bounded-cache";
 import { waitForOfficialRequest } from "./request-budget";
 import { jobBoard, jobFeedUrl, jobPostingUrl } from "./job-sources";
 import { UFSC_DAC_PERFORMANCE_URL, UFSC_ENSUS_URL, UFSC_SECARTE_PERFORMANCE_URL, ufscDiscoveryGzip } from './ufsc-discovery-policy';
+import { renderIncompleteOfficialHtml } from "./firecrawl-fallback";
 
 // Only the individually audited EV.G host reuses robots for at most five minutes (RFC9309 section2.4).
 const evgRobotsCache = new BoundedCache<ReturnType<typeof robotsParser>>(8, 1024 * 1024, 5 * 60_000);
@@ -95,22 +96,28 @@ export async function fetchOfficialResource(initialUrl: string, source: Official
     if (cached?.etag) headers["If-None-Match"] = cached.etag;
     if (cached?.modified) headers["If-Modified-Since"] = cached.modified;
     const response = await requestOfficialUrl(url, headers, maxBytes, seaOfficialHeaderCompatibility, allowGzip, requestGzip);
-    // 304 is a cache response, not a redirect.
-    if (response.status === 304 && cached) {
-      return { body: cached.body, contentType: cached.contentType, hash: crypto.createHash("sha256").update(cached.body).digest("hex"), cached: true, finalUrl: url, discoverySitemaps: robots.getSitemaps() };
-    }
-    if (response.status >= 300 && response.status < 400) {
+    const reused = response.status === 304 ? cached : undefined;
+    if (!reused && response.status >= 300 && response.status < 400) {
       const location = response.headers.get("location");
       if (!location || redirects === MAX_REDIRECTS) throw new Error("Limite de redirecionamentos ou destino inválido");
       url = new URL(location, url).toString();
       continue;
     }
-    if (!response.ok) throw new Error(`Fonte oficial indisponível (HTTP ${response.status})`);
+    if (!reused && !response.ok) throw new Error(`Fonte oficial indisponível (HTTP ${response.status})`);
     // safeRequest enforces this cap while bytes arrive, before buffering.
-    const body = Buffer.from(await response.arrayBuffer());
-    const contentType = response.headers.get("content-type") ?? "";
-    responseCache.set(url, { etag: response.headers.get("etag") ?? undefined, modified: response.headers.get("last-modified") ?? undefined, contentType, body }, body.byteLength);
-    return { body, contentType, hash: crypto.createHash("sha256").update(body).digest("hex"), cached: false, finalUrl: url, discoverySitemaps: robots.getSitemaps() };
+    const directBody = reused?.body ?? Buffer.from(await response.arrayBuffer());
+    const contentType = reused?.contentType ?? response.headers.get("content-type") ?? "";
+    const rendered = await renderIncompleteOfficialHtml({
+      sourceId: source.id, url, contentType, body: directBody, maxBytes,
+      robotsAllows: (candidate) => robots.isAllowed(candidate, agent) !== false,
+      waitForRateLimit: () => rateLimit(parsed.hostname),
+    });
+    const body = rendered ?? directBody;
+    // Validators must never attach the upstream ETag to a browser-rendered body.
+    if (!rendered && !reused) {
+      responseCache.set(url, { etag: response.headers.get("etag") ?? undefined, modified: response.headers.get("last-modified") ?? undefined, contentType, body }, body.byteLength);
+    }
+    return { body, contentType, hash: crypto.createHash("sha256").update(body).digest("hex"), cached: Boolean(reused && !rendered), finalUrl: url, discoverySitemaps: robots.getSitemaps() };
   }
   throw new Error("Limite de redirecionamentos");
 }

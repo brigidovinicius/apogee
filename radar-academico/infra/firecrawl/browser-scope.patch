@@ -1,0 +1,185 @@
+diff --git a/apps/local/src/browser.rs b/apps/local/src/browser.rs
+index 0ef9b13..c36e163 100644
+--- a/apps/local/src/browser.rs
++++ b/apps/local/src/browser.rs
+@@ -6,14 +6,15 @@
+
+ use std::{
+   path::PathBuf,
+-  sync::{Arc, Mutex as StdMutex},
++  sync::{Arc, Mutex as StdMutex, atomic::{AtomicBool, Ordering}},
+   time::{Duration, Instant},
+ };
+
+ use chromiumoxide::{
+   browser::{Browser, BrowserConfig},
+-  cdp::browser_protocol::network::{
+-    EventLoadingFailed, EventLoadingFinished, EventRequestWillBeSent, ResourceType,
++  cdp::browser_protocol::{
++    fetch::{ContinueRequestParams, EnableParams, EventRequestPaused, FailRequestParams},
++    network::{ErrorReason, EventLoadingFailed, EventLoadingFinished, EventRequestWillBeSent, ResourceType, SetBypassServiceWorkerParams},
+   },
+   page::ScreenshotParams,
+ };
+@@ -309,6 +310,7 @@ impl BrowserPool {
+         "hide-scrollbars",
+         "no-default-browser-check",
+         "disable-notifications",
++        "disable-background-networking",
+         "disable-save-password-bubble",
+       ])
+       .args(proxy.chrome_args())
+@@ -341,7 +343,7 @@ impl BrowserPool {
+     timeout: Duration,
+     screenshot: bool,
+   ) -> Result<Rendered, String> {
+-    guard::check_url(url, self.policy).map_err(|e| e.0)?;
++    guard::pilot_document(url).and_then(|_| guard::check_url(url, self.policy)).map_err(|e| e.0)?;
+     let _permit = self.pages.acquire().await.map_err(|e| e.to_string())?;
+     self.ensure_launched().await?;
+
+@@ -375,11 +377,38 @@ impl BrowserPool {
+       .await
+       .map_err(|e| format!("could not set the user agent: {e}"))?;
+     let _ = page.evaluate_on_new_document(NETWORK_TRACKER).await;
++    let redirected = Arc::new(AtomicBool::new(false));
++    let interception = if let Some(scope) = guard::pilot_scope() {
++      page.execute(SetBypassServiceWorkerParams::new(true)).await.map_err(|e| e.to_string())?;
++      let mut paused = page.event_listener::<EventRequestPaused>().await.map_err(|e| e.to_string())?;
++      page.execute(EnableParams::default()).await.map_err(|e| e.to_string())?;
++      let page = page.clone();
++      let redirected = redirected.clone();
++      Some(tokio::spawn(async move {
++        while let Some(event) = paused.next().await {
++          let document = event.resource_type == ResourceType::Document;
++          let requested = Url::parse(&event.request.url).ok();
++          let allowed = event.request.method == "GET" && requested.as_ref().is_some_and(|url| {
++            if document { scope.first() == Some(url) } else { scope.contains(url) }
++          });
++          if allowed {
++            let _ = page.execute(ContinueRequestParams::new(event.request_id.clone())).await;
++          } else {
++            if document { redirected.store(true, Ordering::Relaxed); }
++            let _ = page.execute(FailRequestParams::new(event.request_id.clone(), ErrorReason::BlockedByClient)).await;
++          }
++        }
++      }))
++    } else { None };
+     let watch = NetWatch::start(page).await;
+     let result = self
+       .drive_watched(page, url, wait_for, screenshot, &watch)
+       .await;
+     watch.stop();
++    if let Some(interception) = interception { interception.abort(); }
++    if redirected.load(Ordering::Relaxed) {
++      return Err("Radar pilot: document redirect outside the approved URL".into());
++    }
+     result
+   }
+
+@@ -411,6 +440,15 @@ impl BrowserPool {
+       .and_then(|r| r.response.as_ref())
+       .map(|resp| resp.status as u16);
+
++    if guard::pilot_scope().is_some() {
++      let acceptable = response.as_ref().and_then(|r| r.response.as_ref()).is_some_and(|resp| {
++        (200..300).contains(&(resp.status as u16))
++          && matches!(resp.mime_type.as_str(), "text/html" | "application/xhtml+xml")
++      });
++      if !acceptable {
++        return Err("Radar pilot: response status or HTML type could not be confirmed".into());
++      }
++    }
+     let trace = std::env::var_os("FIRECRAWL_LOCAL_TRACE").is_some();
+     let t0 = Instant::now();
+     settle(page, watch, Duration::from_secs(10), true).await;
+@@ -455,7 +493,7 @@ impl BrowserPool {
+       .unwrap_or_else(|| url.to_string());
+     if let Ok(parsed) = Url::parse(&final_url) {
+       // A page that navigated itself somewhere forbidden is discarded.
+-      guard::check_url(&parsed, self.policy).map_err(|e| e.0)?;
++      guard::pilot_document(&parsed).and_then(|_| guard::check_url(&parsed, self.policy)).map_err(|e| e.0)?;
+     }
+
+     let flattened = match page.evaluate(FLATTEN_SHADOW_DOM).await {
+@@ -469,6 +507,9 @@ impl BrowserPool {
+         .await
+         .map_err(|e| format!("could not read the page: {e}"))?,
+     };
++    if guard::pilot_scope().is_some() && html.len() > 2 * 1024 * 1024 {
++      return Err("Radar pilot: rendered HTML exceeds the byte limit".into());
++    }
+     let screenshot_png = if screenshot {
+       page
+         .screenshot(ScreenshotParams::builder().full_page(true).build())
+diff --git a/apps/local/src/fetch.rs b/apps/local/src/fetch.rs
+index 7876b5d..cb9dade 100644
+--- a/apps/local/src/fetch.rs
++++ b/apps/local/src/fetch.rs
+@@ -176,7 +176,7 @@ impl Fetcher {
+       if attempt.previous().len() >= MAX_REDIRECTS {
+         return attempt.error(Blocked(format!("more than {MAX_REDIRECTS} redirects")));
+       }
+-      match guard::check_url(attempt.url(), policy) {
++      match guard::pilot_document(attempt.url()).and_then(|_| guard::check_url(attempt.url(), policy)) {
+         Ok(()) => attempt.follow(),
+         Err(e) => attempt.error(e),
+       }
+@@ -215,7 +215,8 @@ impl Fetcher {
+   }
+
+   async fn fetch_once(&self, url: &Url, opts: &FetchOptions) -> Result<FetchResult, FetchError> {
+-    guard::check_url(url, self.policy).map_err(|e| FetchError::Blocked(e.0))?;
++    guard::pilot_document(url).and_then(|_| guard::check_url(url, self.policy))
++      .map_err(|e| FetchError::Blocked(e.0))?;
+
+     let timeout = opts.timeout.unwrap_or(Duration::from_secs(30));
+     let mut req = self.client.get(url.clone()).timeout(timeout);
+diff --git a/apps/local/src/guard.rs b/apps/local/src/guard.rs
+index 32722de..cc39e3d 100644
+--- a/apps/local/src/guard.rs
++++ b/apps/local/src/guard.rs
+@@ -138,6 +138,23 @@ fn hostname_is_local(host: &str) -> bool {
+     || h == "metadata.google.internal"
+ }
+
++/// The Radar pilot grants only the exact URLs recorded after its official
++/// requests and robots checks. An unreadable permit file grants no access.
++pub fn pilot_scope() -> Option<Vec<Url>> {
++  let path = std::env::var_os("RADAR_PILOT_SCOPE_FILE")?;
++  let text = std::fs::read_to_string(path).unwrap_or_default();
++  Some(text.lines().filter_map(|line| Url::parse(line).ok()).collect())
++}
++
++pub fn pilot_document(url: &Url) -> Result<(), Blocked> {
++  if let Some(scope) = pilot_scope() {
++    if scope.first() != Some(url) {
++      return Err(Blocked("Radar pilot: document outside the approved URL".into()));
++    }
++  }
++  Ok(())
++}
++
+ /// Check a URL before any network activity. Called on the first URL and on
+ /// every redirect hop.
+ pub fn check_url(url: &Url, policy: NetworkPolicy) -> Result<(), Blocked> {
+diff --git a/apps/local/src/netguard.rs b/apps/local/src/netguard.rs
+index f7499a3..9ae67d9 100644
+--- a/apps/local/src/netguard.rs
++++ b/apps/local/src/netguard.rs
+@@ -101,6 +101,15 @@ async fn allowed_targets(
+   port: u16,
+   policy: NetworkPolicy,
+ ) -> Result<Vec<SocketAddr>, Refused> {
++  if let Some(scope) = guard::pilot_scope() {
++    let allowed = port == 443 && match &host {
++      Target::Name(name) => scope.iter().any(|url| url.host_str() == Some(name.as_str())),
++      Target::Ip(_) => false,
++    };
++    if !allowed {
++      return Err(Refused::policy("Radar pilot: host outside the approved scope".into()));
++    }
++  }
+   match host {
+     Target::Ip(ip) => {
+       guard::check_ip(ip, policy).map_err(|e| Refused::policy(e.0))?;

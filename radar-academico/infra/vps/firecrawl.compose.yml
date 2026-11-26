@@ -1,0 +1,39 @@
+services:
+  web:
+    environment:
+      RADAR_FIRECRAWL_TOKEN: ${RADAR_FIRECRAWL_TOKEN:?configure the private Firecrawl token}
+    networks:
+      firecrawl: {}
+
+  firecrawl:
+    image: radar-firecrawl-local:${APOGEE_RELEASE_SHA:-local}
+    build:
+      context: ../firecrawl
+    init: true
+    restart: unless-stopped
+    environment:
+      RADAR_FIRECRAWL_TOKEN: ${RADAR_FIRECRAWL_TOKEN:?configure the private Firecrawl token}
+      INGESTION_USER_AGENT: ${INGESTION_USER_AGENT:-RadarAcademicoBot/1.0}
+    networks:
+      firecrawl:
+        aliases: [radar-firecrawl]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,mode=1777,size=256m
+    shm_size: 128m
+    mem_limit: 850m
+    cpus: 0.75
+    pids_limit: 128
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:${RADAR_FIRECRAWL_SECCOMP:?configure the Chromium sandbox seccomp profile}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health',{headers:{authorization:'Bearer '+process.env.RADAR_FIRECRAWL_TOKEN},signal:AbortSignal.timeout(2000)}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
+
+networks:
+  firecrawl: {}
