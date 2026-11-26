@@ -51,4 +51,12 @@ describe("Firecrawl for an incomplete official HTML page", () => {
     expect(await renderIncompleteOfficialHtml(input())).toBeNull();
     expect(await renderIncompleteOfficialHtml(input())).toBeNull();
   });
+
+  it("keeps rendered content when a noscript instruction remains in the HTML", async () => {
+    vi.stubEnv("RADAR_FIRECRAWL_TOKEN", "a".repeat(64));
+    const notice = "<noscript>Please enable JavaScript.</noscript>";
+    const html = '<body><div id="app">Agenda oficial de eventos</div>' + notice + "</body>";
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ engine: "local-browser", url, html })));
+    expect((await renderIncompleteOfficialHtml({ ...input(), body: Buffer.from(shell + notice) }))?.toString()).toBe(html);
+  });
 });

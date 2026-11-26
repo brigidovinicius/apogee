@@ -10,11 +10,15 @@ const approved: Readonly<Record<string, readonly string[]>> = sources;
 function htmlSignals(html: string) {
   const $ = load(html);
   const mount = $("#root,#app,#__next,app-root").first();
-  const needsBrowser = /(?:enable|habilit[ea]|ativ[ea]).{0,40}javascript|javascript.{0,40}(?:required|necess[aá]ri)/i.test($("noscript").text())
-    || (mount.length === 1 && !mount.text().trim() && $("script[src]").length > 0);
+  const page = $("body").clone();
+  page.find("script,style,noscript,template,header,footer,nav").remove();
+  const visibleText = page.text().trim();
+  const requiresJs = /(?:enable|habilit[ea]|ativ[ea]).{0,40}javascript|javascript.{0,40}(?:required|necess[aá]ri)/i.test($("noscript").text());
+  const emptyMount = mount.length === 1 && !mount.text().trim() && $("script[src]").length > 0;
+  const needsBrowser = emptyMount || (requiresJs && !visibleText);
   const blocked = blockedText.test($("title,h1,form").text().slice(0, 3000))
     || $('form input[type="password"]').length > 0;
-  return { $, needsBrowser, blocked };
+  return { $, needsBrowser, blocked, visibleText };
 }
 
 type BrowserFallbackInput = {
@@ -74,7 +78,7 @@ export async function renderIncompleteOfficialHtml(input: BrowserFallbackInput):
     if (data.url !== url.href || data.engine !== "local-browser" || typeof data.html !== "string"
         || Buffer.byteLength(data.html) > Math.min(input.maxBytes, responseLimit)) return null;
     const rendered = htmlSignals(data.html);
-    if (rendered.needsBrowser || rendered.blocked || !rendered.$("body").text().trim()) {
+    if (rendered.needsBrowser || rendered.blocked || !rendered.visibleText) {
       result = "incomplete";
       return null;
     }
