@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 COPY --from=build /src/apps/local/target/release/firecrawl-local /usr/local/bin/firecrawl-local
 COPY --from=build /src/LICENSE /usr/share/doc/firecrawl-local/LICENSE
 WORKDIR /app
-COPY server.mjs sources.json ./
+COPY --chmod=0444 server.mjs sources.json ./
 USER node
 EXPOSE 3002
 CMD ["node", "server.mjs"]
