@@ -19,6 +19,7 @@ import { isAuditedAcateEventUrl, normalizeAcateEvent } from "./normalize-acate-e
 import { FULBRIGHT_SOURCE_ID, normalizeFulbright } from "./normalize-fulbright";
 import { ingestionFailureReason } from "./failure-reason";
 import { isDiscoveredPageSource } from "./discovered-page";
+import { AMAZON_INTERNSHIPS_SOURCE_ID, amazonInternshipLinks, normalizeAmazonInternship } from "./amazon-internships";
 import { prepareDiscoveredPage, requiresBrazilEligibility } from "./international-discovered-page";
 
 import { EVG_SOURCE_ID, EVG_POLICY_URL, normalizeEvgPolicy, normalizeEvgCourse, isEvgCourseUrl, parseEvgListing, type EvgPolicy } from "./normalize-evg-courses";
@@ -123,7 +124,9 @@ async function ingestSource(
       return result;
     }
     const body = resource.body.toString("utf8");
-    const items = source.id === EVG_SOURCE_ID ? parseEvgListing(body) : /rss|xml/.test(resource.contentType)
+    const amazon = source.id === AMAZON_INTERNSHIPS_SOURCE_ID;
+    if (amazon && !/application\/json/i.test(resource.contentType)) throw new Error("Busca oficial de estágios indisponível");
+    const items = amazon ? amazonInternshipLinks(body) : source.id === EVG_SOURCE_ID ? parseEvgListing(body) : /rss|xml/.test(resource.contentType)
       ? await parseRss(body)
       : parseHtml(body, listingUrl);
     const visited = new Set<string>();
@@ -134,6 +137,7 @@ async function ingestSource(
       }
       visited.add(item.url);
       if (source.id === EVG_SOURCE_ID) return isEvgCourseUrl(item.url);
+      if (amazon) return true;
       if (source.id === "acate-audited-events") return isAuditedAcateEventUrl(item.url);
       if (source.id === FAPESP_SOURCE_ID && !fapespPostingId(item.url)) {
         result.ignored += 1;
@@ -156,7 +160,8 @@ async function ingestSource(
           result.ignored += 1;
           continue;
         }
-        const candidate = source.id === EVG_SOURCE_ID ? normalizeEvgCourse(detail.body.toString("utf8"), item.url, source, evgPolicy) : source.id === "acate-audited-events"
+        const candidate = amazon ? normalizeAmazonInternship(detail.body.toString("utf8"), detail.finalUrl ?? item.url, source)
+          : source.id === EVG_SOURCE_ID ? normalizeEvgCourse(detail.body.toString("utf8"), item.url, source, evgPolicy) : source.id === "acate-audited-events"
           ? normalizeAcateEvent(detail.body.toString("utf8"), item.url, source)
           : normalizeOpportunity({ title: item.title, text, url: item.url, source });
         if (candidate) result.discovered.push(candidate);

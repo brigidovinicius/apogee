@@ -10,7 +10,14 @@ const boards = {
   "jobs-elevenlabs": { company: "ElevenLabs", board: "ElevenLabs", provider: "ashby" },
   "jobs-telnyx": { company: "Telnyx", board: "telnyx54", provider: "greenhouse" },
   "jobs-oscilar": { company: "Oscilar", board: "oscilar", provider: "ashby" },
+  "jobs-workwize": { company: "Workwize", board: "workwize", provider: "greenhouse" },
 } as const;
+
+function greenhousePostingHosts(id: string) {
+  return id === "jobs-workwize"
+    ? ["job-boards.greenhouse.io", "job-boards.eu.greenhouse.io"]
+    : ["job-boards.greenhouse.io"];
+}
 
 export function jobSourceIds() { return Object.keys(boards); }
 export function jobBoard(id: string) { return boards[id as keyof typeof boards] ?? null; }
@@ -29,7 +36,7 @@ export function jobPostingUrl(id: string, input: string) {
     return u.protocol === "https:" && !u.username && !u.password && !u.port && !u.search && !u.hash &&
       (b.provider === "ashby" ? u.hostname === "jobs.ashbyhq.com" &&
         new RegExp(`^/${b.board}/[a-f0-9-]{36}(?:/application)?$`).test(u.pathname)
-        : u.hostname === "job-boards.greenhouse.io" && new RegExp(`^/${b.board}/jobs/[0-9]+$`).test(u.pathname));
+        : greenhousePostingHosts(id).includes(u.hostname) && new RegExp(`^/${b.board}/jobs/[0-9]+$`).test(u.pathname));
   } catch { return false; }
 }
 export function jobUrlPostingId(id: string, input: string) {
@@ -43,7 +50,7 @@ export function jobSource(id: string): OfficialSource {
   const ashby = b.provider === "ashby";
   return { id, name: `${b.company} — empregos`, institutionName: b.company, institutionAcronym: "",
     sourceType: "corporate_organizer", baseUrl: jobFeedUrl(id), listingUrls: [jobFeedUrl(id)],
-    allowedDomains: ashby ? ["api.ashbyhq.com", "jobs.ashbyhq.com"] : ["boards-api.greenhouse.io", "job-boards.greenhouse.io"],
+    allowedDomains: ashby ? ["api.ashbyhq.com", "jobs.ashbyhq.com"] : ["boards-api.greenhouse.io", ...greenhousePostingHosts(id)],
     allowedPathPrefixes: ashby ? [`/posting-api/job-board/${b.board}`, `/${b.board}/`]
       : [`/v1/boards/${b.board}/jobs`, `/${b.board}/jobs/`],
     extractionMode: "api", audienceScope: ["mixed"], geographicScope: [], categories: ["carreira"], priority: id === "jobs-whippy" ? 90 : 70,

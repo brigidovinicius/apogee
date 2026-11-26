@@ -1,11 +1,16 @@
 import crypto from "node:crypto";
 import { FAPESP_SOURCE_ID, fapespPostingId } from "./fapesp-source";
+import { AMAZON_INTERNSHIPS_SOURCE_ID, amazonInternshipId } from "./amazon-internships";
 
 export function canonicalOpportunityKey(sourceId: string, title: string, sourcePageUrl?: string) {
   // FAPESP reuses short fellowship titles for distinct projects. Its stable
   // numeric posting ID identifies each application independently.
   if (sourceId === FAPESP_SOURCE_ID && sourcePageUrl) {
     const postingId = fapespPostingId(sourcePageUrl);
+    if (postingId) return crypto.createHash("sha256").update(`${sourceId}|posting:${postingId}`).digest("hex");
+  }
+  if (sourceId === AMAZON_INTERNSHIPS_SOURCE_ID && sourcePageUrl) {
+    const postingId = amazonInternshipId(sourcePageUrl);
     if (postingId) return crypto.createHash("sha256").update(`${sourceId}|posting:${postingId}`).digest("hex");
   }
   const normalized = title.toLowerCase()

@@ -4,9 +4,17 @@ import type { OpportunityCandidate, OfficialSource } from "./types";
 import { isOfficialSourceUrl } from "./validate-url";
 import { eventHasNotStarted } from "./event-start";
 import { explicitDatesToNumeric } from './explicit-dates';
+import { AMAZON_INTERNSHIPS_SOURCE_ID, amazonInternshipId } from "./amazon-internships";
+
+function isAmazonInternship(candidate: Partial<OpportunityCandidate>) {
+  return candidate.officialSourceId === AMAZON_INTERNSHIPS_SOURCE_ID &&
+    candidate.benefitType === "internship" && candidate.countryCode === "BR" &&
+    typeof candidate.sourcePageUrl === "string" && Boolean(amazonInternshipId(candidate.sourcePageUrl));
+}
 
 export function deadlineIsCurrent(candidate: Pick<OpportunityCandidate, "deadlineAt" | "deadlinePrecision"> & Partial<OpportunityCandidate>, now = new Date()) {
   if (candidate.benefitType === "employment" && candidate.employment && candidate.deadlinePrecision === "not_informed") return !candidate.deadlineAt && candidate.opportunityStatus === "open";
+  if (candidate.deadlinePrecision === "not_informed" && isAmazonInternship(candidate)) return !candidate.deadlineAt && candidate.opportunityStatus === "open";
   if (candidate.deadlinePrecision === "not_informed") return !candidate.deadlineAt && candidate.categories?.includes("eventos") === true &&
     candidate.opportunityStatus === "open" && eventHasNotStarted(candidate.eventStartsAt, now);
   if (candidate.deadlinePrecision === "continuous_flow") return !candidate.deadlineAt;
@@ -44,7 +52,10 @@ export function publicationIssue(candidate: OpportunityCandidate, source: Offici
     }
     return null;
   }
-  const fields = candidate.deadlinePrecision === "not_informed" ? ["event_start", "registration_availability", "opportunity_status"] : ["deadline_at", "opportunity_status"];
+  const fields = candidate.deadlinePrecision === "not_informed"
+    ? (isAmazonInternship(candidate) ? ["application_route", "location", "registration_availability", "opportunity_status"]
+      : ["event_start", "registration_availability", "opportunity_status"])
+    : ["deadline_at", "opportunity_status"];
   for (const field of fields) {
     const evidence = candidate.evidenceJson[field];
     if (!evidence?.excerpt.trim() || !isOfficialSourceUrl(evidence.source_url, [source])) return "missing_evidence";

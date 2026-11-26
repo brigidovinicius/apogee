@@ -16,6 +16,8 @@ import { sourceCheckHours } from "./source-check-policy";
 import { fapespPostingId } from "./fapesp-source";
 import { isDiscoveredPageSource } from "./discovered-page";
 import { prepareDiscoveredPage } from "./international-discovered-page";
+import { AMAZON_INTERNSHIPS_SOURCE_ID, normalizeAmazonInternship } from "./amazon-internships";
+import { editorialRoundEvidence, normalizeEditorialRound } from "./editorial-rounds";
 
 import { EVG_SOURCE_ID, normalizeEvgCourse, type EvgPolicy } from "./normalize-evg-courses";
 
@@ -94,15 +96,29 @@ export async function recheckKnownOpportunities(source: OfficialSource, limit: n
       const statusEvidenceUrl = catalogueTerminal?.evidence.source_url ?? row.source_page_url;
       if (catalogueCandidates) candidate = catalogueCandidates.get(String(row.canonical_key)) ?? null;
       else if (stillListed) {
-        const response = await fetchOfficialResource(row.source_page_url, source);
+        const amazon = source.id === AMAZON_INTERNSHIPS_SOURCE_ID;
+        const editorial = editorialRoundEvidence(source.id);
+        const response = await fetchOfficialResource(editorial ?? row.source_page_url, source).catch((error: unknown) => {
+          if (amazon && error instanceof Error && /^Fonte oficial indisponível \(HTTP (404|410)\)$/.test(error.message)) return null;
+          throw error;
+        });
         pagesChecked += 1;
-        const text = await readText(response.body, response.contentType);
-        terminalStatus = source.id === EVG_SOURCE_ID ? null : confirmedTerminalStatus(text, String(row.title));
+        const text = response ? await readText(response.body, response.contentType) : "";
+        terminalStatus = source.id === EVG_SOURCE_ID || editorial ? null : confirmedTerminalStatus(text, String(row.title));
         if (terminalStatus) {
           const start = Math.max(0, text.search(/inscriç(?:ão|ões)|prazo/i));
           statusEvidence = text.slice(start, start + 1000);
         }
-        if (isDiscoveredPageSource(source)) {
+        if (!response) {
+          terminalStatus = "closed";
+          statusEvidence = "O anúncio foi retirado do portal oficial de vagas da Amazon.";
+        } else if (amazon) {
+          candidate = normalizeAmazonInternship(response.body.toString("utf8"), response.finalUrl ?? row.source_page_url, source);
+          if (!candidate && !terminalStatus) throw new Error("Candidatura do estágio não pôde ser confirmada");
+        } else if (editorial) {
+          candidate = normalizeEditorialRound(response.body.toString("utf8"), response.finalUrl ?? editorial, source);
+          if (!candidate) throw new Error("Calendário oficial da edição não confirmado");
+        } else if (isDiscoveredPageSource(source)) {
           const prepared = await prepareDiscoveredPage(response.body.toString("utf8"), source, () => { pagesChecked += 1; return true; });
           candidate = 'candidate' in prepared ? prepared.candidate : null;
         }

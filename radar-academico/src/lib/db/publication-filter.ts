@@ -9,6 +9,10 @@ export const knownEventStart = `case
   else null end`;
 
 export const openDeadlinePredicate = `((o.benefit_type='employment' and o.deadline_precision='not_informed' and o.deadline_at is null and public.radar_job_current(o.employment,coalesce(o.last_source_check_at,o.verified_at))) or (o.deadline_precision='continuous_flow' and o.deadline_at is null)
+  or (o.official_source_id='amazon-brasil-estagios' and o.benefit_type='internship' and o.country_code='BR'
+    and o.deadline_precision='not_informed' and o.deadline_at is null and o.opportunity_status='open'
+    and coalesce(o.last_source_check_at,o.verified_at) > now()-interval '48 hours'
+    and coalesce(o.evidence_json->'registration_availability'->>'excerpt','')<>'')
   or (o.deadline_precision='not_informed' and o.deadline_at is null and 'eventos'=any(o.categories)
     and o.opportunity_status='open'
     and coalesce(o.evidence_json->'event_start'->>'excerpt','')<>''
