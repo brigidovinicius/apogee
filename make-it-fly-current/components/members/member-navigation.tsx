@@ -34,7 +34,7 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
     }
   }}>
     <a href="#conteudo-membro" className={styles.skip}>Pular navegação de membros</a>
-    <button ref={toggle} className={styles.toggle} type="button" aria-expanded={open} aria-controls="navegacao-membro" onClick={() => setOpen(current => !current)}>
+    <button ref={toggle} className={styles.toggle} data-ap-button="secondary" type="button" aria-expanded={open} aria-controls="navegacao-membro" onClick={() => setOpen(current => !current)}>
       {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />} Menu de membros
     </button>
     <div id="navegacao-membro" className={styles.navigation} data-open={open} onClick={event => {

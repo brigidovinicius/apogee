@@ -23,12 +23,13 @@ export function SaveOpportunityButton({id,title}:{id:string;title:string}) {
     const gate = context.state.href.split('?')[0];
     const next = calendarSavePath(id, context.returnTo);
     const label = gate === '/membros/entrar' ? 'Entrar para salvar' : gate === '/membros/radar/acesso' ? 'Ver acesso à agenda' : 'Continuar para salvar';
-    return <Link data-behavior-action="save" className={styles.button} href={gate + '?next=' + encodeURIComponent(next)} prefetch={false} aria-label={label + ' · ' + title}>{label}</Link>;
+    return <Link data-behavior-action="save" className={styles.button} data-ap-button={context.returnTo.startsWith("/membros/") ? "secondary" : undefined} href={gate + '?next=' + encodeURIComponent(next)} prefetch={false} aria-label={label + ' · ' + title}>{label}</Link>;
   }
   return <ReadySaveButton context={context} id={id} title={title}/>;
 }
 function ReadySaveButton({context,id,title}:{context:SaveContext;id:string;title:string}) {
   const router=useRouter();
+  const inMembers=context.returnTo.startsWith("/membros/");
   const saved=context?.saved.has(id)??false;
   const [message,action,pending]=useActionState(async()=>{
     let result;
@@ -38,8 +39,8 @@ function ReadySaveButton({context,id,title}:{context:SaveContext;id:string;title
     return result.error;
   },'');
   return <div><form action={action} data-behavior-action={saved?"remove_saved":"save"} className={styles.form}>
-    <button className={styles.button} type="submit" disabled={pending} aria-pressed={saved} aria-label={(saved?'Remover ':'Salvar ')+title+(saved?' da minha agenda':' na minha agenda')}>{pending?'Salvando…':saved?'Salvo · remover':'Salvar na minha agenda'}</button>
+    <button className={styles.button} data-ap-button={inMembers ? "secondary" : undefined} type="submit" disabled={pending} aria-pressed={saved} aria-label={(saved?'Remover ':'Salvar ')+title+(saved?' da minha agenda':' na minha agenda')}>{pending?'Salvando…':saved?'Salvo · remover':'Salvar na minha agenda'}</button>
     {message&&<span role="status" className={styles.message}>{message}</span>}
-    {saved&&<span className={styles.message}><Link href="/membros/meu-calendario">Ver minha agenda</Link>{' · '}<Link href={googleCalendarReturnPath(context.returnTo)}>Configurar Google Agenda</Link></span>}
-  </form>{context.state.kind==='ready'&&context.state.collections&&<AddToCollection id={id} collections={context.state.collections}/>}</div>;
+    {saved&&<span className={styles.message} data-ap-prose=""><Link href="/membros/meu-calendario">Ver minha agenda</Link>{' · '}<Link href={googleCalendarReturnPath(context.returnTo)}>Configurar Google Agenda</Link></span>}
+  </form>{context.state.kind==='ready'&&context.state.collections&&<AddToCollection id={id} collections={context.state.collections} inMembers={inMembers}/>}</div>;
 }

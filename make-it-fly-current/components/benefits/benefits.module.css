@@ -146,9 +146,9 @@
 }
 .root[data-ap-benefits] [role="search"] svg { color: var(--ap-muted); }
 .root[data-ap-benefits] [role="search"] input::placeholder { color: var(--ap-muted); }
-.root[data-ap-benefits] [role="search"] button,
-.root[data-ap-benefits] .offerFooter a.offerLink,
-.root[data-ap-benefits] .detail .primary {
+.root[data-ap-benefits] [role="search"] button:where(:not([data-ap-button])),
+.root[data-ap-benefits] .offerFooter a.offerLink:where(:not([data-ap-button])),
+.root[data-ap-benefits] .detail .primary:where(:not([data-ap-button])) {
   background: var(--ap-primary-fill);
   color: var(--ap-on-navy);
   border: 1px solid var(--ap-primary-edge);

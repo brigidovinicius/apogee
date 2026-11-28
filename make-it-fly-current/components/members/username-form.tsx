@@ -21,7 +21,7 @@ export function UsernameForm({ next, name, username }: { next: string; name: str
           spellCheck={false} required minLength={3} maxLength={30} defaultValue={state.values?.username ?? username} />}
       </Field>
       <div className={styles.actions}>
-        <button className={styles.primary} type="submit" disabled={pending}>
+        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>
           {pending ? "Salvando…" : "Concluir cadastro"} <span aria-hidden>→</span>
         </button>
       </div>

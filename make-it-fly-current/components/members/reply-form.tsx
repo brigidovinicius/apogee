@@ -15,7 +15,7 @@ export function ReplyForm({ topic }: { topic: string }) {
         {(props) => <textarea {...props} name="body" required rows={6} maxLength={10000} defaultValue={state.values?.body} />}
       </Field>
       <div className={styles.actions}>
-        <button className={styles.primary} type="submit" disabled={pending}>
+        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>
           {pending ? "Enviando…" : "Responder"} <span aria-hidden>→</span>
         </button>
       </div>

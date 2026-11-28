@@ -18,7 +18,7 @@ export function TopicForm({ category }: { category: string }) {
         {(props) => <textarea {...props} name="body" required rows={8} maxLength={10000} defaultValue={state.values?.body} />}
       </Field>
       <div className={styles.actions}>
-        <button className={styles.primary} type="submit" disabled={pending}>
+        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>
           {pending ? "Publicando…" : "Publicar tópico"} <span aria-hidden>→</span>
         </button>
       </div>

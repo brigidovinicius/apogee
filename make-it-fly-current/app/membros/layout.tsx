@@ -13,7 +13,7 @@ export default function MembersLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader current="members" compact />
-      <main className={styles.page} id="experiencia">{children}</main>
+      <main className={styles.page} id="experiencia" data-ap-member-content="">{children}</main>
       <footer className={styles.memberFooter}>
         <Link href="/">Voltar ao site</Link>
         <nav aria-label="Ajuda e termos"><Link href="/membros/suporte">Suporte</Link><Link href="/privacidade">Privacidade</Link><Link href="/termos">Termos de uso</Link></nav>

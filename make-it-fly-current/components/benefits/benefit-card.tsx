@@ -31,7 +31,7 @@ export function BenefitCard({ benefit, validity, detailSearch = "" }: { benefit:
           <span className={styles.validity}>{validity}</span>
           {benefit.provider_label && <span className={styles.provider}>{benefit.provider_label}</span>}
         </div>
-        <Link href={href} className={styles.offerLink} aria-label={`Ver condições da oferta: ${benefit.name}`}>
+        <Link href={href} className={styles.offerLink} data-ap-button="primary" aria-label={`Ver condições da oferta: ${benefit.name}`}>
           Ver condições
         </Link>
       </div>

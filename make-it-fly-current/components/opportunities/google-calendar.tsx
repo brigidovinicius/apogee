@@ -13,7 +13,7 @@ const errors: Record<string,string> = {
 };
 function Submit({children}: {children:React.ReactNode}) {
   const { pending } = useFormStatus();
-  return <button className={styles.action} disabled={pending}>{pending?"Aguarde…":children}</button>;
+  return <button className={styles.action} data-ap-button="secondary" disabled={pending}>{pending?"Aguarde…":children}</button>;
 }
 export function GoogleCalendar({status,result,returnTo}: {
   status:{configured:boolean;connected:boolean;lastSync:string|null;error:string|null;retryAt?:string|null;paused?:boolean;emailVerificationRequired?:boolean};
@@ -30,7 +30,7 @@ export function GoogleCalendar({status,result,returnTo}: {
     <p>Você pode conectar o Google Agenda mesmo se entrou por e-mail e senha.</p>
     <p>Ao conectar, as oportunidades que você já salvou e suas etapas serão sincronizadas no calendário da Apogee no Google Agenda.</p>
     <p><a href="/privacidade#google-agenda">Como seus dados são usados na conexão Google</a></p>
-    {!status.configured ? <><p>A conexão com o Google Agenda ainda precisa ser configurada neste ambiente.</p><button className={styles.action} disabled>Conectar Google Agenda</button></> : <>
+    {!status.configured ? <><p>A conexão com o Google Agenda ainda precisa ser configurada neste ambiente.</p><button className={styles.action} data-ap-button="secondary" disabled>Conectar Google Agenda</button></> : <>
       <p>O Apogee solicita acesso somente aos calendários que ele cria.</p>
       {message && <p role="status">{message}</p>}
       {!status.connected && <p><strong>Google Agenda não conectado.</strong> Seus eventos ficam salvos na Apogee enquanto você escolhe conectar.</p>}

@@ -70,7 +70,7 @@ function GoogleAuth({ next, errorMessage, requestSignUp = false }: GoogleAuthPro
         <span />
       </div>
       <FormMessage message={message ?? errorMessage} />
-      <button className={styles.googleButton} type="button" disabled={pending} onClick={continueWithGoogle}>
+      <button className={styles.googleButton} data-ap-button="secondary" type="button" disabled={pending} onClick={continueWithGoogle}>
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M21.35 12.24c0-.71-.06-1.39-.18-2.04H12v3.86h5.24a4.48 4.48 0 0 1-1.94 2.94v2.5h3.14c1.84-1.7 2.91-4.2 2.91-7.26Z" />
           <path fill="#34A853" d="M12 21.75c2.63 0 4.84-.87 6.46-2.36L15.32 17a5.82 5.82 0 0 1-8.67-3.06H3.4v2.58A9.76 9.76 0 0 0 12 21.75Z" />
@@ -107,7 +107,7 @@ export function SignInForm({ next, googleError }: { next: string; googleError?: 
         <Link href={`/membros/esqueci-senha?next=${encodeURIComponent(next)}`}>Esqueci minha senha</Link>
       </div>
       <div className={styles.actions}>
-        <button className={styles.primary} type="submit" disabled={!hydrated || pending}>
+        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={!hydrated || pending}>
           {pending ? "Entrando…" : "Entrar"} <span aria-hidden>→</span>
         </button>
       </div>
@@ -157,7 +157,7 @@ export function SignUpForm({ next, googleError }: { next: string; googleError?: 
         )}
       </Field>
       <div className={styles.actions}>
-        <button className={styles.primary} type="submit" disabled={pending}>
+        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>
           {pending ? "Criando conta…" : "Criar conta"} <span aria-hidden>→</span>
         </button>
       </div>

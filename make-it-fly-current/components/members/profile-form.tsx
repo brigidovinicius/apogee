@@ -66,7 +66,7 @@ function AvatarEditor({ name, userId, initialImage }: { name: string; userId: st
         <form onSubmit={upload} className={styles.avatarUploadForm}>
           <label htmlFor="profile-image">Escolher foto</label>
           <input id="profile-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
-          <button className={styles.primary} type="submit" disabled={busy}>{busy ? "Aguarde…" : "Enviar foto"}</button>
+          <button data-ap-button="secondary" type="submit" disabled={busy}>{busy ? "Aguarde…" : "Enviar foto"}</button>
         </form>
         {memberAvatarUrl(image, userId) ? (
           <button className={styles.linkButton} type="button" onClick={remove} disabled={busy}>Remover foto</button>
@@ -94,7 +94,7 @@ export function ProfileForm({ name, userId, bio, image }: { name: string; userId
         {(props) => <textarea {...props} name="bio" rows={5} maxLength={500} defaultValue={state.values?.bio ?? bio} />}
       </Field>
       <div className={styles.actions}>
-        <button className={styles.primary} type="submit" disabled={pending}>
+        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>
           {pending ? "Salvando…" : "Salvar perfil"} <span aria-hidden>→</span>
         </button>
       </div>

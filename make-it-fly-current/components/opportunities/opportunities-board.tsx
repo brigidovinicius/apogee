@@ -65,6 +65,7 @@ const formatDate = (date: string) =>
 export function OpportunitiesBoard({ opportunities, management = false, showCalendarLink = false, editorialFeed = false, catalogue, publicCatalogue = false }: OpportunityBoardProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const memberControls = pathname === "/membros/oportunidades";
   const searchParams = useSearchParams();
   const catalogueParams = new URLSearchParams(searchParams.toString());
   const catalogueQuery = publicCatalogue ? radarCatalogueQuery(catalogueParams) : "";
@@ -179,22 +180,22 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
             <label htmlFor="opportunity-query">Buscar oportunidade, emprego ou instituição</label>
             <input key={filters.query ?? ""} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={filters.query ?? ""} placeholder="Ex.: FDE, tecnologia, USP" />
             <OpportunitySearchSuggestions id="opportunity-search-suggestions" />
-            <button type="submit">Buscar</button>
+            <button data-ap-button={memberControls ? "primary" : undefined} type="submit">Buscar</button>
           </form>
       </div>
 
       <nav className={styles.categoryNavigation} aria-label="Categorias de oportunidades">
-        <button type="button" aria-current={!filters.category ? "page" : undefined}
+        <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={!filters.category ? "page" : undefined}
           className={!filters.category ? styles.activeCategory : undefined}
           onClick={() => updateFilters({ ...filters, category: null })}>Todas</button>
         {[...OPPORTUNITY_CATEGORIES].sort((a, b) => OPPORTUNITY_CATEGORY_PRIORITY.indexOf(a.id) - OPPORTUNITY_CATEGORY_PRIORITY.indexOf(b.id)).map(({ id, label }) => (
-          <button key={id} type="button" aria-current={filters.category === id ? "page" : undefined}
+          <button key={id} type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={filters.category === id ? "page" : undefined}
             className={filters.category === id ? styles.activeCategory : undefined}
             onClick={() => updateFilters({ ...filters, category: id })}>
             {label} <span>({coverage.byCategory[id]})</span>
           </button>
         ))}
-        <button type="button" aria-current={filters.category === "vestibular" ? "page" : undefined}
+        <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={filters.category === "vestibular" ? "page" : undefined}
           className={filters.category === "vestibular" ? styles.activeCategory : undefined}
           onClick={() => updateFilters({ ...filters, category: "vestibular" })}>
           Ingresso por vestibular <span>({coverage.byCategory.vestibular})</span>
@@ -202,11 +203,11 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
       </nav>
 
       <div className={styles.jobShortcuts} role="group" aria-label="Filtros rápidos de empregos">
-        <button type="button" aria-pressed={!filters.kind && !filters.workplace && !filters.brazilJobs}
+        <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={!filters.kind && !filters.workplace && !filters.brazilJobs}
           onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "all"))}>Todos os tipos</button>
-        <button type="button" aria-pressed={filters.kind === "Emprego" && !filters.workplace && !filters.brazilJobs}
+        <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.kind === "Emprego" && !filters.workplace && !filters.brazilJobs}
           onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "jobs"))}>Empregos</button>
-        <button type="button" aria-pressed={filters.kind === "Emprego" && filters.workplace === "remote" && filters.brazilJobs === true}
+        <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.kind === "Emprego" && filters.workplace === "remote" && filters.brazilJobs === true}
           onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "remote-brazil"))}>Empregos remotos para o Brasil</button>
       </div>
 
@@ -386,7 +387,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
         <div className={styles.grid}>
           {entries.slice(0, visibleLimit).map((entry) => entry.type === "admission"
             ? <AdmissionProcessCard key={entry.id} group={entry.group} management={management} detailHref={detailHref} publicCatalogue={publicCatalogue} />
-            : <OpportunityCard key={entry.id} opportunity={entry.opportunity} management={management} detailHref={detailHref(entry.opportunity)} detailLabel={publicCatalogue ? "Ver resumo" : undefined} />)}
+            : <OpportunityCard key={entry.id} opportunity={entry.opportunity} management={management} detailHref={detailHref(entry.opportunity)} detailLabel={publicCatalogue ? "Ver resumo" : undefined} inMembers={memberControls} />)}
         </div>
       ) : total === 0 ? (
         <div className={styles.empty} role="status">
@@ -423,7 +424,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   );
 }
 
-export function OpportunityCard({ opportunity, management = false, detailed = management, detailHref, detailLabel = "Ver detalhes", showTitle = true, recommendation }: {
+export function OpportunityCard({ opportunity, management = false, detailed = management, detailHref, detailLabel = "Ver detalhes", showTitle = true, recommendation, inMembers = false }: {
   opportunity: StudentOpportunity;
   management?: boolean;
   detailed?: boolean;
@@ -431,6 +432,7 @@ export function OpportunityCard({ opportunity, management = false, detailed = ma
   detailLabel?: string;
   showTitle?: boolean;
   recommendation?: React.ReactNode;
+  inMembers?: boolean;
 }) {
   const actionLabel = detailed ? "Ver página oficial e inscrição" : detailLabel;
   return (
@@ -488,7 +490,7 @@ export function OpportunityCard({ opportunity, management = false, detailed = ma
           {actionLabel}{detailed && <ArrowUpRight size={16} aria-hidden="true" />}
         </Link>
         {!management&&!detailed&&<SaveOpportunityButton id={opportunity.id} title={opportunity.title}/>}
-        <ShareButton title={interfaceText(displayOpportunityTitle(opportunity.title))} path={publicOpportunityPath(opportunity)} compact />
+        <ShareButton title={interfaceText(displayOpportunityTitle(opportunity.title))} path={publicOpportunityPath(opportunity)} compact inMembers={inMembers} />
       </div>
       {management ? <Link className={styles.externalLink} href={`/admin/radar?editar=${encodeURIComponent(opportunity.id.replace(/^radar-/, ""))}`}>Editar ou excluir</Link> : null}
     </article>

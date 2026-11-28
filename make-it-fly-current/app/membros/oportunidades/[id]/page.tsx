@@ -37,14 +37,14 @@ export default async function OpportunityDetailPage({ params, searchParams }: {
       {result.quota ? <MonthlyQuota quota={result.quota} area="Radar" next={detailPath} /> : null}
       {result.opportunity ? <>
         <RadarAmplitude key={id} view="radar_detail_viewed" memberId={result.member.id} />
-        <OpportunityCard opportunity={result.opportunity} detailed />
-        {hasCalendar ? <form data-behavior-action={saved ? "remove_saved" : "save"} action={toggleSaved.bind(null,id,saved)}><button className={styles.primary}>{saved ? "Remover dos salvos" : "Salvar no meu calendário"}</button><Link href="/membros/meu-calendario"> Meu calendário</Link></form> : null}
+        <OpportunityCard opportunity={result.opportunity} detailed inMembers />
+        {hasCalendar ? <form data-behavior-action={saved ? "remove_saved" : "save"} action={toggleSaved.bind(null,id,saved)}><button data-ap-button="secondary">{saved ? "Remover dos salvos" : "Salvar no meu calendário"}</button><Link href="/membros/meu-calendario"> Meu calendário</Link></form> : null}
         {result.opportunity.discovery?.editions.map(edition=><section key={edition.id}><h2 data-ap-heading="">{edition.name}</h2><ol>{edition.stages.map(stage=><li key={stage.id}><strong>{stage.name}</strong>: <time dateTime={stage.start}>{formatCalendarDate(stage.start)}</time>{stage.end ? <> a <time dateTime={stage.end}>{formatCalendarDate(stage.end)}</time></> : null} · <a data-behavior-action="official_link" href={stage.sourceUrl} target="_blank" rel="noopener noreferrer">Fonte oficial</a></li>)}</ol></section>)}
       </> : result.status === "purchase" ? <p><Link href={`/membros/radar/acesso?next=${encodeURIComponent(detailPath)}`}>Já tenho acesso ao Radar</Link></p> : <section className={styles.panel} aria-labelledby="free-detail-title">
         <h2 data-ap-heading="" id="free-detail-title">Consultar detalhes</h2>
         <p>Abrir usa uma consulta do Radar. Reabrir no mesmo mês não usa outra.</p>
         <form action={openFreeOpportunity.bind(null, id, radarDetailQuery(query))}>
-          <button className={styles.primary} type="submit">Usar consulta gratuita</button>
+          <button className={styles.primary} data-ap-button="primary" type="submit">Usar consulta gratuita</button>
         </form>
       </section>}
 

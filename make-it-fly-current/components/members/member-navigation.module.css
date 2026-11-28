@@ -8,12 +8,12 @@
 .resources { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #31465b; }
 .resources summary { padding: .75rem; cursor: pointer; color: #c4d3e1; min-height: 44px; }
 .sidebar :is(a,button,summary):focus-visible { outline: 2px solid #b9d3ee; outline-offset: 2px; }
-.toggle { display: none; }
+.toggle[data-ap-button] { display: none; }
 .skip { position: absolute; top: 0; left: 0; transform: translateY(-200vh); }
 .skip:focus { transform: none; z-index: 3; background: #b9d3ee; color: #07182d; padding: .75rem; }
 @media (max-width: 900px) {
   .sidebar { position: static; }
-  .toggle { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 48px; padding: .75rem 1rem; border: 1px solid #58718a; border-radius: .35rem; background: #10263b; color: #f4f8fc; font: inherit; text-align: left; cursor: pointer; }
+  .toggle[data-ap-button] { display: flex; justify-content: flex-start; gap: .75rem; width: 100%; min-height: 48px; padding: .75rem 1rem; text-align: left; }
   .navigation { display: none; max-height: none; padding: 1rem .25rem .25rem; }
   .navigation[data-open="true"] { display: block; }
 }

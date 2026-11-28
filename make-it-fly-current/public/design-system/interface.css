@@ -81,6 +81,82 @@ html [data-ap-interface][data-ap-theme=escuro] header[data-tone] [class*="brand_
 html [data-ap-interface][data-ap-theme=escuro] header[data-tone] [class*="brand__"] img[src*="white"] {filter:none;}
 html [data-ap-interface] :is(a,button,select,input,summary):focus-visible {outline:3px solid var(--ap-focus);outline-offset:3px;}
 
+/* Member actions use solid fills and a distinct boundary on both page and card surfaces. */
+html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu]) {
+  --ap-member-control-edge: #647f9a;
+  --ap-member-primary-fill: light-dark(#16446a, #b9d3ee);
+  --ap-member-primary-hover: light-dark(#1c527d, #d0e3f5);
+  --ap-member-primary-pressed: light-dark(#103651, #a3c3e5);
+  --ap-member-primary-text: light-dark(#fff, var(--ap-navy));
+}
+html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
+  :is(a, button, summary):is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]) {
+  min-inline-size: var(--ap-control-height);
+  min-height: var(--ap-control-height);
+  border: 1px solid var(--ap-member-control-edge);
+  color: var(--ap-member-action-text, var(--ap-text));
+  background: var(--ap-member-action-fill, var(--ap-surface));
+  box-shadow: none;
+  font: 600 .875rem/1.35 var(--ap-font);
+  text-decoration: none;
+}
+html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu]) [data-ap-button="primary"] {
+  --ap-member-action-fill: var(--ap-member-primary-fill);
+  --ap-member-action-hover: var(--ap-member-primary-hover);
+  --ap-member-action-pressed: var(--ap-member-primary-pressed);
+  --ap-member-action-text: var(--ap-member-primary-text);
+}
+[data-ap-member-content] summary[data-ap-button="secondary"] {
+  display: list-item;
+  list-style-position: inside;
+  padding-inline: 1rem;
+}
+html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
+  :is([data-ap-button="secondary"]:is([aria-pressed="true"], [aria-expanded="true"]), [data-ap-chip][aria-pressed="true"],
+    [data-ap-chip][aria-current="page"], details[open] > summary[data-ap-button="secondary"]) {
+  --ap-member-action-fill: light-dark(#d9e8f8, #284763);
+  --ap-member-action-hover: light-dark(#cde0f4, #305474);
+  --ap-member-action-pressed: light-dark(#c0d8ee, #23405c);
+  font-weight: 650;
+}
+html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
+  :is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]):hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--ap-member-action-hover, var(--ap-frost));
+}
+html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
+  :is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]):active:not(:disabled, [aria-disabled="true"]) {
+  background: var(--ap-member-action-pressed, light-dark(#dbe7f4, #2d4965));
+}
+html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
+  :is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]):is(:disabled, [aria-disabled="true"]) {
+  color: var(--ap-muted);
+  background: var(--ap-section);
+  opacity: 1;
+  cursor: not-allowed;
+}
+[data-ap-member-content] :is(p, [data-blog-article-sources], [data-ap-prose])
+  a:any-link:not(:where([data-ap-button], [data-ap-chip])) {
+  text-decoration-line: underline;
+  text-decoration-thickness: .08em;
+  text-underline-offset: .18em;
+  text-decoration-skip-ink: auto;
+}
+[data-ap-member-content] :is(p, [data-blog-article-sources], [data-ap-prose])
+  a:any-link:not(:where([data-ap-button], [data-ap-chip])):hover {
+  text-decoration-thickness: .13em;
+}
+html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
+  :is([data-ap-button], [data-ap-chip], :is(p, [data-blog-article-sources], [data-ap-prose]) a[href]):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #154b7a;
+}
+@media (forced-colors: active) {
+  html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
+    :is([data-ap-button], [data-ap-chip], :is(p, [data-blog-article-sources], [data-ap-prose]) a[href]):focus-visible {
+    outline-color: Highlight;
+  }
+}
 
 html [data-ap-interface] #opportunity-filter-panel {position:relative;isolation:isolate;}
 html [data-ap-interface] #opportunity-filter-panel :is(select,input:not([type=checkbox])) {background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-line);}

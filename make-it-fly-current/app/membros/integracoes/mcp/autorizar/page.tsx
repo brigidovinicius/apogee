@@ -39,8 +39,8 @@ export default async function McpConsentPage({ searchParams }: { searchParams: P
       <p>Sua escolha gratuita não será consumida pelo aplicativo. Você poderá revogar o acesso em Conexões de IA na área de membros.</p>
       <form action={decideMcpConsent} className={styles.form}>
         <input type="hidden" name="oauth_query" value={query} />
-        <button className={styles.primary} type="submit" name="decision" value="allow">Autorizar estas permissões</button>
-        <button className={styles.linkButton} type="submit" name="decision" value="deny">Cancelar</button>
+        <button data-ap-button="primary" type="submit" name="decision" value="allow">Autorizar estas permissões</button>
+        <button data-ap-button="secondary" type="submit" name="decision" value="deny">Cancelar</button>
       </form>
     </div>
   </div>;

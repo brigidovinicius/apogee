@@ -18,7 +18,7 @@ export function ForgotPasswordForm({ next }: { next: string }) {
       {props => <input {...props} name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={state.values?.email} />}
     </Field>
     <div className={styles.actions}>
-      <button className={styles.primary} type="submit" disabled={pending}>{pending ? "Enviando…" : "Enviar link de recuperação"}</button>
+      <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>{pending ? "Enviando…" : "Enviar link de recuperação"}</button>
     </div>
   </form>;
 }
@@ -36,7 +36,7 @@ export function ResetPasswordForm({ token, next }: { token: string; next: string
       {props => <input {...props} name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} />}
     </Field>
     <div className={styles.actions}>
-      <button className={styles.primary} type="submit" disabled={pending}>{pending ? "Salvando…" : "Salvar nova senha"}</button>
+      <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>{pending ? "Salvando…" : "Salvar nova senha"}</button>
     </div>
   </form>;
 }

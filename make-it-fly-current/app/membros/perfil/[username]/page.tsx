@@ -40,7 +40,7 @@ export default async function ProfilePage({ params }: Props) {
           </div>
         </div>
         {isOwn ? (
-          <Link className={styles.primaryLight} href="/membros/perfil/editar">
+          <Link data-ap-button="primary" href="/membros/perfil/editar">
             Editar perfil
           </Link>
         ) : null}

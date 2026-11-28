@@ -9,6 +9,7 @@ import { CalendarPeriodFields } from './calendar-period-fields';
 import styles from './calendar.module.css';
 
 export function CalendarFilters({filters,items,path,hidden={}}:{filters:FilterValues;items:readonly StudentOpportunity[];path:string;hidden?:Record<string,string>}) {
+  const inMembers=path === "/membros/meu-calendario";
   const citiesByState:Record<string,string[]>=Object.fromEntries(Object.entries(SEARCH_CITIES_BY_STATE).map(([state,cities])=>[state,[...new Set([...cities,...items.filter(i=>i.stateCode===state).flatMap(i=>i.cityName?[i.cityName]:[])])].sort()]));
   const fields=[
     {name:'area',label:'Área',value:filters.area,options:Object.entries(AREAS)},
@@ -41,11 +42,11 @@ export function CalendarFilters({filters,items,path,hidden={}}:{filters:FilterVa
         <CalendarLocationFields initialState={filters.stateCode??''} initialCity={filters.cityName??''} citiesByState={citiesByState}/>
         <label>Formato<select name="formato" defaultValue={filters.format??''}><option value="">Todos os formatos</option><option value="online">Online</option><option value="presencial">Presencial</option><option value="hibrido">Híbrido</option></select></label>
       </div>
-      <details className={styles.advancedFilters}><summary>Mais filtros{active.length?' ('+active.length+')':''}</summary><div className={styles.filterAdvanced}>
+      <details className={styles.advancedFilters}><summary data-ap-button={inMembers ? "secondary" : undefined}>Mais filtros{active.length?' ('+active.length+')':''}</summary><div className={styles.filterAdvanced}>
         {!hidden.calendario&&<label>Calendário<select name="calendario" defaultValue={filters.calendar??''}><option value="">Todos</option>{CALENDARS.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>}
         {fields.map(f=><label key={f.name}>{f.label}<select name={f.name} defaultValue={f.value??''}><option value="">Todas as opções</option>{f.options.map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>)}
       </div></details>
-      <div className={styles.filterActions}><button type="submit">Aplicar filtros</button><Link data-behavior-filter="cleared" href={path+(new URLSearchParams(hidden).size?'?'+new URLSearchParams(hidden):'')}>Limpar filtros</Link></div>
+      <div className={styles.filterActions}><button data-ap-button={inMembers ? "primary" : undefined} type="submit">Aplicar filtros</button><Link data-behavior-filter="cleared" href={path+(new URLSearchParams(hidden).size?'?'+new URLSearchParams(hidden):'')}>Limpar filtros</Link></div>
     </form>
     {!!chips.length&&<ul className={styles.filterChips} aria-label="Filtros aplicados">{chips.map(chip=>{
       const params=new URLSearchParams(current);params.delete(chip.name);if(chip.name==='uf')params.delete('cidade');

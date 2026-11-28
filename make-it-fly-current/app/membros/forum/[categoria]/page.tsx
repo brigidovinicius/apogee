@@ -45,7 +45,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           <h1 className={styles.title}>{interfaceText(category.name)}</h1>
           {category.description ? <p className={styles.lead}>{interfaceText(category.description)}</p> : null}
         </div>
-        <Link className={styles.primaryLight} href={`${basePath}/novo`}>
+        <Link data-ap-button="primary" href={`${basePath}/novo`}>
           Novo tópico <span aria-hidden>+</span>
         </Link>
       </header>

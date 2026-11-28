@@ -52,7 +52,7 @@ export default async function RadarForYouPage() {
             <div className={personal.recommendations}>
               {matches.map(({ opportunity, reason, checkRequirements }) => (
                 <div key={opportunity.id} className={personal.recommendation}>
-                  <OpportunityCard opportunity={opportunityCardData(opportunity)}
+                  <OpportunityCard opportunity={opportunityCardData(opportunity)} inMembers
                     detailHref={opportunityDetailPath(opportunity.id, fromRecommendations)}
                     recommendation={<p className={personal.reason}>{reason}{checkRequirements ? " Confira os requisitos na ficha." : ""}</p>} />
                   <form action={dismissRecommendation.bind(null, opportunity.id)}>

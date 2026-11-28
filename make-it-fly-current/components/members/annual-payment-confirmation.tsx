@@ -30,6 +30,6 @@ export function AnnualPaymentConfirmation() {
         ? "Seu acesso será liberado automaticamente quando o pagamento for confirmado. Você pode voltar depois ou consultar o suporte. Não é necessário pagar novamente."
         : "Esta página se atualiza automaticamente. Assim que o pagamento for confirmado, você poderá abrir seus recursos por aqui."}</p>
     </div>
-    {waitingLonger ? <button type="button" className={styles.annualSecondary} onClick={() => router.refresh()}>Verificar confirmação</button> : null}
+    {waitingLonger ? <button type="button" className={styles.annualSecondary} data-ap-button="secondary" onClick={() => router.refresh()}>Verificar confirmação</button> : null}
   </div>;
 }

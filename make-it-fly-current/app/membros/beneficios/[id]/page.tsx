@@ -45,7 +45,7 @@ export default async function BenefitDetailPage({ params, searchParams }: { para
         Boolean(quota?.remaining) && <section className={`${styles.card} ${styles.detail}`}><h2 data-ap-heading="">Consultar condições</h2>
           <p>Abrir usa uma consulta de Benefícios. Reabrir no mesmo mês não usa outra.</p>
           <form action={openFreeBenefit.bind(null, id, { q: query, categoria: category, publico: audience })}>
-            <button type="submit" className={shared.primary}>Usar consulta gratuita</button>
+            <button type="submit" className={shared.primary} data-ap-button="primary">Usar consulta gratuita</button>
           </form></section>}
     </div></MemberWorkspace>;
   }

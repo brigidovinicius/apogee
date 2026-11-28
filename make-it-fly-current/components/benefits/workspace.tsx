@@ -42,7 +42,7 @@ export async function BenefitsWorkspace({ view = "catalogue", params = {} }: { v
           <label>{view === "catalogue" ? "Buscar oferta" : "Buscar nos salvos"}<div className={navigation.searchInput}><Search size={18} aria-hidden="true" /><input id="benefit-search" type="search" name="q" defaultValue={query} placeholder="Ferramenta ou fornecedor" maxLength={100} /></div></label>
           <label>Categoria<select name="categoria" defaultValue={category}><option value="">Todas as categorias</option>{categories.map(c => <option key={c.id} value={c.slug}>{c.name} ({c.count})</option>)}</select></label>
           <label>Público<select name="publico" defaultValue={audience}><option value="">Todos os públicos</option>{Object.entries(BENEFIT_AUDIENCES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-          <button type="submit">Buscar</button>{filtered && benefits.length > 0 && <Link href={BENEFIT_PATHS[view]}>Limpar filtros</Link>}
+          <button data-ap-button="primary" type="submit">Buscar</button>{filtered && benefits.length > 0 && <Link href={BENEFIT_PATHS[view]}>Limpar filtros</Link>}
         </form>
         {view === "catalogue" && categories.length > 0 && <nav aria-label="Acesso rápido por categoria" className={styles.quickCategories}>
           <Link href={benefitNavigation({ q: query, publico: audience }, view).listHref} aria-current={!category ? "page" : undefined}>Todas</Link>

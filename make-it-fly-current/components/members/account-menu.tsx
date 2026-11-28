@@ -44,7 +44,7 @@ export function AccountProvider({ account, children }: { account: AccountIdentit
 
 function SignOutButton() {
   const { pending } = useFormStatus();
-  return <button className={styles.signOut} type="submit" disabled={pending} aria-label="Sair da conta">
+  return <button className={styles.signOut} data-ap-button="secondary" type="submit" disabled={pending} aria-label="Sair da conta">
     <LogOut size={17} aria-hidden="true" />{pending ? "Saindo…" : "Sair da conta"}
   </button>;
 }
@@ -80,7 +80,7 @@ export function AccountMenu({ fallback }: { fallback: ReactNode }) {
       details.current.querySelector("summary")?.focus();
     }
   }}>
-    <summary><AreaIcon area="perfil" /><span>Minha conta</span><ChevronDown className={styles.chevron} size={14} aria-hidden="true" /></summary>
+    <summary data-ap-button="secondary"><AreaIcon area="perfil" /><span>Minha conta</span><ChevronDown className={styles.chevron} size={14} aria-hidden="true" /></summary>
     <div className={styles.panel}>
       <p className={styles.identity}>{account.name}<span>@{account.username}</span></p>
       <nav aria-label="Minha conta">

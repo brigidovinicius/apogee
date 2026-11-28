@@ -72,7 +72,7 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
     <Content id={member ? undefined : "experiencia"} tabIndex={-1} className={styles.articleMain}>
       <nav className={styles.breadcrumb} aria-label="Localização"><Link href={basePath}>Blog</Link><span aria-hidden>/</span><span>{categoryLabel(post.category)}</span></nav>
       <header className={styles.articleHeader}><p className={styles.eyebrow}>{categoryLabel(post.category)} / Apogee</p><h1>{interfaceText(post.title)}</h1><p className={styles.articleLead}>{interfaceText(post.excerpt)}</p><div className={styles.articleByline}><span>Por {interfaceText(post.authorName)}</span>{date ? <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time> : null}</div></header>
-      <div className={styles.shareRow}><ShareButton title={`${interfaceText(post.title)} | Apogee`} path={`/blog/${encodeURIComponent(post.slug)}`} /></div>
+      <div className={styles.shareRow}><ShareButton title={`${interfaceText(post.title)} | Apogee`} path={`/blog/${encodeURIComponent(post.slug)}`} inMembers={member} /></div>
       {cover ? <figure className={styles.coverFigure}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={styles.coverImage} src={blogMediaUrl(cover.id)} alt={interfaceText(cover.alt)} width={cover.width} height={cover.height} />

@@ -39,12 +39,12 @@ export default async function MyCalendarPage({searchParams}:{searchParams:Promis
     <div className={styles.hero}><h1>Meu calendário</h1><Link href="/calendarios">Explorar calendários</Link></div>
     <GoogleCalendar status={googleStatus} result={typeof query.google==="string"?query.google:undefined} returnTo={returnTo}/>
     <nav aria-label="Origem do calendário"><Link className={styles.action} href="/membros/meu-calendario">Minhas oportunidades salvas</Link><Link className={styles.action} href="/membros/meu-calendario?catalogo=1">Explorar catálogo com filtros</Link></nav>
-    {collectionsEnabled()&&<p><Link className={styles.action} href="/membros/colecoes">Minhas coleções</Link></p>}
+    {collectionsEnabled()&&<p><Link className={styles.action} data-ap-button="secondary" href="/membros/colecoes">Minhas coleções</Link></p>}
     <h2>Minhas combinações de filtros</h2>
     {presets.length?<ul className={styles.savedFilters}>{presets.map(p=><li key={p.id}><Link href={'/membros/meu-calendario?catalogo=1&'+p.query}>{p.name}</Link><form action={deleteCalendarFilter}><input type="hidden" name="id" value={p.id}/><button type="submit" aria-label={'Remover filtro '+p.name}>Remover</button></form></li>)}</ul>:<p>Nenhuma combinação salva.</p>}
     {query.filtro&&<p role="status">{query.filtro==='salvo'?'Combinação salva.':'Não foi possível salvar. Use um nome de até 80 caracteres e mantenha até 20 combinações.'}</p>}
     <CalendarFilters filters={filters} items={source} path="/membros/meu-calendario" hidden={catalogue?{catalogo:'1'}:{}}/>
-    <form action={saveCalendarFilter} className={styles.filters}><input type="hidden" name="filters" value={calendarFilterQuery(paramsQuery)}/><label>Nome da combinação<input name="name" maxLength={80} required placeholder="Ex.: Astronomia online"/></label><button type="submit">Salvar combinação</button></form>
+    <form action={saveCalendarFilter} className={styles.filters}><input type="hidden" name="filters" value={calendarFilterQuery(paramsQuery)}/><label>Nome da combinação<input name="name" maxLength={80} required placeholder="Ex.: Astronomia online"/></label><button data-ap-button="secondary" type="submit">Salvar combinação</button></form>
     <CalendarSaveProvider key={JSON.stringify([returnTo,saveState])} state={saveState} returnTo={returnTo}><CalendarView items={items} filters={filters} query={paramsQuery.toString()}/></CalendarSaveProvider>
     {catalogue&&<p>Salve diretamente nas etapas da agenda. Se o Google Agenda estiver conectado, as oportunidades salvas serão sincronizadas.</p>}
     <h2>Oportunidades salvas</h2>{active.length ? <ul>{active.map(s=><li key={s.id}>{s.snapshot.title}{!live.some(i=>i.id===s.id)?" · Sem próximas etapas disponíveis":""}<form action={toggleSaved.bind(null,s.id,true)}><button className={styles.action}>Remover</button></form></li>)}</ul>:<p>Explore o catálogo e use Salvar na minha agenda.</p>}
