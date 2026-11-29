@@ -27,7 +27,7 @@ export default function HumanPage() {
       <main id="conteudo" tabIndex={-1} className={styles.main}>
         <article className={styles.manifesto}>
           <header className={styles.header}>
-            <p className={styles.meta}>HUMAN.md &mdash; Apogee</p>
+            <p className={styles.meta}>HUMAN.md | Apogee</p>
             <h1 className={styles.title}>Criar com IA sem deixar de ser humano.</h1>
             <p className={styles.subtitle}>
               Um manifesto em construção para a comunidade brasileira de builders que usa inteligência artificial para tirar ideias do papel.
@@ -78,25 +78,27 @@ export default function HumanPage() {
             </div>
 
             <div className={styles.principle}>
-              <h3>3. Perguntar se isso é bom para quem usa</h3>
+              <h3>3. Perguntar o que serve para quem vai usar</h3>
               <p>
-                Toda decisão agora tem a IA na mesa. Alguém precisa continuar perguntando: isso resolve
-                o problema certo? Como a pessoa do outro lado vai se sentir? Estamos criando algo útil
-                ou só possível?
+                Toda escolha agora inclui IA na conversa. Alguém precisa continuar fazendo perguntas
+                básicas: estamos resolvendo o problema certo? Quem realmente precisa disso? Como
+                essa pessoa vai se sentir ao usar?
               </p>
               <p>
-                Defender o humano que vai receber o que você está fazendo. IA não faz essa pergunta sozinha.
+                Na Apogee, quando alguém testa uma ferramenta nova no Radar, a primeira pergunta não
+                é se funciona. É se ajuda. Defender quem está do outro lado é trabalho humano.
               </p>
             </div>
 
             <div className={styles.principle}>
-              <h3>4. Criar tensão e beleza de propósito</h3>
+              <h3>4. Criar com intenção estética</h3>
               <p>
-                Ritmo. Silêncio. Assimetria. O detalhe fora do lugar que chama atenção. A frase que
-                termina antes do esperado. Interface que surpreende em vez de só funcionar.
+                Ritmo. Pausa. Assimetria intencional. O detalhe fora do lugar que faz você parar.
+                A frase mais curta que o esperado. Interface que não só funciona, mas tem presença.
               </p>
               <p>
-                Não é defeito, é decisão. É o que faz alguém parar e reparar.
+                Essas escolhas não são acidentes técnicos. São decisões de design. É o que separa
+                ferramenta útil de experiência memorável.
               </p>
             </div>
 
@@ -112,97 +114,108 @@ export default function HumanPage() {
             </div>
 
             <div className={styles.principle}>
-              <h3>6. Publicar em vez de opinar</h3>
+              <h3>6. Publicar projetos imperfeitos</h3>
               <p>
-                Rascunho publicado vale mais que opinião sobre o que seria bom fazer. Sempre. Protótipo
-                ruim que existe vale mais que ideia brilhante que ficou no papel. Sempre.
+                Nos encontros Make It Fly, todo mundo chega com ideias. Quem sai com algo no ar ganha.
+                Não importa se está completo, se tem bug, se falta funcionalidade. Importa que existe
+                e outras pessoas podem ver.
               </p>
               <p>
-                Faça dez versões. Jogue sete fora. Publique três. Aprenda com todas. Não seja a pessoa
-                que só comenta o trabalho dos outros.
-              </p>
-            </div>
-
-            <div className={styles.principle}>
-              <h3>7. Assumir o resultado</h3>
-              <p>
-                Se o output ficou ruim, o problema não foi da IA. Foi seu. Você escolheu a ferramenta,
-                escreveu o prompt, aceitou o resultado, publicou. Responsabilidade é sua.
-              </p>
-              <p>
-                Ferramenta poderosa amplifica quem está afiado. Expõe quem não está. Não culpe modelo,
-                afie você: sua visão, sua forma de comunicar, sua capacidade de iterar até ficar bom.
+                Primeira versão na internet ensina mais que cem horas planejando a versão perfeita
+                que nunca sai do editor. Publique cedo. Publique feio. Aprenda rápido.
               </p>
             </div>
 
             <div className={styles.principle}>
-              <h3>8. Trabalhar junto com a máquina</h3>
+              <h3>7. Ser responsável pelo que você publica</h3>
               <p>
-                Ver IA gerar não é trabalho. Dar um prompt e aceitar o primeiro resultado não é trabalho.
-                Trabalho é loop: gerar, avaliar, ajustar, refazer. De novo. E de novo. Até a décima quinta
-                tentativa onde finalmente clica.
+                Quando o resultado decepciona, olhe para suas escolhas primeiro. Você decidiu usar
+                aquela ferramenta. Você escreveu aquele prompt. Você aprovou aquele output. Você
+                colocou no ar.
               </p>
               <p>
-                Se você é plateia do seu próprio output, não é autor. Coloque a mão na massa.
-              </p>
-            </div>
-
-            <div className={styles.principle}>
-              <h3>9. Experimentar com propósito e sem propósito</h3>
-              <p>
-                Precisa dos dois. Às vezes você experimenta para resolver algo específico. Às vezes
-                experimenta só para ver o que acontece. Prática que só tem meta vira obrigação. Prática
-                que nunca tem meta fica dispersa.
-              </p>
-              <p>
-                O bom trabalho acontece entre os dois. Brincar não causa burnout, causa descoberta.
+                Ferramenta boa recompensa quem trabalhou a ideia antes de gerar. IA não nivela campo,
+                ela aumenta distância: potencializa quem chegou preparado, evidencia quem não chegou.
               </p>
             </div>
 
             <div className={styles.principle}>
-              <h3>10. Ser quem pensa e quem executa</h3>
+              <h3>8. Iterar junto com a máquina</h3>
               <p>
-                Separar estratégia de execução era mentira. Hoje, impossível. Quem consegue pensar no que
-                fazer e fazer acontecer vai prosperar. Quem só faz metade vai ficar explicando por que a
-                outra metade é difícil.
+                Assistir IA gerar não conta como trabalho. Aceitar primeira resposta também não.
+                O trabalho real é ciclo: gerar, olhar, ajustar, tentar diferente. Repetir até
+                aparecer algo que você não conseguiria sozinho mas reconhece como seu.
               </p>
               <p>
-                Aprenda a metade que falta. Nunca foi tão acessível aprender qualquer coisa.
+                Membro da Apogee contou que levou 40 tentativas para gerar logo que funcionava.
+                Versão 41 ficou perfeita. Se tivesse parado na 3, teria desistido da ferramenta
+                e culpado a IA. Autoria está no loop, não no prompt.
+              </p>
+            </div>
+
+            <div className={styles.principle}>
+              <h3>9. Experimentar sem pressão por resultado</h3>
+              <p>
+                Precisa dos dois: horas testando porque quer resolver problema específico, e horas
+                testando só para ver o que acontece. Se tudo que você faz tem meta de entrega,
+                vira estresse. Se nada tem propósito, não sai do lugar.
+              </p>
+              <p>
+                Radar da Apogee tem oportunidades sérias e tem desafios só por diversão. Os dois
+                importam. Explorar sem destino certo é onde você encontra coisa que não sabia que
+                existia.
+              </p>
+            </div>
+
+            <div className={styles.principle}>
+              <h3>10. Dominar estratégia e execução</h3>
+              <p>
+                Dividir quem pensa de quem faz nunca funcionou de verdade. Hoje é inviável.
+                Quem sabe o que precisa acontecer e como fazer acontecer vai crescer. Quem só
+                tem uma ponta vai ficar defendendo por que a outra é complicada.
+              </p>
+              <p>
+                Na comunidade, builder que sobe pro palco no evento mostra tela rodando, não slide
+                de conceito. Ferramenta baixou barreira: você consegue aprender qualquer coisa agora.
+                Escolha aprender tudo.
               </p>
             </div>
           </section>
 
           <section className={styles.section}>
-            <h2>O que a Apogee está tentando parar de fazer</h2>
+            <h2>Como a Apogee está mudando</h2>
+            <p>
+              A gente está tentando transformar certas práticas. Algumas coisas para parar de fazer:
+            </p>
             <ul className={styles.list}>
-              <li>Esperar tudo estar perfeito antes de publicar</li>
-              <li>Planejar demais antes de começar a fazer</li>
-              <li>Criar sozinho quando poderia criar junto</li>
-              <li>Aceitar projeto que não empolga ninguém</li>
-              <li>Tratar gosto como talento inato em vez de prática</li>
-              <li>Usar IA como desculpa para não aprender o básico</li>
+              <li>Esperar tudo estar perfeito antes de mostrar para alguém</li>
+              <li>Planejar demais em vez de prototipar rápido</li>
+              <li>Trabalhar sozinho quando outras pessoas trariam mais</li>
+              <li>Aceitar projeto que não empolga ninguém do time</li>
+              <li>Tratar gosto como dom inato em vez de habilidade treinável</li>
+              <li>Usar IA como desculpa para não aprender fundamento</li>
             </ul>
-          </section>
 
-          <section className={styles.section}>
-            <h2>O que a Apogee está tentando fazer mais</h2>
+            <p style={{ marginTop: '2rem' }}>
+              E algumas para fazer mais:
+            </p>
             <ul className={styles.list}>
-              <li>Terminar a versão 0.1 antes de planejar a 2.0</li>
-              <li>Mostrar o processo, não só o resultado final</li>
-              <li>Publicar a ideia enquanto ainda está quente</li>
-              <li>Pedir feedback cedo, quando ainda dá para mudar tudo</li>
-              <li>Fazer perguntas que parecem óbvias mas ninguém fez</li>
-              <li>Dizer a versão específica em vez da vaga</li>
+              <li>Terminar versão 0.1 funcional antes de imaginar a 2.0</li>
+              <li>Documentar o processo, não só mostrar resultado polido</li>
+              <li>Publicar ideia quando ainda está fresca</li>
+              <li>Pedir opinião cedo, enquanto dá para mudar direção</li>
+              <li>Fazer pergunta que parece óbvia mas ninguém perguntou</li>
+              <li>Falar versão específica em vez de ficar no vago</li>
             </ul>
           </section>
 
           <section className={styles.section}>
             <p className={styles.closing}>
-              Este manifesto vai estar desatualizado em seis meses. Tudo bem. Preferimos estar
-              especificamente errados hoje do que vagamente certos para sempre.
+              A Apogee vai mudar de ideia sobre metade dessas coisas nos próximos meses. Tudo bem.
+              Manifesto não é contrato, é conversa em andamento.
             </p>
             <p className={styles.signature}>
-              &mdash; Comunidade Apogee · builders brasileiros que criam com IA
+              Comunidade Apogee · builders brasileiros que criam com IA
             </p>
           </section>
 

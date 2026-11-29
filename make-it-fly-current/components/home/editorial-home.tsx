@@ -34,7 +34,7 @@ export function EditorialHome() {
         <div className={styles.introHeading}>
           <h1 id="home-title">O lugar onde você tira a ideia do papel.</h1>
           <div className={styles.introActions}>
-            <Link className={styles.heroPrimary} href="/comunidade" prefetch={false}>Começar gratuitamente<ArrowUpRight aria-hidden="true" size={16} /></Link>
+            <Link className={styles.heroPrimary} href="/membros/cadastro" prefetch={false}>Começar gratuitamente<ArrowUpRight aria-hidden="true" size={16} /></Link>
             <Link className={styles.heroSecondary} href="/oportunidades" prefetch={false}>Explorar o Radar</Link>
           </div>
         </div>

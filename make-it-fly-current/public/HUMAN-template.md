@@ -67,11 +67,13 @@ Você pode adicionar seções sobre:
 
 ---
 
-[Encerramento: como este manifesto se relaciona com o futuro? Exemplo:]
+[Encerramento: escreva algo sobre como este manifesto vai evoluir. Exemplos:]
 
-Este arquivo vai mudar conforme aprendemos. Preferimos estar especificamente errados hoje do que vagamente certos para sempre.
+"Este manifesto vai mudar conforme o time cresce."
+"A gente revisa isso a cada trimestre."
+"Versão 1.0, revisada em [data]."
 
-- [Nome do time/projeto] · [contexto ou data]
+- [Nome do time/projeto] · [contexto]
 
 ---
 

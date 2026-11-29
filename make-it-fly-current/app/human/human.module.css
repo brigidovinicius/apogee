@@ -1,4 +1,10 @@
 .page {
+  --journal-paper: #fff;
+  --journal-ink: #07182d;
+  --journal-sky: #b9d3ee;
+  --journal-soft: #f7f9fb;
+  --journal-rule: #dfe5eb;
+  --journal-muted: #536172;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
