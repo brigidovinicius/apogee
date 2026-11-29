@@ -59,6 +59,12 @@
 .supportStrip > aside { justify-content: center; min-height: 96px; padding: 1rem; gap: 1.25rem; border-color: var(--journal-rule); }
 .supportStrip > aside p { font-size: .875rem; font-weight: 450; color: var(--journal-muted); }
 .supportStrip > aside img { width: 22px; }
+.manifestoQuote { width: var(--journal-width); margin: 0 auto; padding-block: 4rem 3rem; }
+.manifestoQuote blockquote { max-width: 48ch; margin: 0 auto; padding: 2rem; border-left: 3px solid var(--journal-sky); background: var(--journal-soft); border-radius: .5rem; }
+.manifestoQuote blockquote p { margin: 0 0 1rem 0; font-size: 1.125rem; line-height: 1.65; font-weight: 450; color: var(--journal-ink); font-style: italic; }
+.manifestoQuote blockquote footer { text-align: right; font-size: .8125rem; font-style: normal; }
+.manifestoQuote blockquote footer a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--journal-muted); text-decoration: none; }
+.manifestoQuote blockquote footer a:hover { color: var(--journal-ink); text-decoration: underline; }
 .radarSection { width: var(--journal-width); margin-inline: auto; padding-block: 5rem 4rem; }
 .sectionHeading { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 2rem; }
 .page .sectionHeading h2 { margin: 0; font-size: clamp(1.75rem, 2.6vw, 2.375rem); font-weight: 550; line-height: 1.1; letter-spacing: -.05em; }
@@ -150,6 +156,9 @@
   .introNote p:nth-child(2) { max-width: 32ch; margin-inline: auto; }
   .communityWord { margin-top: 1.75rem; font-size: 76px; }
   .supportStrip > aside { min-height: 85px; }
+  .manifestoQuote { padding-block: 3rem 2rem; }
+  .manifestoQuote blockquote { padding: 1.5rem; }
+  .manifestoQuote blockquote p { font-size: 1rem; }
   .radarSection { padding-block: 3rem; }
   .sectionHeading { align-items: start; flex-direction: column; gap: .75rem; margin-bottom: 1.25rem; }
   .page .sectionHeading h2 { max-width: 16ch; font-size: 2rem; }

@@ -32,22 +32,31 @@ export function EditorialHome() {
     <main id="experiencia" tabIndex={-1}>
       <section className={styles.intro} aria-labelledby="home-title">
         <div className={styles.introHeading}>
-          <h1 id="home-title">Um lugar para o seu próximo salto.</h1>
+          <h1 id="home-title">O lugar onde você tira a ideia do papel.</h1>
           <div className={styles.introActions}>
-            <Link className={styles.heroPrimary} href="/comunidade" prefetch={false}>Conhecer a comunidade<ArrowUpRight aria-hidden="true" size={16} /></Link>
+            <Link className={styles.heroPrimary} href="/comunidade" prefetch={false}>Começar gratuitamente<ArrowUpRight aria-hidden="true" size={16} /></Link>
             <Link className={styles.heroSecondary} href="/oportunidades" prefetch={false}>Explorar o Radar</Link>
           </div>
         </div>
         <HomeStar />
         <div className={styles.introNote}>
-          <p>Ideias que abrem caminhos.</p>
-          <p>Conhecimento, oportunidades e gente para construir mais.</p>
-          <Link href="/comunidade" prefetch={false}>Seu próximo passo começa aqui<ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <p>Experimentar. Fazer. Publicar.</p>
+          <p>Uma comunidade de builders que criam com IA sem deixar de ser humanos.</p>
+          <Link href="/human" prefetch={false}>Leia nosso manifesto<ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
-        <div className={styles.communityWord} lang="en" aria-hidden="true">Building<br />the future.</div>
+        <div className={styles.communityWord} lang="en" aria-hidden="true">Make<br />it fly.</div>
       </section>
 
       <div className={styles.supportStrip}><RedBullSupport /></div>
+
+      <section className={styles.manifestoQuote} aria-label="Manifesto">
+        <blockquote>
+          <p>&quot;A IA não te substitui. Ela amplifica. E o que ela amplifica é você — sua curiosidade, sua coragem de tentar, seu jeito de ver o mundo.&quot;</p>
+          <footer>
+            <Link href="/human" prefetch={false}>Do nosso HUMAN.md<ArrowUpRight aria-hidden="true" size={14} /></Link>
+          </footer>
+        </blockquote>
+      </section>
 
       <section className={styles.radarSection} id="radar" aria-labelledby="home-opportunities-title">
         <div className={styles.sectionHeading}>
@@ -80,9 +89,9 @@ export function EditorialHome() {
       <section className={styles.community} aria-labelledby="home-community-title">
         <div className={styles.communityCopy}>
           <p>Comunidade Apogee</p>
-          <h2 id="home-community-title">Juntos, mais longe.</h2>
-          <p>Aprenda, encontre novas possibilidades e construa com a comunidade. Comece gratuitamente.</p>
-          <Link className={styles.inlineAction} href="/comunidade" prefetch={false}>Conhecer a Comunidade Apogee<ArrowUpRight aria-hidden="true" size={18} /></Link>
+          <h2 id="home-community-title">Você não cria sozinho.</h2>
+          <p>Encontre builders, compartilhe experimentos, descubra oportunidades. A Apogee é o lugar onde você aprende fazendo e faz com outros. Comece com conta gratuita: até 10 eventos no Radar, sem cartão.</p>
+          <Link className={styles.inlineAction} href="/comunidade" prefetch={false}>Criar conta gratuita<ArrowUpRight aria-hidden="true" size={18} /></Link>
         </div>
         <article className={styles.experience} aria-labelledby="home-experience-title">
           <Image className={styles.eventArt} src="/brand/apogee-star.svg" alt="" width={703} height={870} sizes="100px" />

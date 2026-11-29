@@ -28,6 +28,7 @@ export function SiteFooter() {
           <Link href="/galeria">Galeria</Link>
           <Link href="/loja">Loja</Link>
           <Link href="/comunidade">Comunidade</Link>
+          <Link href="/human">HUMAN.md</Link>
           <Link href="/evento-openai">Evento gratuito</Link>
           <Link href="/membros">Membros</Link>
           <McpConnectLink />
