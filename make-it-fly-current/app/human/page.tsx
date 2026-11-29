@@ -102,13 +102,13 @@ export default function HumanPage() {
             </div>
 
             <div className={styles.principle}>
-              <h3>5. Buscar encantar, não só resolver</h3>
+              <h3>5. Surpreender quem vê o resultado</h3>
               <p>
-                Entregar funcionando é o básico. Fazer alguém sorrir quando usa, sentir que valeu a pena,
-                querer mostrar para outros: isso é outro nível. É diferença entre ferramenta e experiência.
+                Funcional cumpre meta. Memorável cria conversa. Quando você adiciona detalhe inesperado,
+                contraste que ninguém pediu, ritmo que faz pausar: isso vira experiência que vale revisitar.
               </p>
               <p>
-                Se não tem um pouco de alma, para que fazer?
+                Projeto sem personalidade compete em prazo e preço. Projeto com presença compete sozinho.
               </p>
             </div>
 
@@ -148,13 +148,14 @@ export default function HumanPage() {
             </div>
 
             <div className={styles.principle}>
-              <h3>9. Explorar com e sem objetivo</h3>
+              <h3>9. Testar ferramenta antes de precisar dela</h3>
               <p>
-                Precisa de ambos. Hora você usa IA para resolver tarefa específica que tem prazo.
-                Hora você experimenta ferramenta nova da caixa de ferramentas só para entender o que ela faz.
+                Quando projeto tem urgência não é hora de aprender ferramenta nova. Momento certo de explorar
+                é quando você ainda não sabe por quê. Teste porque curiosidade trouxe você, não porque deadline obriga.
               </p>
               <p>
-                Se tudo é meta, você para de descobrir. Se nada é meta, você não entrega. Alterne entre os dois.
+                A caixa de ferramentas da Apogee serve para isso: descobrir recurso enquanto ainda dá tempo de dominar.
+                Conhecer possibilidades antes de enfrentar problema faz diferença entre improvisar e escolher.
               </p>
             </div>
 

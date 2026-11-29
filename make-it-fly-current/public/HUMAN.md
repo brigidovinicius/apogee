@@ -36,11 +36,11 @@ Cada escolha visual e textual comunica algo. Cor, espaçamento, ritmo da frase. 
 
 Interface que funciona é ponto de partida. Interface que tem presença é outra conversa.
 
-### 5. Buscar encantar, não só resolver
+### 5. Surpreender quem vê o resultado
 
-Entregar funcionando é o básico. Fazer alguém sorrir quando usa, sentir que valeu a pena, querer mostrar para outros: isso é outro nível. É diferença entre ferramenta e experiência.
+Funcional cumpre meta. Memorável cria conversa. Quando você adiciona detalhe inesperado, contraste que ninguém pediu, ritmo que faz pausar: isso vira experiência que vale revisitar.
 
-Se não tem um pouco de alma, para que fazer?
+Projeto sem personalidade compete em prazo e preço. Projeto com presença compete sozinho.
 
 ### 6. Publicar projetos imperfeitos
 
@@ -60,11 +60,11 @@ Ver modelo gerar resultado não é ponto final. Primeira resposta raramente é m
 
 Autoria mora nesse loop. Quanto mais você itera, mais o resultado vira seu em vez de genérico.
 
-### 9. Explorar com e sem objetivo
+### 9. Testar ferramenta antes de precisar dela
 
-Precisa de ambos. Hora você usa IA para resolver tarefa específica que tem prazo. Hora você experimenta ferramenta nova da caixa de ferramentas só para entender o que ela faz.
+Quando projeto tem urgência não é hora de aprender ferramenta nova. Momento certo de explorar é quando você ainda não sabe por quê. Teste porque curiosidade trouxe você, não porque deadline obriga.
 
-Se tudo é meta, você para de descobrir. Se nada é meta, você não entrega. Alterne entre os dois.
+A caixa de ferramentas da Apogee serve para isso: descobrir recurso enquanto ainda dá tempo de dominar. Conhecer possibilidades antes de enfrentar problema faz diferença entre improvisar e escolher.
 
 ### 10. Desenhar e construir
 
