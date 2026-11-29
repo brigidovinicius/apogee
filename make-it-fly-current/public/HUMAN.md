@@ -28,13 +28,13 @@ O inesperado vem de onde modelo não alcança.
 
 Toda escolha agora inclui IA na conversa. Alguém precisa continuar fazendo perguntas básicas: estamos resolvendo o problema certo? Quem realmente precisa disso? Como essa pessoa vai se sentir ao usar?
 
-Quando você testar uma ferramenta do Radar de oportunidades, a primeira pergunta não deveria ser se funciona. Deveria ser se ajuda. Defender quem está do outro lado é trabalho humano.
+Quando você encontrar uma oportunidade no Radar, pergunte se ela resolve seu problema ou só parece interessante. Defender quem está do outro lado é trabalho humano.
 
-### 4. Criar com intenção estética
+### 4. Escolher forma que carrega significado
 
-Ritmo. Pausa. Assimetria intencional. O detalhe fora do lugar que faz você parar. A frase mais curta que o esperado. Interface que não só funciona, mas tem presença.
+Cada escolha visual e textual comunica algo. Cor, espaçamento, ritmo da frase. O que você deixa de fora importa tanto quanto o que você inclui.
 
-Essas escolhas não são acidentes técnicos. São decisões de design. É o que separa ferramenta útil de experiência memorável.
+Interface que funciona é ponto de partida. Interface que tem presença é outra conversa.
 
 ### 5. Buscar encantar, não só resolver
 
@@ -48,49 +48,49 @@ Primeira versão na internet ensina mais que cem horas planejando a versão perf
 
 Não importa se está completo, se tem bug, se falta funcionalidade. Importa que existe e outras pessoas podem ver, testar e dar feedback real.
 
-### 7. Ser responsável pelo que você publica
+### 7. Assumir o que você publica
 
-Quando o resultado decepciona, olhe para suas escolhas primeiro. Você decidiu usar aquela ferramenta. Você escreveu aquele prompt. Você aprovou aquele output. Você colocou no ar.
+Quando resultado decepciona, comece olhando suas escolhas. Qual ferramenta? Que prompt? Por que aceitou essa versão? O que faltou revisar antes de publicar?
 
-Ferramenta boa recompensa quem trabalhou a ideia antes de gerar. IA não nivela campo, ela aumenta distância: potencializa quem chegou preparado, evidencia quem não chegou.
+IA boa funciona melhor com quem trabalhou a ideia antes de gerar. Ferramenta não substitui preparação: ela recompensa quem chegou com clareza, multiplica confusão de quem não chegou.
 
-### 8. Iterar junto com a máquina
+### 8. Manter conversa com a máquina
 
-Assistir IA gerar não conta como trabalho. Aceitar primeira resposta também não. O trabalho real é ciclo: gerar, olhar, ajustar, tentar diferente. Repetir até aparecer algo que você não conseguiria sozinho mas reconhece como seu.
+Ver modelo gerar resultado não é ponto final. Primeira resposta raramente é melhor resposta. Trabalho real está em refinar: olha output, ajusta prompt, tenta ângulo diferente, compara versões.
 
-Autoria está no loop, não no prompt. A primeira tentativa raramente é a melhor. Continue iterando até chegar em algo que você não sabia que era possível.
+Autoria mora nesse loop. Quanto mais você itera, mais o resultado vira seu em vez de genérico.
 
-### 9. Experimentar sem pressão por resultado
+### 9. Explorar com e sem objetivo
 
-Precisa dos dois: horas testando porque quer resolver problema específico, e horas testando só para ver o que acontece. Se tudo que você faz tem meta de entrega, vira estresse. Se nada tem propósito, não sai do lugar.
+Precisa de ambos. Hora você usa IA para resolver tarefa específica que tem prazo. Hora você experimenta ferramenta nova da caixa de ferramentas só para entender o que ela faz.
 
-O Radar tem oportunidades para resolver problemas reais. Mas explorar sem destino certo é onde você encontra coisa que não sabia que existia. Os dois caminhos importam.
+Se tudo é meta, você para de descobrir. Se nada é meta, você não entrega. Alterne entre os dois.
 
-### 10. Dominar estratégia e execução
+### 10. Desenhar e construir
 
-Dividir quem pensa de quem faz nunca funcionou de verdade. Hoje é inviável. Quem sabe o que precisa acontecer e como fazer acontecer vai crescer. Quem só tem uma ponta vai ficar defendendo por que a outra é complicada.
+Separar quem idealiza de quem executa cria lacuna onde projeto morre. Ideia sem execução fica bonita em slide. Execução sem visão entrega coisa que ninguém pediu.
 
-Ferramenta baixou barreira: você consegue aprender qualquer coisa agora. Escolha aprender tudo.
+Na Apogee, builder é quem faz as duas coisas. Você pensa no que precisa existir e depois constrói até funcionar. Ferramenta baixou barreira entre pensar e fazer: aproveite.
 
-## Como a Apogee está mudando
+## O que a Apogee está construindo
 
-A gente está tentando transformar certas práticas. Algumas coisas para parar de fazer:
+A gente está mudando algumas práticas na comunidade:
 
-- Esperar tudo estar perfeito antes de mostrar para alguém
-- Planejar demais em vez de prototipar rápido
-- Trabalhar sozinho quando outras pessoas trariam mais
-- Aceitar projeto que não empolga ninguém do time
-- Tratar gosto como dom inato em vez de habilidade treinável
-- Usar IA como desculpa para não aprender fundamento
+- Substituir debate longo sobre o que fazer por protótipo que mostra
+- Publicar versão que funciona em vez de esperar versão completa
+- Compartilhar projeto enquanto está em andamento
+- Buscar feedback de quem vai usar, não só de quem construiu
+- Testar ideia com gente real antes de investir meses
+- Tratar conta gratuita como caminho viável, não limitação
 
-E algumas para fazer mais:
+E algumas que queremos praticar mais:
 
-- Terminar versão 0.1 funcional antes de imaginar a 2.0
-- Documentar o processo, não só mostrar resultado polido
-- Publicar ideia quando ainda está fresca
-- Pedir opinião cedo, enquanto dá para mudar direção
-- Fazer pergunta que parece óbvia mas ninguém perguntou
-- Falar versão específica em vez de ficar no vago
+- Usar o Radar para encontrar oportunidade que você não sabia que existia
+- Contribuir com a comunidade quando você aprende algo novo
+- Pedir ajuda cedo em vez de travar sozinho por dias
+- Testar ferramenta da caixa de ferramentas que parece estranha
+- Registrar processo de construção, não só resultado
+- Começar projeto novo antes de terminar mil pendências do anterior
 
 ---
 

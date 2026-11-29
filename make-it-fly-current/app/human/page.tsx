@@ -85,20 +85,19 @@ export default function HumanPage() {
                 essa pessoa vai se sentir ao usar?
               </p>
               <p>
-                Quando você testar uma ferramenta do Radar de oportunidades, a primeira pergunta não
-                deveria ser se funciona. Deveria ser se ajuda. Defender quem está do outro lado é trabalho humano.
+                Quando você encontrar uma oportunidade no Radar, pergunte se ela resolve seu problema
+                ou só parece interessante. Defender quem está do outro lado é trabalho humano.
               </p>
             </div>
 
             <div className={styles.principle}>
-              <h3>4. Criar com intenção estética</h3>
+              <h3>4. Escolher forma que carrega significado</h3>
               <p>
-                Ritmo. Pausa. Assimetria intencional. O detalhe fora do lugar que faz você parar.
-                A frase mais curta que o esperado. Interface que não só funciona, mas tem presença.
+                Cada escolha visual e textual comunica algo. Cor, espaçamento, ritmo da frase.
+                O que você deixa de fora importa tanto quanto o que você inclui.
               </p>
               <p>
-                Essas escolhas não são acidentes técnicos. São decisões de design. É o que separa
-                ferramenta útil de experiência memorável.
+                Interface que funciona é ponto de partida. Interface que tem presença é outra conversa.
               </p>
             </div>
 
@@ -126,82 +125,76 @@ export default function HumanPage() {
             </div>
 
             <div className={styles.principle}>
-              <h3>7. Ser responsável pelo que você publica</h3>
+              <h3>7. Assumir o que você publica</h3>
               <p>
-                Quando o resultado decepciona, olhe para suas escolhas primeiro. Você decidiu usar
-                aquela ferramenta. Você escreveu aquele prompt. Você aprovou aquele output. Você
-                colocou no ar.
+                Quando resultado decepciona, comece olhando suas escolhas. Qual ferramenta? Que prompt?
+                Por que aceitou essa versão? O que faltou revisar antes de publicar?
               </p>
               <p>
-                Ferramenta boa recompensa quem trabalhou a ideia antes de gerar. IA não nivela campo,
-                ela aumenta distância: potencializa quem chegou preparado, evidencia quem não chegou.
-              </p>
-            </div>
-
-            <div className={styles.principle}>
-              <h3>8. Iterar junto com a máquina</h3>
-              <p>
-                Assistir IA gerar não conta como trabalho. Aceitar primeira resposta também não.
-                O trabalho real é ciclo: gerar, olhar, ajustar, tentar diferente. Repetir até
-                aparecer algo que você não conseguiria sozinho mas reconhece como seu.
-              </p>
-              <p>
-                Autoria está no loop, não no prompt. A primeira tentativa raramente é a melhor.
-                Continue iterando até chegar em algo que você não sabia que era possível.
+                IA boa funciona melhor com quem trabalhou a ideia antes de gerar. Ferramenta não substitui
+                preparação: ela recompensa quem chegou com clareza, multiplica confusão de quem não chegou.
               </p>
             </div>
 
             <div className={styles.principle}>
-              <h3>9. Experimentar sem pressão por resultado</h3>
+              <h3>8. Manter conversa com a máquina</h3>
               <p>
-                Precisa dos dois: horas testando porque quer resolver problema específico, e horas
-                testando só para ver o que acontece. Se tudo que você faz tem meta de entrega,
-                vira estresse. Se nada tem propósito, não sai do lugar.
+                Ver modelo gerar resultado não é ponto final. Primeira resposta raramente é melhor resposta.
+                Trabalho real está em refinar: olha output, ajusta prompt, tenta ângulo diferente, compara versões.
               </p>
               <p>
-                O Radar tem oportunidades para resolver problemas reais. Mas explorar sem destino
-                certo é onde você encontra coisa que não sabia que existia. Os dois caminhos importam.
+                Autoria mora nesse loop. Quanto mais você itera, mais o resultado vira seu em vez de genérico.
               </p>
             </div>
 
             <div className={styles.principle}>
-              <h3>10. Dominar estratégia e execução</h3>
+              <h3>9. Explorar com e sem objetivo</h3>
               <p>
-                Dividir quem pensa de quem faz nunca funcionou de verdade. Hoje é inviável.
-                Quem sabe o que precisa acontecer e como fazer acontecer vai crescer. Quem só
-                tem uma ponta vai ficar defendendo por que a outra é complicada.
+                Precisa de ambos. Hora você usa IA para resolver tarefa específica que tem prazo.
+                Hora você experimenta ferramenta nova da caixa de ferramentas só para entender o que ela faz.
               </p>
               <p>
-                Ferramenta baixou barreira: você consegue aprender qualquer coisa agora.
-                Escolha aprender tudo.
+                Se tudo é meta, você para de descobrir. Se nada é meta, você não entrega. Alterne entre os dois.
+              </p>
+            </div>
+
+            <div className={styles.principle}>
+              <h3>10. Desenhar e construir</h3>
+              <p>
+                Separar quem idealiza de quem executa cria lacuna onde projeto morre. Ideia sem execução
+                fica bonita em slide. Execução sem visão entrega coisa que ninguém pediu.
+              </p>
+              <p>
+                Na Apogee, builder é quem faz as duas coisas. Você pensa no que precisa existir e depois
+                constrói até funcionar. Ferramenta baixou barreira entre pensar e fazer: aproveite.
               </p>
             </div>
           </section>
 
           <section className={styles.section}>
-            <h2>Como a Apogee está mudando</h2>
+            <h2>O que a Apogee está construindo</h2>
             <p>
-              A gente está tentando transformar certas práticas. Algumas coisas para parar de fazer:
+              A gente está mudando algumas práticas na comunidade:
             </p>
             <ul className={styles.list}>
-              <li>Esperar tudo estar perfeito antes de mostrar para alguém</li>
-              <li>Planejar demais em vez de prototipar rápido</li>
-              <li>Trabalhar sozinho quando outras pessoas trariam mais</li>
-              <li>Aceitar projeto que não empolga ninguém do time</li>
-              <li>Tratar gosto como dom inato em vez de habilidade treinável</li>
-              <li>Usar IA como desculpa para não aprender fundamento</li>
+              <li>Substituir debate longo sobre o que fazer por protótipo que mostra</li>
+              <li>Publicar versão que funciona em vez de esperar versão completa</li>
+              <li>Compartilhar projeto enquanto está em andamento</li>
+              <li>Buscar feedback de quem vai usar, não só de quem construiu</li>
+              <li>Testar ideia com gente real antes de investir meses</li>
+              <li>Tratar conta gratuita como caminho viável, não limitação</li>
             </ul>
 
             <p style={{ marginTop: '2rem' }}>
-              E algumas para fazer mais:
+              E algumas que queremos praticar mais:
             </p>
             <ul className={styles.list}>
-              <li>Terminar versão 0.1 funcional antes de imaginar a 2.0</li>
-              <li>Documentar o processo, não só mostrar resultado polido</li>
-              <li>Publicar ideia quando ainda está fresca</li>
-              <li>Pedir opinião cedo, enquanto dá para mudar direção</li>
-              <li>Fazer pergunta que parece óbvia mas ninguém perguntou</li>
-              <li>Falar versão específica em vez de ficar no vago</li>
+              <li>Usar o Radar para encontrar oportunidade que você não sabia que existia</li>
+              <li>Contribuir com a comunidade quando você aprende algo novo</li>
+              <li>Pedir ajuda cedo em vez de travar sozinho por dias</li>
+              <li>Testar ferramenta da caixa de ferramentas que parece estranha</li>
+              <li>Registrar processo de construção, não só resultado</li>
+              <li>Começar projeto novo antes de terminar mil pendências do anterior</li>
             </ul>
           </section>
 
