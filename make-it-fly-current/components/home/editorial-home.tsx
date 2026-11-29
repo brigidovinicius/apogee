@@ -51,7 +51,7 @@ export function EditorialHome() {
 
       <section className={styles.manifestoQuote} aria-label="Manifesto">
         <blockquote>
-          <p>&quot;A IA não te substitui. Ela amplifica. E o que ela amplifica é você — sua curiosidade, sua coragem de tentar, seu jeito de ver o mundo.&quot;</p>
+          <p>&quot;A IA não te substitui. Ela amplifica. E o que ela amplifica é você: sua curiosidade, sua coragem de tentar, seu jeito de ver o mundo.&quot;</p>
           <footer>
             <Link href="/human" prefetch={false}>Do nosso HUMAN.md<ArrowUpRight aria-hidden="true" size={14} /></Link>
           </footer>
@@ -91,7 +91,7 @@ export function EditorialHome() {
           <p>Comunidade Apogee</p>
           <h2 id="home-community-title">Você não cria sozinho.</h2>
           <p>Encontre builders, compartilhe experimentos, descubra oportunidades. A Apogee é o lugar onde você aprende fazendo e faz com outros. Comece com conta gratuita: até 10 eventos no Radar, sem cartão.</p>
-          <Link className={styles.inlineAction} href="/comunidade" prefetch={false}>Criar conta gratuita<ArrowUpRight aria-hidden="true" size={18} /></Link>
+          <Link className={styles.inlineAction} href="/membros/cadastro" prefetch={false}>Criar conta gratuita<ArrowUpRight aria-hidden="true" size={18} /></Link>
         </div>
         <article className={styles.experience} aria-labelledby="home-experience-title">
           <Image className={styles.eventArt} src="/brand/apogee-star.svg" alt="" width={703} height={870} sizes="100px" />
