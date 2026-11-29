@@ -66,8 +66,8 @@
 }
 
 .credit a:hover {
-  color: var(--journal-ink);
-  text-decoration: underline;
+  background: var(--journal-sky);
+  text-decoration: none;
 }
 
 .section {
@@ -102,18 +102,6 @@
   margin-bottom: 0;
 }
 
-.principle a,
-.section a {
-  color: var(--journal-ink);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.principle a:hover,
-.section a:hover {
-  background-color: var(--journal-sky);
-  text-decoration: none;
-}
 
 .list {
   list-style: none;
@@ -169,8 +157,8 @@
 }
 
 .manifestoFooter a:hover {
-  color: var(--journal-ink);
-  text-decoration: underline;
+  background: var(--journal-sky);
+  text-decoration: none;
 }
 
 @media (max-width: 640px) {

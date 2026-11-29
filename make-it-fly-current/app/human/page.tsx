@@ -68,12 +68,12 @@ export default function HumanPage() {
             <div className={styles.principle}>
               <h3>2. Encontrar inspiração fora da tela</h3>
               <p>
-                Modelo varre internet. Você anda pela cidade e vê cartaz rasgado, conversa com gente
+                O modelo varre a internet. Você anda pela cidade e vê cartaz rasgado, conversa com gente
                 diferente, assiste filme obscuro, visita lugar que ninguém conhece. Referências que a IA
                 nunca vai conectar porque ela não esteve lá.
               </p>
               <p>
-                O inesperado vem de onde modelo não alcança.
+                O inesperado vem de onde o modelo não alcança.
               </p>
             </div>
 
@@ -91,13 +91,13 @@ export default function HumanPage() {
             </div>
 
             <div className={styles.principle}>
-              <h3>4. Escolher forma que carrega significado</h3>
+              <h3>4. Escolher a forma que carrega significado</h3>
               <p>
                 Cada escolha visual e textual comunica algo. Cor, espaçamento, ritmo da frase.
                 O que você deixa de fora importa tanto quanto o que você inclui.
               </p>
               <p>
-                Interface que funciona é ponto de partida. Interface que tem presença é outra conversa.
+                A interface que funciona é ponto de partida. A interface que tem presença é outra conversa.
               </p>
             </div>
 
@@ -115,7 +115,7 @@ export default function HumanPage() {
             <div className={styles.principle}>
               <h3>6. Publicar projetos imperfeitos</h3>
               <p>
-                Primeira versão na internet ensina mais que cem horas planejando a versão perfeita
+                A primeira versão na internet ensina mais que cem horas planejando a versão perfeita
                 que nunca sai do editor. Publique cedo. Publique feio. Aprenda rápido.
               </p>
               <p>
@@ -125,37 +125,38 @@ export default function HumanPage() {
             </div>
 
             <div className={styles.principle}>
-              <h3>7. Assumir o que você publica</h3>
+              <h3>7. Revisar antes de publicar</h3>
               <p>
-                Quando resultado decepciona, comece olhando suas escolhas. Qual ferramenta? Que prompt?
-                Por que aceitou essa versão? O que faltou revisar antes de publicar?
+                O modelo gera texto, código, imagem. Você decide se aquilo serve para quem vai usar ou ler.
+                Revisar é trabalho seu: conferir que funciona, que faz sentido, que não tem informação errada.
               </p>
               <p>
-                IA boa funciona melhor com quem trabalhou a ideia antes de gerar. Ferramenta não substitui
-                preparação: ela recompensa quem chegou com clareza, multiplica confusão de quem não chegou.
+                Quando você usa IA no processo, diga isso. Quando erro aparece depois de publicar, corrija rápido
+                e explique o que aconteceu. Responsabilidade não some porque ferramenta ajudou.
               </p>
             </div>
 
             <div className={styles.principle}>
-              <h3>8. Manter conversa com a máquina</h3>
+              <h3>8. Tratar modelo como parceiro de rascunho</h3>
               <p>
-                Ver modelo gerar resultado não é ponto final. Primeira resposta raramente é melhor resposta.
-                Trabalho real está em refinar: olha output, ajusta prompt, tenta ângulo diferente, compara versões.
+                O modelo traz velocidade e ponto de partida. Você traz contexto que ele não tem: quem vai ler,
+                que tom funciona, o que já foi tentado antes, onde fica o limite entre útil e genérico.
               </p>
               <p>
-                Autoria mora nesse loop. Quanto mais você itera, mais o resultado vira seu em vez de genérico.
+                Primeira versão gerada serve como rascunho. Sua contribuição vem depois: ajustar, reorganizar,
+                cortar o que não presta, adicionar o que falta. Decisão final é sua, não da máquina.
               </p>
             </div>
 
             <div className={styles.principle}>
               <h3>9. Testar ferramenta antes de precisar dela</h3>
               <p>
-                Quando projeto tem urgência não é hora de aprender ferramenta nova. Momento certo de explorar
-                é quando você ainda não sabe por quê. Teste porque curiosidade trouxe você, não porque deadline obriga.
+                Quando o projeto tem urgência não é hora de aprender ferramenta nova. O momento certo de explorar
+                é quando você ainda não sabe por quê. Teste porque a curiosidade trouxe você, não porque o deadline obriga.
               </p>
               <p>
-                A caixa de ferramentas da Apogee serve para isso: descobrir recurso enquanto ainda dá tempo de dominar.
-                Conhecer possibilidades antes de enfrentar problema faz diferença entre improvisar e escolher.
+                Testar ferramentas novas serve para isso: descobrir recursos enquanto ainda dá tempo de dominar.
+                Conhecer as possibilidades antes de enfrentar o problema faz a diferença entre improvisar e escolher.
               </p>
             </div>
 
@@ -193,9 +194,9 @@ export default function HumanPage() {
               <li>Usar o Radar para encontrar oportunidade que você não sabia que existia</li>
               <li>Contribuir com a comunidade quando você aprende algo novo</li>
               <li>Pedir ajuda cedo em vez de travar sozinho por dias</li>
-              <li>Testar ferramenta da caixa de ferramentas que parece estranha</li>
+              <li>Testar ferramenta nova que parece estranha ou diferente</li>
               <li>Registrar processo de construção, não só resultado</li>
-              <li>Começar projeto novo antes de terminar mil pendências do anterior</li>
+              <li>Explorar ideia nova enquanto o projeto atual ainda está em andamento</li>
             </ul>
           </section>
 
