@@ -85,8 +85,8 @@ export default function HumanPage() {
                 essa pessoa vai se sentir ao usar?
               </p>
               <p>
-                Na Apogee, quando alguém testa uma ferramenta nova no Radar, a primeira pergunta não
-                é se funciona. É se ajuda. Defender quem está do outro lado é trabalho humano.
+                Quando você testar uma ferramenta do Radar de oportunidades, a primeira pergunta não
+                deveria ser se funciona. Deveria ser se ajuda. Defender quem está do outro lado é trabalho humano.
               </p>
             </div>
 
@@ -116,13 +116,12 @@ export default function HumanPage() {
             <div className={styles.principle}>
               <h3>6. Publicar projetos imperfeitos</h3>
               <p>
-                Nos encontros Make It Fly, todo mundo chega com ideias. Quem sai com algo no ar ganha.
-                Não importa se está completo, se tem bug, se falta funcionalidade. Importa que existe
-                e outras pessoas podem ver.
-              </p>
-              <p>
                 Primeira versão na internet ensina mais que cem horas planejando a versão perfeita
                 que nunca sai do editor. Publique cedo. Publique feio. Aprenda rápido.
+              </p>
+              <p>
+                Não importa se está completo, se tem bug, se falta funcionalidade. Importa que existe
+                e outras pessoas podem ver, testar e dar feedback real.
               </p>
             </div>
 
@@ -147,9 +146,8 @@ export default function HumanPage() {
                 aparecer algo que você não conseguiria sozinho mas reconhece como seu.
               </p>
               <p>
-                Membro da Apogee contou que levou 40 tentativas para gerar logo que funcionava.
-                Versão 41 ficou perfeita. Se tivesse parado na 3, teria desistido da ferramenta
-                e culpado a IA. Autoria está no loop, não no prompt.
+                Autoria está no loop, não no prompt. A primeira tentativa raramente é a melhor.
+                Continue iterando até chegar em algo que você não sabia que era possível.
               </p>
             </div>
 
@@ -161,9 +159,8 @@ export default function HumanPage() {
                 vira estresse. Se nada tem propósito, não sai do lugar.
               </p>
               <p>
-                Radar da Apogee tem oportunidades sérias e tem desafios só por diversão. Os dois
-                importam. Explorar sem destino certo é onde você encontra coisa que não sabia que
-                existia.
+                O Radar tem oportunidades para resolver problemas reais. Mas explorar sem destino
+                certo é onde você encontra coisa que não sabia que existia. Os dois caminhos importam.
               </p>
             </div>
 
@@ -175,8 +172,7 @@ export default function HumanPage() {
                 tem uma ponta vai ficar defendendo por que a outra é complicada.
               </p>
               <p>
-                Na comunidade, builder que sobe pro palco no evento mostra tela rodando, não slide
-                de conceito. Ferramenta baixou barreira: você consegue aprender qualquer coisa agora.
+                Ferramenta baixou barreira: você consegue aprender qualquer coisa agora.
                 Escolha aprender tudo.
               </p>
             </div>

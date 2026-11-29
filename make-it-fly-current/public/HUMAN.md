@@ -28,7 +28,7 @@ O inesperado vem de onde modelo não alcança.
 
 Toda escolha agora inclui IA na conversa. Alguém precisa continuar fazendo perguntas básicas: estamos resolvendo o problema certo? Quem realmente precisa disso? Como essa pessoa vai se sentir ao usar?
 
-Na Apogee, quando alguém testa uma ferramenta nova no Radar, a primeira pergunta não é se funciona. É se ajuda. Defender quem está do outro lado é trabalho humano.
+Quando você testar uma ferramenta do Radar de oportunidades, a primeira pergunta não deveria ser se funciona. Deveria ser se ajuda. Defender quem está do outro lado é trabalho humano.
 
 ### 4. Criar com intenção estética
 
@@ -44,9 +44,9 @@ Se não tem um pouco de alma, para que fazer?
 
 ### 6. Publicar projetos imperfeitos
 
-Nos encontros Make It Fly, todo mundo chega com ideias. Quem sai com algo no ar ganha. Não importa se está completo, se tem bug, se falta funcionalidade. Importa que existe e outras pessoas podem ver.
-
 Primeira versão na internet ensina mais que cem horas planejando a versão perfeita que nunca sai do editor. Publique cedo. Publique feio. Aprenda rápido.
+
+Não importa se está completo, se tem bug, se falta funcionalidade. Importa que existe e outras pessoas podem ver, testar e dar feedback real.
 
 ### 7. Ser responsável pelo que você publica
 
@@ -58,19 +58,19 @@ Ferramenta boa recompensa quem trabalhou a ideia antes de gerar. IA não nivela 
 
 Assistir IA gerar não conta como trabalho. Aceitar primeira resposta também não. O trabalho real é ciclo: gerar, olhar, ajustar, tentar diferente. Repetir até aparecer algo que você não conseguiria sozinho mas reconhece como seu.
 
-Membro da Apogee contou que levou 40 tentativas para gerar logo que funcionava. Versão 41 ficou perfeita. Se tivesse parado na 3, teria desistido da ferramenta e culpado a IA. Autoria está no loop, não no prompt.
+Autoria está no loop, não no prompt. A primeira tentativa raramente é a melhor. Continue iterando até chegar em algo que você não sabia que era possível.
 
 ### 9. Experimentar sem pressão por resultado
 
 Precisa dos dois: horas testando porque quer resolver problema específico, e horas testando só para ver o que acontece. Se tudo que você faz tem meta de entrega, vira estresse. Se nada tem propósito, não sai do lugar.
 
-Radar da Apogee tem oportunidades sérias e tem desafios só por diversão. Os dois importam. Explorar sem destino certo é onde você encontra coisa que não sabia que existia.
+O Radar tem oportunidades para resolver problemas reais. Mas explorar sem destino certo é onde você encontra coisa que não sabia que existia. Os dois caminhos importam.
 
 ### 10. Dominar estratégia e execução
 
 Dividir quem pensa de quem faz nunca funcionou de verdade. Hoje é inviável. Quem sabe o que precisa acontecer e como fazer acontecer vai crescer. Quem só tem uma ponta vai ficar defendendo por que a outra é complicada.
 
-Na comunidade, builder que sobe pro palco no evento mostra tela rodando, não slide de conceito. Ferramenta baixou barreira: você consegue aprender qualquer coisa agora. Escolha aprender tudo.
+Ferramenta baixou barreira: você consegue aprender qualquer coisa agora. Escolha aprender tudo.
 
 ## Como a Apogee está mudando
 
