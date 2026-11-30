@@ -18,6 +18,8 @@ import { discoveryDocument } from "@/lib/discovery/documents";
 import { crawlDiscovery } from "@/lib/discovery/crawl";
 import { knownOpportunityUrls, saveDiscoveryLeads } from "@/lib/discovery/watchlist";
 import { NED_FELLOWSHIP_INDEX, NED_FELLOWSHIP_TARGET, NED_NEWS_FEED, prepareNedFellowship } from "@/lib/ingestion/ned-fellowships";
+import { publishedOpportunityPredicate } from "@/lib/db/publication-filter";
+import { UFSC_PPGRGV_ADMISSION_URL } from "@/lib/ingestion/ufsc-discovery-policy";
 
 const parent = "https://official.example.org/";
 const target = "exp-source-expansion-test";
@@ -59,6 +61,85 @@ async function addLead(legacy = false) {
   await state.db!.query(`insert into discovery_leads(target_id,url,title,processing_status,processing_reason,processing_attempts)
     values($1,$2,$3,$4,$5,$6)`, [target, url, title, legacy ? "blocked" : "pending", legacy ? "scope_unverified" : null, legacy ? 1 : 0]);
 }
+
+it("publishes EDISS and Cosmo discovery through their existing sources and preserves eligibility and deduplication", async () => {
+  const ediss = "https://www.master-ediss.eu/";
+  const admission = ediss + "admission/";
+  const cosmo = "https://www.cosmohacks.com/";
+  const devpost = "https://cosmohacks.devpost.com/";
+  const testTime = '2026-11-30T12:00:00Z';
+  const entries = [
+    { targetId: "global-ediss-programme-news", sourceId: "erasmus-mundus-ediss-2027", root: ediss, detail: admission,
+      base: admission, domains: ["www.master-ediss.eu"], paths: ["/admission/"], title: "EDISS" },
+    { targetId: "global-cosmo-hacks-organizer", sourceId: "cosmo-hacks-2026", root: cosmo, detail: cosmo,
+      base: devpost, domains: ["cosmohacks.devpost.com", "www.cosmohacks.com"], paths: ["/"], title: "Cosmo Hacks" },
+  ];
+  const fixtures: Record<string, string> = {
+    [ediss]: '<main><a href="/admission/">Admission</a><a href="/news/seminar/">Academic seminar</a></main>',
+    [admission]: `<main><p>All applicants are welcome to apply regardless of nationality.</p>
+      <p>The application round with Erasmus Mundus Scholarships for the 7th EDISS intake
+      (academic year September 2027 – August 2029) will open on 16 November 2026 at 8:00 am Helsinki time and close on
+      12 January 2027 at 3:00 pm Helsinki time.</p><a href="https://opintopolku.fi/konfo/en/koulutus/example">Apply</a></main>`,
+    [cosmo]: `<main><p>Build from December 19, 2026 at 10:00 AM CST through January 18, 2027 at 4:00 PM CST.
+      Registration stays open until the submission deadline.</p><h3>Can international students participate?</h3><p>Yes.</p>
+      <a href="${devpost}">Register</a></main>`,
+  };
+  try {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(testTime));
+    for (const entry of entries) {
+      await state.db!.query(`insert into official_sources(id,name,institution_name,institution_acronym,source_type,base_url,
+        allowed_domains,allowed_path_prefixes,listing_urls,extraction_mode,active,verification_status)
+        values($1,$2,$2,'','official_reference',$3,$4,$5,ARRAY[$3],'manual_assisted',true,'verified')`,
+      [entry.sourceId, entry.title, entry.base, entry.domains, entry.paths]);
+      await state.db!.query(`insert into discovery_targets(id,name,organizer,kind,official_url,evidence_url,topics,
+        enabled,official_verified_at,official_verified_url,official_verified_by,official_review_note,priority)
+        values($1,$2,$2,'site',$3,$3,array['eligibility-br-required'],
+        true,now(),$3,'test','Fonte oficial e escopo verificados para o teste.',60)`, [entry.targetId, entry.title, entry.root]);
+    }
+    const read = (url: string) => ({ ...resource(fixtures[url]), finalUrl: url });
+    vi.mocked(fetchOfficialResource).mockImplementation(async requested => {
+      if (!fixtures[requested]) throw Error('Unexpected URL: ' + requested);
+      return read(requested);
+    });
+    for (const entry of entries) {
+      const target = { id: entry.targetId, official_url: entry.root, name: entry.title };
+      const root = read(entry.root);
+      const crawled = await crawlDiscovery(target, { id: entry.targetId } as Parameters<typeof crawlDiscovery>[1], root, root.hash, await knownOpportunityUrls(), false);
+      expect(crawled.leads[0]).toMatchObject({ url: entry.detail, discoveryPath: [entry.root] });
+      expect(await saveDiscoveryLeads(entry.targetId, [crawled.leads[0]])).toBe(1);
+    }
+    expect(await runScheduledLeadProcessing()).toMatchObject({ created: 2, published: 2, sourcesRegistered: 0, blocked: 0 });
+    const list = async () => (await state.db!.query<{ id: string; official_source_id: string }>(
+      `select o.id,o.official_source_id from opportunities o where ${publishedOpportunityPredicate.replaceAll("now()", "$1::timestamptz")}
+       order by o.official_source_id`, [testTime])).rows;
+    const published = await list();
+    expect(published.map(row => row.official_source_id)).toEqual(["cosmo-hacks-2026", "erasmus-mundus-ediss-2027"]);
+    expect((await state.db!.query(`select verification_method,ingestion_origin,evidence_json->'eligibility_br'->>'source_url' as evidence_url
+      from opportunities order by official_source_id`)).rows).toEqual([
+      { verification_method: "automatic", ingestion_origin: "automatic", evidence_url: cosmo },
+      { verification_method: "automatic", ingestion_origin: "automatic", evidence_url: admission },
+    ]);
+    expect(await runScheduledLeadProcessing()).toMatchObject({ leadsChecked: 0, published: 0 });
+    for (const entry of entries) {
+      // Rediscovery of the same edition still uses the original catalogue ID.
+      await state.db!.query("update discovery_leads set status='new',processing_status='pending',processing_next_at=now() where target_id=$1", [entry.targetId]);
+    }
+    expect(await runScheduledLeadProcessing()).toMatchObject({ leadsChecked: 2, created: 0, published: 0, reasons: { unchanged: 2 } });
+    expect(await list()).toEqual(published);
+    fixtures[admission] = fixtures[admission].replace("</main>", "<p>Applicants from Brazil are not eligible.</p></main>");
+    const source = (await loadActiveOfficialSources()).find(row => row.id === entries[0].sourceId)!;
+    await state.db!.query('update opportunities set next_source_check_at=now() where official_source_id=$1', [source.id]);
+    expect(await recheckKnownOpportunities(source, 1, async body => body.toString('utf8'))).toMatchObject({ failed: 0, published: 0 });
+    expect((await list()).map(row => row.official_source_id)).toEqual(["cosmo-hacks-2026"]);
+  } finally {
+    vi.useRealTimers();
+    await state.db!.query("delete from discovery_leads where target_id=any($1)", [entries.map(entry => entry.targetId)]);
+    await state.db!.query("delete from discovery_targets where id=any($1)", [entries.map(entry => entry.targetId)]);
+    await state.db!.exec("delete from ingestion_runs; delete from opportunity_management_events; delete from opportunity_revisions; delete from opportunity_sources; delete from opportunities");
+    await state.db!.query("delete from official_sources where id=any($1)", [entries.map(entry => entry.sourceId)]);
+  }
+});
 
 it('follows a NED announcement into two distinct automatically published fellowships', async () => {
   const index = NED_FELLOWSHIP_INDEX;
@@ -154,6 +235,47 @@ it('follows a NED announcement into two distinct automatically published fellows
     vi.useRealTimers();
     await state.db!.query('delete from discovery_leads where target_id=$1', [NED_FELLOWSHIP_TARGET]);
     await state.db!.query('delete from discovery_targets where id=$1', [NED_FELLOWSHIP_TARGET]);
+  }
+});
+
+it("reprocesses the UFSC call held for its written deadline and publishes the official CAPG route", async () => {
+  const ufscTarget = "xlsx-20261014-001-ufsc";
+  const root = "https://noticias.ufsc.br/";
+  const detail = UFSC_PPGRGV_ADMISSION_URL;
+  const application = "https://capg.sistemas.ufsc.br/inscricao/";
+  const title = "Programa de Pós-Graduação em Recursos Genéticos Vegetais seleciona para mestrado e doutorado";
+  const rootPage = `<main><a href="${detail}">${title}</a></main>`;
+  const notice = `<section id="content"><article class="post" id="post-123"><h2>${title}</h2><div class="content">
+    <p>O colegiado confirma que estão abertas, até 27 de janeiro de 2027, as inscrições para os cursos.</p>
+    <p>Os candidatos fazem as inscrições pelo <a href="${application}">sistema CAPG</a>.</p></div></article></section>`;
+  try {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-30T12:00:00Z"));
+    await state.db!.query(`insert into discovery_targets(id,name,organizer,kind,official_url,evidence_url,
+      enabled,official_verified_at,official_verified_url,official_verified_by,official_review_note,priority)
+      values($1,'Notícias da UFSC','UFSC','site',$2,$2,true,now(),$2,'test','Fonte verificada no teste.',60)
+      on conflict(id) do update set enabled=true,organizer='UFSC',official_url=$2,official_verified_url=$2,official_verified_at=now()`,
+    [ufscTarget, root]);
+    await state.db!.query(`insert into discovery_leads(target_id,url,title,discovery_path,processing_status,processing_reason,processing_attempts)
+      values($1,$2,$3,ARRAY[$4],'blocked','invalid_deadline',1)`, [ufscTarget, detail, title, root]);
+    await state.db!.query(`insert into ingestion_runs(started_at,finished_at,status,execution_metadata)
+      select now(),now(),'completed_with_warnings',jsonb_build_object('component','discovery-lead','lead_id',id::text,'source_expansion_version',10)
+      from discovery_leads where target_id=$1`, [ufscTarget]);
+    vi.mocked(fetchOfficialResource).mockImplementation(async requested => {
+      if (requested !== root && requested !== detail) throw Error('Unexpected URL: ' + requested);
+      return { ...resource(requested === root ? rootPage : notice), finalUrl: requested };
+    });
+    expect(await runScheduledLeadProcessing()).toMatchObject({ leadsChecked: 1, created: 1, published: 1, sourcesRegistered: 1 });
+    const result = await state.db!.query(`select (o.deadline_at at time zone 'UTC')::date::text as deadline,
+      o.verification_method,o.categories,o.publication_issue,s.application_url from opportunities o
+      join opportunity_sources s on s.opportunity_id=o.id and s.is_primary
+      where ${publishedOpportunityPredicate.replaceAll("now()", "$1::timestamptz")}`, ["2026-11-30T12:00:00Z"]);
+    expect(result.rows).toEqual([{ deadline: "2027-01-27", verification_method: "automatic",
+      categories: ["formacao"], publication_issue: null, application_url: application }]);
+    expect(await runScheduledLeadProcessing()).toMatchObject({ leadsChecked: 0, published: 0 });
+  } finally {
+    vi.useRealTimers();
+    await state.db!.query("delete from discovery_leads where target_id=$1", [ufscTarget]);
   }
 });
 

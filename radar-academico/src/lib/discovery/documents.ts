@@ -6,6 +6,7 @@ import { eventHasNotStarted } from "@/lib/ingestion/event-start";
 import { parseHtml } from "@/lib/ingestion/parse-html";
 import { discoveryLinkIssue } from "./link-selection";
 import { isNedFellowshipAnnouncement, nedFellowshipName, NED_FELLOWSHIP_INDEX, NED_NEWS_FEED } from "@/lib/ingestion/ned-fellowships";
+import { editorialRoundDiscoveryLink } from "@/lib/ingestion/editorial-rounds";
 
 const navigationLabel = /^(?:[«»\s]*(?:anterior|próximo)[«»\s]*|agenda de eventos|calendário de eventos|próximos eventos|todos os eventos|cursos|eventos e cursos|calendário de inscrições|inscrições e acompanhamento|chamadas (?:abertas|andamento)|ver todos os palestrantes|programação|destaques|a feira|acesso à informação)$/i;
 export type DiscoveredLink = { url: string; title: string; excerpt: string; discoveryPath?: string[] };
@@ -88,6 +89,7 @@ export function discoveryDocument(resource: DiscoveryResource, url: string, root
     if (resource.finalUrl !== url) throw Error("NED discovery URL changed");
     return { ...nedDiscovery(text, url, html), eventCalendars: [] };
   }
+  const editorialRound = html && url === root && resource.finalUrl === url ? editorialRoundDiscoveryLink(root, text) : null;
   const links: DiscoveredLink[] = [], pages: string[] = [], eventCalendars: string[] = [];
   const addPage = (raw: string) => {
     const next = resolved(raw, url);
@@ -169,7 +171,7 @@ export function discoveryDocument(resource: DiscoveryResource, url: string, root
   if (new URL(root).pathname === "/" && !sharedHosts.has(new URL(root).hostname)) {
     for (const sitemap of resource.discoverySitemaps ?? []) addPage(sitemap);
   }
-  const seen = new Set<string>();
+  const seen = new Set<string>(editorialRound ? [editorialRound.url] : []);
   const candidates = links.flatMap(link => {
     const safe = resolved(link.url, url);
     if (!safe || safe === url || eventCalendars.includes(safe) || seen.has(safe) || navigationLabel.test(link.title) ||
@@ -178,7 +180,7 @@ export function discoveryDocument(resource: DiscoveryResource, url: string, root
     return [{ url: safe, title: link.title.slice(0, 240), excerpt: link.excerpt.slice(0, 500) }];
   });
   return {
-    links: candidates.slice(0, 10000),
+    links: (editorialRound ? [editorialRound, ...candidates] : candidates).slice(0, 10000),
     pages: [...new Set([...eventCalendars, ...pages])].slice(0, 2000),
     ...(eventCalendars.length ? { eventCalendars: eventCalendars } : {}),
   };

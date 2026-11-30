@@ -8,6 +8,8 @@ import { publicationIssue } from "@/lib/ingestion/publication";
 import { ingestionFailureReason } from "@/lib/ingestion/failure-reason";
 import { isOfficialSourceUrl } from "@/lib/ingestion/validate-url";
 import { prepareLeadCandidate } from "./lead-candidate";
+import { supportsDiscoveryLead } from "@/lib/ingestion/editorial-rounds";
+import { UFSC_PPGRGV_ADMISSION_URL } from "@/lib/ingestion/ufsc-discovery-policy";
 import { prepareSourceExpansion, registerDiscoveredSource, type PreparedDiscoveryCandidate } from "./source-expansion";
 import { CALL_PRIORITY_PATTERN, discoveryLinkIssue } from "./link-selection";
 import { programmeCataloguePageCount, programmeSupplementUrl } from "@/lib/ingestion/programme-catalogue";
@@ -99,7 +101,12 @@ export async function claimDueDiscoveryLeads(limit = 2, excludedTargets: string[
                  or (target.id='exp-olimpiada-brasileira-de-quimica' and target.official_url='https://obquimica.org/'
                      and lead.url like 'https://obquimica.org/noticias/premiacao-nacional-das-olimpiadas-de-quimica-%'))
                and not exists(select 1 from ingestion_runs run where run.discovery_lead_id=lead.id
-                 and run.execution_metadata->>'source_expansion_version'='10')))
+                 and run.execution_metadata->>'source_expansion_version'='10'))
+             or (lead.processing_status='blocked' and lead.processing_reason in ('invalid_deadline','application_route_unconfirmed')
+               and target.id='xlsx-20261014-001-ufsc' and target.organizer='UFSC'
+               and target.official_url in ('https://noticias.ufsc.br','https://noticias.ufsc.br/') and lead.url=$9
+               and not exists(select 1 from ingestion_runs run where run.discovery_lead_id=lead.id
+                 and run.execution_metadata->>'ufsc_admission_checked'='true')))
          order by case when (lead.processing_status='blocked' or coalesce(lead.processing_reason='processing_budget_exhausted',false))=$6 then 0 else 1 end,
            case when $7 and lead.processing_status='pending' and lead.first_seen_at>=now()-interval '30 hours'
              and length(lead.title)>=20 and lead.excerpt ~* $8 then 0 else 1 end,
@@ -118,7 +125,7 @@ export async function claimDueDiscoveryLeads(limit = 2, excludedTargets: string[
        from due where lead.id=due.id
        returning lead.*,due.target_official_url,due.target_verified_at,due.target_enabled,due.target_verified_url,
          due.target_name,due.target_organizer,due.target_priority,due.target_topics,due.previous_run_id`,
-      [MAX_ATTEMPTS, randomUUID(), batchSize, excludedTargets, CALL_PRIORITY_PATTERN, preferReevaluation, preferFresh, PUBLIC_EVENT_ACCESS_PATTERN],
+      [MAX_ATTEMPTS, randomUUID(), batchSize, excludedTargets, CALL_PRIORITY_PATTERN, preferReevaluation, preferFresh, PUBLIC_EVENT_ACCESS_PATTERN, UFSC_PPGRGV_ADMISSION_URL],
     );
     for (const lead of rows) {
       if (lead.previous_run_id) await client.query(
@@ -127,7 +134,9 @@ export async function claimDueDiscoveryLeads(limit = 2, excludedTargets: string[
          where id=$1 and status='running'`, [lead.previous_run_id]);
       const run = await client.query<{ id: string }>(
         `insert into ingestion_runs(started_at,status,execution_metadata) values(now(),'running',$1) returning id`,
-        [{ component: "discovery-lead", lead_id: lead.id, attempt: lead.processing_attempts, lease_token: lead.processing_lease_token, source_expansion_version: 10, processing_policy_version: 2 }],
+        [{ component: "discovery-lead", lead_id: lead.id, attempt: lead.processing_attempts, lease_token: lead.processing_lease_token,
+          source_expansion_version: 10, processing_policy_version: 2,
+          ...(lead.url === UFSC_PPGRGV_ADMISSION_URL ? { ufsc_admission_checked: true } : {}) }],
       );
       lead.processing_run_id = run.rows[0].id;
       await client.query("update discovery_leads set processing_run_id=$2 where id=$1", [lead.id, lead.processing_run_id]);
@@ -225,7 +234,7 @@ export async function finishDiscoveryLead(lead: ProcessingLead, prepared: Prepar
     const live = await client.query<{ allowed_domains: string[]; allowed_path_prefixes: string[]; extraction_mode: string; base_url: string; listing_urls: string[] }>(
       "select allowed_domains,allowed_path_prefixes,extraction_mode,base_url,listing_urls from official_sources where id=$1 and active and verification_status='verified' for share", [source.id]);
     const liveSource = live.rows[0];
-    if (!liveSource || !["html", "rss"].includes(liveSource.extraction_mode)) {
+    if (!liveSource || !supportsDiscoveryLead(source.id, liveSource.extraction_mode, lead.url)) {
       return recordOutcome(client, lead, blocked("source_unavailable", false, lead.processing_attempts));
     }
     if (liveSource.base_url !== source.baseUrl || liveSource.extraction_mode !== source.extractionMode ||

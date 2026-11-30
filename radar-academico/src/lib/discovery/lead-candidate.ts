@@ -9,6 +9,7 @@ import { parsePdf } from "@/lib/ingestion/parse-pdf";
 import type { OfficialSource, OpportunityCandidate } from "@/lib/ingestion/types";
 import { isDiscoveredPageSource, singleOpportunityArticle, discoveredPageFailureReason } from "@/lib/ingestion/discovered-page";
 import { prepareDiscoveredPage } from "@/lib/ingestion/international-discovered-page";
+import { editorialRoundEvidence, normalizeEditorialRound, supportsDiscoveryLead } from "@/lib/ingestion/editorial-rounds";
 
 type Lead = { id: string; target_id: string; url: string; title: string; excerpt?: string };
 type Prepared = { source: OfficialSource; candidate: OpportunityCandidate } | { reason: string; retry?: boolean };
@@ -27,10 +28,16 @@ export async function prepareLeadCandidate(lead: Lead, sources: OfficialSource[]
     return { reason: "listing_or_ambiguous" };
   }
   const source = matches[0];
-  if (!["html", "rss"].includes(source.extractionMode)) return { reason: "unsupported_source" };
+  if (!supportsDiscoveryLead(source.id, source.extractionMode, lead.url)) return { reason: "unsupported_source" };
   const pages = programmeCataloguePageCount(source.id);
   let candidate: OpportunityCandidate | null = null;
-  if (isDiscoveredPageSource(source)) {
+  const editorial = editorialRoundEvidence(source.id);
+  if (editorial === lead.url) {
+    const page = await fetchOfficialResource(editorial, source, 2 * 1024 * 1024);
+    if (page.finalUrl !== editorial) return { reason: "source_changed" };
+    if (!/text\/html|application\/xhtml/i.test(page.contentType)) return { reason: "unsupported_content" };
+    candidate = normalizeEditorialRound(page.body.toString("utf8"), editorial, source);
+  } else if (isDiscoveredPageSource(source)) {
     const page = await fetchOfficialResource(lead.url, source, 2 * 1024 * 1024);
     if (!/text\/html|application\/xhtml/i.test(page.contentType)) return { reason: "unsupported_content" };
     const prepared = await prepareDiscoveredPage(page.body.toString("utf8"), source);

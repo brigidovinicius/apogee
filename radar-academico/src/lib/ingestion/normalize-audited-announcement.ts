@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import * as cheerio from 'cheerio';
 import { candidateUrl } from '@/lib/discovery/documents';
-import { auditedUfscPage, UFSC_DAC_PERFORMANCE_URL, UFSC_ENSUS_URL, UFSC_SECARTE_PERFORMANCE_URL } from './ufsc-discovery-policy';
+import { auditedUfscPage, UFSC_DAC_PERFORMANCE_URL, UFSC_ENSUS_URL, UFSC_PPGRGV_ADMISSION_URL, UFSC_SECARTE_PERFORMANCE_URL } from './ufsc-discovery-policy';
 import { explicitDatesToNumeric } from './explicit-dates';
 import { eventHasNotStarted, eventStartFromText, parseEventStart } from './event-start';
 import { confirmedTerminalStatus, deadlineIsCurrent } from './publication';
@@ -147,6 +147,33 @@ function ufscDay(value: string) {
   catch { return null; }
 }
 
+function ufscPostgraduateAdmission(article: Article, source: OfficialSource, now: Date): Prepared {
+  if (source.baseUrl !== UFSC_PPGRGV_ADMISSION_URL) return undefined;
+  if (!/Programa de Pós-Graduação em Recursos Genéticos Vegetais.*mestrado e doutorado/iu.test(article.title)) {
+    return { reason: 'candidate_unconfirmed' };
+  }
+  const $ = cheerio.load(article.html);
+  $(hiddenControls).remove();
+  const notice = /estão abertas,\s*até (\d{1,2} de \p{L}+ de \d{4}),\s*as inscrições/iu.exec(article.text);
+  if (!notice) return { reason: 'invalid_deadline' };
+  const lastDay = ufscDay(notice[1]);
+  if (!lastDay) return { reason: 'invalid_deadline' };
+  const applicationUrl = 'https://capg.sistemas.ufsc.br/inscricao/';
+  const instructions = $('p').filter((_, node) => /inscriç(?:ão|ões).*sistema CAPG/iu.test(clean($(node).text())));
+  if (!instructions.find('a[href]').toArray().some(node => $(node).attr('href') === applicationUrl)) {
+    return { reason: 'application_route_unconfirmed' };
+  }
+  const terminal = confirmedTerminalStatus(article.text, article.title);
+  const proof = (excerpt: string) => ({ source_url: source.baseUrl, excerpt });
+  return { candidate: { ...base(article, source),
+    applicantType: 'graduate_professional', applicationRoute: 'direct_student_application', categories: ['formacao'],
+    applicationUrl, deadlineAt: lastDay, deadlinePrecision: 'date_only',
+    opportunityStatus: terminal ?? (deadlineIsCurrent({ deadlineAt: lastDay, deadlinePrecision: 'date_only' }, now) ? 'open' : 'closed'),
+    requirementsText: 'Seleção para mestrado e doutorado. Consulte os editais de cada curso na página do programa.',
+    evidenceJson: { deadline_at: proof(notice[0]), application_route: proof(clean(instructions.text())),
+      opportunity_status: proof(terminal ? article.text.slice(0, 1000) : notice[0]) } } };
+}
+
 function ufscOpenCulture(article: Article, source: OfficialSource, now: Date): Prepared {
   if (source.baseUrl !== UFSC_SECARTE_PERFORMANCE_URL && source.baseUrl !== UFSC_DAC_PERFORMANCE_URL) return undefined;
   if (!/^Performance\s+[“"]Nada Será Devolvido em Silêncio[”"]$/iu.test(article.title)) return { reason: 'candidate_unconfirmed' };
@@ -185,5 +212,5 @@ export function prepareAuditedAnnouncement(article: Article, source: OfficialSou
   const ufscEdition = ufscEnsus(article, source, now) ?? ufscOpenCulture(article, source, now);
   if (ufscEdition !== undefined) return ufscEdition;
   if (!auditedUfscPage(source)) return undefined;
-  return petVolunteers(article, source, now) ?? ufscCalendar(article, source, now);
+  return ufscPostgraduateAdmission(article, source, now) ?? petVolunteers(article, source, now) ?? ufscCalendar(article, source, now);
 }
