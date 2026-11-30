@@ -54,6 +54,13 @@ export const signUpSchema = z.object({
   password: passwordSchema,
 });
 
+export const signUpFormSchema = signUpSchema.extend({
+  confirmEmail: emailSchema,
+}).refine(({ email, confirmEmail }) => email === confirmEmail, {
+  path: ["confirmEmail"],
+  message: "Os e-mails precisam ser iguais.",
+});
+
 export const signInSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Informe sua senha.").max(128),

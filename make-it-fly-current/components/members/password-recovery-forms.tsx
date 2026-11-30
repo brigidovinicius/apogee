@@ -10,9 +10,8 @@ const initial: FormState = {};
 
 export function ForgotPasswordForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(requestPasswordReset, initial);
-  if (state.ok) return <p className={styles.lead} role="status">{state.message}</p>;
   return <form className={styles.form} action={action} noValidate>
-    <FormMessage message={state.message} />
+    {state.ok ? <p className={styles.lead} role="status">{state.message}</p> : <FormMessage message={state.message} />}
     <input type="hidden" name="next" value={next} />
     <Field name="email" label="E-mail da sua conta" error={state.errors?.email}>
       {props => <input {...props} name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={state.values?.email} />}

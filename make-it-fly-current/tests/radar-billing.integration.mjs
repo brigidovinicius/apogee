@@ -205,7 +205,7 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
         "next/navigation": { RedirectType: { replace: "replace" }, redirect: path => { throw new Error(`REDIRECT:${path}`); } },
       });
       const form = new FormData();
-      for (const [key, value] of Object.entries({ adultDeclared: "on", name: "Comprador Teste", username: "actionbuyer", email: "actionbuyer@example.test", password: "Synthetic-password-123!", next: "/membros" })) form.set(key, value);
+      for (const [key, value] of Object.entries({ adultDeclared: "on", name: "Comprador Teste", username: "actionbuyer", email: "actionbuyer@example.test", confirmEmail: "actionbuyer@example.test", password: "Synthetic-password-123!", next: "/membros" })) form.set(key, value);
       const before = mails.length;
       await assert.rejects(actionLoad("app/membros/actions.ts").signUp({}, form), /REDIRECT:\/membros\/radar\/acesso\?next=%2Fmembros$/);
       assert.equal(mails.length, before + 1, "mesmo hook cobre API server sem Request");

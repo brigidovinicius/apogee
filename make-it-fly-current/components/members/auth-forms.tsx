@@ -146,9 +146,14 @@ export function SignUpForm({ next, googleError }: { next: string; googleError?: 
           />
         )}
       </Field>
-      <Field name="email" label="E-mail" error={state.errors?.email}>
+      <Field name="email" label="E-mail" error={state.errors?.email} hint="Use um endereço ao qual você tem acesso para recuperar sua senha.">
         {(props) => (
           <input {...props} name="email" type="email" autoComplete="email" required defaultValue={state.values?.email} />
+        )}
+      </Field>
+      <Field name="confirmEmail" label="Confirme seu e-mail" error={state.errors?.confirmEmail}>
+        {(props) => (
+          <input {...props} name="confirmEmail" type="email" autoComplete="off" required defaultValue={state.values?.confirmEmail} />
         )}
       </Field>
       <Field name="password" label="Senha" error={state.errors?.password} hint="Mínimo de 8 caracteres.">

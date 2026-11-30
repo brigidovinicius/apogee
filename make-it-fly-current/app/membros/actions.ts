@@ -21,7 +21,7 @@ import {
   replySchema,
   safeNextPath,
   signInSchema,
-  signUpSchema,
+  signUpFormSchema,
   isGeneratedGoogleUsername,
   topicParam,
   topicSchema,
@@ -62,15 +62,22 @@ function authErrorMessage(error: unknown, fallback: string): string {
 }
 
 export async function signUp(_: FormState, form: FormData): Promise<FormState> {
-  const values = { name: text(form, "name"), username: text(form, "username"), email: text(form, "email") };
-  const parsed = signUpSchema.safeParse({ ...values, password: text(form, "password") });
+  const values = {
+    name: text(form, "name"),
+    username: text(form, "username"),
+    email: text(form, "email"),
+    confirmEmail: text(form, "confirmEmail"),
+  };
+  const parsed = signUpFormSchema.safeParse({ ...values, password: text(form, "password") });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
   if (!(await consumeRateLimit(`signup:${await clientIp()}`, 5, 3600))) return { message: TOO_MANY, values };
 
   let needsVerification = false;
   try {
-    const result = await getAuth().api.signUpEmail({ body: parsed.data, headers: await headers() });
+    const { name, username, email, password } = parsed.data;
+    const body = { name, username, email, password };
+    const result = await getAuth().api.signUpEmail({ body, headers: await headers() });
     // Mostra a orientação também a quem iniciou o cadastro sem um next do Radar.
     try {
       needsVerification = radarBillingEnabled() && await radarPurchaseNeedsVerification(result.user.id, billingConfig().livemode);

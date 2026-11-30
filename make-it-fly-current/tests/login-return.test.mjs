@@ -73,12 +73,12 @@ test("a safe admin return still refuses a signed-in member at the actual admin g
   });
 });
 
-test("signup awaiting purchase verification preserves the selected opportunity and replaces login history", async () => {
-  const signUp = opportunityLoader({
+function signupAction(authenticate) {
+  return opportunityLoader({
     "next/headers": { headers: async () => new Headers() },
     "next/navigation": { ...navigation, redirect: (path, type = navigation.RedirectType.push) => navigation.redirect(path, type) },
     "next/cache": {},
-    "@/lib/members/auth": { getAuth: () => ({ api: { signUpEmail: async () => ({ user: { id: "buyer" } }) } }) },
+    "@/lib/members/auth": { getAuth: () => ({ api: { signUpEmail: authenticate } }) },
     "@/lib/members/dal": { clientIp: async () => "127.0.0.1" },
     "@/lib/members/rate-limit": { consumeRateLimit: async () => true },
     "@/lib/members/forum": {},
@@ -86,8 +86,34 @@ test("signup awaiting purchase verification preserves the selected opportunity a
     "@/lib/billing/config": { RADAR_ACCESS_PATH: "/membros/radar/acesso", radarBillingEnabled: () => true, billingConfig: () => ({ livemode: false }) },
     "@/lib/billing/store": { radarPurchaseNeedsVerification: async () => true },
   })("app/membros/actions.ts").signUp;
+}
+
+function signupForm(confirmEmail) {
   const form = new FormData();
   for (const [key, value] of Object.entries({ name: "Pessoa Teste", username: "pessoa_teste", email: "buyer@example.test", password: "Synthetic-password-123!", next: "/membros/oportunidades/radar-second" })) form.set(key, value);
+  if (confirmEmail !== undefined) form.set("confirmEmail", confirmEmail);
+  return form;
+}
+
+test("signup blocks a mistyped or missing confirmation before creating an account", async () => {
+  let count = 0;
+  const signUp = signupAction(async () => { count++; return { user: { id: "buyer" } }; });
+  for (const confirmation of ["buyerr@example.test", undefined]) {
+    const result = await signUp({}, signupForm(confirmation));
+    assert.ok(result.errors.confirmEmail);
+    assert.equal(result.values.email, "buyer@example.test");
+    assert.equal(result.values.password, undefined);
+  }
+  assert.equal(count, 0);
+});
+
+test("signup awaiting purchase verification preserves the selected opportunity and replaces login history", async () => {
+  const signUp = signupAction(async ({ body }) => {
+    assert.equal(body.email, "buyer@example.test");
+    assert.equal("confirmEmail" in body, false);
+    return { user: { id: "buyer" } };
+  });
+  const form = signupForm(" BUYER@EXAMPLE.TEST ");
   await assert.rejects(signUp({}, form), error => {
     const target = new URL(getURLFromRedirectError(error), "https://apogee.test");
     assert.equal(target.pathname, "/membros/radar/acesso");

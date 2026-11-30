@@ -56,6 +56,7 @@ function createAuth() {
           try {
             await sendMemberMail({ to: user.email, subject: "Redefina sua senha na Apogee",
               text: `Recebemos uma solicitação para redefinir sua senha na Apogee.\n\nAbra este link para escolher uma nova senha: ${target.href}\n\nO link vale por 30 minutos e pode ser usado uma única vez. Se você não solicitou esta alteração, ignore este e-mail. Sua senha continua a mesma.` });
+            console.info("[membros] recuperação de senha: envio aceito pelo provedor");
           } catch {
             console.error("[membros] envio de recuperação de senha indisponível");
           }
