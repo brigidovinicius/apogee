@@ -124,7 +124,7 @@ export function matchRadarProfile(
       opportunity: item,
       reason: reason + (remote ? " A vaga é remota." : online ? " A participação é online." : local ? " Fica na sua região." : ""),
       checkRequirements: !audienceConfirmed || !formatConfirmed,
-      canNotify: Boolean((matchingInterest || matchingCourse || profile && profile !== "student") &&
+      canNotify: Boolean(matchingInterest && profile &&
         audienceConfirmed && formatConfirmed && item.opportunityStatus === "open" && Number.isFinite(deadlineTime)),
       score: (matchingInterest ? 8 : 0) + (matchingCourse ? 4 : 0) + (profile && profile !== "student" ? 3 : 0) +
         (category ? 2 : 0) + (matchingStage ? 2 : 0) + (local || online ? 1 : 0),

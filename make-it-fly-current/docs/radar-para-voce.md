@@ -15,7 +15,7 @@ O membro pode combinar seis perfis, assuntos do catálogo e tipos de oportunidad
 
 O envio fica desativado por padrão. A operação usa o provedor de e-mail de membros, requer a opção escolhida na conta e envia apenas a endereços verificados. O resumo usa a semana de Brasília. A opção de prazos próximos pode enviar um aviso adicional para fichas com prazo de até 72 horas. A fila verifica a data em que a ficha apareceu no catálogo, a elegibilidade, a modalidade e a existência de um prazo útil. Uma rechecagem da fonte não reinicia a idade da oportunidade.
 
-Os avisos incluem o motivo, o prazo, a ficha no Radar e o link para ajustar ou pausar a preferência. O histórico impede avisos repetidos da mesma oportunidade. O orçamento diário da rodada usa UTC e conta tentativas. O padrão é 10, configurável de 1 a 50.
+Para gerar aviso, a oportunidade precisa combinar com pelo menos um perfil e um interesse escolhidos pela pessoa. Os avisos incluem o motivo, o prazo, a ficha no Radar e o link para ajustar ou pausar a preferência. O histórico impede avisos repetidos da mesma oportunidade. O orçamento diário da rodada usa UTC e conta tentativas. O padrão é 10, configurável de 1 a 50.
 
 ## Operação do piloto
 

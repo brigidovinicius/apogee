@@ -134,11 +134,26 @@ test("stores preferences and dismissals by account and respects mail opt-out", a
   assert.equal((await database.query("select body from radar_preference_delivery")).rows[0].body, "");
 });
 
+test("mail requires both a declared profile and a declared interest to match", () => {
+  const enrolled = { ...stage, eligibility: "Para estudantes universitários." };
+  for (const config of [
+    { profiles: ["builder"], interests: ["negocios"] },
+    { profiles: ["founder"], interests: ["ia"] },
+    { profiles: ["builder"], course: "Ciência da Computação" },
+  ]) {
+    const [suggestion] = matches(config, [hack]);
+    assert.equal(suggestion.opportunity.id, hack.id);
+    assert.equal(suggestion.canNotify, false);
+  }
+  assert.equal(matches({ profiles: ["builder"], interests: ["ia"] }, [hack])[0].canNotify, true);
+  assert.equal(matches({ profiles: ["student"], interests: ["tecnologia"], stage: "undergraduate" }, [enrolled])[0].canNotify, true);
+});
+
 test("mail requires a newly published, actionable, verified match and deduplicates weekly and urgent notices", () => {
   const urgent = { ...hack, id: "radar-urgent", deadline: "2026-11-28", deadlineAt: "2026-11-29T00:00:00Z" };
   const alreadyPublished = { ...hack, id: "radar-old", publishedAt: "2026-11-18T16:00:00Z" };
   const upcoming = { ...hack, id: "radar-upcoming", opportunityStatus: "upcoming" };
-  const list = radarMatchesForMail(matches({ profiles: ["builder"] }, [hack, urgent, alreadyPublished, upcoming]), now, new Date("2026-11-23T00:00:00Z"));
+  const list = radarMatchesForMail(matches({ profiles: ["builder"], interests: ["ia"] }, [hack, urgent, alreadyPublished, upcoming]), now, new Date("2026-11-23T00:00:00Z"));
   assert.deepEqual(list.map(item => item.opportunity.id), [urgent.id, hack.id]);
   const origin = "https://www.apogee.community";
   assert.equal(planRadarDigest(list, "off", now, { keys: new Set(), opportunityIds: new Set() }, origin), null);
