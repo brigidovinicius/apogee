@@ -37,6 +37,7 @@ export function validateDossier(value) {
     || !Array.isArray(value.documents) || value.documents.length > MAX_DOCUMENTS || !Array.isArray(value.claims) || value.claims.length > 16) reject('invalid_dossier');
   if (value.editorial !== undefined && (!isExplainer(value) || !string(value.editorial.key, 8, 100)
     || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.editorial.key) || !string(value.editorial.question, 20, 220)
+    || (value.editorial.writing_brief !== undefined && !string(value.editorial.writing_brief, 20, 600))
     || value.event_key !== 'explainer:' + value.editorial.key || typeof value.editorial.as_of !== 'string'
     || !/^\d{4}-\d{2}-\d{2}T/.test(value.editorial.as_of) || !Number.isFinite(Date.parse(value.editorial.as_of)))) reject('invalid_explainer_scope');
   if(value.previous_critical_claims!==undefined&&(!Array.isArray(value.previous_critical_claims)

@@ -1503,5 +1503,30 @@
       "https://business.gov.au/planning/business-plans/develop-an-emergency-management-plan",
       "https://legacy.sba.gov/business-guide/manage-your-business/prepare-emergencies"
     ]
+  },
+  {
+    "key": "human-md-decisoes-da-equipe-com-ia",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "priority": true,
+    "question": "HUMAN.md: o que seu time precisa decidir quando trabalha com IA?",
+    "writing_brief": "Parta do manifesto de Briana (Mazzio) May e mantenha as diretrizes da Microsoft como referência independente. Use como exemplo hipotético uma equipe que precisa avisar sobre a mudança de horário de um evento. Feche com o convite para escrever a primeira linha do próprio HUMAN.md.",
+    "terms": ["human", "design", "context", "control", "feedback", "output"],
+    "urls": [
+      "https://www.human-md.ai/",
+      "https://www.microsoft.com/en-us/research/blog/guidelines-for-human-ai-interaction-design/"
+    ],
+    "provenance": [
+      {
+        "kind": "primary",
+        "origin_url": "https://www.human-md.ai/",
+        "independence_note": "Manifesto original de Briana (Mazzio) May. Os princípios são propostas da autora para o trabalho criativo."
+      },
+      {
+        "kind": "independent",
+        "origin_url": "https://www.microsoft.com/en-us/research/blog/guidelines-for-human-ai-interaction-design/",
+        "independence_note": "Diretrizes e análise próprias de outra equipe sobre contexto, correção, controle e feedback na interação com IA. A pesquisa trata de interfaces e antecede o manifesto. Usar apenas para princípios comuns; não confirma a autoria ou a história do manifesto."
+      }
+    ]
   }
 ]

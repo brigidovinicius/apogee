@@ -10,6 +10,8 @@ export function validateExplainerCatalog(plans=catalog){
   for(const p of plans){
     if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.key)||p.key.length<8||p.key.length>100
       ||!TOPICS.some(t=>topicKey(t)===topicKey(p))||typeof p.question!=='string'||p.question.length<20||p.question.length>220
+      ||p.priority!==undefined&&typeof p.priority!=='boolean'
+      ||p.writing_brief!==undefined&&(typeof p.writing_brief!=='string'||p.writing_brief.trim()!==p.writing_brief||p.writing_brief.length<20||p.writing_brief.length>600)
       ||!Array.isArray(p.terms)||p.terms.length<1||p.terms.length>12||p.terms.some(t=>typeof t!=='string'||!t.trim()||t.length>80)
       ||!Array.isArray(p.urls)||p.urls.length<2||p.urls.length>6||new Set(p.urls).size!==p.urls.length)fail('invalid_explainer_catalog');
     const refs=p.urls.map(url=>referenceForUrl(referenceUrl(url)));
@@ -60,7 +62,7 @@ export function nextExplainer(plans,usage,existing,at=new Date(),policy=null){
     return !c.post_id&&((!c.first_attempt_day&&!c.has_dossier)||recovery)&&!['operator_hold','retention','source_changed_after_reservation'].includes(c.reason)
       &&(!r?.next_at||Date.parse(r.next_at)<=+at)&&!(recovery?r?.recovery_day===periodKeys(at).day&&r.recovery_tries>=3:r?.day===periodKeys(at).day&&r.tries>=3);
   });
-  return eligible.find(p=>explainerRecoveryEligible(byKey.get(p.key)))??eligible.find(p=>!byKey.get(p.key)?.has_dossier)??eligible[0]??null;
+  return eligible.find(p=>p.priority)??eligible.find(p=>explainerRecoveryEligible(byKey.get(p.key)))??eligible.find(p=>!byKey.get(p.key)?.has_dossier)??eligible[0]??null;
 }
 // A contiguous context window, selected by the editorial subject, never by
 // whether sentences agree. Exact originals, offset and source dates are kept.
@@ -136,8 +138,10 @@ export function automaticExplainerDossier(plan,captures,policy,at=new Date(),{pr
         independence_note:provenance?.independence_note??(i===0?'Guia primário público da instituição responsável; data original e trecho contíguo preservados.':'Guia elaborado por outra instituição/autoria sobre o conceito. A comparação deve verificar independência, contexto, limites e fatos comuns. Não é cobertura de um mesmo anúncio nem replicação experimental.')};
     });
     if(documents.some(d=>!d))continue;
+    const editorial={kind:'explainer',key:plan.key,question:plan.question,as_of:at.toISOString()};
+    if(plan.writing_brief)editorial.writing_brief=plan.writing_brief;
     const d=validateDossier({schema_version:1,event_key:'explainer:'+plan.key,category:plan.category,subcategory:plan.subcategory,
-      editorial:{kind:'explainer',key:plan.key,question:plan.question,as_of:at.toISOString()},documents,claims:[],
+      editorial,documents,claims:[],
       ...(previousCriticalClaims.length?{previous_critical_claims:previousCriticalClaims}:{}),...(previousUnresolvedClaims.length?{previous_unresolved_claims:previousUnresolvedClaims}:{})});
     try{buildComparisonRequest(d,policy);}catch{continue;}
     return d;

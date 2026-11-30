@@ -12,8 +12,11 @@ import {buildRequest,cacheKey,cmsDraft,validateArticle,ARTICLE_REPAIR_REASONS,SE
 import {coverBrief,imageRequest,imageCost,imageUsageCost,selectImagePrice,validateWebp} from './images.mjs';
 import {validateDossier,assessDossier,approvedEvidence,validateComparison,buildComparisonRequest,comparisonCacheKey,COMPARISON_PROMPT_VERSION,COMPARISON_FORMAT_ERRORS,isExplainer,scopeVerified,explainerOverlap,isEvidenceGapClaim,resolveComparisonQuotes} from './corroboration.mjs';
 
+const priorityExplainers=explainerCatalog.filter(plan=>plan.priority);
+const priorityExplainerKeys=priorityExplainers.map(plan=>plan.key);
+
 export async function migrate(sql) {
-  const sources=await Promise.all(['001-initial.sql','002-editorial-images.sql','003-google-subscription.sql','004-multisource.sql','005-automatic-research.sql','006-google-access.sql','007-article-research.sql','008-primary-corporate-references.sql','009-marketing-startups-references.sql','010-hybrid-explainers.sql','011-complete-reference-guides.sql','012-research-recovery.sql','013-hourly-publication.sql','014-ste-editorial-references.sql','015-research-provenance-kinds.sql','016-autonomous-evidence-recovery.sql','017-capped-openai-text.sql','018-renewable-editorial-queue.sql','019-resilient-free-credit-pipeline.sql'].map(f=>readFile(new URL('../sql/'+f,import.meta.url),'utf8')));
+  const sources=await Promise.all(['001-initial.sql','002-editorial-images.sql','003-google-subscription.sql','004-multisource.sql','005-automatic-research.sql','006-google-access.sql','007-article-research.sql','008-primary-corporate-references.sql','009-marketing-startups-references.sql','010-hybrid-explainers.sql','011-complete-reference-guides.sql','012-research-recovery.sql','013-hourly-publication.sql','014-ste-editorial-references.sql','015-research-provenance-kinds.sql','016-autonomous-evidence-recovery.sql','017-capped-openai-text.sql','018-renewable-editorial-queue.sql','019-resilient-free-credit-pipeline.sql','020-human-md-references.sql'].map(f=>readFile(new URL('../sql/'+f,import.meta.url),'utf8')));
   return sql.begin(async tx=>{
     await tx`select pg_advisory_xact_lock(174911,601)`;
     const [{exists}]=await tx`select to_regclass('blog_worker.migration') is not null as exists`;
@@ -227,7 +230,7 @@ export class Store {
     });
   }
   async prepareAutomaticExplainer(policy,{read=defaultArticleReader,plans=explainerCatalog,at=new Date()}={}){
-    if(!explainerWindowOpen(policy,at))return null;
+    if(!plans.length||!explainerWindowOpen(policy,at))return null;
     const [control]=await this.sql`select paused from blog_worker.control where singleton=true`;
     if(control?.paused)return null;
     const usage=await this.productionUsage(this.sql,at,policy),existing=await this.sql`select c.id,c.explainer_key,c.post_id,c.first_attempt_day,c.reason,c.artifact,
@@ -237,7 +240,7 @@ export class Store {
       (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison' and a.state='confirmed' and a.reason=any(${COMPARISON_FORMAT_ERRORS}::text[])) as format_failures,
       exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='text') as text_attempts,
       exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown')) as pending
-      from blog_worker.candidate c left join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true where content_kind='explainer'`;
+      from blog_worker.candidate c left join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true where c.explainer_key=any(${plans.map(plan=>plan.key)}::text[])`;
     let plan=nextExplainer(plans,usage,existing,at,policy);if(!plan)return null;
     const id=explainerId(plan),source=articleSource(referenceForUrl(plan.urls[0])),previous=existing.find(c=>c.id===id),recovering=explainerRecoveryEligible(previous);
     // Planning time is distinct from the actual source publication dates kept
@@ -430,10 +433,11 @@ export class Store {
     const history=await this.sql`select artifact->'research'->'topic' as topic,count(*)::int as researched from blog_worker.candidate
       where content_kind='news' and artifact->'research'->>'day'=${day} and artifact->'research'->>'stage' is distinct from 'primary_found'
       and jsonb_typeof(artifact->'research'->'topic')='object' group by 1`;
+    const preferred=await this.prepareAutomaticExplainer(policy,{read,plans:priorityExplainers,at});if(preferred?.prepared||preferred?.requests)return preferred;
     const recovered=await this.prepareAutomaticNewsRecovery(policy,{read,at});if(recovered?.prepared||recovered?.requests)return recovered;
     if(explainerWindowOpen(policy,at)){
-      const eligible=explainerCatalog.filter(p=>!plan.some(v=>v.topic.category===p.category&&v.topic.subcategory===p.subcategory)
-        ||history.some(h=>h.topic.category===p.category&&h.topic.subcategory===p.subcategory&&h.researched>=1));
+      const eligible=explainerCatalog.filter(p=>!p.priority&&(!plan.some(v=>v.topic.category===p.category&&v.topic.subcategory===p.subcategory)
+        ||history.some(h=>h.topic.category===p.category&&h.topic.subcategory===p.subcategory&&h.researched>=1)));
       // A cached failure is not a consumed HTTP cycle. Continue to fresh news
       // when a fallback did neither preparation nor a network request.
       const explainer=await this.prepareAutomaticExplainer(policy,{read,plans:eligible,at});if(explainer?.prepared||explainer?.requests)return explainer;
@@ -471,7 +475,8 @@ export class Store {
       exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown')) as pending
       from blog_worker.candidate c join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1) v on true
       where c.post_id is null and c.reason is distinct from 'source_changed_after_reservation' and c.reason is distinct from 'operator_hold' and c.published_at>now()-interval '7 days'
-      and c.status in ('ready','held','discovered') order by case when c.status='ready' and v.assessment->>'eligible'='true' then 0 when c.reason='comparison_incomplete' and v.assessment->>'comparison_verified'='false' then 1 when c.reason=any(${COMPARISON_FORMAT_ERRORS}::text[]) then 2 else 3 end,c.score desc,c.published_at desc limit 100`;
+      and c.status in ('ready','held','discovered') order by coalesce(c.explainer_key=any(${priorityExplainerKeys}::text[]),false) desc,
+        case when c.status='ready' and v.assessment->>'eligible'='true' then 0 when c.reason='comparison_incomplete' and v.assessment->>'comparison_verified'='false' then 1 when c.reason=any(${COMPARISON_FORMAT_ERRORS}::text[]) then 2 else 3 end,c.score desc,c.published_at desc limit 100`;
     for(const c of rows){
       if(!topicAvailable(policy,usage,c.document,at))continue;
       const counted=c.attempt_history.filter(a=>!a.not_generated);

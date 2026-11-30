@@ -100,7 +100,7 @@ try{
     assert.ok(rows.every(r=>r.definition.enabled&&r.definition.content_approved&&r.definition.rights_reference.includes('sem reprodução integral')));
     const [privileges]=await runtime`select has_table_privilege(current_user,'blog_worker.research_reference','SELECT') as read,has_table_privilege(current_user,'blog_worker.research_reference','UPDATE') as write`;
     assert.deepEqual(privileges,{read:true,write:false});
-    assert.equal((await admin`select max(version)::int as version from blog_worker.migration`)[0].version,19);
+    assert.equal((await admin`select max(version)::int as version from blog_worker.migration`)[0].version,20);
     assert.ok((await runtime`select definition from blog_worker.research_reference where id='ARTICLE_PRIMARY_MICROSOFT_EDUCATION'`)[0].definition.article_hosts.includes('support.microsoft.com'));
   });
   await check('STE editorial references are available without enabling feeds, modifying prior settings or expanding runtime grants',async()=>{
@@ -952,7 +952,10 @@ try{
     const b=normalizeItem({title:'Synthetic independent hybrid coverage',link:'https://www.space.com/hybrid-priority/',isoDate:date,contentSnippet:'Independent context. '+short},sources[1],new Date());
     await store.ingest(a);await store.ingest(b);await store.researchProgress(a.id,{stage:'research_independent_missing',topic:{category:'ciencia',subcategory:'aeroespacial'},tries:1,next_at:new Date(Date.now()+3600000).toISOString()});
     const fresh=new Store(runtime);let fallback=0,reads=0;
-    fresh.prepareAutomaticExplainer=async(_,options)=>{fallback++;assert.ok(options.plans.some(p=>p.subcategory==='aeroespacial'));return {prepared:1,kind:'explainer'};};
+    fresh.prepareAutomaticExplainer=async(_,options)=>{
+      if(options.plans.every(p=>p.priority))return null;
+      fallback++;assert.ok(options.plans.some(p=>p.subcategory==='aeroespacial'));return {prepared:1,kind:'explainer'};
+    };
     const result=await fresh.prepareAutomaticResearch(hybridPolicy,{at:hybridAt(),read:async()=>{reads++;throw Error('News must not preempt the approved fallback');}});
     assert.deepEqual(result,{prepared:1,kind:'explainer'});assert.equal(fallback,1);assert.equal(reads,0);
     assert.equal((await admin`select count(*)::int as n from blog_worker.attempt`)[0].n,0);
@@ -985,6 +988,27 @@ try{
     return {source_id:src.id,url,title:'Guia público sintético de '+r.publisher,text,published_at:'2015-03-01T12:00:00Z',content_hash:hash(text),rights_reference:src.rights_reference,extraction_method:'public_article',extraction_version:ARTICLE_EXTRACTION_VERSION,checked_at:new Date().toISOString()};
   }
   const fakeGuideReader=plan=>async(url,budget)=>{budget.used+=1;return guide(plan,url);};
+  await check('HUMAN.md uses the owner priority, registered pages and private writing brief',async()=>{
+    await reset();await operator.attestSubscription(subscription());
+    const plan=explainerCatalog.find(p=>p.key==='human-md-decisoes-da-equipe-com-ia');
+    const other={...explainerCatalog[0],terms:['mecanismo','limites']};
+    await store.syncPipeline({policy:hybridPolicy,sources:[],catalog:[]},{});
+    await store.prepareAutomaticExplainer(hybridPolicy,{plans:[other],read:fakeGuideReader(other),at:hybridAt()});
+    const read=async(url,budget)=>{
+      assert.ok(plan.urls.includes(url));budget.used++;
+      const document=guide(plan,url);
+      document.text+=' Human control and feedback are discussed in this synthetic design example.';
+      document.content_hash=hash(document.text);
+      return document;
+    };
+    assert.equal((await store.prepareAutomaticResearch(hybridPolicy,{read,at:hybridAt()})).prepared,1);
+    const id=explainerId(plan),[v]=await admin`select document from blog_worker.dossier_version where candidate_id=${id}`;
+    assert.equal(v.document.editorial.writing_brief,plan.writing_brief);
+    assert.deepEqual(v.document.documents.map(d=>d.url),plan.urls);
+    assert.deepEqual(await store.nextAutomaticWork(hybridPolicy),{method:'reserveComparison',candidateId:id});
+    const reserved=await store.reserveComparison({...hybridOptions(),candidateId:id});
+    assert.doesNotMatch(reserved.body.input,/evento.*horário/);
+  });
   function hybridClaims(d){
     const quote=d.documents[0].text.match(/O mecanismo sintético [^.]+\./)?.[0]??'O método tem limites explícitos e depende do contexto.';
     if(d.previous_critical_claims?.length)return d.previous_critical_claims.map(c=>({...c,critical:true,cells:d.documents.map(x=>({document_id:x.id,status:'supports',quote:c.id==='C2'?'O método tem limites explícitos e depende do contexto.':quote,note:'Material sintético para reavaliar todos os fatos críticos anteriores.'}))}));
