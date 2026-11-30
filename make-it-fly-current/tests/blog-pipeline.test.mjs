@@ -5,6 +5,17 @@ import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 
+test('article prose hides legacy source notation and retains labeled links and media markers',()=>{
+  const {articleContent}=opportunityLoader()('lib/blog/editorial-review.ts');
+  const media='[[media:12345678-1234-1234-1234-123456789abc]]';
+  const line='Uma ressalva editorial. [1] [\\[2\\]](https://www.nasa.gov/second/)&#x20;';
+  const body=[line,media,'Outro parágrafo [2026].','Fontes:\n[1] Primeira — https://www.nasa.gov/first/\n[2] Segunda — https://www.nasa.gov/second/'].join('\r\n\r\n');
+  const result=articleContent(body);
+  assert.deepEqual(result.paragraphs,['Uma ressalva editorial.',media,'Outro parágrafo [2026].']);
+  assert.deepEqual(result.references,[{title:'Primeira',url:'https://www.nasa.gov/first/'},{title:'Segunda',url:'https://www.nasa.gov/second/'}]);
+  assert.deepEqual(articleContent('Texto [1]\n\nFontes:\nCrédito escrito à mão').paragraphs,['Texto [1]','Fontes:\nCrédito escrito à mão']);
+});
+
 test('pipeline page and every action require administrator before database access',async()=>{
   let writes=0;
   const load=opportunityLoader({'@/lib/admin/access':{requireAdmin:async()=>{throw Error('forbidden');}},

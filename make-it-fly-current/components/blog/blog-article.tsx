@@ -1,4 +1,4 @@
-import { sourceReferences } from "@/lib/blog/editorial-review";
+import { articleContent } from "@/lib/blog/editorial-review";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { BrandMark } from "@/components/ui/brand-mark";
 import type { Metadata } from "next";
@@ -54,8 +54,7 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
   const cover = post.coverMediaId ? mediaById.get(post.coverMediaId) : null;
   const coverCaption = articleMediaCaption(cover?.caption);
   const video = post.videoUrl ? parseVideoUrl(post.videoUrl) : null;
-  const paragraphs = post.body.trim().split(/\n\s*\n/).filter(Boolean);
-  const references = sourceReferences(post.body);
+  const { paragraphs, references } = articleContent(post.body);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title,
     description: post.excerpt, datePublished: date?.toISOString(), dateModified: post.updatedAt.toISOString(),
@@ -88,7 +87,16 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
           {imageCaption ? <figcaption><ReferenceText text={imageCaption} references={references} /></figcaption> : null}
         </figure> : <p key={index}><ReferenceText text={paragraph} references={references} /></p>;
       })}{video ? <div className={styles.videoFrame}><iframe src={video.src} title={`Vídeo do artigo no ${video.provider}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div> : null}</article>
-      {references.length ? <section className={styles.sources} aria-labelledby="article-sources" data-blog-article-sources><h2 id="article-sources">Fontes</h2><ol>{references.map((source, index) => {const url=trustedArticleReference(source.url);return <li key={`${source.url}-${index}`}>{url?<a href={url} target="_blank" rel="noopener noreferrer">{interfaceText(source.title)}</a>:interfaceText(source.title)}</li>;})}</ol></section> : null}
+      {references.length ? <section className={styles.sources} aria-labelledby="article-sources" data-blog-article-sources>
+        <h2 id="article-sources">Fontes</h2>
+        <ul>{references.map((source, index) => {
+          const url = trustedArticleReference(source.url);
+          const title = interfaceText(source.title);
+          return <li key={`${source.url}-${index}`}>
+            {url ? <a href={url} target="_blank" rel="noopener noreferrer">{title}</a> : title}
+          </li>;
+        })}</ul>
+      </section> : null}
       <div className={styles.articleEnd}><span><BrandMark /></span><p>Mais ideias para seguir em frente</p><Link href={basePath}>← Voltar ao blog</Link></div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </Content>

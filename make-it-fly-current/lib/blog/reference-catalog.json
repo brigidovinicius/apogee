@@ -1498,5 +1498,35 @@
       "Business Development Bank of Canada"
     ],
     "collection_enabled": false
+  },
+  {
+    "id": "PRIMARY_HUMAN_MD_MAY",
+    "name": "HUMAN.md — Briana (Mazzio) May",
+    "publisher": "briana-mazzio-may",
+    "url": "https://www.human-md.ai/",
+    "hosts": ["human-md.ai"],
+    "allowed_urls": ["https://www.human-md.ai/"],
+    "categories": ["tecnologia"],
+    "subcategories": ["ia"],
+    "role": "institucional_documento_proprio",
+    "access": "pagina_publica_lida",
+    "aliases": ["Briana (Mazzio) May"],
+    "collection_enabled": false,
+    "collection_approval_reference": "Pauta HUMAN.md priorizada pelo titular em 2026-11-30. Somente a página original e excertos para apuração."
+  },
+  {
+    "id": "EXPERT_MICROSOFT_HUMAN_AI_DESIGN",
+    "name": "Microsoft Research — Human-AI interaction design",
+    "publisher": "microsoft",
+    "url": "https://www.microsoft.com/en-us/research/blog/guidelines-for-human-ai-interaction-design/",
+    "hosts": ["microsoft.com"],
+    "allowed_urls": ["https://www.microsoft.com/en-us/research/blog/guidelines-for-human-ai-interaction-design/"],
+    "categories": ["tecnologia"],
+    "subcategories": ["ia"],
+    "role": "analise_especialista",
+    "access": "pagina_publica_lida",
+    "aliases": ["Microsoft Research"],
+    "collection_enabled": false,
+    "collection_approval_reference": "Apuração da pauta HUMAN.md solicitada em 2026-11-30. Somente as diretrizes da equipe de pesquisa nesta página."
   }
 ]

@@ -30,4 +30,10 @@ test('public and member rendering link inline references, credit URLs and source
   assert.ok(html.includes('&lt;script&gt;never()&lt;/script&gt;'));assert.equal(html.includes('<script>never'),false);
   assert.equal(html.includes('Imagem ilustrativa fotorrealista'),false);
  }
+ post.body='Uma explicação com crédito. [1]\n\nFontes:\n[1] NASA — '+nasa;
+ const html=renderToStaticMarkup(await load('components/blog/blog-article.tsx').BlogArticle({params:Promise.resolve({slug:'test'})}));
+ assert.match(html,/<p>Uma explicação com crédito\.<\/p>/);
+ assert.doesNotMatch(html,/>\[1\]<|Fontes:\n/);
+ assert.match(html,/>NASA<\/a>/);
+ assert.match(html,/data-blog-article-sources/);
 });
