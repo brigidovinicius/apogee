@@ -1,4 +1,6 @@
 import { Suspense, type ReactNode } from "react";
+import { getSessionCookie } from "better-auth/cookies";
+import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -32,7 +34,11 @@ function EntryCard({ id, theme, title, href, action, picture, children }: {
 }
 
 export async function EditorialHome() {
-  const [resources, member] = await Promise.all([publishedResourceAvailability(), getCurrentMember()]);
+  const hasSessionCookie = Boolean(getSessionCookie(await headers()));
+  const [resources, member] = await Promise.all([
+    publishedResourceAvailability(),
+    hasSessionCookie ? getCurrentMember() : null,
+  ]);
   const entryHref = member ? "/membros" : COMMUNITY_SIGNUP_PATH;
   const entryLabel = member ? "Minha comunidade" : "Criar conta gratuita";
   return <div className={styles.page}>
