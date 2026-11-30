@@ -1,0 +1,46 @@
+{
+  "engine": "0.1.32",
+  "reference": "6f3d011",
+  "findings": [
+    {
+      "antipattern": "side-tab",
+      "file": "make-it-fly-current/components/community/community-offer.module.css",
+      "snippet": "border-left:4px solid #315b81"
+    },
+    {
+      "antipattern": "border-accent-on-rounded",
+      "file": "make-it-fly-current/components/community/offer-preview.module.css",
+      "snippet": "border-top:3px solid"
+    },
+    {
+      "antipattern": "border-accent-on-rounded",
+      "file": "make-it-fly-current/components/opportunities/opportunities.module.css",
+      "snippet": "border-top: 3px solid"
+    },
+    {
+      "antipattern": "gradient-text",
+      "file": "make-it-fly-current/components/ui/commerce-hero.module.css",
+      "snippet": "background-clip: text + gradient"
+    },
+    {
+      "antipattern": "gradient-text",
+      "file": "make-it-fly-current/components/ui/lunar-gravity-card.tsx",
+      "snippet": "bg-clip-text + bg-gradient"
+    },
+    {
+      "antipattern": "side-tab",
+      "file": "make-it-fly-current/components/workshop-voucher/form.module.css",
+      "snippet": ".row[data-released] — border-inline-start 4px stripe on a row or cell (left edge)"
+    },
+    {
+      "antipattern": "gradient-text",
+      "file": "make-it-fly-current/public/design-system/apogee.css",
+      "snippet": "background-clip: text + gradient"
+    },
+    {
+      "antipattern": "side-tab",
+      "file": "make-it-fly-current/public/design-system/apogee.css",
+      "snippet": "[data-ap-card], [data-ap-panel] — inset box-shadow 1px stripe (left)"
+    }
+  ]
+}

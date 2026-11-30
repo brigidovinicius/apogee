@@ -14,6 +14,9 @@ colors:
   ap-text-dark: "#edf4fc"
   ap-muted-light: "#465a70"
   ap-muted-dark: "#b0c3d8"
+  ap-accent-light: "#264f78"
+  ap-accent-dark: "#b9d9fb"
+  ap-on-navy: "#f3f8ff"
   ap-line-light: "#cedbe6"
   ap-line-dark: "#344961"
   ap-focus-light: "#296497"
@@ -57,7 +60,7 @@ components:
 
 A identidade combina estrela, azul-marinho, azul-claro e a assinatura “Building the future.”. Na Home, a composição editorial dá espaço ao enunciado e à estrela. Na plataforma, o mesmo vocabulário de marca acompanha busca, filtros, ações e estados de uso recorrente. A galeria, os eventos e a área editorial têm necessidades próprias de composição.
 
-Este registro descreve a implementação auditada em 30/11/2026. Os valores acima são uma amostra do CSS em uso. O [arquivo complementar do Impeccable](.impeccable/design.json) guarda exemplos representativos, movimento, sombras e breakpoints. Consulte [a folha de tokens e papéis](make-it-fly-current/public/design-system/apogee.css), [a camada de integração](make-it-fly-current/public/design-system/interface.css) e [o guia visual existente](make-it-fly-current/docs/sistema-visual.md), que também aponta para as bibliotecas Figma.
+A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima documentam papéis do CSS em uso. O [guia de governança](docs/design/governanca.md) descreve como alterar tokens e validar os resultados. O [arquivo complementar do Impeccable](.impeccable/design.json) guarda exemplos representativos, movimento, sombras e breakpoints. Consulte [a folha de tokens e papéis](make-it-fly-current/public/design-system/apogee.css), [a camada de integração](make-it-fly-current/public/design-system/interface.css) e [o guia visual existente](make-it-fly-current/docs/sistema-visual.md), que também aponta para as bibliotecas Figma.
 
 ## Colors
 
@@ -75,7 +78,7 @@ Este registro descreve a implementação auditada em 30/11/2026. Os valores acim
 
 - A Home usa uma coluna central de até 1320 px. A abertura alterna de duas colunas para uma em 820 px, com o texto antes do astro na ordem do documento. A prova do Radar vem logo abaixo da abertura.
 - A plataforma organiza páginas em cabeçalho, navegação de área, ações e conteúdo. As rotas de aquisição, catálogo, leitura e galeria usam densidades diferentes conforme a tarefa.
-- `components/site/design-scope.mjs` isola `/comunidade`, `/gravacao`, `/evento-openai` e `/makeitfly` da camada global conforme o contrato atual. As rotas podem carregar estilos próprios. Revise os limites antes de estender uma regra compartilhada.
+- [O mapa de escopos](make-it-fly-current/components/site/design-scope.mjs) isola `/comunidade`, `/gravacao`, `/evento-openai` e `/makeitfly` da camada global conforme o contrato atual. As rotas podem carregar estilos próprios. Revise os limites antes de estender uma regra compartilhada.
 
 ## Elevation & Depth
 
@@ -85,7 +88,7 @@ Este registro descreve a implementação auditada em 30/11/2026. Os valores acim
 ## Shapes
 
 - Use os três raios de controle, card e painel conforme a função já definida na folha compartilhada. Filtros compactos aparecem como pílulas. Algumas rotas editoriais mantêm formas próprias.
-- A altura de 44 px é a referência interna de conforto dos controles. Preserve foco visível, estados pressionados e espaço para rótulos em telas estreitas.
+- Os controles compartilhados usam `--ap-control-height`, `--ap-control-gap` e `--ap-control-padding`. A altura de 44 px é a referência interna de conforto. Preserve foco visível, estados pressionados e espaço para rótulos em telas estreitas.
 
 ## Components
 

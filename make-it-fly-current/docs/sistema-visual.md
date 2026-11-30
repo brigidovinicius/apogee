@@ -1,5 +1,7 @@
 # Sistema visual da Apogee
 
+O contrato de tokens, as checagens e a checklist de revisão estão na [governança de design](../../docs/design/governanca.md).
+
 A interface do site e da plataforma compartilha a folha `public/design-system/apogee.css`, carregada pelo contêiner de interface da rota. Use os atributos abaixo no elemento semântico que já executa a ação. O mesmo botão pode ser um link de navegação ou um botão de formulário.
 
 | Elemento | Contrato |

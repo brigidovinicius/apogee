@@ -79,7 +79,7 @@ html [data-ap-interface] [class*="supportStrip__"] {color:var(--ap-text);}
 html [data-ap-interface] [class*="supportStrip__"] aside {background:var(--ap-canvas);border-color:var(--ap-line);}
 html [data-ap-interface][data-ap-theme=escuro] header[data-tone] [class*="brand__"] img[src*="navy"] {filter:brightness(0) invert(1);}
 html [data-ap-interface][data-ap-theme=escuro] header[data-tone] [class*="brand__"] img[src*="white"] {filter:none;}
-html [data-ap-interface] :is(a,button,select,input,summary):focus-visible {outline:3px solid var(--ap-focus);outline-offset:3px;}
+html [data-ap-interface] :is(a,button,select,input,summary):focus-visible {outline:var(--ap-focus-width) solid var(--ap-focus);outline-offset:var(--ap-focus-offset);}
 
 /* Member actions use solid fills and a distinct boundary on both page and card surfaces. */
 html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu]) {

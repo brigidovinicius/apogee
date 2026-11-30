@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T19:21:00Z",
+  "generatedAt": "2026-11-30T21:56:47Z",
   "title": "Design System: Apogee Community",
   "extensions": {
     "shadows": [
@@ -29,7 +29,7 @@
       "refersTo": "button-primary",
       "description": "Preenchimento marinho com aresta e foco destacados, usado na ação principal de uma região.",
       "html": "<button type=\"button\" class=\"ds-primary\">Explorar o Radar</button>",
-      "css": ".ds-primary{min-height:var(--ap-control-height,2.75rem);padding:.64rem 1.05rem;border:1px solid var(--ap-primary-edge,#455f7f);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-primary-fill,linear-gradient(162deg,#2c4563,#142b46 45%,#07182d));color:var(--ap-on-navy,#f3f8ff);box-shadow:var(--ap-primary-shadow,inset 0 1px 0 #ffffff36,0 3px 8px #09182d15);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-primary:hover{border-color:var(--ap-focus,#296497)}.ds-primary:focus-visible{outline:3px solid var(--ap-focus,#296497);outline-offset:3px}"
+      "css": ".ds-primary{min-height:var(--ap-control-height,2.75rem);padding:var(--ap-control-padding,.64rem 1.05rem);border:1px solid var(--ap-primary-edge,#455f7f);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-primary-fill,linear-gradient(162deg,#2c4563,#142b46 45%,#07182d));color:var(--ap-on-navy,#f3f8ff);box-shadow:var(--ap-primary-shadow,inset 0 1px 0 #ffffff36,0 3px 8px #09182d15);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-primary:hover{border-color:var(--ap-focus,#296497)}.ds-primary:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Ação secundária",
@@ -37,35 +37,35 @@
       "refersTo": "button-secondary",
       "description": "Superfície clara com borda e texto tonal em um destino alternativo.",
       "html": "<button type=\"button\" class=\"ds-secondary\">Ver recursos e eventos</button>",
-      "css": ".ds-secondary{min-height:var(--ap-control-height,2.75rem);padding:.64rem 1.05rem;border:1px solid var(--ap-line,#cedbe6);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-secondary-fill,linear-gradient(150deg,#fff,#f4f8fc));color:var(--ap-text,#101f34);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-secondary:hover{border-color:var(--ap-focus,#296497)}.ds-secondary:focus-visible{outline:3px solid var(--ap-focus,#296497);outline-offset:3px}"
+      "css": ".ds-secondary{min-height:var(--ap-control-height,2.75rem);padding:var(--ap-control-padding,.64rem 1.05rem);border:1px solid var(--ap-line,#cedbe6);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-secondary-fill,linear-gradient(150deg,#fff,#f4f8fc));color:var(--ap-text,#101f34);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-secondary:hover{border-color:var(--ap-focus,#296497)}.ds-secondary:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Ação de checkout",
       "kind": "button",
       "description": "Preenchimento verde reservado à ação que inicia a compra.",
       "html": "<button type=\"button\" class=\"ds-checkout\">Assinar agora</button>",
-      "css": ".ds-checkout{min-height:2.75rem;padding:.64rem 1.05rem;border:1px solid light-dark(#124b3c,#a8e1c7);border-radius:var(--ap-control-radius,.8125rem);background:light-dark(#145845,#9bdbbe);color:light-dark(#fff,#0b3327);font:600 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-checkout:hover{background:light-dark(#104d3c,#b1e4cd)}.ds-checkout:active{background:light-dark(#0b4133,#87c9ab)}.ds-checkout:focus-visible{outline:3px solid var(--ap-focus,#296497);outline-offset:3px}"
+      "css": ".ds-checkout{min-block-size:54px;padding:.875rem 1.2rem;border:1px solid light-dark(#124b3c,#a8e1c7);border-radius:.625rem;background:light-dark(#145845,#9bdbbe);color:light-dark(#fff,#0b3327);font:640 1rem/1.3 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-checkout:hover{background:light-dark(#104d3c,#b1e4cd)}.ds-checkout:active{background:light-dark(#0b4133,#87c9ab)}.ds-checkout:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Filtro selecionado",
       "kind": "chip",
       "description": "Controle arredondado com estado pressionado exposto semanticamente.",
       "html": "<button type=\"button\" class=\"ds-chip\" aria-pressed=\"true\">Em destaque</button>",
-      "css": ".ds-chip{min-height:2.75rem;padding:.64rem 1.05rem;border:1px solid var(--ap-line,#cedbe6);border-radius:100vmax;background:var(--ap-secondary-fill,#f4f8fc);color:var(--ap-text,#101f34);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-chip[aria-pressed=true]{border-color:var(--ap-primary-edge,#455f7f);background:var(--ap-primary-fill,#07182d);color:var(--ap-on-navy,#f3f8ff)}.ds-chip:focus-visible{outline:3px solid var(--ap-focus,#296497);outline-offset:3px}"
+      "css": ".ds-chip{min-height:2.75rem;padding:var(--ap-control-padding,.64rem 1.05rem);border:1px solid var(--ap-line,#cedbe6);border-radius:100vmax;background:var(--ap-secondary-fill,#f4f8fc);color:var(--ap-text,#101f34);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-chip[aria-pressed=true]{border-color:var(--ap-primary-edge,#455f7f);background:var(--ap-primary-fill,#07182d);color:var(--ap-on-navy,#f3f8ff)}.ds-chip:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Campo de busca",
       "kind": "input",
       "description": "Rótulo visível acima do campo, superfície clara e destaque de foco.",
       "html": "<label class=\"ds-search\">Buscar oportunidade, emprego ou instituição<input type=\"search\" placeholder=\"Ex.: FDE, tecnologia, USP\"></label>",
-      "css": ".ds-search{display:grid;gap:.4rem;color:var(--ap-muted,#465a70);font:600 .875rem/1.35 var(--ap-font,Inter,sans-serif)}.ds-search input{min-height:2.75rem;padding:.65rem .8rem;border:1px solid var(--ap-line,#cedbe6);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-surface,#fff);color:var(--ap-text,#101f34);font:400 1rem/1.35 var(--ap-font,Inter,sans-serif)}.ds-search input:focus-visible{outline:3px solid var(--ap-focus,#296497);outline-offset:3px}"
+      "css": ".ds-search{display:grid;gap:.4rem;color:var(--ap-muted,#465a70);font:600 .875rem/1.35 var(--ap-font,Inter,sans-serif)}.ds-search input{min-height:2.75rem;padding:.65rem .8rem;border:1px solid var(--ap-line,#cedbe6);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-surface,#fff);color:var(--ap-text,#101f34);font:400 1rem/1.35 var(--ap-font,Inter,sans-serif)}.ds-search input:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Navegação com disclosure",
       "kind": "nav",
       "description": "O controle nativo expande destinos complementares mantendo ação e texto separados.",
       "html": "<details class=\"ds-nav\"><summary>Explorar</summary><nav aria-label=\"Explorar a Apogee\"><a href=\"/blog\">Blog</a><a href=\"/galeria\">Galeria Make It Fly</a></nav></details>",
-      "css": ".ds-nav{color:var(--ap-text,#101f34);font:500 .875rem/1.35 var(--ap-font,Inter,sans-serif)}.ds-nav summary{width:max-content;cursor:pointer;padding:.75rem}.ds-nav nav{display:grid;gap:.35rem;padding:.75rem;border:1px solid var(--ap-line,#cedbe6);border-radius:var(--ap-panel-radius,1.375rem);background:var(--ap-surface,#fff)}.ds-nav a{display:block;color:var(--ap-accent,#264f78);padding:.5rem}.ds-nav :is(a,summary):focus-visible{outline:3px solid var(--ap-focus,#296497);outline-offset:3px}"
+      "css": ".ds-nav{color:var(--ap-text,#101f34);font:500 .875rem/1.35 var(--ap-font,Inter,sans-serif)}.ds-nav summary{width:max-content;cursor:pointer;padding:.75rem}.ds-nav nav{display:grid;gap:.35rem;padding:.75rem;border:1px solid var(--ap-line,#cedbe6);border-radius:var(--ap-panel-radius,1.375rem);background:var(--ap-surface,#fff)}.ds-nav a{display:block;color:var(--ap-accent,#264f78);padding:.5rem}.ds-nav :is(a,summary):focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Card de recurso",
@@ -73,7 +73,7 @@
       "refersTo": "card",
       "description": "Superfície compartilhada com título, descrição e link de destino após uma divisória.",
       "html": "<article class=\"ds-card\"><h3>Radar</h3><p>Oportunidades, requisitos e prazos.</p><a href=\"/oportunidades\">Explorar o Radar</a></article>",
-      "css": ".ds-card{padding:1.25rem;color:var(--ap-text,#101f34);background:var(--ap-card-fill,linear-gradient(150deg,#fff 45%,#f4f8fc));border:1px solid var(--ap-line,#cedbe6);border-radius:var(--ap-card-radius,1.125rem);box-shadow:var(--ap-shadow,0 2px 4px #07182d08);font-family:var(--ap-font,Inter,sans-serif)}.ds-card h3{margin:0 0 .55rem;font-weight:600}.ds-card p{margin:0 0 1rem;color:var(--ap-muted,#465a70)}.ds-card a{display:flex;align-items:center;min-height:2.75rem;border-top:1px solid var(--ap-line,#cedbe6);color:var(--ap-accent,#264f78)}.ds-card a:focus-visible{outline:3px solid var(--ap-focus,#296497);outline-offset:3px}"
+      "css": ".ds-card{padding:1.25rem;color:var(--ap-text,#101f34);background:var(--ap-card-fill,linear-gradient(150deg,#fff 45%,#f4f8fc));border:1px solid var(--ap-line,#cedbe6);border-radius:var(--ap-card-radius,1.125rem);box-shadow:var(--ap-shadow,0 2px 4px #07182d08);font-family:var(--ap-font,Inter,sans-serif)}.ds-card h3{margin:0 0 .55rem;font-weight:600}.ds-card p{margin:0 0 1rem;color:var(--ap-muted,#465a70)}.ds-card a{display:flex;align-items:center;min-height:2.75rem;border-top:1px solid var(--ap-line,#cedbe6);color:var(--ap-accent,#264f78)}.ds-card a:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     }
   ]
 }
