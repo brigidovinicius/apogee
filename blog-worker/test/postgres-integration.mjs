@@ -1693,7 +1693,7 @@ try{
     const [count]=await admin`select count(*)::int total,count(*) filter(where kind='text')::int texts from blog_worker.attempt where candidate_id=${id}`;
     assert.deepEqual(count,{total:4,texts:3});assert.equal((await store.summary()).control.paused,false);
   });
-  await check('an exhausted fixed catalog is replenished automatically into ten distinct articles with native comparisons, credited covers and 4/3/3 slots',async()=>{
+  await check('historical source pairs replenish an exhausted catalog into ten verified, credited and public articles in 4/3/3 slots',async()=>{
     await reset();await operator.attestSubscription(subscription());await authorizePublication();
     await admin`update blog_worker.publication_policy set catch_up_enabled=true,catch_up_starts_on=(now() at time zone 'America/Sao_Paulo')::date,catch_up_authorization_reference='Synthetic owner authorization for catch-up at a minimum of fifteen minutes'`;
     const focus={...hybridPolicy,editorial_focus:FOCUSED_EDITORIAL_PLAN};
@@ -1715,11 +1715,19 @@ try{
       ['Business market research','https://legacy.sba.gov/business-guide/','https://business.gov.au/planning/'],
       ['Business budget expenses','https://legacy.sba.gov/business-guide/','https://business.gov.au/planning/'],
     ];
+    const publicPages=new Map(),refreshed=new Set();
     for(const [index,[title,...roots]] of subjects.entries())for(const [author,root] of roots.entries()){
       const url=root+'renewable-subject-'+index,src=articleSource(referenceForUrl(url));
       const text='Autoria sintética '+(author?'independente':'primária')+'. '+title+'. O mecanismo sintético '+title+' organiza dados em uma estrutura documentada. O método tem limites explícitos e depende do contexto. '+('Contexto de teste sem notícia real: '+title+'. ').repeat(12);
-      await store.captureResearchDocument(seed,{url,source_id:src.id,title,text,content_hash:hash(text),published_at:null,checked_at:new Date().toISOString(),extraction_method:'public_article',extraction_version:ARTICLE_EXTRACTION_VERSION,rights_reference:src.rights_reference,related_urls:[]});
+      const doc={url,source_id:src.id,title,text,content_hash:hash(text),published_at:null,extraction_method:'public_article',rights_reference:src.rights_reference,related_urls:[]};
+      publicPages.set(url,{...doc,extraction_version:ARTICLE_EXTRACTION_VERSION});
+      const historicText='Historical fixture only. '+text;
+      await store.captureResearchDocument(seed,{...doc,text:historicText,content_hash:hash(historicText),checked_at:new Date(Date.now()-8*86400000).toISOString(),extraction_version:'public-article-v7-accordion-headings'});
     }
+    const read=async(url,budget)=>{
+      assert.ok(publicPages.has(url),url);assert.ok(++budget.used<=budget.max);
+      refreshed.add(url);return publicPages.get(url);
+    };
     const labels=['alfa','beta','gama','delta','épsilon','zeta','eta','teta','iota','capa'];let drafts=0;
     const provider=async r=>{
       if(r.kind==='image')return {outcome:'completed',image:publicationImage,usage:smallHybridUsage};
@@ -1733,7 +1741,7 @@ try{
     for(let i=0;i<35;i++){
       const worker=new Store(runtime);
       const prepare=worker.prepareAutomaticResearch.bind(worker);
-      worker.prepareAutomaticResearch=policy=>prepare(policy,{at:hybridAt()});
+      worker.prepareAutomaticResearch=policy=>prepare(policy,{at:hybridAt(),read});
       await tick({store:worker,identity,provider,config:{policy:focus,sources:[],catalog:[]}});
     }
     const created=await admin`select c.id,c.artifact,p.title from blog_worker.candidate c join public.blog_post p on p.id=c.post_id where c.explainer_key like 'auto-%'`;
@@ -1745,6 +1753,21 @@ try{
     assert.deepEqual(check,{n:10,slots:10});
     assert.equal((await admin`select count(*)::int n from public.blog_post where cover_media_id is not null`)[0].n,10);
     assert.equal((await admin`select count(*)::int n from blog_worker.attempt`)[0].n,30);
+    assert.equal(refreshed.size,20);
+    const [verified]=await admin`select count(*)::int n from blog_worker.publication_receipt r
+      join blog_worker.dossier_version d on d.candidate_id=r.candidate_id and d.revision=r.dossier_revision
+      where (d.assessment->>'percentage')::numeric>=90 and d.assessment->>'eligible'='true'
+       and d.document::text not like '%Historical fixture only.%'`;
+    assert.equal(verified.n,10);
+    assert.ok((await admin`select charged_micro_usd,provider from blog_worker.attempt`).every(a=>Number(a.charged_micro_usd)===0&&a.provider==='google_subscription'));
+    assert.equal((await cms.listPublicPostUrls()).length,0);
+    const due=await admin`update blog_worker.publication_receipt set scheduled_at=scheduled_at-interval '2 days' returning post_id,scheduled_at`;
+    for(const r of due){
+      const [p]=await admin`update public.blog_post set scheduled_at=${r.scheduled_at} where id=${r.post_id} returning slug,cover_media_id`;
+      assert.equal((await cms.getPublicPost(p.slug)).id,r.post_id);
+      assert.ok(await cms.getPostMediaImage(p.cover_media_id,false));
+    }
+    assert.equal((await cms.listPublicPostUrls()).length,10);
     const [operation]=await admin`select snapshot->'operation' as detail from blog_worker.control`;assert.ok(operation.detail.at);assert.equal(operation.detail.generation.reason,'waiting_for_evidence');
   });
   await check('same-author complementary pages preserve critical facts and cannot forge independent corroboration',async()=>{

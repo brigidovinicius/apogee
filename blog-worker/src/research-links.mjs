@@ -6,3 +6,10 @@ export function canonicalResearchUrl(value,base){
   if(u.protocol==='http:'&&!u.username&&!u.password&&!u.port&&['doi.org','dx.doi.org'].includes(u.hostname)&&/^\/10\.\d{4,9}\//i.test(u.pathname))u.protocol='https:';
   return referenceUrl(u.href);
 }
+
+// The public article reader accepts HTML, including extensionless paths.
+export function isArticlePath(pathname){
+  let path;
+  try{path=decodeURIComponent(pathname).replace(/\/+$/,'');}catch{return false;}
+  return !!path&&!/\.(?:gif|jpe?g|png|svg|webp|avif|mp4|pdf|txt|xml|json|csv|xlsx?|docx?|pptx?|zip)$/i.test(path);
+}

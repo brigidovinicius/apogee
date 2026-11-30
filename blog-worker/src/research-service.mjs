@@ -2,11 +2,11 @@ import {createArticleReader,referenceForUrl,primaryReference,primaryDocument,ind
 import {normalizeItem} from './editorial.mjs';
 import {hash} from './policy.mjs';
 import {referenceUrl} from './corroboration.mjs';
-import {canonicalResearchUrl} from './research-links.mjs';
+import {canonicalResearchUrl,isArticlePath} from './research-links.mjs';
 import {researchTopic,sameResearchEvent} from './automatic-research.mjs';
 import {sourceDiscovery,sourceCuration} from './source-discovery.mjs';
 
-const articleUrl=url=>{try{const u=new URL(url);return u.pathname!=='/'&&!/\.(?:png|jpe?g|gif|svg|webp|mp4|pdf)$/i.test(u.pathname)&&!/^\/(?:privacy|terms|contact|about|feed|live)\/?$/i.test(u.pathname)&&!/^\/(?:category|tag|topic)(?:\/|$)/i.test(u.pathname);}catch{return false;}};
+const articleUrl=url=>{try{const u=new URL(url);return isArticlePath(u.pathname)&&!/^\/(?:privacy|terms|contact|about|feed|live)\/?$/i.test(u.pathname)&&!/^\/(?:category|tag|topic)(?:\/|$)/i.test(u.pathname);}catch{return false;}};
 export function researchPrimaryLinks(document){
   const publisher=referenceForUrl(document.url)?.publisher;
   const links=[...(document.related_urls??[])];

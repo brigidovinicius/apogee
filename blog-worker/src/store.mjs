@@ -312,7 +312,7 @@ export class Store {
       where c.explainer_key like 'auto-%' and c.post_id is null and v.assessment->>'eligible'='false'
         and exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison' and a.day=${periodKeys(at).day}::date and a.state='confirmed' and not coalesce(a.usage->>'not_generated'='true',false)) group by 1`;
     const options={blockedUrls:held.map(r=>r.url),seedBlockedUrls:blocked.map(r=>r.url),existing,usage,failedTopics,policy,at,approvedReferenceIds:approved.map(r=>r.id)};
-    const plans=[...storedExplainerPlans(stored),...renewableExplainerPlans(captures,options)].filter(p=>p.urls.every(url=>permitted(url)&&substantiveGuide(captures.find(d=>d.url===url||d.requested_url===url)??{url,title:''})))
+    const plans=[...storedExplainerPlans(stored),...renewableExplainerPlans(captures,{...options,allowRefresh:true})].filter(p=>p.urls.every(url=>permitted(url)&&substantiveGuide(captures.find(d=>d.url===url||d.requested_url===url)??{url,title:''})))
       .map(p=>({...p,...(p.additional_sources?{additional_sources:p.additional_sources.filter(s=>permitted(s.url))}:{})}));
     if(!discoveryOnly&&explainerWindowOpen(policy,at)&&plans.length){const result=await this.prepareAutomaticExplainer(policy,{read,plans,at});if(result)return {...result,renewable:true};}
     if(!allowDiscovery)return null;
@@ -320,7 +320,8 @@ export class Store {
     // Restarting cannot reset failures, cooldowns, already-used URLs or holds.
     const [recent]=await this.sql`select exists(select 1 from blog_worker.reference_discovery where attempted_at>${new Date(+at-120000)}) as busy`;
     if(recent.busy)return null;
-    const attempted=await this.sql`select url from blog_worker.reference_discovery where next_at>${at}`;
+    const attempted=await this.sql`select url from blog_worker.reference_discovery where next_at>${at}
+      or (reason='research_format_unsupported' and attempted_at>${new Date(+at-7*86400000)})`;
     const selected=nextReferenceDiscovery(captures,{...options,isApproved:permitted,attemptedUrls:attempted.map(r=>r.url)});if(!selected)return null;
     const parent=captures.find(d=>d.url===selected.parent_url);if(!parent?.candidate_id)return null;
     const claimed=await this.sql.begin(async tx=>{
@@ -336,7 +337,11 @@ export class Store {
       const doc={...await read(selected.url,budget),requested_url:selected.url,checked_at:new Date().toISOString()};
       if(!await this.captureResearchDocument({id:parent.candidate_id},doc))fail('research_parent_missing');
       await this.sql`update blog_worker.reference_discovery set state='captured',next_at=${new Date(+at+7*86400000)} where url=${selected.url}`;
-    }catch(error){reason=error.code??'research_source_unavailable';await this.sql`update blog_worker.reference_discovery set state='held',reason=${reason} where url=${selected.url}`;}
+    }catch(error){
+      reason=error.code??'research_source_unavailable';
+      const nextAt=new Date(+at+(reason==='research_format_unsupported'?7*86400000:3600000));
+      await this.sql`update blog_worker.reference_discovery set state='held',reason=${reason},next_at=${nextAt} where url=${selected.url}`;
+    }
     return {prepared:0,kind:'reference_discovery',renewable:true,reason:reason??'reference_captured',requests:budget.used};
   }
   async prepareAutomaticNewsRecovery(policy,{read=defaultArticleReader,at=new Date()}={}){

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {renewableExplainerPlans,storedExplainerPlans,nextReferenceDiscovery} from '../src/replenishment.mjs';
 import {ARTICLE_EXTRACTION_VERSION} from '../src/article-research.mjs';
+import {automaticExplainerDossier} from '../src/explainers.mjs';
+import {researchPrimaryLinks} from '../src/research-service.mjs';
 import {FOCUSED_EDITORIAL_PLAN} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
 import {validateComparison,assessDossier} from '../src/corroboration.mjs';
 import {dossierFixture} from './corroboration-fixture.mjs';
@@ -62,6 +64,21 @@ test('new observed educational links outrank an exhausted parent refresh',()=>{
  assert.equal(nextReferenceDiscovery([news,old],{policy,at,attemptedUrls:['https://cloud.google.com/learn/already-read']}).url,url,'a lower-priority publisher cannot put exhausted refreshes ahead of new guides');
  assert.equal(nextReferenceDiscovery([old],{policy,at,attemptedUrls:[url]}).url,parent.url,'failed links stay in cooldown; parent refresh is still a bounded fallback');
  assert.equal(renewableExplainerPlans([old,...pair().slice(1)],{policy,at}).length,0,'historical link metadata is never comparison evidence');
+});
+test('historical guides can propose a pair without entering its factual dossier',()=>{
+ const captures=pair().map(d=>({...d,checked_at:'2026-11-09T15:00:00Z',extraction_version:'public-article-v7-accordion-headings'}));
+ const [plan]=renewableExplainerPlans(captures,{policy,at,allowRefresh:true});
+ assert.deepEqual(new Set(plan.urls),new Set(captures.map(d=>d.url)));
+ assert.equal(automaticExplainerDossier(plan,captures,policy,at),null);
+});
+test('automatic research ignores contributor files and other non-HTML downloads on registered hosts',()=>{
+ const [parent]=pair();
+ const guide='https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API';
+ const files=[guide+'/contributors.txt',guide+'/contributors%2Etxt?lang=en',guide+'/EXPORT.xlsx',guide+'/notes.docx/'];
+ const document={...parent,related_urls:[...files,guide]};
+ assert.equal(nextReferenceDiscovery([document],{policy,at}).url,guide);
+ assert.deepEqual(researchPrimaryLinks(document),[guide]);
+ assert.equal(nextReferenceDiscovery([{...parent,related_urls:files}],{policy,at}),null);
 });
 test('reference discovery follows an observed registered link and preserves failed-link cooldowns without a search API',()=>{
  const [parent]=pair();parent.related_urls=['https://unknown.invalid/learn/ai','https://cloud.google.com/learn/new-software-routing','https://cloud.google.com/privacy'];

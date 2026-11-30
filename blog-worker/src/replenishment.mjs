@@ -4,6 +4,7 @@ import {referenceForUrl,primaryReference,primaryDocument,independentReference,AR
 import {researchTopic} from './automatic-research.mjs';
 import {validateExplainerCatalog} from './explainers.mjs';
 import {topicAvailable,focusPool} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
+import {isArticlePath} from './research-links.mjs';
 
 // This is source discovery, never factual validation. It uses no model or
 // search API. Every proposed subject still needs the native comparison, source
@@ -21,11 +22,13 @@ const normalize=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'')
 const words=value=>[...new Set((normalize(value).match(/[a-z][a-z0-9-]{2,}/g)??[])
   .map(w=>w.length>5&&w.endsWith('s')&&!w.endsWith('ss')&&!w.endsWith('us')?w.slice(0,-1):w).filter(w=>!STOP.has(w)&&!/^\d|^announc|^introduc|^launch|^updat|^expand|^improv/.test(w)))];
 const canonical=url=>{try{return referenceUrl(url);}catch{return null;}};
-const fresh=(d,at)=>d.extraction_method==='public_article'&&d.extraction_version===ARTICLE_EXTRACTION_VERSION
+const DAY=86400000;
+const captureAge=(d,at)=>+at-Date.parse(d.checked_at??d.captured_at);
+const planningGuide=(d,at,maxAge)=>d.extraction_method==='public_article'
   &&typeof d.text==='string'&&d.text.length>=400&&typeof d.title==='string'&&d.title.length>=8
-  &&Number.isFinite(Date.parse(d.checked_at??d.captured_at))&&Date.parse(d.checked_at??d.captured_at)<=+at
-  &&+at-Date.parse(d.checked_at??d.captured_at)<7*86400000
+  &&captureAge(d,at)>=0&&captureAge(d,at)<maxAge
   &&(!d.published_at||Number.isFinite(Date.parse(d.published_at))&&Date.parse(d.published_at)<=+at+900000);
+const fresh=(d,at)=>d.extraction_version===ARTICLE_EXTRACTION_VERSION&&planningGuide(d,at,7*DAY);
 const topicFor=d=>{
  const ref=referenceForUrl(d.url);
  if(ref?.categories.length===1&&ref.categories[0]==='negocios')return {category:'negocios',subcategory:/marketing|advertis|social media/i.test(d.title)?'marketing':null};
@@ -50,7 +53,7 @@ const subjectTitle=d=>{
 export function substantiveGuide(d){
  const ref=referenceForUrl(d.url);if(!ref||!/educacao/.test(ref.role))return false;
  const path=new URL(d.url).pathname,leaf=path.split('/').filter(Boolean).at(-1)??'';
- return !/(?:^|\/)(?:acknowledg(?:e)?ments?|citing|citations?|faq|glossary|test-your-knowledge|exercises?|quiz|quizzes|credits|advanced-courses)(?:\/|$)/i.test(path)
+ return isArticlePath(path)&&!/(?:^|\/)(?:acknowledg(?:e)?ments?|citing|citations?|faq|glossary|test-your-knowledge|exercises?|quiz|quizzes|credits|advanced-courses)(?:\/|$)/i.test(path)
    &&!/(?:^|[-_])templates?(?:$|[-_])/i.test(leaf)
    &&!/^\s*(?:acknowledg(?:e)?ments?|citing|faq|glossary|introduction|overview|courses?|test your knowledge|exercises?|quiz)\s*$/i.test(subjectTitle(d))
    &&words(subjectTitle(d)).length>0;
@@ -65,16 +68,18 @@ export function storedExplainerPlans(existing){
  return plans.slice(0,200);
 }
 
-export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls=blockedUrls,existing=[],usage=[],failedTopics=[],policy=null,at=new Date(),limit=30}={}){
+export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls=blockedUrls,existing=[],usage=[],failedTopics=[],policy=null,at=new Date(),limit=30,allowRefresh=false}={}){
  const blocked=new Set(blockedUrls.map(canonical).filter(Boolean)),seen=new Set(),rows=[],referenceCounts=new Map();
  const usedSeeds=new Set(seedBlockedUrls.map(canonical).filter(Boolean));
- // Prefer the newest full snapshot, retaining original source publication dates.
- for(const d of [...captures].sort((a,b)=>Date.parse(b.checked_at??b.captured_at)-Date.parse(a.checked_at??a.captured_at))){
+ const current=d=>d.extraction_version===ARTICLE_EXTRACTION_VERSION&&planningGuide(d,at,DAY);
+ // Historical captures can propose a pair. The dossier builder still requires
+ // a fresh capture from today's extractor for every source in that pair.
+ for(const d of [...captures].sort((a,b)=>Number(current(b))-Number(current(a))||captureAge(a,at)-captureAge(b,at))){
   const url=canonical(d.url),ref=url&&referenceForUrl(url);
-  if(!url||seen.has(url)||blocked.has(url)||blocked.has(canonical(d.requested_url))||!ref||!fresh(d,at)||!d.rights_reference||!substantiveGuide(d))continue;
+  if(!url||seen.has(url)||blocked.has(url)||blocked.has(canonical(d.requested_url))||!ref||!(fresh(d,at)||allowRefresh&&planningGuide(d,at,30*DAY))||!d.rights_reference||!substantiveGuide(d))continue;
   const topic=topicFor(d);if(!topic||!topicAvailable(policy,usage,topic,at)||(referenceCounts.get(ref.id)??0)>=80)continue;
   referenceCounts.set(ref.id,(referenceCounts.get(ref.id)??0)+1);
-  seen.add(url);rows.push({...d,url,ref,tokens:words(subjectTitle(d)),normalizedText:normalize(d.text),fingerprint:fingerprint(d.text),topic});if(rows.length===800)break;
+  seen.add(url);rows.push({...d,url,ref,current:current(d),tokens:words(subjectTitle(d)),normalizedText:normalize(d.text),fingerprint:fingerprint(d.text),topic});if(rows.length===800)break;
  }
  const frequencies=new Map();for(const d of rows)for(const t of d.tokens)frequencies.set(t,(frequencies.get(t)??0)+1);
  const byKey=new Map(existing.map(c=>[c.explainer_key,c])),plans=[],paired=new Set(),subjects=new Set(existing.map(c=>c.artifact?.research?.plan?.terms).filter(Boolean).map(t=>[...t].sort().join('|')));
@@ -90,7 +95,7 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
     .filter(p=>p.common.length>=2||p.common.length===1&&DISTINCT_CONCEPTS.has(p.common[0])&&frequencies.get(p.common[0])<=10)
     .filter(p=>p.common.length/seed.tokens.length>=0.5&&p.common.length/p.d.tokens.length>=0.5)
     .map(p=>({...p,score:p.common.reduce((n,t)=>n+Math.min(t.length,12)/(frequencies.get(t)??1),0)}))
-    .sort((a,b)=>b.score-a.score);
+    .sort((a,b)=>Number(b.d.current)-Number(a.d.current)||b.score-a.score);
   if(!peers.length)continue;
   const peer=peers[0],terms=peer.common.slice(0,6);
   const subjectKey=[...terms].sort().join('|');if(subjects.has(subjectKey))continue;
@@ -103,11 +108,11 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
       {kind:'independent',origin_url:peer.d.url,independence_note:'Outra autoria sobre o assunto, selecionada apenas para pesquisa. Confirmar independência real; cópia de release não é corroboradora.'}],
     additional_sources:peers.slice(1).filter((v,i,a)=>a.findIndex(x=>x.d.ref.publisher===v.d.ref.publisher)===i&&v.d.ref.publisher!==peer.d.ref.publisher).slice(0,3)
       .map(v=>({url:v.d.url,kind:'independent',origin_url:v.d.url,terms:v.common.slice(0,6),independence_note:'Outra referência pública do mesmo assunto para reapuração. A comparação verifica dependência, fatos críticos e divergências.'}))};
-  try{validateExplainerCatalog([plan]);plans.push(plan);subjects.add(subjectKey);paired.add(seed.url);paired.add(peer.d.url);}catch{/* Discovery cannot relax the approved catalog contract. */}
+  try{validateExplainerCatalog([plan]);plans.push({plan,current:Number(seed.current)+Number(peer.d.current)});subjects.add(subjectKey);paired.add(seed.url);paired.add(peer.d.url);}catch{/* Discovery cannot relax the approved catalog contract. */}
  }
  // Prior failed identities stay blocked above. A different subject can still
  // use its native article/day budget; two bad pairs must not black out a focus.
- return plans.sort((a,b)=>Number(failedTopics.find(f=>f.pool===focusPool(a))?.failed??0)-Number(failedTopics.find(f=>f.pool===focusPool(b))?.failed??0));
+ return plans.sort((a,b)=>b.current-a.current||Number(failedTopics.find(f=>f.pool===focusPool(a.plan))?.failed??0)-Number(failedTopics.find(f=>f.pool===focusPool(b.plan))?.failed??0)).map(v=>v.plan);
 }
 
 export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=[],attemptedUrls=[],approvedReferenceIds=null,isApproved=null,usage=[],policy=null,at=new Date()}={}){
@@ -147,7 +152,7 @@ export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=
   // Old extractor snapshots can identify a page to refresh, but can never
   // supply factual evidence. Written/held source URLs remain blocked as new
   // article identities; refreshing a parent only discovers current links.
-  if((parent.extraction_version!==ARTICLE_EXTRACTION_VERSION||+at-checked>=7*86400000)
+  if(isArticlePath(new URL(parent.url).pathname)&&(parent.extraction_version!==ARTICLE_EXTRACTION_VERSION||+at-checked>=7*DAY)
     &&!attemptedUrls.includes(canonical(parent.url))&&approved(parent.url)){
    const topic=topicFor(parent);
    if(topic&&topicAvailable(policy,usage,topic,at))consider(owner,{url:canonical(parent.url),topic,parent_url:parent.url,refresh_parent:true,priority:/educacao/.test(owner.role)?80:40});
@@ -158,7 +163,7 @@ export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=
    const url=canonical(value),ref=url&&referenceForUrl(url);
    if(!url||seen.has(url)||!ref||approvedReferenceIds&&!approvedReferenceIds.includes('ARTICLE_'+ref.id)
      ||isApproved&&!isApproved(url)||!(primaryReference(ref)||independentReference(ref)))continue;
-   const u=new URL(url);if(u.pathname==='/'||/\.(?:png|jpe?g|webp|svg|gif|mp4|pdf)$/i.test(u.pathname)
+   const u=new URL(url);if(!isArticlePath(u.pathname)
      ||/(?:^|\/)(?:privacy|terms|login|signup|tag|category|author|feed|search|acknowledg(?:e)?ments?|citing|citations?|faq|glossary|test-your-knowledge|exercises?|quiz|quizzes|credits|advanced-courses)(?:\/|$)/i.test(u.pathname))continue;
    let title;try{title=decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-2).join(' ')).replace(/[-_]/g,' ');}catch{continue;}
    const topic=topicFor({url,title,source_id:'ARTICLE_'+ref.id,text:title});
