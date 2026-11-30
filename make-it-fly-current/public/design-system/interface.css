@@ -60,7 +60,7 @@ html [data-ap-interface] :is([class*="opportunities_card__"],[class*="opportunit
 html [data-ap-interface] :is([class*="opportunities_board__"],[class*="opportunities_catalogueHero__"]) {color:var(--ap-text); background:var(--ap-canvas);}
 html [data-ap-interface] [class*="opportunities_page__"] { --apogee-text:var(--ap-text); --apogee-text-muted:var(--ap-muted); }
 html [data-ap-interface] :is([class*="filterSummary__"],[class*="filterPanelDescription__"],[class*="filterPanelFooter__"] p,[class*="opportunities_lead__"],[class*="opportunities_eyebrow__"],[class*="opportunities_count__"]) { color:var(--ap-muted); }
-html [data-ap-interface] :is(#opportunity-filter-panel,[class*="community-offer_nextStep__"]) { background:linear-gradient(140deg,var(--ap-surface),var(--ap-frost)); border:1px solid var(--ap-line); border-radius:var(--ap-panel-radius); color:var(--ap-text); box-shadow:var(--ap-shadow); }
+html [data-ap-interface] :is(#opportunity-filter-panel,[data-ap-panel][class*="community-offer_nextStep__"]) { background:linear-gradient(140deg,var(--ap-surface),var(--ap-frost)); border:1px solid var(--ap-line); border-radius:var(--ap-panel-radius); color:var(--ap-text); box-shadow:var(--ap-shadow); }
 html [data-ap-interface] #opportunity-filter-panel :is(h3,legend,label) {color:var(--ap-text);}
 html [data-ap-interface] #opportunity-filter-panel :is([class*="filterPanelEyebrow__"],p) {color:var(--ap-muted);}
 html [data-ap-interface] [class*="directoryTrigger__"] { color:var(--ap-text); border-color:var(--ap-line); }

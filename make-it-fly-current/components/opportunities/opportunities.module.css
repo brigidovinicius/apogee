@@ -1275,3 +1275,37 @@
 .locationRanking a {
   text-underline-offset: 0.18em;
 }
+
+:global([data-ap-interface]) .board.memberBoard {
+  min-width: 0;
+  padding: clamp(.9rem, 2.3vw, 1.65rem);
+  background: var(--ap-canvas);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-panel-radius);
+  box-shadow: none;
+  clip-path: none;
+}
+.memberBoard .boardHeading { gap: .35rem 1rem; }
+.memberBoard .boardHeading h2 { font-size: clamp(1.45rem, 2.8vw, 2rem); }
+.memberBoard .searchBar { margin-block: .85rem .5rem; }
+.memberBoard .filterToolbar { margin: 0; padding: .65rem 0; gap: .6rem 1rem; border-block: 0; }
+.memberBoard .filterSummary { color: var(--ap-muted); }
+.memberBoard .locationRanking { color: var(--ap-muted); margin: .5rem 0 1rem; }
+.quickFilters { border-block: 1px solid var(--ap-line); }
+.quickFilters > summary {
+  min-height: 44px;
+  padding: .65rem .15rem;
+  color: var(--ap-accent);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quickFilters > summary:focus-visible { outline-color: var(--ap-focus); }
+.quickFilters .categoryNavigation { margin-top: .25rem; }
+.quickFilters .jobShortcuts { margin: .15rem 0 .85rem; }
+@media (max-width: 760px) {
+  .memberBoard .filterToolbar { flex-flow: row wrap; align-items: center; justify-content: start; }
+  .memberBoard .filterTrigger { width: auto; }
+  .memberBoard .filterSummary { flex: 1 1 100%; margin: 0; }
+  .quickFilters .categoryNavigation { display: flex; }
+}
