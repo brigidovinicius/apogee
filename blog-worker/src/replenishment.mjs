@@ -52,7 +52,11 @@ const subjectTitle=d=>{
 };
 function isGuidePath(url){
  const {hostname,pathname}=new URL(url);
- return isArticlePath(pathname)&&!(hostname==='learn.microsoft.com'&&/^\/[a-z]{2}-[a-z]{2}\/dotnet\/api(?:\/|$)/i.test(pathname));
+ const leaf=pathname.split('/').filter(Boolean).at(-1)??'';
+ return isArticlePath(pathname)
+   &&!/(?:^|[-_])(?:exercises?|quizzes?|quiz)(?:[-_.]|$)/i.test(leaf)
+   &&!(hostname==='learn.microsoft.com'&&/^\/[a-z]{2}-[a-z]{2}\/(?:dotnet\/api|archive\/blogs)(?:\/|$)/i.test(pathname))
+   &&!/(?:^|\/)developer\/videos(?:\/|$)/i.test(pathname);
 }
 export function substantiveGuide(d){
  const ref=referenceForUrl(d.url);if(!ref||!/educacao/.test(ref.role))return false;

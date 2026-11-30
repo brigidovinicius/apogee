@@ -434,7 +434,6 @@ export class Store {
       where content_kind='news' and artifact->'research'->>'day'=${day} and artifact->'research'->>'stage' is distinct from 'primary_found'
       and jsonb_typeof(artifact->'research'->'topic')='object' group by 1`;
     const preferred=await this.prepareAutomaticExplainer(policy,{read,plans:priorityExplainers,at});if(preferred?.prepared||preferred?.requests)return preferred;
-    const recovered=await this.prepareAutomaticNewsRecovery(policy,{read,at});if(recovered?.prepared||recovered?.requests)return recovered;
     if(explainerWindowOpen(policy,at)){
       const eligible=explainerCatalog.filter(p=>!p.priority&&(!plan.some(v=>v.topic.category===p.category&&v.topic.subcategory===p.subcategory)
         ||history.some(h=>h.topic.category===p.category&&h.topic.subcategory===p.subcategory&&h.researched>=1)));
@@ -453,6 +452,7 @@ export class Store {
         return {prepared:0,reason:'research_independent_missing',requests:publicReadRequests};
       }
     }
+    const recovered=await this.prepareAutomaticNewsRecovery(policy,{read,at});if(recovered?.prepared||recovered?.requests)return recovered;
     const selected=nextResearchCandidate(plan.filter(({candidate})=>due(candidate)&&(candidate.artifact?.research?.day!==day||Number(candidate.artifact?.research?.tries??0)<3)),history);
     if(!selected)return {prepared:0};
     const {candidate,topic}=selected,tries=candidate.artifact?.research?.day===day?Number(candidate.artifact.research.tries??0)+1:1;

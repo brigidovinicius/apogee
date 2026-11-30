@@ -67,7 +67,7 @@ test('same subject never impersonates a same-event news validation',()=>{
   const malformed=structuredClone(d);malformed.documents[1].same_event=true;assert.throws(()=>validateDossier(malformed),/invalid_explainer_document/);
   const wrongKey=structuredClone(d);wrongKey.editorial.key='another-subject';assert.throws(()=>validateDossier(wrongKey),/invalid_explainer_scope/);
   const request=buildComparisonRequest(d,policy);assert.equal(JSON.parse(request.input).editorial.question,d.editorial.question);
-  assert.match(request.instructions,/duas autorias.*detalhes de uma implementação/);
+  assert.match(request.instructions,/trechos de duas autorias sobre o mesmo fato/);
   assert.match(request.instructions,/Inclua fatos críticos e divergências que afetem a resposta, mesmo se pendentes/);
 });
 test('recovery cannot omit or downgrade a previously unresolved critical fact to reach 90 percent',()=>{
@@ -87,6 +87,8 @@ test('an old excerpt gap is not a world fact, while scientific and evidential li
 test('a rejected question can refresh actual evidence once per day, without reopening written, held or exhausted work',()=>{
   const p=explainerCatalog[0],c={explainer_key:p.key,has_dossier:true,first_attempt_day:'2026-11-11',reason:'critical_fact_unresolved',attempts:1,comparisons:1,pending:false,text_attempts:false,assessment:{eligible:false}};
   assert.equal(explainerRecoveryEligible(c),true);assert.equal(nextExplainer([p],[],[c],now)?.key,p.key);
+  assert.equal(nextExplainer([p,explainerCatalog[1]],[],[c],now)?.key,explainerCatalog[1].key);
+  assert.equal(nextExplainer([{...p,priority:true},explainerCatalog[1]],[],[c],now)?.key,p.key);
   assert.equal(explainerRecoveryEligible({...c,reason:'independence_unverified'}),true);
   for(const change of [{post_id:1},{attempts:2},{comparisons:0},{pending:true},{text_attempts:true},{reason:'operator_hold'},{assessment:{eligible:true}}])assert.equal(explainerRecoveryEligible({...c,...change}),false);
   assert.equal(nextExplainer([p],[],[{...c,artifact:{research:{recovery_day:'2026-11-12',recovery_tries:3}}}],now),null);

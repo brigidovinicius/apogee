@@ -55,7 +55,8 @@ test('primary research follows registered independent links within the existing 
 test('photo briefs use subject-specific context within the unchanged byte cap; pixel checks reject blank and tiny assets',()=>{
   const ai=coverBrief({title:'Modelo de inteligência artificial',excerpt:'Comparação entre regressão e classificação.'});
   const business=coverBrief({title:'Pesquisa de mercado para empresas',excerpt:'Contexto e métodos.'});
-  assert.match(ai.prompt,/sem robô humanoide/);assert.match(business.prompt,/calculadora/);
+  assert.match(ai.prompt,/Comparação entre regressão e classificação/);assert.match(business.prompt,/Pesquisa de mercado para empresas/);
+  assert.doesNotMatch(business.alt,/calculadora/);
   for(const brief of [ai,business,coverBrief({title:'á'.repeat(140),excerpt:'á'.repeat(400)})])assert.equal(imageRequest(brief,imagePolicy).n,1);
   assert.throws(()=>validateRasterQuality({width:64,height:64},{channels:[{stdev:15},{stdev:15},{stdev:15}]}),/image_resolution/);
   assert.throws(()=>validateRasterQuality({width:800,height:600},{channels:[{stdev:0},{stdev:0},{stdev:0}]}),/image_uniform/);

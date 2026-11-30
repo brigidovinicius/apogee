@@ -89,6 +89,10 @@ test('renewable discovery skips placeholder URLs and .NET API inventory for edit
  assert.equal(nextReferenceDiscovery([document],{policy,at}).url,guide);
  assert.deepEqual(researchPrimaryLinks({...document,related_urls:[placeholder,guide]}),[guide]);
  assert.deepEqual(renewableExplainerPlans([parent,{...pair()[1],url:api}],{policy,at}),[]);
+ const exercise='https://developers.google.com/machine-learning/crash-course/linear-regression/parameters-exercise';
+ const archive='https://learn.microsoft.com/en-us/archive/blogs/machinelearning/new-edx-course-data-science-machine-learning-essentials';
+ const video='https://www.intel.com/content/www/us/en/developer/videos/optimize-end-to-end-machine-learning-acceleration.html';
+ assert.equal(nextReferenceDiscovery([{...parent,related_urls:[exercise,archive,video]}],{policy,at}),null);
 });
 test('reference discovery follows an observed registered link and preserves failed-link cooldowns without a search API',()=>{
  const [parent]=pair();parent.related_urls=['https://unknown.invalid/learn/ai','https://cloud.google.com/learn/new-software-routing','https://cloud.google.com/privacy'];

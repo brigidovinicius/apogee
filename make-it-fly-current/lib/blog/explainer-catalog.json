@@ -1502,6 +1502,22 @@
     "urls": [
       "https://business.gov.au/planning/business-plans/develop-an-emergency-management-plan",
       "https://legacy.sba.gov/business-guide/manage-your-business/prepare-emergencies"
+    ],
+    "additional_sources": [
+      {
+        "url": "https://www.bdc.ca/en/articles-tools/business-strategy-planning/manage-business/how-create-complete-crisis-management-plan",
+        "kind": "independent",
+        "origin_url": "https://www.bdc.ca/en/articles-tools/business-strategy-planning/manage-business/how-create-complete-crisis-management-plan",
+        "independence_note": "Orientações próprias sobre comunicação com clientes durante a crise, retomada e adaptação a novos mercados. Conferir quais partes do fato anterior os trechos corroboram.",
+        "terms": ["communicat", "customers", "recovery", "markets"]
+      },
+      {
+        "url": "https://legacy.sba.gov/blog/seven-ways-start-your-business-continuity-plan",
+        "kind": "primary",
+        "origin_url": "https://legacy.sba.gov/blog/seven-ways-start-your-business-continuity-plan",
+        "independence_note": "Segunda página da SBA sobre atualizações durante a retomada e divulgação do funcionamento do negócio. As duas páginas da SBA contam como uma autoria.",
+        "terms": ["communication", "recovery", "operating status"]
+      }
     ]
   },
   {

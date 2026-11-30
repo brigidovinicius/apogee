@@ -1717,7 +1717,7 @@ try{
     const [count]=await admin`select count(*)::int total,count(*) filter(where kind='text')::int texts from blog_worker.attempt where candidate_id=${id}`;
     assert.deepEqual(count,{total:4,texts:3});assert.equal((await store.summary()).control.paused,false);
   });
-  await check('historical source pairs replenish an exhausted catalog into ten verified, credited and public articles in 4/3/3 slots',async()=>{
+  await check('one 80 percent comparison stays held while eleven researched topics fill ten credited publication slots in 4/3/3',async()=>{
     await reset();await operator.attestSubscription(subscription());await authorizePublication();
     await admin`update blog_worker.publication_policy set catch_up_enabled=true,catch_up_starts_on=(now() at time zone 'America/Sao_Paulo')::date,catch_up_authorization_reference='Synthetic owner authorization for catch-up at a minimum of fifteen minutes'`;
     const focus={...hybridPolicy,editorial_focus:FOCUSED_EDITORIAL_PLAN};
@@ -1732,6 +1732,7 @@ try{
       ['Document indexing software','https://cloud.google.com/learn/','https://azure.microsoft.com/en-us/resources/'],
       ['Virtual storage software','https://cloud.google.com/learn/','https://azure.microsoft.com/en-us/resources/'],
       ['Encrypted transport software','https://cloud.google.com/learn/','https://azure.microsoft.com/en-us/resources/'],
+      ['Terminal session management software','https://cloud.google.com/learn/','https://azure.microsoft.com/en-us/resources/'],
       ['Semantic embeddings AI','https://cloud.google.com/learn/','https://azure.microsoft.com/en-us/resources/'],
       ['Neural attention AI','https://cloud.google.com/learn/','https://azure.microsoft.com/en-us/resources/'],
       ['Gradient boosting AI','https://cloud.google.com/learn/','https://azure.microsoft.com/en-us/resources/'],
@@ -1752,12 +1753,21 @@ try{
       assert.ok(publicPages.has(url),url);assert.ok(++budget.used<=budget.max);
       refreshed.add(url);return publicPages.get(url);
     };
-    const labels=['alfa','beta','gama','delta','épsilon','zeta','eta','teta','iota','capa'];let drafts=0;
+    const labels=['alfa','beta','gama','delta','épsilon','zeta','eta','teta','iota','capa'];let drafts=0,rejected=null;
     const provider=async r=>{
       if(r.kind==='image')return {outcome:'completed',image:publicationImage,usage:smallHybridUsage};
       if(r.kind==='comparison'){
         const [v]=await admin`select document from blog_worker.dossier_version where candidate_id=${r.candidate.id} order by revision desc limit 1`;
-        return {outcome:'completed',text:JSON.stringify({claims:hybridClaims(v.document)}),usage:smallHybridUsage};
+        let claims=hybridClaims(v.document);
+        if(!rejected&&v.document.category==='tecnologia'&&v.document.subcategory!=='ia'){
+          rejected=r.candidate.id;
+          const core=claims[0];
+          claims=['estrutura','contexto','limites','aplicação','variação'].map((aspect,index)=>({
+            ...core,id:'C'+(index+1),text:'O guia sintético documenta o aspecto de '+aspect+'.',critical:index<4,
+            cells:core.cells.map((cell,i)=>index===4&&i===1?{...cell,status:'not_mentioned',quote:'',note:'No independent support'}:cell)
+          }));
+        }
+        return {outcome:'completed',text:JSON.stringify({claims}),usage:smallHybridUsage};
       }
       const article=structuredClone(hybridText);article.title+=' · '+labels[drafts];article.paragraphs[0].text+=' Cenário sintético '+labels[drafts++]+'.';
       return {outcome:'completed',text:JSON.stringify(article),usage:smallHybridUsage};
@@ -1776,8 +1786,11 @@ try{
     const [check]=await admin`select count(*)::int n,count(distinct scheduled_at)::int slots from blog_worker.publication_receipt`;
     assert.deepEqual(check,{n:10,slots:10});
     assert.equal((await admin`select count(*)::int n from public.blog_post where cover_media_id is not null`)[0].n,10);
-    assert.equal((await admin`select count(*)::int n from blog_worker.attempt`)[0].n,30);
-    assert.equal(refreshed.size,20);
+    assert.ok(rejected);
+    const [held]=await admin`select c.status,c.post_id,v.assessment->>'percentage' as percentage from blog_worker.candidate c join lateral(select assessment from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true where c.id=${rejected}`;
+    assert.deepEqual(held,{status:'held',post_id:null,percentage:'80'});
+    assert.equal((await admin`select count(*)::int n from blog_worker.attempt`)[0].n,31);
+    assert.equal(refreshed.size,22);
     const [verified]=await admin`select count(*)::int n from blog_worker.publication_receipt r
       join blog_worker.dossier_version d on d.candidate_id=r.candidate_id and d.revision=r.dossier_revision
       where (d.assessment->>'percentage')::numeric>=90 and d.assessment->>'eligible'='true'

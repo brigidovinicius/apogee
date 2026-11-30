@@ -62,7 +62,9 @@ export function nextExplainer(plans,usage,existing,at=new Date(),policy=null){
     return !c.post_id&&((!c.first_attempt_day&&!c.has_dossier)||recovery)&&!['operator_hold','retention','source_changed_after_reservation'].includes(c.reason)
       &&(!r?.next_at||Date.parse(r.next_at)<=+at)&&!(recovery?r?.recovery_day===periodKeys(at).day&&r.recovery_tries>=3:r?.day===periodKeys(at).day&&r.tries>=3);
   });
-  return eligible.find(p=>p.priority)??eligible.find(p=>explainerRecoveryEligible(byKey.get(p.key)))??eligible.find(p=>!byKey.get(p.key)?.has_dossier)??eligible[0]??null;
+  return eligible.find(p=>p.priority)
+    ??eligible.find(p=>byKey.get(p.key)?.format_failures===1 && explainerRecoveryEligible(byKey.get(p.key)))
+    ??eligible.find(p=>!byKey.get(p.key)?.has_dossier)??eligible[0]??null;
 }
 // A contiguous context window, selected by the editorial subject, never by
 // whether sentences agree. Exact originals, offset and source dates are kept.

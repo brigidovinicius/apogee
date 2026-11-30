@@ -22,6 +22,14 @@ test('cover prompt is bounded and output must be a non-animated WebP of the requ
   const wrong=webpFixture();wrong.writeUInt16LE(1024,26);assert.throws(()=>validateWebp(wrong),/image_dimensions/);
   assert.throws(()=>validateWebp(Buffer.from('<svg>')),/invalid_image/);
 });
+test('cover briefing carries the article’s specific subject and an example from the prose',()=>{
+  const brief=coverBrief({title:'Como uma empresa escolhe seu nome',excerpt:'A marca, a inscrição e o domínio têm funções diferentes.',paragraphs:[{text:'O mesmo projeto pode usar um nome na fachada e outro na inscrição.'}]});
+  const request=imageRequest(brief,imagePolicy);
+  assert.match(request.prompt,/ação ou objeto concreto/);
+  assert.match(request.prompt,/nome na fachada/);
+  assert.match(brief.alt,/Como uma empresa escolhe seu nome/);
+  assert.doesNotMatch(brief.alt,/calculadora|notebook/);
+});
 test('local byte mode makes one Responses call and oversized dossiers make zero requests',async()=>{
   let calls=0;
   const p=openAIProvider({apiKey:'sk-synthetic-not-a-real-key',identity,fetcher:async url=>{
