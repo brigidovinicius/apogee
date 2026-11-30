@@ -4,6 +4,13 @@ O piloto cruza as preferências privadas da conta com o catálogo publicado do R
 
 O membro pode combinar seis perfis, assuntos do catálogo e tipos de oportunidade. Curso, etapa e localização são opcionais. A modalidade escolhida restringe a seleção. O motor exclui fichas vencidas, incompatibilidades acadêmicas conhecidas e indicações ocultadas pelo membro. Os cartões mostram o motivo da recomendação e usam as mesmas prévias e permissões do catálogo.
 
+## Preenchimento do perfil
+
+- Contas criadas a partir da ativação escolhem pelo menos um perfil e um interesse no início do onboarding, antes de entrar na área de membros. Depois de salvar, a plataforma abre a página que a pessoa tentou acessar.
+- Contas anteriores com perfil ou interesses pendentes recebem o convite após entrar na área de membros. A opção **Agora não** adia o convite na aba atual durante a sessão. Contas com as duas escolhas salvas seguem direto para a área de membros.
+- Na ativação, configure `APOGEE_RADAR_PROFILE_REQUIRED_FROM` com a data e hora do corte em UTC no serviço web e preserve o mesmo valor nos deploys seguintes. O fluxo usa as preferências existentes e dispensa uma nova migração.
+- A validação local no navegador interno usa um cadastro sintético com um link direto do Radar. O acesso fica bloqueado até selecionar perfil e interesse e volta à rota de origem após salvar. Em conta anterior, o botão **Completar meu perfil** abre as preferências, e as escolhas permanecem salvas ao reabrir o formulário.
+
 ## Avisos
 
 O envio fica desativado por padrão. A operação usa o provedor de e-mail de membros, requer a opção escolhida na conta e envia apenas a endereços verificados. O resumo usa a semana de Brasília. A opção de prazos próximos pode enviar um aviso adicional para fichas com prazo de até 72 horas. A fila verifica a data em que a ficha apareceu no catálogo, a elegibilidade, a modalidade e a existência de um prazo útil. Uma rechecagem da fonte não reinicia a idade da oportunidade.

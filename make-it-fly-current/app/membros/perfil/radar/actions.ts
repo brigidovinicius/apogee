@@ -3,16 +3,22 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireSignedInMember } from "@/lib/members/dal";
+import { radarSetupDestination } from "@/lib/members/radar-onboarding";
 import { getRadarPreference, saveRadarPreference } from "@/lib/opportunities/radar-preference-store";
 import { radarPreferenceMailSecret } from "@/lib/opportunities/radar-preference-mail-config";
-import { parseRadarPreferences, RADAR_FOR_YOU, RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
+import {
+  missingRadarProfileFields, parseRadarPreferences, RADAR_FOR_YOU, RADAR_PREFERENCES, RADAR_PROFILE_REQUIRED_MESSAGE,
+} from "@/lib/opportunities/radar-preferences";
 
 export async function saveRadarPreferences(
   _previous: { error?: string }, data: FormData,
 ): Promise<{ error?: string }> {
-  const member = await requireSignedInMember(RADAR_PREFERENCES);
+  const member = await requireSignedInMember(RADAR_PREFERENCES, { allowRadarSetup: true });
   const parsed = parseRadarPreferences(data);
   if ("error" in parsed) return { error: parsed.error };
+  if (member.radarProfileRequired && missingRadarProfileFields(parsed.settings)) {
+    return { error: RADAR_PROFILE_REQUIRED_MESSAGE };
+  }
   try {
     const existing = radarPreferenceMailSecret() ? undefined : await getRadarPreference(member.id);
     const email = data.has("email") ? parsed.email : existing?.emailOption ?? "off";
@@ -25,5 +31,5 @@ export async function saveRadarPreferences(
   }
   revalidatePath(RADAR_PREFERENCES);
   revalidatePath(RADAR_FOR_YOU);
-  redirect(RADAR_FOR_YOU);
+  redirect(member.radarProfileRequired && data.has("next") ? radarSetupDestination(data.get("next")) : RADAR_FOR_YOU);
 }

@@ -18,6 +18,46 @@
   justify-self: start;
 }
 
+.profileDialog {
+  position: fixed;
+  inset: 0;
+  width: min(31rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  overflow: auto;
+  color: var(--ap-text);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--apogee-control-radius);
+}
+
+.profileDialog::backdrop {
+  background: rgb(4 14 25 / 67%);
+}
+
+.profileDialog h2 {
+  margin: 0 0 0.75rem;
+  font: 400 clamp(1.65rem, 4vw, 2.2rem)/1.1 var(--font-instrument-serif), serif;
+}
+
+.profileDialog p {
+  margin: 0 0 1.5rem;
+  color: var(--ap-muted);
+  line-height: 1.55;
+}
+
+.optionalFields > summary {
+  width: fit-content;
+  cursor: pointer;
+  margin-bottom: 1rem;
+}
+
+.optionalFields > div {
+  display: grid;
+  gap: 1.5rem;
+}
+
 .group {
   display: grid;
   gap: 0.625rem;

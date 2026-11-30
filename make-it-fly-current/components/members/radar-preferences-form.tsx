@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import { saveRadarPreferences } from "@/app/membros/perfil/radar/actions";
 import { BRAZILIAN_STATE_CODES } from "@/lib/opportunities/location";
 import { AREAS, OPPORTUNITY_CATEGORIES } from "@/lib/opportunities/vocabulary";
 import {
-  RADAR_EMAIL_OPTIONS, RADAR_FORMATS, RADAR_PROFILES, RADAR_STAGES,
+  RADAR_EMAIL_OPTIONS, RADAR_FORMATS, RADAR_PROFILES, RADAR_STAGES, RADAR_PROFILE_REQUIRED_MESSAGE,
   type RadarEmail, type RadarPreferences,
 } from "@/lib/opportunities/radar-preferences";
 import styles from "./radar-personalization.module.css";
@@ -24,12 +24,19 @@ function PreferencesGroup({ label, name, options, checked }: {
   </fieldset>;
 }
 
-export function RadarPreferencesForm({ settings, email, canEnableEmail }: {
-  settings: RadarPreferences; email: RadarEmail; canEnableEmail: boolean;
+export function RadarPreferencesForm({ settings, email, canEnableEmail, onboardingNext }: {
+  settings: RadarPreferences; email: RadarEmail; canEnableEmail: boolean; onboardingNext?: string;
 }) {
   const [state, action, pending] = useActionState(saveRadarPreferences, {});
-  return <form className={styles.form} action={action}>
-    <PreferencesGroup label="Como você se identifica?" name="profiles" options={Object.entries(RADAR_PROFILES)} checked={settings.profiles} />
+  const [selectionError, setSelectionError] = useState(false);
+  function checkOnboarding(event: FormEvent<HTMLFormElement>) {
+    if (!onboardingNext) return;
+    const submitted = new FormData(event.currentTarget);
+    const incomplete = !submitted.has("profiles") || !submitted.has("interests");
+    setSelectionError(incomplete);
+    if (incomplete) event.preventDefault();
+  }
+  const optionalFields = <>
     <div className={styles.fields}>
       <label>Curso ou área de formação
         <input name="course" maxLength={100} defaultValue={settings.course} placeholder="Ciência da Computação" />
@@ -41,7 +48,6 @@ export function RadarPreferencesForm({ settings, email, canEnableEmail }: {
         </select>
       </label>
     </div>
-    <PreferencesGroup label="Quais assuntos você acompanha?" name="interests" options={Object.entries(AREAS)} checked={settings.interests} />
     <PreferencesGroup label="Quais tipos de oportunidade você quer ver?" name="categories"
       options={OPPORTUNITY_CATEGORIES.map(({ id, label }) => [id, label])} checked={settings.categories} />
     <fieldset className={styles.group}>
@@ -70,9 +76,19 @@ export function RadarPreferencesForm({ settings, email, canEnableEmail }: {
       </select>
       {!canEnableEmail && <small>O envio está temporariamente pausado.</small>}
     </label>}
-    {state.error && <p className={styles.error} role="alert">{state.error}</p>}
+  </>;
+  const message = selectionError ? RADAR_PROFILE_REQUIRED_MESSAGE : state.error;
+  return <form className={styles.form} action={action} onSubmit={checkOnboarding}>
+    {onboardingNext && <input type="hidden" name="next" value={onboardingNext} />}
+    <PreferencesGroup label="Como você se identifica?" name="profiles" options={Object.entries(RADAR_PROFILES)} checked={settings.profiles} />
+    <PreferencesGroup label="Quais assuntos você acompanha?" name="interests" options={Object.entries(AREAS)} checked={settings.interests} />
+    {onboardingNext ? <details className={styles.optionalFields}>
+      <summary>Mais preferências (opcional)</summary>
+      <div>{optionalFields}</div>
+    </details> : optionalFields}
+    {message && <p className={styles.error} role="alert">{message}</p>}
     <button type="submit" data-ap-button="primary" disabled={pending}>
-      {pending ? "Salvando…" : "Salvar preferências do Radar"}
+      {pending ? "Salvando…" : onboardingNext ? "Concluir perfil e entrar" : "Salvar preferências do Radar"}
     </button>
   </form>;
 }

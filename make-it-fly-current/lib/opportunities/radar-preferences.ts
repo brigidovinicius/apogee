@@ -51,6 +51,14 @@ export const EMPTY_RADAR_PREFERENCES: RadarPreferences = {
   format: "any", stateCode: null, cityName: null,
 };
 
+export function missingRadarProfileFields(settings?: RadarPreferences) {
+  const profile = !settings?.profiles?.length;
+  const interests = !settings?.interests?.length;
+  return profile || interests ? { profile, interests } : null;
+}
+
+export const RADAR_PROFILE_REQUIRED_MESSAGE = "Escolha pelo menos um perfil e um interesse para continuar.";
+
 function selectValues<T extends string>(values: readonly unknown[], allowed: readonly T[]): T[] {
   return allowed.filter(value => values.includes(value));
 }

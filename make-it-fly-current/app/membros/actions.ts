@@ -5,6 +5,7 @@ import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getAuth } from "@/lib/members/auth";
 import { clientIp, getCurrentMember, requireMember } from "@/lib/members/dal";
+import { radarProfileRequiredFor, radarSetupPath } from "@/lib/members/radar-onboarding";
 import * as forum from "@/lib/members/forum";
 import { consumeRateLimit } from "@/lib/members/rate-limit";
 import { billingConfig, RADAR_ACCESS_PATH, radarBillingEnabled } from "@/lib/billing/config";
@@ -74,10 +75,12 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   if (!(await consumeRateLimit(`signup:${await clientIp()}`, 5, 3600))) return { message: TOO_MANY, values };
 
   let needsVerification = false;
+  let needsRadarProfile = false;
   try {
     const { name, username, email, password } = parsed.data;
     const body = { name, username, email, password };
     const result = await getAuth().api.signUpEmail({ body, headers: await headers() });
+    needsRadarProfile = radarProfileRequiredFor(result.user.createdAt);
     // Mostra a orientação também a quem iniciou o cadastro sem um next do Radar.
     try {
       needsVerification = radarBillingEnabled() && await radarPurchaseNeedsVerification(result.user.id, billingConfig().livemode);
@@ -86,7 +89,8 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     return { message: authErrorMessage(error, "Não foi possível criar sua conta agora."), values };
   }
   const next = safeNextPath(text(form, "next"));
-  redirect(needsVerification && !isAnnualPurchasePath(next) ? `${RADAR_ACCESS_PATH}?next=${encodeURIComponent(next)}` : next, RedirectType.replace);
+  const destination = needsVerification && !isAnnualPurchasePath(next) ? `${RADAR_ACCESS_PATH}?next=${encodeURIComponent(next)}` : next;
+  redirect(needsRadarProfile ? radarSetupPath(destination) : destination, RedirectType.replace);
 }
 
 export async function completeUsername(_: FormState, form: FormData): Promise<FormState> {
@@ -113,7 +117,7 @@ export async function completeUsername(_: FormState, form: FormData): Promise<Fo
   }
 
   revalidatePath("/membros", "layout");
-  redirect(next);
+  redirect(member.radarProfileRequired ? radarSetupPath(next) : next);
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {

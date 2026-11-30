@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
@@ -9,6 +10,7 @@ import { nameSchema } from "./validation";
 import { getAuth } from "./auth";
 import { isGeneratedGoogleUsername } from "./validation";
 import { memberClientIp } from "./client-ip";
+import { needsRadarSetup, radarProfileRequiredFor, radarSetupPath } from "./radar-onboarding";
 
 export type CurrentMember = {
   id: string;
@@ -17,6 +19,8 @@ export type CurrentMember = {
   image: string | null;
   role: "member" | "admin";
   nameNeedsConfirmation: boolean;
+  radarProfileRequired: boolean;
+  radarPromptSession: string;
 };
 
 export async function getMemberFromHeaders(requestHeaders: Headers): Promise<CurrentMember | null> {
@@ -31,6 +35,8 @@ export async function getMemberFromHeaders(requestHeaders: Headers): Promise<Cur
     username: user.username ?? "",
     image: user.image ?? null,
     nameNeedsConfirmation: user.nameNeedsConfirmation || !nameSchema.safeParse(user.name).success,
+    radarProfileRequired: radarProfileRequiredFor(user.createdAt),
+    radarPromptSession: createHash("sha256").update(session.session?.id ?? user.id).digest("hex").slice(0, 24),
     role: user.role === "admin" ? "admin" : "member",
   };
 }
@@ -41,7 +47,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
   return getMemberFromHeaders(await headers());
 });
 
-export async function requireSignedInMember(next?: string): Promise<CurrentMember> {
+export async function requireSignedInMember(next?: string, { allowRadarSetup = false } = {}): Promise<CurrentMember> {
   const member = await getCurrentMember();
   if (!member) {
     redirect(next ? `/membros/entrar?next=${encodeURIComponent(next)}` : "/membros/entrar");
@@ -50,6 +56,7 @@ export async function requireSignedInMember(next?: string): Promise<CurrentMembe
     const destination = next ?? "/membros";
     redirect(`/membros/perfil/configurar?next=${encodeURIComponent(destination)}`);
   }
+  if (!allowRadarSetup && await needsRadarSetup(member)) redirect(radarSetupPath(next));
   return member;
 }
 

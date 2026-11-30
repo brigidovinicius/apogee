@@ -1,13 +1,14 @@
 import "server-only";
+import { cache } from "react";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/lib/members/db";
 import { radarPreference, radarPreferenceDelivery, radarRecommendationDismissal } from "@/lib/members/schema";
 import type { RadarEmail, RadarPreferences } from "./radar-preferences";
 
-export async function getRadarPreference(userId: string) {
+export const getRadarPreference = cache(async (userId: string) => {
   const [preference] = await getDb().select().from(radarPreference).where(eq(radarPreference.userId, userId));
   return preference;
-}
+});
 
 export async function saveRadarPreference(userId: string, settings: RadarPreferences, email: RadarEmail) {
   await getDb().transaction(async tx => {
