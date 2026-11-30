@@ -16,3 +16,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 4. Deploy é um gate separado: use o SSH configurado (`ssh apogee-vps`), confirme checkout remoto limpo, SHA exato e saúde atual antes de trocar a revisão. Não use `git pull`, `git reset --hard`, `git clean` nem cópia manual de arquivos.
 5. No deploy rotineiro, atualize o checkout para o SHA aprovado e reconstrua somente o serviço Apogee necessário. Preserve `.env`, certificados, volumes, redes e backups. Banco, DNS, Caddy, Vercel e publicação exigem autorização própria.
 6. Valide o serviço e a rota pública após o deploy. Registre no runbook o SHA, comandos, resultado e limitações. O Web Console da Hostinger é somente contingência para recuperar o SSH, não o fluxo normal de deploy.
+
+## Design e experiência da Apogee
+
+- Para trabalho de interface em `make-it-fly-current/`, leia [PRODUCT.md](PRODUCT.md), [DESIGN.md](DESIGN.md), as regras do aplicativo e o [sistema visual existente](make-it-fly-current/docs/sistema-visual.md). Use o escopo da rota para determinar os tokens e os componentes aplicáveis.
+- A skill `$impeccable` está em `.agents/skills/impeccable/`. Use `critique` para experiência, `audit` para qualidade técnica e `shape` para planejar uma mudança aprovada. Selecione os demais playbooks conforme a tarefa. Consulte [a auditoria de referência](docs/design/auditoria-impeccable-2026-11-30.md) antes de retomar esta evolução.
+- Preserve logotipo, URLs, condições de acesso, SEO, consentimento e eventos de conversão. Compare as rotas alteradas em desktop e mobile, com teclado e nos estados pertinentes. Trate resultados do detector como sinais a validar em contexto.
+- Use [a governança de design](docs/design/governanca.md) para manter tokens compartilhados e seguir a checklist de UI/UX. Rode `python3 scripts/check-design.py` antes de concluir mudanças de interface. O Codex dispõe de hooks de edição e de encerramento do Impeccable. O [workflow de design](.github/workflows/design-quality.yml) verifica tokens e novos achados em pull requests.

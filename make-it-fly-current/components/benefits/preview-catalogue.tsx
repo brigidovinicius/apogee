@@ -1,13 +1,12 @@
 import { PartnerMark } from "@/components/benefits/partner-mark";
 import { WorkshopVoucherCard } from "@/components/workshop-voucher/card";
 import Link from "next/link";
-import { Search } from "lucide-react";
 import { previewBenefitCatalogue } from "@/lib/benefits/preview";
 import { benefitNavigation, type BenefitSearchParams } from "@/lib/benefits/navigation";
 import { BENEFIT_AUDIENCES, BENEFIT_PATHS } from "@/lib/benefits/types";
 import { MonthlyQuota } from "@/components/community/radar-quota";
 import { monthlyDetailState } from "@/lib/members/monthly-detail";
-import navigation from "@/components/members/resource-header.module.css";
+import { BenefitFilters } from "./benefit-filters";
 import shared from "@/components/members/members.module.css";
 import styles from "./benefits.module.css";
 
@@ -22,15 +21,11 @@ export async function BenefitPreviewCatalogue({ params, userId }: { params: Bene
   return <div data-ap-benefits="preview" className={`${shared.container} ${styles.root}`} data-public-catalogue={!userId || undefined}>
     <header className={styles.header}><h1>Benefícios</h1><p>Consulte as condições de até 10 ofertas por mês com a conta gratuita.</p></header>
     {userId && <WorkshopVoucherCard />}
-    {quota ? <MonthlyQuota quota={quota} area="Benefícios" next={listHref} /> : <p><Link href={`/membros/cadastro?next=${encodeURIComponent(listHref)}`} prefetch={false}>Criar conta gratuita</Link> para consultar os detalhes.</p>}
+    {quota ? <MonthlyQuota quota={quota} area="Benefícios" next={listHref} /> : <p className={styles.createAccount}><Link data-ap-button="primary" href={`/membros/cadastro?next=${encodeURIComponent(listHref)}`} prefetch={false}>Criar conta gratuita</Link></p>}
     {catalogue ? <section aria-labelledby="preview-benefit-heading">
       <h2 data-ap-heading="" id="preview-benefit-heading" className={styles.offerHeading}>Ofertas da Apogee</h2>
-      <form key={JSON.stringify([query, category, audience])} action={base} method="get" className={navigation.filters} role="search" aria-label="Buscar benefícios">
-        <label>Buscar oferta<div className={navigation.searchInput}><Search size={18} aria-hidden="true" /><input type="search" name="q" defaultValue={query} placeholder="Oferta ou parceiro" maxLength={100} /></div></label>
-        <label>Categoria<select name="categoria" defaultValue={category}><option value="">Todas as categorias</option>{catalogue.categories.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>
-        <label>Público<select name="publico" defaultValue={audience}><option value="">Todos os públicos</option>{Object.entries(BENEFIT_AUDIENCES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <button type="submit">Buscar</button>{(query || category || audience) && <Link href={base}>Limpar filtros</Link>}
-      </form>
+      <BenefitFilters action={base} placeholder="Oferta ou parceiro" query={query} category={category} audience={audience}
+        categories={catalogue.categories} canClear={Boolean(query || category || audience)} />
       <p className={styles.result} role="status">Ofertas encontradas ({catalogue.offers.length}).</p>
       {catalogue.offers.length > 0 ? <div className={styles.cards}>{catalogue.offers.map(offer => <article key={offer.id} id={`oferta-${offer.id}`} tabIndex={-1} data-ap-card="" className={styles.card}>
         <div className={styles.cardTop}><span className={styles.category}>{offer.category ?? "Geral"}</span></div>
@@ -38,6 +33,10 @@ export async function BenefitPreviewCatalogue({ params, userId }: { params: Bene
         <Link href={`${BENEFIT_PATHS.catalogue}/${encodeURIComponent(offer.id)}${detailSearch}`} prefetch={false} className={styles.textLink}
           aria-label={`Ver condições da oferta: ${offer.name}`}>Ver condições</Link>
       </article>)}</div> : <p className={styles.empty}>{query || category || audience ? "Nenhuma oferta com esses filtros." : "Sem ofertas vigentes no momento."}</p>}
-    </section> : <p role="alert">O catálogo está temporariamente indisponível. Tente novamente em instantes.</p>}
+    </section> : <section className={styles.empty}>
+      <h2 role="alert">O catálogo está temporariamente indisponível</h2>
+      <p>Enquanto isso, você pode conferir como o acesso a Benefícios funciona.</p>
+      <Link href="/comunidade#perks">Ver condições de acesso</Link>
+    </section>}
   </div>;
 }

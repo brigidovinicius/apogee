@@ -220,22 +220,6 @@
 .statusReady { color: #266749; }
 .statusError { color: #9d2f3d; }
 
-.progressTrack {
-  display: block;
-  height: 0.22rem;
-  margin-top: 0.6rem;
-  overflow: hidden;
-  background: rgb(7 24 45 / 10%);
-}
-
-.progressValue {
-  display: block;
-  width: var(--progress);
-  height: 100%;
-  background: #315c88;
-  transition: width 180ms ease;
-}
-
 .fileActions {
   display: flex;
   align-items: center;

@@ -23,12 +23,15 @@ export function EventRecordingPage({ preview = false, registered = false }: { pr
     <main id="experiencia" tabIndex={-1}>
       <section className={styles.recordingHero} aria-labelledby="recording-title">
         <div className={styles.heroGlow} aria-hidden="true" />
-        <div className={styles.recordingCopy}><p className={styles.eyebrow}>Codex Community · organização Apogee</p><h1 id="recording-title">Descubra o que a IA pode<br /><span>mudar na sua vida.</span></h1><p className={styles.recordingLead}>Assista à gravação do Codex Community Workshop de Florianópolis.</p><p className={styles.recordingAvailability}><Bell size={16} aria-hidden="true" /> Gravação de 1h09 · acesso gratuito após a inscrição.</p>
-          <div className={styles.eventOptions} role="group" aria-label="Modalidades de participação">
+        <div className={styles.recordingCopy}>
+          <h1 id="recording-title">Codex Community <span>Workshop</span></h1>
+          <p className={styles.recordingLead}>Como usar IA para pesquisar, escrever e organizar a rotina. Gravado no encontro da Apogee em Florianópolis.</p>
+          <p className={styles.recordingAvailability}><CirclePlay size={18} aria-hidden="true" /> 1h09 de gravação · acesso gratuito após a inscrição.</p>
+          <div className={styles.eventOptions} role="group" aria-label="Gravação e workshop presencial">
             <Link className={styles.primary} href={watchHref} prefetch={false} data-behavior-action="event_online_selected">{watchLabel}</Link>
             <Link className={styles.secondary} href="#workshop-florianopolis" data-behavior-action="event_workshop_selected">Lista de espera presencial</Link>
           </div>
-          <div className={styles.recordingArtwork} aria-hidden="true"><Image src="/brand/apogee-star.svg" alt="" width={703} height={870} priority /><div className={styles.recordingArtLabel}><CirclePlay size={28} strokeWidth={1.2} /><span>Codex Community<small>IA para o dia a dia</small></span></div></div>
+          <div className={styles.recordingArtwork} aria-hidden="true"><Image src="/brand/apogee-star.svg" alt="" width={703} height={870} /></div>
         </div>
         <div id="inscricao" className={styles.captureCard} tabIndex={-1}>
           {registered ? <div className={styles.captureForm}>

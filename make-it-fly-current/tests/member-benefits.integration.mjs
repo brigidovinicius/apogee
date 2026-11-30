@@ -146,24 +146,29 @@ test('transaction rechecks reject stale role, blocked account and revoked annual
   assert.equal((await sql`select count(*)::int as n from member_benefit_redemption where user_id='other'`)[0].n,0);
 });
 
-test('protection approval is rechecked in the transaction even with stale render authorization',async()=>{
+test('legacy age review does not block saving or redemption for an annual member',async()=>{
   process.env.MEMBERS_SUPERVISED_REGISTRATION_ENABLED='true';
   actor='paid';
   await sql`insert into member_adult_review(user_id,status,reviewed_at,evidence_reference) values('paid','approved',now(),'synthetic-protection-review') on conflict(user_id) do update set status='approved',reviewed_at=now()`;
   try {
-    await store.setSavedBenefit({benefitId:secondId,saved:true});
+    assert.deepEqual(await store.setSavedBenefit({benefitId:secondId,saved:true}),{saved:true});
     await sql`update member_adult_review set status='rejected' where user_id='paid'`;
-    await assert.rejects(store.startBenefitRedemption({benefitId:secondId}),/verificação/);
-    await assert.rejects(store.setSavedBenefit({benefitId:secondId,saved:false}),/verificação/);
-    assert.equal((await sql`select count(*)::int as n from member_benefit_redemption where user_id='paid' and benefit_id=${secondId}`)[0].n,0);
+    assert.deepEqual(await store.startBenefitRedemption({benefitId:secondId}),{destination:fixture.redemptionUrl,status:'started'});
+    assert.deepEqual(await store.setSavedBenefit({benefitId:secondId,saved:false}),{saved:false});
+    assert.equal((await sql`select count(*)::int as n from member_benefit_redemption where user_id='paid' and benefit_id=${secondId}`)[0].n,1);
+    assert.equal((await sql`select count(*)::int as n from member_benefit_saved where user_id='paid' and benefit_id=${secondId}`)[0].n,0);
   } finally {process.env.MEMBERS_SUPERVISED_REGISTRATION_ENABLED='false';}
 });
 
-test('history keeps the original public snapshot when an offer is archived or turned into a private draft',async()=>{
+test('history keeps the original public snapshot when an offer is turned into a private draft',async()=>{
   await sql`update member_benefit set status='draft',name='PRIVATE_NEW_DRAFT_NAME',redemption='PRIVATE_DRAFT_INSTRUCTIONS' where id=${firstId}`;
   actor='paid';assert.equal((await store.memberBenefitDetail(firstId)).benefit,null);
   assert.equal((await store.memberBenefitWorkspace('saved')).benefits.some(b=>b.id===firstId),false);
-  const history=(await store.memberBenefitWorkspace('history')).history;assert.equal(history[0].benefit_name,fixture.name);assert.equal(history[0].available,false);
+  const history=(await store.memberBenefitWorkspace('history')).history;
+  const redemption=history.find(row=>row.benefit_id===firstId);
+  assert.ok(redemption);
+  assert.equal(redemption.benefit_name,fixture.name);
+  assert.equal(redemption.available,false);
   assert.doesNotMatch(JSON.stringify(history),/PRIVATE_NEW_DRAFT_NAME|PRIVATE_DRAFT_INSTRUCTIONS/);
   await assert.rejects(store.startBenefitRedemption({benefitId:firstId}),/não está disponível/);
   await store.setSavedBenefit({benefitId:firstId,saved:false});

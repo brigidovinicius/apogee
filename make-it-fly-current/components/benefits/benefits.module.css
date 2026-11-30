@@ -2,7 +2,8 @@
 .root[data-public-catalogue] { color: #11283e; padding: 1.25rem clamp(1rem,3vw,2rem) 3rem; }
 .root[data-public-catalogue] .header > p:last-child,
 .root[data-public-catalogue] .result { color: #40566d; }
-.root[data-public-catalogue] > p > a { display: inline-flex; align-items: center; min-height: 44px; color: #193f63; text-decoration: underline; text-underline-offset: .18em; }
+.root[data-public-catalogue] > p > a:not([data-ap-button]) { display: inline-flex; align-items: center; min-height: 44px; color: #193f63; text-decoration: underline; text-underline-offset: .18em; }
+.createAccount { margin-bottom: 1rem; }
 .root[data-public-catalogue] .empty { color: #fff; }
 .previewTitle { margin: .4rem 0; font: 600 1.16rem/1.3 var(--font-inter), sans-serif; }
 .header { max-width: 46rem; margin: 1rem 0 1.5rem; }
@@ -93,10 +94,10 @@
   position: relative;
   isolation: isolate;
   max-width: none;
-  min-height: clamp(10rem, 17vw, 14rem);
+  min-height: auto;
   align-items: center;
   margin: 0 0 1.35rem;
-  padding: clamp(1rem, 2.6vw, 2.25rem);
+  padding: clamp(1rem, 2vw, 1.65rem);
   border: 1px solid var(--ap-line);
   border-radius: var(--ap-panel-radius);
   background: linear-gradient(110deg,var(--ap-section),var(--ap-canvas) 54%,var(--ap-studio-paper));
@@ -105,8 +106,8 @@
 .root[data-ap-benefits] > header h1 {
   margin: 0;
   color: var(--ap-text);
-  font: 510 clamp(2rem, 4.5vw, 4.35rem)/1.06 var(--ap-font);
-  letter-spacing: -.055em;
+  font: 530 clamp(1.9rem, 3.6vw, 3.2rem)/1.06 var(--ap-font);
+  letter-spacing: -.035em;
 }
 .root[data-ap-benefits] > header p {
   color: var(--ap-muted);
@@ -138,6 +139,28 @@
   border-radius: var(--ap-panel-radius);
   box-shadow: var(--ap-edge);
 }
+.root[data-ap-benefits] .catalogueFilters[role="search"] {
+  display: grid;
+  gap: .25rem;
+  padding: clamp(.75rem, 1.8vw, 1.15rem);
+  background: var(--ap-surface);
+  box-shadow: none;
+}
+.catalogueSearch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .65rem; }
+.catalogueFilterDetails { border-top: 1px solid var(--ap-line); margin-top: .6rem; }
+.catalogueFilterDetails > summary, .voucherDisclosure > summary {
+  min-height: 44px;
+  padding: .7rem .15rem;
+  color: var(--ap-accent);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.catalogueFilterDetails > summary:focus-visible, .voucherDisclosure > summary:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.catalogueFilterDetails > div { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; padding-bottom: .4rem; }
+.catalogueFilters > a { justify-self: start; }
+.voucherDisclosure { margin-block: .25rem 1rem; border-bottom: 1px solid var(--ap-line); }
+.voucherDisclosure > article { margin-bottom: .7rem; }
 .root[data-ap-benefits] [role="search"] :is(input,select) {
   color: var(--ap-text);
   background-color: var(--ap-surface);

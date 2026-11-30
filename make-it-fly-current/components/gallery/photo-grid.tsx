@@ -14,6 +14,7 @@ type PhotoGridProps = {
   hasMore: boolean;
   loadingMore: boolean;
   onLoadMore: () => void;
+  onRetry: () => void;
   nextPageHref?: string;
   previousPageHref?: string;
 };
@@ -26,7 +27,7 @@ const cardStyles = [
   styles.photoLandscape,
 ];
 
-export function PhotoGrid({ photos, loading, error, hasMore, loadingMore, onLoadMore, nextPageHref, previousPageHref }: PhotoGridProps) {
+export function PhotoGrid({ photos, loading, error, hasMore, loadingMore, onLoadMore, onRetry, nextPageHref, previousPageHref }: PhotoGridProps) {
   return (
     <section
       id="mural-da-comunidade"
@@ -34,9 +35,7 @@ export function PhotoGrid({ photos, loading, error, hasMore, loadingMore, onLoad
       aria-labelledby="event-gallery-title"
     >
       <div className={styles.galleryHeading}>
-        <p>Registros da comunidade Apogee</p>
         <h2 data-ap-heading="" id="event-gallery-title">Fotos do Make It Fly</h2>
-        <span aria-hidden>↓</span>
       </div>
 
       {photos.length > 0 ? (
@@ -64,20 +63,20 @@ export function PhotoGrid({ photos, loading, error, hasMore, loadingMore, onLoad
             {nextPageHref && <Link className={styles.loadMore} href={nextPageHref}>Ver mais fotos</Link>}
           </nav>}
           {hasMore && !nextPageHref && !previousPageHref && <button className={styles.loadMore} type="button" disabled={loadingMore} onClick={onLoadMore}>{loadingMore ? "Carregando…" : "Ver mais fotos"}</button>}
-          {error && <p className={styles.moreError}>Não foi possível carregar mais fotos. Tente novamente.</p>}
+          {error && <p className={styles.moreError} role="status">Não foi possível atualizar a galeria.</p>}
         </>
       ) : (
         <div className={styles.emptyGallery}>
           <div aria-hidden className={styles.emptyGalleryMark}><BrandMark /></div>
           <div>
-            <strong>{error ? "Não foi possível carregar as fotos agora." : loading ? "Carregando os registros da comunidade…" : "Ainda não há fotos na galeria."}</strong>
-            <p>
-              Compartilhe suas fotos com créditos ou anonimamente.
-            </p>
+            <strong role="status">{loading ? "Carregando as fotos…" : error ? "Não foi possível carregar as fotos agora." : "Ainda não há fotos na galeria."}</strong>
+            {!loading && !error && <p>Compartilhe suas fotos com créditos ou anonimamente.</p>}
           </div>
-          <a href="#enviar-fotos">
-            Incluir minhas fotos <ArrowDownRight aria-hidden strokeWidth={1.5} />
-          </a>
+          {error ? <button type="button" disabled={loading} onClick={onRetry}>Tentar novamente</button> : !loading && (
+            previousPageHref ? <Link href={previousPageHref}>Página anterior</Link> : <a href="#enviar-fotos">
+              Incluir minhas fotos <ArrowDownRight aria-hidden strokeWidth={1.5} />
+            </a>
+          )}
         </div>
       )}
     </section>

@@ -12,6 +12,17 @@ export function CommunityPlans({ preview = false, signedIn = false, subscribed =
   const free = signedIn ? next ?? "/membros" : signup;
   return <div className={styles.scope}>
     <div className={styles.plans}>
+      <article id="plano-gratuito" className={styles.plan} aria-labelledby="free-plan-title">
+        <h3 id="free-plan-title">Conta gratuita</h3>
+        <div className={styles.price}><strong>Grátis</strong><span>sem cartão</span></div>
+        <ul>
+          <li>10 consultas mensais no Radar e 10 em Benefícios.</li>
+          <li>Reabra itens no mesmo mês sem gastar outra consulta.</li>
+          <li>Participe do fórum após verificar sua conta.</li>
+        </ul>
+        {!subscribed && <div className={styles.actions}><Link data-ap-button="secondary" className={styles.secondary} href={free} prefetch={false}>{signedIn ? "Continuar com minha conta gratuita" : "Criar minha conta gratuita"}</Link></div>}
+        {!signedIn && !preview && <p className={styles.note}>Já tem conta? <Link href={`/membros/entrar?next=${encodeURIComponent(next ?? "/membros")}`} prefetch={false}>Entrar</Link></p>}
+      </article>
       <article id="plano-anual" className={`${styles.plan} ${styles.featured}`} aria-labelledby="community-plan-title">
         <h3 id="community-plan-title">Assinatura anual</h3>
         <div data-annual-stage="annual_price" className={`${styles.price} ${styles.annualPrice}`}><strong>R$ 1.438,80</strong><span>/ano</span></div>
@@ -27,14 +38,6 @@ export function CommunityPlans({ preview = false, signedIn = false, subscribed =
           <li>Radar completo: eventos, bolsas e editais.</li>
         </ul>
         <p className={styles.note}>Benefícios de parceiros conforme disponibilidade e elegibilidade. Licenças de ferramentas não incluídas.</p>
-      </article>
-      <article className={styles.plan} aria-labelledby="free-plan-title">
-        <h3 id="free-plan-title">Conta gratuita</h3>
-        <p>Participe do fórum após verificar sua conta.</p>
-        <div className={styles.price}><strong>Grátis</strong><span>sem cartão</span></div>
-        <ul><li>Pesquise e navegue pelo Radar e por Benefícios.</li><li>10 consultas mensais no Radar e 10 em Benefícios.</li><li>Reabra itens no mesmo mês sem gastar outra consulta.</li></ul>
-        {!subscribed && <div className={styles.actions}><Link data-ap-button="secondary" className={styles.secondary} href={free} prefetch={false}>{signedIn ? "Continuar com minha conta gratuita" : "Criar minha conta gratuita"}</Link></div>}
-        {!signedIn && !preview && <p className={styles.note}>Já tem conta? <Link href={`/membros/entrar?next=${encodeURIComponent(next ?? "/membros")}`} prefetch={false}>Entrar</Link></p>}
       </article>
     </div>
   </div>;
