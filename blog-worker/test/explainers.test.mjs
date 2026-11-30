@@ -66,7 +66,9 @@ test('same subject never impersonates a same-event news validation',()=>{
   const pending=structuredClone(d);pending.documents[1].same_subject=false;assert.ok(assessDossier(pending,{comparisonVerified:true}).blockers.includes('subject_unverified'));
   const malformed=structuredClone(d);malformed.documents[1].same_event=true;assert.throws(()=>validateDossier(malformed),/invalid_explainer_document/);
   const wrongKey=structuredClone(d);wrongKey.editorial.key='another-subject';assert.throws(()=>validateDossier(wrongKey),/invalid_explainer_scope/);
-  const request=buildComparisonRequest(d,policy);assert.equal(JSON.parse(request.input).editorial.question,d.editorial.question);assert.match(request.instructions,/FORMATO EXPLICATIVO/);
+  const request=buildComparisonRequest(d,policy);assert.equal(JSON.parse(request.input).editorial.question,d.editorial.question);
+  assert.match(request.instructions,/duas autorias.*detalhes de uma implementação/);
+  assert.match(request.instructions,/Inclua fatos críticos e divergências que afetem a resposta, mesmo se pendentes/);
 });
 test('recovery cannot omit or downgrade a previously unresolved critical fact to reach 90 percent',()=>{
   const d=explanatory();d.previous_critical_claims=d.claims.filter(c=>c.critical).map(({id,text})=>({id,text}));

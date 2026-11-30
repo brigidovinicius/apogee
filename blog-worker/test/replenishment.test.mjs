@@ -80,6 +80,16 @@ test('automatic research ignores contributor files and other non-HTML downloads 
  assert.deepEqual(researchPrimaryLinks(document),[guide]);
  assert.equal(nextReferenceDiscovery([{...parent,related_urls:files}],{policy,at}),null);
 });
+test('renewable discovery skips placeholder URLs and .NET API inventory for editorial guides',()=>{
+ const [parent]=pair();
+ const placeholder='https://cloud.google.com/learn/undefined';
+ const api='https://learn.microsoft.com/en-us/dotnet/api/system.object?view=net-11.0';
+ const guide='https://learn.microsoft.com/en-us/dotnet/fundamentals/networking/software-routing';
+ const document={...parent,related_urls:[placeholder,api,guide]};
+ assert.equal(nextReferenceDiscovery([document],{policy,at}).url,guide);
+ assert.deepEqual(researchPrimaryLinks({...document,related_urls:[placeholder,guide]}),[guide]);
+ assert.deepEqual(renewableExplainerPlans([parent,{...pair()[1],url:api}],{policy,at}),[]);
+});
 test('reference discovery follows an observed registered link and preserves failed-link cooldowns without a search API',()=>{
  const [parent]=pair();parent.related_urls=['https://unknown.invalid/learn/ai','https://cloud.google.com/learn/new-software-routing','https://cloud.google.com/privacy'];
  const selected=nextReferenceDiscovery([parent],{policy,at});assert.equal(selected.url,parent.related_urls[1]);

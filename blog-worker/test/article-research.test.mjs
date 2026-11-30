@@ -34,6 +34,11 @@ test('article extraction excludes hidden/navigation content and blocks paywalls 
  assert.throws(()=>extractArticle('<script>{"isAccessibleForFree":false}</script>'+html,d.url),/research_access_restricted/);
  assert.throws(()=>extractArticle('<p>'+content+'</p>',d.url),/research_article_missing/);
 });
+test('article extraction ignores anchors without a document URL and preserves genuine relative links',()=>{
+ const page=html.replace('</article>','<a>Footnote</a><a href="">Back</a><a href=" #section">Section</a><a href="../research/">Research</a></article>');
+ const d=extractArticle(page,'https://www.space.com/articles/test/');
+ assert.deepEqual(d.related_urls,['https://www.nasa.gov/primary-test/','https://www.space.com/articles/research/']);
+});
 test('an OpenAI announcement uses the publication date beside its headline, not a linked recommendation',()=>{
  const url='https://openai.com/index/synthetic-announcement/';
  const page=date=>`<main><div data-section-header="true">

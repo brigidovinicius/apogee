@@ -320,8 +320,9 @@ export class Store {
     // Restarting cannot reset failures, cooldowns, already-used URLs or holds.
     const [recent]=await this.sql`select exists(select 1 from blog_worker.reference_discovery where attempted_at>${new Date(+at-120000)}) as busy`;
     if(recent.busy)return null;
+    const nonArticleReasons=['research_format_unsupported','invalid_reference_url'];
     const attempted=await this.sql`select url from blog_worker.reference_discovery where next_at>${at}
-      or (reason='research_format_unsupported' and attempted_at>${new Date(+at-7*86400000)})`;
+      or (reason=any(${nonArticleReasons}::text[]) and attempted_at>${new Date(+at-7*86400000)})`;
     const selected=nextReferenceDiscovery(captures,{...options,isApproved:permitted,attemptedUrls:attempted.map(r=>r.url)});if(!selected)return null;
     const parent=captures.find(d=>d.url===selected.parent_url);if(!parent?.candidate_id)return null;
     const claimed=await this.sql.begin(async tx=>{
@@ -339,7 +340,7 @@ export class Store {
       await this.sql`update blog_worker.reference_discovery set state='captured',next_at=${new Date(+at+7*86400000)} where url=${selected.url}`;
     }catch(error){
       reason=error.code??'research_source_unavailable';
-      const nextAt=new Date(+at+(reason==='research_format_unsupported'?7*86400000:3600000));
+      const nextAt=new Date(+at+(nonArticleReasons.includes(reason)?7*86400000:3600000));
       await this.sql`update blog_worker.reference_discovery set state='held',reason=${reason},next_at=${nextAt} where url=${selected.url}`;
     }
     return {prepared:0,kind:'reference_discovery',renewable:true,reason:reason??'reference_captured',requests:budget.used};

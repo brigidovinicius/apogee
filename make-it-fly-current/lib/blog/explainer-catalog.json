@@ -1470,5 +1470,38 @@
       "https://business.gov.au/products-and-services/inventory-management/manage-your-inventory",
       "https://www.bdc.ca/en/articles-tools/operations/inventory-management/optimize-inventory-management"
     ]
+  },
+  {
+    "key": "gitignore-arquivos-nao-rastreados",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como o .gitignore define exclusões para um repositório e por que arquivos já rastreados exigem outra etapa?",
+    "terms": ["gitignore", "ignore", "tracked", "repository", "exclude"],
+    "urls": [
+      "https://git-scm.com/docs/gitignore",
+      "https://docs.github.com/en/get-started/git-basics/ignoring-files"
+    ]
+  },
+  {
+    "key": "gradiente-descendente-regressao-linear",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como o gradiente descendente ajusta os parâmetros de uma regressão linear para reduzir o erro de treino?",
+    "terms": ["gradient descent", "linear regression", "step", "training", "learning rate"],
+    "urls": [
+      "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/component-reference/linear-regression"
+    ]
+  },
+  {
+    "key": "continuidade-operacional-pequenas-empresas",
+    "category": "negocios",
+    "subcategory": "empreendedorismo-startups",
+    "question": "Como uma pequena empresa pode se preparar para uma interrupção e organizar a retomada das operações?",
+    "terms": ["risk", "plan", "recovery", "business", "emergency"],
+    "urls": [
+      "https://business.gov.au/planning/business-plans/develop-an-emergency-management-plan",
+      "https://legacy.sba.gov/business-guide/manage-your-business/prepare-emergencies"
+    ]
   }
 ]

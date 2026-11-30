@@ -50,10 +50,14 @@ const subjectTitle=d=>{
  if(u.hostname==='developers.google.com'&&u.pathname.startsWith('/machine-learning/')&&/^machine learning$/i.test(title))return u.pathname.split('/').filter(Boolean).at(-1).replace(/[-_]/g,' ');
  return title;
 };
+function isGuidePath(url){
+ const {hostname,pathname}=new URL(url);
+ return isArticlePath(pathname)&&!(hostname==='learn.microsoft.com'&&/^\/[a-z]{2}-[a-z]{2}\/dotnet\/api(?:\/|$)/i.test(pathname));
+}
 export function substantiveGuide(d){
  const ref=referenceForUrl(d.url);if(!ref||!/educacao/.test(ref.role))return false;
  const path=new URL(d.url).pathname,leaf=path.split('/').filter(Boolean).at(-1)??'';
- return isArticlePath(path)&&!/(?:^|\/)(?:acknowledg(?:e)?ments?|citing|citations?|faq|glossary|test-your-knowledge|exercises?|quiz|quizzes|credits|advanced-courses)(?:\/|$)/i.test(path)
+ return isGuidePath(d.url)&&!/(?:^|\/)(?:acknowledg(?:e)?ments?|citing|citations?|faq|glossary|test-your-knowledge|exercises?|quiz|quizzes|credits|advanced-courses)(?:\/|$)/i.test(path)
    &&!/(?:^|[-_])templates?(?:$|[-_])/i.test(leaf)
    &&!/^\s*(?:acknowledg(?:e)?ments?|citing|faq|glossary|introduction|overview|courses?|test your knowledge|exercises?|quiz)\s*$/i.test(subjectTitle(d))
    &&words(subjectTitle(d)).length>0;
@@ -152,7 +156,7 @@ export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=
   // Old extractor snapshots can identify a page to refresh, but can never
   // supply factual evidence. Written/held source URLs remain blocked as new
   // article identities; refreshing a parent only discovers current links.
-  if(isArticlePath(new URL(parent.url).pathname)&&(parent.extraction_version!==ARTICLE_EXTRACTION_VERSION||+at-checked>=7*DAY)
+  if(isGuidePath(parent.url)&&(parent.extraction_version!==ARTICLE_EXTRACTION_VERSION||+at-checked>=7*DAY)
     &&!attemptedUrls.includes(canonical(parent.url))&&approved(parent.url)){
    const topic=topicFor(parent);
    if(topic&&topicAvailable(policy,usage,topic,at))consider(owner,{url:canonical(parent.url),topic,parent_url:parent.url,refresh_parent:true,priority:/educacao/.test(owner.role)?80:40});
@@ -163,7 +167,7 @@ export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=
    const url=canonical(value),ref=url&&referenceForUrl(url);
    if(!url||seen.has(url)||!ref||approvedReferenceIds&&!approvedReferenceIds.includes('ARTICLE_'+ref.id)
      ||isApproved&&!isApproved(url)||!(primaryReference(ref)||independentReference(ref)))continue;
-   const u=new URL(url);if(!isArticlePath(u.pathname)
+   const u=new URL(url);if(!isGuidePath(url)
      ||/(?:^|\/)(?:privacy|terms|login|signup|tag|category|author|feed|search|acknowledg(?:e)?ments?|citing|citations?|faq|glossary|test-your-knowledge|exercises?|quiz|quizzes|credits|advanced-courses)(?:\/|$)/i.test(u.pathname))continue;
    let title;try{title=decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-2).join(' ')).replace(/[-_]/g,' ');}catch{continue;}
    const topic=topicFor({url,title,source_id:'ARTICLE_'+ref.id,text:title});
