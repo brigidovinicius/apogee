@@ -34,18 +34,23 @@
 .courseCopy .textLink { margin-top:24px; }
 .benefits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; margin-top:48px; }
 .benefits article { border-top:1px solid #ced5dc; padding-top:24px; }.benefits h3 { font:400 32px/1.2 var(--editorial-display); letter-spacing:-.035em; }.benefits article>p:last-child { margin-top:16px; line-height:1.7; }
-.plansHeading { margin-bottom:48px; }
+.plansHeading { margin-bottom:1.5rem; }
+.planLinks { display:none; }
 .page .plansFrame article { padding:36px; border-radius:6px; background:#f3f6f8; color:#07182d; border-color:#ced5dc; }
 .page .plansFrame article :is(p,ul,span) { color:#526174; font-size:15px; }
 .page .plansFrame article h3 { font:400 36px/1.2 var(--editorial-display); letter-spacing:-.035em; }
 .page .plansFrame article[id="plano-anual"] { background:#07182d; color:#fff; }.page .plansFrame article[id="plano-anual"] :is(p,ul,span) { color:#c6d8e8; }
 .page .plansFrame article strong { color:inherit; font-weight:500; }
-.page .plansFrame article a { border-radius:6px; }.page .plansFrame article:not([id]) a { background:var(--ap-secondary-fill); color:var(--ap-text); border-color:var(--ap-line); }
+.page .plansFrame article a { border-radius:6px; }.page .plansFrame article a[data-ap-button="secondary"] { background:var(--ap-secondary-fill); color:var(--ap-text); border-color:var(--ap-line); }
 .page .plansFrame>div>p { color:#526174; font-size:14px; }
 @media(max-width:760px) { .benefits { grid-template-columns:1fr; }.page .plansFrame article { padding:26px; }.page .plansFrame article strong { font-size:clamp(28px,8vw,44px); }.navyButton { font-size:14px; padding-inline:16px; } }
 @media(max-width:1100px) { .headingRow,.intro .headingRow { gap:32px; grid-template-columns:1.3fr 1fr; }.directory { column-gap:32px; }.directoryPanel { padding:32px; }.directoryTrigger { font-size:30px; }.directoryPanel h4 { font-size:40px; }.directoryNote { margin-left:calc(50% + 16px)!important; } }
 @media(max-width:760px) {
   .section { padding-block:64px; }.intro { min-height:0; }.headingRow,.intro .headingRow,.faqLayout { grid-template-columns:1fr; gap:24px; }
+  .plansTarget { padding-block:2.5rem; }
+  .plansHeading { gap:.5rem; margin-bottom:.625rem; }
+  .planLinks { display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; border-block:1px solid var(--ap-line); margin-bottom:1rem; }
+  .planLinks a { display:inline-flex; align-items:center; min-height:44px; color:var(--ap-accent); font-size:.875rem; text-decoration:underline; text-underline-offset:.2em; }
   .page h1 { font-size:clamp(47px,8vw,66px); }.page h2 { font-size:clamp(40px,8vw,58px); }.eyebrow { margin-bottom:16px!important; }.lead { font-size:18px; }.actions { gap:16px; }.communityWord { margin-top:48px; font-size:76px; }
   .directoryHeading { margin-bottom:32px; }.directory { display:block; min-height:0; }.directoryItem { display:block; }.directoryTrigger { min-height:80px; font-size:28px; }.directoryPanel { min-height:0; padding:32px 24px; margin-block:16px 8px; }.directoryPanel h4 { font-size:40px; }.page .joinAction > :is(a,button) { font-size:14px; padding-inline:16px; }.directoryNote { margin:24px 0 0!important; }.faq summary { font-size:16px; }
 }

@@ -67,20 +67,20 @@ Este registro descreve a implementação auditada em 30/11/2026. Os valores acim
 
 ## Typography
 
-- Inter local serve à interface, aos rótulos e ao texto. O H1 da Home usa Inter, é fluido e limita o comprimento da linha. Na amostra de 1440 px, o tamanho observado foi 67,68 px. Em 320 px, foi 46 px.
+- Inter local serve à interface, aos rótulos e ao texto. O H1 da Home usa Inter, é fluido e limita o comprimento da linha. A escala da abertura muda em 820 px para acomodar a proposta, as ações e a prova do Radar em telas estreitas.
 - GFS Didot local dá forma à assinatura visual. Instrument Serif aparece em composições editoriais da Comunidade. DM Mono e Noto Sans Mono estão disponíveis no layout para usos específicos como metadados.
 - Siga a hierarquia semântica de cabeçalhos independentemente do tamanho visual. Mantenha rótulos de controles legíveis e sem truncar as condições relevantes.
 
 ## Layout
 
-- A Home usa uma coluna central de até 1320 px. A abertura alterna de duas colunas para uma no breakpoint do módulo local, com o texto antes do astro na ordem do documento.
+- A Home usa uma coluna central de até 1320 px. A abertura alterna de duas colunas para uma em 820 px, com o texto antes do astro na ordem do documento. A prova do Radar vem logo abaixo da abertura.
 - A plataforma organiza páginas em cabeçalho, navegação de área, ações e conteúdo. As rotas de aquisição, catálogo, leitura e galeria usam densidades diferentes conforme a tarefa.
 - `components/site/design-scope.mjs` isola `/comunidade`, `/gravacao`, `/evento-openai` e `/makeitfly` da camada global conforme o contrato atual. As rotas podem carregar estilos próprios. Revise os limites antes de estender uma regra compartilhada.
 
 ## Elevation & Depth
 
 - A implementação usa borda fria, aresta interna e sombra leve em superfícies compartilhadas. `data-ap-panel` acrescenta translucidez e blur de 18 px às sobreposições, com superfície opaca sob preferência de transparência reduzida.
-- A assinatura e a estrela recebem luz e movimento em trechos pontuais. A faixa de apoiadores continua em movimento com a animação mais lenta sob preferência de movimento reduzido. A auditoria registra essa exceção para revisão de acessibilidade.
+- A assinatura e a estrela recebem luz e movimento em trechos pontuais. A faixa de apoiadores apresenta os dois logos estáticos e com nomes acessíveis.
 
 ## Shapes
 

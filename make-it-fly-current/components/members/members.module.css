@@ -841,6 +841,14 @@
 
 .opportunityDetail { width: min(100%, 52rem); margin-inline: auto; }
 .authPanel .primary { width: 100%; justify-content: center; }
+.signup .authPanel { margin-top: 1.25rem; }
+.signupGoogle { display: grid; gap: .5rem; }
+.signupGoogle p { margin: 0; }
+.signupGoogle > .hint { text-align: center; }
+:global([data-apogee-design]) .narrow.signup .title {
+  font-size: clamp(2.125rem, 5.1vw, 3.75rem);
+  letter-spacing: -.04em;
+}
 @media (prefers-color-scheme: dark) {
   .authPanel {
     --navy: #f4f8fc;

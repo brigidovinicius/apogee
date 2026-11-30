@@ -6,6 +6,7 @@ import { signIn, signUp, type FormState } from "@/app/membros/actions";
 import { createGoogleLoginFlow, googleLoginChannel } from "@/lib/members/google-login-flow";
 import { Field, FormMessage } from "./form-field";
 import { NameInput } from "./name-input";
+import { useFormErrorFocus } from "@/components/ui/use-form-error-focus";
 import Link from "next/link";
 import styles from "./members.module.css";
 
@@ -64,11 +65,6 @@ function GoogleAuth({ next, errorMessage, requestSignUp = false }: GoogleAuthPro
 
   return (
     <>
-      <div className={styles.oauthDivider} aria-hidden="true">
-        <span />
-        ou
-        <span />
-      </div>
       <FormMessage message={message ?? errorMessage} />
       <button className={styles.googleButton} data-ap-button="secondary" type="button" disabled={pending} onClick={continueWithGoogle}>
         <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -84,6 +80,10 @@ function GoogleAuth({ next, errorMessage, requestSignUp = false }: GoogleAuthPro
       </p>}
     </>
   );
+}
+
+function AuthDivider({ children }: { children: string }) {
+  return <div className={styles.oauthDivider}><span aria-hidden="true" />{children}<span aria-hidden="true" /></div>;
 }
 
 export function SignInForm({ next, googleError }: { next: string; googleError?: string }) {
@@ -111,6 +111,7 @@ export function SignInForm({ next, googleError }: { next: string; googleError?: 
           {pending ? "Entrando…" : "Entrar"} <span aria-hidden>→</span>
         </button>
       </div>
+      <AuthDivider>ou</AuthDivider>
       <GoogleAuth next={next} errorMessage={googleError} />
     </form>
   );
@@ -118,51 +119,57 @@ export function SignInForm({ next, googleError }: { next: string; googleError?: 
 
 export function SignUpForm({ next, googleError }: { next: string; googleError?: string }) {
   const [state, action, pending] = useActionState(signUp, initial);
+  const formRef = useFormErrorFocus(state);
   return (
-    <form className={styles.form} action={action} noValidate>
-      <FormMessage message={state.message} />
-      <input type="hidden" name="next" value={next} />
-      <details className={styles.hint}><summary>Já comprei o Radar anteriormente</summary><p>Use o mesmo e-mail da compra. Ao criar a conta com e-mail e senha, enviaremos a confirmação automaticamente. Confirme esse e-mail para liberar seu acesso vitalício.</p></details>
-      <Field name="name" label="Nome" error={state.errors?.name}>
-        {(props) => <NameInput {...props} defaultValue={state.values?.name} />}
-      </Field>
-      <Field
-        name="username"
-        label="Nome de usuário"
-        error={state.errors?.username}
-        hint="Aparece no seu perfil. Letras minúsculas, números, ponto e sublinhado."
-      >
-        {(props) => (
-          <input
-            {...props}
-            name="username"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-            minLength={3}
-            maxLength={30}
-            defaultValue={state.values?.username}
-          />
-        )}
-      </Field>
-      <Field name="email" label="E-mail" error={state.errors?.email}>
-        {(props) => (
-          <input {...props} name="email" type="email" autoComplete="email" required defaultValue={state.values?.email} />
-        )}
-      </Field>
-      <Field name="password" label="Senha" error={state.errors?.password} hint="Mínimo de 8 caracteres.">
-        {(props) => (
-          <input {...props} name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} />
-        )}
-      </Field>
-      <div className={styles.actions}>
-        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>
-          {pending ? "Criando conta…" : "Criar conta"} <span aria-hidden>→</span>
-        </button>
+    <div className={styles.form}>
+      <div className={styles.signupGoogle}>
+        <GoogleAuth next={next} errorMessage={googleError} requestSignUp />
+        <p className={styles.hint}>Você escolhe seu nome de usuário na próxima etapa.</p>
       </div>
-      <p className={styles.hint}>Ao criar conta com Google, você escolhe seu nome de usuário na próxima etapa.</p>
-      <GoogleAuth next={next} errorMessage={googleError} requestSignUp/>
-    </form>
+      <AuthDivider>ou use seu e-mail</AuthDivider>
+      <form ref={formRef} className={styles.form} action={action} noValidate>
+        <input type="hidden" name="next" value={next} />
+        <FormMessage message={state.message} />
+        <Field name="name" label="Nome" error={state.errors?.name}>
+          {(props) => <NameInput {...props} defaultValue={state.values?.name} />}
+        </Field>
+        <Field
+          name="username"
+          label="Nome de usuário"
+          error={state.errors?.username}
+          hint="Aparece no seu perfil. Letras minúsculas, números, ponto e sublinhado."
+        >
+          {(props) => (
+            <input
+              {...props}
+              name="username"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              minLength={3}
+              maxLength={30}
+              defaultValue={state.values?.username}
+            />
+          )}
+        </Field>
+        <Field name="email" label="E-mail" error={state.errors?.email}>
+          {(props) => (
+            <input {...props} name="email" type="email" autoComplete="email" required defaultValue={state.values?.email} />
+          )}
+        </Field>
+        <Field name="password" label="Senha" error={state.errors?.password} hint="Mínimo de 8 caracteres.">
+          {(props) => (
+            <input {...props} name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} />
+          )}
+        </Field>
+        <div className={styles.actions}>
+          <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>
+            {pending ? "Criando conta…" : "Criar conta"} <span aria-hidden>→</span>
+          </button>
+        </div>
+        <details className={styles.hint}><summary>Já comprei o Radar anteriormente</summary><p>Use o mesmo e-mail da compra. Ao criar a conta com e-mail e senha, enviaremos a confirmação automaticamente. Confirme esse e-mail para liberar seu acesso vitalício.</p></details>
+      </form>
+    </div>
   );
 }

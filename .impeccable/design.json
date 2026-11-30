@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T19:07:32Z",
+  "generatedAt": "2026-11-30T19:21:00Z",
   "title": "Design System: Apogee Community",
   "extensions": {
     "shadows": [
@@ -17,7 +17,8 @@
     ],
     "breakpoints": [
       { "name": "home-integrações", "value": "480px" },
-      { "name": "home-coluna-única", "value": "760px" },
+      { "name": "home-layout-mobile", "value": "760px" },
+      { "name": "home-abertura-coluna-única", "value": "820px" },
       { "name": "home-composição-intermediária", "value": "1100px" }
     ]
   },

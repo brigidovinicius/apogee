@@ -30,6 +30,7 @@ export function CommunitySalesPage({ preview = false, signedIn = false, subscrib
           <div className={styles.joinAction}><Link data-ap-button="secondary" href={accountLink} prefetch={false}>Continuar com minha conta</Link></div>
         </div>
         <p className={styles.accessNote}>R$ 1.438,80 por ano · equivalente a R$ 119,90/mês. Cobrança integral anual, com renovação automática.</p>
+        <a className={styles.textLink} href="#planos">Comparar conta gratuita e assinatura</a>
         <div data-ap-signature="" className={styles.communityWord} aria-hidden="true">Building<br />the future.</div>
       </section>
       <section id="comunidade" className={[styles.section, styles.communityBand].join(" ")} aria-labelledby="inside-title">
@@ -41,7 +42,14 @@ export function CommunitySalesPage({ preview = false, signedIn = false, subscrib
         </div>
       </section>
       <section id="planos" tabIndex={-1} className={[styles.wrap, styles.section, styles.plansTarget].join(" ")} aria-labelledby="plans-title">
-        <div data-ap-reveal="" className={[styles.headingRow, styles.plansHeading].join(" ")}><h2 id="plans-title">Escolha seu acesso</h2></div>
+        <div className={[styles.headingRow, styles.plansHeading].join(" ")}>
+          <h2 id="plans-title">Escolha seu acesso</h2>
+          <p className={styles.lead}>Comece sem cartão ou tenha acesso ao Radar completo com a assinatura anual.</p>
+        </div>
+        <nav className={styles.planLinks} aria-label="Ir para um plano">
+          <a href="#plano-gratuito">Conta gratuita</a>
+          <a href="#plano-anual">Assinatura anual</a>
+        </nav>
         <div className={styles.plansFrame}><CommunityPlans resources={resources} preview={preview} signedIn={signedIn} subscribed={subscribed} next={next} /></div>
       </section>
       <RedBullSupport />
