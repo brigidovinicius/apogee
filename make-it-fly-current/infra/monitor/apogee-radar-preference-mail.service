@@ -1,0 +1,30 @@
+[Unit]
+Description=Run one batch of opted-in Apogee Radar notices
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker exec apogee-site-web-1 node -e "\
+    (async () => { \
+      const secret = process.env.RADAR_PROFILE_MAIL_SECRET; \
+      if (typeof secret !== 'string' || secret.length < 32) throw Error('configuration'); \
+      const response = await fetch('http://127.0.0.1:3000/api/internal/radar/preference-mail', { \
+        method: 'POST', redirect: 'error', headers: { Authorization: 'Bearer ' + secret }, \
+        signal: AbortSignal.timeout(110000) \
+      }); \
+      if (!response.ok) throw Error('response'); \
+      const { examined, accepted, failed } = await response.json(); \
+      if ([examined, accepted, failed].some(value => !Number.isSafeInteger(value) || value < 0)) throw Error('metrics'); \
+      console.log(JSON.stringify({ component: 'radar-preference-mail', examined, accepted, failed })); \
+      if (failed > 0) process.exitCode = 1; \
+    })().catch(() => { \
+      console.error(JSON.stringify({ component: 'radar-preference-mail', status: 'failed' })); \
+      process.exitCode = 1; \
+    });"
+TimeoutStartSec=130
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

@@ -1,0 +1,11 @@
+[Unit]
+Description=Check opted-in Apogee Radar notices every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+RandomizedDelaySec=20
+Unit=apogee-radar-preference-mail.service
+
+[Install]
+WantedBy=timers.target
