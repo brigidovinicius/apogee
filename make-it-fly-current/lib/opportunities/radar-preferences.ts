@@ -51,6 +51,10 @@ export const EMPTY_RADAR_PREFERENCES: RadarPreferences = {
   format: "any", stateCode: null, cityName: null,
 };
 
+export function hasRadarPersonalization({ profiles, interests, categories, course, stage }: RadarPreferences) {
+  return Boolean(profiles.length || interests.length || categories.length || course || stage);
+}
+
 export function missingRadarProfileFields(settings?: RadarPreferences) {
   const profile = !settings?.profiles?.length;
   const interests = !settings?.interests?.length;
@@ -63,7 +67,7 @@ function selectValues<T extends string>(values: readonly unknown[], allowed: rea
   return allowed.filter(value => values.includes(value));
 }
 
-export function parseRadarPreferences(data: FormData): { settings: RadarPreferences; email: RadarEmail } | { error: string } {
+export function parseRadarPreferences(data: FormData, { allowEmpty = false } = {}): { settings: RadarPreferences; email: RadarEmail } | { error: string } {
   const field = (name: string) => {
     const value = data.get(name);
     return typeof value === "string" ? value.trim() : "";
@@ -82,9 +86,10 @@ export function parseRadarPreferences(data: FormData): { settings: RadarPreferen
   const interests = selectValues(data.getAll("interests"), Object.keys(AREAS) as Area[]);
   const categories = selectValues(data.getAll("categories"), OPPORTUNITY_CATEGORIES.map(category => category.id));
   const stage = selectValues([field("stage")], Object.keys(RADAR_STAGES) as RadarPreferences["stage"][])[0] ?? "";
-  if (!profiles.length && !interests.length && !categories.length && !course && !stage) {
+  const settings = { profiles, course, stage, interests, categories, format, ...location };
+  if (!allowEmpty && !hasRadarPersonalization(settings)) {
     return { error: "Escolha pelo menos um perfil, interesse ou tipo de oportunidade, ou informe sua formação." };
   }
   const email = selectValues([field("email")], Object.keys(RADAR_EMAIL_OPTIONS) as RadarEmail[])[0] ?? "off";
-  return { settings: { profiles, course, stage, interests, categories, format, ...location }, email };
+  return { settings, email };
 }

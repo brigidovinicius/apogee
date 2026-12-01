@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createElement } from "react";
+import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
 const threshold = "2026-11-30T18:00:00.000Z";
@@ -83,4 +85,65 @@ test("the save action enforces both choices server-side and resumes the original
   assert.deepEqual(state.saved[0][1].profiles, ["builder"]);
   assert.deepEqual(state.saved[0][1].interests, ["ia"]);
   assert.equal(state.saved[0][2], "off");
+});
+
+test("an existing member can remove all Radar choices without selecting a replacement", async t => {
+  const { state, load } = example(t);
+  state.user.createdAt = new Date("2026-11-29T12:00:00Z");
+  state.settings = { profiles: ["builder"], interests: ["ia"] };
+  const { saveRadarPreferences } = load("app/membros/perfil/radar/actions.ts");
+  await assert.rejects(saveRadarPreferences({}, new FormData()), redirectsTo("/membros/oportunidades/para-voce"));
+  assert.equal(state.saved.length, 1);
+  assert.deepEqual(state.saved[0][1].profiles, []);
+  assert.deepEqual(state.saved[0][1].interests, []);
+  assert.equal(state.saved[0][2], "off");
+});
+
+test("a member without a bio can go to the community profile editor even with a complete Radar profile", async t => {
+  const { state, load } = example(t);
+  state.user.createdAt = new Date("2026-11-29T12:00:00Z");
+  const { getCurrentMember } = load("lib/members/dal.ts");
+  state.settings = { profiles: ["builder"], interests: ["ia"] };
+  state.user.bio = "  ";
+  const incomplete = await getCurrentMember();
+  assert.equal(incomplete.profileBioMissing, true);
+  state.user.bio = "Desenvolvo projetos para a comunidade.";
+  const member = await getCurrentMember();
+  assert.equal(member.profileBioMissing, false);
+  assert.equal(Object.hasOwn(member, "bio"), false);
+
+  const { MemberWorkspace } = opportunityLoader({
+    "next/link": ({ href, children }) => createElement("a", { href }, children),
+    "@/components/members/member-bar": { MemberBar: () => null },
+    "@/lib/opportunities/radar-preference-store": { getRadarPreference: async () => ({ settings: state.settings }) },
+  })("components/members/member-workspace.tsx");
+  const renderWorkspace = async member => {
+    const stream = await renderToReadableStream(createElement(MemberWorkspace, { member }, "Área de membros"));
+    await stream.allReady;
+    return new Response(stream).text();
+  };
+  const markup = await renderWorkspace(incomplete);
+  assert.match(markup, /href="\/membros\/perfil\/editar">Adicionar minha bio/);
+  assert.doesNotMatch(markup, /href="\/membros\/perfil\/radar"/);
+  assert.doesNotMatch(await renderWorkspace(member), /<dialog/);
+});
+
+test("profile and Radar controls appear only on the signed-in member's own page", async () => {
+  const member = { id: "owner", username: "pessoa", profileBioMissing: true };
+  const profile = { id: "owner", username: "pessoa", name: "Pessoa Apogee", createdAt: new Date(),
+    bio: null, topics: [], replies: [], topicCount: 0, replyCount: 0 };
+  const { default: ProfilePage } = opportunityLoader({
+    "next/link": ({ href, children }) => createElement("a", { href }, children),
+    "@/lib/presentation-text.mjs": { interfaceText: text => text },
+    "@/lib/members/dal": { requireMember: async () => member },
+    "@/lib/members/forum": { getProfile: async () => profile },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "@/components/members/avatar-initials": { AvatarInitials: () => null },
+  })("app/membros/perfil/[username]/page.tsx");
+  const render = async () => renderToStaticMarkup(await ProfilePage({ params: Promise.resolve({ username: profile.username }) }));
+  const ownerPage = await render();
+  assert.match(ownerPage, /href="\/membros\/perfil\/editar">Editar perfil/);
+  assert.match(ownerPage, /href="\/membros\/perfil\/radar">Personalizar Radar/);
+  member.id = "other";
+  assert.doesNotMatch(await render(), /Editar perfil|Personalizar Radar/);
 });

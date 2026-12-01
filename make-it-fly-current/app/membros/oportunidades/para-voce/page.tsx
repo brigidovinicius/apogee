@@ -12,7 +12,7 @@ import { calendarSaveState } from "@/lib/opportunities/personal-calendar";
 import { matchRadarProfile } from "@/lib/opportunities/profile-match";
 import { listRadarOpportunities } from "@/lib/opportunities/radar-client";
 import { dismissedRadarOpportunities, getRadarPreference } from "@/lib/opportunities/radar-preference-store";
-import { RADAR_FOR_YOU, RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
+import { hasRadarPersonalization, RADAR_FOR_YOU, RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
 import { dismissRecommendation } from "./actions";
 
 export const metadata = { title: "Para você · Radar", robots: { index: false, follow: false } };
@@ -20,9 +20,10 @@ export const metadata = { title: "Para você · Radar", robots: { index: false, 
 export default async function RadarForYouPage() {
   const member = await requireSignedInMember(RADAR_FOR_YOU);
   const preference = await getRadarPreference(member.id);
-  const catalogue = preference ? await listRadarOpportunities().catch(() => null) : null;
-  const matches = catalogue && preference
-    ? matchRadarProfile(catalogue, preference.settings, await dismissedRadarOpportunities(member.id)).slice(0, 12)
+  const settings = preference && hasRadarPersonalization(preference.settings) ? preference.settings : null;
+  const catalogue = settings ? await listRadarOpportunities().catch(() => null) : null;
+  const matches = catalogue && settings
+    ? matchRadarProfile(catalogue, settings, await dismissedRadarOpportunities(member.id)).slice(0, 12)
     : [];
   const saveState = await calendarSaveState(matches.map(({ opportunity }) => opportunity.id), RADAR_FOR_YOU);
   const fromRecommendations = new URLSearchParams({ origem: "para-voce" });
@@ -34,11 +35,11 @@ export default async function RadarForYouPage() {
           <h1 className={styles.title}>Para você</h1>
           <p className={styles.lead}>Oportunidades do Radar que combinam com seu perfil e seus interesses.</p>
         </div>
-        {preference && <Link href={RADAR_PREFERENCES} data-ap-button="secondary">Editar preferências</Link>}
+        {settings && <Link href={RADAR_PREFERENCES} data-ap-button="secondary">Editar preferências</Link>}
       </header>
       <RadarTabs current="for-you" calendar={saveState.kind === "ready"}
         collections={saveState.kind === "ready" && Boolean(saveState.collections)} />
-      {!preference ? <section className={styles.panel}>
+      {!settings ? <section className={styles.panel}>
         <h2>O que você quer encontrar?</h2>
         <p>Conte o que você estuda, faz ou acompanha para ver recomendações aqui.</p>
         <Link href={RADAR_PREFERENCES} data-ap-button="primary">Configurar meu Radar</Link>

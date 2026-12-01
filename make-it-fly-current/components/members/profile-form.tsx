@@ -90,7 +90,7 @@ export function ProfileForm({ name, userId, bio, image }: { name: string; userId
           <NameInput {...props} defaultValue={state.values?.name ?? name} />
         )}
       </Field>
-      <Field name="bio" label="Bio" error={state.errors?.bio} hint="Até 500 caracteres. Conte o que você está construindo.">
+      <Field name="bio" label="Bio (opcional)" error={state.errors?.bio} hint="Conte o que você está construindo, em até 500 caracteres. A bio aparece no seu perfil para outros membros.">
         {(props) => <textarea {...props} name="bio" rows={5} maxLength={500} defaultValue={state.values?.bio ?? bio} />}
       </Field>
       <div className={styles.actions}>

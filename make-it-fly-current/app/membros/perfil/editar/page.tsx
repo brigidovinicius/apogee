@@ -16,7 +16,7 @@ export default async function EditProfilePage() {
   if (!profile) redirect("/membros/entrar");
 
   return (
-    <MemberWorkspace member={member} current="perfil"><div className={styles.container}>
+    <MemberWorkspace member={member} current="perfil" showProfilePrompt={false}><div className={styles.container}>
 
       <ol className={styles.breadcrumbs}>
         <li>
@@ -24,11 +24,13 @@ export default async function EditProfilePage() {
         </li>
         <li aria-current="page">Editar</li>
       </ol>
-      <h1 className={styles.title}>Editar perfil</h1>
+      <header className={styles.pageHead}>
+        <h1 className={styles.title}>Editar perfil</h1>
+        <Link href={RADAR_PREFERENCES} data-ap-button="secondary">Preferências do Radar</Link>
+      </header>
       <div className={styles.panel} style={{ marginTop: "2rem", maxWidth: "40rem" }}>
         <ProfileForm name={profile.name} userId={member.id} bio={profile.bio ?? ""} image={profile.image} />
       </div>
-      <p><Link href={RADAR_PREFERENCES} data-ap-button="secondary">Preferências do Radar</Link></p>
     </div></MemberWorkspace>
   );
 }

@@ -19,6 +19,7 @@ export type CurrentMember = {
   image: string | null;
   role: "member" | "admin";
   nameNeedsConfirmation: boolean;
+  profileBioMissing: boolean;
   radarProfileRequired: boolean;
   radarPromptSession: string;
 };
@@ -35,6 +36,7 @@ export async function getMemberFromHeaders(requestHeaders: Headers): Promise<Cur
     username: user.username ?? "",
     image: user.image ?? null,
     nameNeedsConfirmation: user.nameNeedsConfirmation || !nameSchema.safeParse(user.name).success,
+    profileBioMissing: !user.bio?.trim(),
     radarProfileRequired: radarProfileRequiredFor(user.createdAt),
     radarPromptSession: createHash("sha256").update(session.session?.id ?? user.id).digest("hex").slice(0, 24),
     role: user.role === "admin" ? "admin" : "member",

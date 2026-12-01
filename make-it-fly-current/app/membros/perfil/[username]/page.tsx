@@ -9,6 +9,7 @@ import styles from "@/components/members/members.module.css";
 import { requireMember } from "@/lib/members/dal";
 import { getProfile } from "@/lib/members/forum";
 import { topicParam, usernameSchema } from "@/lib/members/validation";
+import { RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -39,13 +40,26 @@ export default async function ProfilePage({ params }: Props) {
             </p>
           </div>
         </div>
-        {isOwn ? (
-          <Link data-ap-button="primary" href="/membros/perfil/editar">
-            Editar perfil
-          </Link>
-        ) : null}
       </header>
       {profile.bio ? <p className={styles.bio}>{interfaceText(profile.bio)}</p> : null}
+
+      {isOwn && <section className={styles.section} aria-labelledby="meu-perfil">
+        <h2 data-ap-heading="" className={styles.sectionTitle} id="meu-perfil">Meu perfil</h2>
+        <div className={styles.profileSettingsGrid}>
+          <div className={styles.profileSettingsCard} data-ap-panel="">
+            <h3 data-ap-heading="">Perfil na comunidade</h3>
+            <p>{member.profileBioMissing
+              ? "Adicione uma bio para se apresentar à comunidade. Você também pode incluir uma foto."
+              : "Atualize seu nome, foto e bio na comunidade."}</p>
+            <Link data-ap-button="primary" href="/membros/perfil/editar">Editar perfil</Link>
+          </div>
+          <div className={styles.profileSettingsCard} data-ap-panel="">
+            <h3 data-ap-heading="">Personalização do Radar</h3>
+            <p>Escolha seus perfis, interesses e avisos de oportunidades. Essas preferências são privadas.</p>
+            <Link data-ap-button="secondary" href={RADAR_PREFERENCES}>Personalizar Radar</Link>
+          </div>
+        </div>
+      </section>}
 
       <section className={styles.section} aria-labelledby="topicos">
         <h2 data-ap-heading="" className={styles.sectionTitle} id="topicos">

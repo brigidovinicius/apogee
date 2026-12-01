@@ -718,6 +718,28 @@
   gap: 1.5rem;
 }
 
+.profileSettingsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--apogee-space-3);
+}
+
+.profileSettingsCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--apogee-space-2);
+  padding: var(--apogee-space-4);
+}
+
+.profileSettingsCard :is(h3, p) {
+  margin: 0;
+}
+
+.profileSettingsCard [data-ap-button] {
+  margin-top: auto;
+}
+
 .bio {
   max-width: 40rem;
   margin: 1.25rem 0 0;

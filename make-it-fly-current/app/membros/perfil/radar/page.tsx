@@ -24,6 +24,7 @@ export default async function RadarPreferencesPage({ searchParams }: { searchPar
           <p className={styles.lead}>{onboarding
             ? "Escolha pelo menos um perfil e um interesse para receber recomendações de oportunidades no Radar."
             : "Escolha quantos perfis e interesses quiser. Suas escolhas ficam visíveis só para você."}</p>
+          {!member.radarProfileRequired && <p className={styles.hint}>Para limpar suas escolhas, desmarque as opções, apague o que preencheu e salve.</p>}
         </div>
         {!onboarding && <Link href={RADAR_FOR_YOU} data-ap-button="secondary">Voltar ao Radar</Link>}
       </header>
@@ -31,5 +32,5 @@ export default async function RadarPreferencesPage({ searchParams }: { searchPar
         email={preference?.emailOption ?? "off"} canEnableEmail={Boolean(radarPreferenceMailSecret())} onboardingNext={next} />
     </div>
   );
-  return onboarding ? content : <MemberWorkspace member={member} current="perfil" showRadarPrompt={false}>{content}</MemberWorkspace>;
+  return onboarding ? content : <MemberWorkspace member={member} current="perfil" showProfilePrompt={false}>{content}</MemberWorkspace>;
 }

@@ -7,11 +7,17 @@ import styles from "./radar-personalization.module.css";
 
 const dismissedInDocument = new Set<string>();
 
-export function RadarProfileDialog({ sessionKey, missing }: { sessionKey: string; missing: { profile: boolean; interests: boolean } }) {
+type Props = {
+  sessionKey: string;
+  radarMissing: { profile: boolean; interests: boolean } | null;
+  bioMissing: boolean;
+};
+
+export function ProfileCompletionDialog({ sessionKey, radarMissing, bioMissing }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const description = useId();
-  const storageKey = `apogee:radar-profile-invitation:${sessionKey}`;
+  const storageKey = `apogee:profile-completion-invitation:${sessionKey}`;
 
   useEffect(() => {
     if (dismissedInDocument.has(storageKey)) return;
@@ -22,25 +28,34 @@ export function RadarProfileDialog({ sessionKey, missing }: { sessionKey: string
     if (element && !element.open) element.showModal();
   }, [storageKey]);
 
-  function dismiss() {
+  function rememberDismissal() {
     dismissedInDocument.add(storageKey);
     try { sessionStorage.setItem(storageKey, "1"); } catch { /* In-memory fallback. */ }
+  }
+
+  function dismiss() {
+    rememberDismissal();
     dialog.current?.close();
   }
 
   return <dialog ref={dialog} className={styles.profileDialog} data-ap-panel=""
     aria-labelledby={title} aria-describedby={description}
     onCancel={event => { event.preventDefault(); dismiss(); }}>
-    <h2 id={title}>Complete seu perfil do Radar</h2>
+    <h2 id={title}>{bioMissing ? "Complete seu perfil" : "Complete seu perfil do Radar"}</h2>
     <p id={description}>
-      {missing.profile && missing.interests
+      {bioMissing && "Adicione uma bio para se apresentar à comunidade."}
+      {bioMissing && radarMissing && " "}
+      {radarMissing && (radarMissing.profile && radarMissing.interests
         ? "Escolha um perfil e os assuntos que quer acompanhar. O Radar usa essas escolhas para recomendar oportunidades."
-        : missing.profile
+        : radarMissing.profile
           ? "Escolha como você se identifica para ajudar o Radar a recomendar oportunidades."
-          : "Escolha os assuntos que você quer acompanhar para refinar suas recomendações."}
+          : "Escolha os assuntos que você quer acompanhar para refinar suas recomendações.")}
     </p>
     <div className={styles.actions}>
-      <Link href={RADAR_PREFERENCES} data-ap-button="primary">Completar meu perfil</Link>
+      {bioMissing && <Link href="/membros/perfil/editar" data-ap-button="primary" onNavigate={rememberDismissal}>Adicionar minha bio</Link>}
+      {radarMissing && <Link href={RADAR_PREFERENCES} data-ap-button={bioMissing ? "secondary" : "primary"} onNavigate={rememberDismissal}>
+        {bioMissing ? "Personalizar Radar" : "Completar meu perfil"}
+      </Link>}
       <button type="button" data-ap-button="secondary" onClick={dismiss}>Agora não</button>
     </div>
   </dialog>;

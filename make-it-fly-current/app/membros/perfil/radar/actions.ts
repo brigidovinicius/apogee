@@ -14,7 +14,7 @@ export async function saveRadarPreferences(
   _previous: { error?: string }, data: FormData,
 ): Promise<{ error?: string }> {
   const member = await requireSignedInMember(RADAR_PREFERENCES, { allowRadarSetup: true });
-  const parsed = parseRadarPreferences(data);
+  const parsed = parseRadarPreferences(data, { allowEmpty: !member.radarProfileRequired });
   if ("error" in parsed) return { error: parsed.error };
   if (member.radarProfileRequired && missingRadarProfileFields(parsed.settings)) {
     return { error: RADAR_PROFILE_REQUIRED_MESSAGE };

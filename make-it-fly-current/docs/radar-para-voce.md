@@ -1,13 +1,15 @@
 # Radar Para você
 
-O piloto cruza as preferências privadas da conta com o catálogo publicado do Radar. A entrada fica em **Radar → Para você** e **Editar perfil → Preferências do Radar**.
+O piloto cruza as preferências privadas da conta com o catálogo publicado do Radar. A entrada fica em **Radar → Para você** e **Meu perfil → Personalizar Radar**.
 
 O membro pode combinar seis perfis, assuntos do catálogo e tipos de oportunidade. Curso, etapa e localização são opcionais. A modalidade escolhida restringe a seleção. O motor exclui fichas vencidas, incompatibilidades acadêmicas conhecidas e indicações ocultadas pelo membro. Os cartões mostram o motivo da recomendação e usam as mesmas prévias e permissões do catálogo.
 
 ## Preenchimento do perfil
 
 - Contas criadas a partir da ativação escolhem pelo menos um perfil e um interesse no início do onboarding, antes de entrar na área de membros. Depois de salvar, a plataforma abre a página que a pessoa tentou acessar.
-- Contas anteriores com perfil ou interesses pendentes recebem o convite após entrar na área de membros. A opção **Agora não** adia o convite na aba atual durante a sessão. Contas com as duas escolhas salvas seguem direto para a área de membros.
+- Contas anteriores recebem o convite após entrar na área de membros quando falta a bio, uma escolha de perfil ou um interesse. O convite abre a edição correspondente e pode ser adiado na aba durante a sessão. A bio é opcional.
+- Na página **Meu perfil**, o titular pode editar nome, foto e bio e acessar **Personalizar Radar**. As preferências e os controles pessoais ficam restritos ao titular.
+- Contas anteriores podem remover todas as escolhas do Radar pelo formulário de preferências. Contas do onboarding obrigatório precisam manter pelo menos um perfil e um interesse.
 - Na ativação, configure `APOGEE_RADAR_PROFILE_REQUIRED_FROM` com a data e hora do corte em UTC no serviço web e preserve o mesmo valor nos deploys seguintes. O fluxo usa as preferências existentes e dispensa uma nova migração.
 - A validação local no navegador interno usa um cadastro sintético com um link direto do Radar. O acesso fica bloqueado até selecionar perfil e interesse e volta à rota de origem após salvar. Em conta anterior, o botão **Completar meu perfil** abre as preferências, e as escolhas permanecem salvas ao reabrir o formulário.
 
@@ -30,5 +32,6 @@ Para gerar aviso, a oportunidade precisa combinar com pelo menos um perfil e um 
 - A verificação isolada do motor executou dez cenários sintéticos, incluindo os seis perfis, combinações, localização, prazo e ocultação. Uma amostra de 26 fichas reais do Radar exercitou as indicações para estudante de Computação, entusiasta de IA e founder.
 - `node --test --test-concurrency=1 tests/radar-*.test.mjs` passou com 157 testes. O typegen, o typecheck e o build otimizado da prévia local passaram. A integração do serviço Radar passou com 70 testes, incluindo a entrega da data de publicação e sua estabilidade após nova conferência da fonte.
 - Em 27/11/2026, no navegador interno, duas contas temporárias usaram o login da Apogee com um catálogo de cinco fichas de teste. A troca de IA por Artes e design substituiu a indicação temática e conservou os hackathons de Builder. A troca de Builder por Founder trouxe uma aceleração e conservou o workshop de Design.
+- Em 30/11/2026, no navegador interno, uma conta antiga com Radar preenchido e bio vazia recebeu o lembrete, abriu a edição, salvou a bio e removeu todas as preferências do Radar. Ao reabrir o formulário, as escolhas estavam vazias. Outra conta viu a bio sem ter acesso aos controles do titular. Passaram os 208 testes de membros, Radar e calendário, além de typegen e TypeScript.
 - A ocultação persistiu após recarregar, ficou restrita à conta que a fez e a segunda conta manteve sua recomendação. A navegação da ficha retornou à aba **Para você**.
 - A entrega real de e-mail permanece pendente. O envio ficou desativado na prévia.
