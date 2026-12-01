@@ -230,4 +230,4 @@ test('recordAutomaticOutcome handles supply query failure without throwing, sets
   await assert.doesNotReject(()=>store.recordAutomaticOutcome(result));
   assert.equal(lastUpdate.supply,null,'supply is null when query fails');
   assert.ok(lastUpdate.at,'heartbeat timestamp is present');
-}); 28d2f99 (fix(blog): expor no snapshot o esgotamento do catálogo curado de explicativos)
+});
