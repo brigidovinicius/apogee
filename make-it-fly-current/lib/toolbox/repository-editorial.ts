@@ -308,6 +308,111 @@ const editorial: Record<string, Omit<RepositoryEditorial, "media"> & { media?: O
       demo: "https://sqltoerdiagram.com/",
     },
   },
+  "6c7207ee078779b8442256d7e3012dfc9fd16f7d4ceaa9e797ac9db82660356b": {
+    title: "Monte painéis de vendas ligados ao banco de dados",
+    media: {
+      alt: "Painel do DataLens com gráficos de vendas e um mapa dos pontos de venda",
+      caption: "Painel de exemplo da Yandex Cloud, CC BY 4.0",
+      source: "https://github.com/yandex-cloud/docs/blob/master/en/_assets/datalens/quickstart/dashboard-saved.png",
+      demo: "https://datalens.yandex/9fms9uae7ip02",
+    },
+  },
+  "4e23e2d3c2772972c93513c2024b24508debbd3780c8d87b88e64db7a294ba23": {
+    title: "Publique uma base de dados como site pesquisável",
+    media: {
+      alt: "Página do Datasette com uma área desenhada no mapa para filtrar registros",
+      caption: "Mapa usado para filtrar uma base pública",
+      source: "https://github.com/simonw/datasette-screenshots/blob/main/calands-freedraw.png",
+      demo: "https://datasette.io/examples",
+    },
+  },
+  "39b12b756a697e6273cfca1f8fcf7ecebe84e15f4e851564573b67a16d9be037": {
+    title: "Analise planilhas sem escrever código",
+    media: {
+      alt: "Fluxo do Orange com blocos ligados a uma tabela, uma árvore de classificação e um gráfico de dispersão",
+      caption: "Tabela e gráfico ligados por blocos de análise",
+      source: "https://github.com/biolab/orange-patterns-workflows/blob/master/figs/brush-tree.png",
+      demo: "https://orangedatamining.com/examples/",
+    },
+  },
+  "5968b1e2c8ddd5f1ff3c803fc671de547dd09bd60fcc8dbebd48f6ad3a6fce0a": {
+    title: "Extraia relações e linhas do tempo de documentos",
+    media: {
+      alt: "Grafo do Hyper-Extract com Nikola Tesla no centro e conexões para pessoas e conceitos",
+      caption: "Relações extraídas de uma biografia",
+      source: "https://github.com/yifanfeng97/Hyper-Extract/blob/main/docs/assets/en_show.jpg",
+      demo: "https://github.com/yifanfeng97/Hyper-Extract/tree/main/examples/en",
+    },
+  },
+  "e43b24a6b6a5b5227cc6fa025637b3b5305891d9002d49c22dacabc4a35487a6": {
+    title: "Junte, reorganize e comprima PDFs",
+    media: {
+      alt: "Interface do Stirling PDF com a área de arquivos e o menu de ferramentas do lado direito",
+      caption: "Ferramentas para editar, juntar e reduzir PDFs",
+      source: "/blob/main/docs/images/home-light.png",
+      demo: "https://docs.stirlingpdf.com/Tools/",
+    },
+  },
+  "0864b532ab001c3699e548c87c0ae69a4ccfc45dde423acb367b111feeb4baae": {
+    title: "Crie pixel art, vetores e animações no mesmo editor",
+    media: {
+      alt: "Tela do PixiEditor com o desenho no centro, seletor de cores e controles de camadas",
+      caption: "Editor 2D com ferramentas de pintura e camadas",
+      source: "#readme",
+      demo: "https://pixieditor.net/",
+    },
+  },
+  "2513188cfe8771add1c4f055ab9d18edfb9e3aa13806afd669c8ac07aa5d0c13": {
+    title: "Comprima modelos 3D e compare antes e depois",
+    media: {
+      alt: "Modelo 3D de uma mesa de mercado antes e depois da compressão, com os tamanhos no topo",
+      caption: "Comparação do modelo original com o comprimido",
+      source: "/blob/main/docs/screenshot.png",
+    },
+  },
+  "af75f3e271dc92d374e80cf1f95442e6e763bbb6821e98f4c30fbf978b4d50c3": {
+    title: "Comprima vídeos para caber no limite de envio",
+    media: {
+      alt: "Tela do Constrict com o tamanho-alvo e a fila de vídeos a comprimir",
+      caption: "Fila de vídeos com tamanho-alvo configurado",
+      source: "/blob/main/screenshots/queued.png",
+      demo: "https://apps.gnome.org/Constrict/",
+    },
+  },
+  "50bfaf283b4226825f20c8b2e950dd8e4aacde0bcecbc32381093a99bc525ceb": {
+    title: "Transforme texto em narração no navegador",
+    media: {
+      alt: "Demonstração do Kokoro Web com as opções de voz e a forma de onda da narração pronta",
+      caption: "Narração gerada a partir de um texto",
+      source: "/blob/377c69703033c21101da7639ecd8b878c417cb94/static/demo.gif",
+      demo: "https://voice-generator.pages.dev/",
+    },
+  },
+  "4eb6a13caf693c7e375dc1fa3df900656939ebb99879f443f126155b5a1ef178": {
+    title: "Faça sua IA lembrar decisões entre sessões de código",
+    media: {
+      alt: "Explorador do MegaMemory com um grafo de conceitos e os detalhes de um item selecionado",
+      caption: "Grafo local com decisões e conceitos do projeto",
+      source: "/blob/main/assets/preview.png",
+    },
+  },
+  "ff9dccd5564483f2b3516dd40cf217f4cf0ca6e8d95f2f07db8885a6b982f691": {
+    title: "Veja como uma rede neural reconhece imagens",
+    media: {
+      alt: "Arte do CNN Explainer com um diagrama de transformação de dados entre duas camadas da rede",
+      caption: "Da imagem à classificação, camada por camada",
+      source: "/blob/master/public/assets/figures/preview.png",
+      demo: "https://poloclub.github.io/cnn-explainer/",
+    },
+  },
+  "5e1896af19597ccb1c59a2c9efcec6c9d5259e2f611ec2d7c92e65380ffc93c6": {
+    title: "Aprenda RAG criando um assistente de pesquisa",
+    media: {
+      alt: "Diagrama do curso com as etapas de ingestão, indexação, busca de artigos e geração de respostas",
+      caption: "Arquitetura do assistente de pesquisa do curso",
+      source: "/blob/main/static/mother_of_ai_project_rag_architecture.gif",
+    },
+  },
 };
 
 export function repositoryEditorial(url: string): RepositoryEditorial | undefined {
