@@ -2,6 +2,7 @@ import {CATEGORIES,fail,hash} from './policy.mjs';
 import {allowedUrl} from './http.mjs';
 import {canonicalResearchUrl} from './research-links.mjs';
 import {readFileSync} from 'node:fs';
+import {dealTitle} from './deals.mjs';
 
 export const SEO_GUIDELINES=JSON.parse(readFileSync(new URL('../../make-it-fly-current/lib/blog/seo-guidelines.json',import.meta.url),'utf8'));
 export const PROMPT_VERSION='blog-editorial-v6-context-and-dates';
@@ -14,6 +15,8 @@ export const cleanText=value=>String(value??'').replace(/<[^>]*>/g,' ').replace(
 export function normalizeItem(item,source,at) {
   const title=cleanText(item.title),published=new Date(item.isoDate??item.pubDate);
   if(!title || title.length>220 || !Number.isFinite(+published) || +published>+at+900000 || +at-+published>7*86400000)return null;
+  // Price alerts and shopping roundups are blocked at ingestion for every feed.
+  if(dealTitle(title))return null;
   let url;try{url=canonicalUrl(item.link,source.article_hosts);}catch{return null;}
   const content=cleanText(item['content:encodedSnippet']??item.contentSnippet??item.content);
   const terms=(source.keywords??[]).map(x=>x.toLocaleLowerCase('pt-BR'));
@@ -26,7 +29,7 @@ export function normalizeItem(item,source,at) {
   const dois=[...new Set((content.match(/\b10\.\d{4,9}\/[a-z0-9._;()/:+-]+/gi)??[]).map(v=>v.replace(/[.,;)]+$/,'').toLowerCase()))];
   return {id:hash(url),url,source_id:source.id,guid:hash(String(item.guid??url)),title,editoria:source.editoria,
     event_key:hash(dois.length===1?'doi:'+dois[0]+':day:'+published.toISOString().slice(0,10):title.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()),
-    published_at:published.toISOString(),score:50+Math.min(10,terms.filter(x=>searchable.includes(x)).length),
+    published_at:published.toISOString(),score:Math.max(0,50+Math.min(10,terms.filter(x=>searchable.includes(x)).length)+(source.weight??0)),
     evidence,status:eligible?'ready':'discovered',evidence_hash:hash(evidence)};
 }
 export const articleSchema={type:'object',additionalProperties:false,required:['title','excerpt','paragraphs','seoTitle','seoDescription'],properties:{
