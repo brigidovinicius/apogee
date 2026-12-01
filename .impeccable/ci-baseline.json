@@ -3,21 +3,6 @@
   "reference": "6f3d011",
   "findings": [
     {
-      "antipattern": "side-tab",
-      "file": "make-it-fly-current/components/community/community-offer.module.css",
-      "snippet": "border-left:4px solid #315b81"
-    },
-    {
-      "antipattern": "border-accent-on-rounded",
-      "file": "make-it-fly-current/components/community/offer-preview.module.css",
-      "snippet": "border-top:3px solid"
-    },
-    {
-      "antipattern": "border-accent-on-rounded",
-      "file": "make-it-fly-current/components/opportunities/opportunities.module.css",
-      "snippet": "border-top: 3px solid"
-    },
-    {
       "antipattern": "gradient-text",
       "file": "make-it-fly-current/components/ui/commerce-hero.module.css",
       "snippet": "background-clip: text + gradient"
