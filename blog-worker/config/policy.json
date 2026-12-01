@@ -5,7 +5,7 @@
   "status": "prepared_disabled",
   "generation_enabled": false,
   "provider": "google_subscription",
-  "model_id": "gemini-3.8-flash-low",
+  "model_id": "gemini-4-hydrogen-low",
   "reasoning_effort": "low",
   "allowed_balance_type": "google_ai_pro_baseline_only",
   "verified_grant_required": false,

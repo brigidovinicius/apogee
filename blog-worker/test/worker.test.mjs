@@ -18,7 +18,7 @@ test('comparison reserves its byte-bound envelope without increasing any Google 
 
 test('shipped configuration keeps every source, price and generation disabled',async()=>{
   const config=await loadConfig(new URL('../config/',import.meta.url));
-  assert.equal(config.policy.generation_enabled,false);assert.equal(config.policy.model_id,'gemini-3.8-flash-low');
+  assert.equal(config.policy.generation_enabled,false);assert.equal(config.policy.model_id,'gemini-4-hydrogen-low');
   assert.equal(config.sources.filter(s=>s.enabled).length,0);assert.equal(config.catalog.filter(p=>p.approved).length,0);
   const result=await tick({store:{recover:async()=>0,maintenance:async()=>({capture_allowed:true}),claimSource:()=>assert.fail('no collection'),reserve:()=>assert.fail('no reservation')},config,
     provider:()=>assert.fail('no provider')});
