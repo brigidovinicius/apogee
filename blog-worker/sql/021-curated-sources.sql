@@ -3,7 +3,6 @@
 -- 2) só então aplicar esta migração. Com o código antigo (limite 40) o worker
 -- rejeita o catálogo inteiro (invalid_sources) e para de coletar.
 -- Reversão: DELETE das linhas inseridas aqui e remoção do campo "weight".
-BEGIN;
 -- Novas fontes de coleta (ativas). Idempotente: ON CONFLICT DO UPDATE atualiza
 -- a definição e incrementa revision, garantindo que o catálogo reflita a curadoria
 -- mesmo quando syncPipeline já inseriu as linhas com enabled=false.
@@ -27,4 +26,3 @@ UPDATE blog_worker.source_catalog SET definition=definition||'{"weight":-10}'::j
 UPDATE blog_worker.source_catalog SET definition=definition||'{"weight":-10}'::jsonb,revision=revision+1,updated_at=now() WHERE id='REF01' AND definition->'weight' IS DISTINCT FROM '-10'::jsonb;
 UPDATE blog_worker.source_catalog SET definition=definition||'{"weight":-10}'::jsonb,revision=revision+1,updated_at=now() WHERE id='REF27' AND definition->'weight' IS DISTINCT FROM '-10'::jsonb;
 UPDATE blog_worker.source_catalog SET definition=definition||'{"weight":-10}'::jsonb,revision=revision+1,updated_at=now() WHERE id='REF02' AND definition->'weight' IS DISTINCT FROM '-10'::jsonb;
-COMMIT;

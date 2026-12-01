@@ -71,6 +71,33 @@ try{
   const options=(overrides={})=>({policy,catalog:[price()],identity,sources:[source],...overrides});
   async function check(name,run){await run();passed++;console.log('PASS '+name);}
 
+  await check('migration 021 enables the curated sources atomically and is idempotent',async()=>{
+    await reset();
+    const migration=await readFile(new URL('../sql/021-curated-sources.sql',import.meta.url),'utf8');
+    const configured=JSON.parse(await readFile(new URL('../config/sources.json',import.meta.url),'utf8'));
+    const curated=JSON.parse(migration.match(/\$sources\$(\[[\s\S]*?\])\$sources\$/)[1]);
+    const ids=curated.map(({id})=>id);
+    for(const {id} of curated){
+      const source=configured.find(row=>row.id===id);
+      assert.equal(source.enabled,false);
+      await admin`insert into blog_worker.source_catalog(id,definition) values(${id},${admin.json(source)})`;
+    }
+    await assert.rejects(()=>admin.begin(async tx=>{
+      await tx.unsafe(migration);
+      throw Error('synthetic migration failure');
+    }),/synthetic migration failure/);
+    const sources=()=>admin`select id,definition->>'enabled' as enabled,revision from blog_worker.source_catalog where id=any(${ids}::text[]) order by id`;
+    assert.ok((await sources()).every(row=>row.enabled==='false'));
+    await admin.begin(tx=>tx.unsafe(migration));
+    const enabled=await sources();
+    assert.equal(enabled.length,20);
+    assert.ok(enabled.every(row=>row.enabled==='true'));
+    await admin.begin(tx=>tx.unsafe(migration));
+    assert.deepEqual(await sources(),enabled);
+    const [reference]=await admin`select definition->>'path_prefix' as path_prefix from blog_worker.research_reference where id='ARTICLE_REF03'`;
+    assert.equal(reference.path_prefix,'/tecmundo/');
+  });
+
   await check('free-credit authorization diagnostics are read-only and never reserve API calls',async()=>{
     await reset();assert.deepEqual(await store.openAICreditStatus(identity),{eligible:false,reason:'benefit_unverified'});
     await operator.attestGrant(grant(),identity);
