@@ -192,7 +192,7 @@ export function GalleryExperience({ initialPage, initialOffset = 0, pageNumber =
     <div className={styles.page}>
       <InternalHeader current="galeria" />
 
-      <main id="experiencia">
+      <main id="experiencia" tabIndex={-1}>
         <GalleryHero />
         <PhotoGrid
           photos={photos}
