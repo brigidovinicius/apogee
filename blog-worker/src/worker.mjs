@@ -5,11 +5,31 @@ import {allowedUrl,getFeed} from './http.mjs';
 import {normalizeItem} from './editorial.mjs';
 import {DEFAULT_OPENAI_CONFIG,validateOpenAIConfig,apiOperationPolicy,API_FALLBACK_REASONS,GOOGLE_FALLBACK_REASONS} from './openai-routing.mjs';
 
+// Curated catalog (2026-11-30): official/primary channels plus independent
+// outlets for the pair check. Sitemaps cover official newsrooms without RSS.
+export const MAX_SOURCES=80;
+export const SOURCE_TYPES=Object.freeze(['rss','sitemap']);
+// Sitemap entries carry only URL and lastmod: the slug is a provisional title,
+// the item stays "discovered" (no feed text) and research reads the page.
+export function sitemapItems(body,source){
+  const items=[];
+  for(const m of body.matchAll(/<url>([\s\S]*?)<\/url>/g)){
+    const loc=m[1].match(/<loc>\s*([^<\s]+)\s*<\/loc>/)?.[1],lastmod=m[1].match(/<lastmod>\s*([^<\s]+)\s*<\/lastmod>/)?.[1];
+    if(!loc||!lastmod)continue;let u;try{u=new URL(loc.replaceAll('&amp;','&'));}catch{continue;}
+    const slug=u.pathname.slice(source.path_prefix.length).replace(/\/$/,'');
+    if(!u.pathname.startsWith(source.path_prefix)||!slug||slug.includes('/'))continue;
+    const title=decodeURIComponent(slug).replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
+    items.push({title:title.charAt(0).toUpperCase()+title.slice(1),link:u.href,isoDate:lastmod,guid:u.href});
+  }
+  return items;
+}
 export function validateSources(sources) {
-  if(!Array.isArray(sources)||sources.length>40||new Set(sources.map(s=>s.id)).size!==sources.length)fail('invalid_sources');
+  if(!Array.isArray(sources)||sources.length>MAX_SOURCES||new Set(sources.map(s=>s.id)).size!==sources.length)fail('invalid_sources');
   for(const s of sources){
     if(!/^[A-Z0-9_-]{1,40}$/.test(s.id??'') || typeof s.enabled!=='boolean' || typeof s.feed_content_approved!=='boolean'
-      || !CATEGORIES[s.editoria] || s.type!=='rss' || !Number.isInteger(s.interval_minutes)||s.interval_minutes<60||s.interval_minutes>1440
+      || !CATEGORIES[s.editoria] || !SOURCE_TYPES.includes(s.type) || !Number.isInteger(s.interval_minutes)||s.interval_minutes<60||s.interval_minutes>1440
+      || (s.weight!==undefined&&(!Number.isInteger(s.weight)||s.weight<-50||s.weight>50))
+      || (s.type==='sitemap'&&(typeof s.path_prefix!=='string'||!/^\/[a-z0-9/_-]{1,80}\/$/.test(s.path_prefix)))
       || !Array.isArray(s.article_hosts)||!s.article_hosts.length||s.article_hosts.some(h=>typeof h!=='string'||!/^[a-z0-9.-]+\.[a-z]+$/.test(h))
       || !Array.isArray(s.keywords)||s.keywords.length>30||s.keywords.some(x=>typeof x!=='string'||!x||x.length>100))fail('invalid_source');
     allowedUrl(s.url,s.article_hosts);
@@ -51,7 +71,7 @@ export async function collect({store,sources,download=getFeed,at=new Date()}) {
       const feed=await download(source.url,source.article_hosts,{etag:state.etag,lastModified:state.last_modified});
       if(feed.notModified){await store.sourceResult(source.id,'not_modified');continue;}
       assertSafeFeedXml(feed.body);
-      const parsed=await new Parser().parseString(feed.body);
+      const parsed=source.type==='sitemap'?{items:sitemapItems(feed.body,source)}:await new Parser().parseString(feed.body);
       // Limit the whole document by bytes before parsing; then inspect at most 20 recent items.
       const items=(parsed.items??[]).sort((a,b)=>Date.parse(b.isoDate??b.pubDate)-Date.parse(a.isoDate??a.pubDate)).slice(0,20);
       for(const item of items){const candidate=normalizeItem(item,source,at);if(candidate)stats[await store.ingest(candidate)]++;}

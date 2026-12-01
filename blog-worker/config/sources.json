@@ -398,5 +398,428 @@
     "feed_content_approved": false,
     "rights_reference": null,
     "keywords": []
+  },
+  {
+    "id": "PRIMARY_ANTHROPIC",
+    "name": "Anthropic News",
+    "editoria": "ia",
+    "type": "sitemap",
+    "url": "https://www.anthropic.com/sitemap.xml",
+    "article_hosts": [
+      "www.anthropic.com"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "path_prefix": "/news/",
+    "weight": 10
+  },
+  {
+    "id": "PRIMARY_MICROSOFT_RESEARCH",
+    "name": "Microsoft Research Blog",
+    "editoria": "ia",
+    "type": "rss",
+    "url": "https://www.microsoft.com/en-us/research/feed/",
+    "article_hosts": [
+      "www.microsoft.com"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": 5
+  },
+  {
+    "id": "PRIMARY_NVIDIA",
+    "name": "NVIDIA Blog",
+    "editoria": "tecnologia",
+    "type": "rss",
+    "url": "https://blogs.nvidia.com/feed/",
+    "article_hosts": [
+      "blogs.nvidia.com"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": []
+  },
+  {
+    "id": "PRIMARY_GITHUB_BLOG",
+    "name": "GitHub Blog",
+    "editoria": "tecnologia",
+    "type": "rss",
+    "url": "https://github.blog/feed/",
+    "article_hosts": [
+      "github.blog"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": []
+  },
+  {
+    "id": "PRIMARY_APPLE_NEWSROOM",
+    "name": "Apple Newsroom",
+    "editoria": "tecnologia",
+    "type": "rss",
+    "url": "https://www.apple.com/newsroom/rss-feed.rss",
+    "article_hosts": [
+      "www.apple.com"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": []
+  },
+  {
+    "id": "PRIMARY_AWS_NEWS",
+    "name": "AWS News Blog",
+    "editoria": "tecnologia",
+    "type": "rss",
+    "url": "https://aws.amazon.com/blogs/aws/feed/",
+    "article_hosts": [
+      "aws.amazon.com"
+    ],
+    "interval_minutes": 360,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": -5
+  },
+  {
+    "id": "REF03",
+    "name": "TecMundo (Estadão)",
+    "editoria": "tecnologia",
+    "type": "rss",
+    "url": "https://rss.tecmundo.com.br/feed",
+    "article_hosts": [
+      "rss.tecmundo.com.br",
+      "www.estadao.com.br"
+    ],
+    "interval_minutes": 120,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": -10
+  },
+  {
+    "id": "REF06",
+    "name": "MIT Technology Review",
+    "editoria": "ia",
+    "type": "rss",
+    "url": "https://www.technologyreview.com/feed/",
+    "article_hosts": [
+      "www.technologyreview.com"
+    ],
+    "interval_minutes": 120,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": 5
+  },
+  {
+    "id": "IND_TECHCRUNCH",
+    "name": "TechCrunch",
+    "editoria": "tecnologia",
+    "type": "rss",
+    "url": "https://techcrunch.com/feed/",
+    "article_hosts": [
+      "techcrunch.com"
+    ],
+    "interval_minutes": 120,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": []
+  },
+  {
+    "id": "IND_BBC_TECH",
+    "name": "BBC News Technology",
+    "editoria": "tecnologia",
+    "type": "rss",
+    "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+    "article_hosts": [
+      "feeds.bbci.co.uk",
+      "www.bbc.co.uk",
+      "www.bbc.com"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": []
+  },
+  {
+    "id": "PRIMARY_NATURE_RESEARCH",
+    "name": "Nature",
+    "editoria": "ciencia-espaco",
+    "type": "rss",
+    "url": "https://www.nature.com/nature.rss",
+    "article_hosts": [
+      "www.nature.com"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": 5
+  },
+  {
+    "id": "REF23",
+    "name": "ESA Top News",
+    "editoria": "ciencia-espaco",
+    "type": "rss",
+    "url": "https://www.esa.int/rssfeed/TopNews",
+    "article_hosts": [
+      "www.esa.int"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": 5
+  },
+  {
+    "id": "REF31",
+    "name": "Scientific American",
+    "editoria": "ciencia-espaco",
+    "type": "rss",
+    "url": "https://www.scientificamerican.com/platform/syndication/rss/",
+    "article_hosts": [
+      "www.scientificamerican.com"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": []
+  },
+  {
+    "id": "PRIMARY_JORNAL_USP",
+    "name": "Jornal da USP",
+    "editoria": "ciencia-espaco",
+    "type": "rss",
+    "url": "https://jornal.usp.br/feed/",
+    "article_hosts": [
+      "jornal.usp.br"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": []
+  },
+  {
+    "id": "PRIMARY_SEBRAE",
+    "name": "Agência Sebrae de Notícias",
+    "editoria": "startups",
+    "type": "rss",
+    "url": "https://agenciasebrae.com.br/feed/",
+    "article_hosts": [
+      "agenciasebrae.com.br"
+    ],
+    "interval_minutes": 180,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": 5
+  },
+  {
+    "id": "PRIMARY_BCB",
+    "name": "Banco Central do Brasil — notícias",
+    "editoria": "startups",
+    "type": "rss",
+    "url": "https://www.bcb.gov.br/api/feed/sitebcb/sitefeeds/noticias",
+    "article_hosts": [
+      "www.bcb.gov.br"
+    ],
+    "interval_minutes": 360,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": []
+  },
+  {
+    "id": "IND_AGENCIA_BRASIL",
+    "name": "Agência Brasil — Economia",
+    "editoria": "startups",
+    "type": "rss",
+    "url": "https://agenciabrasil.ebc.com.br/rss/economia/feed.xml",
+    "article_hosts": [
+      "agenciabrasil.ebc.com.br"
+    ],
+    "interval_minutes": 120,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": []
+  },
+  {
+    "id": "IND_NEOFEED",
+    "name": "NeoFeed",
+    "editoria": "startups",
+    "type": "rss",
+    "url": "https://neofeed.com.br/feed/",
+    "article_hosts": [
+      "neofeed.com.br"
+    ],
+    "interval_minutes": 120,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": 5
+  },
+  {
+    "id": "IND_INFOMONEY",
+    "name": "InfoMoney",
+    "editoria": "startups",
+    "type": "rss",
+    "url": "https://www.infomoney.com.br/feed/",
+    "article_hosts": [
+      "www.infomoney.com.br"
+    ],
+    "interval_minutes": 120,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": -5
+  },
+  {
+    "id": "IND_BRAZIL_JOURNAL",
+    "name": "Brazil Journal",
+    "editoria": "startups",
+    "type": "rss",
+    "url": "https://braziljournal.com/feed/",
+    "article_hosts": [
+      "braziljournal.com"
+    ],
+    "interval_minutes": 120,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": []
+  },
+  {
+    "id": "SIG_NYT_TECH",
+    "name": "The New York Times — Technology",
+    "editoria": "tecnologia",
+    "type": "rss",
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+    "article_hosts": [
+      "rss.nytimes.com",
+      "www.nytimes.com"
+    ],
+    "interval_minutes": 360,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": -50
+  },
+  {
+    "id": "SIG_NYT_SCIENCE",
+    "name": "The New York Times — Science",
+    "editoria": "ciencia-espaco",
+    "type": "rss",
+    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml",
+    "article_hosts": [
+      "rss.nytimes.com",
+      "www.nytimes.com"
+    ],
+    "interval_minutes": 360,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": -50
+  },
+  {
+    "id": "SIG_WAPO_TECH",
+    "name": "The Washington Post — Technology",
+    "editoria": "tecnologia",
+    "type": "rss",
+    "url": "https://feeds.washingtonpost.com/rss/business/technology",
+    "article_hosts": [
+      "feeds.washingtonpost.com",
+      "www.washingtonpost.com"
+    ],
+    "interval_minutes": 360,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": -50
+  },
+  {
+    "id": "SIG_WAPO_SCIENCE",
+    "name": "The Washington Post — Health & Science",
+    "editoria": "ciencia-espaco",
+    "type": "rss",
+    "url": "https://feeds.washingtonpost.com/rss/national/health-science",
+    "article_hosts": [
+      "feeds.washingtonpost.com",
+      "www.washingtonpost.com"
+    ],
+    "interval_minutes": 360,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": -50
+  },
+  {
+    "id": "SIG_VALOR",
+    "name": "Valor Econômico",
+    "editoria": "startups",
+    "type": "rss",
+    "url": "https://valor.globo.com/rss/valor",
+    "article_hosts": [
+      "valor.globo.com"
+    ],
+    "interval_minutes": 360,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "weight": -50
   }
 ]
