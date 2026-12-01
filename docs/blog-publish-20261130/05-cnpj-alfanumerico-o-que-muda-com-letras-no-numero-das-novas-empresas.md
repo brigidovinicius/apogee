@@ -32,7 +32,7 @@ O cálculo do dígito verificador segue usando o módulo 11, mas cada caractere 
 
 O cronograma publicado pela Receita previa a base do CNPJ disponível apenas para consultas das 21h de 23 de julho de 2026 até as 7h de 25 de julho, quando ficaria totalmente indisponível para a etapa final da migração. Os sistemas entrariam em produção às 7h de 27 de julho, e o primeiro CNPJ alfanumérico seria implementado em 31 de julho de 2026. [2]
 
-Para empresas, a consequência prática está nos sistemas. Cadastros, formulários e bancos de dados que tratam o CNPJ como número inteiro ou aceitam apenas dígitos precisam passar a aceitar letras nas 12 primeiras posições e usar a nova rotina do dígito verificador. A Receita afirma que a mudança busca garantir a disponibilidade de números sem causar impactos técnicos significativos para a sociedade; a adaptação de cada sistema, porém, depende de quem o mantém. [1]
+Para empresas, a consequência prática está nos sistemas. Cadastros, formulários e bancos de dados precisam passar a aceitar letras nas 12 primeiras posições e usar a nova rotina do dígito verificador. A Receita afirma que a mudança busca garantir a disponibilidade de números sem causar impactos técnicos significativos para a sociedade: a adaptação de cada sistema, porém, depende de quem o mantém. [1]
 
 Fontes:
 [1] CNPJ terá letras e números a partir de julho de 2026 — Receita Federal — https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2024/outubro/cnpj-tera-letras-e-numeros-a-partir-de-julho-de-2026 (2024-10-16) · consulta em 30/11/2026

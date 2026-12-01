@@ -28,7 +28,7 @@ Todo tratamento precisa se apoiar em uma das hipóteses da lei, as chamadas base
 
 Para se adequar, as organizações precisam mapear e registrar as operações de tratamento, com as bases legais e finalidades de cada uma; adotar medidas técnicas e administrativas de proteção; e manter um canal de contato com os titulares. [1]
 
-Para os agentes de pequeno porte, a ANPD flexibilizou parte dessas obrigações na Resolução CD/ANPD nº 2, de 27 de janeiro de 2022. A categoria inclui microempresas, empresas de pequeno porte, microempreendedores individuais, startups e pessoas jurídicas de direito privado, inclusive sem fins lucrativos. Ficam de fora quem realiza tratamento de alto risco, quem tem receita bruta acima dos limites legais de referência e quem pertence a grupo econômico cuja receita global ultrapassa esses limites. [2]
+Para os agentes de pequeno porte, a ANPD flexibilizou parte dessas obrigações na Resolução CD/ANPD nº 2, de 27 de janeiro de 2022. A categoria inclui microempresas, empresas de pequeno porte, microempreendedores individuais, startups e pessoas jurídicas de direito privado, inclusive sem fins lucrativos. Não se enquadram quem realiza tratamento de alto risco, quem tem receita bruta acima dos limites legais de referência e quem pertence a grupo econômico cuja receita global ultrapassa esses limites. [2]
 
 O tratamento é considerado de alto risco quando reúne ao menos um critério geral — larga escala ou possibilidade de afetar significativamente direitos dos titulares — e um específico, como uso de tecnologias emergentes, vigilância de áreas públicas, decisões tomadas unicamente por tratamento automatizado ou uso de dados sensíveis ou de crianças, adolescentes e idosos. [2]
 

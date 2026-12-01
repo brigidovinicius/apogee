@@ -22,7 +22,7 @@ palavras: 370
 ```text
 Artigo explicativo · apuração em 30/11/2026.
 
-Senhas fortes ajudam, mas sozinhas já não bastam para proteger contas e sistemas. A autenticação multifator (MFA), também chamada de verificação em duas etapas ou 2FA, exige dois ou mais meios de comprovar a identidade antes de liberar o acesso. [2] [1]
+Senhas fortes ajudam, mas sozinhas já não bastam para proteger contas e sistemas. A autenticação multifator (MFA), também chamada de verificação em duas etapas ou 2FA, exige dois ou mais meios de comprovar a identidade antes de liberar o acesso. [1] [2]
 
 Esses meios costumam ser divididos em três tipos de fator: algo que você sabe, como uma senha ou um PIN; algo que você tem, como um aplicativo autenticador ou um código no celular; e algo que você é, como a impressão digital ou o rosto. A lógica é simples: mesmo que alguém descubra um fator, como a senha, ainda não consegue cumprir o segundo requisito. [1]
 

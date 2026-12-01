@@ -35,7 +35,7 @@ Entre os benefícios citados estão o custo menor do que retreinar um modelo, a 
 A RAG reduz, mas não elimina, os erros. A qualidade depende do mecanismo de recuperação: se as informações recuperadas forem irrelevantes, a resposta pode estar fundamentada nos documentos e ainda assim fora do assunto ou incorreta. Por isso, a curadoria da base e a qualidade da busca pesam tanto quanto o modelo escolhido. [2]
 
 Fontes:
-[1] O que é geração aumentada via recuperação (RAG)? | AWS — https://aws.amazon.com/what-is/retrieval-augmented-generation/ (data de publicação não informada) · consulta em 30/11/2026
-[2] O que é a geração aumentada de recuperação (RAG)? | Google Cloud — https://cloud.google.com/use-cases/retrieval-augmented-generation (data de publicação não informada) · consulta em 30/11/2026
+[1] What is Retrieval-Augmented Generation (RAG)? | AWS — https://aws.amazon.com/what-is/retrieval-augmented-generation/ (data de publicação não informada) · consulta em 30/11/2026
+[2] What Is Retrieval-Augmented Generation (RAG)? | Google Cloud — https://cloud.google.com/use-cases/retrieval-augmented-generation (data de publicação não informada) · consulta em 30/11/2026
 [3] Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks | arXiv — https://arxiv.org/abs/2005.11401 (2020-05-22) · consulta em 30/11/2026
 ```
