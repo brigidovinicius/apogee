@@ -20,6 +20,7 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
   const requestedPage = Number(query.pagina);
   const page = Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 10_000 ? requestedPage : 1;
   const { posts, total, pages } = await listPublicPosts(category, page);
+  const pageUnavailable = total > 0 && page > pages;
   const coverRows = await getCoverMedia(posts.flatMap((post) => post.coverMediaId ? [post.coverMediaId] : []));
   const covers = new Map(coverRows.map((media) => [media.id, media]));
   const pageUrl = (next: number) => `${basePath}?${new URLSearchParams({ ...(category ? { tema: category } : {}), pagina: String(next) })}`;
@@ -49,25 +50,28 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
     {!member && <SiteHeader current="blog" />}
     <Content id={member ? undefined : "experiencia"} tabIndex={-1} className={styles.main}>
       <section className={styles.hero}>
-        <p className={styles.eyebrow}>Apogee / editorial</p>
         <h1>Blog</h1>
         <p>Ciência, tecnologia e empreendedorismo.</p>
       </section>
       <nav className={styles.categories} aria-label="Temas do blog">
-        <Link href={basePath} aria-current={!category ? "page" : undefined}>Todos</Link>
+        <Link href={basePath} aria-current={!category ? "page" : undefined}>Todos os temas</Link>
         {BLOG_CATEGORIES.map((item) => <Link key={item.value} href={`${basePath}?tema=${item.value}`} aria-current={category === item.value ? "page" : undefined}>{item.label}</Link>)}
       </nav>
-      <div data-ap-reveal="" className={styles.sectionHeading}><h2 data-ap-heading="" data-ap-title="">{category ? categoryLabel(category) : page === 1 ? "Em destaque" : "Últimas publicações"}</h2><span>{total} artigo{total === 1 ? "" : "s"}</span></div>
+      <div data-ap-reveal="" className={styles.sectionHeading}><h2 data-ap-heading="" data-ap-title="">{category ? categoryLabel(category) : page === 1 ? "Em destaque" : "Publicações"}</h2><span>{total} artigo{total === 1 ? "" : "s"}</span></div>
       {posts.length ? <>
         <div className={styles.frontGrid} data-count={Math.min(posts.length, 3)}>
           <div>{renderPost(posts[0], 0)}</div>
           {posts.length > 1 ? <div className={styles.secondary}>{posts.slice(1, 3).map((post, index) => renderPost(post, index + 1))}</div> : null}
         </div>
         {posts.length > 3 ? <div className={styles.grid}>{posts.slice(3).map((post, index) => renderPost(post, index + 3))}</div> : null}
-      </> : <div className={styles.empty}><p>{category ? "Nenhum artigo publicado neste tema." : "Nenhum artigo publicado."}</p></div>}
-      {pages > 1 ? <nav className={styles.pagination} aria-label="Páginas do blog">
+      </> : <div className={styles.empty}>
+        <p>{pageUnavailable ? "Esta página de artigos não existe." : category ? "Nenhum artigo publicado neste tema." : "Nenhum artigo publicado."}</p>
+        {pageUnavailable && <Link href={pageUrl(pages)}>Abrir a última página com artigos</Link>}
+        {!pageUnavailable && category && <Link href={basePath}>Ver todos os temas</Link>}
+      </div>}
+      {!pageUnavailable && pages > 1 ? <nav className={styles.pagination} aria-label="Páginas do blog">
         {page > 1 ? <Link href={pageUrl(page - 1)}>← Anterior</Link> : <span />}
-        <span>{page} / {pages}</span>
+        <span>Página {page} de {pages}</span>
         {page < pages ? <Link href={pageUrl(page + 1)}>Próxima →</Link> : <span />}
       </nav> : null}
     </Content>

@@ -26,10 +26,11 @@
   gap: 2rem;
   width: var(--journal-width);
   margin-inline: auto;
-  padding-block: clamp(2.5rem, 5vw, 4.75rem);
+  padding-block: clamp(2rem, 3.8vw, 3.75rem);
 }
-.page .intro h1 { max-width: 15ch; margin: 0; font-size: clamp(3rem, 4.7vw, 4.5rem); font-weight: 550; line-height: 1.04; letter-spacing: -.065em; text-wrap: balance; }
-.introActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 2rem; }
+.page .intro h1 { max-width: 15ch; margin: 0; font-size: clamp(2.875rem, 4.6vw, 4.5rem); font-weight: 550; line-height: 1.06; letter-spacing: -.04em; text-wrap: balance; }
+.introActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+.entryNote { margin: .65rem 0 0; color: var(--journal-muted); font-size: .875rem; }
 .heroPrimary, .heroSecondary { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 44px; padding: .75rem 1rem; border: 1px solid var(--journal-rule); border-radius: 999px; font-size: .8125rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .page main a.heroPrimary { color: #fff; background: var(--journal-ink); border-color: var(--journal-ink); }
 .heroPrimary:hover { background: #1e3653 !important; }
@@ -61,7 +62,7 @@
 }
 .supportStrip { width: var(--journal-width); margin: 0 auto; }
 .supportStrip > aside { padding-inline: 0; }
-.radarSection { width: var(--journal-width); margin-inline: auto; padding-block: var(--journal-section-padding); }
+.radarSection { width: var(--journal-width); margin-inline: auto; padding-block: clamp(1.5rem, 3.5vw, 3rem); border-top: 1px solid var(--journal-rule); scroll-margin-top: 5rem; }
 .sectionHeading { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 2rem; }
 .page .sectionHeading h2 { margin: 0; font-size: clamp(1.75rem, 2.6vw, 2.375rem); font-weight: 550; line-height: 1.1; letter-spacing: -.05em; }
 .sectionHeading p { margin: .75rem 0 0; color: var(--journal-muted); font-size: .9375rem; }
@@ -104,6 +105,7 @@
 .catalogueMessage a { display: inline-flex; align-items: center; min-height: 44px; }
 .resourceBand { padding-block: var(--journal-section-padding); background: var(--journal-soft); scroll-margin-top: 5rem; }
 .resourceBand .sectionHeading { flex-flow: row wrap; align-items: center; gap: .25rem 1rem; }
+.resourceBand .featureLayout > a { margin-top: .75rem; }
 .featureBand { border-block: 1px solid var(--journal-rule); background: var(--journal-soft); padding-block: var(--journal-section-padding); }
 .featureLayout { width: var(--journal-width); margin-inline: auto; }
 .entryGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin: 0; padding: 0; list-style: none; }
@@ -138,15 +140,18 @@
   .entryPicture { min-height: 0; height: 220px; }
   .community { gap: 2rem; }
 }
+@media (max-width: 820px) {
+  .intro { grid-template-columns: 1fr; gap: 1rem; padding-block: 1.75rem 1.25rem; }
+  .page .intro h1 { max-width: 18ch; font-size: clamp(2.2rem, 9.6vw, 3.5rem); }
+  .introActions { margin-top: 1.125rem; gap: .5rem; }
+  .heroPrimary, .heroSecondary { padding-inline: .75rem; font-size: .8125rem; }
+  .heroBrand { width: min(100%, 15rem); grid-template-columns: 4rem minmax(0, 1fr); }
+  .starStage { min-height: 0; }
+  .starFigure { width: min(100%, 3.75rem); }
+  .communityWord { font-size: clamp(1.35rem, 11cqi, 1.75rem); }
+}
 @media (max-width: 760px) {
   .page { --journal-width: calc(100% - 2.5rem); }
-  .intro { grid-template-columns: 1fr; gap: 1.5rem; padding-block: 2.5rem 1.5rem; }
-  .page .intro h1 { max-width: 16ch; font-size: clamp(2.875rem, 10.5vw, 4rem); }
-  .introActions { margin-top: 1.5rem; gap: .5rem; }
-  .heroPrimary, .heroSecondary { padding-inline: .875rem; font-size: .75rem; }
-  .heroBrand { width: min(100%, 26rem); }
-  .starStage { min-height: 0; }
-  .starFigure { width: min(84%, 145px); }
   .starHalo { width: 100%; opacity: .35; }
   .starShine { opacity: .35; }
   .starBeam { width: 100%; }

@@ -17,11 +17,10 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   if (await getCurrentMember()) redirect(next);
 
   return (
-    <div className={styles.narrow}>
+    <div className={`${styles.narrow} ${styles.signup}`}>
       <header className={styles.authIntro}>
-        <p className={styles.eyebrow}>{annual ? "Comunidade Apogee · Plano anual" : "Comunidade Apogee"}</p>
         <h1 className={styles.title}>{annual ? "Crie sua conta para continuar a assinatura" : "Crie sua conta gratuita"}</h1>
-        <p className={styles.lead}>{annual ? "R$ 1.438,80 por ano, com renovação automática. Revise o total antes de pagar." : "Sem cartão. Consulte até 10 oportunidades no Radar e 10 ofertas em Benefícios por mês. Verifique a conta para participar do fórum."}</p>
+        <p className={styles.lead}>{annual ? "R$ 1.438,80 por ano, com renovação automática. Revise o total antes de pagar." : "Sem cartão. Até 10 consultas por mês no Radar e 10 em Benefícios."}</p>
       </header>
       <div className={`${styles.panel} ${styles.authPanel}`}>
         <SignUpForm next={next} googleError={googleOAuthErrorMessage(params.error)}/>

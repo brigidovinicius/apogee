@@ -84,7 +84,7 @@ function DropSignup({ product }: { product: StoreProduct }) {
 
   return (
     <section className={styles.signup}>
-      <div className={styles.signupCopy}><span>{product.name}</span><h2 id="signup-title">Novos drops em breve</h2><p id="signup-description">Receba novidades sobre esta peça.</p></div>
+      <div className={styles.signupCopy}><span>{product.name}</span><h2 id="signup-title">Novos drops em breve</h2><p id="signup-description">Cadastre seu e-mail na lista de espera desta peça.</p></div>
       <form className={styles.form} onSubmit={submit} aria-busy={status === "sending"}>
         <div className={styles.fields}>
           <label htmlFor="drop-name">Nome<input id="drop-name" name="name" autoComplete="name" required minLength={2} maxLength={120} placeholder="Seu nome" /></label>
@@ -116,15 +116,17 @@ export function StoreExperience() {
     <EditorialPageShell current="store" className={styles.page}>
       <main id="experiencia" tabIndex={-1}>
         <section className={styles.intro} aria-labelledby="store-title">
-          <div><p className={styles.eyebrow}>Coleção Apogee</p><h1 id="store-title">Vista o que<br />você cria.</h1></div>
-          <p className={styles.introCopy}>Peças da coleção Apogee Builders Club.</p>
+          <h1 id="store-title">Vista o que<br />você cria.</h1>
+          <div className={styles.introDetails}>
+            <p className={styles.introCopy}>Peças da coleção Apogee Builders Club.</p>
+            <a className={styles.availability} href="#produtos">Conhecer a coleção</a>
+          </div>
         </section>
         <section className={styles.showcase} aria-labelledby="showcase-title">
           <div className={styles.showcasePhoto}>
             <Image src={featuredPhoto.src} alt={featuredPhoto.alt} width={featuredPhoto.width} height={featuredPhoto.height} sizes="(max-width: 760px) 100vw, 55vw" preload />
           </div>
           <div className={styles.showcaseCopy}>
-            <p className={styles.eyebrow}>Destaque da coleção</p>
             <h2 id="showcase-title">{featuredProduct.name}</h2>
             <p>{featuredProduct.description}</p>
             <button
@@ -135,9 +137,8 @@ export function StoreExperience() {
               aria-controls="drop-purchase-dialog"
               onClick={() => setSelectedProduct(featuredProduct)}
             >
-              Entrar na lista de espera
+              Receber aviso de lançamento
             </button>
-            <a className={styles.availability} href="#produtos">Conhecer a coleção</a>
           </div>
         </section>
         <section className={styles.collection} aria-labelledby="collection-title" id="produtos">

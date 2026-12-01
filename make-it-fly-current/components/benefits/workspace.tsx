@@ -1,9 +1,9 @@
 import { PartnerMark } from "@/components/benefits/partner-mark";
 import { WorkshopVoucherCard } from "@/components/workshop-voucher/card";
 import Link from "next/link";
-import { Gift, Search, Bookmark, Clock3 } from "lucide-react";
+import { Gift, Bookmark, Clock3 } from "lucide-react";
 import { memberBenefitWorkspace } from "@/lib/benefits/store";
-import { BENEFIT_AUDIENCES, BENEFIT_PATHS, REDEMPTION_LABELS, type BenefitView, type CatalogueBenefit } from "@/lib/benefits/types";
+import { BENEFIT_PATHS, REDEMPTION_LABELS, type BenefitView, type CatalogueBenefit } from "@/lib/benefits/types";
 import { orderCatalogueOffers } from "@/lib/benefits/catalogue-order";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { LockedMemberArea } from "@/components/members/locked-member-area";
@@ -11,6 +11,7 @@ import { memberResourceAvailability } from "@/lib/members/resource-availability"
 import { ResourceHeader } from "@/components/members/resource-header";
 import { benefitNavigation, type BenefitSearchParams } from "@/lib/benefits/navigation";
 import { BenefitCard } from "./benefit-card";
+import { BenefitFilters } from "./benefit-filters";
 import navigation from "@/components/members/resource-header.module.css";
 import shared from "@/components/members/members.module.css";
 import styles from "./benefits.module.css";
@@ -38,12 +39,9 @@ export async function BenefitsWorkspace({ view = "catalogue", params = {} }: { v
       <nav aria-label="Navegação de benefícios" className={navigation.tabs}>{(Object.keys(BENEFIT_PATHS) as BenefitView[]).map(key => { const Icon = icons[key]; return <Link href={BENEFIT_PATHS[key]} key={key} aria-current={view === key ? "page" : undefined}><Icon size={17} aria-hidden="true" />{titles[key]} {key !== "catalogue" && <span>{totals[key]}</span>}</Link>; })}</nav>
       {view !== "history" ? <section aria-labelledby="benefit-offers-title">
         <h2 data-ap-heading="" id="benefit-offers-title" className={styles.offerHeading}>{view === "catalogue" ? "Ofertas da Apogee" : "Ofertas salvas"}</h2>
-        <form key={JSON.stringify([query, category, audience])} action={BENEFIT_PATHS[view]} method="get" className={navigation.filters} role="search" aria-label="Buscar benefícios">
-          <label>{view === "catalogue" ? "Buscar oferta" : "Buscar nos salvos"}<div className={navigation.searchInput}><Search size={18} aria-hidden="true" /><input id="benefit-search" type="search" name="q" defaultValue={query} placeholder="Ferramenta ou fornecedor" maxLength={100} /></div></label>
-          <label>Categoria<select name="categoria" defaultValue={category}><option value="">Todas as categorias</option>{categories.map(c => <option key={c.id} value={c.slug}>{c.name} ({c.count})</option>)}</select></label>
-          <label>Público<select name="publico" defaultValue={audience}><option value="">Todos os públicos</option>{Object.entries(BENEFIT_AUDIENCES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-          <button data-ap-button="primary" type="submit">Buscar</button>{filtered && benefits.length > 0 && <Link href={BENEFIT_PATHS[view]}>Limpar filtros</Link>}
-        </form>
+        <BenefitFilters action={BENEFIT_PATHS[view]} label={view === "catalogue" ? "Buscar oferta" : "Buscar nos salvos"}
+          placeholder="Ferramenta ou fornecedor" query={query} category={category} audience={audience}
+          categories={categories} canClear={filtered && benefits.length > 0} />
         {view === "catalogue" && categories.length > 0 && <nav aria-label="Acesso rápido por categoria" className={styles.quickCategories}>
           <Link href={benefitNavigation({ q: query, publico: audience }, view).listHref} aria-current={!category ? "page" : undefined}>Todas</Link>
           {quickCategories.map(slug => categories.find(option => option.slug === slug)).filter(option => option !== undefined).map(option =>

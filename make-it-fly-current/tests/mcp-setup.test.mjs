@@ -21,8 +21,8 @@ test("Home integration strip follows the feature flag; the global shell stays co
     assert.doesNotMatch(shell, /Incluir no meu (ChatGPT|Claude)/);
     const strip = renderToStaticMarkup(React.createElement(McpAvailabilityProvider, { enabled }, React.createElement(McpConnectionStrip)));
     if (enabled) {
-      assert.match(strip, /Incluir no ChatGPT/);
-      assert.match(strip, /Incluir no Claude/);
+      assert.match(strip, /href="\/membros\/integracoes\/mcp">Conectar ao ChatGPT/);
+      assert.match(strip, /href="\/membros\/integracoes\/mcp\?provedor=claude#claude">Conectar ao Claude/);
     } else assert.equal(strip, "");
   }
 });

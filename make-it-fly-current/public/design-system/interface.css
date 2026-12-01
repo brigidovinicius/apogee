@@ -60,7 +60,7 @@ html [data-ap-interface] :is([class*="opportunities_card__"],[class*="opportunit
 html [data-ap-interface] :is([class*="opportunities_board__"],[class*="opportunities_catalogueHero__"]) {color:var(--ap-text); background:var(--ap-canvas);}
 html [data-ap-interface] [class*="opportunities_page__"] { --apogee-text:var(--ap-text); --apogee-text-muted:var(--ap-muted); }
 html [data-ap-interface] :is([class*="filterSummary__"],[class*="filterPanelDescription__"],[class*="filterPanelFooter__"] p,[class*="opportunities_lead__"],[class*="opportunities_eyebrow__"],[class*="opportunities_count__"]) { color:var(--ap-muted); }
-html [data-ap-interface] :is(#opportunity-filter-panel,[class*="community-offer_nextStep__"]) { background:linear-gradient(140deg,var(--ap-surface),var(--ap-frost)); border:1px solid var(--ap-line); border-radius:var(--ap-panel-radius); color:var(--ap-text); box-shadow:var(--ap-shadow); }
+html [data-ap-interface] :is(#opportunity-filter-panel,[data-ap-panel][class*="community-offer_nextStep__"]) { background:linear-gradient(140deg,var(--ap-surface),var(--ap-frost)); border:1px solid var(--ap-line); border-radius:var(--ap-panel-radius); color:var(--ap-text); box-shadow:var(--ap-shadow); }
 html [data-ap-interface] #opportunity-filter-panel :is(h3,legend,label) {color:var(--ap-text);}
 html [data-ap-interface] #opportunity-filter-panel :is([class*="filterPanelEyebrow__"],p) {color:var(--ap-muted);}
 html [data-ap-interface] [class*="directoryTrigger__"] { color:var(--ap-text); border-color:var(--ap-line); }
@@ -79,7 +79,7 @@ html [data-ap-interface] [class*="supportStrip__"] {color:var(--ap-text);}
 html [data-ap-interface] [class*="supportStrip__"] aside {background:var(--ap-canvas);border-color:var(--ap-line);}
 html [data-ap-interface][data-ap-theme=escuro] header[data-tone] [class*="brand__"] img[src*="navy"] {filter:brightness(0) invert(1);}
 html [data-ap-interface][data-ap-theme=escuro] header[data-tone] [class*="brand__"] img[src*="white"] {filter:none;}
-html [data-ap-interface] :is(a,button,select,input,summary):focus-visible {outline:3px solid var(--ap-focus);outline-offset:3px;}
+html [data-ap-interface] :is(a,button,select,input,summary):focus-visible {outline:var(--ap-focus-width) solid var(--ap-focus);outline-offset:var(--ap-focus-offset);}
 
 /* Member actions use solid fills and a distinct boundary on both page and card surfaces. */
 html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu]) {

@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowDownRight } from "lucide-react";
-import { useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { InternalFooter } from "@/components/site/internal-footer";
@@ -53,29 +52,8 @@ export function GalleryExperience({ initialPage, initialOffset = 0, pageNumber =
   const preparationQueueRef = useRef(Promise.resolve());
   const unmountedRef = useRef(false);
   const instagramInputRef = useRef<HTMLInputElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const gridInView = useInView(gridRef, { margin: "-12% 0px -12% 0px" });
 
   const hasPreparingFiles = files.some((media) => media.status === "preparando");
-
-  useEffect(() => {
-    if (!hasPreparingFiles) return;
-
-    const timer = window.setInterval(() => {
-      setFiles((current) =>
-        current.map((media) => {
-          if (media.status !== "preparando") return media;
-          const progress = Math.min(media.progress + 8, 90);
-          return {
-            ...media,
-            progress,
-          };
-        })
-      );
-    }, 180);
-
-    return () => window.clearInterval(timer);
-  }, [hasPreparingFiles]);
 
   useEffect(() => {
     const objectUrls = objectUrlsRef.current;
@@ -99,7 +77,6 @@ export function GalleryExperience({ initialPage, initialOffset = 0, pageNumber =
       return {
         id: `${file.name}-${file.lastModified}-${index}-${Date.now()}`,
         file,
-        progress: invalidType || tooLarge ? 0 : 4,
         status: invalidType || tooLarge ? "erro" : "preparando",
         error: invalidType
           ? "Formato não aceito"
@@ -122,12 +99,12 @@ export function GalleryExperience({ initialPage, initialOffset = 0, pageNumber =
           const previewUrl = URL.createObjectURL(prepared);
           objectUrlsRef.current.add(previewUrl);
           setFiles((current) => current.map((item) => item.id === media.id
-            ? { ...item, prepared, previewUrl, progress: 100, status: "pronto" }
+            ? { ...item, prepared, previewUrl, status: "pronto" }
             : item));
         } catch (error) {
           if (!activeMediaIdsRef.current.has(media.id) || unmountedRef.current) continue;
           setFiles((current) => current.map((item) => item.id === media.id
-            ? { ...item, progress: 0, status: "erro", error: error instanceof Error ? error.message : "Não foi possível preparar a foto." }
+            ? { ...item, status: "erro", error: error instanceof Error ? error.message : "Não foi possível preparar a foto." }
             : item));
         }
       }
@@ -167,10 +144,10 @@ export function GalleryExperience({ initialPage, initialOffset = 0, pageNumber =
       return;
     }
     setSending(true);
-    setMessage("Preparando e enviando as fotos…");
     let uploaded = 0;
     let failure = "";
     for (const media of readyFiles) {
+      setMessage(`Enviando foto ${uploaded + 1} de ${readyFiles.length}…`);
       try {
         if (!media.prepared) throw new Error("A foto ainda está sendo preparada.");
         const form = new FormData();
@@ -197,29 +174,37 @@ export function GalleryExperience({ initialPage, initialOffset = 0, pageNumber =
     if (uploaded) await refresh();
     if (uploaded && !failure && pageNumber > 1) router.replace("/galeria#mural-da-comunidade");
     setSending(false);
-    setMessage(failure || `${uploaded} ${uploaded === 1 ? "foto publicada" : "fotos publicadas"} na galeria da comunidade Apogee.`);
-    if (uploaded) window.requestAnimationFrame(() => document.getElementById("mural-da-comunidade")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    const summary = uploaded === 1 ? "1 foto publicada." : `${uploaded} fotos publicadas.`;
+    if (failure) {
+      const pending = readyFiles.length - uploaded;
+      const retry = pending === 1 ? "1 foto aguarda envio." : `${pending} fotos aguardam envio.`;
+      setMessage(uploaded ? `${summary} ${failure} ${retry}` : failure);
+      return;
+    }
+    setMessage(summary);
+    window.requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.getElementById("mural-da-comunidade")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
   };
 
   return (
     <div className={styles.page}>
-      <div aria-hidden className={styles.grain} />
       <InternalHeader current="galeria" />
 
       <main id="experiencia">
-        <GalleryHero gridInView={gridInView} />
-        <div ref={gridRef}>
-          <PhotoGrid
-            photos={photos}
-            loading={loading}
-            error={error}
-            hasMore={hasMore}
-            loadingMore={loadingMore}
-            onLoadMore={loadMore}
-            nextPageHref={hasMore && pageNumber < GALLERY_MAX_PAGE ? galleryPagePath(pageNumber + 1) : undefined}
-            previousPageHref={pageNumber > 1 ? galleryPagePath(pageNumber - 1) : undefined}
-          />
-        </div>
+        <GalleryHero />
+        <PhotoGrid
+          photos={photos}
+          loading={loading}
+          error={error}
+          hasMore={hasMore}
+          loadingMore={loadingMore}
+          onLoadMore={loadMore}
+          onRetry={refresh}
+          nextPageHref={hasMore && pageNumber < GALLERY_MAX_PAGE ? galleryPagePath(pageNumber + 1) : undefined}
+          previousPageHref={pageNumber > 1 ? galleryPagePath(pageNumber - 1) : undefined}
+        />
 
         <section id="enviar-fotos" className={styles.uploadSection} aria-labelledby="upload-title">
           <div className={styles.uploadIntro}>

@@ -17,7 +17,7 @@ export function McpConnectLink({ className, provider, label, listItem = false }:
 
 export function McpConnectionStrip({ className }: { className: string }) {
   if (!useContext(McpEnabledContext)) return null;
-  return <nav id="integracoes-ia" className={className} aria-label="Integrações da Apogee"><span>Use o Radar na sua IA</span>
-    <McpConnectLink label="Incluir no ChatGPT" provider="chatgpt" /><McpConnectLink label="Incluir no Claude" provider="claude" />
+  return <nav id="integracoes-ia" className={className} aria-label="Integrações da Apogee"><span>Use sua conta Apogee para consultar o Radar na sua IA.</span>
+    <McpConnectLink label="Conectar ao ChatGPT" provider="chatgpt" /><McpConnectLink label="Conectar ao Claude" provider="claude" />
   </nav>;
 }

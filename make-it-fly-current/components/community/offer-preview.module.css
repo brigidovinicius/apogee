@@ -8,12 +8,12 @@
 .lead { max-width:68ch; color:#435870; font-size:1.05rem; line-height:1.8; }
 .demo { color:#07182d; font-family:var(--font-inter),Arial,sans-serif; }
 .controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:30px 0 20px; border-bottom:1px solid #cdd8e4; padding-bottom:20px; }
-.controls>strong { margin-right:auto; font-size:1rem; }
+.controls>strong { margin-right:auto; color:var(--ap-text, #07182d); font-size:1rem; }
 .controls button { min-height:44px; padding:10px 13px; border:1px solid #a5b9cc; border-radius:4px; color:#23486d; background:#f2f6fa; cursor:pointer; font:inherit; font-size:.8rem; }
 .controls button[aria-pressed=true] { background:#07182d; color:white; }
 .demo :is(a,button,input):focus-visible,.toolbar a:focus-visible { outline:3px solid #417bad; outline-offset:4px; }
 .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; padding:0; list-style:none; }
-.cards>li { display:flex; flex-direction:column; padding:25px; border:1px solid #cdd8e4; border-top:3px solid #07182d; border-radius:4px; background:white; }
+.cards>li { display:flex; flex-direction:column; padding:25px; border:1px solid #cdd8e4; border-radius:4px; background:white; }
 .cards small { color:#546c82; font-size:.75rem; }
 .cards h3 { color:#07182d; font-size:1.4rem; font-weight:650; line-height:1.18; letter-spacing:-.035em; margin:20px 0; }
 .cards p { color:#435870; font-size:.86rem; line-height:1.8; margin:0 0 24px; }

@@ -19,7 +19,7 @@ import { LiveCatalogueRefresh } from "./live-refresh";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, SlidersHorizontal, X } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import {
   EMPTY_OPPORTUNITY_FILTERS,
   OPPORTUNITY_CATEGORIES,
@@ -73,6 +73,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     ? publicOpportunityPath(item) + catalogueQuery
     : opportunityDetailPath(item.id, management ? undefined : catalogueParams);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [updating, startTransition] = useTransition();
   const [visibleLimit, setVisibleLimit] = useState(24);
   const [initialToday] = useState(() => dateInBrazil());
   const [initialNow] = useState(Date.now);
@@ -100,6 +101,9 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   const entries = grouped.entries;
   const total = catalogue?.total ?? grouped.total;
   const activeFilterCount = countActiveOpportunityFilters(filters);
+  const selectedCategory = filters.category === "vestibular"
+    ? "Ingresso por vestibular"
+    : OPPORTUNITY_CATEGORIES.find(({ id }) => id === filters.category)?.label;
   const coverage = useMemo(() => {
     if (catalogue) return catalogue.coverage;
     const open = management ? opportunities : opportunities.filter((item) => isOpportunityOpen(item, today, initialNow));
@@ -121,7 +125,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     );
     params.delete("pagina");
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    startTransition(() => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false }));
   };
   const clearFilters = () => updateFilters({ ...EMPTY_OPPORTUNITY_FILTERS });
   const closeFilters = () => {
@@ -144,32 +148,63 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     return `${pathname}${radarCatalogueQuery(params)}#mural-title`;
   };
 
+  const locationNotice = locationRanking && <p className={styles.locationRanking}>
+    {locationRanking === "applied" ? <>
+      Eventos na sua região recebem destaque com base na localização aproximada do IP.{" "}
+      <a href="https://db-ip.com" rel="noreferrer">Dados de localização por DB-IP</a>.{" "}
+      <Link href={locationHref()} prefetch={false}>Ver sem usar localização</Link>
+    </> : <>
+      Ordenação sem localização por IP.{" "}
+      <Link href={locationHref()} prefetch={false}>Usar localização aproximada</Link>
+    </>}
+  </p>;
+
+  const quickFilters = <>
+    <nav className={styles.categoryNavigation} aria-label="Categorias de oportunidades">
+      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={!filters.category ? "page" : undefined}
+        className={!filters.category ? styles.activeCategory : undefined}
+        onClick={() => updateFilters({ ...filters, category: null })}>Todas</button>
+      {[...OPPORTUNITY_CATEGORIES].sort((a, b) => OPPORTUNITY_CATEGORY_PRIORITY.indexOf(a.id) - OPPORTUNITY_CATEGORY_PRIORITY.indexOf(b.id)).map(({ id, label }) => (
+        <button key={id} type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={filters.category === id ? "page" : undefined}
+          className={filters.category === id ? styles.activeCategory : undefined}
+          onClick={() => updateFilters({ ...filters, category: id })}>
+          {label} <span>({coverage.byCategory[id]})</span>
+        </button>
+      ))}
+      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={filters.category === "vestibular" ? "page" : undefined}
+        className={filters.category === "vestibular" ? styles.activeCategory : undefined}
+        onClick={() => updateFilters({ ...filters, category: "vestibular" })}>
+        Ingresso por vestibular <span>({coverage.byCategory.vestibular})</span>
+      </button>
+    </nav>
+
+    <div className={styles.jobShortcuts} role="group" aria-label="Filtros rápidos de empregos">
+      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={!filters.kind && !filters.workplace && !filters.brazilJobs}
+        onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "all"))}>Todos os tipos</button>
+      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.kind === "Emprego" && !filters.workplace && !filters.brazilJobs}
+        onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "jobs"))}>Empregos</button>
+      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.kind === "Emprego" && filters.workplace === "remote" && filters.brazilJobs === true}
+        onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "remote-brazil"))}>Empregos remotos para o Brasil</button>
+    </div>
+  </>;
+
   return (
-    <section data-ap-radar-board={management ? undefined : ""} className={styles.board} data-public-catalogue={publicCatalogue || undefined} aria-labelledby="mural-title">
+    <section data-ap-radar-board={management ? undefined : ""} className={memberControls ? `${styles.board} ${styles.memberBoard}` : styles.board} data-public-catalogue={publicCatalogue || undefined} aria-labelledby="mural-title">
       <LiveCatalogueRefresh />
       <div className={styles.boardHeading}>
         <div>
-          {!publicCatalogue && <p className={styles.kicker}>Catálogo de oportunidades</p>}
-          <h2 data-ap-title="" id="mural-title">{publicCatalogue ? "Buscar no Radar" : "Explore o Radar"}</h2>
+          {!publicCatalogue && !memberControls && <p className={styles.kicker}>Catálogo de oportunidades</p>}
+          <h2 data-ap-title="" id="mural-title">{publicCatalogue ? "Buscar no Radar" : memberControls ? "Buscar oportunidades" : "Explore o Radar"}</h2>
         </div>
         <p className={styles.count} aria-live="polite">
-          {total} {total === 1 ? "oportunidade visível" : "oportunidades visíveis"}
+          {memberControls && updating ? "Atualizando resultados…" : `${total} ${total === 1 ? "oportunidade visível" : "oportunidades visíveis"}`}
         </p>
       </div>
       {management ? <p className={styles.coverageProgress}>
         Cobertura do Radar: {coverage.total.toLocaleString("pt-BR")} de 1.000 oportunidades vigentes verificadas.
       </p> : null}
 
-      {locationRanking && <p className={styles.locationRanking}>
-        {locationRanking === "applied" ? <>
-          Eventos na sua região recebem destaque com base na localização aproximada do IP.{" "}
-          <a href="https://db-ip.com" rel="noreferrer">Dados de localização por DB-IP</a>.{" "}
-          <Link href={locationHref()} prefetch={false}>Ver sem usar localização</Link>
-        </> : <>
-          Ordenação sem localização por IP.{" "}
-          <Link href={locationHref()} prefetch={false}>Usar localização aproximada</Link>
-        </>}
-      </p>}
+      {!memberControls && locationNotice}
 
       <div className={styles.searchBar}>
           <form className={styles.locationField} role="search" aria-labelledby="mural-title" onSubmit={(event) => {
@@ -178,38 +213,16 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
             updateFilters({ ...filters, query: String(query ?? "").trim().slice(0, 100) || null });
           }}>
             <label htmlFor="opportunity-query">Buscar oportunidade, emprego ou instituição</label>
-            <input key={filters.query ?? ""} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={filters.query ?? ""} placeholder="Ex.: FDE, tecnologia, USP" />
+            <input key={filters.query ?? ""} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={filters.query ?? ""} placeholder={memberControls ? "Ex.: evento ou vaga" : "Ex.: FDE, tecnologia, USP"} />
             <OpportunitySearchSuggestions id="opportunity-search-suggestions" />
             <button data-ap-button={memberControls ? "primary" : undefined} type="submit">Buscar</button>
           </form>
       </div>
 
-      <nav className={styles.categoryNavigation} aria-label="Categorias de oportunidades">
-        <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={!filters.category ? "page" : undefined}
-          className={!filters.category ? styles.activeCategory : undefined}
-          onClick={() => updateFilters({ ...filters, category: null })}>Todas</button>
-        {[...OPPORTUNITY_CATEGORIES].sort((a, b) => OPPORTUNITY_CATEGORY_PRIORITY.indexOf(a.id) - OPPORTUNITY_CATEGORY_PRIORITY.indexOf(b.id)).map(({ id, label }) => (
-          <button key={id} type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={filters.category === id ? "page" : undefined}
-            className={filters.category === id ? styles.activeCategory : undefined}
-            onClick={() => updateFilters({ ...filters, category: id })}>
-            {label} <span>({coverage.byCategory[id]})</span>
-          </button>
-        ))}
-        <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={filters.category === "vestibular" ? "page" : undefined}
-          className={filters.category === "vestibular" ? styles.activeCategory : undefined}
-          onClick={() => updateFilters({ ...filters, category: "vestibular" })}>
-          Ingresso por vestibular <span>({coverage.byCategory.vestibular})</span>
-        </button>
-      </nav>
-
-      <div className={styles.jobShortcuts} role="group" aria-label="Filtros rápidos de empregos">
-        <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={!filters.kind && !filters.workplace && !filters.brazilJobs}
-          onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "all"))}>Todos os tipos</button>
-        <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.kind === "Emprego" && !filters.workplace && !filters.brazilJobs}
-          onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "jobs"))}>Empregos</button>
-        <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.kind === "Emprego" && filters.workplace === "remote" && filters.brazilJobs === true}
-          onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "remote-brazil"))}>Empregos remotos para o Brasil</button>
-      </div>
+      {memberControls ? <details className={styles.quickFilters}>
+        <summary>Categorias e tipos{selectedCategory ? ` · ${selectedCategory}` : ""}</summary>
+        {quickFilters}
+      </details> : quickFilters}
 
       <div className={styles.filterToolbar}>
         <button
@@ -382,7 +395,8 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
       </div>
 
       {!management && !editorialFeed ? <p className={styles.previewCount}><Link href="/membros/entrar?next=%2Fmembros%2Foportunidades">Entre na comunidade para continuar explorando o Radar.</Link></p> : null}
-      <div id="opportunity-results">
+      {memberControls && locationNotice}
+      <div id="opportunity-results" aria-busy={memberControls && updating || undefined}>
       {entries.length > 0 ? (
         <div className={styles.grid}>
           {entries.slice(0, visibleLimit).map((entry) => entry.type === "admission"

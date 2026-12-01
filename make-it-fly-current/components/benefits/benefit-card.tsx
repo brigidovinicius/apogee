@@ -20,7 +20,7 @@ export function BenefitCard({ benefit, validity, detailSearch = "" }: { benefit:
       </div>
 
       <div className={styles.offerBody}>
-        <h3><PartnerMark partner={benefit.partner} offerId={benefit.id} /><Link href={href}>{benefit.name}</Link></h3>
+        <h3><PartnerMark partner={benefit.partner} offerId={benefit.id} />{benefit.name}</h3>
         {benefit.description !== benefit.name && <p className={styles.description}>{benefit.description}</p>}
         {benefit.eligibility && <p className={styles.condition}><strong>Quem pode resgatar</strong>{benefit.eligibility}</p>}
         {benefit.provider_access !== "unconfirmed" && <p className={styles.access}>{PROVIDER_ACCESS_LABELS[benefit.provider_access]}</p>}
