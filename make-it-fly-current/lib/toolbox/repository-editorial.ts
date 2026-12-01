@@ -200,6 +200,114 @@ const editorial: Record<string, Omit<RepositoryEditorial, "media"> & { media?: O
       demo: "https://www.openui.com/demo/openui-vs-json",
     },
   },
+  "8d53fda36836c7b41db3b6c81225f7e42d7f7b01e603094d460cc667ac3ddeb7": {
+    title: "Monte dashboards interativos com filtros em Python",
+    media: {
+      alt: "Painel do Vizro com filtros, um gráfico de dispersão e barras por categoria",
+      caption: "Gráficos e filtros em um painel interativo",
+      source: "/blob/main/.github/images/basic_dashboard.png",
+      demo: "https://huggingface.co/spaces/vizro/demo-first-dashboard",
+    },
+  },
+  "1701a351fbf837076e7acd8b737d77917a5e9ebbe2867b2a3cede4f861721217": {
+    title: "Transforme planilhas do Excel em dados para sua IA",
+    media: {
+      alt: "Planilha de exemplo com tabela de vendas, gráfico de linhas e fluxograma",
+      caption: "Planilha com tabela, gráfico e fluxograma",
+      source: "/blob/main/docs/assets/demo_sheet.png",
+      demo: "https://github.com/harumiWeb/exstruct#example-1-excel-structuring-demo",
+    },
+  },
+  "0252593605e4724034b64dce39864a938d7b79636dc4347771b1ba0f4f836ba8": {
+    title: "Crie slides a partir de uma ideia e exporte para PowerPoint",
+    media: {
+      alt: "Apresentação com páginas em grade, incluindo diagramas e exemplos de programação",
+      caption: "Páginas geradas para uma apresentação",
+      source: "https://github.com/user-attachments/assets/d58ce3f7-bcec-451d-a3b9-ca3c16223644",
+      demo: "https://github.com/Anionex/banana-slides/issues/2",
+    },
+  },
+  "20b6eceace5827af4cf0dc219f547722ec62e3b7df9b9cf25e4a0c200d7c9835": {
+    title: "Transforme cliques no navegador em tutoriais ilustrados",
+    media: {
+      alt: "Publicação da extensão Mimik mostrando a gravação de três passos sobre uma planilha",
+      caption: "Registro de etapas durante a navegação",
+      source: "https://addons.mozilla.org/en-US/firefox/addon/mimik/",
+      demo: "https://github.com/westpoint-io/mimik#-demo",
+    },
+  },
+  "f7899f56f949f1242cedf728199d221520a8e40a75c191261b02b9fa1931c71b": {
+    title: "Crie protótipos em HTML e teste as interações no navegador",
+    media: {
+      alt: "Protótipo oficial de um painel para acompanhar a preparação de uma versão",
+      caption: "Painel de acompanhamento feito em HTML",
+      source: "https://www.effectivehtml.com/examples/release-readiness/prototype.html",
+      demo: "https://www.effectivehtml.com/examples",
+    },
+  },
+  "bc2c9aefe5d588bca3efa37af6cda66cada52c3a1e57309b436c68642a8314de": {
+    title: "Gere modelos 3D em código a partir de uma imagem",
+    media: {
+      alt: "Ilha tropical com cabana, vegetação e água renderizada em Three.js",
+      caption: "Ilha tropical da galeria de modelos 3D",
+      source: "https://img2threejs.io/#/demo/tropical-island",
+      demo: "https://img2threejs.io/",
+    },
+  },
+  "8a389ed04b72c2633dfa4de441ce7576d79a99f7e240ce3e03ba732a8426ff8a": {
+    title: "Gere diagramas que sua equipe pode editar no draw.io",
+    media: {
+      alt: "Diagrama de arquitetura com interfaces, serviços, fila e bancos de dados",
+      caption: "Arquitetura de microsserviços gerada por texto",
+      source: "/blob/main/assets/microservices-example.png",
+      demo: "https://github.com/Agents365-ai/drawio-skill/tree/main/examples/architecture-studio",
+    },
+  },
+  "5d047e0605ef175e1ead275bc60bc5628c79938d8b058baf1244a2da9bdf23f7": {
+    title: "Gere faturas e relatórios em PDF com React",
+    media: {
+      alt: "Fatura de exemplo renderizada pelo pdfcn, com linhas de cobrança e total",
+      caption: "Detalhe da fatura gerada em PDF",
+      source: "https://www.pdfcn.dev/api/pdf/takumi?name=invoice-classic",
+      demo: "https://www.pdfcn.dev/docs/blocks/takumi/invoice-classic",
+    },
+  },
+  "76b28e516101a57d3d94808581db91895464b60491ee34e5a5b0c13b9bf4b49c": {
+    title: "Crie uma wiki local que a sua IA pode consultar",
+    media: {
+      alt: "Editor do OpenKnowledge com o assistente e as notas de um lançamento lado a lado",
+      caption: "Editor de notas com assistente de IA",
+      source: "/blob/main/assets/hero.webp",
+      demo: "https://openknowledge.ai/",
+    },
+  },
+  "7d90bc77f107a7ae02e9edb0db3fe54b589e6829a9b2af919dd217ad542c1828": {
+    title: "Grave tela e câmera para demonstrar seu produto",
+    media: {
+      alt: "Aplicativo Cap com opções de tela, câmera e microfone antes de iniciar a gravação",
+      caption: "Seleção de tela e câmera para uma gravação",
+      source: "/blob/main/apps/web/public/landing-cover.png",
+      demo: "https://cap.so/",
+    },
+  },
+  "a0c8b147eaccf3af5da562197f204d5a923cd02e6a7536feb876ee765759d785": {
+    title: "Dite texto nos seus aplicativos com transcrição local",
+    media: {
+      alt: "Documento de texto preenchido por ditado durante a demonstração do Handy",
+      caption: "Ditado preenchendo um documento",
+      source: "https://handy.computer/handy-video.mp4",
+      demo: "https://handy.computer/",
+    },
+  },
+  "0dfc7e0da91cddeebb12eea4888c1e4a6f1a1a51d9e814208846da11aab9fd36": {
+    title: "Transforme um esquema SQL em diagrama de tabelas",
+    media: {
+      alt: "Arte oficial com duas tabelas de usuários e pedidos ligadas em um diagrama",
+      caption: "Relação entre as tabelas de usuários e pedidos",
+      source: "https://sqltoerdiagram.com/og.png",
+      demo: "https://sqltoerdiagram.com/",
+    },
+  },
 };
 
 export function repositoryEditorial(url: string): RepositoryEditorial | undefined {
