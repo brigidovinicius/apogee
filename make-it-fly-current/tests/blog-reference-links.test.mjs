@@ -36,4 +36,11 @@ test('public and member rendering link inline references, credit URLs and source
  assert.doesNotMatch(html,/>\[1\]<|Fontes:\n/);
  assert.match(html,/>NASA<\/a>/);
  assert.match(html,/data-blog-article-sources/);
+  post.body='Introdução com ## texto literal.\r\n## Como funciona\r\nDetalhes da primeira seção.\r\n\r\n## O que observar <em>\r\n\r\nParágrafo com crédito [1].\r\n\r\nFontes:\r\n[1] NASA — '+nasa;
+  for (const member of [false, true]) {
+    const article = renderToStaticMarkup(await load('components/blog/blog-article.tsx').BlogArticle({ params: Promise.resolve({ slug: 'test' }), member }));
+    assert.match(article, /<p>Introdução com ## texto literal\.<\/p><h2>Como funciona<\/h2><p>Detalhes da primeira seção\.<\/p>/);
+    assert.match(article, /<h2>O que observar &lt;em&gt;<\/h2>/);
+    assert.match(article, /<h2 id="article-sources">Fontes<\/h2>/);
+  }
 });

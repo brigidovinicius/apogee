@@ -25,6 +25,7 @@ async function fixture(overrides = {}) {
   delete process.env.SUPABASE_SECRET_KEY;
   process.env.SUPABASE_URL = "invalid";
   process.env.BETTER_AUTH_SECRET = "test-auth-secret-longer-than-32-characters";
+  process.env.BETTER_AUTH_URL = origin;
   process.env.APPLICATION_HOSTING_PROVIDER = "caddy";
   const calls = [];
   const rows = new Map();
@@ -38,17 +39,18 @@ async function fixture(overrides = {}) {
   const gallery = await load("gallery", {
     "./admin-auth": await load("admin-auth"), "./instagram": await load("instagram"),
     "./gallery-pagination": await load("gallery-pagination"), "./gallery-repository": repository,
+    "@/lib/members/mail": await load("members/mail"),
   });
   return { gallery, calls, rows };
 }
-async function uploadRequest({ anonymous = false, mime = "image/webp", length, consent = true } = {}) {
+async function uploadRequest({ anonymous = false, mime = "image/webp", length, consent = true, requestOrigin = origin } = {}) {
   const image = sharp({ create: { width: 160, height: 120, channels: 3, background: "#aabbcc" } });
   const original = await (mime === "image/jpeg" ? image.jpeg() : image.webp()).toBuffer();
   const form = new FormData();
   form.append("photo", new File([original], "photo", { type: mime }));
   form.append("author", "Pessoa Teste"); form.append("instagram", "https://www.instagram.com/pessoa.teste/");
   form.append("anonymous", String(anonymous)); form.append("consent", String(consent));
-  return new Request(`${origin}/api/gallery`, { method: "POST", headers: { origin, ...(length ? { "content-length": length } : {}) }, body: form });
+  return new Request(`${requestOrigin}/api/gallery`, { method: "POST", headers: { origin, ...(length ? { "content-length": length } : {}) }, body: form });
 }
 function deleteRequest(photoId = id, token) {
   return new Request(`${origin}/api/gallery/admin`, { method: "DELETE", headers: { origin, "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ id: photoId }) });
@@ -60,14 +62,21 @@ test("Instagram credit accepts handles/profile links and rejects other destinati
 });
 test("cross-origin uploads fail before PostgreSQL access or signing configuration", async () => {
   const { gallery, calls } = await fixture(); delete process.env.BETTER_AUTH_SECRET;
-  const response = await gallery.uploadCommunityPhoto(new Request(`${origin}/api/gallery`, { method: "POST", headers: { origin: "https://other.example" }, body: "bad" }));
-  assert.equal(response.status, 403); assert.equal(calls.length, 0);
+  for (const headers of [{}, { origin: "http://web:3000" }, {
+    origin: "https://other.example", "x-forwarded-host": "other.example",
+  }, { origin, "sec-fetch-site": "cross-site" }]) {
+    const request = new Request("http://web:3000/api/gallery", { method: "POST", headers, body: "bad" });
+    assert.equal((await gallery.uploadCommunityPhoto(request)).status, 403);
+    assert.equal(request.bodyUsed, false);
+  }
+  assert.equal(calls.length, 0);
 });
 test("PostgreSQL upload saves processed WebP and credits atomically, with no Supabase requests", async () => {
   const { gallery, calls } = await fixture();
   const previous = globalThis.fetch; globalThis.fetch = () => { throw new Error("External storage must not be contacted"); };
   try {
-    const response = await gallery.uploadCommunityPhoto(await uploadRequest()); assert.equal(response.status, 201);
+    const response = await gallery.uploadCommunityPhoto(await uploadRequest({ requestOrigin: "http://web:3000" }));
+    assert.equal(response.status, 201);
     const photo = (await response.json()).photo;
     assert.equal(photo.author, "Pessoa Teste"); assert.equal(photo.instagram, "pessoa.teste");
     assert.equal(photo.anonymous, false); assert.equal(photo.src, `/galeria/fotos/${photo.id}.webp`);
