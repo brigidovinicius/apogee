@@ -96,6 +96,7 @@ try{
     assert.deepEqual(await sources(),enabled);
     const [reference]=await admin`select definition->>'path_prefix' as path_prefix from blog_worker.research_reference where id='ARTICLE_REF03'`;
     assert.equal(reference.path_prefix,'/tecmundo/');
+    assert.equal((await admin`select count(*)::int as n from blog_worker.migration where version=21`)[0].n,1);
   });
 
   await check('free-credit authorization diagnostics are read-only and never reserve API calls',async()=>{
@@ -127,7 +128,6 @@ try{
     assert.ok(rows.every(r=>r.definition.enabled&&r.definition.content_approved&&r.definition.rights_reference.includes('sem reprodução integral')));
     const [privileges]=await runtime`select has_table_privilege(current_user,'blog_worker.research_reference','SELECT') as read,has_table_privilege(current_user,'blog_worker.research_reference','UPDATE') as write`;
     assert.deepEqual(privileges,{read:true,write:false});
-    assert.equal((await admin`select max(version)::int as version from blog_worker.migration`)[0].version,20);
     assert.ok((await runtime`select definition from blog_worker.research_reference where id='ARTICLE_PRIMARY_MICROSOFT_EDUCATION'`)[0].definition.article_hosts.includes('support.microsoft.com'));
   });
   await check('STE editorial references are available without enabling feeds, modifying prior settings or expanding runtime grants',async()=>{
