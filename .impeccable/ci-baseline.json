@@ -13,11 +13,6 @@
       "snippet": "bg-clip-text + bg-gradient"
     },
     {
-      "antipattern": "side-tab",
-      "file": "make-it-fly-current/components/workshop-voucher/form.module.css",
-      "snippet": ".row[data-released] — border-inline-start 4px stripe on a row or cell (left edge)"
-    },
-    {
       "antipattern": "gradient-text",
       "file": "make-it-fly-current/public/design-system/apogee.css",
       "snippet": "background-clip: text + gradient"

@@ -94,7 +94,7 @@
 }
 
 .row[data-released] {
-  border-inline-start: 4px solid var(--ap-accent, Highlight);
+  background: var(--ap-section, Canvas);
 }
 
 .row .form {
@@ -115,6 +115,10 @@
 
 .status {
   font-weight: 600;
+}
+
+.row[data-released] .status {
+  color: var(--ap-accent, LinkText);
 }
 
 .search:focus-visible,
