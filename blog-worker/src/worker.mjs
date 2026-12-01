@@ -17,9 +17,10 @@ export function sitemapItems(body,source){
   for(const m of body.matchAll(/<url>([\s\S]*?)<\/url>/g)){
     const loc=m[1].match(/<loc>\s*([^<\s]+)\s*<\/loc>/)?.[1],lastmod=m[1].match(/<lastmod>\s*([^<\s]+)\s*<\/lastmod>/)?.[1];
     if(!loc||!lastmod)continue;let u;try{u=new URL(loc.replaceAll('&amp;','&'));}catch{continue;}
-    const slug=u.pathname.slice(source.path_prefix.length).replace(/\/$/,'');
-    if(!u.pathname.startsWith(source.path_prefix)||!slug||slug.includes('/'))continue;
-    const title=decodeURIComponent(slug).replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
+    if(!u.pathname.startsWith(source.path_prefix))continue;
+    const slug=source.path_prefix==='/'?u.pathname.slice(1).replace(/\/$/,''):u.pathname.slice(source.path_prefix.length).replace(/\/$/,'');
+    if(!slug||(source.path_prefix!=='/'&&slug.includes('/')))continue;
+    const title=decodeURIComponent(slug.split('/').pop()||slug).replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
     items.push({title:title.charAt(0).toUpperCase()+title.slice(1),link:u.href,isoDate:lastmod,guid:u.href});
   }
   return items;
@@ -30,7 +31,7 @@ export function validateSources(sources) {
     if(!/^[A-Z0-9_-]{1,40}$/.test(s.id??'') || typeof s.enabled!=='boolean' || typeof s.feed_content_approved!=='boolean'
       || !CATEGORIES[s.editoria] || !SOURCE_TYPES.includes(s.type) || !Number.isInteger(s.interval_minutes)||s.interval_minutes<60||s.interval_minutes>1440
       || (s.weight!==undefined&&(!Number.isInteger(s.weight)||s.weight<-50||s.weight>50))
-      || (s.type==='sitemap'&&(typeof s.path_prefix!=='string'||!/^\/[a-z0-9/_-]{1,80}\/$/.test(s.path_prefix)))
+      || (s.type==='sitemap'&&(typeof s.path_prefix!=='string'||!/^\/([a-z0-9/_-]{1,80}\/)?$/.test(s.path_prefix)))
       || !Array.isArray(s.article_hosts)||!s.article_hosts.length||s.article_hosts.some(h=>typeof h!=='string'||!/^[a-z0-9.-]+\.[a-z]+$/.test(h))
       || !Array.isArray(s.keywords)||s.keywords.length>30||s.keywords.some(x=>typeof x!=='string'||!x||x.length>100))fail('invalid_source');
     allowedUrl(s.url,s.article_hosts);
