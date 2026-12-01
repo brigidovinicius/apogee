@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {explainerCatalog,validateExplainerCatalog,explainerWindowOpen,nextExplainer,automaticExplainerDossier,explainerExcerpt,explainerRecoveryEligible,explainerEvidenceHash,expandExplainerSources} from '../src/explainers.mjs';
+import {explainerCatalog,validateExplainerCatalog,explainerWindowOpen,nextExplainer,automaticExplainerDossier,explainerExcerpt,explainerRecoveryEligible,explainerEvidenceHash,expandExplainerSources,explainerSupply} from '../src/explainers.mjs';
 import {validateDossier,assessDossier,scopeVerified,buildComparisonRequest,comparisonPrompt,explainerOverlap,validateComparison,isEvidenceGapClaim} from '../src/corroboration.mjs';
 import {buildRequest,cmsDraft,validateArticle} from '../src/editorial.mjs';
 import {validatePolicy,hash} from '../src/policy.mjs';
@@ -193,4 +193,19 @@ test('Intel public support body excludes menus and product recommendations',()=>
   const html=`<h1>Public GPU guide</h1><div id="articleSFBody" data-component="articleSFBody">${prose}</div><div>${'Unrelated product list. '.repeat(100)}</div>`;
   assert.equal(extractArticle(html,'https://www.intel.com/content/www/us/en/support/articles/000057824/graphics.html').text,prose.trim());
   assert.throws(()=>extractArticle(html,'https://other.org/guide'),/research_article_missing/);
+});
+test('explainer supply reports an exhausted curated catalog instead of only process health',()=>{
+  const plans=explainerCatalog.slice(0,4);
+  const fresh=explainerSupply(plans,[]);
+  assert.deepEqual({catalog:fresh.catalog,untried:fresh.untried,exhausted:fresh.exhausted},{catalog:4,untried:4,exhausted:false});
+  const used=[
+    {explainer_key:plans[0].key,post_id:101,first_attempt_day:'2026-11-25',has_dossier:true},
+    {explainer_key:plans[1].key,post_id:null,first_attempt_day:'2026-11-25',has_dossier:true,reason:'critical_fact_unresolved',attempts:3,comparisons:3,format_failures:0,pending:false,text_attempts:false,assessment:{eligible:false}},
+    {explainer_key:plans[2].key,post_id:102,first_attempt_day:'2026-11-26',has_dossier:true},
+    {explainer_key:plans[3].key,post_id:null,first_attempt_day:'2026-11-27',has_dossier:true,reason:'operator_hold',attempts:1,comparisons:1,format_failures:0,pending:false,text_attempts:false,assessment:{eligible:false}},
+  ];
+  const s=explainerSupply(plans,used);
+  assert.equal(s.untried,0);assert.equal(s.published,2);assert.equal(s.held,2);assert.equal(s.recoverable,0);assert.equal(s.exhausted,true);
+  const partial=explainerSupply(plans,used.slice(0,2));
+  assert.equal(partial.untried,2);assert.equal(partial.exhausted,false);
 });
