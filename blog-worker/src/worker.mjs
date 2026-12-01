@@ -5,6 +5,8 @@ import {allowedUrl,getFeed} from './http.mjs';
 import {normalizeItem,cleanText} from './editorial.mjs';
 import {dealTitle} from './deals.mjs';
 import {DEFAULT_OPENAI_CONFIG,validateOpenAIConfig,apiOperationPolicy,API_FALLBACK_REASONS,GOOGLE_FALLBACK_REASONS} from './openai-routing.mjs';
+import {focusedEditorial} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
+import {desksToReplenish} from './supply.mjs';
 
 // Curated catalog (2026-11-30): official/primary channels plus independent
 // outlets for the pair check. Sitemaps cover official newsrooms without RSS.
@@ -104,12 +106,15 @@ export async function tick({store,config,identity,provider,apiProvider,download}
   const storage=await store.maintenance();
   const collection=storage.capture_allowed?await collect({store,sources,download}):{sources:0,created:0,duplicate:0,failed:0,reason:'storage_cap'};
   let research={prepared:0};
+  let replenishmentDesks=null;
   async function generate(){
     if(command?.kind==='collect')return {collection,generation:{status:'idle'}};
     if(!config.policy.generation_enabled)return {collection,generation:{status:'blocked',reason:'generation_disabled'}};
     if(config.policy.operator_commands_only && !command)return {collection,generation:{status:'idle',reason:'waiting_for_editor'}};
     if(!provider&&!apiProvider)return {collection,generation:{status:'blocked',reason:'credentials_missing'}};
-    const options={...config,sources,identity,candidateId:command?.candidate_id??null};
+    const automaticGoogle=!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only;
+    const protectReserve=automaticGoogle&&focusedEditorial(config.policy)&&!!store.editorialReserve;
+    const options={...config,sources,identity,candidateId:command?.candidate_id??null,protectReserve};
     async function perform(method){
       const kind=method==='reserveComparison'?'comparison':method==='reserveImage'?'image':'text';
       const optional=options.candidateId&&config.openai?.enabled&&config.policy.provider==='google_subscription';
@@ -147,8 +152,11 @@ export async function tick({store,config,identity,provider,apiProvider,download}
         return {...completed,...(fallbackReason?{fallback_from:fallbackFrom,fallback_reason:fallbackReason}:{}),...(lane==='api'?{provider:'openai_api'}:{})};
       }
     }
-    let automatic=!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only&&store.nextAutomaticWork?await store.nextAutomaticWork(config.policy):null;
-    if(!automatic&&!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only&&store.prepareAutomaticResearch){
+    const reserve=protectReserve?await store.editorialReserve():null;
+    if(reserve)replenishmentDesks=desksToReplenish(reserve.stock);
+    let automatic=automaticGoogle&&store.nextAutomaticWork
+      ?await store.nextAutomaticWork(config.policy,{reserve,allowText:!replenishmentDesks?.length}):null;
+    if(!automatic&&automaticGoogle&&store.prepareAutomaticResearch&&(!reserve||replenishmentDesks.length)){
       let researchPolicy=config.policy,googleResearchError=null;
       try{if(store.checkResearchBudget)await store.checkResearchBudget(comparisonReservationPolicy(config.policy));}
       catch(error){
@@ -163,10 +171,13 @@ export async function tick({store,config,identity,provider,apiProvider,download}
         try{await store.checkAPIResearchBudget(config,identity);researchPolicy=apiOperationPolicy(config.policy,config.openai,'comparison');}
         catch(apiError){if(!(apiError instanceof Blocked))throw apiError;if(googleResearchError)return {collection,research,generation:{status:'blocked',reason:apiError.code}};}
       }else if(googleResearchError)return {collection,research,generation:{status:'blocked',reason:googleResearchError.code}};
-      if(storage.capture_allowed)research=await store.prepareAutomaticResearch(researchPolicy);
-      automatic=store.nextAutomaticWork?await store.nextAutomaticWork(config.policy):null;
+      if(storage.capture_allowed)research=await store.prepareAutomaticResearch(researchPolicy,{replenishmentDesks});
+      automatic=store.nextAutomaticWork?await store.nextAutomaticWork(config.policy,{reserve}):null;
     }
-    if(!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only&&store.nextAutomaticWork&&!automatic)return {collection,research,generation:{status:'idle',reason:'waiting_for_evidence'}};
+    if(automaticGoogle&&store.nextAutomaticWork&&!automatic){
+      const reason=reserve&&replenishmentDesks.length?'editorial_reserve_refilling':'waiting_for_evidence';
+      return {collection,research,generation:{status:'idle',reason}};
+    }
     if(automatic)options.candidateId=automatic.candidateId;
     const generation=await perform(automatic?.method??(command?.kind==='compare'?'reserveComparison':'reserve'));
     // At most one metered operation in an automatic tick. Pending covers have priority on the next tick.
@@ -182,9 +193,10 @@ export async function tick({store,config,identity,provider,apiProvider,download}
     // cached comparisons or consume a second network cycle after research.
     if(!command&&storage.capture_allowed&&config.policy.generation_enabled&&config.policy.provider==='google_subscription'
       &&config.policy.automatic_explainers_enabled&&store.prepareRenewableResearch
+      &&(!replenishmentDesks||replenishmentDesks.length)
       &&!research?.prepared&&!research?.requests&&['idle','blocked'].includes(generated.generation?.status)){
       let discovery;
-      try{discovery=await store.prepareRenewableResearch(config.policy,{discoveryOnly:true});}
+      try{discovery=await store.prepareRenewableResearch(config.policy,{discoveryOnly:true,replenishmentDesks});}
       catch(error){discovery={prepared:0,kind:'reference_discovery',reason:error instanceof Blocked?error.code:'research_source_unavailable'};}
       if(discovery){research=discovery;generated.research=research;}
     }

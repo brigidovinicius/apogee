@@ -1,16 +1,23 @@
 import {FOCUS_TARGETS,focusPool} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
 
 const RESERVE_DAYS=2;
+const REPLENISH_BEFORE_MS=12*60*60*1000;
 
-export function supplyStatus(approvedRows){
+export function supplyStatus(approvedRows,at=new Date()){
   const counts=new Map();
   for(const row of approvedRows){
     const key=focusPool(row);
-    if(key)counts.set(key,(counts.get(key)??0)+row.count);
+    if(!key)continue;
+    const desk=counts.get(key)??{approved:0,lasting:0};
+    const count=row.count??1;
+    desk.approved+=count;
+    if(!row.expires_at||+new Date(row.expires_at)>+at+REPLENISH_BEFORE_MS)desk.lasting+=count;
+    counts.set(key,desk);
   }
   const by_editoria=FOCUS_TARGETS.map(({key,label,target})=>{
-    const approved=counts.get(key)??0,minimum=target*RESERVE_DAYS;
-    return {key,label,approved,minimum,deficit:Math.max(0,minimum-approved)};
+    const {approved,lasting}=counts.get(key)??{approved:0,lasting:0};
+    const minimum=target*RESERVE_DAYS;
+    return {key,label,approved,minimum,deficit:Math.max(0,minimum-approved),lasting};
   });
   const approvable=by_editoria.reduce((sum,desk)=>sum+desk.approved,0);
   const needed=by_editoria.reduce((sum,desk)=>sum+desk.minimum,0);
@@ -19,4 +26,15 @@ export function supplyStatus(approvedRows){
   return {approvable,needed,by_editoria,level,
     alert:shortages.length?{code:level==='empty'?'supply_exhausted':'supply_below_reserve',
       approvable,needed,deficit:Math.max(0,needed-approvable),by_editoria:shortages}:null};
+}
+
+export function desksToReplenish(stock){
+  const belowFloor=stock.by_editoria.filter(desk=>desk.lasting<desk.minimum);
+  const desks=belowFloor.length?belowFloor:stock.by_editoria.filter(desk=>desk.lasting===desk.minimum);
+  return desks.map(desk=>desk.key);
+}
+
+export function canUseApprovedTopic(stock,topic){
+  const desk=stock.by_editoria.find(row=>row.key===focusPool(topic));
+  return stock.level==='ok'&&!!desk&&desk.approved>desk.minimum;
 }

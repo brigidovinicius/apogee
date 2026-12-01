@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {supplyStatus} from '../src/supply.mjs';
+import {supplyStatus,desksToReplenish,canUseApprovedTopic} from '../src/supply.mjs';
 
 const tech=count=>({category:'tecnologia',subcategory:'software-ferramentas',count});
 const ai=count=>({category:'tecnologia',subcategory:'ia',count});
@@ -35,4 +35,14 @@ test('the alert clears at 20 with all desk floors met and returns as stock is co
   assert.equal(remaining.approvable,19);
   assert.equal(remaining.alert.code,'supply_below_reserve');
   assert.equal(remaining.alert.deficit,1);
+});
+
+test('replenishment starts with each desk at its floor or nearing expiry',()=>{
+  const at=new Date('2026-12-01T17:00:00Z');
+  const stock=supplyStatus([tech(8),{...tech(1),expires_at:'2026-12-02T05:00:00Z'},ai(6),business(7)],at);
+  assert.equal(stock.level,'ok');
+  assert.deepEqual(desksToReplenish(stock),['tecnologia','ia']);
+  assert.equal(canUseApprovedTopic(stock,tech(0)),true);
+  assert.equal(canUseApprovedTopic(stock,ai(0)),false);
+  assert.equal(canUseApprovedTopic(supplyStatus([tech(40),ai(5),business(7)]),tech(0)),false);
 });

@@ -5,9 +5,9 @@ import {explainerCatalog,explainerId,explainerWindowOpen,nextExplainer,automatic
 import {renewableExplainerPlans,storedExplainerPlans,nextReferenceDiscovery,substantiveGuide} from './replenishment.mjs';
 import {apiOperationPolicy} from './openai-routing.mjs';
 import {randomUUID} from 'node:crypto';
-import {baselinePostIds,dailyDraftCap,topicAvailable,extraBatch,focusPool} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
+import {baselinePostIds,dailyDraftCap,topicAvailable,extraBatch,focusPool,focusedEditorial} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
 import {readFile} from 'node:fs/promises';
-import {supplyStatus} from './supply.mjs';
+import {supplyStatus,desksToReplenish,canUseApprovedTopic} from './supply.mjs';
 import {actualUsageCost,assertWindow,cycleCap,fail,hash,periodKeys,selectPrice,usageCost,validateGrant,validatePolicy,validateSubscription,validateSubscriptionBinding,subscriptionUsage,googleUsageLimits,freeCreditStatus,comparisonReservationPolicy} from './policy.mjs';
 import {buildRequest,cacheKey,cmsDraft,validateArticle,ARTICLE_REPAIR_REASONS,SEO_GUIDELINES} from './editorial.mjs';
 import {coverBrief,imageRequest,imageCost,imageUsageCost,selectImagePrice,validateWebp} from './images.mjs';
@@ -230,11 +230,13 @@ export class Store {
       if(n(spent)>=p.daily_budget_micro_usd_cap)fail('daily_budget');
     });
   }
-  async prepareAutomaticExplainer(policy,{read=defaultArticleReader,plans=explainerCatalog,at=new Date()}={}){
+  async prepareAutomaticExplainer(policy,{read=defaultArticleReader,plans=explainerCatalog,at=new Date(),replenishmentDesks=null}={}){
+    if(replenishmentDesks)plans=plans.filter(plan=>replenishmentDesks.includes(focusPool(plan)));
     if(!plans.length||!explainerWindowOpen(policy,at))return null;
     const [control]=await this.sql`select paused from blog_worker.control where singleton=true`;
     if(control?.paused)return null;
-    const usage=await this.productionUsage(this.sql,at,policy),existing=await this.sql`select c.id,c.explainer_key,c.post_id,c.first_attempt_day,c.reason,c.artifact,
+    const usage=replenishmentDesks?[]:await this.productionUsage(this.sql,at,policy);
+    const existing=await this.sql`select c.id,c.explainer_key,c.post_id,c.first_attempt_day,c.reason,c.artifact,
       v.document,v.assessment,v.revision is not null as has_dossier,
       (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind in ('text','comparison')) as attempts,
       (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison') as comparisons,
@@ -288,10 +290,10 @@ export class Store {
       ...(recovering?{recovery_day:day,recovery_tries:candidate.artifact?.research?.recovery_day===day?Number(candidate.artifact.research.recovery_tries??0)+1:1}:{}),next_at:new Date(+at+3600000).toISOString()});
     return {prepared:0,kind:'explainer',reason,requests:budget.used};
   }
-  async prepareRenewableResearch(policy,{read=defaultArticleReader,at=new Date(),discoveryOnly=false,allowDiscovery=true}={}){
+  async prepareRenewableResearch(policy,{read=defaultArticleReader,at=new Date(),discoveryOnly=false,allowDiscovery=true,replenishmentDesks=null}={}){
     if(!policy.automatic_explainers_enabled)return null;
     const [control]=await this.sql`select paused from blog_worker.control where singleton=true`;if(control?.paused)return null;
-    const usage=await this.productionUsage(this.sql,at,policy);
+    const usage=replenishmentDesks?[]:await this.productionUsage(this.sql,at,policy);
     const stored=await this.sql`select explainer_key,artifact from blog_worker.candidate where content_kind='explainer' and post_id is null and explainer_key like 'auto-%' order by created_at desc limit 200`;
     const approved=await this.sql`select id,definition from blog_worker.research_reference where definition->>'enabled'='true' and definition->>'content_approved'='true'`;
     const permitted=url=>{const ref=referenceForUrl(url),definition=approved.find(r=>r.id==='ARTICLE_'+ref?.id)?.definition;return !!definition&&(!definition.allowed_urls||definition.allowed_urls.includes(url));};
@@ -315,10 +317,10 @@ export class Store {
       from blog_worker.candidate c join lateral(select document,assessment from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
       where c.explainer_key like 'auto-%' and c.post_id is null and v.assessment->>'eligible'='false'
         and exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison' and a.day=${periodKeys(at).day}::date and a.state='confirmed' and not coalesce(a.usage->>'not_generated'='true',false)) group by 1`;
-    const options={blockedUrls:held.map(r=>r.url),seedBlockedUrls:blocked.map(r=>r.url),existing,usage,failedTopics,policy,at,approvedReferenceIds:approved.map(r=>r.id)};
+    const options={blockedUrls:held.map(r=>r.url),seedBlockedUrls:blocked.map(r=>r.url),existing,usage,failedTopics,policy,at,replenishmentDesks,approvedReferenceIds:approved.map(r=>r.id)};
     const plans=[...storedExplainerPlans(stored),...renewableExplainerPlans(captures,{...options,allowRefresh:true})].filter(p=>p.urls.every(url=>permitted(url)&&substantiveGuide(captures.find(d=>d.url===url||d.requested_url===url)??{url,title:''})))
       .map(p=>({...p,...(p.additional_sources?{additional_sources:p.additional_sources.filter(s=>permitted(s.url))}:{})}));
-    if(!discoveryOnly&&explainerWindowOpen(policy,at)&&plans.length){const result=await this.prepareAutomaticExplainer(policy,{read,plans,at});if(result)return {...result,renewable:true};}
+    if(!discoveryOnly&&explainerWindowOpen(policy,at)&&plans.length){const result=await this.prepareAutomaticExplainer(policy,{read,plans,at,replenishmentDesks});if(result)return {...result,renewable:true};}
     if(!allowDiscovery)return null;
     // A durable two-minute interval shares the tick's one bounded HTTP cycle.
     // Restarting cannot reset failures, cooldowns, already-used URLs or holds.
@@ -349,8 +351,8 @@ export class Store {
     }
     return {prepared:0,kind:'reference_discovery',renewable:true,reason:reason??'reference_captured',requests:budget.used};
   }
-  async prepareAutomaticNewsRecovery(policy,{read=defaultArticleReader,at=new Date()}={}){
-    const usage=await this.productionUsage(this.sql,at,policy);
+  async prepareAutomaticNewsRecovery(policy,{read=defaultArticleReader,at=new Date(),replenishmentDesks=null}={}){
+    const usage=replenishmentDesks?[]:await this.productionUsage(this.sql,at,policy);
     const rows=await this.sql`select c.*,v.document,v.assessment,v.revision is not null as has_dossier,
       (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind in ('text','comparison')) as attempts,
       (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison') as comparisons,
@@ -361,6 +363,7 @@ export class Store {
       where c.content_kind='news' and c.post_id is null and c.reason in ('compatibility_below_90','critical_fact_unresolved','independence_unverified')
       and c.published_at>${new Date(+at-7*86400000)} order by c.published_at desc limit 50`;
     const candidate=rows.find(c=>explainerRecoveryEligible(c)&&topicAvailable(policy,usage,c.document,at)
+      &&(!replenishmentDesks||replenishmentDesks.includes(focusPool(c.document)))
       &&(!c.artifact?.research?.next_at||Date.parse(c.artifact.research.next_at)<=+at)
       &&!(c.artifact?.research?.recovery_day===periodKeys(at).day&&c.artifact.research.recovery_tries>=3));
     if(!candidate)return null;
@@ -388,10 +391,10 @@ export class Store {
     await this.researchProgress(candidate.id,{stage:reason,topic,recovery_day:day,recovery_tries:progress.recovery_day===day?Number(progress.recovery_tries??0)+1:1,next_at:new Date(+at+3600000).toISOString()});
     return {prepared:0,kind:'news',recovery:true,reason,requests:result?.requests??0};
   }
-  async prepareAutomaticResearch(policy,{read,at=new Date()}={}){
+  async prepareAutomaticResearch(policy,{read,at=new Date(),replenishmentDesks=null}={}){
     const [control]=await this.sql`select paused from blog_worker.control where singleton=true`;
     if(control?.paused)return {prepared:0};
-    const {day}=periodKeys(at),usage=await this.productionUsage(this.sql,at,policy);
+    const {day}=periodKeys(at),usage=replenishmentDesks?[]:await this.productionUsage(this.sql,at,policy);
     const candidates=await this.sql`select * from (select c.*,row_number() over(partition by c.source_id order by c.score desc,c.published_at desc) as source_rank
       from blog_worker.candidate c where c.content_kind='news' and c.post_id is null and c.first_attempt_day is null and c.published_at>now()-interval '7 days'
       and c.reason is distinct from 'source_changed_after_reservation' and c.reason is distinct from 'operator_hold' and c.reason is distinct from 'retention'
@@ -403,7 +406,8 @@ export class Store {
       and d.captured_at>now()-interval '7 days' order by (d.document->>'extraction_method'='public_article') desc nulls last,d.captured_at desc limit 2000`;
     const captures=rows.map(r=>({...r.document,capture_id:r.capture_id,source_id:r.source_id,captured_at:r.captured_at}));
     const ranked=candidates.map((candidate,index)=>({candidate,index,priority:researchPriority(candidate,at)})).filter(v=>v.priority>=0).sort((a,b)=>b.priority-a.priority||a.index-b.index).map(v=>v.candidate);
-    const plan=balancedResearchCandidates(ranked,usage,1000,policy,at);
+    const plan=balancedResearchCandidates(ranked,usage,1000,policy,at)
+      .filter(({topic})=>!replenishmentDesks||replenishmentDesks.includes(focusPool(topic)));
     const due=c=>!c.artifact?.research?.next_at||Date.parse(c.artifact.research.next_at)<=Date.now();
     let publicReadUsed=false,publicReadRequests=0;
     const prepare=async(candidate,topic,{allowNetwork=true,freshOnly=false}={})=>{
@@ -434,14 +438,14 @@ export class Store {
     const history=await this.sql`select artifact->'research'->'topic' as topic,count(*)::int as researched from blog_worker.candidate
       where content_kind='news' and artifact->'research'->>'day'=${day} and artifact->'research'->>'stage' is distinct from 'primary_found'
       and jsonb_typeof(artifact->'research'->'topic')='object' group by 1`;
-    const preferred=await this.prepareAutomaticExplainer(policy,{read,plans:priorityExplainers,at});if(preferred?.prepared||preferred?.requests)return preferred;
+    const preferred=await this.prepareAutomaticExplainer(policy,{read,plans:priorityExplainers,at,replenishmentDesks});if(preferred?.prepared||preferred?.requests)return preferred;
     if(explainerWindowOpen(policy,at)){
       const eligible=explainerCatalog.filter(p=>!p.priority&&(!plan.some(v=>v.topic.category===p.category&&v.topic.subcategory===p.subcategory)
         ||history.some(h=>h.topic.category===p.category&&h.topic.subcategory===p.subcategory&&h.researched>=1)));
       // A cached failure is not a consumed HTTP cycle. Continue to fresh news
       // when a fallback did neither preparation nor a network request.
-      const explainer=await this.prepareAutomaticExplainer(policy,{read,plans:eligible,at});if(explainer?.prepared||explainer?.requests)return explainer;
-      const renewed=await this.prepareRenewableResearch(policy,{read,at,allowDiscovery:false});if(renewed?.prepared||renewed?.requests)return renewed;
+      const explainer=await this.prepareAutomaticExplainer(policy,{read,plans:eligible,at,replenishmentDesks});if(explainer?.prepared||explainer?.requests)return explainer;
+      const renewed=await this.prepareRenewableResearch(policy,{read,at,allowDiscovery:false,replenishmentDesks});if(renewed?.prepared||renewed?.requests)return renewed;
     }
     // After the hybrid window, a topic already researched today gets its
     // explanatory fallback before another news-page enrichment can starve it.
@@ -453,7 +457,7 @@ export class Store {
         return {prepared:0,reason:'research_independent_missing',requests:publicReadRequests};
       }
     }
-    const recovered=await this.prepareAutomaticNewsRecovery(policy,{read,at});if(recovered?.prepared||recovered?.requests)return recovered;
+    const recovered=await this.prepareAutomaticNewsRecovery(policy,{read,at,replenishmentDesks});if(recovered?.prepared||recovered?.requests)return recovered;
     const selected=nextResearchCandidate(plan.filter(({candidate})=>due(candidate)&&(candidate.artifact?.research?.day!==day||Number(candidate.artifact?.research?.tries??0)<3)),history);
     if(!selected)return {prepared:0};
     const {candidate,topic}=selected,tries=candidate.artifact?.research?.day===day?Number(candidate.artifact.research.tries??0)+1:1;
@@ -462,12 +466,15 @@ export class Store {
     await this.researchProgress(candidate.id,{stage:result.reason??'research_independent_missing',topic:result.topic??topic,tries,next_at:new Date(Date.now()+3600000).toISOString()});
     return {prepared:0,reason:result.reason??'research_independent_missing',requests:result.requests??0};
   }
-  async nextAutomaticWork(policy){
+  async nextAutomaticWork(policy,{reserve=null,allowText=true}={}){
     const [image]=await this.sql`select j.candidate_id from blog_worker.image_job j join blog_worker.candidate c on c.id=j.candidate_id
       where j.state='pending' and c.status='draft' and c.reason is distinct from 'source_changed_after_reservation'
       and not exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='image' and not(coalesce(a.provider='openai_api' and a.policy->>'editorial_pipeline'='google_multisource_v1' and a.state='confirmed' and a.charged_micro_usd=0 and a.usage->>'not_generated'='true',false))) order by j.created_at limit 1`;
     if(policy.automatic_image_generation_enabled&&image)return {method:'reserveImage',candidateId:image.candidate_id};
     const at=new Date(),usage=await this.productionUsage(this.sql,at,policy);
+    const replenishmentDesks=reserve?desksToReplenish(reserve.stock):null;
+    const atDraftCap=reserve&&(usage.reduce((sum,row)=>sum+row.day,0)>=dailyDraftCap(policy,at)
+      ||usage.reduce((sum,row)=>sum+row.week,0)>=policy.new_drafts_per_week_cap);
     const rows=await this.sql`select c.id,c.status,c.reason,c.first_attempt_day,v.document,v.assessment,
       v.actor_id='automatic_research_recovery' and exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison' and a.dossier_revision<v.revision) as refreshed_research,
       (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind in ('text','comparison')) as attempts,
@@ -476,23 +483,36 @@ export class Store {
       exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown')) as pending
       from blog_worker.candidate c join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1) v on true
       where c.post_id is null and c.reason is distinct from 'source_changed_after_reservation' and c.reason is distinct from 'operator_hold' and c.published_at>now()-interval '7 days'
+      and (not ${!!reserve} or v.assessment->>'comparison_verified' is distinct from 'true'
+        or c.id=any(${reserve?.topics.map(topic=>topic.id)??[]}::text[]))
       and c.status in ('ready','held','discovered') order by coalesce(c.explainer_key=any(${priorityExplainerKeys}::text[]),false) desc,
         case when c.status='ready' and v.assessment->>'eligible'='true' then 0 when c.reason='comparison_incomplete' and v.assessment->>'comparison_verified'='false' then 1 when c.reason=any(${COMPARISON_FORMAT_ERRORS}::text[]) then 2 else 3 end,c.score desc,c.published_at desc limit 100`;
+    const approved=new Map(reserve?.topics.map(topic=>[topic.id,topic]));
+    let oldest=null;
     for(const c of rows){
-      if(!topicAvailable(policy,usage,c.document,at))continue;
+      if(reserve&&c.pending)continue;
+      const topicOpen=topicAvailable(policy,usage,c.document,at);
       const counted=c.attempt_history.filter(a=>!a.not_generated);
       if(counted.length>=editorialAttemptLimit(policy,c.document,counted))continue;
-      if(c.status==='ready'&&c.assessment.eligible&&c.assessment.comparison_verified)return {method:'reserve',candidateId:c.id};
-      if(!counted.length&&!c.assessment.comparison_verified&&c.document.documents.length>=2&&scopeVerified(c.document))return {method:'reserveComparison',candidateId:c.id};
-      if(c.refreshed_research&&c.attempts<=2&&!c.pending&&c.reason==='comparison_incomplete'&&!c.assessment.comparison_verified&&scopeVerified(c.document))return {method:'reserveComparison',candidateId:c.id};
+      if(c.status==='ready'&&c.assessment.eligible&&c.assessment.comparison_verified){
+        if(!topicOpen)continue;
+        if(!reserve)return {method:'reserve',candidateId:c.id};
+        const topic=approved.get(c.id);
+        if(allowText&&!atDraftCap&&topic&&canUseApprovedTopic(reserve.stock,topic)&&(!oldest||topic.expires_at<oldest.expires_at))oldest=topic;
+        continue;
+      }
+      if(reserve?!replenishmentDesks.includes(focusPool(c.document)):!topicOpen)continue;
+      const comparison={method:'reserveComparison',candidateId:c.id};
+      if(!counted.length&&!c.assessment.comparison_verified&&c.document.documents.length>=2&&scopeVerified(c.document))return comparison;
+      if(c.refreshed_research&&c.attempts<=2&&!c.pending&&c.reason==='comparison_incomplete'&&!c.assessment.comparison_verified&&scopeVerified(c.document))return comparison;
       // One format-only repair. Never repeat a factual rejection or an unknown
       // request. It shares the existing article/day budgets; old receipts stay.
-      if(!c.pending&&c.comparisons===1&&COMPARISON_FORMAT_ERRORS.includes(c.reason)&&c.document.documents.length>=2&&scopeVerified(c.document))return {method:'reserveComparison',candidateId:c.id};
+      if(!c.pending&&c.comparisons===1&&COMPARISON_FORMAT_ERRORS.includes(c.reason)&&c.document.documents.length>=2&&scopeVerified(c.document))return comparison;
     }
-    return null;
+    return oldest?{method:'reserve',candidateId:oldest.id}:null;
   }
   async reserveComparison(options) { return this.reserve({...options,policy:comparisonReservationPolicy(options.policy),kind:'comparison'}); }
-  async reserve({policy,catalog,identity,sources,candidateId=null,kind='text'}) {
+  async reserve({policy,catalog,identity,sources,candidateId=null,kind='text',protectReserve=false}) {
     validatePolicy(policy);
     if(!policy.generation_enabled)fail('generation_disabled');
     return this.sql.begin(async tx=>{
@@ -540,16 +560,27 @@ export class Store {
         }
       }
       const {day,week}=periodKeys(at);
+      const manageReserve=protectReserve&&multisource&&focusedEditorial(editorial);
+      const replenishing=manageReserve&&kind==='comparison';
+      if(manageReserve){
+        const reserve=await this.editorialReserve(at,tx);
+        const desk=focusPool(version.document);
+        if(replenishing){
+          if(!desksToReplenish(reserve.stock).includes(desk))fail('editorial_reserve_full');
+        }else if(!reserve.topics.some(topic=>topic.id===candidate.id)||!canUseApprovedTopic(reserve.stock,version.document)){
+          fail('editorial_reserve_refilling');
+        }
+      }
       let counts;
       if(multisource&&editorial.schema_version===3){
         const usage=await this.productionUsage(tx,at,editorial);
         counts={day:usage.reduce((n,u)=>n+u.day,0),week:usage.reduce((n,u)=>n+u.week,0)};
-        if(!topicAvailable(policy,usage,version.document,at))fail('topic_frequency');
+        if(!replenishing&&!topicAvailable(policy,usage,version.document,at))fail('topic_frequency');
         const [duplicate]=await tx`select a.id from blog_worker.attempt a join blog_worker.dossier_version v on v.candidate_id=a.candidate_id and v.revision=a.dossier_revision
           where a.candidate_id<>${candidate.id} and (v.document->>'event_key'=${version.document.event_key} or (${!isExplainer(version.document)} and coalesce(v.document->'editorial'->>'kind','news')='news' and exists(select 1 from jsonb_array_elements(v.document->'documents') old_doc join jsonb_array_elements(${tx.json(version.document.documents)}::jsonb) new_doc on old_doc->>'url'=new_doc->>'url'))) limit 1`;
         if(duplicate)fail('duplicate_research_event');
       }else [counts]=await tx`select count(*) filter(where first_attempt_day=${day}::date)::int as day,count(*) filter(where first_attempt_week=${week}::date)::int as week from blog_worker.candidate`;
-      if((multisource||!candidate.first_attempt_day)&&(counts.day>=dailyDraftCap(policy,at)||counts.week>=policy.new_drafts_per_week_cap))fail('draft_frequency');
+      if(!replenishing&&(multisource||!candidate.first_attempt_day)&&(counts.day>=dailyDraftCap(policy,at)||counts.week>=policy.new_drafts_per_week_cap))fail('draft_frequency');
 
       const allAttempts=await tx`select * from blog_worker.attempt where candidate_id=${candidate.id} and kind in ('text','comparison')`;
       const attempts=allAttempts.filter(a=>!(hybrid(a.policy)&&a.state==='confirmed'&&n(a.charged_micro_usd)===0&&a.usage?.not_generated===true));
@@ -568,7 +599,8 @@ export class Store {
       if(!google && (n(spent.cycle)+reserve>cycleCap(policy,grant) || n(spent.cycle)+reserve>grant.remaining_micro_usd-(grant.credit_safety_buffer_micro_usd??0)))fail('cycle_budget');
       if(!google && n(spent.day)+reserve>policy.daily_budget_micro_usd_cap)fail('daily_budget');
       if(!google && n(spent.article)+reserve>policy.article_budget_micro_usd_cap_including_all_attempts)fail('article_budget');
-      const id=randomUUID(),recordedPolicy={...policy,...(kind==='comparison'?{comparison_prompt_version:COMPARISON_PROMPT_VERSION}:{}),effective_editorial_attempts_cap:editorialAttemptLimit(editorial,version?.document,attempts)};
+      const id=randomUUID(),recordedPolicy={...policy,...(kind==='comparison'?{comparison_prompt_version:COMPARISON_PROMPT_VERSION}:{}),
+        ...(replenishing?{reserve_replenishment:true}:{}),effective_editorial_attempts_cap:editorialAttemptLimit(editorial,version?.document,attempts)};
       await tx`insert into blog_worker.attempt(id,candidate_id,benefit_id,kind,ordinal,cache_key,request_hash,price,policy,day,week,state,reserved_micro_usd,provider,quota_reserved,dossier_revision,dossier_hash)
         values(${id},${candidate.id},${grant?.id??null},${kind},${allAttempts.filter(a=>a.kind===kind).length+1},${key},${hash(body)},${tx.json(price)},${tx.json(recordedPolicy)},${day},${week},'reserved',${reserve},${google?'google_subscription':'openai_api'},${google?googleUsageLimits(policy,at).reservedTokens:0},${version?.revision??null},${version?.document_hash??null})`;
       await tx`update blog_worker.candidate set first_attempt_day=coalesce(first_attempt_day,${day}::date),
@@ -579,7 +611,7 @@ export class Store {
   async finish(reservation,result) {
     if(reservation.kind==='image')return this.finishImage(reservation,result);
     return this.sql.begin(async tx=>{
-      await lock(tx);
+      const {at}=await lock(tx);
       const [attempt]=await tx`select * from blog_worker.attempt where id=${reservation.id} for update`;
       if(!attempt || attempt.state!=='reserved')fail('stale_completion');
       const [candidate]=await tx`select * from blog_worker.candidate where id=${attempt.candidate_id} for update`;
@@ -626,8 +658,11 @@ export class Store {
           if(suggestion){
             const assessment=assessDossier(suggestion,{comparisonVerified:true});
             if(isExplainer(suggestion)&&assessment.eligible){
+              const reserveIds=attempt.policy.reserve_replenishment
+                ?(await this.editorialReserve(at,tx)).topics.map(topic=>topic.id):[];
               const previous=await tx`select v.document from blog_worker.candidate c join lateral(select document from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1) v on true
-                where c.content_kind='explainer' and c.post_id is not null and c.id<>${candidate.id}`;
+                where c.content_kind='explainer' and c.id<>${candidate.id}
+                  and (c.post_id is not null or c.id=any(${reserveIds}::text[]))`;
               if(explainerOverlap(suggestion,previous.map(v=>v.document))){
                 await tx`update blog_worker.candidate set status='held',reason='explainer_overlap' where id=${candidate.id}`;
                 await tx`update blog_worker.attempt set reason='explainer_overlap' where id=${attempt.id}`;
@@ -783,10 +818,11 @@ export class Store {
     const [{result}]=await this.sql`select blog_worker.schedule_automatic_publication() as result`;
     return result;
   }
-  async editorialStock(at=new Date()){
+  async editorialReserve(at=new Date(),tx=this.sql){
     // The latest dossier and a current comparison must still support generation.
     // Use the same seven-day candidate and 48-hour comparison windows as the worker and publisher.
-    const rows=await this.sql`select v.document->>'category' as category,v.document->>'subcategory' as subcategory,count(*)::int as count
+    const topics=await tx`select c.id,v.document->>'category' as category,v.document->>'subcategory' as subcategory,
+      least(c.published_at+interval '7 days',comparison.finished_at+interval '48 hours') as expires_at
       from blog_worker.candidate c
       join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
       join blog_worker.attempt comparison on comparison.id=v.comparison_attempt_id and comparison.candidate_id=c.id
@@ -796,9 +832,11 @@ export class Store {
         and v.assessment->>'comparison_verified'='true' and (v.assessment->>'percentage')::numeric>=90
         and comparison.kind='comparison' and comparison.state='confirmed' and comparison.reason is null
         and comparison.finished_at between ${at}::timestamptz-interval '48 hours' and ${at}::timestamptz
-        and not exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown'))
-      group by 1,2`;
-    return supplyStatus(rows);
+        and not exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown'))`;
+    return {topics,stock:supplyStatus(topics,at)};
+  }
+  async editorialStock(at=new Date()){
+    return (await this.editorialReserve(at)).stock;
   }
   async recordAutomaticOutcome(result){
     // Operational state only. It cannot pause/resume, change policy or expose a

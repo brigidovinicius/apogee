@@ -76,7 +76,7 @@ export function storedExplainerPlans(existing){
  return plans.slice(0,200);
 }
 
-export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls=blockedUrls,existing=[],usage=[],failedTopics=[],policy=null,at=new Date(),limit=30,allowRefresh=false}={}){
+export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls=blockedUrls,existing=[],usage=[],failedTopics=[],policy=null,at=new Date(),limit=30,allowRefresh=false,replenishmentDesks=null}={}){
  const blocked=new Set(blockedUrls.map(canonical).filter(Boolean)),seen=new Set(),rows=[],referenceCounts=new Map();
  const usedSeeds=new Set(seedBlockedUrls.map(canonical).filter(Boolean));
  const current=d=>d.extraction_version===ARTICLE_EXTRACTION_VERSION&&planningGuide(d,at,DAY);
@@ -85,7 +85,8 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
  for(const d of [...captures].sort((a,b)=>Number(current(b))-Number(current(a))||captureAge(a,at)-captureAge(b,at))){
   const url=canonical(d.url),ref=url&&referenceForUrl(url);
   if(!url||seen.has(url)||blocked.has(url)||blocked.has(canonical(d.requested_url))||!ref||!(fresh(d,at)||allowRefresh&&planningGuide(d,at,30*DAY))||!d.rights_reference||!substantiveGuide(d))continue;
-  const topic=topicFor(d);if(!topic||!topicAvailable(policy,usage,topic,at)||(referenceCounts.get(ref.id)??0)>=80)continue;
+  const topic=topicFor(d);if(!topic||!topicAvailable(policy,usage,topic,at)
+    ||replenishmentDesks&&!replenishmentDesks.includes(focusPool(topic))||(referenceCounts.get(ref.id)??0)>=80)continue;
   referenceCounts.set(ref.id,(referenceCounts.get(ref.id)??0)+1);
   seen.add(url);rows.push({...d,url,ref,current:current(d),tokens:words(subjectTitle(d)),normalizedText:normalize(d.text),fingerprint:fingerprint(d.text),topic});if(rows.length===800)break;
  }
@@ -123,7 +124,8 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
  return plans.sort((a,b)=>b.current-a.current||Number(failedTopics.find(f=>f.pool===focusPool(a.plan))?.failed??0)-Number(failedTopics.find(f=>f.pool===focusPool(b.plan))?.failed??0)).map(v=>v.plan);
 }
 
-export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=[],attemptedUrls=[],approvedReferenceIds=null,isApproved=null,usage=[],policy=null,at=new Date()}={}){
+export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=[],attemptedUrls=[],approvedReferenceIds=null,isApproved=null,usage=[],policy=null,at=new Date(),replenishmentDesks=null}={}){
+ const allowedTopic=topic=>topic&&topicAvailable(policy,usage,topic,at)&&(!replenishmentDesks||replenishmentDesks.includes(focusPool(topic)));
  const seen=new Set([...captures.map(c=>canonical(c.url)),...blockedUrls.map(canonical),...seedBlockedUrls.map(canonical),...attemptedUrls.map(canonical)].filter(Boolean));
  const held=new Set(blockedUrls.map(canonical).filter(Boolean)),used=new Set(seedBlockedUrls.map(canonical).filter(Boolean));
  // Prioritize an observed link that can supply a missing second authorship.
@@ -163,7 +165,7 @@ export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=
   if(isGuidePath(parent.url)&&(parent.extraction_version!==ARTICLE_EXTRACTION_VERSION||+at-checked>=7*DAY)
     &&!attemptedUrls.includes(canonical(parent.url))&&approved(parent.url)){
    const topic=topicFor(parent);
-   if(topic&&topicAvailable(policy,usage,topic,at))consider(owner,{url:canonical(parent.url),topic,parent_url:parent.url,refresh_parent:true,priority:/educacao/.test(owner.role)?80:40});
+   if(allowedTopic(topic))consider(owner,{url:canonical(parent.url),topic,parent_url:parent.url,refresh_parent:true,priority:/educacao/.test(owner.role)?80:40});
   }
   // Historical public links are discovery pointers only. The linked document
   // must still be freshly read before it can support a comparison or article.
@@ -175,7 +177,7 @@ export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=
      ||/(?:^|\/)(?:privacy|terms|login|signup|tag|category|author|feed|search|acknowledg(?:e)?ments?|citing|citations?|faq|glossary|test-your-knowledge|exercises?|quiz|quizzes|credits|advanced-courses)(?:\/|$)/i.test(u.pathname))continue;
    let title;try{title=decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-2).join(' ')).replace(/[-_]/g,' ');}catch{continue;}
    const topic=topicFor({url,title,source_id:'ARTICLE_'+ref.id,text:title});
-   if(!topic||!topicAvailable(policy,usage,topic,at))continue;
+   if(!allowedTopic(topic))continue;
    const educational=/educacao/.test(ref.role),guide=/(?:what-is|what-are|learn|guide|planning|business-plan|marketing|how-to)/i.test(url);
    // A new educational document takes precedence over repeatedly refreshing
    // already consumed parents. Publisher fairness and failed-link cooldowns stay.
