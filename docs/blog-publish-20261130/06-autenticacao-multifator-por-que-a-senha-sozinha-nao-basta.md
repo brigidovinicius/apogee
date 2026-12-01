@@ -10,7 +10,7 @@ seo_description: "Entenda como a autenticação multifator funciona, por que ela
 focus_keyword: "autenticação multifator"
 cover_media_id: null
 url_prevista: https://www.apogee.community/blog/autenticacao-multifator-por-que-a-senha-sozinha-nao-basta
-palavras: 370
+palavras: 402
 ---
 
 # Autenticação multifator: por que a senha sozinha não basta e quais métodos protegem mais
@@ -32,7 +32,7 @@ A agência recomenda buscar métodos resistentes a phishing. Segundo a CISA, a �
 
 Para empresas, a orientação é exigir MFA sempre que possível, em sistemas como e-mail, armazenamento de arquivos e acesso remoto, começando pelas contas de administrador e por quem lida com dados sensíveis. Todo acesso remoto à rede e todo acesso privilegiado devem exigir o segundo fator, e a equipe precisa entender por que o passo extra protege a empresa e os clientes. [2]
 
-As recomendações vêm de um órgão do governo americano e uma das páginas consultadas está no arquivo da CISA; os princípios — combinar fatores e preferir métodos resistentes a phishing — são gerais, mas os recursos disponíveis variam conforme cada serviço. [1] [2]
+As recomendações vêm de um órgão do governo americano e uma das páginas consultadas está no arquivo da CISA: os princípios, combinar fatores e preferir métodos resistentes a phishing, são gerais, mas os recursos disponíveis variam conforme cada serviço. [1] [2]
 
 Fontes:
 [1] More than a Password | CISA — https://www.cisa.gov/MFA (data de publicação não informada) · consulta em 30/11/2026
