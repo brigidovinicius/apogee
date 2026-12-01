@@ -5,11 +5,12 @@ import postgres from 'postgres';
 
 // Integration test for migration 021: simulates the deploy→sync→migrate flow
 // and verifies that curated sources end up enabled=true and are idempotent.
-test.skip('migration 021 enables curated sources after syncPipeline inserts them disabled',async()=>{
+test('migration 021 enables curated sources after syncPipeline inserts them disabled',async()=>{
   const sql=postgres(process.env.PG_URI??'postgres://localhost/blog_worker_test',{max:1});
   try {
     await sql.begin(async tx=>{
       // Set up minimal schema (control, source_catalog, research_reference).
+      await tx`create schema if not exists blog_worker`;
       await tx`drop table if exists blog_worker.source_catalog cascade`;
       await tx`drop table if exists blog_worker.research_reference cascade`;
       await tx`drop table if exists blog_worker.control cascade`;
