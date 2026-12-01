@@ -1,4 +1,5 @@
 import "server-only";
+import { applicationOrigin } from "@/lib/members/mail";
 import { RequestBodyError, readRequestBody, UPLOAD_BODY_TIMEOUT_MS } from "@/lib/request-body";
 
 import { createHmac, randomUUID } from "node:crypto";
@@ -131,7 +132,9 @@ async function boundedFormData(request: Request): Promise<FormData> {
 export async function uploadCommunityPhoto(request: Request): Promise<Response> {
   try {
     const origin = request.headers.get("origin");
-    if (!origin || origin !== new URL(request.url).origin) throw new GalleryError(403, "Origem do envio não autorizada.");
+    if (!origin || request.headers.get("sec-fetch-site") === "cross-site" || origin !== applicationOrigin()) {
+      throw new GalleryError(403, "Origem do envio não autorizada.");
+    }
     const lengthHeader = request.headers.get("content-length");
     const length = lengthHeader === null ? null : Number(lengthHeader);
     if (length !== null && (!Number.isFinite(length) || length < 1 || length > MAX_UPLOAD_BYTES)) throw new GalleryError(413, "A foto preparada excede o limite de 3 MB.");

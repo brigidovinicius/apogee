@@ -4,6 +4,7 @@ import { BrandMark } from "@/components/ui/brand-mark";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { ShareButton } from "@/components/site/share-button";
@@ -55,6 +56,7 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
   const coverCaption = articleMediaCaption(cover?.caption);
   const video = post.videoUrl ? parseVideoUrl(post.videoUrl) : null;
   const { paragraphs, references } = articleContent(post.body);
+  const bodyBlocks = paragraphs.flatMap((paragraph) => paragraph.split(/\n(?=##[ \t]+\S)/));
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title,
     description: post.excerpt, datePublished: date?.toISOString(), dateModified: post.updatedAt.toISOString(),
@@ -77,7 +79,15 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
         <img className={styles.coverImage} src={blogMediaUrl(cover.id)} alt={interfaceText(cover.alt)} width={cover.width} height={cover.height} />
         {coverCaption ? <figcaption><ReferenceText text={coverCaption} references={references} /></figcaption> : null}
       </figure> : null}
-      <article className={styles.articleBody}>{paragraphs.map((paragraph, index) => {
+      <article className={styles.articleBody}>{bodyBlocks.map((paragraph, index) => {
+        const heading = /^##[ \t]+(\S[^\n]*)(?:\n([\s\S]+))?$/.exec(paragraph);
+        if (heading) {
+          const [, title, prose] = heading;
+          return <Fragment key={index}>
+            <h2><ReferenceText text={title.trimEnd()} references={references} /></h2>
+            {prose ? <p><ReferenceText text={prose} references={references} /></p> : null}
+          </Fragment>;
+        }
         const marker = /^\[\[media:([a-f0-9-]{36})\]\]$/.exec(paragraph.trim());
         const image = marker ? mediaById.get(marker[1]) : null;
         const imageCaption = articleMediaCaption(image?.caption);

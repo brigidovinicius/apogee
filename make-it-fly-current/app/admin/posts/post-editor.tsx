@@ -66,8 +66,8 @@ export function PostEditor({ post, media = [] }: { post: BlogPostRow | null; med
       {state.errors?.slug ? <p className={styles.fieldError} id="slug-error">{state.errors.slug}</p> : null}
       <label className={styles.field}>Resumo <textarea name="excerpt" {...errorProps("excerpt")} required minLength={20} maxLength={400} rows={3} defaultValue={state.values?.excerpt ?? post?.excerpt ?? ""} onChange={(event) => updateSeo("excerpt", event.target.value)} placeholder="Uma introdução curta para a listagem do blog" /></label>
       {state.errors?.excerpt ? <p className={styles.fieldError} id="excerpt-error">{state.errors.excerpt}</p> : null}
-      <label className={styles.field}>Artigo <textarea ref={bodyRef} name="body" {...errorProps("body")} required minLength={50} maxLength={60000} rows={18} value={seoDraft.body} onChange={(event) => updateSeo("body", event.target.value)} placeholder="Escreva em texto simples. Separe parágrafos com uma linha em branco." /></label>
-      <p className={styles.help}>Texto simples: linhas em branco criam parágrafos. O conteúdo aparece sem código HTML executável.</p>
+      <label className={styles.field}>Artigo <textarea ref={bodyRef} name="body" {...errorProps("body")} aria-describedby={state.errors?.body ? "body-error body-help" : "body-help"} required minLength={50} maxLength={60000} rows={18} value={seoDraft.body} onChange={(event) => updateSeo("body", event.target.value)} /></label>
+      <p className={styles.help} id="body-help">Separe parágrafos com uma linha em branco. Para criar um subtítulo, escreva <code>## Subtítulo</code> em uma linha própria.</p>
       {state.errors?.body ? <p className={styles.fieldError} id="body-error">{state.errors.body}</p> : null}
       <div className={styles.mediaSection}><div className={styles.sectionHeading}><span>02 / Mídias</span><h2>Imagens do artigo</h2></div>
         {post ? <MediaManager postId={post.id} initialMedia={media} coverId={coverId} onCover={setCoverId} onInsert={insertMedia} /> : <p className={styles.help}>Salve o rascunho para enviar imagens e escolher uma capa.</p>}
