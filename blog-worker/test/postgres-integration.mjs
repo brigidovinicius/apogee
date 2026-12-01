@@ -959,7 +959,7 @@ try{
   const hybridOptions=()=>({...googleOptions(),policy:hybridPolicy});
   // Existing publication/fallback scenarios start after the reserve is filled.
   // New tests below use the unmodified stock query and real fixture receipts.
-  function workerWithFilledReserve(){
+  function workerWithFilledReserve({preparedDossiersOnly=false}={}){
     const worker=new Store(runtime),measure=worker.editorialReserve.bind(worker);
     worker.editorialReserve=async(at,tx)=>{
       const {topics}=await measure(at,tx);
@@ -968,6 +968,10 @@ try{
         {category:'tecnologia',subcategory:'ia',count:6},
         {category:'negocios',subcategory:null,count:6}],at)};
     };
+    if(preparedDossiersOnly){
+      worker.prepareAutomaticResearch=async()=>({prepared:0});
+      worker.prepareRenewableResearch=async()=>null;
+    }
     return worker;
   }
   const hybridAt=(at=new Date())=>{
@@ -1719,10 +1723,10 @@ try{
     const nativeApi=openAIProvider({apiKey:'sk-synthetic-not-a-real-key',identity,fetcher:async()=>{
       apiCalls++;return response({...completion(googleCompleted.text),model:'gpt-6-luna'});
     }});
-    const worker=workerWithFilledReserve();
-    for(let i=0;i<30;i++)await tick({store:worker,identity,provider,apiProvider:nativeApi,config:{policy:focus,sources:[],catalog:[apiPrice()],openai:apiConfig}});
+    const worker=workerWithFilledReserve({preparedDossiersOnly:true}),outcomes=[];
+    for(let i=0;i<30;i++)outcomes.push((await tick({store:worker,identity,provider,apiProvider:nativeApi,config:{policy:focus,sources:[],catalog:[apiPrice()],openai:apiConfig}})).generation);
     assert.equal(apiCalls,2);
-    assert.equal((await store.productionUsage()).reduce((n,r)=>n+r.day,0),10);
+    assert.equal((await store.productionUsage()).reduce((n,r)=>n+r.day,0),10,JSON.stringify(outcomes.map(({status,reason})=>({status,reason}))));
     assert.equal((await admin`select count(*)::int n from blog_worker.publication_receipt`)[0].n,10);
     assert.equal((await admin`select count(*)::int n from public.blog_post where cover_media_id is not null`)[0].n,10);
     const topics=await admin`select topic,count(*)::int n from blog_worker.publication_receipt group by topic order by topic`;
@@ -1752,7 +1756,7 @@ try{
       return response({...completion(text),model:'gpt-6-luna'});
     }});
     const config={policy:focus,sources:[],catalog:[apiPrice(),imgPrice],openai:freeConfig};
-    const worker=workerWithFilledReserve();
+    const worker=workerWithFilledReserve({preparedDossiersOnly:true});
     for(let i=0;i<30;i++)await tick({store:worker,identity,provider:google,apiProvider:api,config});
     assert.equal(googleCalls,0);assert.equal(apiCalls,30);
     assert.equal((await store.productionUsage()).reduce((n,r)=>n+r.day,0),10);
