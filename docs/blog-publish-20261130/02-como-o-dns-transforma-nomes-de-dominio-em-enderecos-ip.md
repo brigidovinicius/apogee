@@ -10,7 +10,7 @@ seo_description: "Entenda como o DNS organiza nomes em uma árvore, o papel de r
 focus_keyword: "DNS"
 cover_media_id: null
 url_prevista: https://www.apogee.community/blog/como-o-dns-transforma-nomes-de-dominio-em-enderecos-ip
-palavras: 399
+palavras: 422
 ---
 
 # Como o DNS transforma nomes de domínio em endereços IP
@@ -22,7 +22,7 @@ palavras: 399
 ```text
 Artigo explicativo · apuração em 30/11/2026.
 
-O DNS (Domain Name System) é um sistema de nomes hierárquico e descentralizado para recursos conectados à internet. Ele mantém uma lista de nomes de domínio e dos recursos associados a eles, como endereços IP. Sua função mais conhecida é traduzir um nome fácil de lembrar, como mozilla.org, para um endereço numérico — processo chamado de consulta DNS. A consulta reversa faz o caminho oposto: parte do IP para descobrir o nome. [1]
+O DNS (Domain Name System) é um sistema de nomes hierárquico e descentralizado para recursos conectados à internet. Ele mantém uma lista de nomes de domínio e dos recursos associados a eles, como endereços IP. Sua função mais conhecida é traduzir um nome fácil de lembrar, como mozilla.org, para um endereço numérico, processo chamado de consulta DNS. A consulta reversa faz o caminho oposto: parte do IP para descobrir o nome. [1]
 
 A especificação clássica do sistema, a RFC 1034, de 1987, divide o DNS em três componentes. O primeiro é o espaço de nomes, organizado como uma árvore, com registros de recursos associados a cada nome. O segundo são os servidores de nomes, programas que guardam informações sobre partes dessa árvore. O terceiro são os resolvedores, programas que buscam essas informações em nome de quem fez a pergunta. [2]
 

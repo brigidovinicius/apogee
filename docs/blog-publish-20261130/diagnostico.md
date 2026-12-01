@@ -111,8 +111,8 @@ A correção foi enviada no PR #228 (`cursor/blog-supply-visibility-20261130`), 
 
 - `blog-worker/src/explainers.mjs`: nova `explainerSupply(plans, existing)` que devolve `{catalog, untried, published, held, recoverable, exhausted}`.
 - `blog-worker/src/store.mjs`: `recordAutomaticOutcome` grava `snapshot.operation.supply` em `blog_worker.control`, para o painel `/admin/posts/pipeline` e para alertas. A query de supply está protegida com try/catch para não derrubar o heartbeat.
-- `blog-worker/test/explainers.test.mjs`: teste novo cobrindo catálogo novo, parcial e esgotado.
-- `npm test` (unit): 193/193 passando.
+- `blog-worker/test/explainers.test.mjs`: teste novo cobrindo catálogo novo, parcial e esgotado. Teste adicional para try/catch de supply.
+- `npm test` (unit): 194/194 passando.
 
 Com os dados de hoje, o snapshot mostraria `untried=0`. O catálogo esgotado ficaria visível e não passaria em silêncio.
 

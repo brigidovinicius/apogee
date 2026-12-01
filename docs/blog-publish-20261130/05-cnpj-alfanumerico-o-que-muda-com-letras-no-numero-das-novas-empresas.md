@@ -10,7 +10,7 @@ seo_description: "Entenda o CNPJ alfanumérico da Receita Federal: as 14 posiç�
 focus_keyword: "CNPJ alfanumérico"
 cover_media_id: null
 url_prevista: https://www.apogee.community/blog/cnpj-alfanumerico-o-que-muda-com-letras-no-numero-das-novas-empresas
-palavras: 319
+palavras: 346
 ---
 
 # CNPJ alfanumérico: o que muda com letras no número das novas empresas
@@ -28,7 +28,7 @@ O número continua com 14 posições. As oito primeiras formam a raiz e passam a
 
 A mudança vale apenas para novas inscrições, a partir de julho de 2026. Os CNPJs já existentes não sofrem alteração: continuam válidos, com os mesmos dígitos verificadores. [1] [2]
 
-O cálculo do dígito verificador segue usando o módulo 11, mas cada caractere passa a ser convertido pelo valor do seu código na tabela ASCII menos 48. Assim, os algarismos mantêm seus valores e as letras recebem números próprios — A vale 17, B vale 18, C vale 19, e assim por diante. [1]
+O cálculo do dígito verificador segue usando o módulo 11, mas cada caractere passa a ser convertido pelo valor do seu código na tabela ASCII menos 48. Assim, os algarismos mantêm seus valores e as letras recebem números próprios: A vale 17, B vale 18, C vale 19, e assim por diante. [1]
 
 O cronograma publicado pela Receita previa a base do CNPJ disponível apenas para consultas das 21h de 23 de julho de 2026 até as 7h de 25 de julho, quando ficaria totalmente indisponível para a etapa final da migração. Os sistemas entrariam em produção às 7h de 27 de julho, e o primeiro CNPJ alfanumérico seria implementado em 31 de julho de 2026. [2]
 

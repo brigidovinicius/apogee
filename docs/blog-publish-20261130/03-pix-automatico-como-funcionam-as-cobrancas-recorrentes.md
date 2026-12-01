@@ -10,7 +10,7 @@ seo_description: "Entenda o fluxo do Pix Automático, os controles do pagador, a
 focus_keyword: "Pix Automático"
 cover_media_id: null
 url_prevista: https://www.apogee.community/blog/pix-automatico-como-funcionam-as-cobrancas-recorrentes
-palavras: 434
+palavras: 484
 ---
 
 # Pix Automático: como funcionam as cobranças recorrentes para empresas e clientes
