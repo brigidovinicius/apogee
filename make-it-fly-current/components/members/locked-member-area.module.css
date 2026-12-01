@@ -18,7 +18,7 @@
 .actions a { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; color: #b9d3ee; text-underline-offset: .25em; }
 .actions .primary { padding: .75rem 1rem; border-radius: .25rem; color: #07182d; background: #b9d3ee; font-weight: 600; text-decoration: none; }
 .actions .primary:hover { background: #d7e7f7; }
-.actions a:focus-visible { outline: 2px solid #b9d3ee; outline-offset: 4px; }
+.actions a:focus-visible { outline: 2px solid var(--apogee-focus-ring); outline-offset: 4px; }
 @media (max-width: 600px) {
   .skeleton { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; padding: .75rem; }
   .card { padding: 1rem; }

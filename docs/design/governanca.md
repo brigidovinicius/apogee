@@ -52,3 +52,28 @@ A referência é o P2 aprovado (`6f3d011`). As duas folhas CSS resultam nos mesm
 Os seis testes da checagem passaram. O detector real confirmou oito achados conhecidos e zero novos, e reprovou uma fixture com um achado novo. O check também comparou 32 pares de contraste, contando os dois temas, e os valores de sombra e movimento do sidecar. A execução local dos handlers do Codex confirmou `PostToolUse` com um achado e `Stop` sem repeti-lo, usando eventos de teste.
 
 O YAML, as permissões e os comandos do workflow foram conferidos localmente. A execução no runner hospedado e o despacho automático dos hooks numa sessão do Codex dependem, respectivamente, de um PR e da revisão de confiança no aplicativo. A validação local desta etapa foi focada na governança e no CSS compartilhado.
+
+## Evidências por rota
+
+Para mudanças de navegação e foco, reproduza o percurso em abas novas do navegador interno com o tema e a largura já aplicados. O [roteiro renderizado](../../make-it-fly-current/tests/browser/rendered-route.mjs) verifica se o primeiro Tab revela o atalho **Pular para o conteúdo**, se Enter chega ao destino e move o foco, e se a rota se ajusta à largura disponível. Ele calcula o contraste entre o título e o fundo sólido mais próximo quando as duas cores são mensuráveis. Para fundos compostos, registre uma avaliação visual e a condição do teste.
+
+No PR, informe o SHA, as rotas e estados conferidos, as larguras, os temas e o resultado. Inclua uma captura para estados significativos, como foco de teclado, carregamento, erro ou recuperação. Para experiências autenticadas, use uma conta fictícia em prévia. O [workflow de design](../../.github/workflows/design-quality.yml) continua validando tokens e achados do detector.
+
+### Amostra renderizada em 1º de dezembro de 2026
+
+A revisão ativa era `65fe198`. O navegador interno registrou 16 combinações de rota, tema e largura. Nas 16, o primeiro Tab trouxe o atalho à tela, Enter moveu o foco para `#experiencia` e a página ficou sem rolagem horizontal. Os valores abaixo são do título principal sobre o fundo computado, iguais a 1280 e 390 px.
+
+| Rota | Tema claro | Tema escuro |
+| --- | ---: | ---: |
+| `/` | 16,14:1 | 16,52:1 |
+| `/blog` | 16,14:1 | 16,52:1 |
+| `/galeria` | 18,12:1 | 18,12:1 |
+| `/membros/oportunidades` | 16,14:1 | 16,52:1 |
+
+A medição cobre o H1 e o atalho de conteúdo. Links, mensagens, campos e estados de interação precisam de avaliação própria conforme a mudança.
+
+O candidato de governança repetiu a amostra com conta fictícia e acrescentou 768 × 900 px. As 24 combinações passaram no roteiro. Os títulos mantiveram os valores da tabela. Em desktop e mobile, nos dois temas, os controles **Abrir filtros de oportunidades**, **Continuar no Radar** e **Já conectou a versão anterior?** receberam foco de teclado com contorno computado.
+
+O Radar, a Trilha e o guia de conexão MCP usam a cor `--apogee-focus-ring` nas regras de contorno que repetiam o azul-claro. Expandir a variável confirma a mesma cor nas cinco declarações migradas. Os contornos específicos de tema continuam definidos pelos seus seletores existentes.
+
+Typecheck, lint, build e 924 testes locais passaram. O lint manteve três avisos conhecidos. O Impeccable 0.1.32 registrou três achados conhecidos, zero novos e zero erros de tokens.
