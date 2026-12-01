@@ -70,32 +70,84 @@
 }
 
 .repositoryHero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(.65rem, 2.5vw, 1.45rem);
-  padding: clamp(1.15rem, 3.5vw, 2.75rem);
-  margin-bottom: 1.1rem;
-  border: 1px solid #507fac;
-  border-radius: var(--ap-panel-radius);
-  background: radial-gradient(ellipse at 92% 5%, #356ba9 0%, transparent 58%), linear-gradient(120deg, #102441, #133f68);
-  color: #f4faff;
+  margin: 0 0 1.15rem;
+  padding-block: clamp(.55rem, 1.5vw, 1.25rem);
 }
-.repositoryHero > svg { margin-top: .3rem; color: #c1e2ff; }
-.repositoryHero h2 { margin: 0; max-width: 26ch; font: 640 clamp(1.4rem, 3.5vw, 2.6rem)/1.12 var(--ap-font); letter-spacing: -.045em; }
-.repositoryHero p { margin: .7rem 0 0; max-width: 58ch; color: #deebfa; line-height: 1.55; }
-.catalogue .repository h3 { margin: .5rem 0 .45rem; }
-.mode {
-  display: inline-flex;
+.repositoryHero h2 {
+  max-width: 27ch;
   margin: 0;
-  padding: .3rem .55rem;
-  border-radius: .4rem;
-  background: var(--ap-section);
-  color: var(--ap-accent);
-  font-size: .76rem;
-  font-weight: 630;
+  color: var(--ap-text);
+  font: 620 clamp(1.85rem, 4vw, 3.35rem)/1.04 var(--ap-font);
+  letter-spacing: -.052em;
+  text-wrap: balance;
 }
-.setup { margin-top: .5rem; color: var(--ap-muted); font-size: .86rem; }
+.repositoryHero p {
+  max-width: 62ch;
+  margin: .7rem 0 0;
+  color: var(--ap-muted);
+  line-height: 1.58;
+}
+.repositoryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.repository {
+  display: grid;
+  grid-template-areas: "preview" "copy" "actions";
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  gap: .9rem;
+  padding: clamp(.55rem, 1.3vw, .9rem);
+  overflow-wrap: anywhere;
+}
+.repository > figure { grid-area: preview; }
+.repositoryCopy { grid-area: copy; padding-inline: .45rem; }
+.repositoryCopy h3 {
+  margin: 0 0 .45rem;
+  color: var(--ap-text);
+  font: 650 clamp(1.1rem, 1.65vw, 1.45rem)/1.16 var(--ap-font);
+  letter-spacing: -.035em;
+  text-wrap: pretty;
+}
+.repositoryCopy .description { color: var(--ap-muted); font-size: .92rem; }
+.repositoryMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem .7rem;
+  margin: .85rem 0 0;
+  color: var(--ap-muted);
+  font-size: .78rem;
+}
+.repositoryMeta span:first-child { color: var(--ap-accent); font-weight: 650; }
+.repositoryMeta span + span { border-inline-start: 1px solid var(--ap-line); padding-inline-start: .7rem; }
+.repositoryActions { grid-area: actions; padding: 0 .45rem .35rem; }
+.showcase .repository[data-featured] { grid-column: 1 / -1; }
+@media (min-width: 1024px) {
+  .showcase .repository[data-featured] {
+    --repository-preview-ratio: 4 / 3;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    grid-template-areas: "copy preview" "actions preview";
+    grid-template-rows: 1fr auto;
+    column-gap: clamp(.9rem, 2vw, 1.7rem);
+  }
+  .showcase .repository[data-featured] > figure { align-self: center; }
+  .showcase .repository[data-featured] .repositoryCopy {
+    align-self: center;
+    padding: 1rem .25rem .25rem 1rem;
+  }
+  .showcase .repository[data-featured] .repositoryActions { padding-inline-start: 1rem; }
+  .showcase .repository[data-featured] h3 { font-size: clamp(1.55rem, 2.6vw, 2.45rem); }
+}
+@media (max-width: 650px) {
+  .showcase { grid-template-columns: minmax(0, 1fr); }
+}
+.setup { margin-top: .2rem; color: var(--ap-muted); font-size: .86rem; }
 .setup summary { width: fit-content; padding-block: .7rem; min-height: 44px; cursor: pointer; color: var(--ap-accent); font-weight: 560; }
 .setup summary:focus-visible, .promptDialog textarea:focus-visible { outline: 3px solid var(--ap-focus); outline-offset: 3px; }
 .setup p { margin: 0; line-height: 1.5; }
