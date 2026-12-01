@@ -21,7 +21,11 @@ function AvatarEditor({ name, userId, initialImage }: { name: string; userId: st
     event.preventDefault();
     const input = event.currentTarget.elements.namedItem("image") as HTMLInputElement | null;
     const file = input?.files?.[0];
-    if (!file) { setMessage("Selecione uma foto."); return; }
+    if (!file) {
+      setMessage("Escolha uma foto para enviar.");
+      input?.click();
+      return;
+    }
     const supportedType = ["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
       (!file.type && /\.(?:jpe?g|png|webp)$/i.test(file.name)) || isHeicPhoto(file);
     if (!supportedType || file.size > 25 * 1024 * 1024) {
@@ -72,7 +76,9 @@ function AvatarEditor({ name, userId, initialImage }: { name: string; userId: st
           <label htmlFor="profile-image">Escolher foto</label>
           <input id="profile-image" name="image" type="file"
             accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
-            onChange={() => setMessage(undefined)} disabled={busy} />
+            onChange={event => setMessage(event.currentTarget.files?.length
+              ? "Foto selecionada. Confirme em Enviar foto."
+              : undefined)} disabled={busy} />
           <button data-ap-button="secondary" type="submit" disabled={busy}>{busy ? "Aguarde…" : "Enviar foto"}</button>
         </form>
         {memberAvatarUrl(image, userId) ? (
