@@ -29,7 +29,7 @@
   --ap-control-padding: .64rem 1.05rem;
   --ap-focus-width: 3px;
   --ap-focus-offset: 3px;
-  --ap-edge: inset 0 1px 0 light-dark(#ffffff, #ffffff26), inset 1px 0 0 light-dark(#ffffffa8, #ffffff0c);
+  --ap-edge: inset 0 1px 0 light-dark(#ffffff, #ffffff26);
   --ap-shadow: var(--ap-edge), 0 2px 4px #07182d08, 0 9px 24px light-dark(#1836530a, #00000020);
   --ap-primary-fill: linear-gradient(162deg,#2c4563,#142b46 45%,var(--ap-navy));
   --ap-primary-edge: #455f7f;

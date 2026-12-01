@@ -82,7 +82,7 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 
 ## Elevation & Depth
 
-- A implementação usa borda fria, aresta interna e sombra leve em superfícies compartilhadas. `data-ap-panel` acrescenta translucidez e blur de 18 px às sobreposições, com superfície opaca sob preferência de transparência reduzida.
+- A implementação usa borda fina, realce interno superior e sombra leve em superfícies compartilhadas. `data-ap-panel` acrescenta translucidez e blur de 18 px às sobreposições, com superfície opaca sob preferência de transparência reduzida.
 - A assinatura e a estrela recebem luz e movimento em trechos pontuais. A faixa de apoiadores apresenta os dois logos estáticos e com nomes acessíveis.
 
 ## Shapes

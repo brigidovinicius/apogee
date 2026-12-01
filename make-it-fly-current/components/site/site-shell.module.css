@@ -342,7 +342,7 @@
   min-height: 2.75rem;
   border: 1px solid #cdd6e0;
   border-radius: .25rem;
-  color: #07182d;
+  color: var(--ap-text, #07182d);
   font-size: .875rem;
   font-weight: 500;
   letter-spacing: 0;

@@ -16,11 +16,6 @@
       "antipattern": "gradient-text",
       "file": "make-it-fly-current/public/design-system/apogee.css",
       "snippet": "background-clip: text + gradient"
-    },
-    {
-      "antipattern": "side-tab",
-      "file": "make-it-fly-current/public/design-system/apogee.css",
-      "snippet": "[data-ap-card], [data-ap-panel] — inset box-shadow 1px stripe (left)"
     }
   ]
 }
