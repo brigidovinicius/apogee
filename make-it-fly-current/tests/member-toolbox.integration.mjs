@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { before, after, test } from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,6 +7,7 @@ import { nativeCommunityDatabase } from "./helpers/community-native-db.mjs";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 import { migrateCommunityAccess } from "../scripts/community-access-migrate.mjs";
 import { migrateMemberToolbox } from "../scripts/member-toolbox-migrate.mjs";
+import { curationFingerprint, importMemberToolbox } from "../scripts/member-toolbox-curate.mjs";
 
 let db, sql, load, store, video, image, flow, current="paid", catalogueReads=0;
 const invalidated=[];
@@ -176,12 +178,12 @@ test("GitHub has its own filters, private prompt with the canonical URL and an i
   const render = async params => renderToStaticMarkup(await Page({ searchParams: Promise.resolve(params) }));
   current = "paid";
   const initial = await render({});
-  assert.match(initial, /aria-current="page"[^>]*>Super Poder para sua IA<\/a>/);
+  assert.match(initial, /aria-current="page"[^>]*>Superpoderes para sua IA<\/a>/);
   const tabs = initial.match(/<nav[^>]*aria-label="Seções da Caixa de ferramentas"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
-  assert.match(tabs, /Super Poder para sua IA<\/a>.*Skills<\/a>.*Aplicativos<\/a>/s);
+  assert.match(tabs, /Superpoderes para sua IA<\/a>.*Skills<\/a>.*Aplicativos<\/a>/s);
   assert.match(initial, /data-repository-preview="frame"/);
   assert.match(initial, /Vídeo com legendas/);
-  assert.match(initial, /Ilustrativo/);
+  assert.match(initial, /Exemplo ilustrativo/);
   const apps = await render({ secao: "aplicativos" });
   assert.match(apps, /aria-current="page"[^>]*>Aplicativos<\/a>/);
   assert.match(apps, /Abrir aplicativo/);
@@ -192,7 +194,7 @@ test("GitHub has its own filters, private prompt with the canonical URL and an i
   assert.match(skillPage, /Skill de teste/);
   assert.doesNotMatch(skillPage, /Projeto de teste|VideoTest|data-repository-preview/);
   const html = await render({ secao: "github", categoria: "github-video", q: "legendar video", modo: "No navegador" });
-  assert.match(html, /aria-current="page"[^>]*>Super Poder para sua IA<\/a>/);
+  assert.match(html, /aria-current="page"[^>]*>Superpoderes para sua IA<\/a>/);
   assert.match(html, /Usar na minha IA/);
   assert.match(html, /Repositório oficial no GitHub: https:\/\/github\.com\/example-integration\/VideoTest/);
   assert.match(html, /href="https:\/\/github\.com\/example-integration\/VideoTest"/);
@@ -205,4 +207,51 @@ test("GitHub has its own filters, private prompt with the canonical URL and an i
     assert.match(locked, /Caixa de ferramentas para assinantes anuais/);
     assert.doesNotMatch(locked, /Projeto de teste|VideoTest|Copiar prompt/);
   }
+});
+
+test("curation imports once and its official previews and solution titles are available to members", async () => {
+  const privateManifest = process.env.APOGEE_PRIVATE_GITHUB_EXPANSION_MANIFEST;
+  const categorySlug = "github-dados-e-apresentacoes";
+  const perspectiveUrl = "https://github.com/perspective-dev/perspective";
+  const manifest = privateManifest ? JSON.parse(readFileSync(privateManifest, "utf8")) : {
+    id: "toolbox-editorial-test",
+    kind: "github-repositories",
+    reviewMethod: "synthetic-test",
+    reviewedAt: "2026-12-01T00:00:00.000Z",
+    reviewedOn: "2026-12-01",
+    categories: [{ slug: categorySlug, name: "Dados de teste", description: "Categoria de teste.", order: 0 }],
+    tools: [{
+      name: "Perspective",
+      url: perspectiveUrl,
+      sourceUrl: perspectiveUrl,
+      categorySlug,
+      description: "Ficha de teste para exercitar a apresentação editorial.",
+      conditions: "No navegador. Configuração sintética da revisão.",
+      order: 0,
+    }],
+  };
+  const expectedCount = privateManifest ? 7 : 1;
+  const parameters = { manifest, expectedRole: "apogee_local", releaseSha: "a".repeat(40), expectedSha256: curationFingerprint(manifest) };
+  const plan = await importMemberToolbox(sql, parameters);
+  assert.deepEqual(plan.conflicts, []);
+  assert.equal(plan.newTools.length, expectedCount);
+  assert.equal((await importMemberToolbox(sql, { ...parameters, apply: true })).insertedTools, expectedCount);
+  assert.equal((await importMemberToolbox(sql, { ...parameters, apply: true })).insertedTools, 0);
+
+  const Page = load("app/membros/ferramentas/page.tsx").default;
+  const render = async params => renderToStaticMarkup(await Page({ searchParams: Promise.resolve(params) }));
+  current = "paid";
+  const initial = await render({});
+  assert.match(initial, /data-featured="true"/);
+  const result = await render({ q: "dashboards interativos" });
+  assert.match(result, /<h3[^>]*>Crie dashboards interativos com dados de planilhas<\/h3>/);
+  assert.match(result, /data-repository-preview="official"/);
+  const previewPath = result.match(/src="(\/toolbox\/previews\/[a-f0-9]{16}\.webp)"/)?.[1];
+  assert.ok(previewPath);
+  assert.ok(readFileSync(new URL(`../public${previewPath}`, import.meta.url)).length > 0);
+  assert.match(result, /href="https:\/\/perspective-dev\.github\.io\/\?project=superstore-overview"/);
+  assert.doesNotMatch(result, /GenOffice|data-featured/);
+  assert.match(await render({ q: "perspective" }), /Crie dashboards interativos/);
+  current = "free";
+  assert.doesNotMatch(await render({}), /\/toolbox\/previews\/|Crie dashboards interativos/);
 });
