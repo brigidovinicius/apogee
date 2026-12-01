@@ -22,6 +22,7 @@ async function loadSource(path, stubs = {}) {
 const avatar = await loadSource("../lib/members/avatar.ts", {
   "server-only": {},
   "./db": {},
+  "./mail": { applicationOrigin: () => "https://www.apogee.community" },
   "./schema": {},
 });
 const urls = await loadSource("../lib/members/avatar-url.ts");
@@ -46,6 +47,14 @@ test("photo uploads require the same origin and cap streamed multipart bodies", 
   const url = "https://www.apogee.community/api/membros/avatar";
   assert.throws(() => avatar.checkAvatarOrigin(new Request(url, { method: "POST" })), /Origem não autorizada/);
   avatar.checkAvatarOrigin(new Request(url, { method: "POST", headers: { Origin: "https://www.apogee.community" } }));
+  const upstream = "http://localhost:3000/api/membros/avatar";
+  avatar.checkAvatarOrigin(new Request(upstream, { method: "POST", headers: { Origin: "https://www.apogee.community" } }));
+  assert.throws(() => avatar.checkAvatarOrigin(new Request(upstream, {
+    method: "POST", headers: { Origin: "http://localhost:3000" },
+  })), /Origem não autorizada/);
+  assert.throws(() => avatar.checkAvatarOrigin(new Request(upstream, {
+    method: "POST", headers: { Origin: "https://www.apogee.community", "Sec-Fetch-Site": "cross-site" },
+  })), /Origem não autorizada/);
 
   const body = new ReadableStream({
     start(controller) {

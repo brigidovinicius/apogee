@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useActionState, useState } from "react";
 import { updateProfile, type FormState } from "@/app/membros/actions";
 import { useFormErrorFocus } from "@/components/ui/use-form-error-focus";
+import { isHeicPhoto, preparePhoto } from "@/components/gallery/prepare-photo";
 import { memberAvatarUrl } from "@/lib/members/avatar-url";
 import { AvatarInitials } from "./avatar-initials";
 import { Field, FormMessage } from "./form-field";
@@ -21,19 +22,23 @@ function AvatarEditor({ name, userId, initialImage }: { name: string; userId: st
     const input = event.currentTarget.elements.namedItem("image") as HTMLInputElement | null;
     const file = input?.files?.[0];
     if (!file) { setMessage("Selecione uma foto."); return; }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
-      setMessage("Escolha uma foto JPEG, PNG ou WebP de até 5 MB.");
+    const supportedType = ["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      (!file.type && /\.(?:jpe?g|png|webp)$/i.test(file.name)) || isHeicPhoto(file);
+    if (!supportedType || file.size > 25 * 1024 * 1024) {
+      setMessage("Escolha uma foto JPEG, PNG, WebP ou HEIC de até 25 MB.");
       return;
     }
     setBusy(true);
     setMessage(undefined);
     try {
+      const prepared = await preparePhoto(file);
       const form = new FormData();
-      form.set("image", file);
+      form.set("image", prepared, prepared.type === "image/webp" ? "perfil.webp" : "perfil.jpg");
       const response = await fetch("/api/membros/avatar", { method: "POST", body: form });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Não foi possível salvar a foto.");
-      setImage(result.url);
+      const result = await response.json().catch(() => null);
+      const avatar = typeof result?.url === "string" ? memberAvatarUrl(result.url, userId) : null;
+      if (!response.ok || !avatar) throw new Error(result?.error || "Não foi possível salvar a foto. Tente novamente.");
+      setImage(avatar);
       if (input) input.value = "";
       setMessage("Foto atualizada.");
       router.refresh();
@@ -47,8 +52,8 @@ function AvatarEditor({ name, userId, initialImage }: { name: string; userId: st
     setMessage(undefined);
     try {
       const response = await fetch("/api/membros/avatar", { method: "DELETE" });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Não foi possível remover a foto.");
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.error || "Não foi possível remover a foto.");
       setImage(null);
       setMessage("Foto removida.");
       router.refresh();
@@ -62,10 +67,12 @@ function AvatarEditor({ name, userId, initialImage }: { name: string; userId: st
       <AvatarInitials name={name} userId={userId} image={image} size="large" />
       <div>
         <p className={styles.avatarEditorTitle}>Foto de perfil</p>
-        <p className={styles.hint}>JPEG, PNG ou WebP, até 5 MB. A foto aparece para outros membros.</p>
+        <p className={styles.hint}>JPEG, PNG, WebP ou HEIC, até 25 MB. A foto aparece para outros membros.</p>
         <form onSubmit={upload} className={styles.avatarUploadForm}>
           <label htmlFor="profile-image">Escolher foto</label>
-          <input id="profile-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
+          <input id="profile-image" name="image" type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+            onChange={() => setMessage(undefined)} disabled={busy} />
           <button data-ap-button="secondary" type="submit" disabled={busy}>{busy ? "Aguarde…" : "Enviar foto"}</button>
         </form>
         {memberAvatarUrl(image, userId) ? (
