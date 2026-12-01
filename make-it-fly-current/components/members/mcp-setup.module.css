@@ -22,4 +22,4 @@
 .steps { display: grid; gap: 1rem; padding-left: 1.25rem; }
 .more { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid rgb(185 211 238 / 25%); font-size: .9rem; }
 .more summary { cursor: pointer; min-height: 2.75rem; }
-.setup a:focus-visible, .setup button:focus-visible, .setup input:focus-visible, .setup summary:focus-visible { outline: 2px solid #b9d3ee; outline-offset: 4px; }
+.setup a:focus-visible, .setup button:focus-visible, .setup input:focus-visible, .setup summary:focus-visible { outline: 2px solid var(--apogee-focus-ring); outline-offset: 4px; }

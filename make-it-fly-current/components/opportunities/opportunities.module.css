@@ -283,7 +283,7 @@
 }
 
 .board .jobShortcuts button:focus-visible {
-  outline: 2px solid #b9d3ee;
+  outline: 2px solid var(--apogee-focus-ring);
   outline-offset: 4px;
 }
 
@@ -876,7 +876,7 @@
 .previewLogin:focus-visible,
 .previewCardLink:focus-visible,
 .footer a:focus-visible {
-  outline: 2px solid #b9d3ee;
+  outline: 2px solid var(--apogee-focus-ring);
   outline-offset: 4px;
 }
 
@@ -1104,7 +1104,7 @@
 .admissionOptions ul { max-height: 22rem; overflow-y: auto; overscroll-behavior: contain; }
 .cardDisclosure summary { cursor: pointer; min-height: 2.75rem; padding-block: .75rem; font-size: .85rem; }
 .cardDisclosure > dl { max-height: 18rem; overflow-y: auto; }
-.board :is(button, a, input, select, summary, [tabindex]):focus-visible { outline: 2px solid #b9d3ee; outline-offset: 4px; }
+.board :is(button, a, input, select, summary, [tabindex]):focus-visible { outline: 2px solid var(--apogee-focus-ring); outline-offset: 4px; }
 .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; margin-top: 2rem; }
 .pagination .loadMore { margin: 0; text-decoration: none; }
 .pagination span { font-size: .85rem; }
