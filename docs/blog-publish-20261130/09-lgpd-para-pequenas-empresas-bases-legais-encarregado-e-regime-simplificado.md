@@ -10,7 +10,7 @@ seo_description: "Entenda as bases legais da LGPD, a dispensa de encarregado par
 focus_keyword: "LGPD para pequenas empresas"
 cover_media_id: null
 url_prevista: https://www.apogee.community/blog/lgpd-para-pequenas-empresas-bases-legais-encarregado-e-regime-simplificado
-palavras: 507
+palavras: 467
 ---
 
 # LGPD para pequenas empresas: bases legais, encarregado e regras do regime simplificado
@@ -28,9 +28,9 @@ Todo tratamento precisa se apoiar em uma das hipóteses da lei, as chamadas base
 
 Para se adequar, as organizações precisam mapear e registrar as operações de tratamento, com as bases legais e finalidades de cada uma; adotar medidas técnicas e administrativas de proteção; e manter um canal de contato com os titulares. [1]
 
-Para os agentes de pequeno porte, a ANPD flexibilizou parte dessas obrigações na Resolução CD/ANPD nº 2, de 27 de janeiro de 2022. A categoria inclui microempresas, empresas de pequeno porte, microempreendedores individuais, startups e pessoas jurídicas de direito privado, inclusive sem fins lucrativos. Não pode usar o regime quem realiza tratamento de alto risco, quem tem receita bruta acima dos limites legais de referência e quem pertence a grupo econômico cuja receita global ultrapassa esses limites. [2]
+Para os agentes de pequeno porte, a ANPD flexibilizou parte dessas obrigações na Resolução CD/ANPD nº 2, de 27 de janeiro de 2022. A categoria inclui microempresas, empresas de pequeno porte, microempreendedores individuais, startups e pessoas jurídicas de direito privado, inclusive sem fins lucrativos. Ficam de fora quem realiza tratamento de alto risco, quem tem receita bruta acima dos limites legais de referência e quem pertence a grupo econômico cuja receita global ultrapassa esses limites. [2]
 
-O tratamento é considerado de alto risco quando reúne ao menos um critério geral, larga escala ou possibilidade de afetar significativamente direitos dos titulares, e um específico, como uso de tecnologias emergentes, vigilância de áreas públicas, decisões tomadas unicamente por tratamento automatizado ou uso de dados sensíveis ou de crianças, adolescentes e idosos. [2]
+O tratamento é considerado de alto risco quando reúne ao menos um critério geral — larga escala ou possibilidade de afetar significativamente direitos dos titulares — e um específico, como uso de tecnologias emergentes, vigilância de áreas públicas, decisões tomadas unicamente por tratamento automatizado ou uso de dados sensíveis ou de crianças, adolescentes e idosos. [2]
 
 Dentro do regime, a empresa não é obrigada a indicar um encarregado, mas deve oferecer um canal de comunicação com o titular; indicar um encarregado mesmo assim conta como boa prática de governança. A resolução também permite manter o registro das operações de forma simplificada, adotar uma política simplificada de segurança da informação e ter prazo em dobro para atender titulares e para comunicar incidentes de segurança, conforme a regulamentação específica. [2]
 
