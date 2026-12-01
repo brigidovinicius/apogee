@@ -150,7 +150,8 @@ export function validateGooglePolicy(p) {
     || p.google_subscription_required!==true || p.google_consumer_auth_worker_enabled!==true || p.human_review_required_in_pilot!==true
     || p.timezone!=='America/Sao_Paulo' || p.budget_currency!=='USD' || typeof p.generation_enabled!=='boolean'
     || typeof p.automatic_image_generation_enabled!=='boolean' || typeof p.operator_commands_only!=='boolean'
-    || p.model_id!=='gemini-3.8-flash-low' || p.image_model_id!=='antigravity_generate_image' || p.reasoning_effort!=='low'
+    || !['gemini-4-hydrogen-low','gemini-3.8-flash-low'].includes(p.model_id)
+    || p.image_model_id!=='antigravity_generate_image' || p.reasoning_effort!=='low'
     || forcedFalse.some(k=>p[k]!==false) || ['cycle_budget_micro_usd_cap','daily_budget_micro_usd_cap','article_budget_micro_usd_cap_including_all_attempts'].some(k=>p[k]!==0))fail('google_policy');
   if(p.google_automatic_access_validation_enabled!==undefined&&typeof p.google_automatic_access_validation_enabled!=='boolean')fail('google_policy');
   if(p.automatic_explainers_enabled!==undefined&&typeof p.automatic_explainers_enabled!=='boolean')fail('google_policy');

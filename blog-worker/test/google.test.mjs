@@ -37,7 +37,9 @@ test('the official client admits the explicit comparison byte cap and fences sma
 });
 test('Google policy enforces zero additional billing, own account and bounded workload',()=>{
   validatePolicy(p);
-  for(const change of [{google_use_g1_credits:true},{gemini_api_enabled:true},{paid_balance_fallback_enabled:true},{google_daily_calls_cap:41},{per_topic_daily_cap:2},{google_account_email:'invalid'},{model_id:'claude-opus'},{daily_budget_micro_usd_cap:1}])assert.throws(()=>validatePolicy({...p,...change}));
+  // An existing configuration can be loaded while the worker is still paused.
+  validatePolicy({...p,model_id:'gemini-3.8-flash-low'});
+  for(const change of [{google_use_g1_credits:true},{gemini_api_enabled:true},{paid_balance_fallback_enabled:true},{google_daily_calls_cap:41},{per_topic_daily_cap:2},{google_account_email:'invalid'},{model_id:'claude-opus'},{model_id:'gemini-4-hydrogen-medium'},{reasoning_effort:'medium'},{daily_budget_micro_usd_cap:1}])assert.throws(()=>validatePolicy({...p,...change}));
   assert.equal(subscriptionUsage(usage),1800);
   assert.throws(()=>subscriptionUsage({input_tokens:1}),/missing/);
   assert.throws(()=>validateSubscription({account_email:p.google_account_email,plan:'google_ai_pro'}),/unverified/);
@@ -86,7 +88,9 @@ test('official CLI pins binary/settings, checks quota without generation and ret
   const provider=googleSubscriptionProvider({binary,sha256:createHash('sha256').update('fake').digest('hex'),runner:async(_,args,o)=>{
     calls++;const settings=JSON.parse(args[1]);assert.equal(settings.useG1Credits,false);assert.equal(settings.modelProvider,'');assert.ok(!o.env.OPENAI_API_KEY);
     if(args.at(-1)==='/usage')return quota;
-    assert.equal(args.includes('--dangerously-skip-permissions'),false);assert.ok(args.includes(p.model_id));
+    assert.equal(args.includes('--dangerously-skip-permissions'),false);
+    assert.equal(args[args.indexOf('--model')+1],p.model_id);
+    assert.equal(args.includes('--effort'),false);
     assert.equal(args[args.indexOf('--agent')+1],'apogee-editor');
     const hooks=JSON.parse(await readFile(join(o.cwd,'policy.json'),'utf8'));assert.equal(hooks.maxInvocations,1);
     assert.equal(o.timeoutMs,90000);assert.equal(await realpath(o.cwd),o.cwd);
@@ -98,6 +102,31 @@ test('official CLI pins binary/settings, checks quota without generation and ret
   await provider.preflight();const r={policy:p,body:buildRequest(candidate(),p),not_after:new Date(Date.now()+180000).toISOString()};
   assert.equal((await provider(r)).text,JSON.stringify(article));assert.equal(calls,2);
   await writeFile(binary,'changed');assert.equal((await provider(r)).reason,'google_client_changed');assert.equal(calls,2);
+});
+test('a denied executable is not sent, while a launched client without a receipt remains unknown',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'google-exec-failure-')),binary=join(dir,'agy');
+  await writeFile(binary,'not an executable',{mode:0o600});
+  const sha256=createHash('sha256').update('not an executable').digest('hex');
+  const r={kind:'comparison',policy:p,body:buildComparisonRequest(dossierFixture(),p),not_after:new Date(Date.now()+180000).toISOString()};
+  assert.deepEqual(await googleSubscriptionProvider({binary,sha256})(r),{outcome:'not_sent',reason:'google_client_unavailable'});
+  let calls=0;
+  const provider=googleSubscriptionProvider({binary,sha256,runner:async(_,args,{cwd})=>{
+    calls++;
+    assert.equal(args[args.indexOf('--model')+1],p.model_id);
+    assert.equal(args.includes('--effort'),false);
+    await writeFile(join(cwd,'invocation-0.json'),'{}');
+    return {code:1,stdout:'',stderr:''};
+  }});
+  assert.deepEqual(await provider(r),{outcome:'unknown',reason:'google_execution_unknown'});
+  assert.equal(calls,1);
+});
+test('the known model selection rejection is logged as a code without assuming zero usage',async()=>{
+  const binary=process.execPath,sha256=createHash('sha256').update(await readFile(binary)).digest('hex');
+  const provider=googleSubscriptionProvider({binary,sha256,runner:async()=>({
+    code:2,stdout:'',stderr:'--effort is not supported for model gemini-3.8-flash-low',
+  })});
+  const r={policy:p,body:buildRequest(candidate(),p),not_after:new Date(Date.now()+180000).toISOString()};
+  assert.deepEqual(await provider(r),{outcome:'unknown',reason:'google_model_selection_invalid'});
 });
 test('compact Google dossier removes bookkeeping without changing original evidence',()=>{
   const body=buildRequest(candidate(),p),before=JSON.stringify(body),prompt=googlePrompt({policy:p,body});
