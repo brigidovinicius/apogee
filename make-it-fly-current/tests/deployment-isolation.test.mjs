@@ -188,6 +188,7 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/membros/forum/[categoria]/[topico]/page.tsx", "app/membros/forum/[categoria]/novo/page.tsx",
     "app/membros/forum/[categoria]/page.tsx", "app/membros/layout.tsx", "app/membros/oportunidades/[id]/page.tsx", "app/membros/oportunidades/page.tsx", "app/membros/page.tsx",
     "app/membros/oportunidades/para-voce/page.tsx",
+    "app/membros/oportunidades/preferencias/page.tsx",
     "app/membros/perfil/[username]/page.tsx", "app/membros/perfil/configurar/page.tsx", "app/membros/perfil/editar/page.tsx", "app/membros/radar/acesso/page.tsx", "app/oportunidades/avisos/page.tsx", "app/oportunidades/page.tsx", "app/page.tsx",
     "app/membros/perfil/radar/page.tsx",
     "app/previa/[screen]/page.tsx",

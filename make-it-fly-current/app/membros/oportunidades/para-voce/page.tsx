@@ -4,7 +4,6 @@ import personal from "@/components/members/radar-personalization.module.css";
 import styles from "@/components/members/members.module.css";
 import { OpportunityCard } from "@/components/opportunities/opportunities-board";
 import { RadarTabs } from "@/components/opportunities/radar-tabs";
-import { CalendarSaveProvider } from "@/components/opportunities/save-opportunity";
 import { requireSignedInMember } from "@/lib/members/dal";
 import { opportunityCardData } from "@/lib/opportunities/card-data";
 import { opportunityDetailPath } from "@/lib/opportunities/detail-path";
@@ -13,7 +12,7 @@ import { matchRadarProfile } from "@/lib/opportunities/profile-match";
 import { listRadarOpportunities } from "@/lib/opportunities/radar-client";
 import { dismissedRadarOpportunities, getRadarPreference } from "@/lib/opportunities/radar-preference-store";
 import { hasRadarPersonalization, PROFILE_PREFERENCES, RADAR_FOR_YOU, RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
-import { dismissRecommendation } from "./actions";
+import { Recommendations } from "./recommendations";
 
 export const metadata = { title: "Para você · Radar", robots: { index: false, follow: false } };
 
@@ -54,28 +53,13 @@ export default async function RadarForYouPage() {
           <p>Tente consultar o catálogo do Radar enquanto isso.</p>
           <Link href="/membros/oportunidades" data-ap-button="secondary">Explorar catálogo</Link>
         </section>
-        : !matches.length ? <section className={styles.panel}>
-          <h2>Nenhuma oportunidade compatível agora</h2>
-          <p>Explore o catálogo ou ajuste suas preferências para ampliar a busca.</p>
-          <div className={personal.actions}>
-            <Link href={RADAR_PREFERENCES} data-ap-button="primary">Ajustar preferências</Link>
-            <Link href="/membros/oportunidades" data-ap-button="secondary">Explorar catálogo</Link>
-          </div>
-        </section>
-          : <CalendarSaveProvider key={JSON.stringify(saveState)} state={saveState} returnTo={RADAR_FOR_YOU}>
-            <div className={personal.recommendations}>
-              {matches.map(({ opportunity, reason, checkRequirements }) => (
-                <div key={opportunity.id} className={personal.recommendation}>
-                  <OpportunityCard opportunity={opportunityCardData(opportunity)} inMembers
-                    detailHref={opportunityDetailPath(opportunity.id, fromRecommendations)}
-                    recommendation={<p className={personal.reason}>{reason}{checkRequirements ? " Confira os requisitos na ficha." : ""}</p>} />
-                  <form action={dismissRecommendation.bind(null, opportunity.id)}>
-                    <button type="submit" data-ap-button="secondary" aria-label={`Não é para mim: ${opportunity.title}`}>Não é para mim</button>
-                  </form>
-                </div>
-              ))}
-            </div>
-          </CalendarSaveProvider>}
+        : <Recommendations saveState={saveState} items={matches.map(({ opportunity, reason, checkRequirements }) => ({
+          id: opportunity.id,
+          title: opportunity.title,
+          card: <OpportunityCard opportunity={opportunityCardData(opportunity)} inMembers
+            detailHref={opportunityDetailPath(opportunity.id, fromRecommendations)}
+            recommendation={<p className={personal.reason}>{reason}{checkRequirements ? " Confira os requisitos na ficha." : ""}</p>} />,
+        }))} />}
     </div>
   </MemberWorkspace>;
 }
