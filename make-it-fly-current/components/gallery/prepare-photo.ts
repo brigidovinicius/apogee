@@ -1,7 +1,7 @@
 const MAX_PREPARED_BYTES = 2_500_000;
 const MAX_SOURCE_PIXELS = 120_000_000;
 
-function isHeicPhoto(file: File): boolean {
+export function isHeicPhoto(file: File): boolean {
   return /^(image\/heic|image\/heif|image\/heic-sequence|image\/heif-sequence)$/i.test(file.type)
     || /\.hei[cf]$/i.test(file.name);
 }

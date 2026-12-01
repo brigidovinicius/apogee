@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import sharp from "sharp";
 import { getDb } from "./db";
+import { applicationOrigin } from "./mail";
 import { memberAvatar, user } from "./schema";
 
 const MAX_REQUEST = 6 * 1024 * 1024;
@@ -21,8 +22,9 @@ export class AvatarError extends Error {
 }
 
 export function checkAvatarOrigin(request: Request): void {
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) throw new AvatarError(403, "Origem não autorizada.");
+  if (request.headers.get("origin") !== applicationOrigin() || request.headers.get("sec-fetch-site") === "cross-site") {
+    throw new AvatarError(403, "Origem não autorizada.");
+  }
 }
 
 export async function boundedAvatarForm(request: Request): Promise<FormData> {
