@@ -1,12 +1,13 @@
-import {automaticDossier,balancedResearchCandidates,nextResearchCandidate} from './automatic-research.mjs';
+import {automaticDossier,balancedResearchCandidates,nextResearchCandidate,sourceReference} from './automatic-research.mjs';
 import {enrichResearch,enrichSelectedEvidence,researchPriority,defaultArticleReader} from './research-service.mjs';
-import {articleSource,referenceForUrl,ARTICLE_EXTRACTION_VERSION} from './article-research.mjs';
+import {articleSource,referenceForUrl,primaryReference,ARTICLE_EXTRACTION_VERSION} from './article-research.mjs';
 import {explainerCatalog,explainerId,explainerWindowOpen,nextExplainer,automaticExplainerDossier,explainerRecoveryEligible,explainerEvidenceHash,expandExplainerSources,editorialAttemptLimit,explainerSupply} from './explainers.mjs';
 import {renewableExplainerPlans,storedExplainerPlans,nextReferenceDiscovery,substantiveGuide} from './replenishment.mjs';
 import {apiOperationPolicy} from './openai-routing.mjs';
 import {randomUUID} from 'node:crypto';
 import {baselinePostIds,dailyDraftCap,topicAvailable,extraBatch,focusPool} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
 import {readFile} from 'node:fs/promises';
+import {supplyStatus} from './supply.mjs';
 import {actualUsageCost,assertWindow,cycleCap,fail,hash,periodKeys,selectPrice,usageCost,validateGrant,validatePolicy,validateSubscription,validateSubscriptionBinding,subscriptionUsage,googleUsageLimits,freeCreditStatus,comparisonReservationPolicy} from './policy.mjs';
 import {buildRequest,cacheKey,cmsDraft,validateArticle,ARTICLE_REPAIR_REASONS,SEO_GUIDELINES} from './editorial.mjs';
 import {coverBrief,imageRequest,imageCost,imageUsageCost,selectImagePrice,validateWebp} from './images.mjs';
@@ -782,7 +783,24 @@ export class Store {
     const [{result}]=await this.sql`select blog_worker.schedule_automatic_publication() as result`;
     return result;
   }
-  async recordAutomaticOutcome(result){
+  async editorialStock(at=new Date()){
+    // Read-only counts. "pending" = latest news dossier not yet judged by a
+    // comparison (only comparison blockers), i.e. still able to become eligible.
+    const [news]=await this.sql`select
+      count(*) filter (where v.assessment->>'eligible'='true')::int as eligible,
+      count(*) filter (where coalesce(v.assessment->>'eligible','false')<>'true' and c.status<>'held'
+        and coalesce(v.assessment->'blockers','[]'::jsonb) <@ '["comparison_required","comparison_incomplete"]'::jsonb)::int as pending
+      from blog_worker.candidate c join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
+      where c.content_kind='news' and c.post_id is null and c.reason is distinct from 'operator_hold' and c.created_at>${new Date(+at-7*86400000)}`;
+    const [renewable]=await this.sql`select count(*)::int as eligible from blog_worker.candidate c
+      join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
+      where c.content_kind='explainer' and c.explainer_key like 'auto-%' and c.post_id is null and v.assessment->>'eligible'='true'`;
+    const leads=await this.sql`select source_id,count(*)::int as n from blog_worker.candidate c where c.content_kind='news' and c.post_id is null
+      and c.published_at>${new Date(+at-2*86400000)} and not exists(select 1 from blog_worker.dossier_version v where v.candidate_id=c.id) group by 1`;
+    const fresh_primary=leads.filter(r=>primaryReference(sourceReference(r.source_id))).reduce((a,r)=>a+r.n,0);
+    return {news:{...news,fresh_primary},renewable};
+  }
+  async recordAutomaticOutcome(result,policy=null){
     // Operational state only. It cannot pause/resume, change policy or expose a
     // provider credential. The actual receipts remain the source of truth.
     const part=value=>value?Object.fromEntries(['status','reason','prepared','kind','renewable','requests','post_id','scheduled_at','cadence','provider','fallback_from','fallback_reason'].filter(k=>Object.hasOwn(value,k)).map(k=>[k,value[k]])):null;
@@ -796,7 +814,12 @@ export class Store {
         exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown')) as pending
         from blog_worker.candidate c left join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
         where c.content_kind='explainer' and c.explainer_key not like 'auto-%'`;
-      supply=explainerSupply(explainerCatalog,existing);
+      const at=new Date(),explainer=explainerSupply(explainerCatalog,existing);
+      const target=policy?dailyDraftCap(policy,at):(await this.sql`select snapshot->'per_day' as per_day from blog_worker.control where singleton=true`)[0]?.per_day??0;
+      const stock=supplyStatus({explainer,...await this.editorialStock(at),target});
+      // The curated-catalog fields keep their 0662dfc shape; stock/alert are additive.
+      supply={...explainer,stock,alert:stock.alert};
+      if(stock.alert)console.warn(JSON.stringify({component:'blog-worker',event:'editorial_supply_low',...stock.alert,leads:stock.leads}));
     } catch(error) {
       console.error('Failed to compute explainer supply:',error);
     }

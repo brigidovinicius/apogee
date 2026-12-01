@@ -179,7 +179,7 @@ export async function tick({store,config,identity,provider,apiProvider,download}
     }
     const publication=store.publishAutomatically?await store.publishAutomatically():null;
     const result=publication?{...generated,publication}:generated;
-    if(store.recordAutomaticOutcome)await store.recordAutomaticOutcome(result);
+    if(store.recordAutomaticOutcome)await store.recordAutomaticOutcome(result,config.policy);
     if(command)await store.completeCommand(command.id,result);
     return access?{...result,access}:result;
   }catch(error){
