@@ -1,11 +1,13 @@
 import "server-only";
-import { RADAR_PROFILES, type RadarPreferences } from "./radar-preferences";
+import { PROFILE_INTERESTS, RADAR_PROFILES, type RadarPreferences } from "./radar-preferences";
 import { normalizeOpportunitySearch } from "./search";
 import { dateInBrazil, isOpportunityOpen, type StudentOpportunity } from "./types";
 import { AREAS, OPPORTUNITY_CATEGORIES } from "./vocabulary";
 
 type Area = keyof typeof AREAS;
 type Profile = RadarPreferences["profiles"][number];
+type Interest = RadarPreferences["interests"][number];
+type WorkArea = NonNullable<RadarPreferences["workArea"]>;
 
 const courseAreas: readonly [RegExp, readonly Area[]][] = [
   [/\b(?:computacao|informatica|software|sistemas de informacao|programacao|cibernetica)\b/, ["tecnologia"]],
@@ -21,14 +23,32 @@ const courseAreas: readonly [RegExp, readonly Area[]][] = [
 ];
 
 const academicAreas = ["matematica", "fisica", "quimica", "biologia", "astronomia", "geografia"] as const;
+const scientificAreas: readonly Area[] = [...academicAreas, "clima", "ambiente", "neurociencia"];
+const workAreas: Partial<Record<WorkArea, readonly Area[]>> = {
+  technology: ["tecnologia", "dados", "ia"],
+  product: ["artes"],
+  business: ["negocios"],
+  research: scientificAreas,
+  education: ["educacao"],
+  engineering: ["robotica", "tecnologia"],
+  communication: ["comunicacao"],
+  health: ["saude", "neurociencia"],
+  services: ["negocios"],
+  public: ["direito", "relacoes-internacionais"],
+};
 const academicStage = {
   "Ensino médio": "highSchool", "Graduação": "undergraduate", "Pós-graduação": "postgraduate",
 } as const;
-const gradRequired = /\b(?:mestrado|doutorado|pos\s*doutorado|postdoc|phd|graduacao completa|graduacao concluida|diploma de graduacao|bachelor s degree required)\b/;
+const degreeRequired = /\b(?:graduacao completa|graduacao concluida|diploma de graduacao|bachelor s degree required)\b/;
 const studentRequired = /\b(?:estudantes|alunos|graduandos|universitarios|students)\b/;
 const exclusivelyStudents = /\b(?:apenas|somente|exclusivamente) (?:para )?(?:estudantes|alunos|graduandos)\b/;
-const collegeAudience = /\b(?:para (?:estudantes|alunos)(?: de graduacao| universitarios)?|estudantes universitarios|college students)\b/;
-const broadAudience = /\b(?:publico geral|abert[oa] a todos|qualquer pessoa|open to everyone|open to the public)\b/;
+const publicAudience = /^(?:(?:abert[oa]|destinad[oa]) (?:ao publico geral|a todos(?: os interessados)?|a qualquer pessoa)|publico geral|qualquer pessoa|open to everyone|open to the public)$/;
+const standaloneModality = /^(?:modalidade|formato|participacao|realizacao) (?:em )?(?:online|on line|a distancia|ead|presencial|hibrid[oa])$/;
+const simpleStudentAudience = {
+  highSchool: /^(?:apenas |exclusivamente |somente )?(?:para )?(?:estudantes|alunos) (?:do|de) ensino medio$/,
+  undergraduate: /^(?:apenas |exclusivamente |somente )?(?:(?:para )?(?:estudantes|alunos) (?:universitarios|de graduacao)|graduandos|college students)$/,
+  postgraduate: /^(?:apenas |exclusivamente |somente )?(?:para )?(?:estudantes|alunos) (?:de|da) pos graduacao$/,
+} as const;
 
 function areasForCourse(course: string) {
   const value = normalizeOpportunitySearch(course);
@@ -38,23 +58,42 @@ function areasForCourse(course: string) {
   ]);
 }
 
-function profilesForOpportunity(item: StudentOpportunity, areas: readonly Area[], title: string, requirements: string) {
+function describeOpportunity(item: StudentOpportunity, title: string, requirements: string) {
+  const areas = item.discovery?.areas ?? [];
+  const interests = new Set<Interest>(areas);
+  const categories = new Set([item.discovery?.primaryType, ...(item.categories ?? [])]);
   const subtype = item.discovery?.subtype;
-  const hackathon = subtype === "hackathon";
+  const hackathon = subtype === "hackathon" || /\bhackathons?\b/.test(title);
   const tech = areas.some(area => ["tecnologia", "ia", "dados", "robotica"].includes(area));
-  const venture = /\b(?:empreendedorismo|empreendedores|negocios|incubacao|aceleracao|fundadores|para startups?)\b/.test(title);
-  const startupProgram = /\b(?:startups?|incubacao|aceleracao|venture|fundadores)\b/.test(title) &&
-    (item.discovery?.primaryType === "competicoes" || item.categories?.includes("competicoes") ||
-      /\b(?:incubacao|aceleracao|venture|para (?:startups?|fundadores))\b/.test(title));
-  const prototype = /\b(?:prototipagem|prototipos?|maker|codex|criacao de produtos)\b/.test(title);
-  const result = new Set<Profile>();
-  if (areas.includes("ia")) result.add("ai");
-  if (tech) result.add("tech");
-  if (item.level !== "Público diverso" || subtype === "estagio" || studentRequired.test(requirements)) result.add("student");
-  if (areas.includes("negocios") || venture) result.add("entrepreneur");
-  if (hackathon || prototype || tech && (item.editorialFocus === "extracurricular_project" || /\bbootcamp\b/.test(title))) result.add("builder");
-  if (startupProgram || item.kind === "Fomento" && (venture || areas.includes("negocios"))) result.add("founder");
-  return result;
+  const startupProgram = item.applicantType === "company" ||
+    /\b(?:startups?|fundadores)\b/.test(title) &&
+    (categories.has("competicoes") || item.kind === "Fomento" ||
+      /\b(?:incubacao|aceleracao|para (?:startups?|fundadores))\b/.test(title));
+  const venture = startupProgram || /\b(?:empreendedorismo|empreendedores|negocios)\b/.test(title);
+  const prototype = /\b(?:prototipagem|prototipos?|maker|criacao de produtos)\b/.test(title);
+  const research = item.applicantType === "researcher" || categories.has("pesquisa") ||
+    /\b(?:para pesquisadores|iniciacao cientifica|projetos? de pesquisa|fomento a pesquisa)\b/.test(title);
+  const academic = research || categories.has("intercambios") ||
+    /\b(?:congresso|simposio|extensao universitaria|academicos?)\b/.test(title) ||
+    categories.has("bolsas") && item.level !== "Público diverso";
+  const eventOrLearning = hackathon || !research && (categories.has("eventos") || categories.has("formacao"));
+  const career = item.employment || ["graduate_professional", "professor"].includes(item.applicantType ?? "") ||
+    categories.has("carreira") && subtype !== "estagio" && item.kind !== "Estágio";
+  const profiles = new Set<Profile>();
+
+  if (research || areas.some(area => scientificAreas.includes(area))) interests.add("ciencia");
+  if (academic) interests.add("academia");
+  if (venture) interests.add("negocios");
+  if (eventOrLearning && areas.includes("ia")) profiles.add("ai");
+  if (eventOrLearning && tech) profiles.add("tech");
+  if (item.applicantType !== "company" && (item.level !== "Público diverso" || subtype === "estagio" ||
+    studentRequired.test(requirements))) profiles.add("student");
+  if (venture || areas.includes("negocios") && categories.has("formacao")) profiles.add("entrepreneur");
+  if (hackathon || prototype || tech && (item.editorialFocus === "extracurricular_project" || /\bbootcamp\b/.test(title))) profiles.add("builder");
+  if (startupProgram) profiles.add("founder");
+  if (career || /\b(?:para profissionais|publico profissional)\b/.test(requirements)) profiles.add("professional");
+  if (research) profiles.add("researcher");
+  return { areas, interests, profiles };
 }
 
 export type ProfileMatch = {
@@ -64,6 +103,7 @@ export type ProfileMatch = {
   canNotify: boolean;
   score: number;
   deadlineTime: number;
+  publishedTime: number;
 };
 
 export function matchRadarProfile(
@@ -75,14 +115,19 @@ export function matchRadarProfile(
   const nowMs = now.getTime();
   const today = dateInBrazil(now);
   const studyAreas = areasForCourse(preferences.course);
+  const professionalAreas = preferences.workArea === "other"
+    ? areasForCourse(preferences.workAreaOther ?? "")
+    : new Set(workAreas[preferences.workArea ?? ""] ?? []);
   const hasPersonalSignal = preferences.interests.length > 0 || studyAreas.size > 0 ||
     preferences.profiles.length > 0 || Boolean(preferences.stage);
   const matches: ProfileMatch[] = [];
   for (const item of items) {
-    if (dismissed.has(item.id) || item.entranceExam || item.admissionProcess || !isOpportunityOpen(item, today, nowMs)) continue;
+    if (dismissed.has(item.id) || item.entranceExam || item.admissionProcess || item.applicantType === "institution" ||
+      !isOpportunityOpen(item, today, nowMs)) continue;
+    if (item.applicantType === "company" && !preferences.profiles.some(profile => profile === "founder" || profile === "entrepreneur")) continue;
     const title = normalizeOpportunitySearch(item.title);
     const requirements = normalizeOpportunitySearch(item.eligibility);
-    const areas = item.discovery?.areas ?? [];
+    const { areas, interests, profiles } = describeOpportunity(item, title, requirements);
     const category = OPPORTUNITY_CATEGORIES.find(({ id }) => preferences.categories.includes(id) &&
       (item.discovery?.primaryType === id || item.categories?.includes(id)));
     if (preferences.categories.length && !category) continue;
@@ -94,42 +139,56 @@ export function matchRadarProfile(
       normalizeOpportunitySearch(item.cityName ?? "") === normalizeOpportunitySearch(preferences.cityName));
     if (preferences.format === "online" && !online || preferences.format === "local" && !online && !local) continue;
 
-    const needsDegree = gradRequired.test(title + " " + requirements);
     const acceptedStage = item.level === "Público diverso" ? undefined : academicStage[item.level];
-    const knownStage = Boolean(preferences.stage);
-    if (knownStage && acceptedStage && preferences.stage !== acceptedStage) continue;
-    if (needsDegree && (preferences.stage === "highSchool" || preferences.stage === "undergraduate")) continue;
+    const declaredStage = preferences.stage;
+    if (declaredStage && acceptedStage && declaredStage !== acceptedStage) continue;
+    if (degreeRequired.test(requirements) && (declaredStage === "highSchool" || declaredStage === "undergraduate")) continue;
     if (exclusivelyStudents.test(requirements) && preferences.stage === "graduate") continue;
 
-    const matchingInterest = preferences.interests.find((area): area is Area => areas.some(itemArea => itemArea === area));
+    const matchingInterest = preferences.interests.find(interest => interests.has(interest));
     const matchingCourse = areas.some(area => studyAreas.has(area));
-    const matchingProfiles = profilesForOpportunity(item, areas, title, requirements);
-    const profile = preferences.profiles.find(value => value !== "student" && matchingProfiles.has(value)) ??
-      preferences.profiles.find(value => matchingProfiles.has(value));
-    const matchingStage = knownStage && preferences.stage === acceptedStage;
+    const matchingWork = areas.some(area => professionalAreas.has(area));
+    if (preferences.interests.length && !matchingInterest && !matchingCourse && !matchingWork) profiles.delete("professional");
+    const profile = preferences.profiles.find(value => value !== "student" && profiles.has(value)) ??
+      preferences.profiles.find(value => profiles.has(value));
+    const matchingStage = Boolean(declaredStage && declaredStage === acceptedStage);
     if (!matchingInterest && !matchingCourse && !profile && !matchingStage && (hasPersonalSignal || !category)) continue;
 
-    const reason = matchingInterest ? `Você acompanha ${AREAS[matchingInterest]}.`
-      : matchingCourse ? "Tem relação com a área do seu curso."
-        : profile ? `Combina com o perfil ${RADAR_PROFILES[profile]} que você escolheu.`
+    const topic = matchingInterest && `Você acompanha ${PROFILE_INTERESTS[matchingInterest]}.`;
+    const role = profile && `Combina com o perfil ${RADAR_PROFILES[profile]} que você escolheu.`;
+    const reason = [topic, role].filter(Boolean).join(" ") ||
+      (matchingCourse ? "Tem relação com a área do seu curso."
+        : matchingStage ? "A oportunidade é da sua etapa de formação."
           : category ? `Você busca ${category.label.toLocaleLowerCase("pt-BR")}.`
-            : "A oportunidade é da sua etapa de formação.";
-    const audienceConfirmed = (matchingStage || broadAudience.test(requirements) ||
-      preferences.stage === "undergraduate" && collegeAudience.test(requirements) &&
-        !/\b(?:ensino medio|ensino fundamental|high school|middle school)\b/.test(requirements)) && !needsDegree;
-    const formatConfirmed = online || Boolean(item.participationFormat && (local || preferences.format === "any"));
+            : "");
+    // Discard only standalone modality statements. Additional requirements stay
+    // unresolved until their full conditions can be checked against the profile.
+    const audienceText = item.eligibility.split(/[.;\n]+/u).map(normalizeOpportunitySearch)
+      .filter(statement => statement && !standaloneModality.test(statement)).join(" ");
+    const studentAudience = declaredStage && declaredStage !== "graduate" && preferences.profiles.includes("student") &&
+      (acceptedStage === declaredStage || !item.applicantType || item.applicantType === "mixed") &&
+      simpleStudentAudience[declaredStage].test(audienceText);
+    const openToPublic = !acceptedStage && (!item.applicantType || item.applicantType === "mixed") &&
+      publicAudience.test(audienceText);
+    const audienceConfirmed = studentAudience || openToPublic;
+    const formatConfirmed = online
+      ? !item.stateCode || local || item.nationallyEligible === true
+      : Boolean(item.participationFormat && local);
     const deadlineTime = item.deadlineAt ? Date.parse(item.deadlineAt)
       : item.deadline ? Date.parse(`${item.deadline}T23:59:59-03:00`) : Infinity;
+    const primaryScore = matchingInterest && profile ? 30 : matchingInterest ? 20 : profile ? 10 : 0;
     matches.push({
       opportunity: item,
       reason: reason + (remote ? " A vaga é remota." : online ? " A participação é online." : local ? " Fica na sua região." : ""),
       checkRequirements: !audienceConfirmed || !formatConfirmed,
       canNotify: Boolean(matchingInterest && profile &&
         audienceConfirmed && formatConfirmed && item.opportunityStatus === "open" && Number.isFinite(deadlineTime)),
-      score: (matchingInterest ? 8 : 0) + (matchingCourse ? 4 : 0) + (profile && profile !== "student" ? 3 : 0) +
-        (category ? 2 : 0) + (matchingStage ? 2 : 0) + (local || online ? 1 : 0),
-      deadlineTime,
+      score: primaryScore + (matchingCourse ? 3 : 0) + (matchingWork ? 2 : 0) + (matchingStage ? 1 : 0),
+      deadlineTime: Number.isFinite(deadlineTime) ? deadlineTime : Infinity,
+      publishedTime: Date.parse(item.publishedAt ?? "") || 0,
     });
   }
-  return matches.sort((a, b) => b.score - a.score || a.deadlineTime - b.deadlineTime || a.opportunity.id.localeCompare(b.opportunity.id));
+  return matches.sort((a, b) => Number(a.checkRequirements) - Number(b.checkRequirements) ||
+    b.score - a.score || a.deadlineTime - b.deadlineTime || b.publishedTime - a.publishedTime ||
+    a.opportunity.id.localeCompare(b.opportunity.id));
 }

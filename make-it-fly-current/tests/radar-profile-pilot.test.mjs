@@ -29,7 +29,9 @@ function opportunity(id, title, areas, change = {}) {
 const hack = opportunity("hack", "Hackathon de IA", ["ia", "tecnologia"], {
   discovery: { primaryType: "competicoes", subtype: "hackathon", areas: ["ia", "tecnologia"], editions: [] },
 });
-const stage = opportunity("stage", "Estágio em desenvolvimento de software", ["tecnologia"], { kind: "Estágio", level: "Graduação" });
+const stage = opportunity("stage", "Estágio em desenvolvimento de software", ["tecnologia"], {
+  kind: "Estágio", level: "Graduação", eligibility: "Para estudantes universitários.",
+});
 const business = opportunity("business", "Formação em gestão de negócios", ["negocios"]);
 const funds = opportunity("funding", "Aceleração para startups", ["negocios"], { kind: "Fomento" });
 const techTalk = opportunity("tech", "Conferência de tecnologia", ["tecnologia"]);
@@ -56,6 +58,91 @@ test("declared interests cross course and role, and do not bring unrelated items
   assert.equal(matches({ course: "Engenharia de Computação" }).some(item => item.opportunity.id === biology.id), false);
   assert.deepEqual(matches({ profiles: ["founder"], categories: ["competicoes"] }), []);
   assert.deepEqual(matches({ interests: ["ia"], categories: ["eventos"] }).map(item => item.opportunity.id), [hack.id]);
+});
+
+test("academic interests, researcher and professional match distinct catalogue evidence", () => {
+  const scienceCall = opportunity("research", "Chamada para projetos de pesquisa", ["dados"], { categories: ["pesquisa"] });
+  const exchange = opportunity("exchange", "Intercâmbio universitário", ["linguas"], { categories: ["intercambios"] });
+  const designJob = opportunity("design-job", "Programa de carreira em design", ["artes"], { categories: ["carreira"] });
+  const catalogue = [scienceCall, exchange, designJob, biology, techTalk];
+  for (const [settings, ids] of [
+    [{ interests: ["ciencia"] }, [scienceCall.id, biology.id]],
+    [{ interests: ["academia"] }, [scienceCall.id, exchange.id]],
+    [{ profiles: ["researcher"] }, [scienceCall.id]],
+    [{ profiles: ["professional"] }, [designJob.id]],
+    [{ profiles: ["other"], interests: ["artes"] }, [designJob.id]],
+  ]) {
+    assert.deepEqual(matches(settings, catalogue).map(item => item.opportunity.id).sort(), ids.sort());
+  }
+  assert.match(matches({ profiles: ["researcher"], interests: ["ciencia"] }, [scienceCall])[0].reason, /Ciência e pesquisa.*Pesquisador/);
+  assert.equal(matches({ profiles: ["other"], interests: ["artes"] }, [designJob])[0].canNotify, false);
+});
+
+test("keeps a cross-match with uncertain requirements below a confirmed match", () => {
+  const publicTalk = { ...techTalk, id: "radar-public-ia", title: "Palestra de IA", discovery: { ...techTalk.discovery, areas: ["ia"] } };
+  const limitedHack = { ...hack, id: "radar-limited", eligibility: "Aberto a todos. É necessário ter empresa registrada." };
+  const [first, second, third] = matches({ profiles: ["builder"], interests: ["ia"] }, [limitedHack, publicTalk, hack]);
+  assert.equal(first.opportunity.id, hack.id);
+  assert.equal(first.canNotify, true);
+  assert.equal(second.opportunity.id, publicTalk.id);
+  assert.equal(second.canNotify, false);
+  assert.equal(third.opportunity.id, limitedHack.id);
+  assert.equal(third.checkRequirements, true);
+  assert.equal(third.canNotify, false);
+});
+
+test("verified modality can share the requirements field without concealing restrictions", () => {
+  const eligibility = "Aberto a todos. Modalidade online.";
+  const settings = { profiles: ["builder"], interests: ["ia"] };
+  const modalHack = { ...hack, eligibility, participationFormat: participationFormatFromRadar({ requirementsText: eligibility }) };
+  assert.equal(matches(settings, [modalHack])[0].canNotify, true);
+  const constrained = { ...modalHack, eligibility: eligibility + " Necessário vínculo com instituição parceira." };
+  assert.equal(matches(settings, [constrained])[0].canNotify, false);
+});
+
+test("professional area breaks ties without substituting for the declared match", () => {
+  const software = opportunity("software", "Programa de carreira em software", ["tecnologia"], { categories: ["carreira"] });
+  const design = opportunity("design", "Programa de carreira em design", ["artes"], { categories: ["carreira"] });
+  const ranked = (workArea, workAreaOther) => matches({ profiles: ["professional"], workArea, workAreaOther }, [design, software]);
+  assert.deepEqual(ranked("technology").map(item => item.opportunity.id), [software.id, design.id]);
+  assert.deepEqual(ranked("other", "Desenvolvimento de software").map(item => item.opportunity.id), [software.id, design.id]);
+  for (const field of ["", "notWorking", "other"]) {
+    assert.deepEqual(ranked(field).map(item => item.opportunity.id), [design.id, software.id]);
+  }
+  assert.equal(ranked("technology")[0].canNotify, false);
+  assert.deepEqual(matches({ workArea: "product" }, [design]), []);
+});
+
+test("does not confirm academic or location restrictions from the topic alone", () => {
+  const limited = { ...stage, eligibility: "Para estudantes universitários de uma instituição parceira." };
+  const member = { profiles: ["student"], interests: ["tecnologia"], stage: "undergraduate" };
+  assert.equal(matches(member, [limited])[0].canNotify, false);
+  assert.equal(matches({ ...member, stage: "highSchool" }, [limited]).length, 0);
+  assert.equal(matches(member, [stage])[0].canNotify, true);
+  const local = { ...hack, participationFormat: "presencial", stateCode: "SC", cityName: "Florianópolis" };
+  const builder = { profiles: ["builder"], interests: ["ia"] };
+  assert.equal(matches(builder, [local])[0].canNotify, false);
+  assert.equal(matches({ ...builder, stateCode: "SC", cityName: "Florianopolis" }, [local])[0].canNotify, true);
+});
+
+test("uses institutional and company audiences even when the text mentions students", () => {
+  const institutional = opportunity("institution", "Chamada de pesquisa", ["dados"], {
+    applicantType: "institution", categories: ["pesquisa"],
+    eligibility: "Chamada institucional. Estudantes devem procurar sua universidade.",
+  });
+  const company = opportunity("company", "Competição global de startups", ["ia", "negocios"], {
+    applicantType: "company", categories: ["competicoes"],
+  });
+  const teamCourse = opportunity("enap", "Gestão para Aceleração de Equipes de Inovação", [], {
+    applicantType: "mixed", categories: ["formacao"],
+  });
+  const catalogue = [institutional, company, teamCourse];
+  assert.deepEqual(matches({ profiles: ["student"], interests: ["academia", "ia"] }, catalogue), []);
+  const [founder] = matches({ profiles: ["founder"], interests: ["negocios"] }, catalogue);
+  assert.equal(founder.opportunity.id, company.id);
+  assert.equal(founder.checkRequirements, true);
+  assert.equal(founder.canNotify, false);
+  assert.equal(opportunityCardData(company).applicantType, undefined);
 });
 
 test("enforces declared stage, modality, geographic preferences, expiry and dismissal", () => {

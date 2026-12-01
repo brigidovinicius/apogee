@@ -45,6 +45,7 @@ export type OpportunityFinancials = {
 /** Dados públicos do catálogo; controles administrativos permanecem no servidor. */
 export type StudentOpportunity = OpportunityPreview & {
   employment?: import("@/contracts/employment").Employment | null;
+  applicantType?: string;
   discovery?: Discovery;
   /** Derived conservatively by the server from the verified source fields. */
   participationFormat?: "online" | "presencial" | "hibrido" | null;

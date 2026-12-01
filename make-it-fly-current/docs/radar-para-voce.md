@@ -2,9 +2,15 @@
 
 O piloto cruza as preferências privadas da conta com o catálogo publicado do Radar. A entrada fica em **Radar → Para você**. Em **Meu perfil → Editar perfil e interesses**, a pessoa pode atualizar suas respostas sobre si.
 
-O questionário privado reúne identificação atual, interesses, área profissional e formação. A área profissional e a formação são opcionais. A pergunta profissional aceita **Não trabalho no momento**, **Outra área** e **Prefiro não informar**. Área profissional e os novos temas e perfis de público ficam registrados para uso futuro. As correspondências já estabelecidas continuam usando os mesmos critérios.
+O questionário privado reúne identificação atual, interesses, área profissional e formação. A área profissional e a formação são opcionais. Uma área profissional reconhecida ajuda a ordenar correspondências. **Não trabalho no momento**, **Prefiro não informar** e **Outra área** sem categoria reconhecida ficam neutros.
 
 Em **Para você → Preferências de oportunidades**, a pessoa escolhe os tipos de oportunidade, a modalidade, a localização e os avisos. O motor exclui fichas vencidas, incompatibilidades acadêmicas conhecidas e indicações ocultadas pelo membro. Os cartões mostram o motivo da recomendação e usam as mesmas prévias e permissões do catálogo.
+
+## Como o Radar ordena as recomendações
+
+- A classificação usa assuntos, tipo e público da ficha. **Ciência e pesquisa** reúne áreas científicas e chamadas de pesquisa. **Mundo acadêmico** inclui pesquisa, intercâmbios e outras atividades acadêmicas identificadas na ficha. Os perfis **Profissional** e **Pesquisador(a)** entram no cruzamento. **Outro perfil** pode receber recomendações pelos interesses informados.
+- As chamadas dirigidas a instituições ficam no catálogo geral. Fichas exclusivas para empresas entram na recomendação de founders e empreendedores com orientação para conferir os critérios. Um termo como “aceleração”, sozinho, tem peso neutro para Founder.
+- A compatibilidade confirmada vem primeiro. Dentro de cada grupo, o ranking prioriza **perfil e interesse**, depois **interesse** e **perfil**. Curso, etapa de formação e área profissional refinam a ordem. Prazo e data original de publicação resolvem os empates.
 
 ## Preenchimento do perfil
 
@@ -19,7 +25,7 @@ Em **Para você → Preferências de oportunidades**, a pessoa escolhe os tipos 
 
 O envio fica desativado por padrão. A operação usa o provedor de e-mail de membros, requer a opção escolhida na conta e envia apenas a endereços verificados. O resumo usa a semana de Brasília. A opção de prazos próximos pode enviar um aviso adicional para fichas com prazo de até 72 horas. A fila verifica a data em que a ficha apareceu no catálogo, a elegibilidade, a modalidade e a existência de um prazo útil. Uma rechecagem da fonte não reinicia a idade da oportunidade.
 
-Para gerar aviso, a oportunidade precisa combinar com pelo menos um perfil e um interesse escolhidos pela pessoa. Os avisos incluem o motivo, o prazo, a ficha no Radar e o link para ajustar ou pausar a preferência. O histórico impede avisos repetidos da mesma oportunidade. O orçamento diário da rodada usa UTC e conta tentativas. O padrão é 10, configurável de 1 a 50.
+Para gerar aviso, a oportunidade precisa combinar com pelo menos um perfil e um interesse escolhidos pela pessoa. A fila exige confirmação da modalidade e do público. Restrições adicionais, como vínculo com uma instituição, requisitos de empresa ou experiência, ficam pendentes quando o formulário e a ficha não permitem confirmá-las. Os avisos incluem o motivo, o prazo, a ficha no Radar e o link para ajustar ou pausar a preferência. O histórico impede avisos repetidos da mesma oportunidade. O orçamento diário da rodada usa UTC e conta tentativas. O padrão é 10, configurável de 1 a 50.
 
 ## Operação do piloto
 
@@ -39,3 +45,9 @@ Para gerar aviso, a oportunidade precisa combinar com pelo menos um perfil e um 
 - Na integração com a interface publicada em `539468f`, **Para você** manteve o acesso ao catálogo no estado vazio. O navegador interno confirmou os destinos dos atalhos de perfil e oportunidades por teclado a 320 px. O Impeccable registrou zero achados novos e zero erros de tokens.
 - A ocultação persistiu após recarregar, ficou restrita à conta que a fez e a segunda conta manteve sua recomendação. A navegação da ficha retornou à aba **Para você**.
 - A entrega real de e-mail permanece pendente. O envio ficou desativado na prévia.
+
+### Evolução do match por perfil
+
+- Passaram os 172 testes de `node --test --test-concurrency=1 tests/radar-*.test.mjs`, a geração de tipos do Next e o TypeScript. Um banco PostgreSQL temporário com provedor de e-mail simulado aceitou um único aviso para o match duplo. Match parcial, requisitos incertos, oportunidade publicada antes da adesão, encerramento, ausência de adesão e repetição geraram zero envios.
+- No navegador interno, **Builder + IA** trouxe o hackathon primeiro. Alterar só o interesse para **Artes e design** trouxe o workshop e manteve o hackathon como sugestão de perfil. Alterar só o perfil para **Founder** colocou a aceleração de startups no topo e retirou os hackathons.
+- A comparação com o motor anterior usou 989 fichas publicadas e dez combinações fictícias. A combinação **Pesquisador(a) + Ciência e pesquisa** passou de 0 para 94 recomendações. **Profissional + Artes e design** continuou sem oferta na amostra. A única ficha que o motor anterior marcava como apta a e-mail nessa amostra exigia idade de 21 a 35 anos e participação presencial em Madri. Com a regra nova, a ficha continua visível como recomendação com requisitos a conferir e a amostra ficou com zero fichas aptas a e-mail.

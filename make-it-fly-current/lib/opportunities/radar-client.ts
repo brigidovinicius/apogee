@@ -144,7 +144,7 @@ export function toOpportunity(value: unknown): StudentOpportunity | null {
   const publishedAt = stringValue(value.publishedAt);
   return {
     id: `radar-${id}`,
-    discovery, employment,
+    discovery, employment, applicantType,
     admissionProcess: isCourse && isRecord(value.admissionProcess) &&
       stringValue(value.admissionProcess.id) && stringValue(value.admissionProcess.title)
       ? { id: stringValue(value.admissionProcess.id)!, title: stringValue(value.admissionProcess.title)! } : null,
