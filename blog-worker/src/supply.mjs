@@ -1,16 +1,22 @@
-// Editorial stock vs. the daily publication target. Process health alone hid
-// the 2026-11-30 outage: the worker was "ok" while nothing approvable was left.
-// Measured 2026-11-17..30: 190 news items from primary feeds -> 4 eligible
-// dossiers (~2%). Leads are reported with that yield, never counted as stock.
-export const PRIMARY_LEAD_YIELD=0.02;
-const int=v=>Math.max(0,Math.trunc(Number(v)||0));
-export function supplyStatus({explainer,news={},renewable={},target,horizonDays=1}){
-  const needed=int(target)*Math.max(1,int(horizonDays));
-  const stock={news_eligible:int(news.eligible),news_pending:int(news.pending),renewable_eligible:int(renewable.eligible),
-    curated_untried:int(explainer?.untried),curated_recoverable:int(explainer?.recoverable)};
-  const approvable=Object.values(stock).reduce((a,b)=>a+b,0);
-  const leads=int(news.fresh_primary),expected_from_leads=Math.floor(leads*PRIMARY_LEAD_YIELD);
-  const level=needed===0||approvable>=needed?'ok':approvable===0?'empty':'low';
-  return {...stock,approvable,needed,leads,expected_from_leads,level,
-    alert:level==='ok'?null:{code:level==='empty'?'supply_exhausted':'supply_below_daily_target',approvable,needed,deficit:needed-approvable}};
+import {FOCUS_TARGETS,focusPool} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
+
+const RESERVE_DAYS=2;
+
+export function supplyStatus(approvedRows){
+  const counts=new Map();
+  for(const row of approvedRows){
+    const key=focusPool(row);
+    if(key)counts.set(key,(counts.get(key)??0)+row.count);
+  }
+  const by_editoria=FOCUS_TARGETS.map(({key,label,target})=>{
+    const approved=counts.get(key)??0,minimum=target*RESERVE_DAYS;
+    return {key,label,approved,minimum,deficit:Math.max(0,minimum-approved)};
+  });
+  const approvable=by_editoria.reduce((sum,desk)=>sum+desk.approved,0);
+  const needed=by_editoria.reduce((sum,desk)=>sum+desk.minimum,0);
+  const shortages=by_editoria.filter(desk=>desk.deficit>0);
+  const level=approvable===0?'empty':shortages.length?'low':'ok';
+  return {approvable,needed,by_editoria,level,
+    alert:shortages.length?{code:level==='empty'?'supply_exhausted':'supply_below_reserve',
+      approvable,needed,deficit:Math.max(0,needed-approvable),by_editoria:shortages}:null};
 }

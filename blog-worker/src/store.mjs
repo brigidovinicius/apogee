@@ -1,6 +1,6 @@
-import {automaticDossier,balancedResearchCandidates,nextResearchCandidate,sourceReference} from './automatic-research.mjs';
+import {automaticDossier,balancedResearchCandidates,nextResearchCandidate} from './automatic-research.mjs';
 import {enrichResearch,enrichSelectedEvidence,researchPriority,defaultArticleReader} from './research-service.mjs';
-import {articleSource,referenceForUrl,primaryReference,ARTICLE_EXTRACTION_VERSION} from './article-research.mjs';
+import {articleSource,referenceForUrl,ARTICLE_EXTRACTION_VERSION} from './article-research.mjs';
 import {explainerCatalog,explainerId,explainerWindowOpen,nextExplainer,automaticExplainerDossier,explainerRecoveryEligible,explainerEvidenceHash,expandExplainerSources,editorialAttemptLimit,explainerSupply} from './explainers.mjs';
 import {renewableExplainerPlans,storedExplainerPlans,nextReferenceDiscovery,substantiveGuide} from './replenishment.mjs';
 import {apiOperationPolicy} from './openai-routing.mjs';
@@ -784,23 +784,23 @@ export class Store {
     return result;
   }
   async editorialStock(at=new Date()){
-    // Read-only counts. "pending" = latest news dossier not yet judged by a
-    // comparison (only comparison blockers), i.e. still able to become eligible.
-    const [news]=await this.sql`select
-      count(*) filter (where v.assessment->>'eligible'='true')::int as eligible,
-      count(*) filter (where coalesce(v.assessment->>'eligible','false')<>'true' and c.status<>'held'
-        and coalesce(v.assessment->'blockers','[]'::jsonb) <@ '["comparison_required","comparison_incomplete"]'::jsonb)::int as pending
-      from blog_worker.candidate c join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
-      where c.content_kind='news' and c.post_id is null and c.reason is distinct from 'operator_hold' and c.created_at>${new Date(+at-7*86400000)}`;
-    const [renewable]=await this.sql`select count(*)::int as eligible from blog_worker.candidate c
+    // The latest dossier and a current comparison must still support generation.
+    // Use the same seven-day candidate and 48-hour comparison windows as the worker and publisher.
+    const rows=await this.sql`select v.document->>'category' as category,v.document->>'subcategory' as subcategory,count(*)::int as count
+      from blog_worker.candidate c
       join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
-      where c.content_kind='explainer' and c.explainer_key like 'auto-%' and c.post_id is null and v.assessment->>'eligible'='true'`;
-    const leads=await this.sql`select source_id,count(*)::int as n from blog_worker.candidate c where c.content_kind='news' and c.post_id is null
-      and c.published_at>${new Date(+at-2*86400000)} and not exists(select 1 from blog_worker.dossier_version v where v.candidate_id=c.id) group by 1`;
-    const fresh_primary=leads.filter(r=>primaryReference(sourceReference(r.source_id))).reduce((a,r)=>a+r.n,0);
-    return {news:{...news,fresh_primary},renewable};
+      join blog_worker.attempt comparison on comparison.id=v.comparison_attempt_id and comparison.candidate_id=c.id
+      where c.status='ready' and c.post_id is null and c.published_at>${at}::timestamptz-interval '7 days'
+        and c.reason is distinct from 'operator_hold' and c.reason is distinct from 'source_changed_after_reservation'
+        and v.source_hash=c.evidence_hash and v.assessment->>'eligible'='true'
+        and v.assessment->>'comparison_verified'='true' and (v.assessment->>'percentage')::numeric>=90
+        and comparison.kind='comparison' and comparison.state='confirmed' and comparison.reason is null
+        and comparison.finished_at between ${at}::timestamptz-interval '48 hours' and ${at}::timestamptz
+        and not exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown'))
+      group by 1,2`;
+    return supplyStatus(rows);
   }
-  async recordAutomaticOutcome(result,policy=null){
+  async recordAutomaticOutcome(result){
     // Operational state only. It cannot pause/resume, change policy or expose a
     // provider credential. The actual receipts remain the source of truth.
     const part=value=>value?Object.fromEntries(['status','reason','prepared','kind','renewable','requests','post_id','scheduled_at','cadence','provider','fallback_from','fallback_reason'].filter(k=>Object.hasOwn(value,k)).map(k=>[k,value[k]])):null;
@@ -814,12 +814,11 @@ export class Store {
         exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown')) as pending
         from blog_worker.candidate c left join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
         where c.content_kind='explainer' and c.explainer_key not like 'auto-%'`;
-      const at=new Date(),explainer=explainerSupply(explainerCatalog,existing);
-      const target=policy?dailyDraftCap(policy,at):(await this.sql`select snapshot->'per_day' as per_day from blog_worker.control where singleton=true`)[0]?.per_day??0;
-      const stock=supplyStatus({explainer,...await this.editorialStock(at),target});
-      // The curated-catalog fields keep their 0662dfc shape; stock/alert are additive.
+      const explainer=explainerSupply(explainerCatalog,existing);
+      const stock=await this.editorialStock();
+      // Catalog potential is displayed separately from the approved reserve.
       supply={...explainer,stock,alert:stock.alert};
-      if(stock.alert)console.warn(JSON.stringify({component:'blog-worker',event:'editorial_supply_low',...stock.alert,leads:stock.leads}));
+      if(stock.alert)console.warn(JSON.stringify({component:'blog-worker',event:'editorial_supply_low',...stock.alert}));
     } catch(error) {
       console.error('Failed to compute explainer supply:',error);
     }

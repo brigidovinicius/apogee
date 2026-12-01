@@ -1516,6 +1516,39 @@ try{
     const id=explainerId(plan);await compareHybrid(id);
     return {id,options:{...hybridOptions(),candidateId:id,policy:apiTextPolicy(hybridPolicy,apiConfig),catalog:[apiPrice()]}};
   }
+  await check('approved reserve reads only current, unallocated and corroborated dossiers',async()=>{
+    const {id}=await prepareApiArticle();
+    const [version]=await admin`select * from blog_worker.dossier_version where candidate_id=${id} order by revision desc limit 1`;
+    const lead=candidate(20261201);
+    await store.ingest(lead);
+    const stock=()=>runtime.begin(async tx=>{
+      await tx`set transaction read only`;
+      return new Store(tx).editorialStock();
+    });
+    const available=await stock();
+    assert.equal(available.approvable,1);
+    assert.deepEqual(available.by_editoria.map(d=>d.approved),[1,0,0]);
+
+    await store.recordAutomaticOutcome({generation:{status:'idle'}});
+    const [{operation}]=await runtime`select snapshot->'operation' as operation from blog_worker.control where singleton=true`;
+    assert.deepEqual(operation.supply.stock,available);
+
+    await admin`update blog_worker.attempt set finished_at=now()-interval '49 hours' where id=${version.comparison_attempt_id}`;
+    assert.equal((await stock()).approvable,0);
+    await admin`update blog_worker.attempt set finished_at=now() where id=${version.comparison_attempt_id}`;
+    await admin`update blog_worker.candidate set status='held',reason='operator_hold' where id=${id}`;
+    assert.equal((await stock()).approvable,0);
+    await admin`update blog_worker.candidate set status='ready',reason=null where id=${id}`;
+    await admin`update blog_worker.candidate set evidence_hash='changed' where id=${id}`;
+    assert.equal((await stock()).approvable,0);
+    await admin`update blog_worker.candidate set evidence_hash=${version.source_hash} where id=${id}`;
+
+    await admin`insert into blog_worker.dossier_version(candidate_id,revision,document,document_hash,assessment,actor_id,source_hash,change_reason)
+      values(${id},${version.revision+1},${admin.json(version.document)},${version.document_hash},
+        ${admin.json(assessDossier(version.document))},'test-editor',${version.source_hash},'New dossier awaits comparison')`;
+    assert.equal((await stock()).approvable,0);
+    assert.equal((await admin`select count(*)::int as count from public.blog_post`)[0].count,0);
+  });
   function syntheticApi(onCall=()=>{}){
     return openAIProvider({apiKey:'sk-synthetic-not-a-real-key',identity,fetcher:async(_url,request)=>{
       onCall();assert.equal(JSON.parse(request.body).model,'gpt-6-luna');
