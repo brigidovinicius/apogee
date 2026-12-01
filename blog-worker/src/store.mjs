@@ -1,7 +1,7 @@
 import {automaticDossier,balancedResearchCandidates,nextResearchCandidate} from './automatic-research.mjs';
 import {enrichResearch,enrichSelectedEvidence,researchPriority,defaultArticleReader} from './research-service.mjs';
 import {articleSource,referenceForUrl,ARTICLE_EXTRACTION_VERSION} from './article-research.mjs';
-import {explainerCatalog,explainerId,explainerWindowOpen,nextExplainer,automaticExplainerDossier,explainerRecoveryEligible,explainerEvidenceHash,expandExplainerSources,editorialAttemptLimit} from './explainers.mjs';
+import {explainerCatalog,explainerId,explainerWindowOpen,nextExplainer,automaticExplainerDossier,explainerRecoveryEligible,explainerEvidenceHash,expandExplainerSources,editorialAttemptLimit,explainerSupply} from './explainers.mjs';
 import {renewableExplainerPlans,storedExplainerPlans,nextReferenceDiscovery,substantiveGuide} from './replenishment.mjs';
 import {apiOperationPolicy} from './openai-routing.mjs';
 import {randomUUID} from 'node:crypto';
@@ -786,7 +786,21 @@ export class Store {
     // Operational state only. It cannot pause/resume, change policy or expose a
     // provider credential. The actual receipts remain the source of truth.
     const part=value=>value?Object.fromEntries(['status','reason','prepared','kind','renewable','requests','post_id','scheduled_at','cadence','provider','fallback_from','fallback_reason'].filter(k=>Object.hasOwn(value,k)).map(k=>[k,value[k]])):null;
-    const state={at:new Date().toISOString(),generation:part(result.generation),research:part(result.research),publication:part(result.publication)};
+    let supply=null;
+    try {
+      const existing=await this.sql`select c.explainer_key,c.post_id,c.first_attempt_day,c.reason,v.revision is not null as has_dossier,v.document,v.assessment,
+        (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind in ('text','comparison')) as attempts,
+        (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison') as comparisons,
+        (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison' and a.state='confirmed' and a.reason=any(${COMPARISON_FORMAT_ERRORS}::text[])) as format_failures,
+        exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='text') as text_attempts,
+        exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown')) as pending
+        from blog_worker.candidate c left join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
+        where c.content_kind='explainer' and c.explainer_key not like 'auto-%'`;
+      supply=explainerSupply(explainerCatalog,existing);
+    } catch(error) {
+      console.error('Failed to compute explainer supply:',error);
+    }
+    const state={at:new Date().toISOString(),generation:part(result.generation),research:part(result.research),publication:part(result.publication),supply};
     await this.sql`update blog_worker.control set snapshot=jsonb_set(coalesce(snapshot,'{}'::jsonb),'{operation}',${this.sql.json(state)}),heartbeat_at=now() where singleton=true`;
   }
   async syncPipeline(config,identity) {

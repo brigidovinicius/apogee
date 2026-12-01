@@ -49,6 +49,19 @@ export function explainerRecoveryEligible(c){
 export const explainerEvidenceHash=d=>dossierHash(d.documents.map(v=>({id:v.id,url:v.url,title:v.title,
   published_at:v.published_at,text:v.text,rights_reference:v.rights_reference,kind:v.kind,
   origin_url:v.origin_url,same_event:v.same_event,same_subject:v.same_subject,independence_note:v.independence_note})));
+// Supply of curated explainers. Health is not output: an exhausted catalog
+// leaves the worker "alive" while the day stays far below its draft cap.
+export function explainerSupply(plans=explainerCatalog,existing=[]){
+  const byKey=new Map(existing.map(c=>[c.explainer_key,c]));
+  let untried=0,published=0,held=0,recoverable=0;
+  for(const p of plans){
+    const c=byKey.get(p.key);
+    if(!c||(!c.post_id&&!c.first_attempt_day&&!c.has_dossier)){untried++;continue;}
+    if(c.post_id){published++;continue;}
+    if(explainerRecoveryEligible(c))recoverable++;else held++;
+  }
+  return {catalog:plans.length,untried,published,held,recoverable,exhausted:untried+recoverable===0};
+}
 export function explainerWindowOpen(policy,at=new Date()){
   return policy.automatic_explainers_enabled===true&&Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',hour:'2-digit',hourCycle:'h23'}).format(at))>=policy.explainer_after_local_hour;
 }
