@@ -54,20 +54,23 @@
 .question {
   min-width: 0;
   margin: 0;
-  padding: 0 clamp(0.9rem, 3vw, 1.4rem) clamp(1rem, 3vw, 1.4rem);
+  padding: clamp(1rem, 3vw, 1.4rem) clamp(0.9rem, 3vw, 1.4rem);
   border: 1px solid var(--ap-line);
   border-radius: var(--apogee-control-radius);
   background: var(--ap-surface);
 }
 
 .question legend {
-  max-width: 100%;
-  padding: 0 0.4rem;
+  /* A floated legend renders inside the fieldset padding. */
+  float: left;
+  width: 100%;
+  padding: 0;
   color: var(--ap-text);
   font: 400 clamp(1.35rem, 3.8vw, 1.75rem)/1.2 var(--font-instrument-serif), serif;
 }
 
 .questionBody {
+  clear: both;
   display: grid;
   gap: 0.75rem;
   padding-top: 0.75rem;
