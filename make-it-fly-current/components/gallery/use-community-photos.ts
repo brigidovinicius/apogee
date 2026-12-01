@@ -11,6 +11,7 @@ export function useCommunityPhotos(initialPage?: CommunityPhotoPage, initialOffs
   const [loadingMore, setLoadingMore] = useState(false);
 
   const refresh = useCallback(async () => {
+    setLoading(true);
     try {
       const response = await fetch(`/api/gallery?offset=${initialOffset}`, { cache: "no-store" });
       if (!response.ok) throw new Error();

@@ -38,9 +38,10 @@ export function CommunityResourceCards({ resources, destination }: {
     }] : []),
   ];
 
-  return <ul className={styles.pillarGrid}>
+  const directory = destination === "members";
+  return <ul className={directory ? styles.memberResources : styles.pillarGrid} aria-label={directory ? "Recursos da comunidade" : undefined}>
     {cards.map(card => (
-      <li data-ap-card="resource" data-ap-icon={card.artwork} className={styles.pillar} key={card.artwork}>
+      <li data-ap-card={directory ? undefined : "resource"} data-ap-icon={card.artwork} className={styles.pillar} key={card.artwork}>
         <h3>{card.name}</h3>
         <p>{card.text}</p>
         <Link prefetch={false} href={card.href[destination]}>{card.action}</Link>

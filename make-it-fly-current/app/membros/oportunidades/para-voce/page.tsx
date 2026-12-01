@@ -30,7 +30,7 @@ export default async function RadarForYouPage() {
 
   return <MemberWorkspace member={member} current="radar">
     <div className={`${styles.container} ${personal.page}`}>
-      <header data-ap-radar-hero="member" className={styles.pageHead}>
+      <header data-ap-radar-hero="member" className={`${styles.pageHead} ${styles.radarHeader}`}>
         <div>
           <h1 className={styles.title}>Para você</h1>
           <p className={styles.lead}>Oportunidades do Radar que combinam com seu perfil e seus interesses.</p>
@@ -41,13 +41,23 @@ export default async function RadarForYouPage() {
         collections={saveState.kind === "ready" && Boolean(saveState.collections)} />
       {!settings ? <section className={styles.panel}>
         <h2>O que você quer encontrar?</h2>
-        <p>Conte o que você estuda, faz ou acompanha para ver recomendações aqui.</p>
-        <Link href={RADAR_PREFERENCES} data-ap-button="primary">Configurar meu Radar</Link>
-      </section> : !catalogue ? <p role="alert">O Radar está temporariamente indisponível. Tente novamente em instantes.</p>
+        <p>Escolha suas áreas de interesse e o tipo de oportunidade que busca para receber recomendações nesta página.</p>
+        <div className={personal.actions}>
+          <Link href={RADAR_PREFERENCES} data-ap-button="primary">Configurar meu Radar</Link>
+          <Link href="/membros/oportunidades" data-ap-button="secondary">Explorar catálogo</Link>
+        </div>
+      </section> : !catalogue ? <section className={styles.panel}>
+          <h2 role="alert">Recomendações temporariamente indisponíveis</h2>
+          <p>Tente consultar o catálogo do Radar enquanto isso.</p>
+          <Link href="/membros/oportunidades" data-ap-button="secondary">Explorar catálogo</Link>
+        </section>
         : !matches.length ? <section className={styles.panel}>
           <h2>Nenhuma oportunidade compatível agora</h2>
           <p>Explore o catálogo ou ajuste suas preferências para ampliar a busca.</p>
-          <Link href="/membros/oportunidades" data-ap-button="secondary">Explorar catálogo</Link>
+          <div className={personal.actions}>
+            <Link href={RADAR_PREFERENCES} data-ap-button="primary">Ajustar preferências</Link>
+            <Link href="/membros/oportunidades" data-ap-button="secondary">Explorar catálogo</Link>
+          </div>
         </section>
           : <CalendarSaveProvider key={JSON.stringify(saveState)} state={saveState} returnTo={RADAR_FOR_YOU}>
             <div className={personal.recommendations}>

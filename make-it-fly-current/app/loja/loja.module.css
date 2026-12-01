@@ -105,3 +105,25 @@
   .collection { padding:64px 0; }
 }
 @media(prefers-reduced-motion:reduce) { .mainPhoto > img { transition:none; }.mainPhoto:hover > img, .page main .collectionLink:hover { transform:none; } }
+
+.introDetails {
+  display: grid;
+  justify-items: start;
+  gap: .35rem;
+}
+
+.page main .introDetails .availability {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+}
+
+.collection {
+  scroll-margin-block-start: 6rem;
+}
+
+@media (max-width: 760px) {
+  .page .intro { gap: 1rem; padding-block: clamp(2rem, 8vw, 4rem) 1.5rem; }
+  .showcasePhoto { height: auto; aspect-ratio: 4 / 3; }
+}

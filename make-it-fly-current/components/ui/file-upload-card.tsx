@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Trash2, UploadCloud, XCircle } from "lucide-react";
-import type { CSSProperties, DragEvent } from "react";
+import type { DragEvent } from "react";
 import { useRef, useState } from "react";
 import styles from "./file-upload-card.module.css";
 
@@ -13,7 +13,6 @@ export type UploadedMedia = {
   file: File;
   prepared?: Blob;
   previewUrl?: string;
-  progress: number;
   status: MediaStatus;
   error?: string;
 };
@@ -138,11 +137,7 @@ export function FileUploadCard({ files, onFilesChange, onFileRemove }: FileUploa
                     <div className={styles.fileInfo}>
                       <strong title={media.file.name}>{media.file.name}</strong>
                       <div className={styles.fileMeta}>
-                        <span>
-                          {media.status === "preparando"
-                            ? `${formatFileSize((media.file.size * media.progress) / 100)} de ${formatFileSize(media.file.size)}`
-                            : formatFileSize(media.file.size)}
-                        </span>
+                        <span>{formatFileSize(media.file.size)}</span>
                         <span aria-hidden>•</span>
                         <span
                           className={
@@ -160,21 +155,6 @@ export function FileUploadCard({ files, onFilesChange, onFileRemove }: FileUploa
                               : "Preparando..."}
                         </span>
                       </div>
-                      {media.status === "preparando" && (
-                        <span
-                          className={styles.progressTrack}
-                          role="progressbar"
-                          aria-label={`Preparando ${media.file.name}`}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={media.progress}
-                        >
-                          <span
-                            className={styles.progressValue}
-                            style={{ "--progress": `${media.progress}%` } as CSSProperties}
-                          />
-                        </span>
-                      )}
                     </div>
                     <span className={styles.fileActions}>
                       {media.status === "pronto" && <CheckCircle2 aria-label="Arquivo pronto" />}

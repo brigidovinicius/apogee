@@ -25,6 +25,10 @@
   --ap-card-radius: 1.125rem;
   --ap-panel-radius: 1.375rem;
   --ap-control-height: 2.75rem;
+  --ap-control-gap: .625rem;
+  --ap-control-padding: .64rem 1.05rem;
+  --ap-focus-width: 3px;
+  --ap-focus-offset: 3px;
   --ap-edge: inset 0 1px 0 light-dark(#ffffff, #ffffff26), inset 1px 0 0 light-dark(#ffffffa8, #ffffff0c);
   --ap-shadow: var(--ap-edge), 0 2px 4px #07182d08, 0 9px 24px light-dark(#1836530a, #00000020);
   --ap-primary-fill: linear-gradient(162deg,#2c4563,#142b46 45%,var(--ap-navy));
@@ -44,9 +48,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .625rem;
+  gap: var(--ap-control-gap);
   min-height: var(--ap-control-height);
-  padding: .64rem 1.05rem;
+  padding: var(--ap-control-padding);
   border: 1px solid var(--ap-line);
   border-radius: var(--ap-control-radius);
   font: 550 .875rem/1.35 var(--ap-font);
@@ -117,8 +121,8 @@
   filter: drop-shadow(0 1px 0 light-dark(#dfeaf4,#315270));
 }
 :is([data-ap-button],[data-ap-chip],[data-ap-card], [data-ap-panel] :is(a,button,input,select)):focus-visible {
-  outline: 3px solid var(--ap-focus);
-  outline-offset: 3px;
+  outline: var(--ap-focus-width) solid var(--ap-focus);
+  outline-offset: var(--ap-focus-offset);
 }
 :is([data-ap-button],[data-ap-chip]):disabled { opacity: .56; cursor: default; }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
