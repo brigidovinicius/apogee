@@ -12,7 +12,7 @@ import { calendarSaveState } from "@/lib/opportunities/personal-calendar";
 import { matchRadarProfile } from "@/lib/opportunities/profile-match";
 import { listRadarOpportunities } from "@/lib/opportunities/radar-client";
 import { dismissedRadarOpportunities, getRadarPreference } from "@/lib/opportunities/radar-preference-store";
-import { hasRadarPersonalization, RADAR_FOR_YOU, RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
+import { hasRadarPersonalization, PROFILE_PREFERENCES, RADAR_FOR_YOU, RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
 import { dismissRecommendation } from "./actions";
 
 export const metadata = { title: "Para você · Radar", robots: { index: false, follow: false } };
@@ -35,15 +35,18 @@ export default async function RadarForYouPage() {
           <h1 className={styles.title}>Para você</h1>
           <p className={styles.lead}>Oportunidades do Radar que combinam com seu perfil e seus interesses.</p>
         </div>
-        {settings && <Link href={RADAR_PREFERENCES} data-ap-button="secondary">Editar preferências</Link>}
+        <div className={personal.actions}>
+          {settings && <Link href={PROFILE_PREFERENCES} data-ap-button="secondary">Editar perfil e interesses</Link>}
+          <Link href={RADAR_PREFERENCES} data-ap-button="secondary">Preferências de oportunidades</Link>
+        </div>
       </header>
       <RadarTabs current="for-you" calendar={saveState.kind === "ready"}
         collections={saveState.kind === "ready" && Boolean(saveState.collections)} />
       {!settings ? <section className={styles.panel}>
         <h2>O que você quer encontrar?</h2>
-        <p>Escolha suas áreas de interesse e o tipo de oportunidade que busca para receber recomendações nesta página.</p>
+        <p>Conte o que você estuda, faz ou acompanha para ver recomendações aqui.</p>
         <div className={personal.actions}>
-          <Link href={RADAR_PREFERENCES} data-ap-button="primary">Configurar meu Radar</Link>
+          <Link href={PROFILE_PREFERENCES} data-ap-button="primary">Preencher meu perfil</Link>
           <Link href="/membros/oportunidades" data-ap-button="secondary">Explorar catálogo</Link>
         </div>
       </section> : !catalogue ? <section className={styles.panel}>

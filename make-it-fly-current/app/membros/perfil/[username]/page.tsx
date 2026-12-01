@@ -9,7 +9,7 @@ import styles from "@/components/members/members.module.css";
 import { requireMember } from "@/lib/members/dal";
 import { getProfile } from "@/lib/members/forum";
 import { topicParam, usernameSchema } from "@/lib/members/validation";
-import { RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
+import { PROFILE_PREFERENCES } from "@/lib/opportunities/radar-preferences";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -54,9 +54,9 @@ export default async function ProfilePage({ params }: Props) {
             <Link data-ap-button="primary" href="/membros/perfil/editar">Editar perfil</Link>
           </div>
           <div className={styles.profileSettingsCard} data-ap-panel="">
-            <h3 data-ap-heading="">Personalização do Radar</h3>
-            <p>Escolha seus perfis, interesses e avisos de oportunidades. Essas preferências são privadas.</p>
-            <Link data-ap-button="secondary" href={RADAR_PREFERENCES}>Personalizar Radar</Link>
+            <h3 data-ap-heading="">Perfil e interesses</h3>
+            <p>Conte como você se descreve, quais assuntos acompanha e em que área trabalha.</p>
+            <Link data-ap-button="secondary" href={PROFILE_PREFERENCES}>Editar perfil e interesses</Link>
           </div>
         </div>
       </section>}

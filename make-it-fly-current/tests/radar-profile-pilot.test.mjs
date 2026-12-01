@@ -7,7 +7,7 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
 const load = opportunityLoader();
 const { matchRadarProfile } = load("lib/opportunities/profile-match.ts");
-const { parseRadarPreferences, EMPTY_RADAR_PREFERENCES } = load("lib/opportunities/radar-preferences.ts");
+const { parseMemberProfileAnswers, parseRadarPreferences, EMPTY_RADAR_PREFERENCES } = load("lib/opportunities/radar-preferences.ts");
 const { planRadarDigest, radarMatchesForMail } = load("lib/opportunities/radar-preference-digest.ts");
 const { opportunityCardData } = load("lib/opportunities/card-data.ts");
 const { opportunityDetailPath, radarDetailReturnPath } = load("lib/opportunities/detail-path.ts");
@@ -90,22 +90,37 @@ test("reuses verified format text and protects full opportunity fields in person
   assert.equal(radarDetailReturnPath(detail), detail);
 });
 
-test("supports several identities and interest areas in one private preference", () => {
+test("the private questionnaire keeps interests and optional professional answers distinct", () => {
   const form = new FormData();
   for (const role of ["student", "builder", "founder", "builder", "__proto__"]) form.append("profiles", role);
   form.append("interests", "ia");
   form.append("interests", "negocios");
+  form.append("interests", "ciencia");
+  form.append("interests", "academia");
+  form.set("workArea", "other");
+  form.set("workAreaOther", " Economia criativa ");
+  const { settings } = parseMemberProfileAnswers(form);
+  assert.deepEqual(settings.profiles, ["student", "builder", "founder"]);
+  assert.deepEqual(settings.interests, ["ia", "negocios", "ciencia", "academia"]);
+  assert.equal(settings.workAreaOther, "Economia criativa");
+
+  form.set("workArea", "notWorking");
+  assert.equal(parseMemberProfileAnswers(form).settings.workArea, "notWorking");
+  assert.equal(parseMemberProfileAnswers(form).settings.workAreaOther, "");
+  assert.equal(parseMemberProfileAnswers(new FormData()).settings.workArea, "");
+});
+
+test("opportunity preferences only parse filters and notification settings", () => {
+  const form = new FormData();
   form.set("email", "urgent");
   form.set("format", "local");
   assert.match(parseRadarPreferences(form).error, /estado/);
   form.set("state", "SC");
   form.set("city", " Florianópolis ");
   const parsed = parseRadarPreferences(form);
-  assert.deepEqual(parsed.settings.profiles, ["student", "builder", "founder"]);
-  assert.deepEqual(parsed.settings.interests, ["ia", "negocios"]);
+  assert.equal(Object.hasOwn(parsed.settings, "profiles"), false);
   assert.equal(parsed.settings.cityName, "Florianópolis");
   assert.equal(parsed.email, "urgent");
-  assert.equal(parseRadarPreferences(new FormData()).error.length > 0, true);
 });
 
 test("stores preferences and dismissals by account and respects mail opt-out", async t => {
@@ -122,7 +137,14 @@ test("stores preferences and dismissals by account and respects mail opt-out", a
   await saveRadarPreference("two", second, "off");
   assert.deepEqual((await getRadarPreference("one")).settings, first);
   assert.deepEqual((await getRadarPreference("two")).settings, second);
-  assert.ok((await getRadarPreference("one")).emailEnabledAt);
+  const enabledAt = (await getRadarPreference("one")).emailEnabledAt;
+  assert.ok(enabledAt);
+  await saveRadarPreference("one", { format: "online" });
+  await saveRadarPreference("one", { workArea: "notWorking", interests: ["ia", "academia"] });
+  const updated = await getRadarPreference("one");
+  assert.deepEqual(updated.settings, { ...first, format: "online", workArea: "notWorking", interests: ["ia", "academia"] });
+  assert.equal(updated.emailOption, "urgent");
+  assert.deepEqual(updated.emailEnabledAt, enabledAt);
   await dismissRadarOpportunity("one", hack.id);
   await dismissRadarOpportunity("one", hack.id);
   assert.deepEqual(await dismissedRadarOpportunities("one"), new Set([hack.id]));
@@ -160,6 +182,7 @@ test("mail requires a newly published, actionable, verified match and deduplicat
   const regular = planRadarDigest(list, "weekly", now, { keys: new Set(), opportunityIds: new Set() }, origin);
   assert.equal(regular.key, "weekly-2026-11-23");
   assert.match(regular.body, /Alterar ou desativar/);
+  assert.match(regular.body, /\/membros\/oportunidades\/preferencias/);
   assert.doesNotMatch(regular.body, /organizador.example/);
   const next = planRadarDigest(list, "urgent", now, { keys: new Set([regular.key]), opportunityIds: new Set([hack.id]) }, origin);
   assert.deepEqual(next.opportunityIds, [urgent.id]);

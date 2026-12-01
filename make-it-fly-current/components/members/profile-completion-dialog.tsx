@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef } from "react";
-import { RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
+import { PROFILE_PREFERENCES } from "@/lib/opportunities/radar-preferences";
 import styles from "./radar-personalization.module.css";
 
 const dismissedInDocument = new Set<string>();
@@ -41,20 +41,20 @@ export function ProfileCompletionDialog({ sessionKey, radarMissing, bioMissing }
   return <dialog ref={dialog} className={styles.profileDialog} data-ap-panel=""
     aria-labelledby={title} aria-describedby={description}
     onCancel={event => { event.preventDefault(); dismiss(); }}>
-    <h2 id={title}>{bioMissing ? "Complete seu perfil" : "Complete seu perfil do Radar"}</h2>
+    <h2 id={title}>Complete seu perfil</h2>
     <p id={description}>
       {bioMissing && "Adicione uma bio para se apresentar à comunidade."}
       {bioMissing && radarMissing && " "}
       {radarMissing && (radarMissing.profile && radarMissing.interests
-        ? "Escolha um perfil e os assuntos que quer acompanhar. O Radar usa essas escolhas para recomendar oportunidades."
+        ? "Conte como você se descreve hoje e quais assuntos mais te interessam."
         : radarMissing.profile
-          ? "Escolha como você se identifica para ajudar o Radar a recomendar oportunidades."
-          : "Escolha os assuntos que você quer acompanhar para refinar suas recomendações.")}
+          ? "Conte como você se descreve hoje."
+          : "Escolha os assuntos que você gosta de acompanhar.")}
     </p>
     <div className={styles.actions}>
       {bioMissing && <Link href="/membros/perfil/editar" data-ap-button="primary" onNavigate={rememberDismissal}>Adicionar minha bio</Link>}
-      {radarMissing && <Link href={RADAR_PREFERENCES} data-ap-button={bioMissing ? "secondary" : "primary"} onNavigate={rememberDismissal}>
-        {bioMissing ? "Personalizar Radar" : "Completar meu perfil"}
+      {radarMissing && <Link href={PROFILE_PREFERENCES} data-ap-button={bioMissing ? "secondary" : "primary"} onNavigate={rememberDismissal}>
+        Responder sobre mim
       </Link>}
       <button type="button" data-ap-button="secondary" onClick={dismiss}>Agora não</button>
     </div>

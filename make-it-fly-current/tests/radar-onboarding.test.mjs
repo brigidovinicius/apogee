@@ -74,29 +74,31 @@ test("existing accounts keep browsing and Google identity completion takes prece
 
 test("the save action enforces both choices server-side and resumes the original destination", async t => {
   const { state, load } = example(t);
-  const { saveRadarPreferences } = load("app/membros/perfil/radar/actions.ts");
+  const { saveProfileAnswers } = load("app/membros/perfil/radar/actions.ts");
   const form = new FormData();
   form.set("profiles", "builder");
   form.set("next", detail);
-  assert.match((await saveRadarPreferences({}, form)).error, /um perfil e um interesse/);
+  assert.match((await saveProfileAnswers({}, form)).error, /um perfil e um interesse/);
   assert.equal(state.saved.length, 0);
   form.set("interests", "ia");
-  await assert.rejects(saveRadarPreferences({}, form), redirectsTo(detail));
+  form.set("email", "weekly");
+  await assert.rejects(saveProfileAnswers({}, form), redirectsTo(detail));
   assert.deepEqual(state.saved[0][1].profiles, ["builder"]);
   assert.deepEqual(state.saved[0][1].interests, ["ia"]);
-  assert.equal(state.saved[0][2], "off");
+  assert.equal(state.saved[0][2], undefined);
+  assert.equal(Object.hasOwn(state.saved[0][1], "categories"), false);
 });
 
 test("an existing member can remove all Radar choices without selecting a replacement", async t => {
   const { state, load } = example(t);
   state.user.createdAt = new Date("2026-11-29T12:00:00Z");
   state.settings = { profiles: ["builder"], interests: ["ia"] };
-  const { saveRadarPreferences } = load("app/membros/perfil/radar/actions.ts");
-  await assert.rejects(saveRadarPreferences({}, new FormData()), redirectsTo("/membros/oportunidades/para-voce"));
+  const { saveProfileAnswers } = load("app/membros/perfil/radar/actions.ts");
+  await assert.rejects(saveProfileAnswers({}, new FormData()), redirectsTo("/membros/perfil/pessoa"));
   assert.equal(state.saved.length, 1);
   assert.deepEqual(state.saved[0][1].profiles, []);
   assert.deepEqual(state.saved[0][1].interests, []);
-  assert.equal(state.saved[0][2], "off");
+  assert.equal(state.saved[0][2], undefined);
 });
 
 test("a member without a bio can go to the community profile editor even with a complete Radar profile", async t => {
@@ -143,7 +145,7 @@ test("profile and Radar controls appear only on the signed-in member's own page"
   const render = async () => renderToStaticMarkup(await ProfilePage({ params: Promise.resolve({ username: profile.username }) }));
   const ownerPage = await render();
   assert.match(ownerPage, /href="\/membros\/perfil\/editar">Editar perfil/);
-  assert.match(ownerPage, /href="\/membros\/perfil\/radar">Personalizar Radar/);
+  assert.match(ownerPage, /href="\/membros\/perfil\/radar">Editar perfil e interesses/);
   member.id = "other";
-  assert.doesNotMatch(await render(), /Editar perfil|Personalizar Radar/);
+  assert.doesNotMatch(await render(), /Editar perfil/);
 });

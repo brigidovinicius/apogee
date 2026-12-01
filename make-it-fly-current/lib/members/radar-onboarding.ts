@@ -1,5 +1,5 @@
 import "server-only";
-import { missingRadarProfileFields, RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
+import { missingRadarProfileFields, PROFILE_PREFERENCES } from "@/lib/opportunities/radar-preferences";
 import { getRadarPreference } from "@/lib/opportunities/radar-preference-store";
 import { safeNextPath } from "./validation";
 
@@ -14,11 +14,11 @@ export function radarProfileRequiredFor(createdAt: Date | string) {
 export function radarSetupDestination(value: unknown) {
   const next = safeNextPath(value);
   const pathname = next.split(/[?#]/, 1)[0].replace(/\/$/, "");
-  return pathname === RADAR_PREFERENCES || pathname === "/membros/perfil/configurar" ? "/membros" : next;
+  return pathname === PROFILE_PREFERENCES || pathname === "/membros/perfil/configurar" ? "/membros" : next;
 }
 
 export function radarSetupPath(next?: string) {
-  return `${RADAR_PREFERENCES}?next=${encodeURIComponent(radarSetupDestination(next))}`;
+  return `${PROFILE_PREFERENCES}?next=${encodeURIComponent(radarSetupDestination(next))}`;
 }
 
 export async function needsRadarSetup(member: { id: string; radarProfileRequired: boolean }) {

@@ -19,7 +19,7 @@ export default async function CompleteProfilePage({ searchParams }: { searchPara
         <p className={styles.eyebrow}>Área de membros</p>
         <h1 className={styles.title}>Confirme seu nome e usuário</h1>
         <p className={styles.lead}>{member.radarProfileRequired
-          ? "Confirme como você quer aparecer no fórum e no perfil antes de personalizar o Radar."
+          ? "Confirme como você quer aparecer no fórum e no perfil. Na próxima etapa, você vai responder sobre você."
           : "Esta é a última etapa do cadastro com Google. Seu nome de usuário aparecerá no fórum e no perfil"}</p>
       </header>
       <div className={`${styles.panel} ${styles.authPanel}`}>

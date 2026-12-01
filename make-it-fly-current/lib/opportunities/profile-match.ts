@@ -4,7 +4,7 @@ import { normalizeOpportunitySearch } from "./search";
 import { dateInBrazil, isOpportunityOpen, type StudentOpportunity } from "./types";
 import { AREAS, OPPORTUNITY_CATEGORIES } from "./vocabulary";
 
-type Area = RadarPreferences["interests"][number];
+type Area = keyof typeof AREAS;
 type Profile = RadarPreferences["profiles"][number];
 
 const courseAreas: readonly [RegExp, readonly Area[]][] = [
@@ -101,7 +101,7 @@ export function matchRadarProfile(
     if (needsDegree && (preferences.stage === "highSchool" || preferences.stage === "undergraduate")) continue;
     if (exclusivelyStudents.test(requirements) && preferences.stage === "graduate") continue;
 
-    const matchingInterest = preferences.interests.find(area => areas.includes(area));
+    const matchingInterest = preferences.interests.find((area): area is Area => areas.some(itemArea => itemArea === area));
     const matchingCourse = areas.some(area => studyAreas.has(area));
     const matchingProfiles = profilesForOpportunity(item, areas, title, requirements);
     const profile = preferences.profiles.find(value => value !== "student" && matchingProfiles.has(value)) ??

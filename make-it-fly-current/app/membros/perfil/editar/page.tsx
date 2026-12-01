@@ -6,7 +6,7 @@ import styles from "@/components/members/members.module.css";
 import { ProfileForm } from "@/components/members/profile-form";
 import { requireMember } from "@/lib/members/dal";
 import { getOwnProfile } from "@/lib/members/forum";
-import { RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
+import { PROFILE_PREFERENCES } from "@/lib/opportunities/radar-preferences";
 
 export const metadata: Metadata = { title: "Editar perfil" };
 
@@ -26,7 +26,7 @@ export default async function EditProfilePage() {
       </ol>
       <header className={styles.pageHead}>
         <h1 className={styles.title}>Editar perfil</h1>
-        <Link href={RADAR_PREFERENCES} data-ap-button="secondary">Preferências do Radar</Link>
+        <Link href={PROFILE_PREFERENCES} data-ap-button="secondary">Perfil e interesses</Link>
       </header>
       <div className={styles.panel} style={{ marginTop: "2rem", maxWidth: "40rem" }}>
         <ProfileForm name={profile.name} userId={member.id} bio={profile.bio ?? ""} image={profile.image} />
