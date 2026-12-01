@@ -7,6 +7,7 @@ import {validatePolicy,hash} from '../src/policy.mjs';
 import {ARTICLE_EXTRACTION_VERSION,referenceForUrl,articleSource,extractArticle} from '../src/article-research.mjs';
 import {defaultPolicy,article,candidate} from './fixtures.mjs';
 import {dossierFixture} from './corroboration-fixture.mjs';
+import {Store} from '../src/store.mjs';
 
 const now=new Date('2026-11-12T15:00:00Z'),policy={...defaultPolicy,automatic_explainers_enabled:true,explainer_after_local_hour:10};
 const explanatory=()=>{const d=dossierFixture(1);return {...d,event_key:'explainer:synthetic-concept-1',editorial:{kind:'explainer',key:'synthetic-concept-1',question:'Como funciona o conceito sintético usado neste teste?',as_of:now.toISOString()},documents:d.documents.map(doc=>({...doc,same_event:false,same_subject:true,excerpt_offset:0,consulted_at:now.toISOString()}))};};
@@ -208,4 +209,18 @@ test('explainer supply reports an exhausted curated catalog instead of only proc
   assert.equal(s.untried,0);assert.equal(s.published,2);assert.equal(s.held,2);assert.equal(s.recoverable,0);assert.equal(s.exhausted,true);
   const partial=explainerSupply(plans,used.slice(0,2));
   assert.equal(partial.untried,2);assert.equal(partial.exhausted,false);
+});
+test('recordAutomaticOutcome handles supply query failure without throwing',async()=>{
+  let callCount=0;
+  const mockSql=function(...args){
+    callCount++;
+    if(callCount===1){
+      throw new Error('Database query failed');
+    }
+    return Promise.resolve([]);
+  };
+  mockSql.json=v=>v;
+  const store=new Store(mockSql);
+  const result={generation:{status:'idle'},research:{status:'idle'},publication:{status:'waiting'}};
+  await assert.doesNotReject(()=>store.recordAutomaticOutcome(result));
 });
