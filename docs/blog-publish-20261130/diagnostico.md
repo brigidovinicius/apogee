@@ -107,10 +107,10 @@ Agravante operacional: produção roda código fora da main. Por isso, o CI da m
 
 ## 4. Correção proposta (código)
 
-A branch local `fix/blog-explainer-supply-visibility-20261130` (commit `0662dfc`, sobre `eee6bf8`) **não foi enviada ao GitHub, nem tem PR aberto**. Diff completo em `fix-explainer-supply.diff`.
+A correção foi enviada no PR #228 (`cursor/blog-supply-visibility-20261130`), sobre a base `fix/blog-automatic-replenishment-20261130` (eee6bf8).
 
 - `blog-worker/src/explainers.mjs`: nova `explainerSupply(plans, existing)` que devolve `{catalog, untried, published, held, recoverable, exhausted}`.
-- `blog-worker/src/store.mjs`: `recordAutomaticOutcome` grava `snapshot.operation.supply` em `blog_worker.control`, para o painel `/admin/posts/pipeline` e para alertas.
+- `blog-worker/src/store.mjs`: `recordAutomaticOutcome` grava `snapshot.operation.supply` em `blog_worker.control`, para o painel `/admin/posts/pipeline` e para alertas. A query de supply está protegida com try/catch para não derrubar o heartbeat.
 - `blog-worker/test/explainers.test.mjs`: teste novo cobrindo catálogo novo, parcial e esgotado.
 - `npm test` (unit): 193/193 passando.
 
@@ -125,7 +125,7 @@ Correções estruturais (a decidir com o Vinicius e o CTO, sem código ainda):
 
 ## 5. O que o Vinicius precisa fazer
 
-1. Revisar e aprovar as 9 matérias (pasta `deliverables/`).
+1. Revisar e aprovar as 9 matérias (`docs/blog-publish-20261130/*.md`).
 2. Escolher o caminho de publicação:
    - **A) SQL** (`publicar-30-11-2026.sql`). Escreve em `public.blog_post` de produção, com `published_at` em 30/11 BRT. Exige ok explícito para escrita no banco de produção. Testei em Postgres local com o schema real (dump `--schema-only`): insere 9 linhas e 9 eventos, e a segunda execução não altera nada.
    - **B) Editor `/admin/posts`** (logado como admin). Colar título, resumo, corpo, categoria e SEO de cada `.md` e clicar em publicar. Não precisa de acesso ao banco, mas `savePost` grava `published_at = now()`: se for feito depois da meia-noite, a data sai 01/12, não 30/11. Também dá para enviar capas por ali.
@@ -139,7 +139,7 @@ Formato da URL pública: `https://www.apogee.community/blog/<slug>` (rota `app/b
 
 ## 7. Observações para o QA
 
-- Todas as 21 URLs de fontes responderam 200 com User-Agent de navegador (`evidence/source-status.txt`). A Microsoft Research devolve 403 para curl sem UA de navegador.
+- Todas as 21 URLs de fontes responderam 200 com User-Agent de navegador. A Microsoft Research devolve 403 para curl sem UA de navegador.
 - A página `cisa.gov/MFA` está marcada como arquivo pela CISA. Isso está dito no texto.
 - O arXiv foi conferido pelas meta tags: primeiro autor Patrick Lewis.
 - Não há números ou citações fora das fontes. As datas entre parênteses só aparecem quando a fonte informa a data de publicação.

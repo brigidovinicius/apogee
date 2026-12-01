@@ -35,6 +35,6 @@ Segundo a NASA, o Webb é o maior e mais poderoso observatório já enviado ao e
 As imagens divulgadas mostram esse trabalho em andamento: entre os registros recentes da missão está uma imagem infravermelha de parte da Nebulosa de Carina, uma região de formação de estrelas, captada em 6 de agosto de 2026. [2]
 
 Fontes:
-[1] Infrared Astronomy | Webb Space Telescope — https://webbtelescope.org/webb-science/the-observatory/infrared-astronomy (data de publicação não informada) · consulta em 30/11/2026
+[1] Infrared Astronomy | Webb Space Telescope — https://science.nasa.gov/mission/webb/science-overview/science-explainers/infrared-astronomy/ (data de publicação não informada) · consulta em 30/11/2026
 [2] James Webb Space Telescope - NASA Science — https://science.nasa.gov/mission/webb/ (data de publicação não informada) · consulta em 30/11/2026
 ```

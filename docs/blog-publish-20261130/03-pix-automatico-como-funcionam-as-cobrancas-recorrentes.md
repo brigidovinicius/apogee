@@ -15,14 +15,14 @@ palavras: 434
 
 # Pix Automático: como funcionam as cobranças recorrentes para empresas e clientes
 
-**Resumo (excerpt):** Em funcionamento desde 16 de junho de 2025, o Pix Automático permite autorizar uma única vez cobranças recorrentes. Veja o fluxo, os controles do pagador e as exigências para quem recebe.
+**Resumo (excerpt):** Com início previsto para 16 de junho de 2025, o Pix Automático permite autorizar uma única vez cobranças recorrentes. Veja o fluxo, os controles do pagador e as exigências para quem recebe.
 
 ## Corpo (campo `body`, texto puro exatamente como vai ao banco)
 
 ```text
 Artigo explicativo · apuração em 30/11/2026.
 
-O Pix Automático é a modalidade do Pix criada pelo Banco Central para pagamentos recorrentes, como contas de energia, água e telefone, mensalidades escolares e de academias e serviços de streaming. O pagador autoriza uma única vez e não precisa fazer um novo pagamento a cada cobrança. A modalidade entrou em funcionamento em 16 de junho de 2025. [1]
+O Pix Automático é a modalidade do Pix criada pelo Banco Central para pagamentos recorrentes, como contas de energia, água e telefone, mensalidades escolares e de academias e serviços de streaming. O pagador autoriza uma única vez e não precisa fazer um novo pagamento a cada cobrança. A modalidade tinha início previsto para 16 de junho de 2025. [1]
 
 O fluxo tem etapas definidas. A empresa oferece o Pix Automático como forma de pagamento; o pagador autoriza e define regras, como o valor máximo de cada cobrança e se vai usar ou não uma linha de crédito. Nos dias anteriores ao vencimento, a empresa envia a cobrança ao banco do pagador, que agenda o pagamento e avisa o cliente. No dia combinado, o banco efetiva o pagamento conforme a autorização. [1] [2]
 
