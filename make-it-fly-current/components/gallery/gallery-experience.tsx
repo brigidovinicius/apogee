@@ -46,7 +46,7 @@ export function GalleryExperience({ initialPage, initialOffset = 0, pageNumber =
   const [anonymous, setAnonymous] = useState(false);
   const [instagramError, setInstagramError] = useState("");
   const [sending, setSending] = useState(false);
-  const { photos, loading, error, refresh, hasMore, loadingMore, loadMore } = useCommunityPhotos(initialPage, initialOffset);
+  const { photos, loading, error, refresh, hasMore, loadingMore, loadMore, retry } = useCommunityPhotos(initialPage, initialOffset);
   const objectUrlsRef = useRef(new Set<string>());
   const activeMediaIdsRef = useRef(new Set<string>());
   const preparationQueueRef = useRef(Promise.resolve());
@@ -196,12 +196,13 @@ export function GalleryExperience({ initialPage, initialOffset = 0, pageNumber =
         <GalleryHero />
         <PhotoGrid
           photos={photos}
+          photoOffset={initialOffset}
           loading={loading}
-          error={error}
+          error={Boolean(error)}
           hasMore={hasMore}
           loadingMore={loadingMore}
           onLoadMore={loadMore}
-          onRetry={refresh}
+          onRetry={retry}
           nextPageHref={hasMore && pageNumber < GALLERY_MAX_PAGE ? galleryPagePath(pageNumber + 1) : undefined}
           previousPageHref={pageNumber > 1 ? galleryPagePath(pageNumber - 1) : undefined}
         />

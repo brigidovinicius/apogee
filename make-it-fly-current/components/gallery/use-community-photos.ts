@@ -6,7 +6,7 @@ import type { CommunityPhoto, CommunityPhotoPage } from "@/lib/gallery-types";
 export function useCommunityPhotos(initialPage?: CommunityPhotoPage, initialOffset = 0) {
   const [photos, setPhotos] = useState<CommunityPhoto[]>(initialPage?.photos ?? []);
   const [loading, setLoading] = useState(!initialPage);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"refresh" | "loadMore" | null>(null);
   const [nextOffset, setNextOffset] = useState<number | null>(initialPage?.nextOffset ?? null);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -19,9 +19,11 @@ export function useCommunityPhotos(initialPage?: CommunityPhotoPage, initialOffs
       if (!Array.isArray(body.photos)) throw new Error();
       setPhotos(body.photos);
       setNextOffset(body.nextOffset ?? null);
-      setError(false);
+      setError(null);
+      return true;
     } catch {
-      setError(true);
+      setError("refresh");
+      return false;
     } finally {
       setLoading(false);
     }
@@ -34,7 +36,7 @@ export function useCommunityPhotos(initialPage?: CommunityPhotoPage, initialOffs
   }, [initialPage, refresh]);
 
   const loadMore = useCallback(async () => {
-    if (nextOffset === null || loadingMore) return;
+    if (nextOffset === null || loadingMore || loading) return false;
     setLoadingMore(true);
     try {
       const response = await fetch(`/api/gallery?offset=${nextOffset}`, { cache: "no-store" });
@@ -43,13 +45,15 @@ export function useCommunityPhotos(initialPage?: CommunityPhotoPage, initialOffs
       if (!Array.isArray(body.photos)) throw new Error();
       setPhotos((current) => [...current, ...body.photos!.filter((photo) => !current.some((existing) => existing.id === photo.id))]);
       setNextOffset(body.nextOffset ?? null);
-      setError(false);
+      setError(null);
+      return true;
     } catch {
-      setError(true);
+      setError("loadMore");
+      return false;
     } finally {
       setLoadingMore(false);
     }
-  }, [nextOffset, loadingMore]);
+  }, [nextOffset, loadingMore, loading]);
 
-  return { photos, loading, error, refresh, hasMore: nextOffset !== null, loadingMore, loadMore };
+  return { photos, loading, error, refresh, hasMore: nextOffset !== null, loadingMore, loadMore, retry: error === "loadMore" ? loadMore : refresh };
 }

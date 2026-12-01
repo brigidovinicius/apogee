@@ -78,15 +78,35 @@ test("gallery HTML contains real image dimensions, alt text and crawlable next/p
     "./gallery.module.css": { __esModule: true, default: new Proxy({}, { get: (_, key) => key }) },
   });
   const html = renderToStaticMarkup(createElement(PhotoGrid, {
-    photos: [{ id: "one", src: "/public-photo.webp", author: "Anônimo", anonymous: true, instagram: "", width: 900, height: 1600 }],
+    photos: [{ id: "one", src: "/public-photo.webp", author: "Crédito fictício", anonymous: false, instagram: "creditoteste", width: 900, height: 1600 }],
+    photoOffset: 24,
     loading: false, error: false, hasMore: true, loadingMore: false, onLoadMore: () => {},
     previousPageHref: "/galeria", nextPageHref: "/galeria?pagina=3",
   }));
   assert.match(html, /width="900" height="1600"/);
-  assert.match(html, /alt="Foto do evento Make It Fly enviada anonimamente"/);
+  assert.match(html, /alt="Foto 25 do Make It Fly"/);
+  assert.match(html, /<figcaption>.*Crédito fictício.*<\/figcaption>/);
+  assert.doesNotMatch(html, /alt="[^"]*Crédito fictício/);
   assert.match(html, /href="\/galeria\?pagina=3"/);
   assert.match(html, /href="\/galeria"/);
   assert.doesNotMatch(html, /<button/);
+});
+
+test("gallery keeps its visible photos and offers one retry when an update fails", async () => {
+  const { PhotoGrid } = opportunityLoader({
+    "next/link": { __esModule: true, default: ({ children, ...props }) => createElement("a", props, children) },
+  })("components/gallery/photo-grid.tsx");
+  const props = {
+    photos: [{ id: "one", src: "/public-photo.webp", author: "Anônimo", anonymous: true, instagram: "", width: 900, height: 1600 }],
+    error: true, hasMore: true, loading: false, onLoadMore: () => {}, onRetry: async () => true,
+  };
+  const failed = renderToStaticMarkup(createElement(PhotoGrid, { ...props, loadingMore: false }));
+  const retrying = renderToStaticMarkup(createElement(PhotoGrid, { ...props, loadingMore: true }));
+  assert.match(failed, /<img /);
+  assert.match(failed, /role="status">Não foi possível atualizar a galeria/);
+  assert.match(failed, /<button[^>]*>Tentar novamente<\/button>/);
+  assert.doesNotMatch(failed, /Ver mais fotos/);
+  assert.match(retrying, /aria-disabled="true">Tentando novamente…/);
 });
 
 test("home structured data identifies the actual website and organization without invented offers", async () => {

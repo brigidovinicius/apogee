@@ -20,10 +20,10 @@ export function GalleryHomepagePreview() {
 
   return (
     <div className={styles.galleryPreviewPhotos} aria-label="Fotos da comunidade Apogee">
-      {featured.map((photo) => (
+      {featured.map((photo, index) => (
         <figure key={photo.id} className={styles.galleryPreviewPhoto}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo.src} alt={photo.anonymous ? "Foto do Make It Fly enviada anonimamente" : `Foto do Make It Fly enviada por ${interfaceText(photo.author)}`} loading="lazy" />
+          <img src={photo.src} alt={`Foto ${index + 1} do Make It Fly`} loading="lazy" />
           <figcaption><strong>{interfaceText(photo.author)}</strong>{!photo.anonymous && <span>@{photo.instagram}</span>}</figcaption>
         </figure>
       ))}
