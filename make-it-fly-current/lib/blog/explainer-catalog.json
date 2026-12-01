@@ -1544,5 +1544,348 @@
         "independence_note": "Diretrizes e análise próprias de outra equipe sobre contexto, correção, controle e feedback na interação com IA. A pesquisa trata de interfaces e antecede o manifesto. Usar apenas para princípios comuns; não confirma a autoria ou a história do manifesto."
       }
     ]
+  },
+  {
+    "key": "retry-backoff-jitter",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Quando usar retentativas com backoff exponencial e jitter em chamadas de rede?",
+    "terms": [
+      "exponential backoff",
+      "retry",
+      "jitter"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/storage/docs/retry-strategy",
+      "https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults"
+    ],
+    "writing_brief": "Espaçar tentativas de falhas transitórias limita novas rajadas de tráfego. Vincular o exemplo a operações seguras para repetição e a um limite de tentativas.",
+    "priority": true
+  },
+  {
+    "key": "roc-auc-limiares-modelos",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "O que a curva ROC e a área sob a curva mostram sobre um classificador?",
+    "terms": [
+      "ROC",
+      "AUC",
+      "false positive"
+    ],
+    "urls": [
+      "https://developers.google.com/machine-learning/crash-course/classification/roc-and-auc",
+      "https://learn.microsoft.com/en-us/dotnet/machine-learning/resources/metrics"
+    ],
+    "writing_brief": "A curva mostra a relação entre taxas de verdadeiros e falsos positivos em vários limiares. Separar a comparação por AUC da escolha de um limiar operacional.",
+    "priority": true
+  },
+  {
+    "key": "sucessao-transferencia-negocio",
+    "category": "negocios",
+    "subcategory": "empreendedorismo-startups",
+    "question": "O que deve entrar no plano de sucessão de uma pequena empresa?",
+    "terms": [
+      "succession plan",
+      "successor",
+      "ownership"
+    ],
+    "urls": [
+      "https://business.gov.au/planning/business-plans/develop-your-succession-plan",
+      "https://www.bdc.ca/en/articles-tools/entrepreneur-toolkit/templates-business-guides/glossary/succession-planning"
+    ],
+    "writing_brief": "Definir responsáveis, preparar sucessores e planejar a transição reduz dependência da pessoa proprietária. Restringir o guia à organização da passagem de controle.",
+    "priority": true
+  },
+  {
+    "key": "slo-metricas-confiabilidade",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como transformar uma métrica de confiabilidade em um objetivo de nível de serviço?",
+    "terms": [
+      "service level objective",
+      "indicator",
+      "SLO"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/stackdriver/docs/solutions/slo-monitoring",
+      "https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics"
+    ],
+    "writing_brief": "Um indicador mede o comportamento observado. Um objetivo aplica uma meta e uma janela à medida que importa para o usuário.",
+    "priority": true
+  },
+  {
+    "key": "categorias-codificacao-one-hot",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como a codificação one-hot representa uma categoria sem inventar ordem entre valores?",
+    "terms": [
+      "one-hot",
+      "categorical",
+      "indicator"
+    ],
+    "urls": [
+      "https://developers.google.com/machine-learning/crash-course/categorical-data/one-hot-encoding",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/component-reference/convert-to-indicator-values?view=azureml-api-2"
+    ],
+    "writing_brief": "Uma representação por indicadores binários evita tratar categorias nominais como escala ordinal. Limitar o exemplo a categorias conhecidas e dimensionamento.",
+    "priority": true
+  },
+  {
+    "key": "seguro-empresarial-tipos-cobertura",
+    "category": "negocios",
+    "subcategory": "empreendedorismo-startups",
+    "question": "Como distinguir coberturas para patrimônio e responsabilidade em um seguro empresarial?",
+    "terms": [
+      "property",
+      "liability",
+      "coverage"
+    ],
+    "urls": [
+      "https://business.gov.au/risk-management/insurance/types-of-business-insurance",
+      "https://www.bdc.ca/en/articles-tools/business-strategy-planning/manage-business/what-business-insurance-do-you-need"
+    ],
+    "writing_brief": "Seguro patrimonial e seguro de responsabilidade tratam riscos diferentes. Explicar conceitos comuns sem apresentar exigências australianas ou canadenses como regras brasileiras.",
+    "priority": true
+  },
+  {
+    "key": "etag-atualizacao-condicional",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como uma atualização condicional ajuda a impedir que uma edição sobrescreva outra?",
+    "terms": [
+      "If-Match",
+      "precondition",
+      "ETag"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests",
+      "https://docs.cloud.google.com/storage/docs/request-preconditions"
+    ],
+    "writing_brief": "Uma versão esperada atua como condição para gravar. Usar o exemplo de edição concorrente e distinguir o identificador HTTP do identificador de geração usado em armazenamento.",
+    "priority": true
+  },
+  {
+    "key": "normalizacao-atributos-numericos",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Por que normalizar atributos numéricos antes de treinar certos modelos?",
+    "terms": [
+      "normalization",
+      "min-max",
+      "scale"
+    ],
+    "urls": [
+      "https://developers.google.com/machine-learning/crash-course/numerical-data/normalization",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/component-reference/normalize-data?view=azureml-api-2"
+    ],
+    "writing_brief": "A normalização muda a escala das variáveis. Explicar por que uma variável com faixa ampla pode dominar alguns métodos e quando reaplicar os parâmetros de treino.",
+    "priority": true
+  },
+  {
+    "key": "fornecedores-selecao-relacionamento",
+    "category": "negocios",
+    "subcategory": "empreendedorismo-startups",
+    "question": "Como escolher fornecedores e avaliar o relacionamento depois da contratação?",
+    "terms": [
+      "supplier",
+      "quality",
+      "relationship"
+    ],
+    "urls": [
+      "https://business.gov.au/people/suppliers",
+      "https://www.bdc.ca/en/articles-tools/operations/purchasing/supplier-relationship-management-no-1-relationship"
+    ],
+    "writing_brief": "Preço, qualidade, confiabilidade e comunicação ajudam a comparar fornecedores. Propor um exemplo de avaliação periódica da parceria.",
+    "priority": true
+  },
+  {
+    "key": "fila-falhas-dead-letter",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "O que acontece com mensagens que falham repetidamente em uma fila?",
+    "terms": [
+      "dead-letter",
+      "delivery attempts",
+      "messages"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/pubsub/docs/dead-letter-topics",
+      "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dead-letter-queues"
+    ],
+    "writing_brief": "Mensagens problemáticas podem ficar em uma fila separada para diagnóstico e tratamento. Explicar o papel do limite de entregas sem generalizar parâmetros de um produto.",
+    "priority": true
+  },
+  {
+    "key": "implantacao-canario-trafego",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como uma implantação canário reduz o alcance de uma falha durante uma atualização?",
+    "terms": [
+      "canary",
+      "traffic",
+      "percentage"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/deploy/docs/deployment-strategies/canary",
+      "https://learn.microsoft.com/en-us/azure/well-architected/operational-excellence/safe-deployments"
+    ],
+    "writing_brief": "Uma versão nova recebe exposição limitada, seguida por observação e expansão em etapas. O exemplo deve permitir interromper a progressão em caso de erro.",
+    "priority": true
+  },
+  {
+    "key": "deriva-dados-em-producao",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "O que a deriva dos dados indica após colocar um modelo em produção?",
+    "terms": [
+      "data drift",
+      "distribution",
+      "monitoring"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/overview",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/concept-model-monitoring"
+    ],
+    "writing_brief": "Comparar distribuições observadas com uma referência ajuda a detectar mudanças. Separar o sinal de deriva de uma medição direta da qualidade preditiva.",
+    "priority": true
+  },
+  {
+    "key": "swot-fatores-internos-externos",
+    "category": "negocios",
+    "subcategory": "empreendedorismo-startups",
+    "question": "Como separar fatores internos e externos ao montar uma análise SWOT?",
+    "terms": [
+      "strengths",
+      "weaknesses",
+      "opportunities",
+      "threats"
+    ],
+    "urls": [
+      "https://business.gov.au/planning/business-plans/do-a-swot-analysis",
+      "https://www.bdc.ca/en/articles-tools/business-strategy-planning/define-strategy/swot-analysis-easy-tool-strategic-planning"
+    ],
+    "writing_brief": "Forças e fraquezas descrevem fatores internos. Oportunidades e ameaças vêm do ambiente externo. Traduzir a matriz em decisões usando um cenário ilustrativo.",
+    "priority": true
+  },
+  {
+    "key": "versionamento-objetos-armazenamento",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como o versionamento de objetos permite recuperar versões anteriores de um arquivo?",
+    "terms": [
+      "versioning",
+      "previous version",
+      "noncurrent"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/storage/docs/object-versioning",
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/versioning-overview"
+    ],
+    "writing_brief": "Ao substituir um objeto, uma versão anterior pode permanecer acessível. Comparar retenção, espaço e restauração sem assumir que o versionamento é backup independente.",
+    "priority": true
+  },
+  {
+    "key": "inferencia-lote-tempo-real",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como decidir entre inferência em lote e inferência em tempo real?",
+    "terms": [
+      "batch",
+      "real-time",
+      "inference"
+    ],
+    "urls": [
+      "https://cloud.google.com/discover/what-is-batch-inference",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/concept-endpoints?view=azureml-api-2"
+    ],
+    "writing_brief": "Em lote, exemplos podem ser acumulados para processamento assíncrono. Em tempo real, cada solicitação tem uma janela curta de resposta. Usar requisitos de latência e volume.",
+    "priority": true
+  },
+  {
+    "key": "integracao-primeiros-dias-equipe",
+    "category": "negocios",
+    "subcategory": "empreendedorismo-startups",
+    "question": "Como organizar os primeiros dias de integração de uma pessoa recém-contratada?",
+    "terms": [
+      "onboarding",
+      "first day",
+      "orientation",
+      "induction",
+      "employee"
+    ],
+    "urls": [
+      "https://business.gov.au/people/employees/onboard-new-employees",
+      "https://www.bdc.ca/en/articles-tools/employees/recruit/new-employee-onboarding-steps-you-cant-afford-to-miss"
+    ],
+    "writing_brief": "Preparar o primeiro dia e orientar a pessoa sobre o trabalho, colegas e ferramentas reduz lacunas de informação. Limitar o texto às práticas de integração.",
+    "priority": true
+  },
+  {
+    "key": "cache-respostas-frescor",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como regras de frescor determinam quando um cache HTTP pode reutilizar uma resposta?",
+    "terms": [
+      "Cache-Control",
+      "max-age",
+      "fresh"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+      "https://docs.cloud.google.com/cdn/docs/caching"
+    ],
+    "writing_brief": "O tempo de frescor limita o reaproveitamento de uma resposta. Distinguir validade do cache de revalidação e considerar a variação entre conteúdo público e personalizado.",
+    "priority": true
+  },
+  {
+    "key": "dados-treino-validacao-teste",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Por que separar dados de treino, validação e teste ao avaliar um modelo?",
+    "terms": [
+      "training data",
+      "validation",
+      "test set"
+    ],
+    "urls": [
+      "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-configure-cross-validation-data-splits?view=azureml-api-2"
+    ],
+    "writing_brief": "Treino ajusta o modelo, validação orienta escolhas e um teste separado fornece uma avaliação final. Evitar que exemplos de teste influenciem o desenvolvimento.",
+    "priority": true
+  },
+  {
+    "key": "treinamento-equipe-lacunas-habilidades",
+    "category": "negocios",
+    "subcategory": "empreendedorismo-startups",
+    "question": "Como priorizar treinamento de equipe a partir de lacunas de habilidades?",
+    "terms": [
+      "training",
+      "skills",
+      "employees"
+    ],
+    "urls": [
+      "https://business.gov.au/people/employees/staff-development-and-training",
+      "https://www.bdc.ca/en/articles-tools/employees/manage/why-training-employees-good-for-your-bottom-line"
+    ],
+    "writing_brief": "Partir das habilidades que faltam para executar tarefas e definir objetivos de aprendizagem. Distinguir desenvolvimento de equipe de integração inicial.",
+    "priority": true
+  },
+  {
+    "key": "rpo-rto-recuperacao-servicos",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como RPO e RTO ajudam a definir prioridades na recuperação de serviços?",
+    "terms": [
+      "RPO",
+      "RTO",
+      "recovery point objective"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide",
+      "https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery"
+    ],
+    "writing_brief": "RPO expressa a perda de dados tolerável em tempo e RTO expressa a demora aceitável para restaurar o serviço. Usar um exemplo simples com metas e testes de recuperação.",
+    "priority": true
   }
 ]
