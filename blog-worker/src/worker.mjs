@@ -2,7 +2,8 @@ import Parser from 'rss-parser';
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {Blocked,CATEGORIES,fail,validatePolicy,comparisonReservationPolicy} from './policy.mjs';
 import {allowedUrl,getFeed} from './http.mjs';
-import {normalizeItem} from './editorial.mjs';
+import {normalizeItem,cleanText} from './editorial.mjs';
+import {dealTitle} from './deals.mjs';
 import {DEFAULT_OPENAI_CONFIG,validateOpenAIConfig,apiOperationPolicy,API_FALLBACK_REASONS,GOOGLE_FALLBACK_REASONS} from './openai-routing.mjs';
 
 // Curated catalog (2026-11-30): official/primary channels plus independent
@@ -74,7 +75,16 @@ export async function collect({store,sources,download=getFeed,at=new Date()}) {
       const parsed=source.type==='sitemap'?{items:sitemapItems(feed.body,source)}:await new Parser().parseString(feed.body);
       // Limit the whole document by bytes before parsing; then inspect at most 20 recent items.
       const items=(parsed.items??[]).sort((a,b)=>Date.parse(b.isoDate??b.pubDate)-Date.parse(a.isoDate??a.pubDate)).slice(0,20);
-      for(const item of items){const candidate=normalizeItem(item,source,at);if(candidate)stats[await store.ingest(candidate)]++;}
+      let dealsBlocked=0;const dealsSample=[];
+      for(const item of items){
+        const candidate=normalizeItem(item,source,at);
+        if(candidate)stats[await store.ingest(candidate)]++;
+        else if(item.title&&dealTitle(cleanText(item.title))){
+          dealsBlocked++;
+          if(dealsSample.length<3)dealsSample.push(cleanText(item.title));
+        }
+      }
+      if(dealsBlocked>0)console.log(JSON.stringify({component:'blog-worker',event:'deals_blocked',source_id:source.id,count:dealsBlocked,sample:dealsSample}));
       await store.sourceResult(source.id,'ok',feed);
     }catch(error){stats.failed++;await store.sourceResult(source.id,'feed_error',{retryAfter:error.retryAfter});}
   }

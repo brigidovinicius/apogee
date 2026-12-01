@@ -164,8 +164,8 @@
     "id": "REF02",
     "name": "Canaltech",
     "editoria": "tecnologia",
-    "type": "rss",
-    "url": "https://canaltech.com.br/rss/",
+    "type": "sitemap",
+    "url": "https://canaltech.com.br/smap/sitemap-news.xml",
     "article_hosts": [
       "canaltech.com.br",
       "www.canaltech.com.br"
@@ -175,7 +175,8 @@
     "collection_approval_reference": null,
     "feed_content_approved": false,
     "rights_reference": null,
-    "keywords": []
+    "keywords": [],
+    "path_prefix": "/"
   },
   {
     "id": "REF38",
@@ -590,7 +591,7 @@
     "name": "ESA Top News",
     "editoria": "ciencia-espaco",
     "type": "rss",
-    "url": "https://www.esa.int/rssfeed/TopNews",
+    "url": "https://www.esa.int/rss/latest-news-homepage.rss",
     "article_hosts": [
       "www.esa.int"
     ],
@@ -722,7 +723,7 @@
     "name": "Brazil Journal",
     "editoria": "startups",
     "type": "rss",
-    "url": "https://braziljournal.com/feed/",
+    "url": "https://braziljournal.com/feed",
     "article_hosts": [
       "braziljournal.com"
     ],
