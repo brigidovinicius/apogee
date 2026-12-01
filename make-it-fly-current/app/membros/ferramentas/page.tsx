@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Search, Sparkles } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import { LockedMemberArea } from "@/components/members/locked-member-area";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { ProductMark } from "@/components/site/product-mark";
@@ -12,6 +12,7 @@ import navigation from "@/components/members/resource-header.module.css";
 import memberStyles from "@/components/members/members.module.css";
 import { toolboxReturnPath } from "@/lib/billing/community-navigation";
 import { memberToolbox } from "@/lib/toolbox/store";
+import { repositoryEditorial } from "@/lib/toolbox/repository-editorial";
 import { isGitHubRepository, isRepositoryCategory, repositoryModes, repositoryPrompt, repositorySetup } from "@/lib/toolbox/repositories.mjs";
 import { RepositoryPrompt } from "./repository-prompt";
 import { RepositoryPreview } from "./repository-preview";
@@ -22,6 +23,7 @@ const toolboxPath = "/membros/ferramentas";
 const skillsCategory = "skills";
 const skillsPath = toolboxReturnPath(skillsCategory);
 const appsPath = toolboxReturnPath(null, "aplicativos");
+const dataCategory = "github-dados-e-apresentacoes";
 const searchText = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
 
 export default async function MemberToolboxPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -43,7 +45,9 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
       if (!isRepositoryCategory(tool.categorySlug) || !isGitHubRepository(tool.url)) return false;
       if (mode && repositorySetup(tool.conditions).mode !== mode) return false;
     } else if (isRepositoryCategory(tool.categorySlug) || skills !== (tool.categorySlug === skillsCategory)) return false;
-    const repositoryKeywords = repositories ? tool.conditions : "";
+    const repositoryKeywords = repositories
+      ? [repositoryEditorial(tool.url)?.title, new URL(tool.url).pathname, tool.conditions].join(" ")
+      : "";
     const text = searchText([tool.name, tool.description, tool.categoryName, new URL(tool.url).hostname, repositoryKeywords].join(" "));
     return terms.every(term => text.includes(term));
   });
@@ -55,19 +59,16 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
     <ResourceHeader area="ferramentas" />
     {!access.allowed ? <LockedMemberArea kind="ferramentas" next={toolboxReturnPath(selected, section)} /> : <>
       <nav className={navigation.tabs} aria-label="Seções da Caixa de ferramentas">
-        <Link href={toolboxPath} aria-current={repositories ? "page" : undefined}>Super Poder para sua IA</Link>
+        <Link href={toolboxPath} aria-current={repositories ? "page" : undefined}>Superpoderes para sua IA</Link>
         <Link href={skillsPath} aria-current={skills ? "page" : undefined}>Skills</Link>
         <Link href={appsPath} aria-current={!skills && !repositories ? "page" : undefined}>Aplicativos</Link>
       </nav>
       {repositories && <section className={styles.repositoryHero} aria-labelledby="repository-intro">
-        <Sparkles size={24} aria-hidden="true" />
-        <div>
-          <h2 id="repository-intro">Escolha um projeto. Sua IA te ajuda a começar.</h2>
-          <p>Encontre o que você quer fazer e leve o projeto para a IA que já usa, com um prompt pronto para copiar.</p>
-        </div>
+        <h2 id="repository-intro">O que você quer fazer com IA?</h2>
+        <p>Monte um painel de vendas, legende um vídeo ou transforme uma ideia em diagrama. Veja o que cada projeto faz e copie o prompt para começar com a sua IA.</p>
       </section>}
       {groups.length > 0 && <form action={toolboxPath} method="get" role="search" aria-label={`Buscar ${noun}s`} className={navigation.filters}>
-        <label>Buscar {noun}<span className={navigation.searchInput}><Search size={17} aria-hidden="true" /><input type="search" name="q" defaultValue={query} placeholder={repositories ? "Ex.: legendar vídeo ou ler PDF" : "Nome ou tarefa"} maxLength={100} /></span></label>
+        <label>Buscar {noun}<span className={navigation.searchInput}><Search size={17} aria-hidden="true" /><input type="search" name="q" defaultValue={query} placeholder={repositories ? "Ex.: dashboard, legendas ou PDF" : "Nome ou tarefa"} maxLength={100} /></span></label>
         {!skills && <input type="hidden" name="secao" value={repositories ? "github" : "aplicativos"} />}
         {skills ? <input type="hidden" name="categoria" value={skillsCategory} /> : <label>{repositories ? "O que você quer fazer?" : "Categoria"}<select name="categoria" defaultValue={selected ?? ""}>
           <option value="">{repositories ? "Todas as tarefas" : "Todas as categorias"}</option>{groups.map(c => <option key={c.slug} value={c.slug}>{c.name} ({c.count})</option>)}
@@ -84,17 +85,23 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
         <div className={styles.groups}>{groups.map(c => {
           const items = matches.filter(t => t.categorySlug === c.slug);
           if (!items.length) return null;
+          const showcase = repositories && c.slug === dataCategory && !filtered;
           return <section key={c.slug} aria-labelledby={`category-${c.slug}`} className={styles.group}>
             <div className={styles.groupHead}><h2 data-ap-heading="" id={`category-${c.slug}`}>{c.name}</h2>{c.description && <p>{c.description}</p>}</div>
-            <ul className={styles.tools}>{items.map(t => {
+            <ul className={repositories ? `${styles.repositoryGrid}${showcase ? ` ${styles.showcase}` : ""}` : styles.tools}>{items.map(t => {
               if (repositories) {
                 const { mode, details } = repositorySetup(t.conditions);
-                return <li data-ap-card="" className={`${styles.tool} ${styles.repository}`} key={t.id}>
-                  <div>
-                    {mode && <p className={styles.mode}>{mode}</p>}
-                    <h3 data-ap-heading="">{t.name}</h3>
+                const entry = repositoryEditorial(t.url);
+                const featured = showcase && entry?.featured;
+                return <li data-ap-card="" className={styles.repository} data-featured={featured || undefined} key={t.id}>
+                  <RepositoryPreview project={t} media={entry?.media} />
+                  <div className={styles.repositoryCopy}>
+                    <h3 data-ap-heading="">{entry?.title ?? t.name}</h3>
                     <p className={styles.description}>{t.description}</p>
-                    <RepositoryPreview project={t} />
+                    {(entry || mode) && <p className={styles.repositoryMeta}>
+                      {entry && <span>{t.name}</span>}
+                      {mode && <span>{mode}</span>}
+                    </p>}
                     <details className={styles.setup}>
                       <summary>Como começar<span className="sr-only"> com {t.name}</span></summary>
                       <p>Abra sua IA. Clique em <strong>Usar na minha IA</strong>, logo abaixo, e depois em <strong>Copiar prompt</strong>. Cole o texto na conversa com a sua IA.</p>
@@ -119,7 +126,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
             })}</ul>
           </section>;
         })}</div>
-        <p className={styles.footer}>Os links abrem em uma nova aba. Planos e créditos seguem as condições de cada fornecedor.</p>
+        {!repositories && <p className={styles.footer}>Os links abrem em uma nova aba. Planos e créditos seguem as condições de cada fornecedor.</p>}
       </> : <section className={styles.empty}>
         <h2 data-ap-heading="">{filtered ? "Nenhum resultado para esses filtros" : repositories ? "Projetos em preparação" : skills ? "Skills em preparação" : "Aplicativos em preparação"}</h2>
         {filtered && <p>Tente outro termo ou escolha outra tarefa.</p>}

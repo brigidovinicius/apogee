@@ -1,8 +1,10 @@
-import { ArrowRight, FileText, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, ArrowUpRight, FileText } from "lucide-react";
+import type { RepositoryMedia } from "@/lib/toolbox/repository-editorial";
 import type { MemberTool } from "@/lib/toolbox/types";
 import styles from "./repository-preview.module.css";
 
-type Project = Pick<MemberTool, "categorySlug" | "description">;
+type Project = Pick<MemberTool, "categorySlug" | "description" | "name">;
 type Sample =
   | { kind: "frame"; title: string; text: string; format: "Legenda" | "Título" }
   | { kind: "flow"; title: string; steps: [string, string, string] }
@@ -106,14 +108,37 @@ function SampleContent({ sample }: { sample: Sample }) {
   }
 }
 
-export function RepositoryPreview({ project }: { project: Project }) {
+export function RepositoryPreview({ project, media }: { project: Project; media?: RepositoryMedia }) {
+  if (media) {
+    const path = `/toolbox/previews/${media.file}`;
+    return <figure className={styles.preview} data-repository-preview="official">
+      <div className={styles.media}>
+        {media.video
+          ? <video controls playsInline preload="none" poster={`${path}.webp`} src={`${path}.mp4`} aria-label={media.alt} />
+          : <Image src={`${path}.webp`} alt={media.alt} fill unoptimized />}
+      </div>
+      <figcaption className={styles.caption}>
+        <span>{media.caption}</span>
+        <div className={styles.links}>
+          <a href={media.source} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
+            aria-label={`Mídia oficial de ${project.name} (abre em nova aba)`}>
+            Mídia oficial
+          </a>
+          {media.demo && <a href={media.demo} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer"
+            aria-label={`Ver demo de ${project.name} (abre em nova aba)`}>
+            Ver demo <ArrowUpRight size={13} aria-hidden="true" />
+          </a>}
+        </div>
+      </figcaption>
+    </figure>;
+  }
+
   const sample = sampleFor(project);
   return <figure className={styles.preview} data-repository-preview={sample.kind}>
     <div className={styles.canvas}><SampleContent sample={sample} /></div>
     <figcaption className={styles.caption}>
-      <Sparkles size={13} aria-hidden="true" />
       <span>{sample.title}</span>
-      <small>Ilustrativo</small>
+      <small>Exemplo ilustrativo</small>
     </figcaption>
   </figure>;
 }
