@@ -11,8 +11,10 @@ meta_description: "O Cursor agora se chama Grok Build. Veja o que muda no aplica
 seo_description: "O Cursor agora se chama Grok Build. Veja o que muda no aplicativo, no terminal, nas marcas Grok e quando @Cursor vira @Build."
 focus_keyword: "Grok Build"
 cover_media_id: null
+alt: "Diagrama do que muda com o Grok Build: nome do app, terminal, marcas e menções"
+caption: "O que muda com o Grok Build. Fontes: Grok, Engadget e 9to5Mac (30/11/2026). Elaboração: Apogee"
 url_prevista: https://www.apogee.community/blog/cursor-vira-grok-build
-palavras: 796
+palavras: 792
 ---
 
 # Cursor vira Grok Build: o que muda no app, no terminal e nas marcas
@@ -36,7 +38,7 @@ Grok é o assistente de conversa geral. Grok Build é o aplicativo de programaç
 
 O que muda no aplicativo do Grok Build
 
-A principal novidade é a janela de agentes, a tela onde o usuário acompanha vários agentes ao mesmo tempo. Ela foi reescrita, carrega mais rápido, usa menos memória e é 3 vezes mais responsiva, segundo a empresa. Trocar entre conversas longas, que levava até alguns segundos, passa a parecer instantâneo. A nova janela está em beta aberto desde 30/11 e chegará a mais usuários nas próximas semanas. [1][2][3]
+A principal novidade é a janela de agentes, a tela onde o usuário acompanha vários agentes ao mesmo tempo. Ela foi reescrita, carrega mais rápido, usa menos memória e é 3 vezes mais responsiva, segundo a empresa. Trocar entre conversas longas, que levava até alguns segundos, passa a parecer instantâneo. A nova janela está em beta aberto desde 30/11 e chegará a mais usuários nas próximas semanas. [1][3]
 
 Recursos do Grok Build citados no comunicado
 
@@ -54,7 +56,7 @@ A partir de 7 de dezembro, quem marca @Cursor em Slack, GitHub, Linear, Jira ou 
 
 Onde as fontes divergem sobre o Grok Build
 
-O comunicado fala em 3 vezes mais responsividade na janela de agentes. Já um post da conta do Grok Build no X, reproduzido pela Engadget e pela 9to5Mac, fala em aplicativo "3-10x mais rápido" e usa menos memória. [2][3] Aqui vale o número do comunicado. Além disso, a 9to5Mac descreve o Grok Bot como aplicativo para trabalho geral com agentes de IA, enquanto o comunicado fala em colegas de IA para trabalho de conhecimento em geral. [1][3]
+O comunicado fala em 3 vezes mais responsividade na janela de agentes. Já um post da conta do Grok Build no X, reproduzido pela Engadget e pela 9to5Mac, diz que o aplicativo é "3-10x mais rápido" e usa menos memória. [2][3] Aqui vale o número do comunicado. Além disso, a 9to5Mac descreve o Grok Bot como aplicativo para trabalho geral com agentes de IA, enquanto o comunicado fala em colegas de IA para trabalho de conhecimento em geral. [1][3]
 
 Perguntas frequentes sobre o Grok Build
 
@@ -76,13 +78,13 @@ Fontes:
 [1] Cursor is now Grok Build — Grok (SpaceXSI) — https://grok.com/news/cursor-is-now-grok-build (2026-11-30) · consulta em 02/12/2026
 [2] Cursor has been officially Grok-ified — Engadget, Igor Bonifacic — https://www.engadget.com/2331630/cursor-has-been-officially-grok-ified/ (2026-11-30) · consulta em 02/12/2026
 [3] SpaceX gives Cursor a new name and faster interface — 9to5Mac, Zac Hall — https://9to5mac.com/2026/11/30/spacex-gives-cursor-a-new-name-and-faster-interface/ (2026-11-30) · consulta em 02/12/2026
-[4] Meet Grok Build — Luma — https://luma.com/n347hljj (evento em 2026-12-03) · consulta em 02/12/2026
+[4] Meet Grok Build — Luma — https://luma.com/n347hljj (2026-12-03) · consulta em 02/12/2026
 ```
 
 ## Nota ao revisor (não vai ao banco)
 
 - RASCUNHO. Nada foi inserido no apogee_membros e o worker não foi tocado.
-- Palavras: 796 no corpo (sem a lista "Leia também" e sem "Fontes").
+- Palavras: 792 no corpo (com [n], sem a linha de abertura, sem "Leia também" e sem "Fontes").
 - Divergências: ver o parágrafo "Onde as fontes divergem sobre o Grok Build" (3x do comunicado x "3-10x" do post no X; descrição do Grok Bot).
 - O corpo está em texto puro, no formato que o renderizador aceita hoje: parágrafos separados por linha em branco, referências [n] e seção "Fontes:". Sem cabeçalhos markdown, negrito ou listas.
 - Links internos (só os títulos no corpo; slugs no PR-body) conferidos com 200 em www.apogee.community/blog em 02/12/2026: RAG, HUMAN.md e Gemini 4 Neon. O Cloud Shell saiu por relevância fraca. Não ficam clicáveis até um PR separado no renderizador.
