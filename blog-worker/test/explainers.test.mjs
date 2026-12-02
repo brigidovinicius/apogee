@@ -210,17 +210,24 @@ test('explainer supply reports an exhausted curated catalog instead of only proc
   const partial=explainerSupply(plans,used.slice(0,2));
   assert.equal(partial.untried,2);assert.equal(partial.exhausted,false);
 });
-test('recordAutomaticOutcome handles supply query failure without throwing',async()=>{
-  let callCount=0;
-  const mockSql=function(...args){
+test('recordAutomaticOutcome handles supply query failure without throwing, sets supply=null and updates heartbeat',async()=>{
+  let callCount=0,lastUpdate=null;
+  const mockSql=function(strings,...args){
     callCount++;
     if(callCount===1){
       throw new Error('Database query failed');
     }
-    return Promise.resolve([]);
+    if(strings[0].includes('update blog_worker.control')){
+      lastUpdate=args[0];
+      return Promise.resolve([]);
+    }
+    return Promise.resolve([{per_day:10}]);
   };
   mockSql.json=v=>v;
+  mockSql.begin=async fn=>fn(mockSql);
   const store=new Store(mockSql);
   const result={generation:{status:'idle'},research:{status:'idle'},publication:{status:'waiting'}};
   await assert.doesNotReject(()=>store.recordAutomaticOutcome(result));
+  assert.equal(lastUpdate.supply,null,'supply is null when query fails');
+  assert.ok(lastUpdate.at,'heartbeat timestamp is present');
 });

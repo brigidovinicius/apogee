@@ -76,7 +76,7 @@ export function storedExplainerPlans(existing){
  return plans.slice(0,200);
 }
 
-export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls=blockedUrls,existing=[],usage=[],failedTopics=[],policy=null,at=new Date(),limit=30,allowRefresh=false}={}){
+export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls=blockedUrls,existing=[],usage=[],failedTopics=[],policy=null,at=new Date(),limit=30,allowRefresh=false,replenishmentDesks=null}={}){
  const blocked=new Set(blockedUrls.map(canonical).filter(Boolean)),seen=new Set(),rows=[],referenceCounts=new Map();
  const usedSeeds=new Set(seedBlockedUrls.map(canonical).filter(Boolean));
  const current=d=>d.extraction_version===ARTICLE_EXTRACTION_VERSION&&planningGuide(d,at,DAY);
@@ -85,7 +85,8 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
  for(const d of [...captures].sort((a,b)=>Number(current(b))-Number(current(a))||captureAge(a,at)-captureAge(b,at))){
   const url=canonical(d.url),ref=url&&referenceForUrl(url);
   if(!url||seen.has(url)||blocked.has(url)||blocked.has(canonical(d.requested_url))||!ref||!(fresh(d,at)||allowRefresh&&planningGuide(d,at,30*DAY))||!d.rights_reference||!substantiveGuide(d))continue;
-  const topic=topicFor(d);if(!topic||!topicAvailable(policy,usage,topic,at)||(referenceCounts.get(ref.id)??0)>=80)continue;
+  const topic=topicFor(d);if(!topic||!topicAvailable(policy,usage,topic,at)
+    ||replenishmentDesks&&!replenishmentDesks.includes(focusPool(topic))||(referenceCounts.get(ref.id)??0)>=80)continue;
   referenceCounts.set(ref.id,(referenceCounts.get(ref.id)??0)+1);
   seen.add(url);rows.push({...d,url,ref,current:current(d),tokens:words(subjectTitle(d)),normalizedText:normalize(d.text),fingerprint:fingerprint(d.text),topic});if(rows.length===800)break;
  }
@@ -123,7 +124,8 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
  return plans.sort((a,b)=>b.current-a.current||Number(failedTopics.find(f=>f.pool===focusPool(a.plan))?.failed??0)-Number(failedTopics.find(f=>f.pool===focusPool(b.plan))?.failed??0)).map(v=>v.plan);
 }
 
-export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=[],attemptedUrls=[],approvedReferenceIds=null,isApproved=null,usage=[],policy=null,at=new Date()}={}){
+export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=[],attemptedUrls=[],approvedReferenceIds=null,isApproved=null,usage=[],policy=null,at=new Date(),replenishmentDesks=null,recentCaptureUrls=null}={}){
+ const allowedTopic=topic=>topic&&topicAvailable(policy,usage,topic,at)&&(!replenishmentDesks||replenishmentDesks.includes(focusPool(topic)));
  const seen=new Set([...captures.map(c=>canonical(c.url)),...blockedUrls.map(canonical),...seedBlockedUrls.map(canonical),...attemptedUrls.map(canonical)].filter(Boolean));
  const held=new Set(blockedUrls.map(canonical).filter(Boolean)),used=new Set(seedBlockedUrls.map(canonical).filter(Boolean));
  // Prioritize an observed link that can supply a missing second authorship.
@@ -137,18 +139,23 @@ export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=
   const tokens=words(subjectTitle(d)),topic=topicFor(d),item={publisher:ref.publisher,tokens,topic};
   for(const token of tokens){if(!index.has(token))index.set(token,[]);if(index.get(token).length<80)index.get(token).push(item);}
  }
- const bridgePriority=(ref,title,topic)=>{
-  if(!/educacao/.test(ref.role))return 0;
+ const canBridge=(ref,title,topic)=>{
+  if(!/educacao/.test(ref.role))return false;
   const tokens=words(title),matches=new Set(tokens.flatMap(t=>index.get(t)??[]));
   for(const d of matches){
    if(d.publisher===ref.publisher||!d.topic||focusPool(d.topic)!==focusPool(topic))continue;
    const common=tokens.filter(t=>d.tokens.includes(t));
    if((common.length>=2||common.length===1&&DISTINCT_CONCEPTS.has(common[0]))
-     &&common.length/tokens.length>=0.5&&common.length/d.tokens.length>=0.5)return 200;
+     &&common.length/tokens.length>=0.5&&common.length/d.tokens.length>=0.5)return true;
   }
-  return 0;
+  return false;
  };
  const visits=new Map();for(const url of attemptedUrls){const publisher=referenceForUrl(url)?.publisher;if(publisher)visits.set(publisher,(visits.get(publisher)??0)+1);}
+ const recentCaptures=new Map();
+ for(const url of recentCaptureUrls??[]){
+  const publisher=referenceForUrl(url)?.publisher;
+  if(publisher)recentCaptures.set(publisher,(recentCaptures.get(publisher)??0)+1);
+ }
  const selected=new Map();
  const consider=(ref,value)=>{const previous=selected.get(ref.publisher);if(!previous||value.priority>previous.priority)selected.set(ref.publisher,{...value,publisher:ref.publisher});};
  // Follow only visible links already captured from approved public reference
@@ -163,7 +170,7 @@ export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=
   if(isGuidePath(parent.url)&&(parent.extraction_version!==ARTICLE_EXTRACTION_VERSION||+at-checked>=7*DAY)
     &&!attemptedUrls.includes(canonical(parent.url))&&approved(parent.url)){
    const topic=topicFor(parent);
-   if(topic&&topicAvailable(policy,usage,topic,at))consider(owner,{url:canonical(parent.url),topic,parent_url:parent.url,refresh_parent:true,priority:/educacao/.test(owner.role)?80:40});
+   if(allowedTopic(topic))consider(owner,{url:canonical(parent.url),topic,parent_url:parent.url,refresh_parent:true,priority:/educacao/.test(owner.role)?80:40});
   }
   // Historical public links are discovery pointers only. The linked document
   // must still be freshly read before it can support a comparison or article.
@@ -175,14 +182,24 @@ export function nextReferenceDiscovery(captures,{blockedUrls=[],seedBlockedUrls=
      ||/(?:^|\/)(?:privacy|terms|login|signup|tag|category|author|feed|search|acknowledg(?:e)?ments?|citing|citations?|faq|glossary|test-your-knowledge|exercises?|quiz|quizzes|credits|advanced-courses)(?:\/|$)/i.test(u.pathname))continue;
    let title;try{title=decodeURIComponent(u.pathname.split('/').filter(Boolean).slice(-2).join(' ')).replace(/[-_]/g,' ');}catch{continue;}
    const topic=topicFor({url,title,source_id:'ARTICLE_'+ref.id,text:title});
-   if(!topic||!topicAvailable(policy,usage,topic,at))continue;
+   if(!allowedTopic(topic))continue;
    const educational=/educacao/.test(ref.role),guide=/(?:what-is|what-are|learn|guide|planning|business-plan|marketing|how-to)/i.test(url);
-   // A new educational document takes precedence over repeatedly refreshing
-   // already consumed parents. Publisher fairness and failed-link cooldowns stay.
-   const priority=(educational?100:0)+(guide?10:0)+bridgePriority(ref,title,topic);
-   consider(ref,{url,topic,parent_url:parent.url,priority});
+   const bridge=canBridge(ref,title,topic);
+   // Keep preference for plausible corroboration and for fresh educational leads.
+   const priority=(educational?100:0)+(guide?10:0)+(bridge?200:0);
+   consider(ref,{url,topic,parent_url:parent.url,priority,bridge});
   }
  }
- const next=[...selected.values()].sort((a,b)=>b.priority-a.priority||(visits.get(a.publisher)??0)-(visits.get(b.publisher)??0))[0];
+ const next=[...selected.values()].sort((a,b)=>{
+  if(recentCaptureUrls){
+   const bridgeOrder=Number(b.bridge===true)-Number(a.bridge===true);
+   if(bridgeOrder)return bridgeOrder;
+   // Within the same corroboration tier, reduce repeated reads from a
+   // publisher that has already supplied most of the current research.
+   const captureOrder=(recentCaptures.get(a.publisher)??0)-(recentCaptures.get(b.publisher)??0);
+   if(captureOrder)return captureOrder;
+  }
+  return b.priority-a.priority||(visits.get(a.publisher)??0)-(visits.get(b.publisher)??0);
+ })[0];
  return next?{url:next.url,topic:next.topic,parent_url:next.parent_url,...(next.refresh_parent?{refresh_parent:true}:{})}:null;
 }

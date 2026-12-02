@@ -41,12 +41,13 @@
     "name": "TecMundo",
     "publisher": "tecmundo",
     "url": "https://www.tecmundo.com.br/",
+    "hosts": ["tecmundo.com.br", "estadao.com.br"],
     "categories": [
       "tecnologia"
     ],
     "subcategories": [],
     "role": "jornalismo",
-    "access": "bloqueio_robots_na_consulta",
+    "access": "rss_publico_verificado_20261130_links_estadao",
     "aliases": [
       "TecMundo"
     ],
@@ -96,7 +97,7 @@
       "ia"
     ],
     "role": "jornalismo",
-    "access": "bloqueio_robots_na_consulta",
+    "access": "rss_publico_verificado_20261130",
     "aliases": [
       "MIT Technology Review",
       "MIT Technology Review"
@@ -1528,5 +1529,397 @@
     "aliases": ["Microsoft Research"],
     "collection_enabled": false,
     "collection_approval_reference": "Apuração da pauta HUMAN.md solicitada em 2026-11-30. Somente as diretrizes da equipe de pesquisa nesta página."
+  },
+  {
+    "id": "PRIMARY_ANTHROPIC",
+    "name": "Anthropic News",
+    "publisher": "anthropic",
+    "url": "https://www.anthropic.com/news/",
+    "hosts": [
+      "anthropic.com"
+    ],
+    "categories": [
+      "tecnologia"
+    ],
+    "subcategories": [
+      "ia"
+    ],
+    "role": "institucional",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "Anthropic News"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "PRIMARY_MICROSOFT_RESEARCH",
+    "name": "Microsoft Research Blog",
+    "publisher": "microsoft",
+    "url": "https://www.microsoft.com/en-us/research/",
+    "hosts": [
+      "microsoft.com"
+    ],
+    "categories": [
+      "tecnologia"
+    ],
+    "subcategories": [
+      "ia"
+    ],
+    "role": "institucional_pesquisa",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "Microsoft Research Blog"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "PRIMARY_GITHUB_BLOG",
+    "name": "GitHub Blog",
+    "publisher": "github",
+    "url": "https://github.blog/",
+    "hosts": [
+      "github.blog"
+    ],
+    "categories": [
+      "tecnologia"
+    ],
+    "subcategories": [
+      "software-ferramentas"
+    ],
+    "role": "institucional",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "GitHub Blog"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "PRIMARY_APPLE_NEWSROOM",
+    "name": "Apple Newsroom",
+    "publisher": "apple",
+    "url": "https://www.apple.com/newsroom/",
+    "hosts": [
+      "apple.com"
+    ],
+    "categories": [
+      "tecnologia"
+    ],
+    "subcategories": [
+      "hardware-robotica"
+    ],
+    "role": "institucional",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "Apple Newsroom"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "PRIMARY_AWS_NEWS",
+    "name": "AWS News Blog",
+    "publisher": "amazon",
+    "url": "https://aws.amazon.com/blogs/aws/",
+    "hosts": [
+      "aws.amazon.com"
+    ],
+    "categories": [
+      "tecnologia"
+    ],
+    "subcategories": [
+      "software-ferramentas"
+    ],
+    "role": "institucional",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "AWS News Blog"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "IND_TECHCRUNCH",
+    "name": "TechCrunch",
+    "publisher": "techcrunch",
+    "url": "https://techcrunch.com/",
+    "hosts": [
+      "techcrunch.com"
+    ],
+    "categories": [
+      "tecnologia",
+      "negocios"
+    ],
+    "subcategories": [
+      "ia",
+      "empreendedorismo-startups"
+    ],
+    "role": "jornalismo",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "TechCrunch"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "IND_BBC_TECH",
+    "name": "BBC News Technology",
+    "publisher": "bbc",
+    "url": "https://www.bbc.co.uk/news/technology",
+    "hosts": [
+      "bbc.co.uk",
+      "bbc.com"
+    ],
+    "categories": [
+      "tecnologia"
+    ],
+    "subcategories": [
+      "ia"
+    ],
+    "role": "jornalismo",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "BBC News Technology"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "PRIMARY_JORNAL_USP",
+    "name": "Jornal da USP",
+    "publisher": "usp",
+    "url": "https://jornal.usp.br/",
+    "hosts": [
+      "jornal.usp.br"
+    ],
+    "categories": [
+      "ciencia",
+      "tecnologia"
+    ],
+    "subcategories": [],
+    "role": "institucional_pesquisa",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "Jornal da USP"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "PRIMARY_SEBRAE",
+    "name": "Agência Sebrae de Notícias",
+    "publisher": "sebrae",
+    "url": "https://agenciasebrae.com.br/",
+    "hosts": [
+      "agenciasebrae.com.br"
+    ],
+    "categories": [
+      "negocios"
+    ],
+    "subcategories": [
+      "empreendedorismo-startups"
+    ],
+    "role": "institucional",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "Agência Sebrae de Notícias"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "PRIMARY_BCB",
+    "name": "Banco Central do Brasil — notícias",
+    "publisher": "bcb",
+    "url": "https://www.bcb.gov.br/",
+    "hosts": [
+      "bcb.gov.br"
+    ],
+    "categories": [
+      "negocios"
+    ],
+    "subcategories": [
+      "empreendedorismo-startups"
+    ],
+    "role": "institucional",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "Banco Central do Brasil"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "IND_AGENCIA_BRASIL",
+    "name": "Agência Brasil — Economia",
+    "publisher": "agencia-brasil",
+    "url": "https://agenciabrasil.ebc.com.br/",
+    "hosts": [
+      "agenciabrasil.ebc.com.br"
+    ],
+    "categories": [
+      "negocios",
+      "ciencia"
+    ],
+    "subcategories": [
+      "empreendedorismo-startups"
+    ],
+    "role": "jornalismo",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "Agência Brasil"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "IND_NEOFEED",
+    "name": "NeoFeed",
+    "publisher": "neofeed",
+    "url": "https://neofeed.com.br/",
+    "hosts": [
+      "neofeed.com.br"
+    ],
+    "categories": [
+      "negocios"
+    ],
+    "subcategories": [
+      "empreendedorismo-startups"
+    ],
+    "role": "jornalismo",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "NeoFeed"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "IND_INFOMONEY",
+    "name": "InfoMoney",
+    "publisher": "infomoney",
+    "url": "https://www.infomoney.com.br/",
+    "hosts": [
+      "infomoney.com.br"
+    ],
+    "categories": [
+      "negocios"
+    ],
+    "subcategories": [
+      "empreendedorismo-startups"
+    ],
+    "role": "jornalismo",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "InfoMoney"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "IND_BRAZIL_JOURNAL",
+    "name": "Brazil Journal",
+    "publisher": "brazil-journal",
+    "url": "https://braziljournal.com/",
+    "hosts": [
+      "braziljournal.com"
+    ],
+    "categories": [
+      "negocios"
+    ],
+    "subcategories": [
+      "empreendedorismo-startups"
+    ],
+    "role": "jornalismo",
+    "access": "rss_publico_verificado_20261130",
+    "aliases": [
+      "Brazil Journal"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "SIG_NYT_TECH",
+    "name": "The New York Times — Technology",
+    "publisher": "new-york-times",
+    "url": "https://www.nytimes.com/section/technology",
+    "hosts": [
+      "nytimes.com"
+    ],
+    "categories": [
+      "tecnologia"
+    ],
+    "subcategories": [],
+    "role": "sinal_de_pauta",
+    "access": "paywall_termos_restritivos_somente_titulo_e_link",
+    "aliases": [
+      "The New York Times"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "SIG_NYT_SCIENCE",
+    "name": "The New York Times — Science",
+    "publisher": "new-york-times",
+    "url": "https://www.nytimes.com/section/science",
+    "hosts": [
+      "nytimes.com"
+    ],
+    "categories": [
+      "ciencia"
+    ],
+    "subcategories": [],
+    "role": "sinal_de_pauta",
+    "access": "paywall_termos_restritivos_somente_titulo_e_link",
+    "aliases": [
+      "The New York Times"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "SIG_WAPO_TECH",
+    "name": "The Washington Post — Technology",
+    "publisher": "washington-post",
+    "url": "https://www.washingtonpost.com/technology/",
+    "hosts": [
+      "washingtonpost.com"
+    ],
+    "categories": [
+      "tecnologia"
+    ],
+    "subcategories": [],
+    "role": "sinal_de_pauta",
+    "access": "paywall_termos_restritivos_somente_titulo_e_link",
+    "aliases": [
+      "The Washington Post"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "SIG_WAPO_SCIENCE",
+    "name": "The Washington Post — Health & Science",
+    "publisher": "washington-post",
+    "url": "https://www.washingtonpost.com/science/",
+    "hosts": [
+      "washingtonpost.com"
+    ],
+    "categories": [
+      "ciencia"
+    ],
+    "subcategories": [],
+    "role": "sinal_de_pauta",
+    "access": "paywall_termos_restritivos_somente_titulo_e_link",
+    "aliases": [
+      "The Washington Post"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "SIG_VALOR",
+    "name": "Valor Econômico",
+    "publisher": "valor-economico",
+    "url": "https://valor.globo.com/",
+    "hosts": [
+      "valor.globo.com"
+    ],
+    "categories": [
+      "negocios"
+    ],
+    "subcategories": [],
+    "role": "sinal_de_pauta",
+    "access": "paywall_termos_restritivos_somente_titulo_e_link",
+    "aliases": [
+      "Valor Econômico"
+    ],
+    "collection_enabled": false
   }
 ]

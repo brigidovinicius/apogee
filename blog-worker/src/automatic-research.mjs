@@ -81,7 +81,7 @@ export function sameProductLaunch(a,b){
       ??title.match(/^(?:Introducing|Announcing)\s+(Gemini\s+\d+(?:\.\d+)?\s+[A-Z][a-zA-Z]+)\b/)?.[1]
       ??title.match(/^([A-Z][A-Za-z0-9]*(?:\s+\d+(?:\.\d+)?)(?:\s+[A-Z][a-zA-Z]+)?)\s+is now available\b/)?.[1]
       ??title.match(/\b([A-Z][a-z]+[A-Z][A-Za-z]+\s+\d+(?:\.\d+)?)\b/)?.[1];
-    if(!product||/^(?:Google|Microsoft|OpenAI|Meta|Gemini|ChatGPT|Android|Windows|Product|Products)$/i.test(product))continue;
+    if(!product||/^(?:Google|Microsoft|OpenAI|Meta|Gemini|ChatGPT|Android|Windows|Anthropic|Claude|NVIDIA|Apple|GitHub|Amazon|AWS|Product|Products)$/i.test(product))continue;
     const exact=new RegExp('\\b'+escaped(product)+'\\b','i'),brand=new RegExp('\\b'+escaped(ref.publisher)+'\\b','i');
     const matched=exact.exec(news.title);if(!matched||!exact.test(primary.text)||!brand.test(news.title+' '+news.text))continue;
     if(/^\s+(?:Pro|Ultra|Max|Mini|Plus|\d)\b/i.test(news.title.slice(matched.index+matched[0].length)))continue;
@@ -89,7 +89,9 @@ export function sameProductLaunch(a,b){
   }
   return false;
 }
-const primaryReferenceCorporate=r=>!!r&&/^institucional/.test(r.role)&&['google','microsoft','meta','openai'].includes(r.publisher);
+// Official newsrooms whose launch titles can pair with same-window coverage.
+export const CORPORATE_PUBLISHERS=Object.freeze(['google','microsoft','meta','openai','anthropic','nvidia','apple','github','amazon']);
+const primaryReferenceCorporate=r=>!!r&&/^institucional/.test(r.role)&&CORPORATE_PUBLISHERS.includes(r.publisher);
 // A shared citation to one specific registered primary document is an event
 // identifier, not evidence of independent reporting. Generic landing pages do
 // not qualify. The comparator still checks every critical fact and dependence.

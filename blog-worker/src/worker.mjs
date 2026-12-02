@@ -2,14 +2,38 @@ import Parser from 'rss-parser';
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {Blocked,CATEGORIES,fail,validatePolicy,comparisonReservationPolicy} from './policy.mjs';
 import {allowedUrl,getFeed} from './http.mjs';
-import {normalizeItem} from './editorial.mjs';
+import {normalizeItem,cleanText} from './editorial.mjs';
+import {dealTitle} from './deals.mjs';
 import {DEFAULT_OPENAI_CONFIG,validateOpenAIConfig,apiOperationPolicy,API_FALLBACK_REASONS,GOOGLE_FALLBACK_REASONS} from './openai-routing.mjs';
+import {focusedEditorial} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
+import {desksToReplenish} from './supply.mjs';
 
+// Curated catalog (2026-11-30): official/primary channels plus independent
+// outlets for the pair check. Sitemaps cover official newsrooms without RSS.
+export const MAX_SOURCES=80;
+export const SOURCE_TYPES=Object.freeze(['rss','sitemap']);
+// Sitemap entries carry only URL and lastmod: the slug is a provisional title,
+// the item stays "discovered" (no feed text) and research reads the page.
+export function sitemapItems(body,source){
+  const items=[];
+  for(const m of body.matchAll(/<url>([\s\S]*?)<\/url>/g)){
+    const loc=m[1].match(/<loc>\s*([^<\s]+)\s*<\/loc>/)?.[1],lastmod=m[1].match(/<lastmod>\s*([^<\s]+)\s*<\/lastmod>/)?.[1];
+    if(!loc||!lastmod)continue;let u;try{u=new URL(loc.replaceAll('&amp;','&'));}catch{continue;}
+    if(!u.pathname.startsWith(source.path_prefix))continue;
+    const slug=source.path_prefix==='/'?u.pathname.slice(1).replace(/\/$/,''):u.pathname.slice(source.path_prefix.length).replace(/\/$/,'');
+    if(!slug||(source.path_prefix!=='/'&&slug.includes('/')))continue;
+    const title=decodeURIComponent(slug.split('/').pop()||slug).replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
+    items.push({title:title.charAt(0).toUpperCase()+title.slice(1),link:u.href,isoDate:lastmod,guid:u.href});
+  }
+  return items;
+}
 export function validateSources(sources) {
-  if(!Array.isArray(sources)||sources.length>40||new Set(sources.map(s=>s.id)).size!==sources.length)fail('invalid_sources');
+  if(!Array.isArray(sources)||sources.length>MAX_SOURCES||new Set(sources.map(s=>s.id)).size!==sources.length)fail('invalid_sources');
   for(const s of sources){
     if(!/^[A-Z0-9_-]{1,40}$/.test(s.id??'') || typeof s.enabled!=='boolean' || typeof s.feed_content_approved!=='boolean'
-      || !CATEGORIES[s.editoria] || s.type!=='rss' || !Number.isInteger(s.interval_minutes)||s.interval_minutes<60||s.interval_minutes>1440
+      || !CATEGORIES[s.editoria] || !SOURCE_TYPES.includes(s.type) || !Number.isInteger(s.interval_minutes)||s.interval_minutes<60||s.interval_minutes>1440
+      || (s.weight!==undefined&&(!Number.isInteger(s.weight)||s.weight<-50||s.weight>50))
+      || (s.type==='sitemap'&&(typeof s.path_prefix!=='string'||!/^\/([a-z0-9/_-]{1,80}\/)?$/.test(s.path_prefix)))
       || !Array.isArray(s.article_hosts)||!s.article_hosts.length||s.article_hosts.some(h=>typeof h!=='string'||!/^[a-z0-9.-]+\.[a-z]+$/.test(h))
       || !Array.isArray(s.keywords)||s.keywords.length>30||s.keywords.some(x=>typeof x!=='string'||!x||x.length>100))fail('invalid_source');
     allowedUrl(s.url,s.article_hosts);
@@ -51,10 +75,19 @@ export async function collect({store,sources,download=getFeed,at=new Date()}) {
       const feed=await download(source.url,source.article_hosts,{etag:state.etag,lastModified:state.last_modified});
       if(feed.notModified){await store.sourceResult(source.id,'not_modified');continue;}
       assertSafeFeedXml(feed.body);
-      const parsed=await new Parser().parseString(feed.body);
+      const parsed=source.type==='sitemap'?{items:sitemapItems(feed.body,source)}:await new Parser().parseString(feed.body);
       // Limit the whole document by bytes before parsing; then inspect at most 20 recent items.
       const items=(parsed.items??[]).sort((a,b)=>Date.parse(b.isoDate??b.pubDate)-Date.parse(a.isoDate??a.pubDate)).slice(0,20);
-      for(const item of items){const candidate=normalizeItem(item,source,at);if(candidate)stats[await store.ingest(candidate)]++;}
+      let dealsBlocked=0;const dealsSample=[];
+      for(const item of items){
+        const candidate=normalizeItem(item,source,at);
+        if(candidate)stats[await store.ingest(candidate)]++;
+        else if(item.title&&dealTitle(cleanText(item.title))){
+          dealsBlocked++;
+          if(dealsSample.length<3)dealsSample.push(cleanText(item.title));
+        }
+      }
+      if(dealsBlocked>0)console.log(JSON.stringify({component:'blog-worker',event:'deals_blocked',source_id:source.id,count:dealsBlocked,sample:dealsSample}));
       await store.sourceResult(source.id,'ok',feed);
     }catch(error){stats.failed++;await store.sourceResult(source.id,'feed_error',{retryAfter:error.retryAfter});}
   }
@@ -73,12 +106,15 @@ export async function tick({store,config,identity,provider,apiProvider,download}
   const storage=await store.maintenance();
   const collection=storage.capture_allowed?await collect({store,sources,download}):{sources:0,created:0,duplicate:0,failed:0,reason:'storage_cap'};
   let research={prepared:0};
+  let replenishmentDesks=null;
   async function generate(){
     if(command?.kind==='collect')return {collection,generation:{status:'idle'}};
     if(!config.policy.generation_enabled)return {collection,generation:{status:'blocked',reason:'generation_disabled'}};
     if(config.policy.operator_commands_only && !command)return {collection,generation:{status:'idle',reason:'waiting_for_editor'}};
     if(!provider&&!apiProvider)return {collection,generation:{status:'blocked',reason:'credentials_missing'}};
-    const options={...config,sources,identity,candidateId:command?.candidate_id??null};
+    const automaticGoogle=!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only;
+    const protectReserve=automaticGoogle&&focusedEditorial(config.policy)&&!!store.editorialReserve;
+    const options={...config,sources,identity,candidateId:command?.candidate_id??null,protectReserve};
     async function perform(method){
       const kind=method==='reserveComparison'?'comparison':method==='reserveImage'?'image':'text';
       const optional=options.candidateId&&config.openai?.enabled&&config.policy.provider==='google_subscription';
@@ -116,8 +152,11 @@ export async function tick({store,config,identity,provider,apiProvider,download}
         return {...completed,...(fallbackReason?{fallback_from:fallbackFrom,fallback_reason:fallbackReason}:{}),...(lane==='api'?{provider:'openai_api'}:{})};
       }
     }
-    let automatic=!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only&&store.nextAutomaticWork?await store.nextAutomaticWork(config.policy):null;
-    if(!automatic&&!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only&&store.prepareAutomaticResearch){
+    const reserve=protectReserve?await store.editorialReserve():null;
+    if(reserve)replenishmentDesks=desksToReplenish(reserve.stock);
+    let automatic=automaticGoogle&&store.nextAutomaticWork
+      ?await store.nextAutomaticWork(config.policy,{reserve,allowText:!replenishmentDesks?.length}):null;
+    if(!automatic&&automaticGoogle&&store.prepareAutomaticResearch&&(!reserve||replenishmentDesks.length)){
       let researchPolicy=config.policy,googleResearchError=null;
       try{if(store.checkResearchBudget)await store.checkResearchBudget(comparisonReservationPolicy(config.policy));}
       catch(error){
@@ -132,10 +171,13 @@ export async function tick({store,config,identity,provider,apiProvider,download}
         try{await store.checkAPIResearchBudget(config,identity);researchPolicy=apiOperationPolicy(config.policy,config.openai,'comparison');}
         catch(apiError){if(!(apiError instanceof Blocked))throw apiError;if(googleResearchError)return {collection,research,generation:{status:'blocked',reason:apiError.code}};}
       }else if(googleResearchError)return {collection,research,generation:{status:'blocked',reason:googleResearchError.code}};
-      if(storage.capture_allowed)research=await store.prepareAutomaticResearch(researchPolicy);
-      automatic=store.nextAutomaticWork?await store.nextAutomaticWork(config.policy):null;
+      if(storage.capture_allowed)research=await store.prepareAutomaticResearch(researchPolicy,{replenishmentDesks});
+      automatic=store.nextAutomaticWork?await store.nextAutomaticWork(config.policy,{reserve}):null;
     }
-    if(!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only&&store.nextAutomaticWork&&!automatic)return {collection,research,generation:{status:'idle',reason:'waiting_for_evidence'}};
+    if(automaticGoogle&&store.nextAutomaticWork&&!automatic){
+      const reason=reserve&&replenishmentDesks.length?'editorial_reserve_refilling':'waiting_for_evidence';
+      return {collection,research,generation:{status:'idle',reason}};
+    }
     if(automatic)options.candidateId=automatic.candidateId;
     const generation=await perform(automatic?.method??(command?.kind==='compare'?'reserveComparison':'reserve'));
     // At most one metered operation in an automatic tick. Pending covers have priority on the next tick.
@@ -151,9 +193,10 @@ export async function tick({store,config,identity,provider,apiProvider,download}
     // cached comparisons or consume a second network cycle after research.
     if(!command&&storage.capture_allowed&&config.policy.generation_enabled&&config.policy.provider==='google_subscription'
       &&config.policy.automatic_explainers_enabled&&store.prepareRenewableResearch
+      &&(!replenishmentDesks||replenishmentDesks.length)
       &&!research?.prepared&&!research?.requests&&['idle','blocked'].includes(generated.generation?.status)){
       let discovery;
-      try{discovery=await store.prepareRenewableResearch(config.policy,{discoveryOnly:true});}
+      try{discovery=await store.prepareRenewableResearch(config.policy,{discoveryOnly:true,replenishmentDesks});}
       catch(error){discovery={prepared:0,kind:'reference_discovery',reason:error instanceof Blocked?error.code:'research_source_unavailable'};}
       if(discovery){research=discovery;generated.research=research;}
     }

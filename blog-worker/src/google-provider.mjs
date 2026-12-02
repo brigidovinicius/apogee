@@ -88,13 +88,15 @@ export async function readGeneratedImage({path,conversationId,artifactDirectoryP
 export function runCli(binary,args,options){
   return new Promise(resolveResult=>{
     const child=spawn(binary,args,{cwd:options.cwd,env:options.env,stdio:['ignore','pipe','pipe'],shell:false,detached:process.platform!=='win32'});
-    let stdout='',stderr='',reason,settled=false;
+    let stdout='',stderr='',reason,settled=false,started=false;
     const kill=()=>{try{process.kill(-child.pid,'SIGKILL');}catch{child.kill('SIGKILL');}};
     const timer=setTimeout(()=>{reason='google_timeout';kill();},options.timeoutMs);
     child.stdout.on('data',b=>{stdout+=b.toString();if(Buffer.byteLength(stdout)>2097152){reason='google_output_limit';kill();}});
     child.stderr.on('data',b=>{if(stderr.length<32768)stderr+=b.toString();});
     const done=result=>{if(settled)return;settled=true;clearTimeout(timer);resolveResult(result);};
-    child.once('error',()=>done({code:null,reason:'google_client_unavailable',stdout:'',stderr:''}));
+    child.once('spawn',()=>{started=true;});
+    child.once('error',error=>done({code:null,reason:'google_client_unavailable',stdout:'',stderr:'',
+      spawnFailed:!started&&['ENOENT','EACCES','ENOEXEC','ENOTDIR'].includes(error.code)}));
     child.once('close',code=>done({code,reason,stdout,stderr}));
   });
 }
@@ -119,12 +121,19 @@ export function googleSubscriptionProvider({binary,sha256,runner=runCli,env=proc
     const inputCap=reservation.kind==='comparison'?Math.min(comparisonInputLimit(p),Number.isSafeInteger(reservation.quota_reserved)?Math.max(0,reservation.quota_reserved-p.billed_output_tokens_cap_including_reasoning):Infinity):12000;
     if(Buffer.byteLength(prompt)>inputCap)return {outcome:'not_sent',reason:'input_limit'};
     const timeout=kind==='image'?p.google_timeout_seconds:Math.min(90,p.google_timeout_seconds);
-    const args=['--settings',JSON.stringify({...sessionSettings,trustedWorkspaces:[folder]}),'--agent',agent,'--model',p.model_id,'--effort','low','--disable-slash-commands','--output-format','json','--print-timeout',timeout+'s','-p',prompt];
+    // The pinned model ID already selects the low-effort variant.
+    const args=['--settings',JSON.stringify({...sessionSettings,trustedWorkspaces:[folder]}),'--agent',agent,'--model',p.model_id,'--disable-slash-commands','--output-format','json','--print-timeout',timeout+'s','-p',prompt];
     const result=await runner(binary,args,{cwd:folder,env:cleanEnvironment(env),timeoutMs:timeout*1000});
-    let data;try{data=JSON.parse(result.stdout);}catch{return {outcome:'unknown',reason:result.reason??'google_execution_unknown'};}
+    if(result.spawnFailed)return {outcome:'not_sent',reason:'google_client_unavailable'};
+    const failureReason=error=>result.reason??(
+      /--effort is not supported for model/i.test(error)?'google_model_selection_invalid':'google_execution_unknown');
+    let data;try{data=JSON.parse(result.stdout);}catch{return {outcome:'unknown',reason:failureReason(result.stderr)};}
     // Never retry a process or fall back to an API. Error text is not emitted to operational logs.
     const imageStopped=kind==='image'&&result.code===3&&data.error==='Editorial invocation limit';
-    if(!imageStopped&&(result.code!==0||data.status!=='SUCCESS'))return {outcome:'unknown',reason:/quota|resource.exhausted/i.test(data.error??result.stderr)?'google_quota_exhausted':/authenticat|sign.in|login/i.test(data.error??result.stderr)?'google_auth_required':result.reason??'google_execution_unknown'};
+    if(!imageStopped&&(result.code!==0||data.status!=='SUCCESS')){
+      const error=data.error??result.stderr;
+      return {outcome:'unknown',reason:/quota|resource.exhausted/i.test(error)?'google_quota_exhausted':/authenticat|sign.in|login/i.test(error)?'google_auth_required':failureReason(error)};
+    }
     try{subscriptionUsage(data.usage);}catch{return {outcome:'unknown',reason:'google_usage_missing'};}
     try{
       await readFile(join(folder,'invocation-0.json')); // A missing policy hook never produces an accepted artifact.

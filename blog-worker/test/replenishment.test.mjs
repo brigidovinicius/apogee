@@ -167,6 +167,19 @@ test('discovery prioritizes an observed missing corroborator over another unrela
  assert.equal(nextReferenceDiscovery([seed,peer],{policy,at,seedBlockedUrls:[peer.url]}).url,unrelated,'a written topic cannot drive replacement identities');
  assert.equal(nextReferenceDiscovery([seed,{...peer,extraction_version:'old'}],{policy,at}).url,unrelated,'historical text is not current counterpart evidence');
 });
+test('reserve discovery favors underrepresented publishers between otherwise usable public guides',()=>{
+ const [parent]=pair();
+ const microsoft='https://learn.microsoft.com/en-us/windows/apps/guide-to-desktop-updates';
+ const mozilla='https://developer.mozilla.org/en-US/docs/Web/HTTP/Status';
+ const recentCaptureUrls=Array.from({length:110},(_,i)=>`https://learn.microsoft.com/en-us/windows/apps/captured-page-${i}`);
+ const seed={...parent,related_urls:[microsoft,mozilla]};
+ assert.equal(nextReferenceDiscovery([seed],{policy,at}).url,microsoft);
+ const options={policy,at,replenishmentDesks:['tecnologia'],recentCaptureUrls};
+ assert.equal(nextReferenceDiscovery([seed],options).url,mozilla);
+ assert.equal(nextReferenceDiscovery([seed],{...options,attemptedUrls:[mozilla]}).url,microsoft);
+ const bridge='https://learn.microsoft.com/en-us/windows/apps/packet-routing';
+ assert.equal(nextReferenceDiscovery([{...seed,related_urls:[mozilla,bridge]}],options).url,bridge,'a likely second authorship still wins');
+});
 test('registered technical education can classify a concept-only title and an explicit ML course path',()=>{
  const sockets=[doc('https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API','WebSockets','ARTICLE_PRIMARY_MDN','Mozilla'),doc('https://learn.microsoft.com/en-us/aspnet/core/fundamentals/websockets','WebSockets','ARTICLE_PRIMARY_MICROSOFT_EDUCATION','Microsoft')];
  assert.equal(renewableExplainerPlans(sockets,{policy,at})[0]?.category,'tecnologia');

@@ -55,6 +55,7 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
   const progressRows = focused ? focusProgress(data.production, p).map(item => ({ key: item.key, label: item.label, target: item.target, item }))
     : dailyTopics.map(t => ({ key: t.category + "/" + t.subcategory, label: t.label, target: 1, item: data.production.find(v => v.category === t.category && v.subcategory === t.subcategory) }));
   const alive = control.alive;
+  const editorialStock = p?.operation?.supply?.stock;
   const busy = data.commands.some(c => ["queued", "running"].includes(c.state));
   const available = alive && !control.paused && !!p?.generation_enabled && !busy;
   const apiProtection = benefit?.hard_limit ? `O limite rígido de ${money(benefit.hard_limit)} por mês cobre toda a organização, inclusive o Radar. A autorização considera todos os meses até o vencimento e mantém margem mínima de ${money(benefit.margin ?? 0)}. Antes de alterar esse limite, desative o complemento OpenAI e revogue o atestado.` : null;
@@ -73,6 +74,11 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
       {p?.automatic_publication?.enabled && p.automatic_publication.catch_up_enabled ? <p>Recuperação de atraso autorizada: quando não houver horários suficientes para completar as dez publicações, o intervalo mínimo passa a 15 minutos até o fim do dia. Fontes, texto, capa e limites continuam obrigatórios; nenhum horário é retroativo.</p> : null}
       {p?.operation?.generation?.reason ? <p role="status">Última execução · {date(new Date(p.operation.at))}: {pipelineReason(p.operation.generation.reason)}{p.operation.research?.reason ? ` Pesquisa: ${pipelineReason(p.operation.research.reason)}` : ""}</p> : null}
     </section>
+    {alive && editorialStock?.by_editoria ? <section className={styles.panel} aria-labelledby="reserva-editorial">
+      <h2 id="reserva-editorial">Reserva editorial aprovada</h2>
+      <p role="status">{editorialStock.level === "ok" ? "Estoque no piso ou acima em todas as editorias." : "Estoque abaixo do piso editorial."} {editorialStock.approvable} disponíveis, com mínimo de {editorialStock.needed}.</p>
+      <ul>{editorialStock.by_editoria.map(desk => <li key={desk.key}>{desk.label} · {desk.approved} disponíveis, mínimo de {desk.minimum}{desk.deficit ? ` · faltam ${desk.deficit}` : ""}</li>)}</ul>
+    </section> : null}
     <div className={styles.metrics}>
       <MetricCard label="Pautas captadas" value={String(data.total)} detail="A redação exige comparação elegível das fontes" />
       <MetricCard label="Artigos no CMS" value={String(data.totalPosts)} detail="Inclui rascunhos e artigos cadastrados manualmente" />

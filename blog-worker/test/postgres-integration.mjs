@@ -12,6 +12,7 @@ import postgres from 'postgres';
 import {normalizeItem,cmsDraft} from '../src/editorial.mjs';
 import {Store,migrate} from '../src/store.mjs';
 import {tick} from '../src/worker.mjs';
+import {supplyStatus} from '../src/supply.mjs';
 import {openAIProvider} from '../src/provider.mjs';
 import {loadCms} from './cms-harness.mjs';
 import {dossierFixture} from './corroboration-fixture.mjs';
@@ -71,6 +72,34 @@ try{
   const options=(overrides={})=>({policy,catalog:[price()],identity,sources:[source],...overrides});
   async function check(name,run){await run();passed++;console.log('PASS '+name);}
 
+  await check('migration 021 enables the curated sources atomically and is idempotent',async()=>{
+    await reset();
+    const migration=await readFile(new URL('../sql/021-curated-sources.sql',import.meta.url),'utf8');
+    const configured=JSON.parse(await readFile(new URL('../config/sources.json',import.meta.url),'utf8'));
+    const curated=JSON.parse(migration.match(/\$sources\$(\[[\s\S]*?\])\$sources\$/)[1]);
+    const ids=curated.map(({id})=>id);
+    for(const {id} of curated){
+      const source=configured.find(row=>row.id===id);
+      assert.equal(source.enabled,false);
+      await admin`insert into blog_worker.source_catalog(id,definition) values(${id},${admin.json(source)})`;
+    }
+    await assert.rejects(()=>admin.begin(async tx=>{
+      await tx.unsafe(migration);
+      throw Error('synthetic migration failure');
+    }),/synthetic migration failure/);
+    const sources=()=>admin`select id,definition->>'enabled' as enabled,revision from blog_worker.source_catalog where id=any(${ids}::text[]) order by id`;
+    assert.ok((await sources()).every(row=>row.enabled==='false'));
+    await admin.begin(tx=>tx.unsafe(migration));
+    const enabled=await sources();
+    assert.equal(enabled.length,20);
+    assert.ok(enabled.every(row=>row.enabled==='true'));
+    await admin.begin(tx=>tx.unsafe(migration));
+    assert.deepEqual(await sources(),enabled);
+    const [reference]=await admin`select definition->>'path_prefix' as path_prefix from blog_worker.research_reference where id='ARTICLE_REF03'`;
+    assert.equal(reference.path_prefix,'/tecmundo/');
+    assert.equal((await admin`select count(*)::int as n from blog_worker.migration where version=21`)[0].n,1);
+  });
+
   await check('free-credit authorization diagnostics are read-only and never reserve API calls',async()=>{
     await reset();assert.deepEqual(await store.openAICreditStatus(identity),{eligible:false,reason:'benefit_unverified'});
     await operator.attestGrant(grant(),identity);
@@ -100,7 +129,6 @@ try{
     assert.ok(rows.every(r=>r.definition.enabled&&r.definition.content_approved&&r.definition.rights_reference.includes('sem reprodução integral')));
     const [privileges]=await runtime`select has_table_privilege(current_user,'blog_worker.research_reference','SELECT') as read,has_table_privilege(current_user,'blog_worker.research_reference','UPDATE') as write`;
     assert.deepEqual(privileges,{read:true,write:false});
-    assert.equal((await admin`select max(version)::int as version from blog_worker.migration`)[0].version,20);
     assert.ok((await runtime`select definition from blog_worker.research_reference where id='ARTICLE_PRIMARY_MICROSOFT_EDUCATION'`)[0].definition.article_hosts.includes('support.microsoft.com'));
   });
   await check('STE editorial references are available without enabling feeds, modifying prior settings or expanding runtime grants',async()=>{
@@ -929,6 +957,23 @@ try{
   });
   const hybridPolicy={...googlePolicy,automatic_explainers_enabled:true,explainer_after_local_hour:10,operator_commands_only:false};
   const hybridOptions=()=>({...googleOptions(),policy:hybridPolicy});
+  // Existing publication/fallback scenarios start after the reserve is filled.
+  // New tests below use the unmodified stock query and real fixture receipts.
+  function workerWithFilledReserve({preparedDossiersOnly=false}={}){
+    const worker=new Store(runtime),measure=worker.editorialReserve.bind(worker);
+    worker.editorialReserve=async(at,tx)=>{
+      const {topics}=await measure(at,tx);
+      return {topics,stock:supplyStatus([...topics,
+        {category:'tecnologia',subcategory:null,count:8},
+        {category:'tecnologia',subcategory:'ia',count:6},
+        {category:'negocios',subcategory:null,count:6}],at)};
+    };
+    if(preparedDossiersOnly){
+      worker.prepareAutomaticResearch=async()=>({prepared:0});
+      worker.prepareRenewableResearch=async()=>null;
+    }
+    return worker;
+  }
   const hybridAt=(at=new Date())=>{
     // The worker's day is in Sao Paulo. After midnight UTC, advancing UTC
     // hours would incorrectly move an already-open window to the next day.
@@ -1385,6 +1430,56 @@ try{
     assert.equal(dashboard.production.reduce((n,t)=>n+t.complete,0),20);
     assert.deepEqual(focusProgress(dashboard.production,dashboard.control.snapshot).map(t=>[t.key,t.target,t.drafts,t.complete]),[['tecnologia',4,4,4],['ia',3,3,3],['negocios',3,3,3]]);
     assert.equal(await store.nextAutomaticWork(focusPolicy),null);
+    const comparison=await store.reserveComparison({...focused,candidateId:blocked.c.id,protectReserve:true});
+    const result=await store.finish(comparison,{outcome:'completed',text:JSON.stringify({claims:blocked.document.claims}),usage:small});
+    assert.equal(result.status,'comparison_ready');
+    assert.equal((await store.editorialStock()).by_editoria.find(d=>d.key==='ia').approved,1);
+    assert.equal((await admin`select count(*)::int as n from public.blog_post`)[0].n,20);
+  });
+  await check('focused worker replenishes the 20 approved topics and atomically protects the 8/6/6 floor',async()=>{
+    await reset();await operator.attestSubscription(subscription());
+    const focus={...hybridPolicy,editorial_focus:FOCUSED_EDITORIAL_PLAN};
+    const config={policy:focus,sources:[],catalog:[]};
+    const allocation=[...Array(8).fill(['tecnologia','software-ferramentas']),...Array(6).fill(['tecnologia','ia']),
+      ...Array(6).fill(['negocios','marketing']),['tecnologia','software-ferramentas'],['tecnologia','ia'],['negocios','marketing']];
+    const ids=[];
+    for(const [category,subcategory] of allocation){
+      const serial=5940+ids.length,c=candidate(serial);
+      const d={...dossierFixture(1),event_key:'approved-reserve-fixture-'+serial,category,subcategory};
+      d.documents=d.documents.map(v=>({...v,url:v.url+'reserve'+serial,origin_url:v.origin_url+'reserve'+serial}));
+      await store.ingest(c);
+      await admin`insert into blog_worker.dossier_version(candidate_id,revision,document,document_hash,assessment,actor_id,source_hash,change_reason)
+        values(${c.id},1,${admin.json(d)},${dossierHash(d)},${admin.json(assessDossier(d))},'test-editor',${c.evidence_hash},'Synthetic reserve comparison input')`;
+      ids.push(c.id);
+    }
+    const provider=async r=>{
+      if(r.kind==='image')return {outcome:'completed',image:webpFixture(),usage:smallHybridUsage};
+      if(r.kind==='comparison')return {outcome:'completed',text:JSON.stringify({claims:dossierFixture(1).claims}),usage:smallHybridUsage};
+      assert.equal(r.kind,'text');
+      return {...googleCompleted,usage:smallHybridUsage};
+    };
+    const cycle=()=>tick({store,identity,provider,config});
+    for(let i=0;i<20;i++)assert.equal((await cycle()).generation.status,'comparison_ready');
+    const counts=async()=>(await store.editorialStock()).by_editoria.map(d=>d.approved);
+    assert.deepEqual(await counts(),[8,6,6]);
+    const available=(await store.editorialReserve()).topics.find(topic=>topic.category==='tecnologia'&&topic.subcategory!=='ia');
+    const opts={...googleOptions(),policy:focus,candidateId:available.id,protectReserve:true};
+    await assert.rejects(()=>store.reserve(opts),/editorial_reserve_refilling/);
+    assert.equal((await admin`select count(*)::int as n from blog_worker.attempt where kind='text'`)[0].n,0);
+
+    for(let i=0;i<3;i++)assert.equal((await cycle()).generation.status,'comparison_ready');
+    assert.deepEqual(await counts(),[9,7,7]);
+    // A change after planning must be checked again inside the reservation transaction.
+    await admin`update blog_worker.candidate set status='held',reason='operator_hold' where id=any(${ids.slice(8,10)}::text[])`;
+    await assert.rejects(()=>store.reserve(opts),/editorial_reserve_refilling/);
+    await admin`update blog_worker.candidate set status='ready',reason=null where id=any(${ids.slice(8,10)}::text[])`;
+    assert.equal((await cycle()).generation.status,'draft');
+    assert.equal((await store.editorialStock()).approvable,22);
+    assert.ok((await counts()).every((count,i)=>count>=[8,6,6][i]));
+    await admin`update blog_worker.candidate set status='held',reason='operator_hold' where id=any(${ids.slice(8,10)}::text[])`;
+    assert.equal((await cycle()).generation.status,'cover_ready');
+    const [ledger]=await admin`select count(*)::int as calls,count(*) filter(where charged_micro_usd<>0 or provider<>'google_subscription')::int as paid from blog_worker.attempt`;
+    assert.deepEqual(ledger,{calls:25,paid:0});
   });
   const publicationImage=await createRequire(join(process.env.BLOG_TEST_CMS_DEPENDENCIES_FROM??process.cwd(),'package.json'))('sharp')({create:{width:1536,height:1024,channels:3,background:'#abc'}}).webp().toBuffer();
   async function publicationDraft(category='tecnologia',subcategory=null){
@@ -1489,6 +1584,43 @@ try{
     const id=explainerId(plan);await compareHybrid(id);
     return {id,options:{...hybridOptions(),candidateId:id,policy:apiTextPolicy(hybridPolicy,apiConfig),catalog:[apiPrice()]}};
   }
+  await check('approved reserve reads only current, unallocated and corroborated dossiers',async()=>{
+    const {id}=await prepareApiArticle();
+    const [version]=await admin`select * from blog_worker.dossier_version where candidate_id=${id} order by revision desc limit 1`;
+    const lead=candidate(20261201);
+    await store.ingest(lead);
+    const stock=()=>runtime.begin(async tx=>{
+      await tx`set transaction read only`;
+      return new Store(tx).editorialStock();
+    });
+    const available=await stock();
+    assert.equal(available.approvable,1);
+    assert.deepEqual(available.by_editoria.map(d=>d.approved),[1,0,0]);
+
+    await store.recordAutomaticOutcome({generation:{status:'idle'}});
+    const [{operation}]=await runtime`select snapshot->'operation' as operation from blog_worker.control where singleton=true`;
+    assert.deepEqual(operation.supply.stock,available);
+
+    await admin`update blog_worker.attempt set finished_at=now()-interval '37 hours' where id=${version.comparison_attempt_id}`;
+    const expiring=await stock();
+    assert.equal(expiring.approvable,1);
+    assert.equal(expiring.by_editoria[0].lasting,0);
+    await admin`update blog_worker.attempt set finished_at=now()-interval '49 hours' where id=${version.comparison_attempt_id}`;
+    assert.equal((await stock()).approvable,0);
+    await admin`update blog_worker.attempt set finished_at=now() where id=${version.comparison_attempt_id}`;
+    await admin`update blog_worker.candidate set status='held',reason='operator_hold' where id=${id}`;
+    assert.equal((await stock()).approvable,0);
+    await admin`update blog_worker.candidate set status='ready',reason=null where id=${id}`;
+    await admin`update blog_worker.candidate set evidence_hash='changed' where id=${id}`;
+    assert.equal((await stock()).approvable,0);
+    await admin`update blog_worker.candidate set evidence_hash=${version.source_hash} where id=${id}`;
+
+    await admin`insert into blog_worker.dossier_version(candidate_id,revision,document,document_hash,assessment,actor_id,source_hash,change_reason)
+      values(${id},${version.revision+1},${admin.json(version.document)},${version.document_hash},
+        ${admin.json(assessDossier(version.document))},'test-editor',${version.source_hash},'New dossier awaits comparison')`;
+    assert.equal((await stock()).approvable,0);
+    assert.equal((await admin`select count(*)::int as count from public.blog_post`)[0].count,0);
+  });
   function syntheticApi(onCall=()=>{}){
     return openAIProvider({apiKey:'sk-synthetic-not-a-real-key',identity,fetcher:async(_url,request)=>{
       onCall();assert.equal(JSON.parse(request.body).model,'gpt-6-luna');
@@ -1591,9 +1723,10 @@ try{
     const nativeApi=openAIProvider({apiKey:'sk-synthetic-not-a-real-key',identity,fetcher:async()=>{
       apiCalls++;return response({...completion(googleCompleted.text),model:'gpt-6-luna'});
     }});
-    for(let i=0;i<30;i++)await tick({store,identity,provider,apiProvider:nativeApi,config:{policy:focus,sources:[],catalog:[apiPrice()],openai:apiConfig}});
+    const worker=workerWithFilledReserve({preparedDossiersOnly:true}),outcomes=[];
+    for(let i=0;i<30;i++)outcomes.push((await tick({store:worker,identity,provider,apiProvider:nativeApi,config:{policy:focus,sources:[],catalog:[apiPrice()],openai:apiConfig}})).generation);
     assert.equal(apiCalls,2);
-    assert.equal((await store.productionUsage()).reduce((n,r)=>n+r.day,0),10);
+    assert.equal((await store.productionUsage()).reduce((n,r)=>n+r.day,0),10,JSON.stringify(outcomes.map(({status,reason})=>({status,reason}))));
     assert.equal((await admin`select count(*)::int n from blog_worker.publication_receipt`)[0].n,10);
     assert.equal((await admin`select count(*)::int n from public.blog_post where cover_media_id is not null`)[0].n,10);
     const topics=await admin`select topic,count(*)::int n from blog_worker.publication_receipt group by topic order by topic`;
@@ -1623,7 +1756,8 @@ try{
       return response({...completion(text),model:'gpt-6-luna'});
     }});
     const config={policy:focus,sources:[],catalog:[apiPrice(),imgPrice],openai:freeConfig};
-    for(let i=0;i<30;i++)await tick({store,identity,provider:google,apiProvider:api,config});
+    const worker=workerWithFilledReserve({preparedDossiersOnly:true});
+    for(let i=0;i<30;i++)await tick({store:worker,identity,provider:google,apiProvider:api,config});
     assert.equal(googleCalls,0);assert.equal(apiCalls,30);
     assert.equal((await store.productionUsage()).reduce((n,r)=>n+r.day,0),10);
     assert.equal((await admin`select count(*)::int n from blog_worker.publication_receipt`)[0].n,10);
@@ -1675,6 +1809,26 @@ try{
     assert.equal(await new Store(runtime).prepareRenewableResearch(focus,options),null);assert.equal(reads,1);
     const [saved]=await admin`select state,reason from blog_worker.reference_discovery where url=${parent.related_urls[0]}`;
     assert.deepEqual(saved,{state:'held',reason:'research_source_unavailable'});assert.equal((await admin`select count(*)::int n from blog_worker.attempt`)[0].n,0);
+  });
+  await check('reserve discovery uses persisted captures to diversify publishers without calling a provider',async()=>{
+    await reset();await operator.attestSubscription(subscription());
+    const at=hybridAt(),seed=candidate(88802);
+    await store.ingest(seed);
+    const parentUrl='https://cloud.google.com/learn/software-routing';
+    const microsoft='https://learn.microsoft.com/en-us/windows/apps/guide-to-desktop-updates';
+    const mozilla='https://developer.mozilla.org/en-US/docs/Web/HTTP/Status';
+    const parent={...guide({key:'reserve-reference-routing'},parentUrl),checked_at:at.toISOString(),related_urls:[microsoft,mozilla]};
+    await store.captureResearchDocument(seed,parent);
+    await admin`insert into blog_worker.reference_discovery(url,parent_url,attempted_at,next_at,state)
+      values(${'https://learn.microsoft.com/en-us/windows/apps/previous-capture'},${parentUrl},
+        ${new Date(+at-180000)},${new Date(+at+86400000)},'captured')`;
+    const urls=[];
+    const focus={...hybridPolicy,editorial_focus:FOCUSED_EDITORIAL_PLAN};
+    const result=await new Store(runtime).prepareRenewableResearch(focus,{at,discoveryOnly:true,
+      replenishmentDesks:['tecnologia'],read:async(url,budget)=>{urls.push(url);budget.used++;return guide({key:'selected-reference'},url);}});
+    assert.equal(result.reason,'reference_captured');
+    assert.deepEqual(urls,[mozilla]);
+    assert.equal((await admin`select count(*)::int n from blog_worker.attempt`)[0].n,0);
   });
   await check('news evidence recovery retains the original primary URL, critical facts and prior comparison receipt',async()=>{
     await reset();await operator.attestSubscription(subscription());
@@ -1773,9 +1927,9 @@ try{
       return {outcome:'completed',text:JSON.stringify(article),usage:smallHybridUsage};
     };
     for(let i=0;i<35;i++){
-      const worker=new Store(runtime);
+      const worker=workerWithFilledReserve();
       const prepare=worker.prepareAutomaticResearch.bind(worker);
-      worker.prepareAutomaticResearch=policy=>prepare(policy,{at:hybridAt(),read});
+      worker.prepareAutomaticResearch=(policy,options)=>prepare(policy,{...options,at:hybridAt(),read});
       await tick({store:worker,identity,provider,config:{policy:focus,sources:[],catalog:[]}});
     }
     const created=await admin`select c.id,c.artifact,p.title from blog_worker.candidate c join public.blog_post p on p.id=c.post_id where c.explainer_key like 'auto-%'`;
@@ -1805,7 +1959,7 @@ try{
       assert.ok(await cms.getPostMediaImage(p.cover_media_id,false));
     }
     assert.equal((await cms.listPublicPostUrls()).length,10);
-    const [operation]=await admin`select snapshot->'operation' as detail from blog_worker.control`;assert.ok(operation.detail.at);assert.equal(operation.detail.generation.reason,'waiting_for_evidence');
+    const [operation]=await admin`select snapshot->'operation' as detail from blog_worker.control`;assert.ok(operation.detail.at);assert.equal(operation.detail.generation.reason,'editorial_reserve_refilling');
   });
   await check('same-author complementary pages preserve critical facts and cannot forge independent corroboration',async()=>{
     await reset();await operator.attestSubscription(subscription());

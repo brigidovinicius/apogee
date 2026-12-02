@@ -5,6 +5,8 @@ import {actualUsageCost,validatePolicy,validateGrant,selectPrice,cycleCap,usageC
 import {canonicalUrl,normalizeItem,validateArticle,cacheKey,buildRequest} from '../src/editorial.mjs';
 import {publicIPv4,allowedUrl,getFeed,boundedJson,retryAfterSeconds} from '../src/http.mjs';
 import {collect,tick,loadConfig,assertSafeFeedXml} from '../src/worker.mjs';
+import {supplyStatus} from '../src/supply.mjs';
+import {FOCUSED_EDITORIAL_PLAN} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
 import {openAIProvider} from '../src/provider.mjs';
 import {defaultPolicy,policy,source,grant,price,candidate,article,reservation,identity} from './fixtures.mjs';
 test('comparison reserves its byte-bound envelope without increasing any Google daily or weekly allowance',()=>{
@@ -18,11 +20,42 @@ test('comparison reserves its byte-bound envelope without increasing any Google 
 
 test('shipped configuration keeps every source, price and generation disabled',async()=>{
   const config=await loadConfig(new URL('../config/',import.meta.url));
-  assert.equal(config.policy.generation_enabled,false);assert.equal(config.policy.model_id,'gemini-3.8-flash-low');
+  assert.equal(config.policy.generation_enabled,false);assert.equal(config.policy.model_id,'gemini-4-hydrogen-low');
   assert.equal(config.sources.filter(s=>s.enabled).length,0);assert.equal(config.catalog.filter(p=>p.approved).length,0);
   const result=await tick({store:{recover:async()=>0,maintenance:async()=>({capture_allowed:true}),claimSource:()=>assert.fail('no collection'),reserve:()=>assert.fail('no reservation')},config,
     provider:()=>assert.fail('no provider')});
   assert.equal(result.generation.reason,'generation_disabled');
+});
+test('the focused tick searches an editoria at its floor before it can draft a topic',async()=>{
+  const config=await loadConfig(new URL('../config/',import.meta.url));
+  config.policy={...config.policy,google_account_email:'blog-owner@example.test',generation_enabled:true,
+    operator_commands_only:false,editorial_focus:FOCUSED_EDITORIAL_PLAN,google_automatic_access_validation_enabled:false};
+  const stock=supplyStatus([{category:'tecnologia',count:9},{category:'tecnologia',subcategory:'ia',count:6},{category:'negocios',count:7}]);
+  let prepared=false;
+  const store={
+    recover:async()=>0,maintenance:async()=>({capture_allowed:true}),
+    editorialReserve:async()=>({stock,topics:[]}),
+    nextAutomaticWork:async(_policy,{allowText=true})=>{
+      if(prepared)return {method:'reserveComparison',candidateId:'new-ai-topic'};
+      assert.equal(allowText,false);
+      return null;
+    },
+    prepareAutomaticResearch:async(_policy,{replenishmentDesks})=>{
+      assert.deepEqual(replenishmentDesks,['ia']);
+      prepared=true;
+      return {prepared:1};
+    },
+    reserveComparison:async options=>{
+      assert.equal(options.protectReserve,true);
+      assert.equal(options.candidateId,'new-ai-topic');
+      return {kind:'comparison',status:'reserved'};
+    },
+    reserve:()=>assert.fail('drafting must wait for the first replenishment choice'),
+    finish:async(_reservation,result)=>result,
+  };
+  const result=await tick({store,config,identity,provider:async()=>({status:'comparison_ready'})});
+  assert.equal(result.generation.status,'comparison_ready');
+  assert.equal(result.research.prepared,1);
 });
 test('byte-bound excerpting preserves original evidence and complete opening sentences',()=>{
   const c=candidate(),original=('This is a complete institutional evidence sentence with a bounded factual claim. ').repeat(100).trim();
