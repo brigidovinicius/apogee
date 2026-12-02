@@ -329,7 +329,12 @@ export class Store {
     const nonArticleReasons=['research_format_unsupported','invalid_reference_url'];
     const attempted=await this.sql`select url from blog_worker.reference_discovery where next_at>${at}
       or (reason=any(${nonArticleReasons}::text[]) and attempted_at>${new Date(+at-7*86400000)})`;
-    const selected=nextReferenceDiscovery(captures,{...options,isApproved:permitted,attemptedUrls:attempted.map(r=>r.url)});if(!selected)return null;
+    const recentCaptures=replenishmentDesks
+      ?await this.sql`select url from blog_worker.reference_discovery
+        where state='captured' and attempted_at>${new Date(+at-86400000)} and attempted_at<=${at}`
+      :null;
+    const selected=nextReferenceDiscovery(captures,{...options,isApproved:permitted,
+      attemptedUrls:attempted.map(r=>r.url),recentCaptureUrls:recentCaptures?.map(r=>r.url)});if(!selected)return null;
     const parent=captures.find(d=>d.url===selected.parent_url);if(!parent?.candidate_id)return null;
     const claimed=await this.sql.begin(async tx=>{
       const {control}=await lock(tx);if(control.paused)return [];

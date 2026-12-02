@@ -1810,6 +1810,26 @@ try{
     const [saved]=await admin`select state,reason from blog_worker.reference_discovery where url=${parent.related_urls[0]}`;
     assert.deepEqual(saved,{state:'held',reason:'research_source_unavailable'});assert.equal((await admin`select count(*)::int n from blog_worker.attempt`)[0].n,0);
   });
+  await check('reserve discovery uses persisted captures to diversify publishers without calling a provider',async()=>{
+    await reset();await operator.attestSubscription(subscription());
+    const at=hybridAt(),seed=candidate(88802);
+    await store.ingest(seed);
+    const parentUrl='https://cloud.google.com/learn/software-routing';
+    const microsoft='https://learn.microsoft.com/en-us/windows/apps/guide-to-desktop-updates';
+    const mozilla='https://developer.mozilla.org/en-US/docs/Web/HTTP/Status';
+    const parent={...guide({key:'reserve-reference-routing'},parentUrl),checked_at:at.toISOString(),related_urls:[microsoft,mozilla]};
+    await store.captureResearchDocument(seed,parent);
+    await admin`insert into blog_worker.reference_discovery(url,parent_url,attempted_at,next_at,state)
+      values(${'https://learn.microsoft.com/en-us/windows/apps/previous-capture'},${parentUrl},
+        ${new Date(+at-180000)},${new Date(+at+86400000)},'captured')`;
+    const urls=[];
+    const focus={...hybridPolicy,editorial_focus:FOCUSED_EDITORIAL_PLAN};
+    const result=await new Store(runtime).prepareRenewableResearch(focus,{at,discoveryOnly:true,
+      replenishmentDesks:['tecnologia'],read:async(url,budget)=>{urls.push(url);budget.used++;return guide({key:'selected-reference'},url);}});
+    assert.equal(result.reason,'reference_captured');
+    assert.deepEqual(urls,[mozilla]);
+    assert.equal((await admin`select count(*)::int n from blog_worker.attempt`)[0].n,0);
+  });
   await check('news evidence recovery retains the original primary URL, critical facts and prior comparison receipt',async()=>{
     await reset();await operator.attestSubscription(subscription());
     const sources=[{...source,id:'SRC01',url:'https://www.nasa.gov/news-release/feed/',article_hosts:['www.nasa.gov'],editoria:'ciencia-espaco'},
