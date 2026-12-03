@@ -1,6 +1,7 @@
 import { articleContent } from "@/lib/blog/editorial-review";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,6 +12,7 @@ import { getPublicPost, listPostMedia } from "@/lib/blog/data";
 import { blogMediaUrl } from "@/lib/blog/media";
 import { articleMediaCaption } from "@/lib/blog/media-caption.mjs";
 import { articleReferenceParts, trustedArticleReference } from "@/lib/blog/article-links.mjs";
+import { inlineParts, parseBodyBlock } from "@/lib/blog/body-blocks";
 import { categoryLabel, postDate } from "@/lib/blog/shared";
 import { parseVideoUrl } from "@/lib/blog/video";
 import styles from "@/app/blog/blog.module.css";
@@ -22,6 +24,17 @@ function ReferenceText({text,references}:{text:string;references:{url:string}[]}
   return articleReferenceParts(interfaceText(text),references).map((part,index)=>part.href
     ? <a key={index} href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a>
     : part.text);
+}
+
+function BodyText({ text, references }: { text: string; references: { url: string }[] }) {
+  const parts = inlineParts(text);
+  if (parts.length === 1 && !parts[0].href && !parts[0].literal) return <ReferenceText text={text} references={references} />;
+  return parts.map((part, index) => {
+    if (part.href) return <a key={index} href={part.href} {...(part.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{interfaceText(part.text)}</a>;
+    if (part.literal) return part.text;
+    const [lead] = /^\s*/.exec(part.text)!, [tail] = /\s*$/.exec(part.text)!;
+    return <Fragment key={index}>{lead}<ReferenceText text={part.text.trim()} references={references} />{tail}</Fragment>;
+  });
 }
 
 export async function generateArticleMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -78,6 +91,10 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
         {coverCaption ? <figcaption><ReferenceText text={coverCaption} references={references} /></figcaption> : null}
       </figure> : null}
       <article className={styles.articleBody}>{paragraphs.map((paragraph, index) => {
+        const block = parseBodyBlock(paragraph);
+        if (block.kind !== "p") return block.kind === "h2"
+          ? <h2 key={index}><BodyText text={block.text} references={references} /></h2>
+          : <h3 key={index}><BodyText text={block.text} references={references} /></h3>;
         const marker = /^\[\[media:([a-f0-9-]{36})\]\]$/.exec(paragraph.trim());
         const image = marker ? mediaById.get(marker[1]) : null;
         const imageCaption = articleMediaCaption(image?.caption);
@@ -85,7 +102,7 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={blogMediaUrl(image.id)} alt={interfaceText(image.alt)} width={image.width} height={image.height} loading="lazy" />
           {imageCaption ? <figcaption><ReferenceText text={imageCaption} references={references} /></figcaption> : null}
-        </figure> : <p key={index}><ReferenceText text={paragraph} references={references} /></p>;
+        </figure> : <p key={index}><BodyText text={paragraph} references={references} /></p>;
       })}{video ? <div className={styles.videoFrame}><iframe src={video.src} title={`Vídeo do artigo no ${video.provider}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div> : null}</article>
       {references.length ? <section className={styles.sources} aria-labelledby="article-sources" data-blog-article-sources>
         <h2 id="article-sources">Fontes</h2>
