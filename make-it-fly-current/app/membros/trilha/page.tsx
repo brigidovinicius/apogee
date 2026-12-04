@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LockedMemberArea } from "@/components/members/locked-member-area";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import styles from "@/components/members/members.module.css";
 import learning from "@/components/community/deliverables.module.css";
@@ -21,12 +20,12 @@ export default async function LearningPage() {
         <header className={styles.pageHead}>
           <h1 className={styles.title}>Trilha de Aprendizagem</h1>
         </header>
-        {activity ? <article className={learning.card} id={`atividade-${FIRST_DEPLOY_GUIDE.activityId}`}>
+        {activity ? <article className={learning.card} id={`atividade-${activity.id}`}>
           <h2>{activity.name}</h2>
           <p>Defina a primeira entrega, escolha a infraestrutura e teste seu projeto. O guia inclui um roteiro de checkout com Stripe para projetos com cobrança.</p>
           <Link href={FIRST_DEPLOY_GUIDE.memberHref} data-ap-button="primary">{FIRST_DEPLOY_GUIDE.title}</Link>
           {activity.completed && <p>Atividade concluída.</p>}
-        </article> : <LockedMemberArea kind="trilha" next="/membros/trilha" reason="unavailable" />}
+        </article> : <p>Nenhuma atividade disponível.</p>}
       </div>
     </MemberWorkspace>
   );

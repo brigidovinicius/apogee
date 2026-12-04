@@ -8,7 +8,7 @@ export const metadata = { title: FIRST_DEPLOY_GUIDE.title, robots: { index: fals
 export default async function FirstDeployPage() {
   await requireAdmin(FIRST_DEPLOY_GUIDE.href);
 
-  return <FirstDeployMaterial backHref={`/admin/trilha#atividade-${FIRST_DEPLOY_GUIDE.activityId}`}>
+  return <FirstDeployMaterial backHref="/admin/trilha#atividades">
     <p>Prévia editorial da atividade. Os membros registram a conclusão pela área de aprendizagem.</p>
   </FirstDeployMaterial>;
 }

@@ -37,12 +37,12 @@ test("the learning page requires a session and shows the guide only for its publ
   await assert.rejects(LearningPage(), /SIGN_IN_REQUIRED/);
   signedIn = true;
   const html = renderToStaticMarkup(await LearningPage());
-  assert.match(html, /aria-hidden="true" inert="" data-locked-preview="trilha"/);
-  assert.match(html, /<h2[^>]*>Em breve<\/h2>/);
-  assert.doesNotMatch(html, /Um primeiro resultado com IA|name="activityId"|Conhecer a assinatura anual/);
-  activity = { name: "3. Confira e decida o próximo passo", completed: true };
+  assert.match(html, /Nenhuma atividade disponível/);
+  assert.doesNotMatch(html, /Em breve|Um primeiro resultado com IA|name="activityId"|Conhecer a assinatura anual/);
+  activity = { id: "ab4bc7a8-e19f-45bf-9848-bdf3b909cf09", name: "3. Confira e decida o próximo passo", completed: true };
   const published = renderToStaticMarkup(await LearningPage());
   assert.match(published, /Confira e decida o próximo passo/);
+  assert.ok(published.includes(`id="atividade-${activity.id}"`));
   assert.match(published, /href="\/membros\/trilha\/primeiro-deploy"/);
   assert.match(published, /Atividade concluída/);
   assert.doesNotMatch(published, /Em breve|Conhecer a assinatura anual/);
