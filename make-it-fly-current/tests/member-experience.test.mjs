@@ -41,20 +41,24 @@ test("the learning page requires a session and renders the coming-soon panel wit
   assert.doesNotMatch(html, /Um primeiro resultado com IA|name="activityId"|Conhecer a assinatura anual/);
 });
 
-test("free accounts see the community forum without gaining paid offers", async () => {
+test("free accounts see the learning entry on the home and the forum on its own page", async () => {
   let forumReads = 0;
-  const Page = opportunityLoader({ ...uiMocks,
+  const load = opportunityLoader({ ...uiMocks,
     "@/lib/members/dal": { requireSignedInMember: async () => member },
-    "@/lib/members/forum": { listCategories: async () => { forumReads++; return []; } },
+    "@/lib/members/forum": { listCategories: async () => { forumReads++; return [{ id: 1, slug: "boas-vindas", name: "Boas-vindas", topics: 0, replies: 0 }]; } },
     "@/lib/billing/store": { radarAccess: async () => ({ active: false }) },
     "@/lib/billing/community-store": { communityAccess: async () => ({ active: false }) },
-  })("app/membros/page.tsx").default;
-  const html = renderToStaticMarkup(await Page());
-  assert.equal(forumReads, 1);
+  });
+  const html = renderToStaticMarkup(await load("app/membros/page.tsx").default());
+  assert.equal(forumReads, 0);
   assert.doesNotMatch(html, /href="\/membros\/ferramentas"/);
-  for (const path of ["/membros/beneficios", "/membros/oportunidades", "/membros/assinatura"]) assert.ok(html.includes(`href="${path}"`), path);
-  assert.match(html, /Conversas da comunidade/);
-  assert.doesNotMatch(html, /Verificar minha conta|data-locked-preview="forum"/);
+  for (const path of ["/membros/beneficios", "/membros/oportunidades", "/membros/assinatura", "/membros/trilha"]) assert.ok(html.includes(`href="${path}"`), path);
+  assert.match(html, /Ver a Trilha de Aprendizagem/);
+  assert.doesNotMatch(html, /Conversas da comunidade|\/membros\/forum\/boas-vindas|Verificar minha conta|data-locked-preview="forum"/);
+  const forum = renderToStaticMarkup(await load("app/membros/forum/page.tsx").default());
+  assert.equal(forumReads, 1);
+  assert.match(forum, /Conversas da comunidade/);
+  assert.match(forum, /href="\/membros\/forum\/boas-vindas"/);
 });
 
 test("free and legacy members never load paid catalogues; paid catalogues still use the signed-in guard", async () => {

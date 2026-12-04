@@ -31,7 +31,7 @@ export async function MemberBar({ member, current }: MemberBarProps) {
     ...(resources.ferramentas ? [{ key: "ferramentas", href: "/membros/ferramentas", label: "Caixa de Ferramentas" }] : []),
     { key: "trilha", href: "/membros/trilha", label: "Trilha de Aprendizagem" },
     { key: "blog", href: "/membros/blog", label: "Blog" },
-    { key: "forum", href: "/membros#forum", label: "Fórum" },
+    { key: "forum", href: "/membros/forum", label: "Fórum" },
   ];
   return <MemberNavigation>
     {member.role === "admin" ? <AdminModeSwitcher mode="user" compact /> : null}

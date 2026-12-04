@@ -71,8 +71,8 @@ try {
   const communityBody = await community.text();
   assert.equal(community.status, 200, "a newly registered member can discover the platform");
   assert.match(communityBody, /<h1[^>]*>Minha comunidade<\/h1>/);
-  assert.match(communityBody, /Conversas da comunidade/);
-  assert.doesNotMatch(communityBody, /data-locked-preview="forum"|Verificar minha conta/);
+  assert.match(communityBody, /Ver a Trilha de Aprendizagem/);
+  assert.doesNotMatch(communityBody, /Conversas da comunidade|data-locked-preview="forum"|Verificar minha conta/);
   const preview = await get("/membros/ferramentas", cookie);
   assert.equal(preview.status, 200, "the free member can navigate to the toolbox");
   const toolbox = await preview.text();

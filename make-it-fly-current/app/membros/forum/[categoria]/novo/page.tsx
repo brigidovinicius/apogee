@@ -20,7 +20,7 @@ export default async function NewTopicPage({ params }: { params: Promise<{ categ
 
       <ol className={styles.breadcrumbs}>
         <li>
-          <Link href="/membros">Fórum</Link>
+          <Link href="/membros/forum">Fórum</Link>
         </li>
         <li>
           <Link href={`/membros/forum/${category.slug}`}>{category.name}</Link>

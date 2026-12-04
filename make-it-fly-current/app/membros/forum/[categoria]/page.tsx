@@ -36,7 +36,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
       <ol className={styles.breadcrumbs}>
         <li>
-          <Link href="/membros">Fórum</Link>
+          <Link href="/membros/forum">Fórum</Link>
         </li>
         <li aria-current="page">{interfaceText(category.name)}</li>
       </ol>

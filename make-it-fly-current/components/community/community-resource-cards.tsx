@@ -29,6 +29,13 @@ export function CommunityResourceCards({ resources, destination }: {
       href: { home: "/comunidade#ferramentas", members: "/membros/ferramentas", preview: "/membros/ferramentas" },
       action: destination === "home" ? "Conhecer ferramentas" : "Abrir ferramentas",
     }] : []),
+    ...(destination === "members" ? [{
+      artwork: "trilha",
+      name: "Trilha de Aprendizagem",
+      text: "Atividades para iniciar ou adaptar um projeto com IA. Em breve.",
+      href: { home: "/membros/trilha", members: "/membros/trilha", preview: "/membros/trilha" },
+      action: "Ver a Trilha de Aprendizagem",
+    }] : []),
     ...(destination !== "home" ? [{
       artwork: "eventos",
       name: "Eventos",

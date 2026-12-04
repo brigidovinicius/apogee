@@ -117,7 +117,8 @@ try {
   report.results.push({ profile, path: "logout revokes session", result: "passed" });
   cookie = "";
   await login("revisaolivre");
-  await page("/membros", /Conversas da comunidade/);
+  assert.doesNotMatch(clean(await page("/membros", /Ver a Trilha de Aprendizagem/)), /Conversas da comunidade/);
+  await page("/membros/forum", /Conversas da comunidade/);
   await page("/membros/forum/boas-vindas", /Novo tópico/);
   await page("/membros/perfil/editar", /Editar perfil/);
   await page("/membros/meu-calendario", /Conhecer a assinatura anual/);
@@ -141,7 +142,7 @@ try {
   await page(firstPath, /Detalhe protegido/);
   await login("revisaoanual");
   await page("/membros/ferramentas", /Google Flow/);
-  assert.match(clean(await page("/membros", /Conversas da comunidade/)), /href="\/membros\/trilha"/);
+  assert.match(clean(await page("/membros", /Ver a Trilha de Aprendizagem/)), /href="\/membros\/trilha"/);
   await trackPreview();
   const progress = await request("/membros/trilha", { method: "POST", headers: { Origin: origin }, body: new URLSearchParams({ activityId: "fixture", completed: "true" }) });
   assert.ok([404, 405].includes(progress.status), `retired progress endpoint: ${progress.status}`);
