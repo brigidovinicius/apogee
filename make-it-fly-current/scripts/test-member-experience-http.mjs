@@ -121,7 +121,9 @@ try {
   assert.doesNotMatch(clean(await page("/membros", /Ver a Trilha de Aprendizagem/)), /Conversas da comunidade/);
   await page("/membros/forum", /Conversas da comunidade/);
   await trackActivity();
-  const guide = await page(firstDeployPath, /Receber pagamentos com Stripe/);
+  const guide = await page(firstDeployPath, /<iframe[^>]+title="Do primeiro prompt ao primeiro deploy"/);
+  const documentFrame = clean(guide).match(/<iframe\b[^>]+>/)?.[0];
+  assert.match(documentFrame, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
   await submit(firstDeployPath, guide, form => form.includes("Marcar atividade como concluída"));
   await page("/membros/trilha", /Atividade concluída/);
   const completed = await page(firstDeployPath, /Reabrir atividade/);

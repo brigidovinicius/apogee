@@ -1,0 +1,1342 @@
+<!doctype html>
+<!-- SpaceSheep export from https://spacesheep.dev/@brigido254/do-primeiro-prompt-ao-primeiro-deploy -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; form-action 'none'; base-uri 'none'">
+  <title>Do primeiro prompt ao primeiro deploy | Trilha Apogee</title>
+  <style>
+    @@APOGEE_FONTS@@
+
+    :root {
+      --ap-navy: #07182D;
+      --ap-light-blue: #B9D3EE;
+      --ap-accent: #1D5BA8;
+      --ap-bg: #FFFFFF;
+      --ap-surface: #F8FAFC;
+      --ap-surface-hover: #EFF4F9;
+      --ap-border: #E2E8F0;
+      --ap-ink: #0F172A;
+      --ap-muted: #475569;
+      --ap-success: #15803D;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--ap-bg);
+      color: var(--ap-ink);
+      font-family: var(--font-sans);
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Accessibility focus */
+    :focus-visible {
+      outline: 3px solid var(--ap-accent);
+      outline-offset: 2px;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 4vw, 32px);
+    }
+
+    /* Editorial Hero */
+    .hero {
+      background-color: var(--ap-navy);
+      color: #FFFFFF;
+      padding: clamp(48px, 8vw, 84px) 0 clamp(40px, 6vw, 64px);
+      border-bottom: 4px solid var(--ap-light-blue);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      text-transform: uppercase;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ap-light-blue);
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(38px, 7vw, 64px);
+      line-height: 1.08;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      margin-bottom: 20px;
+      text-wrap: balance;
+    }
+
+    .hero-lead {
+      font-size: clamp(17px, 2.5vw, 20px);
+      line-height: 1.5;
+      color: #E2E8F0;
+      max-width: 38em;
+      text-wrap: pretty;
+    }
+
+    .hero-meta {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      font-size: 14px;
+      color: var(--ap-light-blue);
+    }
+
+    .badge-preview {
+      background: rgba(185, 211, 238, 0.16);
+      border: 1px solid rgba(185, 211, 238, 0.4);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    /* Quick jump navigation (App Store Style) */
+    .toc-bar {
+      background: var(--ap-surface);
+      border-bottom: 1px solid var(--ap-border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+
+    .toc-list {
+      display: flex;
+      overflow-x: auto;
+      gap: 12px;
+      padding: 12px 0;
+      list-style: none;
+      scrollbar-width: thin;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .toc-link {
+      color: var(--ap-muted);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toc-link:hover {
+      color: var(--ap-heading);
+      background: var(--ap-surface-hover);
+    }
+
+    /* Sections */
+    section {
+      padding: clamp(40px, 6vw, 64px) 0;
+      border-bottom: 1px solid var(--ap-border);
+    }
+
+    .section-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ap-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: clamp(26px, 4vw, 34px);
+      line-height: 1.2;
+      color: var(--ap-heading);
+      margin-bottom: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+
+    h3 {
+      font-size: 20px;
+      color: var(--ap-heading);
+      margin: 28px 0 12px;
+      font-weight: 600;
+    }
+
+    p {
+      color: var(--ap-ink);
+      margin-bottom: 16px;
+      max-width: 44em;
+    }
+
+    .lead-muted {
+      color: var(--ap-muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* Card standard */
+    .card {
+      background: var(--ap-bg);
+      border: 1px solid var(--ap-border);
+      border-radius: 6px;
+      padding: clamp(20px, 4vw, 28px);
+      margin: 24px 0;
+    }
+
+    /* Fictional Case Study Box */
+    .case-box {
+      background: var(--ap-surface);
+      border: 1px solid var(--ap-border);
+      border-radius: 6px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .case-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ap-accent);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ap-heading);
+      margin-bottom: 6px;
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--ap-border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 16px; /* Prevents mobile Safari zoom */
+      color: var(--ap-ink);
+      background: var(--ap-bg);
+      transition: border-color 0.15s ease;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--ap-accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(29, 91, 168, 0.15);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 44px; /* Touch target */
+    }
+
+    .btn-primary {
+      background: var(--ap-navy);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: #0B2544;
+    }
+
+    .btn-secondary {
+      background: var(--ap-bg);
+      border-color: var(--ap-border);
+      color: var(--ap-heading);
+    }
+
+    .btn-secondary:hover {
+      background: var(--ap-surface-hover);
+      border-color: #CBD5E1;
+    }
+
+    .feedback-msg {
+      font-size: 14px;
+      color: var(--ap-success);
+      font-weight: 600;
+      margin-left: 8px;
+      align-self: center;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .feedback-msg.show {
+      opacity: 1;
+    }
+
+    /* Output Markdown Box */
+    .output-box {
+      margin-top: 24px;
+      border: 1px solid var(--ap-border);
+      border-radius: 6px;
+      background: var(--ap-surface);
+      padding: 16px;
+      font-family: monospace;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow-y: auto;
+      color: var(--ap-ink);
+    }
+
+    /* Track Selector (Segmented buttons) */
+    .track-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .track-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .track-btn {
+      padding: 14px 16px;
+      background: var(--ap-surface);
+      border: 1px solid var(--ap-border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ap-muted);
+      cursor: pointer;
+      text-align: left;
+      min-height: 52px;
+      transition: all 0.15s ease;
+    }
+
+    .track-btn:hover {
+      background: var(--ap-surface-hover);
+      color: var(--ap-heading);
+    }
+
+    .track-btn.active {
+      background: var(--ap-bg);
+      border-color: var(--ap-heading);
+      color: var(--ap-heading);
+      box-shadow: 0 1px 3px rgba(7, 24, 45, 0.08);
+      position: relative;
+    }
+
+    .track-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 12px;
+      right: 12px;
+      height: 3px;
+      background: var(--ap-navy);
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--ap-bg);
+      border: 1px solid var(--ap-border);
+      border-radius: 6px;
+      transition: border-color 0.15s ease;
+    }
+
+    .check-item:hover {
+      border-color: #CBD5E1;
+    }
+
+    .check-item input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border: 2px solid #94A3B8;
+      border-radius: 4px;
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .check-item input[type="checkbox"]:checked {
+      background-color: var(--ap-heading);
+      border-color: var(--ap-heading);
+    }
+
+    .check-item input[type="checkbox"]:checked::before {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid var(--ap-bg);
+      border-bottom: 2px solid var(--ap-bg);
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .check-content {
+      font-size: 15px;
+      color: var(--ap-ink);
+    }
+
+    .check-content strong {
+      display: block;
+      color: var(--ap-heading);
+      margin-bottom: 2px;
+    }
+
+    .check-item.done .check-content strong {
+      text-decoration: line-through;
+      color: var(--ap-muted);
+    }
+
+    .next-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ap-surface);
+      color: var(--ap-heading);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 4px;
+      margin-top: 12px;
+    }
+
+    /* Expandable Code/Tech details */
+    details {
+      background: var(--ap-surface);
+      border: 1px solid var(--ap-border);
+      border-radius: 6px;
+      margin: 14px 0;
+      overflow: hidden;
+    }
+
+    summary {
+      padding: 14px 18px;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ap-heading);
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: '+';
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--ap-muted);
+    }
+
+    details[open] summary::after {
+      content: '−';
+    }
+
+    .details-body {
+      padding: 16px 18px;
+      border-top: 1px solid var(--ap-border);
+      background: var(--ap-bg);
+      font-size: 14.5px;
+    }
+
+    .code-block {
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 14px;
+      border-radius: 4px;
+      font-family: 'SFMono-Regular', Consolas, Monaco, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+
+    .code-placeholder {
+      color: var(--ap-light-blue);
+      font-style: italic;
+    }
+
+    /* Prompt Box */
+    .prompt-card {
+      background: var(--ap-bg);
+      border: 1px solid var(--ap-border);
+      border-radius: 6px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .prompt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .prompt-title {
+      font-weight: 700;
+      color: var(--ap-heading);
+      font-size: 16px;
+    }
+
+    .prompt-text {
+      background: var(--ap-surface);
+      border: 1px solid var(--ap-border);
+      border-radius: 4px;
+      padding: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ap-ink);
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    /* Search Directory */
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--ap-border);
+      border-radius: 6px;
+      font-size: 16px;
+      margin-bottom: 16px;
+      background: var(--ap-bg);
+    }
+
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .resource-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .resource-card {
+      border: 1px solid var(--ap-border);
+      border-radius: 6px;
+      padding: 16px;
+      text-decoration: none;
+      color: inherit;
+      background: var(--ap-bg);
+      display: block;
+      transition: all 0.15s ease;
+    }
+
+    .resource-card:hover {
+      border-color: var(--ap-accent);
+      background: var(--ap-surface);
+      transform: translateY(-1px);
+    }
+
+    .resource-name {
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ap-heading);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .resource-desc {
+      font-size: 13.5px;
+      color: var(--ap-muted);
+      margin-top: 4px;
+      margin-bottom: 0;
+    }
+
+    .empty-state {
+      padding: 32px;
+      text-align: center;
+      color: var(--ap-muted);
+      font-size: 14.5px;
+      background: var(--ap-surface);
+      border-radius: 6px;
+      border: 1px dashed var(--ap-border);
+      grid-column: 1 / -1;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--ap-surface);
+      padding: 48px 0;
+      border-top: 1px solid var(--ap-border);
+      font-size: 14px;
+      color: var(--ap-muted);
+    }
+
+    .footer-note {
+      background: var(--ap-bg);
+      border: 1px solid var(--ap-border);
+      padding: 16px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+    }
+    [hidden] { display: none !important; }
+    body { overflow-wrap: anywhere; }
+    section, .check-item, #h3-auditoria { scroll-margin-top: 100px; }
+    .manual-copy { width:100%; min-height:180px; font:16px/1.5 monospace; padding:14px; border:1px solid var(--ap-border); border-radius:6px; }
+    .resource-grid { grid-template-columns: 1fr; }
+    .btn { max-width:100%; white-space:normal; text-align:center; }
+
+    /* Apogee presentation for the exported guide. */
+    :root {
+      color-scheme: light dark;
+      --ap-heading: light-dark(#07182d, #e5eff9);
+      --ap-bg: light-dark(#fdfefe, #0b1728);
+      --ap-surface: light-dark(#f0f5fa, #142438);
+      --ap-surface-hover: light-dark(#e5eef8, #1f344d);
+      --ap-border: light-dark(#d2dfeb, #364b62);
+      --ap-ink: light-dark(#13243b, #dde8f3);
+      --ap-muted: light-dark(#455c73, #aec1d6);
+      --ap-accent: light-dark(#1b548f, #9cc3ed);
+      --ap-success: light-dark(#176b3b, #8bddac);
+    }
+    :root[data-theme="claro"] { color-scheme: light; }
+    :root[data-theme="escuro"] { color-scheme: dark; }
+    [hidden] { display: none !important; }
+
+    .hero { padding-block: clamp(2.5rem, 6vw, 5.25rem); border: 0; }
+    .hero-logo { display: block; width: 7.25rem; height: auto; margin-bottom: clamp(1.25rem, 3vw, 2rem); }
+    .hero h1 { max-width: 17ch; font-size: clamp(2.75rem, 8vw, 5.75rem); line-height: .97; text-wrap: wrap; }
+    .hero-lead { max-width: 49ch; color: var(--ap-light-blue); }
+
+    .toc-bar { position: static; }
+    .toc-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; overflow: visible; white-space: normal; }
+    .toc-link { display: flex; min-height: 44px; padding: .4rem .65rem; align-items: center; }
+    .section-num { text-transform: none; letter-spacing: normal; }
+    .card, .prompt-card, .resource-card { box-shadow: none; }
+    .case-box { border-left-width: 3px; }
+    .next-step-pill { border: 1px solid var(--ap-border); }
+    .track-btn { min-height: 44px; }
+    .track-btn.active { box-shadow: inset 0 -3px var(--ap-accent); }
+    .checklist label { cursor: pointer; }
+    .audit-options label { display: flex; min-height: 44px; align-items: center; gap: .55rem; }
+    .audit-options legend { font-weight: 600; padding-inline: .35rem; }
+    .audit-options input { accent-color: var(--ap-accent); }
+    .payment-steps { display: grid; gap: .7rem; margin: 1rem 0 1.25rem; padding-inline-start: 1.5rem; }
+    .payment-steps li { padding-inline-start: .25rem; }
+    .manual-copy, .prompt-text, .code-block, .preview-box { overflow-wrap: anywhere; }
+
+    @media (max-width: 38rem) {
+      .toc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .track-tabs { display: grid; gap: .45rem; border: 0; }
+      .track-btn { border-radius: .5rem; text-align: left; white-space: normal; }
+      .prompt-header { align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <img class="hero-logo" src="@@APOGEE_LOGO@@" alt="Apogee">
+      <h1>Do primeiro prompt ao primeiro deploy</h1>
+      <p class="hero-lead">
+        Um guia prático para usar IA em dois pontos de partida: iniciar um projeto web com uma jornada pequena testada no próprio computador ou adequar um projeto existente, registrando o que já funciona e testando só a mudança.
+      </p>
+    </div>
+  </header>
+
+  <!-- Sticky In-page Navigation -->
+  <nav class="toc-bar" aria-label="Sumário da trilha">
+    <div class="container">
+      <ul class="toc-list">
+        <li><a href="#primeira-versao" class="toc-link">1. Primeira versão</a></li>
+        <li><a href="#infraestrutura" class="toc-link">2. Infraestrutura</a></li>
+        <li><a href="#valide-entrega" class="toc-link">3. Validação</a></li>
+        <li><a href="#catalogo" class="toc-link">Catálogo Oficial</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ETAPA 1 -->
+    <section id="primeira-versao">
+      <div class="container">
+        <span class="section-num">Etapa 01</span>
+        <h2>Defina a primeira versão</h2>
+        <p>O <strong>PRD (Product Requirements Document)</strong> é o documento de requisitos do produto: descreve, em linguagem direta, o que será feito e como comprovar que funcionou. Antes de pedir código à IA, escolha seu ponto de partida.<br><br><strong>Projeto novo:</strong> defina quem vai usar, uma primeira tarefa pequena e o resultado esperado. Construa e teste essa jornada no próprio computador antes de ampliar o escopo.<br><br><strong>Projeto existente:</strong> faça um inventário de repositório, tecnologias, domínio, hospedagem e banco. Registre o comportamento atual e delimite a alteração no PRD; teste só a mudança, sem ampliar o escopo.
+</p>
+
+        @@APOGEE_PROJECT_INSTRUCTIONS@@
+
+        <!-- Exemplo Fictício -->
+        <div class="case-box">
+          <span class="case-title">Exemplo Fictício de Referência: PetAgenda</span>
+          <p class="lead-muted" style="margin-bottom: 0;"><strong>Público:</strong> Tutores de cães e gatos com rotinas de vacinação apertadas.<br><strong>Projeto novo:</strong> Cadastrar um pet e mostrar um lembrete visual de reforço de vacina, testando primeiro no próprio computador.<br><strong>Se o cadastro já funciona:</strong> Inventarie repositório, tecnologias, domínio, hospedagem e banco; registre como o cadastro funciona hoje. Peça à IA apenas a inclusão do lembrete, preservando o cadastro existente.<br><strong>Resultado comprovado:</strong> No projeto novo, salvar o pet e visualizar o card com a data limite calculada sem recarregar a página. No existente, testar a inclusão do lembrete no fluxo de cadastro que já funciona, sem refazer outras funcionalidades.
+</p>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Gerador Interativo de PRD Mínimo</h3>
+          <p class="lead-muted">
+            Preencha os quatro blocos fundamentais para estruturar a especificação do seu projeto:
+          </p>
+
+          <form id="prd-form" aria-label="Gerador de PRD" autocomplete="off">
+            <div class="form-group">
+              <label class="form-label" for="prd-publico">Público</label>
+              <input type="text" id="prd-publico" class="form-input" maxlength="800" placeholder="Ex: Microempreendedores que emitem orçamentos em PDF" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prd-jornada">Jornada (A primeira tarefa do usuário)</label>
+              <input type="text" id="prd-jornada" class="form-input" maxlength="800" placeholder="Ex: Inserir cliente e 3 itens de serviço para gerar um link de proposta" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prd-criterio">Critério de aceite (O que comprova que funcionou)</label>
+              <input type="text" id="prd-criterio" class="form-input" maxlength="800" placeholder="Ex: O link abre um resumo limpo e pronto para impressão sem erros no console" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="prd-dados">Dados necessários</label>
+              <textarea id="prd-dados" class="form-textarea" rows="3" maxlength="800" placeholder="Ex: Nome do cliente, lista de itens com valor unitário, data de validade" required autocomplete="off"></textarea>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-copy-prd" class="btn btn-primary">
+                Copiar resumo
+              </button>
+              <button type="button" id="btn-download-prd" class="btn btn-secondary">
+                Baixar resumo (.md)
+              </button>
+              <span id="prd-feedback" class="feedback-msg" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <div style="margin-top: 24px;">
+            <label class="form-label">Visualização do Documento (Markdown)</label>
+            <div id="prd-markdown-preview" class="output-box" aria-label="Prévia do Markdown"># PRD Mínimo - Apogee
+
+## 1. Público
+Preencha o formulário acima para gerar a especificação...
+
+## 2. Jornada
+...
+
+## 3. Critério de Aceite
+...
+
+## 4. Dados Necessários
+...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ETAPA 2 -->
+    <section id="infraestrutura">
+      <div class="container">
+        <span class="section-num">Etapa 02</span>
+        <h2>Escolha o caminho de infraestrutura</h2>
+        <p>Onde seu aplicativo vai rodar? Selecione uma das três abordagens abaixo. O guia guarda seu percurso e o progresso das tarefas no navegador para você retomar quando quiser.<br><br><strong>Compare custo e autonomia</strong><span style="display:block;margin-top:12px;">1. <strong>Some o custo completo:</strong> renovação de domínio e servidor, backups, manutenção e migração.</span><span style="display:block;margin-top:12px;">2. <strong>Reaproveite recursos compatíveis:</strong> compare a conveniência de uma hospedagem gerenciada com a responsabilidade de cuidar de um servidor próprio.</span><span style="display:block;margin-top:12px;">3. <strong>Preserve a liberdade de mudar:</strong> mantenha controle do domínio e do repositório e documente a exportação e a restauração dos dados para poder trocar de fornecedor.</span>
+</p>
+
+        <!-- Track Selector -->
+        <div class="track-tabs" role="group" aria-label="Percursos de infraestrutura">
+          <button class="track-btn active" type="button" aria-pressed="true" id="tab-local" onclick="switchTrack('local')">
+            Testar localmente
+          </button>
+          <button class="track-btn" type="button" aria-pressed="false" id="tab-vps" onclick="switchTrack('vps')">
+            Avaliar domínio e VPS
+          </button>
+          <button class="track-btn" type="button" aria-pressed="false" id="tab-existing" onclick="switchTrack('existing')">
+            Configurar recursos que já tenho
+          </button>
+        </div>
+
+        <div id="track-next-indicator" class="next-step-pill" style="display:none;">
+          Próxima pendência: <span id="next-step-text" role="status">Carregando...</span>
+        </div>
+
+        <div class="btn-row"><button type="button" class="btn btn-primary" onclick="resumeNext()">Retomar próxima etapa</button></div>
+        <div id="vps-offer" class="case-box" hidden><a id="vps-cta" class="btn btn-primary" target="_blank" rel="noopener">Ver planos de VPS na Hostinger</a></div>
+        <!-- Checklist Container -->
+        <div id="checklist-container" class="card">
+          <!-- Injetado dinamicamente via script com fallback seguro -->
+        </div>
+
+        <!-- Componentes e Comandos Técnicos Expansíveis -->
+        <h3>Referência técnica para autohospedagem</h3>
+        <p class="lead-muted">
+          Para autohospedar, avalie Hostinger KVM 2 com Ubuntu Server LTS, Git e GitHub, SSH, Docker Engine, Docker Compose e Caddy. Use PostgreSQL apenas quando precisar de dados persistentes. DNS é a agenda que aponta seu domínio ou subdomínio para o endereço do servidor; Cloudflare é uma opção para gerenciá-lo. No painel, comece com DNS only (sem proxy), apontando o registro A ao IPv4 da VPS e liberando as portas 80 e 443 para o Caddy emitir o certificado diretamente. Depois de validar HTTPS, decida se usará proxy. Substitua os valores de exemplo abaixo.
+        </p>
+
+        <details>
+          <summary>Conexão remota e provisionamento (SSH)</summary>
+          <div class="details-body">
+            <p>Conecte-se com segurança ao servidor usando chaves criptográficas:</p>
+            <div class="code-block">ssh <span class="code-placeholder">usuario_deploy</span>@<span class="code-placeholder">ip_do_seu_servidor</span></div>
+            <p class="lead-muted" style="margin-top:8px;">Após o login, instale Git, Docker e Docker Compose a partir dos repositórios oficiais.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Docker Compose (Aplicação + PostgreSQL)</summary>
+          <div class="details-body">
+            <p>No diretório do projeto, salve como <code>docker-compose.yml</code> e execute <code>docker compose up -d --build</code>. Este exemplo inclui PostgreSQL somente para projetos com dados persistentes; sem essa necessidade, remova o serviço db, o volume, DATABASE_URL e depends_on. Substitua usuário, senha e banco; não envie segredos ao GitHub:</p>
+            <div class="code-block">services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - DATABASE_URL=postgres://<span class="code-placeholder">usuario</span>:<span class="code-placeholder">senha</span>@db:5432/<span class="code-placeholder">app_db</span>
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: <span class="code-placeholder">usuario</span>
+      POSTGRES_PASSWORD: <span class="code-placeholder">senha</span>
+      POSTGRES_DB: <span class="code-placeholder">app_db</span>
+
+volumes:
+  pgdata:</div>
+          </div>
+        </details>
+
+        <h3>Drizzle ORM e Drizzle Kit</h3>
+        <p>Em um projeto JavaScript/TypeScript que usa PostgreSQL, Drizzle ORM mapeia tabelas e consultas no código, e Drizzle Kit gera e aplica migrações versionadas do esquema — arquivos que registram mudanças na estrutura do banco. A ferramenta é opcional: a escolha depende da stack e da necessidade de persistência.</p>
+        <p>Gere e revise o SQL antes de aplicar as mudanças, primeiro em um banco local ou de teste. Mantenha o acesso ao banco no servidor: nunca exponha a conexão ou suas credenciais no código enviado ao navegador.</p>
+        <details>
+          <summary>Drizzle Kit: gerar e aplicar migrações em teste</summary>
+          <div class="details-body">
+            <p>Para um projeto já configurado com Drizzle Kit, execute no terminal, na raiz do projeto. Primeiro gere a migração e revise o SQL produzido:</p>
+            <pre class="code-block">npx drizzle-kit generate</pre>
+            <p>Antes do próximo comando, confira se a configuração do Drizzle Kit lê <code>DATABASE_URL</code> e se essa variável aponta para o banco local ou de teste, nunca para a base ativa. Não coloque credenciais no repositório.</p>
+            <pre class="code-block">npx drizzle-kit migrate</pre>
+          </div>
+        </details>
+
+        <details>
+          <summary>Caddyfile (Proxy reverso + HTTPS automático)</summary>
+          <div class="details-body">
+            <p>No servidor, salve este bloco no Caddyfile do Caddy instalado no host e recarregue o serviço. Com DNS only apontando ao servidor e portas 80 e 443 acessíveis, o Caddy emite e renova o certificado automaticamente e encaminha o tráfego à aplicação na porta interna:</p>
+            <div class="code-block"><span class="code-placeholder">app.seudominio.com</span> {
+    reverse_proxy 127.0.0.1:3000
+}</div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ETAPA 3 -->
+    <section id="valide-entrega">
+      <div class="container">
+        <span class="section-num">Etapa 03</span>
+        <h2 id="validation-title">Valide a entrega</h2>
+        <p>Use a IA de sua preferência. Envie o PRD e as instruções do projeto juntos e peça que leia primeiro o PRD. Uma skill é um conjunto reutilizável de instruções. Se a sua IA não aceitar anexos ou skills, cole os dois textos na mesma mensagem. Inclua as regras do projeto, o que precisa continuar funcionando e como você vai conferir a entrega. Se a IA não puder acessar arquivos ou executar testes, peça passos reproduzíveis e registre o que ainda precisa de verificação.</p>
+
+        <!-- Prompt Card 1 -->
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <span class="prompt-title">Prompt 1: Geração e Implementação da Versão 1</span>
+            <button type="button" class="btn btn-secondary" onclick="copyPrompt('prompt-text-1', this)">
+              Copiar prompt
+            </button>
+          </div>
+          <div id="prompt-text-1" class="prompt-text">@@APOGEE_PROMPT_1@@</div>
+        </div>
+
+        <!-- Prompt Card 2 -->
+        <div class="prompt-card">
+          <div class="prompt-header">
+            <span class="prompt-title">Prompt 2: Validação de Qualidade e Segurança</span>
+            <button type="button" class="btn btn-secondary" onclick="copyPrompt('prompt-text-2', this)">
+              Copiar prompt
+            </button>
+          </div>
+          <div id="prompt-text-2" class="prompt-text">@@APOGEE_PROMPT_2@@</div>
+        </div>
+
+        @@APOGEE_PAYMENTS@@
+
+        <!-- Checklist de Auditoria -->
+        <div class="card">
+          <h3 style="margin-top:0;">Checklist de Auditoria Final</h3>
+          <fieldset class="case-box audit-options">
+            <legend>O que se aplica ao seu projeto?</legend>
+            <label><input type="checkbox" data-context="publicUrl"> Tenho uma URL pública</label>
+            <label><input type="checkbox" data-context="persistent"> O projeto guarda dados persistentes</label>
+            <label><input type="checkbox" data-context="payments"> O projeto recebe pagamentos</label>
+          </fieldset>
+          <ul class="checklist" id="audit-checklist">@@APOGEE_AUDIT@@</ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO OFICIAL DE RECURSOS -->
+    <section id="catalogo">
+      <div class="container">
+        <span class="section-num">Recursos & Ferramentas</span>
+        <h2>Catálogo oficial de documentação</h2>
+        <p class="lead-muted">
+          Consulte as fontes oficiais de cada componente da pilha recomendada pela Apogee.
+        </p>
+
+        <input type="search" id="resource-search" class="search-input" placeholder="Buscar por tecnologia (ex: Docker, Caddy, Ubuntu, DNS...)" aria-label="Filtrar catálogo de documentações" autocomplete="off">
+
+        <p id="resource-count" role="status" aria-live="polite"></p>
+        <div id="resource-grid" class="resource-grid">
+          <!-- Injetado e filtrado via Javascript -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé Editorial -->
+  <footer>
+    <div class="container">
+      <div class="footer-note">
+        <strong>Aviso de progresso:</strong> Suas respostas de PRD e as marcações nos checklists ficam guardadas exclusivamente no armazenamento local deste navegador. Marque a conclusão da atividade no painel da Trilha, abaixo do guia.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ==========================================================================
+       1. UTILITÁRIOS: CÓPIA SEGURA (IFRAME SAFE)
+       ========================================================================== */
+    const guide = @@APOGEE_GUIDE_DATA@@;
+    const HOSTINGER_VPS_URL = guide.hostingerVpsUrl;
+    document.getElementById('vps-cta').href = HOSTINGER_VPS_URL;
+    function showManualCopy(text, parent) {
+      let panel = parent.querySelector('.manual-copy-panel');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.className = 'manual-copy-panel';
+        const instruction = document.createElement('p');
+        instruction.textContent = 'Cópia automática indisponível. Selecione o texto abaixo e use Copiar no menu do dispositivo (ou Ctrl+C / ⌘C).';
+        const area = document.createElement('textarea');
+        area.className = 'manual-copy'; area.readOnly = true;
+        area.setAttribute('aria-label', 'Conteúdo para cópia manual');
+        panel.append(instruction, area); parent.append(panel);
+      }
+      const area = panel.querySelector('textarea'); area.value = text; area.focus(); area.select();
+    }
+    let requestId = 0;
+    const copyRequests = new Map();
+
+    function copyLocally(text) {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;font-size:16px';
+      area.setAttribute('readonly', '');
+      const focused = document.activeElement;
+      let copied = false;
+      try {
+        document.body.appendChild(area);
+        area.select();
+        area.setSelectionRange(0, text.length);
+        area.removeAttribute('readonly');
+        copied = document.execCommand('copy');
+      } catch (_) {
+        // Fallback para clipboard async abaixo
+      } finally {
+        area.remove();
+        if (focused && focused.focus) focused.focus({ preventScroll: true });
+      }
+
+      if (copied) return Promise.resolve();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+      }
+      return Promise.reject(new Error('Área de transferência indisponível'));
+    }
+
+    function safeCopy(text) {
+      const id = ++requestId;
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          copyRequests.delete(id);
+          reject(new Error('Área de transferência indisponível'));
+        }, 1000);
+        copyRequests.set(id, ok => {
+          clearTimeout(timer);
+          if (ok) resolve();
+          else reject(new Error('Área de transferência indisponível'));
+        });
+        notifyParent('apogee-guide:copy', { id, text });
+      }).catch(() => copyLocally(text));
+    }
+
+    function showFeedback(el, msg, isSuccess = true) {
+      el.textContent = msg;
+      el.style.color = isSuccess ? 'var(--ap-success)' : '#B91C1C';
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3500);
+    }
+
+    /* ==========================================================================
+       2. ETAPA 1: GERADOR INTERATIVO DE PRD (FORMULÁRIO, EXPORTAÇÃO, STORAGE)
+       ========================================================================== */
+    const prdInputs = {
+      publico: document.getElementById('prd-publico'),
+      jornada: document.getElementById('prd-jornada'),
+      criterio: document.getElementById('prd-criterio'),
+      dados: document.getElementById('prd-dados')
+    };
+    const prdPreview = document.getElementById('prd-markdown-preview');
+    const prdFeedback = document.getElementById('prd-feedback');
+    let currentTrack = 'local';
+    let trackProgress = {};
+
+    function notifyParent(type, fields = {}) {
+      window.parent.postMessage({ type, ...fields }, '*');
+    }
+
+    function saveProgress() {
+      const prd = Object.fromEntries(Object.entries(prdInputs).map(([key, input]) => [key, input.value]));
+      const progress = JSON.stringify({ track: currentTrack, checked: trackProgress, prd });
+      notifyParent('apogee-guide:save', { progress });
+    }
+
+    function mark(id, checked) {
+      trackProgress[`${currentTrack}:${id}`] = checked;
+      saveProgress();
+    }
+
+    function isDone(id) {
+      return trackProgress[`${currentTrack}:${id}`] === true;
+    }
+
+    function buildPrdMarkdown() {
+      const p = prdInputs.publico.value;
+      const j = prdInputs.jornada.value;
+      const c = prdInputs.criterio.value;
+      const d = prdInputs.dados.value;
+
+      return `# Documento de Requisitos do Produto (PRD Mínimo)
+Trilha Apogee - Do primeiro prompt ao primeiro deploy
+
+## 1. Público
+${p}
+
+## 2. Jornada (Primeira tarefa executada)
+${j}
+
+## 3. Critério de Aceite (Comprovação de sucesso)
+${c}
+
+## 4. Dados Necessários
+${d}
+
+---
+*Gerado via Guia Interativo Apogee*`;
+    }
+
+    Object.values(prdInputs).forEach(input => {
+      input.addEventListener('input', () => {
+        prdPreview.textContent = buildPrdMarkdown();
+        saveProgress();
+      });
+    });
+
+    document.getElementById('btn-copy-prd').addEventListener('click', () => {
+      const md = buildPrdMarkdown();
+      safeCopy(md).then(
+        () => showFeedback(prdFeedback, 'Resumo copiado com sucesso! ✓'),
+        () => { showFeedback(prdFeedback, 'Use a cópia manual abaixo.', false); showManualCopy(md, document.getElementById('prd-form')); }
+      );
+    });
+
+    document.getElementById('btn-download-prd').addEventListener('click', () => {
+      const md = buildPrdMarkdown();
+      notifyParent('apogee-guide:download', { text: md });
+      let output = document.getElementById('download-content');
+      if (!output) { output = document.createElement('textarea'); output.id = 'download-content'; output.className = 'manual-copy'; output.readOnly = true; output.setAttribute('aria-label', 'Conteúdo exato do arquivo Markdown'); document.getElementById('prd-form').append(output); }
+      output.value = md;
+      showFeedback(prdFeedback, 'Arquivo .md solicitado; conteúdo disponível abaixo.');
+    });
+
+    /* ==========================================================================
+       3. ETAPA 2: CHECKLISTS POR PERCURSO DE INFRAESTRUTURA
+       ========================================================================== */
+    const TRACK_DATA = Object.fromEntries(Object.entries(guide.tracks).map(([track, details]) => [
+      track,
+      { title: details.name, desc: details.description, items: details.tasks.map(([id, title, desc]) => ({ id, title, desc })) },
+    ]));
+
+    function loadProgress(value) {
+      try {
+        const state = JSON.parse(value);
+        if (Object.hasOwn(TRACK_DATA, state.track)) currentTrack = state.track;
+        if (state.checked && typeof state.checked === 'object' && !Array.isArray(state.checked)) trackProgress = state.checked;
+        for (const [key, input] of Object.entries(prdInputs)) {
+          if (typeof state.prd?.[key] === 'string') input.value = state.prd[key].slice(0, 800);
+        }
+      } catch (e) {}
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      const data = TRACK_DATA[currentTrack];
+      const items = data.items;
+
+      let html = `<h3 style="margin-top:0;">${data.title}</h3><p class="lead-muted">${data.desc}</p><ul class="checklist">`;
+
+      let firstPending = null;
+
+      items.forEach(item => {
+        const complete = isDone(item.id);
+        if (!complete && !firstPending) firstPending = item.title;
+
+        html += `
+          <li class="check-item ${complete ? 'done' : ''}">
+            <input type="checkbox" id="task-${item.id}" ${complete ? 'checked' : ''} onchange="toggleItem('${item.id}', this)">
+            <label for="task-${item.id}" class="check-content">
+              <strong>${item.title}</strong>
+              ${item.desc}
+            </label>
+          </li>
+        `;
+      });
+
+      html += `</ul>`;
+      container.innerHTML = html;
+
+      // Atualiza pílula de próximo passo
+      const pill = document.getElementById('track-next-indicator');
+      const pillText = document.getElementById('next-step-text');
+      if (firstPending) {
+        pillText.textContent = firstPending;
+        pill.style.display = 'inline-flex';
+      } else {
+        pillText.textContent = "Todos os itens deste percurso foram completados!";
+        pill.style.display = 'inline-flex';
+      }
+    }
+
+    function switchTrack(trackKey, persist = true) {
+      currentTrack = trackKey;
+      if (persist) saveProgress();
+
+      document.querySelectorAll('.track-btn').forEach(btn => {
+        const isSelected = btn.id === `tab-${trackKey}`;
+        btn.classList.toggle('active', isSelected);
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      });
+
+      renderChecklist();
+      document.getElementById('vps-offer').hidden = trackKey !== 'vps';
+      renderAudit();
+    }
+
+    function resumeNext() {
+      const pending = TRACK_DATA[currentTrack].items.find(item => !isDone(item.id));
+      const target = pending ? document.getElementById(`task-${pending.id}`) : document.querySelector('#audit-checklist li:not([hidden]) input:not(:checked)') || document.getElementById('validation-title');
+      if (!target.hasAttribute('tabindex') && target.tagName !== 'INPUT') target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      notifyParent('apogee-guide:scroll', { offset: target.getBoundingClientRect().top, center: true });
+    }
+
+    function renderAudit() {
+      document.querySelectorAll('[data-context]').forEach(input => {
+        input.checked = isDone(`context-${input.dataset.context}`);
+      });
+      document.querySelectorAll('[data-audit]').forEach(input => {
+        const key = input.dataset.audit;
+        input.checked = isDone(`audit-${key}`);
+        input.closest('li').hidden = key !== 'fictitious' && !isDone(`context-${key}`);
+      });
+    }
+
+    window.toggleItem = function(id, el) {
+      mark(id, el.checked);
+      renderChecklist();
+      document.getElementById(`task-${id}`)?.focus({ preventScroll: true });
+    };
+
+    /* ==========================================================================
+       4. ETAPA 3: CÓPIA DE PROMPTS E AUDITORIA
+       ========================================================================== */
+    window.copyPrompt = function(promptId, btn) {
+      const text = document.getElementById(promptId).textContent;
+      const originalText = btn.textContent;
+      safeCopy(text).then(
+        () => {
+          btn.textContent = 'Copiado! ✓';
+          setTimeout(() => btn.textContent = originalText, 2500);
+        },
+        () => {
+          showManualCopy(text, btn.closest('.prompt-card'));
+          btn.textContent = 'Use a cópia manual abaixo';
+          setTimeout(() => btn.textContent = originalText, 2500);
+        }
+      );
+    };
+
+    /* ==========================================================================
+       5. CATÁLOGO DE LINKS OFICIAIS COM BUSCA ACENTUADA/INSENSÍVEL
+       ========================================================================== */
+    const RESOURCES = guide.resources.map(([name, desc, url]) => ({ name, desc, url }));
+
+    function normalizeText(str) {
+      return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function renderResources(items) {
+      const grid = document.getElementById('resource-grid');
+      document.getElementById('resource-count').textContent = items.length === 1 ? '1 recurso encontrado.' : items.length + ' recursos encontrados.';
+      if (items.length === 0) {
+        grid.innerHTML = '<div class="empty-state">Nenhum recurso encontrado para o termo pesquisado.</div>';
+        return;
+      }
+
+      grid.innerHTML = items.map(res => `
+        <a href="${res.url}" target="_blank" rel="noopener noreferrer" class="resource-card">
+          <div class="resource-name">
+            <span>${res.name}</span>
+            <span aria-hidden="true" style="font-size:14px;">↗</span>
+          </div>
+          <p class="resource-desc">${res.desc}</p>
+        </a>
+      `).join('');
+    }
+
+    document.getElementById('resource-search').addEventListener('input', (e) => {
+      const query = normalizeText(e.target.value.trim());
+      const filtered = RESOURCES.filter(r =>
+        normalizeText(r.name).includes(query) || normalizeText(r.desc).includes(query)
+      );
+      renderResources(filtered);
+    });
+
+    /* ==========================================================================
+       6. INICIALIZAÇÃO
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('prd-form').addEventListener('submit', event => event.preventDefault());
+      switchTrack(currentTrack, false);
+      prdPreview.textContent = buildPrdMarkdown();
+      renderResources(RESOURCES);
+
+      document.querySelectorAll('[data-context], [data-audit]').forEach(input => {
+        input.addEventListener('change', () => {
+          const { context, audit } = input.dataset;
+          mark(context ? `context-${context}` : `audit-${audit}`, input.checked);
+          renderAudit();
+        });
+      });
+
+      function jumpToSection(id, focus = false) {
+        const section = document.getElementById(id);
+        const title = section?.querySelector('h2');
+        if (!title) return;
+        if (focus) {
+          title.tabIndex = -1;
+          title.focus({ preventScroll: true });
+        }
+        notifyParent('apogee-guide:scroll', { offset: section.getBoundingClientRect().top, section: id });
+      }
+
+      document.querySelectorAll('.toc-link').forEach(link => {
+        link.addEventListener('click', event => {
+          event.preventDefault();
+          jumpToSection(link.hash.slice(1), true);
+        });
+      });
+
+      window.addEventListener('message', event => {
+        if (event.source !== window.parent) return;
+        if (event.data?.type === 'apogee-guide:theme') document.documentElement.dataset.theme = event.data.theme;
+        if (event.data?.type === 'apogee-guide:jump') jumpToSection(event.data.section);
+        if (event.data?.type === 'apogee-guide:copied') {
+          copyRequests.get(event.data.id)?.(event.data.ok);
+          copyRequests.delete(event.data.id);
+        }
+        if (event.data?.type === 'apogee-guide:init') {
+          loadProgress(event.data.progress);
+          switchTrack(currentTrack, false);
+          prdPreview.textContent = buildPrdMarkdown();
+        }
+      });
+
+      new ResizeObserver(() => {
+        notifyParent('apogee-guide:resize', { height: Math.ceil(document.body.getBoundingClientRect().height) });
+      }).observe(document.body);
+      notifyParent('apogee-guide:ready');
+    });
+  </script>
+</body>
+</html>

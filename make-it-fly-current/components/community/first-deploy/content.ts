@@ -1,12 +1,5 @@
 export const HOSTINGER_VPS_URL = "https://www.hostinger.com/br/servidor-vps";
 
-export const prdFields = [
-  { id: "publico", label: "Público", example: "Tutores de pets que acompanham reforços de vacina" },
-  { id: "jornada", label: "Jornada", example: "Cadastrar um pet e registrar a data da vacinação" },
-  { id: "aceite", label: "Critério de aceite", example: "Após salvar, a tela mostra a próxima data de reforço" },
-  { id: "dados", label: "Dados necessários", example: "Nome do pet, vacina, data de aplicação e intervalo de reforço" },
-] as const;
-
 export const tracks = {
   local: {
     name: "Testar localmente",
@@ -38,8 +31,6 @@ export const tracks = {
     ],
   },
 } as const;
-
-export type Track = keyof typeof tracks;
 
 export const auditTasks = {
   fictitious: ["Testar com dados fictícios", "Passe pela jornada com um cenário esperado, campos vazios e dados inválidos."],
@@ -119,29 +110,3 @@ export const resources = [
   ["Stripe · confirmação e entrega", "Confirmar o pagamento com webhooks antes da entrega", "https://docs.stripe.com/checkout/fulfillment"],
   ["Stripe · testes de pagamento", "Usar os dados de teste oficiais", "https://docs.stripe.com/testing"],
 ] as const;
-
-export const composeExample = `services:
-  web:
-    build: .
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:3000:3000"
-    env_file: .env
-    depends_on:
-      db:
-        condition: service_healthy
-
-  db:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    env_file: .env
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
-volumes:
-  pgdata:`;
