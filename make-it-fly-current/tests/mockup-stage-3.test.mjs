@@ -25,11 +25,12 @@ test("a prévia pública filtra somente a DTO segura e anuncia resultados recupe
 });
 
 test("a navegação responsiva do membro só expõe os destinos já implementados", async () => {
-  const [bar, account, styles, memberPage, radarPage, profilePage, editPage] = await Promise.all([
+  const [bar, account, styles, memberPage, forumPage, radarPage, profilePage, editPage] = await Promise.all([
     source("components/members/member-bar.tsx"),
     source("components/members/account-menu.tsx"),
     source("components/members/member-navigation.module.css"),
     source("app/membros/page.tsx"),
+    source("app/membros/forum/page.tsx"),
     source("app/membros/oportunidades/page.tsx"),
     source("app/membros/perfil/[username]/page.tsx"),
     source("app/membros/perfil/editar/page.tsx"),
@@ -45,7 +46,9 @@ test("a navegação responsiva do membro só expõe os destinos já implementado
 
   assert.match(radarPage, /await requireSignedInMember\(/);
   assert.match(memberPage, /await requireSignedInMember\(/);
-  assert.match(memberPage, /await listCategories\(\)/);
+  assert.doesNotMatch(memberPage, /await listCategories\(\)/);
+  assert.match(forumPage, /await requireSignedInMember\("\/membros\/forum"\)/);
+  assert.match(forumPage, /await listCategories\(\)/);
   for (const page of [profilePage, editPage]) {
     assert.match(page, /await requireMember\(/);
   }

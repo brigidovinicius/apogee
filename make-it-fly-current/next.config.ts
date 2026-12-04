@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 import { WORKSHOP_MEDIA_PATH, WORKSHOP_REFERENCES_PATH } from "./lib/eventos/catalogo";
+import { FIRST_DEPLOY_GUIDE } from "./lib/deliverables/first-deploy-guide";
+
+const guideRoutes = [FIRST_DEPLOY_GUIDE.href, FIRST_DEPLOY_GUIDE.memberHref];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -24,7 +27,9 @@ const nextConfig: NextConfig = {
         { key: "Referrer-Policy", value: "no-referrer" },
         { key: "Cache-Control", value: "private, no-store" },
       ],
-    })), { source: WORKSHOP_MEDIA_PATH, headers: [
+    })), ...guideRoutes.map(source => ({ source, headers: [
+      { key: "Cache-Control", value: "private, no-store" },
+    ] })), { source: WORKSHOP_MEDIA_PATH, headers: [
       { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
     ] }, ...["/colecoes/:path*", "/membros/colecoes/:path*", "/membros/esqueci-senha", "/membros/redefinir-senha", "/api/auth/reset-password/:path*", "/api/auth/verify-email", "/api/integracoes/google-agenda/callback", "/membros/integracoes/mcp/:path*", "/api/auth/oauth2/:path*"].map(source => ({
       source, headers: [
@@ -40,6 +45,11 @@ const nextConfig: NextConfig = {
   // Gera um servidor Node enxuto para o container da VPS. Os assets públicos
   // são copiados pelo Dockerfile conforme a documentação de self-hosting.
   output: "standalone",
+  outputFileTracingIncludes: Object.fromEntries(guideRoutes.map(route => [route, [
+    "./content/learning/first-deploy.spacesheep.html",
+    "./app/fonts/inter-variable-latin.woff2",
+    "./app/fonts/instrument-serif-latin-400-normal.woff2",
+  ]])),
   // The loopback preview runs next start from this checkout, not a container bundle.
   ...(process.env.APOGEE_LOCAL_PREVIEW === "1" ? { output: undefined, devIndicators: false } : {}),
   // Preserve the approved landing's CSS output during promotion to the root.

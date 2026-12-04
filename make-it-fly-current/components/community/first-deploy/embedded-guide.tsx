@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import styles from "./guide.module.css";
 
-const progressKey = "apogee:trilha:primeiro-deploy:v1";
+const legacyProgressKey = "apogee:trilha:primeiro-deploy:v1";
 const maxDocumentHeight = 40_000;
 const sections = new Set(["primeira-versao", "infraestrutura", "valide-entrega", "catalogo"]);
 
@@ -13,6 +13,8 @@ export function EmbeddedGuide({ html, title }: { html: string; title: string }) 
   useEffect(() => {
     const frame = ref.current;
     if (!frame) return;
+    // Remove drafts and marks left by the previous guide for this origin.
+    try { window.localStorage.removeItem(legacyProgressKey); } catch {}
     const themeHost = frame.closest<HTMLElement>("[data-ap-theme]");
     let needsInitialJump = true;
 
@@ -33,17 +35,8 @@ export function EmbeddedGuide({ html, title }: { html: string; title: string }) 
       const canUseText = typeof message.text === "string" && message.text.length <= 12_000 && navigator.userActivation?.isActive;
 
       switch (message.type) {
-        case "apogee-guide:ready": {
-          let progress = "{}";
-          try { progress = window.localStorage.getItem(progressKey) ?? progress; } catch {}
-          frame.contentWindow?.postMessage({ type: "apogee-guide:init", progress }, "*");
+        case "apogee-guide:ready":
           setTheme();
-          break;
-        }
-        case "apogee-guide:save":
-          if (typeof message.progress === "string" && message.progress.length <= 25_000) {
-            try { window.localStorage.setItem(progressKey, message.progress); } catch {}
-          }
           break;
         case "apogee-guide:resize":
           if (Number.isInteger(message.height) && message.height > 0 && message.height <= maxDocumentHeight) {

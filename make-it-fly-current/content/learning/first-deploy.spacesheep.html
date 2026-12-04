@@ -743,7 +743,7 @@
         <div class="card">
           <h3 style="margin-top:0;">Gerador Interativo de PRD Mínimo</h3>
           <p class="lead-muted">
-            Preencha os quatro blocos fundamentais para estruturar a especificação do seu projeto:
+            Preencha os quatro campos do projeto. Copie ou baixe o resumo antes de fechar ou recarregar esta página.
           </p>
 
           <form id="prd-form" aria-label="Gerador de PRD" autocomplete="off">
@@ -803,7 +803,7 @@ Preencha o formulário acima para gerar a especificação...
       <div class="container">
         <span class="section-num">Etapa 02</span>
         <h2>Escolha o caminho de infraestrutura</h2>
-        <p>Onde seu aplicativo vai rodar? Selecione uma das três abordagens abaixo. O guia guarda seu percurso e o progresso das tarefas no navegador para você retomar quando quiser.<br><br><strong>Compare custo e autonomia</strong><span style="display:block;margin-top:12px;">1. <strong>Some o custo completo:</strong> renovação de domínio e servidor, backups, manutenção e migração.</span><span style="display:block;margin-top:12px;">2. <strong>Reaproveite recursos compatíveis:</strong> compare a conveniência de uma hospedagem gerenciada com a responsabilidade de cuidar de um servidor próprio.</span><span style="display:block;margin-top:12px;">3. <strong>Preserve a liberdade de mudar:</strong> mantenha controle do domínio e do repositório e documente a exportação e a restauração dos dados para poder trocar de fornecedor.</span>
+        <p>Onde seu aplicativo vai rodar? Escolha um percurso. As marcações valem enquanto esta página estiver aberta.<br><br><strong>Compare custo e autonomia</strong><span style="display:block;margin-top:12px;">1. <strong>Some o custo completo:</strong> renovação de domínio e servidor, backups, manutenção e migração.</span><span style="display:block;margin-top:12px;">2. <strong>Reaproveite recursos compatíveis:</strong> compare a conveniência de uma hospedagem gerenciada com a responsabilidade de cuidar de um servidor próprio.</span><span style="display:block;margin-top:12px;">3. <strong>Preserve a liberdade de mudar:</strong> mantenha controle do domínio e do repositório e documente a exportação e a restauração dos dados para poder trocar de fornecedor.</span>
 </p>
 
         <!-- Track Selector -->
@@ -968,7 +968,7 @@ volumes:
   <footer>
     <div class="container">
       <div class="footer-note">
-        <strong>Aviso de progresso:</strong> Suas respostas de PRD e as marcações nos checklists ficam guardadas exclusivamente no armazenamento local deste navegador. Marque a conclusão da atividade no painel da Trilha, abaixo do guia.
+        O resumo e o checklist reiniciam ao recarregar ou sair. Registre a conclusão na sua conta pela Trilha, abaixo do guia.
       </div>
     </div>
   </footer>
@@ -1048,7 +1048,7 @@ volumes:
     }
 
     /* ==========================================================================
-       2. ETAPA 1: GERADOR INTERATIVO DE PRD (FORMULÁRIO, EXPORTAÇÃO, STORAGE)
+       2. ETAPA 1: GERADOR INTERATIVO DE PRD (FORMULÁRIO E EXPORTAÇÃO)
        ========================================================================== */
     const prdInputs = {
       publico: document.getElementById('prd-publico'),
@@ -1059,25 +1059,18 @@ volumes:
     const prdPreview = document.getElementById('prd-markdown-preview');
     const prdFeedback = document.getElementById('prd-feedback');
     let currentTrack = 'local';
-    let trackProgress = {};
+    const trackProgress = new Map();
 
     function notifyParent(type, fields = {}) {
       window.parent.postMessage({ type, ...fields }, '*');
     }
 
-    function saveProgress() {
-      const prd = Object.fromEntries(Object.entries(prdInputs).map(([key, input]) => [key, input.value]));
-      const progress = JSON.stringify({ track: currentTrack, checked: trackProgress, prd });
-      notifyParent('apogee-guide:save', { progress });
-    }
-
     function mark(id, checked) {
-      trackProgress[`${currentTrack}:${id}`] = checked;
-      saveProgress();
+      trackProgress.set(`${currentTrack}:${id}`, checked);
     }
 
     function isDone(id) {
-      return trackProgress[`${currentTrack}:${id}`] === true;
+      return trackProgress.get(`${currentTrack}:${id}`) === true;
     }
 
     function buildPrdMarkdown() {
@@ -1108,7 +1101,6 @@ ${d}
     Object.values(prdInputs).forEach(input => {
       input.addEventListener('input', () => {
         prdPreview.textContent = buildPrdMarkdown();
-        saveProgress();
       });
     });
 
@@ -1136,17 +1128,6 @@ ${d}
       track,
       { title: details.name, desc: details.description, items: details.tasks.map(([id, title, desc]) => ({ id, title, desc })) },
     ]));
-
-    function loadProgress(value) {
-      try {
-        const state = JSON.parse(value);
-        if (Object.hasOwn(TRACK_DATA, state.track)) currentTrack = state.track;
-        if (state.checked && typeof state.checked === 'object' && !Array.isArray(state.checked)) trackProgress = state.checked;
-        for (const [key, input] of Object.entries(prdInputs)) {
-          if (typeof state.prd?.[key] === 'string') input.value = state.prd[key].slice(0, 800);
-        }
-      } catch (e) {}
-    }
 
     function renderChecklist() {
       const container = document.getElementById('checklist-container');
@@ -1187,9 +1168,8 @@ ${d}
       }
     }
 
-    function switchTrack(trackKey, persist = true) {
+    function switchTrack(trackKey) {
       currentTrack = trackKey;
-      if (persist) saveProgress();
 
       document.querySelectorAll('.track-btn').forEach(btn => {
         const isSelected = btn.id === `tab-${trackKey}`;
@@ -1287,7 +1267,7 @@ ${d}
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('prd-form').addEventListener('submit', event => event.preventDefault());
-      switchTrack(currentTrack, false);
+      switchTrack(currentTrack);
       prdPreview.textContent = buildPrdMarkdown();
       renderResources(RESOURCES);
 
@@ -1325,11 +1305,16 @@ ${d}
           copyRequests.get(event.data.id)?.(event.data.ok);
           copyRequests.delete(event.data.id);
         }
-        if (event.data?.type === 'apogee-guide:init') {
-          loadProgress(event.data.progress);
-          switchTrack(currentTrack, false);
-          prdPreview.textContent = buildPrdMarkdown();
-        }
+      });
+
+      window.addEventListener('pagehide', event => {
+        if (!event.persisted) return;
+        document.getElementById('prd-form').reset();
+        document.getElementById('download-content')?.remove();
+        document.querySelector('#prd-form .manual-copy-panel')?.remove();
+        prdPreview.textContent = buildPrdMarkdown();
+        trackProgress.clear();
+        switchTrack('local');
       });
 
       new ResizeObserver(() => {
