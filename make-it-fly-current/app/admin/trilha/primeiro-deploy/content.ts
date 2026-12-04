@@ -45,7 +45,23 @@ export const auditTasks = {
   fictitious: ["Testar com dados fictícios", "Passe pela jornada com um cenário esperado, campos vazios e dados inválidos."],
   publicUrl: ["Conferir HTTPS", "Abra a URL pública e confira a conexão HTTPS e eventuais avisos do navegador."],
   persistent: ["Testar backup e restauração", "Gere uma cópia e restaure em um banco ou ambiente de teste separado da aplicação ativa."],
+  payments: ["Testar o checkout sem cobrança real", "No sandbox, confira pagamento aprovado, recusado e, se adotado, assíncrono. Se o sistema entrega algo automaticamente, teste a confirmação por webhook e repita um evento para verificar que a entrega não duplica."],
 } as const;
+
+export const paymentSteps = [
+  "Confirme nome e descrição do produto, valor, moeda, cobrança única ou recorrente e destino depois do pagamento. Se for recorrente, confirme o intervalo, como cancelar e como serão tratados os tributos antes de cobrar.",
+  "Use um sandbox da Stripe, que é um ambiente de teste sem cobranças reais. No catálogo do Dashboard, cadastre o produto e um preço de teste. Se já existirem, confirme se correspondem ao que foi aprovado e reaproveite-os.",
+  "Para vender com um link, crie um Payment Link com esse preço e confira a página hospedada pela Stripe. Se o checkout fizer parte da aplicação, crie a Checkout Session no servidor usando o preço de teste. Guarde as chaves no ambiente seguro do servidor. Use uma chave restrita às operações necessárias.",
+  "Use webhooks para acompanhar o pagamento. Se a aplicação libera acesso ou registra pedidos, valide a assinatura do evento e só faça a entrega depois de confirmar o estado de pagamento. Trate eventos repetidos sem duplicar a entrega. Em assinaturas, acompanhe também renovação, falhas e cancelamento.",
+  "Teste sucesso, recusa e retorno ao site com os dados de teste oficiais. Verifique o resultado no Dashboard e na aplicação. Se houver pagamento assíncrono, teste a confirmação posterior e a falha.",
+  "Antes de ativar em produção, confirme que a conta está apta a cobrar e revise oferta, preço, moeda, periodicidade, tributos, URLs e webhooks. Com aprovação do responsável, configure produto, preço e checkout no ambiente real, confira que o link ou botão usa a oferta aprovada e só então disponibilize-o.",
+] as const;
+
+export const paymentPrompt = `Leia primeiro o PRD e as instruções do meu projeto. Ajude a configurar um checkout Stripe para o produto descrito no PRD. Confirme os dados da oferta comigo antes de criar qualquer registro.
+
+${paymentSteps.map((step, index) => `${index + 1}. ${step}`).join("\n")}
+
+Se você não tiver acesso autorizado ao meu sandbox ou ao repositório, guie-me pelos passos do Dashboard ou proponha as mudanças de código. Nunca solicite chaves, senhas ou dados de cartão no chat. Ao terminar os testes, informe o que verificou e aguarde minha aprovação para ativar e divulgar o checkout em produção.`;
 
 export const projectInstructions = `# Instruções do projeto
 
@@ -97,6 +113,11 @@ export const resources = [
   ["Backup e restauração no PostgreSQL", "Conferir métodos de cópia e restauração", "https://www.postgresql.org/docs/current/backup.html"],
   ["Cloudflare DNS", "Criar registros DNS", "https://developers.cloudflare.com/dns/manage-dns-records/how-to/create-dns-records/"],
   ["Painel Cloudflare", "Abrir o painel de domínio e DNS", "https://dash.cloudflare.com/"],
+  ["Stripe Sandbox", "Preparar um ambiente de teste sem cobranças reais", "https://docs.stripe.com/sandboxes"],
+  ["Stripe Payment Links", "Cadastrar um preço e montar um checkout por link", "https://docs.stripe.com/payment-links/create"],
+  ["Stripe Checkout", "Integrar a página de pagamento ao projeto", "https://docs.stripe.com/checkout/quickstart"],
+  ["Stripe · confirmação e entrega", "Confirmar o pagamento com webhooks antes da entrega", "https://docs.stripe.com/checkout/fulfillment"],
+  ["Stripe · testes de pagamento", "Usar os dados de teste oficiais", "https://docs.stripe.com/testing"],
 ] as const;
 
 export const composeExample = `services:

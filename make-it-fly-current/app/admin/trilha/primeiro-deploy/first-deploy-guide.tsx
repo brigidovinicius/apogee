@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { auditTasks, composeExample, HOSTINGER_VPS_URL, prdFields, projectInstructions, prompts, resources, tracks, type Track } from "./content";
+import { auditTasks, composeExample, HOSTINGER_VPS_URL, paymentPrompt, paymentSteps, prdFields, projectInstructions, prompts, resources, tracks, type Track } from "./content";
 import styles from "./guide.module.css";
 
 const progressKey = "apogee:trilha:primeiro-deploy:v1";
@@ -112,7 +112,7 @@ export function FirstDeployGuide() {
   const active = tracks[track];
   const done = (id: string) => checked[`${track}:${id}`] === true;
   const mark = (id: string, value: boolean) => saveProgress(current => ({ ...current, checked: { ...current.checked, [`${track}:${id}`]: value } }));
-  const audits = (["fictitious", "publicUrl", "persistent"] as const).filter(id => id === "fictitious" || done(`context-${id}`));
+  const audits = (["fictitious", "publicUrl", "persistent", "payments"] as const).filter(id => id === "fictitious" || done(`context-${id}`));
   const pending = active.tasks.find(([id]) => !done(id));
   const pendingAudit = audits.find(id => !done(`audit-${id}`));
   const resumeId = pending ? `task-${pending[0]}` : pendingAudit ? `audit-${pendingAudit}` : "valide-entrega";
@@ -203,6 +203,14 @@ export function FirstDeployGuide() {
         <p>Se o projeto já tem o Drizzle Kit configurado, gere a migração e revise o SQL. Depois aponte <code>DATABASE_URL</code> para um banco local ou de teste e aplique a migração ali. Mantenha as credenciais no servidor, fora do repositório.</p>
         <pre className={styles.snippet}><code>{"npx drizzle-kit generate\n# Depois de revisar o SQL e confirmar o banco de teste\nnpx drizzle-kit migrate"}</code></pre>
       </details>
+      <h3>Receber pagamentos com Stripe</h3>
+      <p>Se o projeto precisar cobrar, use Payment Links para começar com uma página de pagamento hospedada pela Stripe. Use Checkout Sessions se a aplicação precisar criar a compra no servidor e acompanhar o pedido.</p>
+      <details className={styles.details}>
+        <summary>Cadastrar um produto e ativar o checkout</summary>
+        <ol className={styles.steps}>{paymentSteps.map(step => <li key={step}>{step}</li>)}</ol>
+        <pre className={styles.snippet}>{paymentPrompt}</pre>
+        <CopyButton label="Copiar prompt de checkout Stripe" text={paymentPrompt} />
+      </details>
     </section>
 
     <section className={styles.section} id="valide-entrega" tabIndex={-1}>
@@ -219,6 +227,7 @@ export function FirstDeployGuide() {
           <legend>O que se aplica ao seu projeto?</legend>
           <label><input type="checkbox" checked={done("context-publicUrl")} onChange={event => mark("context-publicUrl", event.target.checked)} /> Tenho uma URL pública</label>
           <label><input type="checkbox" checked={done("context-persistent")} onChange={event => mark("context-persistent", event.target.checked)} /> O projeto guarda dados persistentes</label>
+          <label><input type="checkbox" checked={done("context-payments")} onChange={event => mark("context-payments", event.target.checked)} /> O projeto recebe pagamentos</label>
         </fieldset>
         <ul className={styles.checklist}>
           {audits.map(id => <li key={id}>
