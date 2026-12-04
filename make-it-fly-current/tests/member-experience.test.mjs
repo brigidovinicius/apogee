@@ -20,13 +20,14 @@ test("every exclusive preview is inert, decorative and contains no real action o
   }
 });
 
-test("the learning page requires a session and renders the coming-soon panel with an inert preview", async () => {
+test("the learning page requires a session and shows the guide only for its published activity", async () => {
   let signedIn = false;
+  let activity;
   const LearningPage = opportunityLoader({ ...uiMocks,
-    "@/lib/members/dal": { requireSignedInMember: async path => {
+    "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async path => {
       assert.equal(path, "/membros/trilha");
       if (!signedIn) throw Error("SIGN_IN_REQUIRED");
-      return member;
+      return { member, activity };
     } },
     "@/components/members/member-workspace": { MemberWorkspace: ({ current, children }) => {
       assert.equal(current, "trilha");
@@ -39,6 +40,12 @@ test("the learning page requires a session and renders the coming-soon panel wit
   assert.match(html, /aria-hidden="true" inert="" data-locked-preview="trilha"/);
   assert.match(html, /<h2[^>]*>Em breve<\/h2>/);
   assert.doesNotMatch(html, /Um primeiro resultado com IA|name="activityId"|Conhecer a assinatura anual/);
+  activity = { name: "3. Confira e decida o próximo passo", completed: true };
+  const published = renderToStaticMarkup(await LearningPage());
+  assert.match(published, /Confira e decida o próximo passo/);
+  assert.match(published, /href="\/membros\/trilha\/primeiro-deploy"/);
+  assert.match(published, /Atividade concluída/);
+  assert.doesNotMatch(published, /Em breve|Conhecer a assinatura anual/);
 });
 
 test("free accounts see the learning entry on the home and the forum on its own page", async () => {

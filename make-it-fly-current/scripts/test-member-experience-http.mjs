@@ -44,10 +44,11 @@ async function page(path, expected, status = 200) {
   report.results.push({ profile, path, status, result: "passed" });
   return html;
 }
-async function trackPreview() {
-  const html = clean(await page("/membros/trilha", /Em breve/));
-  assert.match(html, /data-locked-preview="trilha"/);
-  assert.doesNotMatch(html, /Um primeiro resultado com IA|name="activityId"|Conhecer a assinatura anual/);
+const firstDeployPath = "/membros/trilha/primeiro-deploy";
+async function trackActivity() {
+  const html = clean(await page("/membros/trilha", /Do primeiro prompt ao primeiro deploy/));
+  assert.match(html, /href="\/membros\/trilha\/primeiro-deploy"/);
+  assert.doesNotMatch(html, /data-locked-preview="trilha"|Um primeiro resultado com IA|Conhecer a assinatura anual/);
 }
 async function login(name) {
   const response = await request("/api/auth/sign-in/email", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify({ email: `${name}@example.test`, password: "RevisaoLocal2026!" }) });
@@ -119,6 +120,13 @@ try {
   await login("revisaolivre");
   assert.doesNotMatch(clean(await page("/membros", /Ver a Trilha de Aprendizagem/)), /Conversas da comunidade/);
   await page("/membros/forum", /Conversas da comunidade/);
+  await trackActivity();
+  const guide = await page(firstDeployPath, /Receber pagamentos com Stripe/);
+  await submit(firstDeployPath, guide, form => form.includes("Marcar atividade como concluída"));
+  await page("/membros/trilha", /Atividade concluída/);
+  const completed = await page(firstDeployPath, /Reabrir atividade/);
+  await submit(firstDeployPath, completed, form => form.includes("Reabrir atividade"));
+  assert.doesNotMatch(clean(await page("/membros/trilha", /Do primeiro prompt ao primeiro deploy/)), /Atividade concluída/);
   await page("/membros/forum/boas-vindas", /Novo tópico/);
   await page("/membros/perfil/editar", /Editar perfil/);
   await page("/membros/meu-calendario", /Conhecer a assinatura anual/);
@@ -143,10 +151,7 @@ try {
   await login("revisaoanual");
   await page("/membros/ferramentas", /Google Flow/);
   assert.match(clean(await page("/membros", /Ver a Trilha de Aprendizagem/)), /href="\/membros\/trilha"/);
-  await trackPreview();
-  const progress = await request("/membros/trilha", { method: "POST", headers: { Origin: origin }, body: new URLSearchParams({ activityId: "fixture", completed: "true" }) });
-  assert.ok([404, 405].includes(progress.status), `retired progress endpoint: ${progress.status}`);
-  await progress.text();
+  await trackActivity();
   await page("/membros/beneficios", /Nenhum benefício confirmado/);
   await page("/membros/meu-calendario", /Minhas oportunidades salvas/);
   const collections = await page("/membros/colecoes", /Criar coleção privada/);
@@ -159,7 +164,7 @@ try {
   }
   await login("revisaocancelada");
   await page("/membros/ferramentas", /Google Flow/);
-  await trackPreview();
+  await trackActivity();
   const otherCollection = await request(ownCollection), missing = clean(await otherCollection.text());
   assert.match(missing, /Página não encontrada|<meta name="next-error" content="not-found"/);
   assert.doesNotMatch(missing, /Coleção sintética de navegação/);
@@ -170,11 +175,11 @@ try {
   for (const name of ["revisaoexpirado", "revisaoreembolso"]) {
     await login(name);
     await page("/membros/ferramentas", /data-locked-preview="ferramentas"/);
-    await trackPreview();
+    await trackActivity();
   }
   await login("revisaoadmin");
   await page("/admin/trilha", /Um primeiro resultado com IA/);
-  await trackPreview();
+  await trackActivity();
   await login("revisaopendente");
   await page("/membros", /Sua comunidade/);
   report.completed = true;

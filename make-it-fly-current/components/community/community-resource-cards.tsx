@@ -32,7 +32,7 @@ export function CommunityResourceCards({ resources, destination }: {
     ...(destination === "members" ? [{
       artwork: "trilha",
       name: "Trilha de Aprendizagem",
-      text: "Atividades para iniciar ou adaptar um projeto com IA. Em breve.",
+      text: "Aprenda a iniciar ou adaptar um projeto com IA e validar a primeira entrega.",
       href: { home: "/membros/trilha", members: "/membros/trilha", preview: "/membros/trilha" },
       action: "Ver a Trilha de Aprendizagem",
     }] : []),
