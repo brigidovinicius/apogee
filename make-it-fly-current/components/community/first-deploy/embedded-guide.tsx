@@ -5,14 +5,15 @@ import styles from "./guide.module.css";
 
 const legacyProgressKey = "apogee:trilha:primeiro-deploy:v1";
 const maxDocumentHeight = 40_000;
-const sections = new Set(["primeira-versao", "infraestrutura", "valide-entrega", "catalogo"]);
+const defaultSectionIds = ["primeira-versao", "infraestrutura", "valide-entrega", "catalogo"];
 
-export function EmbeddedGuide({ html, title }: { html: string; title: string }) {
+export function EmbeddedGuide({ html, title, sectionIds = defaultSectionIds }: { html: string; title: string; sectionIds?: string[] }) {
   const ref = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     const frame = ref.current;
     if (!frame) return;
+    const sections = new Set(sectionIds);
     // Remove drafts and marks left by the previous guide for this origin.
     try { window.localStorage.removeItem(legacyProgressKey); } catch {}
     const themeHost = frame.closest<HTMLElement>("[data-ap-theme]");
@@ -85,7 +86,7 @@ export function EmbeddedGuide({ html, title }: { html: string; title: string }) 
       window.removeEventListener("hashchange", jumpToSection);
       themeObserver.disconnect();
     };
-  }, [html]);
+  }, [html, sectionIds]);
 
   return <iframe
     ref={ref}

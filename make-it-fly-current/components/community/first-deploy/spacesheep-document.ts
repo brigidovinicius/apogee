@@ -2,6 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { escapeGuideText as escape, type GuideEditorial } from "@/lib/deliverables/spacesheep-guide-editorial";
+import { renderGuideLayout, type GuideLayout } from "@/lib/deliverables/spacesheep-guide-layout";
 import {
   auditTasks, HOSTINGER_VPS_URL, paymentPrompt, paymentSteps, projectInstructions, prompts, resources, tracks,
 } from "./content";
@@ -47,7 +48,20 @@ const bundledDocument = readFileSync(join(process.cwd(), "content/learning/first
     return replacement;
   });
 
-export function spacesheepDocument(editorial?: GuideEditorial) {
-  return bundledDocument.replace(/<!-- GUIDE:([A-Z_\d]+) -->([\s\S]*?)<!-- \/GUIDE:\1 -->/g,
+export function spacesheepDocument(editorial?: Partial<GuideEditorial>, layout?: GuideLayout) {
+  const local = bundledDocument.replace(/<!-- GUIDE:([A-Z_\d]+) -->([\s\S]*?)<!-- \/GUIDE:\1 -->/g,
     (_, slot: keyof GuideEditorial, fallback: string) => editorial?.[slot] ?? fallback);
+  if (!layout) return local;
+
+  const widgets = Object.fromEntries(Array.from(local.matchAll(/<!-- WIDGET:([A-Z_\d]+) -->([\s\S]*?)<!-- \/WIDGET:\1 -->/g),
+    ([, name, markup]) => [name, markup]));
+  widgets.PRD = replacements.PROJECT_INSTRUCTIONS + widgets.PRD;
+  const body = renderGuideLayout(layout, widgets);
+  // The layout has no scripts or inputs. Only this document's trusted script
+  // runs, in a sandbox without origin privileges or external requests.
+  const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'";
+  return local
+    .replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`)
+    .replace("</head>", () => `<style>${layout.css}</style></head>`)
+    .replace(/<body>[\s\S]*?<script>/, () => `<body>${body}<script>`);
 }

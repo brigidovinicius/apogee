@@ -91,12 +91,32 @@ export function readGuideEditorial(source: string): GuideEditorial {
   })) as GuideEditorial;
 }
 
-export function readCachedGuideEditorial(value: unknown): GuideEditorial {
+export function readGuidePrompts(source: string): Pick<GuideEditorial, "PROMPT_1" | "PROMPT_2"> {
+  const prompts = new Map<string, Element>();
+  const pending: Node[] = [...parse(source, { scriptingEnabled: false }).childNodes];
+  while (pending.length) {
+    const node = pending.pop()!;
+    if (!isElement(node)) continue;
+    const id = attribute(node, "id");
+    if (id === "prompt-text-1" || id === "prompt-text-2") {
+      if (prompts.has(id)) throw new Error("missing_or_duplicate_block");
+      prompts.set(id, node);
+    }
+    for (const child of node.childNodes) pending.push(child);
+  }
+  const first = prompts.get("prompt-text-1");
+  const second = prompts.get("prompt-text-2");
+  if (!first || !second) throw new Error("missing_or_duplicate_block");
+  return { PROMPT_1: validatedSlot("PROMPT_1", first.childNodes), PROMPT_2: validatedSlot("PROMPT_2", second.childNodes) };
+}
+
+export function readCachedGuideEditorial(value: unknown, hasLayout = false): Partial<GuideEditorial> {
   if (!value || typeof value !== "object") throw new Error("invalid_cached_content");
   const source = value as Record<string, unknown>;
-  return Object.fromEntries(slots.map(slot => {
+  const cachedSlots = hasLayout ? slots.filter(slot => slot.startsWith("PROMPT_")) : slots;
+  return Object.fromEntries(cachedSlots.map(slot => {
     const markup = source[slot];
     if (typeof markup !== "string" || markup.length > 24_000) throw new Error("invalid_cached_block");
     return [slot, validatedSlot(slot, parseFragment(markup).childNodes)];
-  })) as GuideEditorial;
+  })) as Partial<GuideEditorial>;
 }

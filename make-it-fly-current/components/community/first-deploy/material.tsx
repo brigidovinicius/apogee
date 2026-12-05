@@ -11,7 +11,8 @@ export async function FirstDeployMaterial({ backHref, children }: { backHref: st
   return <div className={styles.guide}>
     <Link className={styles.back} href={backHref}>Voltar à atividade</Link>
     <div className={styles.frame} data-ap-card="" data-guide-version={snapshot?.version}>
-      <EmbeddedGuide title={FIRST_DEPLOY_GUIDE.title} html={spacesheepDocument(snapshot?.editorial)} />
+      <EmbeddedGuide title={FIRST_DEPLOY_GUIDE.title} html={spacesheepDocument(snapshot?.editorial, snapshot?.layout)}
+        sectionIds={snapshot?.layout?.sections.map(({ id }) => id)} />
     </div>
     <footer className={styles.footer} data-ap-section="tonal" aria-label="Conclusão da atividade">
       {children}
