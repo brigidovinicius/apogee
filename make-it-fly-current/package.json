@@ -58,6 +58,7 @@
     "lucide-react": "^1.41.0",
     "mmdb-lib": "3.0.5",
     "next": "16.4.6",
+    "parse5": "8.1.1",
     "postgres": "^3.4.9",
     "react": "19.2.8",
     "react-dom": "19.2.8",

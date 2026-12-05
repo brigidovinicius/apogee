@@ -1,11 +1,11 @@
 import "server-only";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { escapeGuideText as escape, type GuideEditorial } from "@/lib/deliverables/spacesheep-guide-editorial";
 import {
   auditTasks, HOSTINGER_VPS_URL, paymentPrompt, paymentSteps, projectInstructions, prompts, resources, tracks,
 } from "./content";
 
-const escape = (value: string) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const guideData = { hostingerVpsUrl: HOSTINGER_VPS_URL, resources, tracks };
 
 const replacements: Record<string, string> = {
@@ -40,9 +40,14 @@ const replacements: Record<string, string> = {
 };
 
 // A reviewed HTML export from the SpaceSheep authoring space, without its viewer runtime.
-export const spacesheepDocument = readFileSync(join(process.cwd(), "content/learning/first-deploy.spacesheep.html"), "utf8")
+const bundledDocument = readFileSync(join(process.cwd(), "content/learning/first-deploy.spacesheep.html"), "utf8")
   .replace(/@@APOGEE_([A-Z_\d]+)@@/g, (marker, name: string) => {
     const replacement = replacements[name];
     if (replacement === undefined) throw new Error(`Unexpected guide marker ${marker}`);
     return replacement;
   });
+
+export function spacesheepDocument(editorial?: GuideEditorial) {
+  return bundledDocument.replace(/<!-- GUIDE:([A-Z_\d]+) -->([\s\S]*?)<!-- \/GUIDE:\1 -->/g,
+    (_, slot: keyof GuideEditorial, fallback: string) => editorial?.[slot] ?? fallback);
+}

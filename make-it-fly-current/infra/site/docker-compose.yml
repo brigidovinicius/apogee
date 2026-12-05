@@ -11,7 +11,10 @@ services:
     image: apogee-site:${APOGEE_RELEASE_SHA:-local}
     restart: unless-stopped
     init: true
-    env_file: ${APOGEE_SITE_ENV_FILE:-.env}
+    env_file:
+      - path: ${APOGEE_SITE_ENV_FILE:-.env}
+      - path: ${APOGEE_TRILHA_ENV_FILE:-/opt/apogee-site/secrets/trilha-spacesheep.env}
+        required: false
     environment:
       NODE_ENV: production
       PORT: 3000

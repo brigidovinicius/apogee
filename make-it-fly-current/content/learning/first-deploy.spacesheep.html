@@ -704,9 +704,9 @@
     <div class="container">
       <img class="hero-logo" src="@@APOGEE_LOGO@@" alt="Apogee">
       <h1>Do primeiro prompt ao primeiro deploy</h1>
-      <p class="hero-lead">
+      <p class="hero-lead"><!-- GUIDE:HERO_LEAD -->
         Um guia prático para usar IA em dois pontos de partida: iniciar um projeto web com uma jornada pequena testada no próprio computador ou adequar um projeto existente, registrando o que já funciona e testando só a mudança.
-      </p>
+      <!-- /GUIDE:HERO_LEAD --></p>
     </div>
   </header>
 
@@ -727,17 +727,17 @@
     <section id="primeira-versao">
       <div class="container">
         <span class="section-num">Etapa 01</span>
-        <h2>Defina a primeira versão</h2>
-        <p>O <strong>PRD (Product Requirements Document)</strong> é o documento de requisitos do produto: descreve, em linguagem direta, o que será feito e como comprovar que funcionou. Antes de pedir código à IA, escolha seu ponto de partida.<br><br><strong>Projeto novo:</strong> defina quem vai usar, uma primeira tarefa pequena e o resultado esperado. Construa e teste essa jornada no próprio computador antes de ampliar o escopo.<br><br><strong>Projeto existente:</strong> faça um inventário de repositório, tecnologias, domínio, hospedagem e banco. Registre o comportamento atual e delimite a alteração no PRD; teste só a mudança, sem ampliar o escopo.
-</p>
+        <h2><!-- GUIDE:FIRST_TITLE -->Defina a primeira versão<!-- /GUIDE:FIRST_TITLE --></h2>
+        <p><!-- GUIDE:PRD_INTRO -->O <strong>PRD (Product Requirements Document)</strong> é o documento de requisitos do produto: descreve, em linguagem direta, o que será feito e como comprovar que funcionou. Antes de pedir código à IA, escolha seu ponto de partida.<br><br><strong>Projeto novo:</strong> defina quem vai usar, uma primeira tarefa pequena e o resultado esperado. Construa e teste essa jornada no próprio computador antes de ampliar o escopo.<br><br><strong>Projeto existente:</strong> faça um inventário de repositório, tecnologias, domínio, hospedagem e banco. Registre o comportamento atual e delimite a alteração no PRD; teste só a mudança, sem ampliar o escopo.
+<!-- /GUIDE:PRD_INTRO --></p>
 
         @@APOGEE_PROJECT_INSTRUCTIONS@@
 
         <!-- Exemplo Fictício -->
         <div class="case-box">
           <span class="case-title">Exemplo Fictício de Referência: PetAgenda</span>
-          <p class="lead-muted" style="margin-bottom: 0;"><strong>Público:</strong> Tutores de cães e gatos com rotinas de vacinação apertadas.<br><strong>Projeto novo:</strong> Cadastrar um pet e mostrar um lembrete visual de reforço de vacina, testando primeiro no próprio computador.<br><strong>Se o cadastro já funciona:</strong> Inventarie repositório, tecnologias, domínio, hospedagem e banco; registre como o cadastro funciona hoje. Peça à IA apenas a inclusão do lembrete, preservando o cadastro existente.<br><strong>Resultado comprovado:</strong> No projeto novo, salvar o pet e visualizar o card com a data limite calculada sem recarregar a página. No existente, testar a inclusão do lembrete no fluxo de cadastro que já funciona, sem refazer outras funcionalidades.
-</p>
+          <p class="lead-muted" style="margin-bottom: 0;"><!-- GUIDE:PETAGENDA --><strong>Público:</strong> Tutores de cães e gatos com rotinas de vacinação apertadas.<br><strong>Projeto novo:</strong> Cadastrar um pet e mostrar um lembrete visual de reforço de vacina, testando primeiro no próprio computador.<br><strong>Se o cadastro já funciona:</strong> Inventarie repositório, tecnologias, domínio, hospedagem e banco; registre como o cadastro funciona hoje. Peça à IA apenas a inclusão do lembrete, preservando o cadastro existente.<br><strong>Resultado comprovado:</strong> No projeto novo, salvar o pet e visualizar o card com a data limite calculada sem recarregar a página. No existente, testar a inclusão do lembrete no fluxo de cadastro que já funciona, sem refazer outras funcionalidades.
+<!-- /GUIDE:PETAGENDA --></p>
         </div>
 
         <div class="card">
@@ -802,7 +802,7 @@ Preencha o formulário acima para gerar a especificação...
     <section id="infraestrutura">
       <div class="container">
         <span class="section-num">Etapa 02</span>
-        <h2>Escolha o caminho de infraestrutura</h2>
+        <h2><!-- GUIDE:INFRA_TITLE -->Escolha o caminho de infraestrutura<!-- /GUIDE:INFRA_TITLE --></h2>
         <p>Onde seu aplicativo vai rodar? Escolha um percurso. As marcações valem enquanto esta página estiver aberta.<br><br><strong>Compare custo e autonomia</strong><span style="display:block;margin-top:12px;">1. <strong>Some o custo completo:</strong> renovação de domínio e servidor, backups, manutenção e migração.</span><span style="display:block;margin-top:12px;">2. <strong>Reaproveite recursos compatíveis:</strong> compare a conveniência de uma hospedagem gerenciada com a responsabilidade de cuidar de um servidor próprio.</span><span style="display:block;margin-top:12px;">3. <strong>Preserve a liberdade de mudar:</strong> mantenha controle do domínio e do repositório e documente a exportação e a restauração dos dados para poder trocar de fornecedor.</span>
 </p>
 
@@ -832,9 +832,9 @@ Preencha o formulário acima para gerar a especificação...
 
         <!-- Componentes e Comandos Técnicos Expansíveis -->
         <h3>Referência técnica para autohospedagem</h3>
-        <p class="lead-muted">
+        <p class="lead-muted"><!-- GUIDE:HOSTING_INTRO -->
           Para autohospedar, avalie Hostinger KVM 2 com Ubuntu Server LTS, Git e GitHub, SSH, Docker Engine, Docker Compose e Caddy. Use PostgreSQL apenas quando precisar de dados persistentes. DNS é a agenda que aponta seu domínio ou subdomínio para o endereço do servidor; Cloudflare é uma opção para gerenciá-lo. No painel, comece com DNS only (sem proxy), apontando o registro A ao IPv4 da VPS e liberando as portas 80 e 443 para o Caddy emitir o certificado diretamente. Depois de validar HTTPS, decida se usará proxy. Substitua os valores de exemplo abaixo.
-        </p>
+        <!-- /GUIDE:HOSTING_INTRO --></p>
 
         <details>
           <summary>Conexão remota e provisionamento (SSH)</summary>
@@ -876,8 +876,8 @@ volumes:
         </details>
 
         <h3>Drizzle ORM e Drizzle Kit</h3>
-        <p>Em um projeto JavaScript/TypeScript que usa PostgreSQL, Drizzle ORM mapeia tabelas e consultas no código, e Drizzle Kit gera e aplica migrações versionadas do esquema — arquivos que registram mudanças na estrutura do banco. A ferramenta é opcional: a escolha depende da stack e da necessidade de persistência.</p>
-        <p>Gere e revise o SQL antes de aplicar as mudanças, primeiro em um banco local ou de teste. Mantenha o acesso ao banco no servidor: nunca exponha a conexão ou suas credenciais no código enviado ao navegador.</p>
+        <p><!-- GUIDE:DRIZZLE_INTRO -->Em um projeto JavaScript/TypeScript que usa PostgreSQL, Drizzle ORM mapeia tabelas e consultas no código, e Drizzle Kit gera e aplica migrações versionadas do esquema — arquivos que registram mudanças na estrutura do banco. A ferramenta é opcional: a escolha depende da stack e da necessidade de persistência.<!-- /GUIDE:DRIZZLE_INTRO --></p>
+        <p><!-- GUIDE:DRIZZLE_SAFETY -->Gere e revise o SQL antes de aplicar as mudanças, primeiro em um banco local ou de teste. Mantenha o acesso ao banco no servidor: nunca exponha a conexão ou suas credenciais no código enviado ao navegador.<!-- /GUIDE:DRIZZLE_SAFETY --></p>
         <details>
           <summary>Drizzle Kit: gerar e aplicar migrações em teste</summary>
           <div class="details-body">
@@ -904,7 +904,7 @@ volumes:
     <section id="valide-entrega">
       <div class="container">
         <span class="section-num">Etapa 03</span>
-        <h2 id="validation-title">Valide a entrega</h2>
+        <h2 id="validation-title"><!-- GUIDE:VALIDATION_TITLE -->Valide a entrega<!-- /GUIDE:VALIDATION_TITLE --></h2>
         <p>Use a IA de sua preferência. Envie o PRD e as instruções do projeto juntos e peça que leia primeiro o PRD. Uma skill é um conjunto reutilizável de instruções. Se a sua IA não aceitar anexos ou skills, cole os dois textos na mesma mensagem. Inclua as regras do projeto, o que precisa continuar funcionando e como você vai conferir a entrega. Se a IA não puder acessar arquivos ou executar testes, peça passos reproduzíveis e registre o que ainda precisa de verificação.</p>
 
         <!-- Prompt Card 1 -->
@@ -915,7 +915,7 @@ volumes:
               Copiar prompt
             </button>
           </div>
-          <div id="prompt-text-1" class="prompt-text">@@APOGEE_PROMPT_1@@</div>
+          <div id="prompt-text-1" class="prompt-text"><!-- GUIDE:PROMPT_1 -->@@APOGEE_PROMPT_1@@<!-- /GUIDE:PROMPT_1 --></div>
         </div>
 
         <!-- Prompt Card 2 -->
@@ -926,7 +926,7 @@ volumes:
               Copiar prompt
             </button>
           </div>
-          <div id="prompt-text-2" class="prompt-text">@@APOGEE_PROMPT_2@@</div>
+          <div id="prompt-text-2" class="prompt-text"><!-- GUIDE:PROMPT_2 -->@@APOGEE_PROMPT_2@@<!-- /GUIDE:PROMPT_2 --></div>
         </div>
 
         @@APOGEE_PAYMENTS@@
@@ -949,10 +949,10 @@ volumes:
     <section id="catalogo">
       <div class="container">
         <span class="section-num">Recursos & Ferramentas</span>
-        <h2>Catálogo oficial de documentação</h2>
-        <p class="lead-muted">
+        <h2><!-- GUIDE:CATALOG_TITLE -->Catálogo oficial de documentação<!-- /GUIDE:CATALOG_TITLE --></h2>
+        <p class="lead-muted"><!-- GUIDE:CATALOG_INTRO -->
           Consulte as fontes oficiais de cada componente da pilha recomendada pela Apogee.
-        </p>
+        <!-- /GUIDE:CATALOG_INTRO --></p>
 
         <input type="search" id="resource-search" class="search-input" placeholder="Buscar por tecnologia (ex: Docker, Caddy, Ubuntu, DNS...)" aria-label="Filtrar catálogo de documentações" autocomplete="off">
 
