@@ -1585,6 +1585,29 @@ try{
     const id=explainerId(plan);await compareHybrid(id);
     return {id,options:{...hybridOptions(),candidateId:id,policy:apiTextPolicy(hybridPolicy,apiConfig),catalog:[apiPrice()]}};
   }
+  await check('API rechecks an expired explainer once while preserving critical facts and prior receipts',async()=>{
+    const {id,options}=await prepareApiArticle();
+    const [previous]=await admin`select * from blog_worker.dossier_version where candidate_id=${id} order by revision desc limit 1`;
+    await admin`update blog_worker.attempt set finished_at=now()-interval '49 hours' where id=${previous.comparison_attempt_id}`;
+    const focus={...hybridPolicy,editorial_focus:FOCUSED_EDITORIAL_PLAN};
+    const comparison=apiOperationPolicy(focus,{...apiConfig,schema_version:2,comparison_enabled:true,image_enabled:true,
+      image_model_id:'gpt-image-2.5-flare-2026-09-08',image_quality:'low'},'comparison');
+    const reserve=await store.editorialReserve();
+    assert.equal(reserve.stock.approvable,0);
+    const work=await store.nextAutomaticWork(focus,{reserve,allowText:false,publicationReadyCovers:true});
+    assert.deepEqual(work,{method:'reserveComparison',candidateId:id,reserveRecheck:true});
+    const opts={...options,policy:comparison,protectReserve:true};
+    await assert.rejects(()=>store.reserveComparison(opts),/research_evidence_unchanged/);
+    const attempt=await store.reserveComparison({...opts,reserveRecheck:true});
+    assert.equal(attempt.policy.editorial_policy.minimum_compatibility_basis_points,9000);
+    assert.match(attempt.body.input,/"protected_claims"/);
+    const outcome=await store.finish(attempt,{...completed,text:JSON.stringify({claims:previous.document.claims})});
+    assert.equal(outcome.status,'comparison_ready');
+    assert.equal((await store.editorialStock()).approvable,1);
+    const attempts=await admin`select id,state from blog_worker.attempt where candidate_id=${id} order by ordinal`;
+    assert.deepEqual(Array.from(attempts),[{id:previous.comparison_attempt_id,state:'confirmed'},{id:attempt.id,state:'confirmed'}]);
+    assert.equal(await store.reserveRecheckCandidate(runtime,new Date(),['tecnologia'],id),null);
+  });
   await check('approved reserve reads only current, unallocated and corroborated dossiers',async()=>{
     const {id}=await prepareApiArticle();
     const [version]=await admin`select * from blog_worker.dossier_version where candidate_id=${id} order by revision desc limit 1`;

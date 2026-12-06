@@ -10,6 +10,8 @@ Para trocar, registre o adaptador em `src/api-provider.mjs` e altere `APOGEE_BLO
 
 As etapas exigem um dossiê atualizado com pelo menos 90% de corroboração, confirmação de todos os fatos críticos e capa válida. O worker repõe a reserva de 20 pautas nas proporções 8/6/6 e consome apenas o excedente. O agendamento continua limitado a dez publicações por dia, quatro de Tecnologia, três de IA e três de Negócios.
 
+Quando faltar estoque, o modo por API pode reavaliar uma vez um explicativo recente que já tinha sido aprovado e ainda aguarda redação. A reavaliação exige que todas as fontes sigam autorizadas, preserva os fatos críticos e registra um novo recibo de comparação. Uma comparação antiga não volta à reserva por si só.
+
 ### Configuração anterior com Google OAuth
 
 As seções abaixo descrevem a configuração histórica do cliente Antigravity e da antiga recuperação complementar. O serviço Compose por API não monta o cliente, o perfil nem o chaveiro dessa configuração.

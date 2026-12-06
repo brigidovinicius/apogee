@@ -195,7 +195,10 @@ export async function tick({store,config,identity,provider,apiProvider,api,apiSe
       const reason=reserve&&replenishmentDesks.length?'editorial_reserve_refilling':'waiting_for_evidence';
       return {collection,research,generation:{status:'idle',reason}};
     }
-    if(automatic)options.candidateId=automatic.candidateId;
+    if(automatic){
+      options.candidateId=automatic.candidateId;
+      options.reserveRecheck=automatic.reserveRecheck===true;
+    }
     const generation=await perform(automatic?.method??(command?.kind==='compare'?'reserveComparison':'reserve'));
     // At most one metered operation in an automatic tick. Pending covers have priority on the next tick.
     if(automatic)return {collection,research,generation};

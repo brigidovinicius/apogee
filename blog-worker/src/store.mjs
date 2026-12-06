@@ -15,6 +15,10 @@ import {validateDossier,assessDossier,approvedEvidence,validateComparison,buildC
 
 const priorityExplainers=explainerCatalog.filter(plan=>plan.priority);
 const priorityExplainerKeys=priorityExplainers.map(plan=>plan.key);
+function recheckFacts(document) {
+  return [...new Map([...(document.previous_critical_claims??[]),...document.claims.filter(claim=>claim.critical)]
+    .map(({id,text})=>[text,{id,text}])).values()];
+}
 
 export async function migrate(sql) {
   const sources=await Promise.all(['001-initial.sql','002-editorial-images.sql','003-google-subscription.sql','004-multisource.sql','005-automatic-research.sql','006-google-access.sql','007-article-research.sql','008-primary-corporate-references.sql','009-marketing-startups-references.sql','010-hybrid-explainers.sql','011-complete-reference-guides.sql','012-research-recovery.sql','013-hourly-publication.sql','014-ste-editorial-references.sql','015-research-provenance-kinds.sql','016-autonomous-evidence-recovery.sql','017-capped-openai-text.sql','018-renewable-editorial-queue.sql','019-resilient-free-credit-pipeline.sql','020-human-md-references.sql','021-curated-sources.sql'].map(f=>readFile(new URL('../sql/'+f,import.meta.url),'utf8')));
@@ -471,6 +475,26 @@ export class Store {
     await this.researchProgress(candidate.id,{stage:result.reason??'research_independent_missing',topic:result.topic??topic,tries,next_at:new Date(Date.now()+3600000).toISOString()});
     return {prepared:0,reason:result.reason??'research_independent_missing',requests:result.requests??0};
   }
+  async reserveRecheckCandidate(tx,at,desks,candidateId=null) {
+    const rows=await tx`select c.id,d.document from blog_worker.candidate c
+      join lateral(select * from blog_worker.dossier_version x where x.candidate_id=c.id order by x.revision desc limit 1) d on true
+      join blog_worker.attempt a on a.id=d.comparison_attempt_id and a.candidate_id=c.id
+      where c.status='ready' and c.reason is null and c.post_id is null
+        and c.content_kind='explainer' and c.published_at>${at}::timestamptz-interval '7 days'
+        and (${candidateId}::text is null or c.id=${candidateId})
+        and d.source_hash=c.evidence_hash and d.assessment->>'eligible'='true' and d.assessment->>'comparison_verified'='true'
+        and a.kind='comparison' and a.state='confirmed' and a.reason is null
+        and a.finished_at between ${at}::timestamptz-interval '7 days' and ${at}::timestamptz-interval '36 hours'
+        and not exists(select 1 from blog_worker.attempt other where other.candidate_id=c.id and other.id<>a.id)
+        and not exists(select 1 from jsonb_array_elements(d.document->'documents') doc
+          left join blog_worker.captured_document capture on capture.id=doc->>'capture_id'
+          left join blog_worker.research_reference ref on ref.id=capture.source_id
+          where capture.captured_at is null or capture.captured_at<${at}::timestamptz-interval '7 days'
+            or ref.definition->>'enabled' is distinct from 'true' or ref.definition->>'content_approved' is distinct from 'true'
+            or (ref.definition ? 'allowed_urls' and not (ref.definition->'allowed_urls' ? (doc->>'url'))))
+      order by a.finished_at desc, c.id`;
+    return rows.find(row=>desks.includes(focusPool(row.document)))??null;
+  }
   async nextAutomaticWork(policy,{reserve=null,allowText=true,publicationReadyCovers=false}={}){
     const [image]=await this.sql`select j.candidate_id from blog_worker.image_job j join blog_worker.candidate c on c.id=j.candidate_id
       where j.state='pending' and c.status='draft' and c.reason is distinct from 'source_changed_after_reservation'
@@ -522,10 +546,15 @@ export class Store {
       // request. It shares the existing article/day budgets; old receipts stay.
       if(!c.pending&&c.comparisons===1&&COMPARISON_FORMAT_ERRORS.includes(c.reason)&&c.document.documents.length>=2&&scopeVerified(c.document))return comparison;
     }
-    return oldest?{method:'reserve',candidateId:oldest.id}:null;
+    if(oldest)return {method:'reserve',candidateId:oldest.id};
+    if(publicationReadyCovers&&replenishmentDesks?.length){
+      const renewal=await this.reserveRecheckCandidate(this.sql,at,replenishmentDesks);
+      if(renewal)return {method:'reserveComparison',candidateId:renewal.id,reserveRecheck:true};
+    }
+    return null;
   }
   async reserveComparison(options) { return this.reserve({...options,policy:comparisonReservationPolicy(options.policy),kind:'comparison'}); }
-  async reserve({policy,catalog,identity,sources,candidateId=null,kind='text',protectReserve=false}) {
+  async reserve({policy,catalog,identity,sources,candidateId=null,kind='text',protectReserve=false,reserveRecheck=false}) {
     validatePolicy(policy);
     if(!policy.generation_enabled)fail('generation_disabled');
     return this.sql.begin(async tx=>{
@@ -579,11 +608,14 @@ export class Store {
         const reserve=await this.editorialReserve(at,tx);
         const desk=focusPool(version.document);
         if(replenishing){
-          if(!desksToReplenish(reserve.stock).includes(desk))fail('editorial_reserve_full');
+          const desks=desksToReplenish(reserve.stock);
+          if(!desks.includes(desk))fail('editorial_reserve_full');
+          if(reserveRecheck&&(!hybrid(policy)||!await this.reserveRecheckCandidate(tx,at,desks,candidate.id)))fail('research_evidence_unchanged');
         }else if(!reserve.topics.some(topic=>topic.id===candidate.id)||!canUseApprovedTopic(reserve.stock,version.document)){
           fail('editorial_reserve_refilling');
         }
       }
+      if(reserveRecheck&&!replenishing)fail('invalid_policy');
       let counts;
       if(multisource&&editorial.schema_version===3){
         const usage=await this.productionUsage(tx,at,editorial);
@@ -598,11 +630,12 @@ export class Store {
       const allAttempts=await tx`select * from blog_worker.attempt where candidate_id=${candidate.id} and kind in ('text','comparison')`;
       const attempts=allAttempts.filter(a=>!(hybrid(a.policy)&&a.state==='confirmed'&&n(a.charged_micro_usd)===0&&a.usage?.not_generated===true));
       if(attempts.length>=editorialAttemptLimit(editorial,version?.document,attempts))fail('attempt_limit');
-      if(kind==='comparison'&&version.assessment.comparison_verified)fail('research_evidence_unchanged');
+      if(kind==='comparison'&&version.assessment.comparison_verified&&!reserveRecheck)fail('research_evidence_unchanged');
       if(kind==='comparison'&&attempts.filter(a=>a.kind==='comparison').length>=2&&editorialAttemptLimit(editorial,version.document,attempts)!==4)fail('comparison_attempt_limit');
       const comparisonRepair=kind==='comparison'&&attempts.some(a=>a.kind==='comparison'&&a.dossier_revision===version?.revision);
-      const body=kind==='comparison'?buildComparisonRequest(version.document,policy,comparisonRepair):buildRequest(effective,policy,attempts.some(a=>a.kind==='text'));
-      const key=kind==='comparison'?comparisonCacheKey(version.document,policy,comparisonRepair):cacheKey(effective,policy);
+      const comparisonDocument=reserveRecheck?{...version.document,previous_critical_claims:recheckFacts(version.document)}:version?.document;
+      const body=kind==='comparison'?buildComparisonRequest(comparisonDocument,policy,comparisonRepair):buildRequest(effective,policy,attempts.some(a=>a.kind==='text'));
+      const key=kind==='comparison'?comparisonCacheKey(comparisonDocument,policy,comparisonRepair):cacheKey(effective,policy);
       const reserve=google?0:usageCost(price,policy.input_tokens_cap_including_overhead,policy.billed_output_tokens_cap_including_reasoning);
       const [spent]=await tx`select
         coalesce(sum(coalesce(charged_micro_usd,reserved_micro_usd)) filter(where benefit_id=${grant?.id??null}),0) as cycle,
@@ -613,7 +646,7 @@ export class Store {
       if(!google && n(spent.day)+reserve>policy.daily_budget_micro_usd_cap)fail('daily_budget');
       if(!google && n(spent.article)+reserve>policy.article_budget_micro_usd_cap_including_all_attempts)fail('article_budget');
       const id=randomUUID(),recordedPolicy={...policy,...(kind==='comparison'?{comparison_prompt_version:COMPARISON_PROMPT_VERSION}:{}),
-        ...(replenishing?{reserve_replenishment:true}:{}),effective_editorial_attempts_cap:editorialAttemptLimit(editorial,version?.document,attempts)};
+        ...(replenishing?{reserve_replenishment:true}:{}),...(reserveRecheck?{reserve_recheck:true}:{}),effective_editorial_attempts_cap:editorialAttemptLimit(editorial,version?.document,attempts)};
       await tx`insert into blog_worker.attempt(id,candidate_id,benefit_id,kind,ordinal,cache_key,request_hash,price,policy,day,week,state,reserved_micro_usd,provider,quota_reserved,dossier_revision,dossier_hash)
         values(${id},${candidate.id},${grant?.id??null},${kind},${allAttempts.filter(a=>a.kind===kind).length+1},${key},${hash(body)},${tx.json(price)},${tx.json(recordedPolicy)},${day},${week},'reserved',${reserve},${google?'google_subscription':'openai_api'},${google?googleUsageLimits(policy,at).reservedTokens:0},${version?.revision??null},${version?.document_hash??null})`;
       await tx`update blog_worker.candidate set first_attempt_day=coalesce(first_attempt_day,${day}::date),
@@ -667,7 +700,13 @@ export class Store {
         if(!version||version.source_hash!==candidate.evidence_hash||version.revision!==attempt.dossier_revision||version.document_hash!==attempt.dossier_hash)return holdAfterCharge(tx,candidate.id,cost);
         if(attempt.kind==='comparison'){
           let suggestion;
-          try{if(result.outcome==='completed')suggestion=validateComparison(resolveComparisonQuotes(JSON.parse(result.text),version.document),version.document);}catch(error){reason=error.code??'invalid_comparison';}
+          try{
+            if(result.outcome==='completed'){
+              const claims=resolveComparisonQuotes(JSON.parse(result.text),version.document);
+              if(attempt.policy.reserve_recheck)validateComparison(claims,{...version.document,previous_critical_claims:recheckFacts(version.document)});
+              suggestion=validateComparison(claims,version.document);
+            }
+          }catch(error){reason=error.code??'invalid_comparison';}
           if(suggestion){
             const assessment=assessDossier(suggestion,{comparisonVerified:true});
             if(isExplainer(suggestion)&&assessment.eligible){
