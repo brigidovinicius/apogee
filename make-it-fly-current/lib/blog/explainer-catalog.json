@@ -2323,5 +2323,81 @@
     ],
     "writing_brief": "Explique como observar a saída dos itens e identificar estoque parado. Use apenas relações confirmadas pelas fontes e não recomende um giro universal.",
     "priority": true
+  },
+  {
+    "key": "http-head-metadados-sem-corpo",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Quando uma requisição HEAD permite inspecionar um arquivo sem baixá-lo?",
+    "terms": [
+      "HEAD",
+      "headers",
+      "body",
+      "Content-Length",
+      "metadata"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/HEAD",
+      "https://learn.microsoft.com/en-us/rest/api/storageservices/get-blob-properties"
+    ],
+    "writing_brief": "Compare a resposta com cabeçalhos e sem corpo, a consulta ao tamanho quando informado e o uso para consultar características sem transferir o arquivo. Exclua cabeçalhos exclusivos de fornecedor.",
+    "priority": true
+  },
+  {
+    "key": "http-202-aceito-processamento",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "O que uma resposta HTTP 202 informa sobre um trabalho que vai terminar depois?",
+    "terms": [
+      "202 Accepted",
+      "accepted",
+      "processing",
+      "status",
+      "poll"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/202",
+      "https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply"
+    ],
+    "writing_brief": "Explique que o servidor aceitou a solicitação para processamento e que a resposta inicial não confirma a conclusão. Descreva a URL de acompanhamento apenas como opção explicitamente documentada.",
+    "priority": true
+  },
+  {
+    "key": "indice-secundario-consulta-custo-escrita",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Por que um índice secundário pode acelerar uma consulta e aumentar o trabalho de uma escrita?",
+    "terms": [
+      "secondary index",
+      "query",
+      "updates",
+      "index maintenance",
+      "read"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/spanner/docs/secondary-indexes",
+      "https://learn.microsoft.com/en-us/sql/relational-databases/indexes/indexes?view=sql-server-ver17"
+    ],
+    "writing_brief": "Restrinja a explicação à estrutura auxiliar de pesquisa, às consultas que aproveitam o índice e à necessidade de mantê-lo atualizado. Use comportamento específico de cada produto apenas para ilustrar.",
+    "priority": true
+  },
+  {
+    "key": "pool-conexoes-limites-postgresql",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como um pool de conexões evita abrir uma conexão nova ao banco a cada requisição?",
+    "terms": [
+      "connection pool",
+      "reuse",
+      "connections",
+      "maximum",
+      "limits"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/sql/docs/postgres/manage-connections",
+      "https://learn.microsoft.com/en-us/azure/postgresql/connectivity/concepts-pgbouncer"
+    ],
+    "writing_brief": "Explique a reutilização das conexões e o efeito de limitar conexões simultâneas no banco. Diferencie a sessão do cliente da conexão física e exclua limites numéricos de produtos.",
+    "priority": true
   }
 ]
