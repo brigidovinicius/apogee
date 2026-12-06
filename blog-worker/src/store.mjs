@@ -248,7 +248,10 @@ export class Store {
       exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='text') as text_attempts,
       exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown')) as pending
       from blog_worker.candidate c left join lateral(select * from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true where c.explainer_key=any(${plans.map(plan=>plan.key)}::text[])`;
-    let plan=nextExplainer(plans,usage,existing,at,policy);if(!plan)return null;
+    const researched=new Set(existing.filter(candidate=>candidate.has_dossier).map(candidate=>candidate.explainer_key));
+    const freshPlans=replenishmentDesks?plans.filter(plan=>!researched.has(plan.key)):[];
+    let plan=nextExplainer(freshPlans,usage,existing,at,policy)??nextExplainer(plans,usage,existing,at,policy);
+    if(!plan)return null;
     const id=explainerId(plan),source=articleSource(referenceForUrl(plan.urls[0])),previous=existing.find(c=>c.id===id),recovering=explainerRecoveryEligible(previous);
     // Planning time is distinct from the actual source publication dates kept
     // in the immutable captured documents and the final references.
@@ -307,11 +310,17 @@ export class Store {
     const held=await this.sql`select distinct doc->>'url' as url from blog_worker.dossier_version v join blog_worker.candidate c on c.id=v.candidate_id cross join lateral jsonb_array_elements(v.document->'documents') doc
       where c.reason in ('operator_hold','source_changed_after_reservation','retention') or (c.content_kind='news' and exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id))
       union select c.url from blog_worker.candidate c where c.reason in ('operator_hold','source_changed_after_reservation','retention') or (c.content_kind='news' and exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id))`;
-    const rows=await this.sql`select * from (select latest.*,row_number() over(partition by source_id order by captured_at desc) as source_rank from (
-      select distinct on(d.url) d.id as capture_id,d.candidate_id,d.source_id,d.document,d.captured_at from blog_worker.captured_document d
+    const rows=await this.sql`with latest as (
+      select distinct on(d.url) d.id,d.source_id,d.captured_at from blog_worker.captured_document d
       join blog_worker.research_reference r on r.id=d.source_id where r.definition->>'enabled'='true' and r.definition->>'content_approved'='true'
-      and d.document->>'extraction_method'='public_article' order by d.url,d.captured_at desc) latest) ranked
-      order by source_rank,captured_at desc limit 1200`;
+      and d.document->>'extraction_method'='public_article' order by d.url,d.captured_at desc,d.id
+    ), ranked as (
+      select id,captured_at,row_number() over(partition by source_id order by captured_at desc,id) as source_rank from latest
+      order by source_rank,captured_at desc,id limit 1200
+    )
+    select d.id as capture_id,d.candidate_id,d.source_id,d.document,d.captured_at
+    from ranked join blog_worker.captured_document d on d.id=ranked.id
+    order by ranked.source_rank,ranked.captured_at desc,ranked.id`;
     const captures=rows.map(r=>({...r.document,capture_id:r.capture_id,candidate_id:r.candidate_id,source_id:r.source_id,captured_at:r.captured_at}));
     const existing=await this.sql`select explainer_key,artifact from blog_worker.candidate where content_kind='explainer'`;
     // Used guides may be supporting context for a different, never-used primary
@@ -403,6 +412,8 @@ export class Store {
   async prepareAutomaticResearch(policy,{read,at=new Date(),replenishmentDesks=null}={}){
     const [control]=await this.sql`select paused from blog_worker.control where singleton=true`;
     if(control?.paused)return {prepared:0};
+    const preferred=await this.prepareAutomaticExplainer(policy,{read,plans:priorityExplainers,at,replenishmentDesks});
+    if(preferred?.prepared||preferred?.requests)return preferred;
     const {day}=periodKeys(at),usage=replenishmentDesks?[]:await this.productionUsage(this.sql,at,policy);
     const candidates=await this.sql`select * from (select c.*,row_number() over(partition by c.source_id order by c.score desc,c.published_at desc) as source_rank
       from blog_worker.candidate c where c.content_kind='news' and c.post_id is null and c.first_attempt_day is null and c.published_at>now()-interval '7 days'
@@ -447,7 +458,6 @@ export class Store {
     const history=await this.sql`select artifact->'research'->'topic' as topic,count(*)::int as researched from blog_worker.candidate
       where content_kind='news' and artifact->'research'->>'day'=${day} and artifact->'research'->>'stage' is distinct from 'primary_found'
       and jsonb_typeof(artifact->'research'->'topic')='object' group by 1`;
-    const preferred=await this.prepareAutomaticExplainer(policy,{read,plans:priorityExplainers,at,replenishmentDesks});if(preferred?.prepared||preferred?.requests)return preferred;
     if(explainerWindowOpen(policy,at)){
       const eligible=explainerCatalog.filter(p=>!p.priority&&(!plan.some(v=>v.topic.category===p.category&&v.topic.subcategory===p.subcategory)
         ||history.some(h=>h.topic.category===p.category&&h.topic.subcategory===p.subcategory&&h.researched>=1)));
