@@ -2399,5 +2399,81 @@
     ],
     "writing_brief": "Explique a reutilização das conexões e o efeito de limitar conexões simultâneas no banco. Diferencie a sessão do cliente da conexão física e exclua limites numéricos de produtos.",
     "priority": true
+  },
+  {
+    "key": "entidades-nomeadas-tipos-texto",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como o reconhecimento de entidades nomeadas organiza menções de pessoas, organizações e lugares?",
+    "terms": [
+      "named entities",
+      "entity",
+      "person",
+      "location",
+      "organization"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/natural-language/docs/analyzing-entities",
+      "https://learn.microsoft.com/en-us/azure/ai-services/language-service/named-entity-recognition/overview"
+    ],
+    "writing_brief": "Delimite a identificação de menções no texto e a classificação por tipos de entidade. Exclua categorias e formatos de resposta exclusivos de um fornecedor.",
+    "priority": true
+  },
+  {
+    "key": "sentimento-fonte-texto-polaridade",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "O que uma análise de sentimento identifica nas frases de um texto?",
+    "terms": [
+      "sentiment",
+      "sentence",
+      "positive",
+      "negative",
+      "neutral"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/natural-language/docs/analyzing-sentiment",
+      "https://learn.microsoft.com/en-us/azure/ai-services/language-service/sentiment-opinion-mining/overview"
+    ],
+    "writing_brief": "Explique a identificação de polaridade no texto e a diferença entre o resultado de uma frase e o documento inteiro. Separe as escalas de cada fornecedor e evite tratá-las como equivalentes.",
+    "priority": true
+  },
+  {
+    "key": "glossario-traducao-termos-controlados",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como um glossário orienta a tradução automática de termos que precisam permanecer consistentes?",
+    "terms": [
+      "dictionary",
+      "glossary",
+      "term",
+      "translation",
+      "phrase"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/translate/docs/advanced/glossary",
+      "https://learn.microsoft.com/en-us/azure/ai-services/translator/custom-translator/concepts/dictionaries"
+    ],
+    "writing_brief": "Foque em indicar traduções controladas para termos e expressões recorrentes. Não trate a aplicação de termos fora de contexto como uma garantia nem atribua as mesmas regras aos dois serviços.",
+    "priority": true
+  },
+  {
+    "key": "busca-vetorial-metrica-ordem",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Por que a escolha de uma métrica muda a ordem dos resultados de uma busca vetorial?",
+    "terms": [
+      "distance",
+      "cosine",
+      "euclidean",
+      "dot product",
+      "nearest"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/configuring-indexes",
+      "https://learn.microsoft.com/en-us/azure/search/vector-search-ranking"
+    ],
+    "writing_brief": "Use apenas o núcleo comum sobre medir proximidade entre vetores e ordenar vizinhos. Diferencie distância e pontuação sem declarar que métricas diferentes produzem sempre o mesmo resultado.",
+    "priority": true
   }
 ]
