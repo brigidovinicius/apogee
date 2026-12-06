@@ -2475,5 +2475,176 @@
     ],
     "writing_brief": "Use apenas o núcleo comum sobre medir proximidade entre vetores e ordenar vizinhos. Diferencie distância e pontuação sem declarar que métricas diferentes produzem sempre o mesmo resultado.",
     "priority": true
+  },
+  {
+    "key": "respostas-ia-esquema-json",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como um esquema JSON define a estrutura que uma resposta de IA deve seguir?",
+    "terms": [
+      "structured output",
+      "JSON schema",
+      "response",
+      "properties",
+      "fields"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/control-generated-output",
+      "https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs"
+    ],
+    "writing_brief": "Explique como o esquema especifica campos e tipos e como a geração estruturada limita o formato da resposta. Separe conformidade estrutural de correção factual.",
+    "priority": true
+  },
+  {
+    "key": "transcricao-tempo-por-palavra",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "O que os tempos por palavra acrescentam a uma transcrição automática de áudio?",
+    "terms": [
+      "word",
+      "timestamps",
+      "offset",
+      "duration",
+      "start"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/speech-to-text/docs/v1/async-time-offsets",
+      "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/get-speech-recognition-results"
+    ],
+    "writing_brief": "Explique a associação de cada palavra a uma posição temporal na gravação. Descreva o início e a duração ou fim conforme suportado, sem generalizar formatos e unidades de cada API.",
+    "priority": true
+  },
+  {
+    "key": "transcricao-separacao-locutores",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como a diarização ajuda a separar falas de pessoas diferentes em uma transcrição?",
+    "terms": [
+      "diarization",
+      "speaker",
+      "different speakers",
+      "speaker ID",
+      "transcription"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/speech-to-text/docs/multiple-voices",
+      "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/get-started-stt-diarization"
+    ],
+    "writing_brief": "Explique a atribuição de segmentos a rótulos de locutor, o uso em uma gravação com várias pessoas e o significado dos rótulos. Exclua biometria e identificação nominal.",
+    "priority": true
+  },
+  {
+    "key": "traducao-documentos-preservacao-layout",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Em que a tradução de um documento difere de traduzir apenas o texto copiado dele?",
+    "terms": [
+      "document translation",
+      "preserve",
+      "format",
+      "layout",
+      "batch"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/translate/docs/advanced/translate-documents",
+      "https://learn.microsoft.com/en-us/azure/ai-services/translator/document-translation/overview"
+    ],
+    "writing_brief": "Delimite a tradução do arquivo mantendo estrutura ou formatação onde o recurso oferece suporte. Exclua garantias absolutas de fidelidade e listas de formatos exclusivas de cada produto.",
+    "priority": true
+  },
+  {
+    "key": "http-204-resposta-sem-conteudo",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "O que significa receber HTTP 204 depois de enviar uma alteração?",
+    "terms": [
+      "204 No Content",
+      "success",
+      "response body",
+      "PUT",
+      "DELETE"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/204",
+      "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    ],
+    "writing_brief": "Foque na confirmação de processamento bem-sucedido sem corpo de resposta. Exemplos de alteração ou exclusão são opcionais e devem estar apoiados pelas duas fontes.",
+    "priority": true
+  },
+  {
+    "key": "http-accept-negociacao-formato",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como o cabeçalho Accept ajuda uma API a escolher o formato da resposta?",
+    "terms": [
+      "Accept",
+      "media type",
+      "content negotiation",
+      "response",
+      "format"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Content_negotiation",
+      "https://learn.microsoft.com/en-us/aspnet/core/web-api/advanced/formatting"
+    ],
+    "writing_brief": "Use o núcleo comum sobre o cliente indicar tipos aceitos e o servidor selecionar uma representação disponível. Exclua configurações do framework e respostas de erro exclusivas.",
+    "priority": true
+  },
+  {
+    "key": "hsts-navegador-obrigar-https",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como o cabeçalho HSTS ajuda um navegador a manter conexões HTTPS?",
+    "terms": [
+      "HSTS",
+      "Strict-Transport-Security",
+      "browser",
+      "HTTPS",
+      "max-age"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security",
+      "https://learn.microsoft.com/en-us/aspnet/core/security/enforcing-ssl?view=aspnetcore-11.0"
+    ],
+    "writing_brief": "Foque no cabeçalho recebido em HTTPS, no comportamento do navegador após aprendê-lo e no período de validade. Trate proteções da primeira visita apenas se as duas fontes sustentarem.",
+    "priority": true
+  },
+  {
+    "key": "http-put-patch-atualizacao-parcial",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Quando a alteração parcial de um recurso usa PATCH em vez de PUT?",
+    "terms": [
+      "PATCH",
+      "PUT",
+      "partial",
+      "replacement",
+      "resource"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods/PATCH",
+      "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    ],
+    "writing_brief": "Explique a distinção entre aplicar mudanças parciais e enviar uma representação completa para substituição. Mantenha limitações sobre formatos ou idempotência somente se centrais e sustentadas.",
+    "priority": true
+  },
+  {
+    "key": "http-201-novo-recurso-location",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como HTTP 201 e o cabeçalho Location indicam a criação de um recurso?",
+    "terms": [
+      "201 Created",
+      "Location",
+      "resource",
+      "URI",
+      "POST"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/201",
+      "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design"
+    ],
+    "writing_brief": "Concentre a resposta nos sinais de criação bem-sucedida e de identificação do novo recurso. Separe as regras gerais das recomendações para APIs REST apresentadas pelas fontes.",
+    "priority": true
   }
 ]
