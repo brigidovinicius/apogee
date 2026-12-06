@@ -471,9 +471,17 @@ export class Store {
     await this.researchProgress(candidate.id,{stage:result.reason??'research_independent_missing',topic:result.topic??topic,tries,next_at:new Date(Date.now()+3600000).toISOString()});
     return {prepared:0,reason:result.reason??'research_independent_missing',requests:result.requests??0};
   }
-  async nextAutomaticWork(policy,{reserve=null,allowText=true}={}){
+  async nextAutomaticWork(policy,{reserve=null,allowText=true,publicationReadyCovers=false}={}){
     const [image]=await this.sql`select j.candidate_id from blog_worker.image_job j join blog_worker.candidate c on c.id=j.candidate_id
       where j.state='pending' and c.status='draft' and c.reason is distinct from 'source_changed_after_reservation'
+      and (not ${publicationReadyCovers} or exists(
+        select 1 from blog_worker.attempt t
+        join blog_worker.dossier_version d on d.candidate_id=t.candidate_id and d.revision=t.dossier_revision and d.document_hash=t.dossier_hash
+        join blog_worker.attempt a on a.id=d.comparison_attempt_id
+        where t.candidate_id=c.id and t.kind='text' and t.state='confirmed' and t.reason is null
+          and d.revision=(select max(v.revision) from blog_worker.dossier_version v where v.candidate_id=c.id)
+          and d.source_hash=c.evidence_hash and d.assessment->>'eligible'='true'
+          and t.finished_at>=now()-interval '48 hours' and a.finished_at>=now()-interval '48 hours'))
       and not exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='image' and not(coalesce(a.provider='openai_api' and a.policy->>'editorial_pipeline'='google_multisource_v1' and a.state='confirmed' and a.charged_micro_usd=0 and a.usage->>'not_generated'='true',false))) order by j.created_at limit 1`;
     if(policy.automatic_image_generation_enabled&&image)return {method:'reserveImage',candidateId:image.candidate_id};
     const at=new Date(),usage=await this.productionUsage(this.sql,at,policy);
@@ -881,8 +889,18 @@ export class Store {
         reason:config.openai_error??(missingKey?'credentials_missing':null)??(circuit?.blocked?(circuit.reason??'openai_circuit_open'):eligibility?.reason)??null,
         cycle_cap:config.openai?.cycle_budget_micro_usd_cap??5000000,daily_cap:config.openai?.daily_budget_micro_usd_cap??250000,
         model:config.openai?.model_id??'gpt-6-luna',operations:config.openai?.schema_version===2?['text',...(config.openai.comparison_enabled?['comparison']:[]),...(config.openai.image_enabled?['image']:[])]:['text']};
-      const snapshot={operation:control.snapshot?.operation??null,automatic_publication:publication,renewable_explainers:config.policy.automatic_explainers_enabled===true,provider:config.policy.provider,account_email:config.policy.google_account_email??null,daily_calls_cap:googleUsageLimits(config.policy).dailyCalls??0,weekly_calls_cap:config.policy.google_weekly_calls_cap??0,daily_tokens_cap:googleUsageLimits(config.policy).dailyTokens??0,weekly_tokens_cap:config.policy.google_weekly_tokens_cap??0,generation_enabled:config.policy.generation_enabled,images_enabled:config.policy.automatic_image_generation_enabled,
-        automatic_access_validation:config.policy.google_automatic_access_validation_enabled===true,automatic_explainers:config.policy.automatic_explainers_enabled===true,explainer_after_local_hour:config.policy.explainer_after_local_hour??null,operator_commands_only:config.policy.operator_commands_only===true,model:config.policy.model_id,image_model:config.policy.image_model_id??null,
+    const provider=config.api_provider?{
+      provider:config.api_provider,account_email:null,daily_calls_cap:null,weekly_calls_cap:null,daily_tokens_cap:null,weekly_tokens_cap:null,
+      automatic_access_validation:false,model:api.model,image_model:config.openai?.image_model_id??null,
+    }:{
+      provider:config.policy.provider,account_email:config.policy.google_account_email??null,daily_calls_cap:googleUsageLimits(config.policy).dailyCalls??0,
+      weekly_calls_cap:config.policy.google_weekly_calls_cap??0,daily_tokens_cap:googleUsageLimits(config.policy).dailyTokens??0,
+      weekly_tokens_cap:config.policy.google_weekly_tokens_cap??0,automatic_access_validation:config.policy.google_automatic_access_validation_enabled===true,
+      model:config.policy.model_id,image_model:config.policy.image_model_id??null,
+    };
+    const snapshot={operation:control.snapshot?.operation??null,automatic_publication:publication,renewable_explainers:config.policy.automatic_explainers_enabled===true,
+        ...provider,generation_enabled:config.policy.generation_enabled,images_enabled:config.policy.automatic_image_generation_enabled,
+        automatic_explainers:config.policy.automatic_explainers_enabled===true,explainer_after_local_hour:config.policy.explainer_after_local_hour??null,operator_commands_only:config.policy.operator_commands_only===true,
         organization_id:identity?.organization_id??null,project_id:identity?.project_id??null,
         article_cap:config.policy.article_budget_micro_usd_cap_including_all_attempts,daily_cap:config.policy.daily_budget_micro_usd_cap,
         cycle_cap:config.policy.cycle_budget_micro_usd_cap,cycle_fraction:config.policy.cycle_grant_fraction_cap_basis_points,openai:api,

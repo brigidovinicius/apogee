@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {actualUsageCost,validatePolicy,validateGrant,selectPrice,cycleCap,usageCost,periodKeys,hash,comparisonReservationPolicy} from '../src/policy.mjs';
+import {actualUsageCost,validatePolicy,validateGrant,selectPrice,cycleCap,usageCost,periodKeys,hash,comparisonReservationPolicy,fail} from '../src/policy.mjs';
 import {canonicalUrl,normalizeItem,validateArticle,cacheKey,buildRequest} from '../src/editorial.mjs';
 import {publicIPv4,allowedUrl,getFeed,boundedJson,retryAfterSeconds} from '../src/http.mjs';
 import {collect,tick,loadConfig,assertSafeFeedXml} from '../src/worker.mjs';
 import {supplyStatus} from '../src/supply.mjs';
 import {FOCUSED_EDITORIAL_PLAN} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
 import {openAIProvider} from '../src/provider.mjs';
+import {apiProviderSelection,createApiProvider} from '../src/api-provider.mjs';
 import {defaultPolicy,policy,source,grant,price,candidate,article,reservation,identity} from './fixtures.mjs';
 test('comparison reserves its byte-bound envelope without increasing any Google daily or weekly allowance',()=>{
  const original=structuredClone(defaultPolicy),updated=comparisonReservationPolicy(original);
@@ -56,6 +57,52 @@ test('the focused tick searches an editoria at its floor before it can draft a t
   const result=await tick({store,config,identity,provider:async()=>({status:'comparison_ready'})});
   assert.equal(result.generation.status,'comparison_ready');
   assert.equal(result.research.prepared,1);
+});
+test('API-only mode replenishes through its adapter without Google quota or a CLI fallback',async()=>{
+  const config=await loadConfig(new URL('../config/',import.meta.url));
+  config.policy={...config.policy,google_account_email:'blog-owner@example.test',generation_enabled:true,
+    operator_commands_only:false,editorial_focus:FOCUSED_EDITORIAL_PLAN,google_automatic_access_validation_enabled:true};
+  const google=()=>assert.fail('API-only mode must never call Google');
+  const stock=supplyStatus([]);
+  let prepared=false;
+  const store={
+    recover:async()=>0,maintenance:async()=>({capture_allowed:true}),
+    revalidateGoogleAccess:google,checkResearchBudget:google,
+    editorialReserve:async()=>({stock,topics:[]}),
+    nextAutomaticWork:async(_policy,options)=>{
+      assert.equal(options.publicationReadyCovers,true);
+      return prepared?{method:'reserveComparison',candidateId:'new-topic'}:null;
+    },
+    prepareAutomaticResearch:async(policy,{replenishmentDesks})=>{
+      assert.equal(policy.provider,'openai_api');
+      assert.deepEqual(replenishmentDesks,['tecnologia','ia','negocios']);
+      prepared=true;
+      return {prepared:1};
+    },
+    finish:async(_reservation,result)=>result,
+    publishAutomatically:async()=>({status:'idle'}),
+  };
+  const api={id:'openai_api',checkResearch:async()=>{},researchPolicy:()=>({provider:'openai_api'}),
+    reserve:async(actualStore,method,options,kind)=>{
+      assert.equal(actualStore,store);
+      assert.equal(method,'reserveComparison');
+      assert.equal(kind,'comparison');
+      assert.equal(options.protectReserve,true);
+      assert.equal(options.candidateId,'new-topic');
+      return {status:'reserved'};
+    },
+    dispatch:async()=>({status:'comparison_ready'}),
+  };
+  const input={store,config,identity,provider:google,apiSelection:'openai'};
+  const result=await tick({...input,api});
+  assert.deepEqual(result.generation,{status:'comparison_ready',provider:'openai_api'});
+  const missing=await tick(input);
+  assert.equal(missing.generation.reason,'credentials_missing');
+  const blocked=await tick({...input,api:{...api,reserve:()=>fail('api_limit')}});
+  assert.deepEqual(blocked.generation,{status:'blocked',reason:'api_limit',provider:'openai_api'});
+  assert.equal(apiProviderSelection('openai'),'openai');
+  assert.throws(()=>apiProviderSelection('unknown'),/api_provider_unsupported/);
+  assert.equal(createApiProvider('openai',{config,env:{},identity}),null);
 });
 test('byte-bound excerpting preserves original evidence and complete opening sentences',()=>{
   const c=candidate(),original=('This is a complete institutional evidence sentence with a bounded factual claim. ').repeat(100).trim();

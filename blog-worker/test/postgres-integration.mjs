@@ -14,6 +14,7 @@ import {Store,migrate} from '../src/store.mjs';
 import {tick} from '../src/worker.mjs';
 import {supplyStatus} from '../src/supply.mjs';
 import {openAIProvider} from '../src/provider.mjs';
+import {createApiProvider} from '../src/api-provider.mjs';
 import {loadCms} from './cms-harness.mjs';
 import {dossierFixture} from './corroboration-fixture.mjs';
 import {assessDossier,dossierHash,quoteUnits,resolveComparisonQuotes} from '../src/corroboration.mjs';
@@ -1734,8 +1735,8 @@ try{
     const [ledger]=await admin`select sum(charged_micro_usd)::int charged,count(*) filter(where state<>'confirmed')::int pending from blog_worker.attempt where provider='openai_api'`;
     assert.equal(ledger.charged,4997700);assert.equal(ledger.pending,0);assert.equal((await store.summary()).control.paused,false);
   });
-  await check('all thirty stages recover through free API when Google capacity is unavailable, with ten credited native publication receipts',async()=>{
-    await reset();await operator.attestSubscription(subscription());await operator.attestGrant(cappedGrant(),identity);await authorizePublication();
+  await check('API-only mode completes thirty stages with ten credited native publication receipts and no Google access',async()=>{
+    await reset();await operator.attestGrant(cappedGrant(),identity);await authorizePublication();
     const focus={...hybridPolicy,editorial_focus:FOCUSED_EDITORIAL_PLAN};
     const freeConfig={...apiConfig,schema_version:2,comparison_enabled:true,image_enabled:true,image_model_id:'gpt-image-2.5-flare-2026-09-08',image_quality:'low'};
     const imgPrice={...imagePrice(),model:freeConfig.image_model_id,quality:'low'};
@@ -1746,26 +1747,26 @@ try{
       d.documents=d.documents.map(v=>({...v,url:v.url+'reliable'+serial,origin_url:v.origin_url+'reliable'+serial}));
       await admin`insert into blog_worker.dossier_version(candidate_id,revision,document,document_hash,assessment,actor_id,source_hash,change_reason) values(${c.id},1,${admin.json(d)},${dossierHash(d)},${admin.json(assessDossier(d))},'test-editor',${c.evidence_hash},'Synthetic reliable pipeline fixture')`;
     }
-    const google=async()=>{googleCalls++;assert.fail('Google quota must reject before a metered dispatch');};
-    google.preflight=async()=>{const {fail}=await import('../src/policy.mjs');fail('google_quota_low');};
-    const api=openAIProvider({apiKey:'sk-synthetic-not-a-real-key',identity,fetcher:async(url,request)=>{
+    const google=async()=>{googleCalls++;assert.fail('The API path does not access Google');};
+    const config={policy:focus,sources:[],catalog:[apiPrice(),imgPrice],openai:freeConfig};
+    const api=createApiProvider('openai',{config,env:{OPENAI_API_KEY:'sk-synthetic-not-a-real-key'},identity,fetcher:async(url,request)=>{
       apiCalls++;const body=JSON.parse(request.body);
       if(url.endsWith('/images/generations'))return new Response(JSON.stringify({model:body.model,data:[{b64_json:publicationImage.toString('base64')}],usage:{input_tokens:150,output_tokens:400,total_tokens:550,input_tokens_details:{text_tokens:150,image_tokens:0}}}));
       let text=googleCompleted.text;
       if(body.text.format.name==='editorial_comparison')text=JSON.stringify({claims:dossierFixture(1).claims});
       return response({...completion(text),model:'gpt-6-luna'});
     }});
-    const config={policy:focus,sources:[],catalog:[apiPrice(),imgPrice],openai:freeConfig};
     const worker=workerWithFilledReserve({preparedDossiersOnly:true});
-    for(let i=0;i<30;i++)await tick({store:worker,identity,provider:google,apiProvider:api,config});
+    worker.revalidateGoogleAccess=google;
+    for(let i=0;i<30;i++)await tick({store:worker,identity,provider:google,api,apiSelection:'openai',config});
     assert.equal(googleCalls,0);assert.equal(apiCalls,30);
     assert.equal((await store.productionUsage()).reduce((n,r)=>n+r.day,0),10);
     assert.equal((await admin`select count(*)::int n from blog_worker.publication_receipt`)[0].n,10);
     assert.equal((await admin`select count(*)::int n from public.blog_post where cover_media_id is not null and status='scheduled'`)[0].n,10);
     const [ledger]=await admin`select count(*)::int n,bool_and(blog_worker.valid_generation_receipt(id)) valid,sum(charged_micro_usd)::int charged from blog_worker.attempt where candidate_id=any(${ids}::text[])`;
     assert.equal(ledger.n,30);assert.equal(ledger.valid,true);assert.ok(ledger.charged<250000);
-    await store.syncPipeline({...config,openai_runtime_ready:true},identity);
     const dashboard=await loadCms(cmsClient,'lib/blog/pipeline.ts').getPipelineDashboard();
+    assert.equal(dashboard.control.snapshot.provider,'openai_api');
     assert.deepEqual(dashboard.control.snapshot.openai.operations,['text','comparison','image']);
     assert.equal(dashboard.production.reduce((n,r)=>n+r.complete,0),10);
     assert.equal((await store.summary()).control.paused,false);

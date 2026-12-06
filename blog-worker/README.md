@@ -2,7 +2,17 @@
 
 O worker monitora RSS aprovados e cria artigos e capas inicialmente privados. Quando a política horária está autorizada, ele agenda os novos artigos elegíveis automaticamente; os demais permanecem retidos. O painel `/admin/posts/pipeline` reúne fontes, pautas, comandos, evidências, consumo e revisão SEO/GEO. O administrador acompanha e pode intervir no editor; a política automática é instalada e autorizada separadamente.
 
-A geração principal usa o cliente oficial Antigravity com Google OAuth e assinatura elegível. `useG1Credits=false`, sem Gemini API ou Codex como runtime. O complemento opcional OpenAI usa somente a Responses API para redigir fatos já corroborados; comparação de fontes e capas permanecem Google. O CLI continua recusando substituir o pipeline principal pelo provedor legado de API. A distribuição mantém fontes, geração e complemento OpenAI desligados; contas e chaves reais ficam em configuração privada.
+### Geração por API
+
+O serviço Compose usa exclusivamente a API selecionada em `APOGEE_BLOG_API_PROVIDER`, exposta ao worker como `BLOG_API_PROVIDER`. A seleção padrão é `openai`. Em `openai-text.json`, habilite `enabled`, `comparison_enabled` e `image_enabled` para comparar fontes, redigir e gerar capas. A chave, organização, projeto e catálogo de preços verificados ficam na configuração privada do serviço. Execute `node src/cli.mjs check-openai-credits` no contêiner para verificar a autorização local sem chamar modelos. A distribuição mantém fontes e geração desativadas até a configuração operacional.
+
+Para trocar, registre o adaptador em `src/api-provider.mjs` e altere `APOGEE_BLOG_API_PROVIDER`. O adaptador reserva cada operação com a política financeira do provedor, despacha para seu endpoint e devolve o resultado e o consumo no formato aceito pelo worker. A comparação de fontes, a reserva editorial, a ordem de produção e o agendamento usam o mesmo fluxo. Ao integrar uma API com cobrança diferente, implemente a reserva, a conciliação e a validação dos recibos para esse provedor. O fluxo OpenAI aceita apenas seus próprios créditos e recibos. Um nome desconhecido interrompe a inicialização e uma credencial indisponível bloqueia a geração.
+
+As etapas exigem um dossiê atualizado com pelo menos 90% de corroboração, confirmação de todos os fatos críticos e capa válida. O worker repõe a reserva de 20 pautas nas proporções 8/6/6 e consome apenas o excedente. O agendamento continua limitado a dez publicações por dia, quatro de Tecnologia, três de IA e três de Negócios.
+
+### Configuração anterior com Google OAuth
+
+As seções abaixo descrevem a configuração histórica do cliente Antigravity e da antiga recuperação complementar. O serviço Compose por API não monta o cliente, o perfil nem o chaveiro dessa configuração.
 
 ### Créditos gratuitos, teto e retorno ao Google
 

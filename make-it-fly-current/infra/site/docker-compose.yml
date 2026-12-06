@@ -143,21 +143,18 @@ services:
       args:
         APOGEE_RELEASE_SHA: ${APOGEE_RELEASE_SHA:-local}
     image: apogee-blog-worker:${APOGEE_RELEASE_SHA:-local}
+    entrypoint: []
+    command: ["node", "src/cli.mjs", "run"]
     restart: unless-stopped
     init: true
     environment:
       BLOG_DATABASE_URL: ${BLOG_DATABASE_URL:-}
       BLOG_DATABASE_CA_CERT_FILE: /run/apogee/pgbouncer-ca.crt
-      BLOG_GOOGLE_CLI_PATH: /usr/local/bin/agy
-      BLOG_GOOGLE_CLI_SHA256: ${BLOG_GOOGLE_CLI_SHA256:-}
+      BLOG_API_PROVIDER: ${APOGEE_BLOG_API_PROVIDER:-openai}
       BLOG_CONFIG_DIR: /app/config
     volumes:
       - ${PGBOUNCER_CA_PATH:-/opt/apogee-membros/certs/server.crt}:/run/apogee/pgbouncer-ca.crt:ro
       - ${APOGEE_BLOG_CONFIG_PATH:-../../../blog-worker/config}:/app/config:ro
-      - ${APOGEE_BLOG_GOOGLE_CLI_PATH:-/opt/apogee-blog/bin/agy}:/usr/local/bin/agy:ro
-      # Native CLI profile AND encrypted Linux keyring persist across restarts.
-      - ${APOGEE_BLOG_GOOGLE_PROFILE_PATH:-/opt/apogee-blog/home}:/home/node
-      - ${APOGEE_BLOG_KEYRING_PASSWORD_PATH:-/opt/apogee-blog/secrets/keyring-password}:/run/apogee/keyring-password:ro
     depends_on:
       blog-db-proxy:
         condition: service_healthy

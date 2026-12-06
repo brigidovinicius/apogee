@@ -93,12 +93,14 @@ export async function collect({store,sources,download=getFeed,at=new Date()}) {
   }
   return stats;
 }
-export async function tick({store,config,identity,provider,apiProvider,download}) {
+export async function tick({store,config,identity,provider,apiProvider,api,apiSelection,download}) {
   validatePolicy(config.policy);validateSources(config.sources);
+  const apiOnly=!!apiSelection;
   await store.recover();
-  const sources=store.syncPipeline?validateSources(await store.syncPipeline({...config,openai_runtime_ready:!!apiProvider},identity)):config.sources;
+  const sources=store.syncPipeline?validateSources(await store.syncPipeline({...config,openai_runtime_ready:apiOnly?!!api:!!apiProvider,
+    api_provider:apiOnly?api?.id??apiSelection:null},identity)):config.sources;
   let access;
-  if(config.policy.provider==='google_subscription'&&config.policy.generation_enabled&&config.policy.google_automatic_access_validation_enabled){
+  if(!apiOnly&&config.policy.provider==='google_subscription'&&config.policy.generation_enabled&&config.policy.google_automatic_access_validation_enabled){
     try{access=await store.revalidateGoogleAccess(config.policy,provider);}
     catch(error){access={status:'blocked',reason:error instanceof Blocked?error.code:'google_access_unavailable'};}
   }
@@ -111,12 +113,24 @@ export async function tick({store,config,identity,provider,apiProvider,download}
     if(command?.kind==='collect')return {collection,generation:{status:'idle'}};
     if(!config.policy.generation_enabled)return {collection,generation:{status:'blocked',reason:'generation_disabled'}};
     if(config.policy.operator_commands_only && !command)return {collection,generation:{status:'idle',reason:'waiting_for_editor'}};
-    if(!provider&&!apiProvider)return {collection,generation:{status:'blocked',reason:'credentials_missing'}};
-    const automaticGoogle=!command&&config.policy.provider==='google_subscription'&&!config.policy.operator_commands_only;
-    const protectReserve=automaticGoogle&&focusedEditorial(config.policy)&&!!store.editorialReserve;
+    if(apiOnly?!api:!provider&&!apiProvider)return {collection,generation:{status:'blocked',reason:'credentials_missing'}};
+    const automaticEditorial=!command&&(apiOnly||config.policy.provider==='google_subscription')&&!config.policy.operator_commands_only;
+    const protectReserve=automaticEditorial&&focusedEditorial(config.policy)&&!!store.editorialReserve;
     const options={...config,sources,identity,candidateId:command?.candidate_id??null,protectReserve};
     async function perform(method){
       const kind=method==='reserveComparison'?'comparison':method==='reserveImage'?'image':'text';
+      if(apiOnly){
+        let reservation;
+        try{reservation=await api.reserve(store,method,options,kind);}
+        catch(error){
+          if(!(error instanceof Blocked))throw error;
+          if(!command&&options.candidateId&&error.code==='input_limit'&&store.deferAutomaticWork)await store.deferAutomaticWork(options.candidateId,error.code);
+          return {status:'blocked',reason:error.code,provider:api.id};
+        }
+        if(reservation.status!=='reserved')return reservation;
+        let result;try{result=await api.dispatch(reservation);}catch{result={outcome:'unknown'};}
+        return {...await store.finish(reservation,result),provider:api.id};
+      }
       const optional=options.candidateId&&config.openai?.enabled&&config.policy.provider==='google_subscription';
       const order=optional?(kind==='text'?['api','google']:['google','api']):['google'];
       let fallbackReason=null,fallbackFrom=null;
@@ -154,27 +168,30 @@ export async function tick({store,config,identity,provider,apiProvider,download}
     }
     const reserve=protectReserve?await store.editorialReserve():null;
     if(reserve)replenishmentDesks=desksToReplenish(reserve.stock);
-    let automatic=automaticGoogle&&store.nextAutomaticWork
-      ?await store.nextAutomaticWork(config.policy,{reserve,allowText:!replenishmentDesks?.length}):null;
-    if(!automatic&&automaticGoogle&&store.prepareAutomaticResearch&&(!reserve||replenishmentDesks.length)){
+    let automatic=automaticEditorial&&store.nextAutomaticWork
+      ?await store.nextAutomaticWork(config.policy,{reserve,allowText:!replenishmentDesks?.length,publicationReadyCovers:apiOnly}):null;
+    if(!automatic&&automaticEditorial&&store.prepareAutomaticResearch&&(!reserve||replenishmentDesks.length)){
       let researchPolicy=config.policy,googleResearchError=null;
-      try{if(store.checkResearchBudget)await store.checkResearchBudget(comparisonReservationPolicy(config.policy));}
+      try{
+        if(apiOnly){await api.checkResearch(store);researchPolicy=api.researchPolicy();}
+        else if(store.checkResearchBudget)await store.checkResearchBudget(comparisonReservationPolicy(config.policy));
+      }
       catch(error){
         if(!(error instanceof Blocked))throw error;
-        if(!GOOGLE_FALLBACK_REASONS.has(error.code))return {collection,research,generation:{status:'blocked',reason:error.code}};
+        if(apiOnly||!GOOGLE_FALLBACK_REASONS.has(error.code))return {collection,research,generation:{status:'blocked',reason:error.code}};
         googleResearchError=error;
       }
       // A supplementary source must not disappear merely because its full,
       // protected context fits the free API but not the Google transport.
       // Planning never reserves a request; both dispatches still recheck caps.
-      if(config.openai?.enabled&&config.openai.comparison_enabled&&apiProvider&&store.checkAPIResearchBudget){
+      if(!apiOnly&&config.openai?.enabled&&config.openai.comparison_enabled&&apiProvider&&store.checkAPIResearchBudget){
         try{await store.checkAPIResearchBudget(config,identity);researchPolicy=apiOperationPolicy(config.policy,config.openai,'comparison');}
         catch(apiError){if(!(apiError instanceof Blocked))throw apiError;if(googleResearchError)return {collection,research,generation:{status:'blocked',reason:apiError.code}};}
       }else if(googleResearchError)return {collection,research,generation:{status:'blocked',reason:googleResearchError.code}};
       if(storage.capture_allowed)research=await store.prepareAutomaticResearch(researchPolicy,{replenishmentDesks});
-      automatic=store.nextAutomaticWork?await store.nextAutomaticWork(config.policy,{reserve}):null;
+      automatic=store.nextAutomaticWork?await store.nextAutomaticWork(config.policy,{reserve,publicationReadyCovers:apiOnly}):null;
     }
-    if(automaticGoogle&&store.nextAutomaticWork&&!automatic){
+    if(automaticEditorial&&store.nextAutomaticWork&&!automatic){
       const reason=reserve&&replenishmentDesks.length?'editorial_reserve_refilling':'waiting_for_evidence';
       return {collection,research,generation:{status:'idle',reason}};
     }
@@ -191,7 +208,7 @@ export async function tick({store,config,identity,provider,apiProvider,download}
     // Spend the single public research cycle on a publishable dossier first.
     // Discovery remains model-free when budgets are held, but cannot suppress
     // cached comparisons or consume a second network cycle after research.
-    if(!command&&storage.capture_allowed&&config.policy.generation_enabled&&config.policy.provider==='google_subscription'
+    if(!command&&storage.capture_allowed&&config.policy.generation_enabled&&(apiOnly||config.policy.provider==='google_subscription')
       &&config.policy.automatic_explainers_enabled&&store.prepareRenewableResearch
       &&(!replenishmentDesks||replenishmentDesks.length)
       &&!research?.prepared&&!research?.requests&&['idle','blocked'].includes(generated.generation?.status)){
