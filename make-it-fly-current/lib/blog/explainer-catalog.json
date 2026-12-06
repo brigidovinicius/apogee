@@ -2114,5 +2114,214 @@
     ],
     "writing_brief": "Explique como as categorias de curto prazo ajudam a comparar recursos e obrigações. Evite tratar um índice isolado como garantia de pagamento ou indicar um valor universal.",
     "priority": true
+  },
+  {
+    "key": "http-compressao-negociacao-respostas",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como servidor e navegador negociam a compressão de uma resposta HTTP?",
+    "terms": [
+      "Accept-Encoding",
+      "Content-Encoding",
+      "compression",
+      "gzip",
+      "Brotli"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression",
+      "https://docs.cloud.google.com/cdn/docs/dynamic-compression"
+    ],
+    "writing_brief": "Explique os cabeçalhos que anunciam e descrevem a compressão, e por que certos tipos de conteúdo comprimem melhor. Evite prometer economias fixas.",
+    "priority": true
+  },
+  {
+    "key": "cors-origem-preflight-navegador",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Quando o navegador consulta as permissões de origem antes de enviar uma requisição?",
+    "terms": [
+      "CORS",
+      "preflight",
+      "origin",
+      "OPTIONS",
+      "Access-Control-Allow-Origin"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+      "https://learn.microsoft.com/en-us/aspnet/core/security/cors?view=aspnetcore-11.0"
+    ],
+    "writing_brief": "Explique de forma defensiva o papel do navegador, a consulta preflight quando exigida e os cabeçalhos de autorização do servidor. Restrinja ao comportamento do padrão, sem instruções para contornar controles.",
+    "priority": true
+  },
+  {
+    "key": "conteiner-sondas-inicializacao-vida",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como sondas ajudam a distinguir um contêiner iniciando de um contêiner travado?",
+    "terms": [
+      "startup probe",
+      "liveness probe",
+      "restart",
+      "initialization",
+      "container"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/run/docs/configuring/healthchecks",
+      "https://learn.microsoft.com/en-us/azure/container-apps/health-probes"
+    ],
+    "writing_brief": "Diferencie a verificação de inicialização da verificação contínua de funcionamento. Use apenas o comportamento compartilhado, sem atribuir a ambas as plataformas os mesmos temporizadores.",
+    "priority": true
+  },
+  {
+    "key": "paginacao-apis-token-proxima-pagina",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como uma API indica a próxima página quando uma lista não cabe em uma resposta?",
+    "terms": [
+      "pagination",
+      "next page",
+      "page token",
+      "nextLink",
+      "list"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/storage/docs/paginate-results",
+      "https://learn.microsoft.com/en-us/graph/paging"
+    ],
+    "writing_brief": "Explique a entrega por páginas, o marcador fornecido pelo servidor e a condição de encerramento. Diferencie um marcador opaco e um link completo sem generalizar sintaxes.",
+    "priority": true
+  },
+  {
+    "key": "desvio-atributos-treino-inferencia",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como diferenças no cálculo de atributos entre treino e inferência afetam uma previsão?",
+    "terms": [
+      "skew",
+      "training",
+      "serving",
+      "feature",
+      "consistency"
+    ],
+    "urls": [
+      "https://developers.google.com/machine-learning/crash-course/production-ml-systems/monitoring",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/concept-what-is-managed-feature-store?view=azureml-api-2"
+    ],
+    "writing_brief": "Foque em diferenças no cálculo ou disponibilização dos mesmos atributos entre treino e inferência. Distinga isso de uma mudança real da população observada e use apenas mecanismos confirmados pelas duas fontes.",
+    "priority": true
+  },
+  {
+    "key": "atributos-historicos-vazamento-temporal",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Por que o treino deve usar os atributos que estavam disponíveis no momento da previsão?",
+    "terms": [
+      "point-in-time",
+      "timestamp",
+      "leakage",
+      "feature",
+      "historical"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-feature-time",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/offline-retrieval-point-in-time-join-concepts?view=azureml-api-2"
+    ],
+    "writing_brief": "Explique o recorte por tempo em dados históricos e como usar um valor futuro pode inflar a avaliação. Evite atribuir a mesma sintaxe aos dois exemplos.",
+    "priority": true
+  },
+  {
+    "key": "classificacao-imagens-multiplos-rotulos",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como saber se cada imagem de treino pode receber um rótulo ou vários?",
+    "terms": [
+      "multi-label",
+      "multilabel",
+      "single label",
+      "image classification",
+      "classes"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/image-data/classification/prepare-data",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/how-to-label-data?view=azureml-api-2"
+    ],
+    "writing_brief": "Use a diferença entre categorias mutuamente exclusivas e rótulos que podem coexistir na mesma imagem. Diferencie isso de identificar a posição de objetos.",
+    "priority": true
+  },
+  {
+    "key": "equipamentos-compra-aluguel-caixa",
+    "category": "negocios",
+    "subcategory": null,
+    "question": "O que comparar no caixa antes de comprar ou alugar um equipamento para a empresa?",
+    "terms": [
+      "lease",
+      "buy",
+      "upfront",
+      "payment",
+      "ownership"
+    ],
+    "urls": [
+      "https://business.gov.au/finance/leasing-or-buying-vehicles-and-equipment",
+      "https://www.bdc.ca/en/articles-tools/money-finance/get-financing/buy-lease-business-equipment"
+    ],
+    "writing_brief": "Compare desembolso inicial, pagamentos recorrentes, propriedade ao fim do uso e custo total, quando sustentado. Exclua orientações tributárias e regras locais de crédito.",
+    "priority": true
+  },
+  {
+    "key": "margem-bruta-custo-direto-vendas",
+    "category": "negocios",
+    "subcategory": null,
+    "question": "O que a margem bruta mostra sobre o custo direto de vender um produto?",
+    "terms": [
+      "gross profit",
+      "cost of goods sold",
+      "gross margin",
+      "sales",
+      "revenue"
+    ],
+    "urls": [
+      "https://business.gov.au/finance/financial-tools-and-templates/set-up-a-profit-and-loss-statement",
+      "https://www.bdc.ca/en/articles-tools/entrepreneur-toolkit/templates-business-guides/glossary/gross-margin"
+    ],
+    "writing_brief": "Explique a relação entre receita de vendas e custos diretos, separando lucro bruto de margem percentual se ambos forem apoiados. Exclua números de referência para setores.",
+    "priority": true
+  },
+  {
+    "key": "pesquisa-satisfacao-perguntas-clientes",
+    "category": "negocios",
+    "subcategory": "marketing",
+    "question": "Como formular perguntas para uma pesquisa de satisfação que ajude a melhorar o atendimento?",
+    "terms": [
+      "customer satisfaction",
+      "feedback",
+      "survey",
+      "customer",
+      "questions"
+    ],
+    "urls": [
+      "https://business.gov.au/people/customers/manage-customer-relationships",
+      "https://www.bdc.ca/en/articles-tools/marketing-sales-export/marketing/creating-questionnaire"
+    ],
+    "writing_brief": "Ligue a coleta de opiniões a uma decisão de melhoria e use apenas elementos comuns às fontes. Evite afirmar que uma pequena amostra representa toda a clientela.",
+    "priority": true
+  },
+  {
+    "key": "giro-estoque-vendas-capital-parado",
+    "category": "negocios",
+    "subcategory": null,
+    "question": "O que o giro do estoque ajuda a enxergar sobre itens que demoram a vender?",
+    "terms": [
+      "inventory turnover",
+      "stock",
+      "sold",
+      "cash",
+      "obsolete"
+    ],
+    "urls": [
+      "https://business.gov.au/products-and-services/inventory-management/manage-your-inventory",
+      "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/financial-ratios-4-ways-assess-business"
+    ],
+    "writing_brief": "Explique como observar a saída dos itens e identificar estoque parado. Use apenas relações confirmadas pelas fontes e não recomende um giro universal.",
+    "priority": true
   }
 ]
