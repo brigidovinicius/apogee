@@ -1,3 +1,4 @@
+import { isCnpqOfficialNotice, readCnpqOfficialNotice } from "./cnpq-official-notice";
 import { ingestJobSource } from "./ingest-jobs";
 import { jobBoard } from "./job-sources";
 import { FAPESP_SOURCE_ID, fapespPostingId } from "./fapesp-source";
@@ -149,12 +150,22 @@ async function ingestSource(
     const start = source.crawlLinkOffset ?? 0;
     let processed = 0;
     for (const item of eligibleItems.slice(start)) {
-      if (budget.remaining <= 0 || maxCandidates !== undefined && result.discovered.length >= maxCandidates) break;
+      if (budget.remaining < (isCnpqOfficialNotice(source, item.url) ? 2 : 1) || maxCandidates !== undefined && result.discovered.length >= maxCandidates) break;
       budget.remaining -= 1;
       processed += 1;
       try {
         const detail = await fetchOfficialResource(item.url, source);
         result.pagesChecked += 1;
+        if (isCnpqOfficialNotice(source, item.url)) {
+          const candidate = detail.finalUrl === item.url && /text\/html|application\/xhtml/i.test(detail.contentType)
+            ? await readCnpqOfficialNotice(detail.body.toString("utf8"), item.url, source, () => {
+              if (budget.remaining < 1) return false;
+              budget.remaining -= 1; result.pagesChecked += 1; return true;
+            }) : null;
+          if (candidate) result.discovered.push(candidate);
+          else result.ignored += 1;
+          continue;
+        }
         const text = await detailText(detail.body, detail.contentType);
         if (!text) {
           result.ignored += 1;
@@ -231,7 +242,7 @@ async function runIngestion(options: OfficialSourceIngestionOptions = {}) {
     // one page budget, rather than repeating its URLs for a few records per cycle.
     const recheckLimit = cataloguePages
       ? budget.remaining >= cataloguePages * 2 ? 200 : 0
-      : Math.min(source.id === EVG_SOURCE_ID ? 6 : 2, Math.floor(Math.max(0, budget.remaining - 2) / (requiresBrazilEligibility(source) ? 2 : 1)));
+      : Math.min(source.id === EVG_SOURCE_ID ? 6 : 2, Math.floor(Math.max(0, budget.remaining - 2) / (requiresBrazilEligibility(source) || source.id === "cnpq-chamadas-abertas-2026" ? 2 : 1)));
     const rechecked = await recheckKnownOpportunities(source, recheckLimit, detailText, evgPolicy);
     budget.remaining -= rechecked.pagesChecked + rechecked.failed;
     const result = await ingestSource(source, budget, maxCandidates, evgPolicy);

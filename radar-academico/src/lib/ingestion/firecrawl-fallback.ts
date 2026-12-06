@@ -5,6 +5,19 @@ const htmlType = /^(?:text\/html|application\/xhtml\+xml)(?:\s*;|$)/i;
 const blockedText = /just a moment|attention required|access denied|acesso negado|verif(?:y|ying) (?:you are human|your browser)|captcha|acesso restrito|autentica[cç][aã]o necess[aá]ria/i;
 const responseLimit = 2 * 1024 * 1024;
 const jsonLimit = responseLimit * 3;
+const localRenderApi = "http://radar-firecrawl:3002/render";
+
+function renderApiEndpoint() {
+  const configured = process.env.RADAR_RENDER_API_URL ?? localRenderApi;
+  if (configured === "off") return null;
+  if (configured === localRenderApi) return localRenderApi;
+  try {
+    const url = new URL(configured);
+    return url.protocol === "https:" && !url.username && !url.password && !url.search && !url.hash ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 const approved: Readonly<Record<string, readonly string[]>> = sources;
 
 function htmlSignals(html: string) {
@@ -32,10 +45,11 @@ type BrowserFallbackInput = {
 };
 
 export async function renderIncompleteOfficialHtml(input: BrowserFallbackInput): Promise<Buffer | null> {
-  const token = process.env.RADAR_FIRECRAWL_TOKEN;
+  const endpoint = renderApiEndpoint();
+  const token = endpoint === localRenderApi ? process.env.RADAR_FIRECRAWL_TOKEN : process.env.RADAR_RENDER_API_TOKEN;
   const approvedUrls = Object.hasOwn(approved, input.sourceId) ? approved[input.sourceId] : [];
   const url = new URL(input.url);
-  if (!token || !approvedUrls.includes(input.url) || !htmlType.test(input.contentType)
+  if (!endpoint || !token || !approvedUrls.includes(input.url) || !htmlType.test(input.contentType)
       || input.body.byteLength > responseLimit || !input.robotsAllows(url.href)) return null;
 
   const { $, needsBrowser, blocked } = htmlSignals(input.body.toString("utf8"));
@@ -55,7 +69,7 @@ export async function renderIncompleteOfficialHtml(input: BrowserFallbackInput):
   let result = "unavailable";
   try {
     await input.waitForRateLimit();
-    const response = await fetch("http://radar-firecrawl:3002/render", {
+    const response = await fetch(endpoint, {
       method: "POST", redirect: "error", signal: AbortSignal.timeout(27_000),
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify({ url: url.href, resources: [...resources] }),

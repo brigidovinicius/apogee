@@ -2,6 +2,8 @@ services:
   web:
     environment:
       RADAR_FIRECRAWL_TOKEN: ${RADAR_FIRECRAWL_TOKEN:?configure the private Firecrawl token}
+      RADAR_RENDER_API_URL: ${RADAR_RENDER_API_URL:-http://radar-firecrawl:3002/render}
+      RADAR_RENDER_API_TOKEN: ${RADAR_RENDER_API_TOKEN:-}
     networks:
       firecrawl: {}
 

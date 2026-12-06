@@ -147,7 +147,7 @@ export async function saveDiscoveryLeads(targetId: string, leads: { url: string;
 /** Re-evaluation is audited and never revives a dismissal or an active lease. */
 export async function requeueDiscoveryLeads(client: PoolClient, options: {
   leadId?: string; targetId?: string;
-  reason: "manual_recheck" | "configuration_changed" | "rediscovered";
+  reason: "manual_recheck" | "configuration_changed" | "page_changed" | "rediscovered";
 }) {
   if (Boolean(options.leadId) === Boolean(options.targetId)) throw new Error("Escolha um link ou um alvo");
   const field = options.leadId ? "id" : "target_id";
@@ -157,9 +157,9 @@ export async function requeueDiscoveryLeads(client: PoolClient, options: {
          processing_attempts=0,processing_reason=null,processed_at=null,
          processing_lease_until=null,processing_lease_token=null
        where ${field}=$1 and status in ('new','reviewing') and processing_status in ('blocked','retry')
-         and ($2::text<>'rediscovered' or (processing_status='blocked'
+         and ($2::text not in ('rediscovered','page_changed') or (processing_status='blocked'
            and processing_reason is distinct from 'retry_exhausted'
-           and processed_at<=now()-interval '24 hours'))
+           and processed_at<=now()-case when $2::text='page_changed' then interval '72 hours' else interval '24 hours' end))
        returning id
      ) insert into ingestion_runs(started_at,finished_at,status,execution_metadata)
        select now(),now(),'skipped',jsonb_build_object('component','discovery-requeue','lead_id',id,'reason',$2::text)
@@ -185,5 +185,5 @@ export async function recordDiscoveryObservation(targetId: string, observation: 
   });
 }
 export async function recordDiscoveryObservationChanged(targetId: string) {
-  return withAdminTransaction(client => requeueDiscoveryLeads(client, { targetId, reason: "configuration_changed" }));
+  return withAdminTransaction(client => requeueDiscoveryLeads(client, { targetId, reason: "page_changed" }));
 }

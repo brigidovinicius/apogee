@@ -1,3 +1,4 @@
+import { isCnpqOfficialNotice, readCnpqOfficialNotice } from "@/lib/ingestion/cnpq-official-notice";
 import { sinterLeadAliases } from "@/lib/ingestion/normalize-sinter-discovery-20261030";
 import { fetchOfficialResource } from "@/lib/ingestion/fetch-source";
 import { normalizeOpportunity } from "@/lib/ingestion/normalize-opportunity";
@@ -72,6 +73,13 @@ export async function prepareLeadCandidate(lead: Lead, sources: OfficialSource[]
     if (source.listingUrls.includes(lead.url) || new URL(lead.url).pathname === "/") return { reason: "listing_or_ambiguous" };
     const resource = await fetchOfficialResource(lead.url, source, 2 * 1024 * 1024);
     if (!/text\/html|application\/xhtml/i.test(resource.contentType)) return { reason: "unsupported_content" };
+    if (isCnpqOfficialNotice(source, lead.url)) {
+      if (resource.finalUrl !== lead.url) return { reason: "source_changed" };
+      const verified = await readCnpqOfficialNotice(resource.body.toString("utf8"), lead.url, source);
+      if (!verified) return { reason: "application_route_unconfirmed" };
+      const issue = publicationIssue(verified, source);
+      return issue ? { reason: issue } : { source, candidate: verified };
+    }
     const article = singleOpportunityArticle(resource.body.toString("utf8"));
     if (!article) return { reason: "detail_layout_unrecognized" };
     candidate = normalizeOpportunity({ ...article, url: lead.url, source });

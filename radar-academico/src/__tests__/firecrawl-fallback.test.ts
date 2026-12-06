@@ -60,3 +60,19 @@ describe("Firecrawl for an incomplete official HTML page", () => {
     expect((await renderIncompleteOfficialHtml({ ...input(), body: Buffer.from(shell + notice) }))?.toString()).toBe(html);
   });
 });
+
+it("can switch to a compatible HTTPS rendering API without sending the local service credential", async () => {
+  const alternate = "https://render.example.org/render";
+  vi.stubEnv("RADAR_FIRECRAWL_TOKEN", "local-only");
+  vi.stubEnv("RADAR_RENDER_API_URL", alternate);
+  vi.stubEnv("RADAR_RENDER_API_TOKEN", "alternate-only");
+  const endpoint = vi.fn(async () => Response.json({ engine: "local-browser", url, html: rendered }));
+  vi.stubGlobal("fetch", endpoint);
+  expect((await renderIncompleteOfficialHtml(input()))?.toString()).toBe(rendered);
+  expect(endpoint).toHaveBeenCalledExactlyOnceWith(alternate, expect.objectContaining({
+    headers: expect.objectContaining({ authorization: "Bearer alternate-only" }),
+  }));
+  vi.stubEnv("RADAR_RENDER_API_URL", "off");
+  expect(await renderIncompleteOfficialHtml(input())).toBeNull();
+  expect(endpoint).toHaveBeenCalledOnce();
+});

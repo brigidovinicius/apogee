@@ -24,11 +24,13 @@ export async function POST(request: Request) {
   const maxCandidates = Number(search.get("maxCandidates") ?? "10");
   // Operator backlog runs use the same authentication and bounded, leased
   // processor as the scheduler, without re-running unrelated source crawls.
-  if (search.has("leadsOnly")) {
-    if (search.get("leadsOnly") !== "1" || sourceId || search.has("maxPages") || search.has("maxCandidates")) {
+  if (search.has("leadsOnly") || search.has("leadId")) {
+    const leadId = search.get("leadId");
+    if (search.get("leadsOnly") !== "1" || sourceId || search.has("maxPages") || search.has("maxCandidates") ||
+        leadId !== null && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(leadId)) {
       return Response.json({ error: "Parâmetros de ingestão inválidos" }, { status: 400 });
     }
-    try { return Response.json({ leadProcessing: await runScheduledLeadProcessing(processingDeadline) }); }
+    try { return Response.json({ leadProcessing: await runScheduledLeadProcessing(processingDeadline, leadId ?? undefined) }); }
     catch { return Response.json({ error: "Falha no processamento de links" }, { status: 500 }); }
   }
   if (!sourceId) {

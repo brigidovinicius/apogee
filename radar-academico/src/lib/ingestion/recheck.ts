@@ -1,3 +1,4 @@
+import { isCnpqOfficialNotice, readCnpqOfficialNotice } from "./cnpq-official-notice";
 import { withAdminTransaction } from "@/lib/db/client";
 import { fetchOfficialResource } from "./fetch-source";
 import { normalizeOpportunity } from "./normalize-opportunity";
@@ -112,6 +113,13 @@ export async function recheckKnownOpportunities(source: OfficialSource, limit: n
         if (!response) {
           terminalStatus = "closed";
           statusEvidence = "O anúncio foi retirado do portal oficial de vagas da Amazon.";
+        } else if (isCnpqOfficialNotice(source, row.source_page_url)) {
+          if (!terminalStatus && response.finalUrl === row.source_page_url && /text\/html|application\/xhtml/i.test(response.contentType)) {
+            candidate = await readCnpqOfficialNotice(response.body.toString("utf8"), row.source_page_url, source, () => {
+              pagesChecked += 1; return true;
+            });
+          }
+          if (!candidate && !terminalStatus) throw new Error("Evidência da chamada CNPq não confirmada");
         } else if (amazon) {
           candidate = normalizeAmazonInternship(response.body.toString("utf8"), response.finalUrl ?? row.source_page_url, source);
           if (!candidate && !terminalStatus) throw new Error("Candidatura do estágio não pôde ser confirmada");

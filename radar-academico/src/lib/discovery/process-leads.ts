@@ -53,7 +53,7 @@ export function leadRetryDelayMinutes(attempt: number) {
   return Math.min(24 * 60, 60 * 2 ** Math.max(0, attempt - 1));
 }
 
-export async function claimDueDiscoveryLeads(limit = 2, excludedTargets: string[] = [], preferReevaluation = false, preferFresh = false): Promise<ProcessingLead[]> {
+export async function claimDueDiscoveryLeads(limit = 2, excludedTargets: string[] = [], preferReevaluation = false, preferFresh = false, leadId?: string): Promise<ProcessingLead[]> {
   const batchSize = Number.isInteger(limit) && limit >= 1 && limit <= 2 ? limit : 2;
   return withAdminTransaction(async (client) => {
     await client.query(
@@ -61,10 +61,11 @@ export async function claimDueDiscoveryLeads(limit = 2, excludedTargets: string[
          update discovery_leads set processing_status='blocked',processing_reason='retry_exhausted',processed_at=now(),
            processing_lease_until=null,processing_lease_token=null
          where processing_status='processing' and processing_lease_until<=now() and processing_attempts >= $1
+           and ($2::uuid is null or id=$2)
          returning processing_run_id
        ) update ingestion_runs set status='failed',finished_at=now(),items_failed=1,error_summary='retry_exhausted',
          execution_metadata=execution_metadata || '{"reason":"retry_exhausted","outcome":"blocked"}'::jsonb
-         where id in (select processing_run_id from exhausted) and status='running'`, [MAX_ATTEMPTS]);
+         where id in (select processing_run_id from exhausted) and status='running'`, [MAX_ATTEMPTS, leadId ?? null]);
     const { rows } = await client.query<ProcessingLead & { previous_run_id: string | null }>(
       `with due as (
          select lead.id,lead.processing_run_id as previous_run_id,
@@ -75,10 +76,13 @@ export async function claimDueDiscoveryLeads(limit = 2, excludedTargets: string[
          left join discovery_priority_hints advice on advice.lead_id=lead.id and advice.expires_at>now()
            and advice.lead_url=lead.url and advice.lead_title=lead.title and advice.target_url=target.official_url
          where lead.status in ('new','reviewing')
-           and not (lead.target_id=any($4::text[]))
+           and (not (lead.target_id=any($4::text[])) or (not $6 and lead.processing_status='pending'
+             and lead.processing_attempts=0 and lead.processing_run_id is null
+             and lead.first_seen_at>=now()-interval '72 hours'))
            and target.enabled and target.official_verified_at is not null and target.official_verified_url=target.official_url
-           and lead.processing_attempts < $1
-           and ((lead.processing_status in ('pending','retry') and lead.processing_next_at<=now())
+           and (($10::uuid is not null and lead.id=$10 and lead.processing_status in ('blocked','retry','pending'))
+             or ($10::uuid is null and lead.processing_attempts < $1
+             and ((lead.processing_status in ('pending','retry') and lead.processing_next_at<=now())
              or (lead.processing_status='processing' and lead.processing_lease_until<=now())
              or (lead.processing_status='blocked' and (lead.processing_reason in
                  ('scope_unverified','candidate_unconfirmed','detail_layout_unrecognized','invalid_deadline','source_authority_unverified','listing_or_ambiguous','unsupported_content')
@@ -106,8 +110,10 @@ export async function claimDueDiscoveryLeads(limit = 2, excludedTargets: string[
                and target.id='xlsx-20261014-001-ufsc' and target.organizer='UFSC'
                and target.official_url in ('https://noticias.ufsc.br','https://noticias.ufsc.br/') and lead.url=$9
                and not exists(select 1 from ingestion_runs run where run.discovery_lead_id=lead.id
-                 and run.execution_metadata->>'ufsc_admission_checked'='true')))
-         order by case when (lead.processing_status='blocked' or coalesce(lead.processing_reason='processing_budget_exhausted',false))=$6 then 0 else 1 end,
+                 and run.execution_metadata->>'ufsc_admission_checked'='true')))))
+         order by case when not $6 and lead.processing_status='pending' and lead.processing_attempts=0
+           and lead.first_seen_at>=now()-interval '72 hours' and lead.processing_run_id is null then 0 else 1 end,
+           case when (lead.processing_status='blocked' or coalesce(lead.processing_reason='processing_budget_exhausted',false))=$6 then 0 else 1 end,
            case when $7 and lead.processing_status='pending' and lead.first_seen_at>=now()-interval '30 hours'
              and length(lead.title)>=20 and lead.excerpt ~* $8 then 0 else 1 end,
            case when $7 then lead.first_seen_at end desc,
@@ -121,11 +127,11 @@ export async function claimDueDiscoveryLeads(limit = 2, excludedTargets: string[
          limit $3 for update of lead skip locked
        ) update discovery_leads lead set processing_status='processing',
          processing_lease_until=now()+interval '10 minutes',processing_lease_token=$2,
-         processing_attempts=lead.processing_attempts+1,processing_reason=null
+         processing_attempts=case when $10::uuid is not null then 1 else lead.processing_attempts+1 end,processing_reason=null
        from due where lead.id=due.id
        returning lead.*,due.target_official_url,due.target_verified_at,due.target_enabled,due.target_verified_url,
          due.target_name,due.target_organizer,due.target_priority,due.target_topics,due.previous_run_id`,
-      [MAX_ATTEMPTS, randomUUID(), batchSize, excludedTargets, CALL_PRIORITY_PATTERN, preferReevaluation, preferFresh, PUBLIC_EVENT_ACCESS_PATTERN, UFSC_PPGRGV_ADMISSION_URL],
+      [MAX_ATTEMPTS, randomUUID(), batchSize, excludedTargets, CALL_PRIORITY_PATTERN, preferReevaluation, preferFresh, PUBLIC_EVENT_ACCESS_PATTERN, UFSC_PPGRGV_ADMISSION_URL, leadId ?? null],
     );
     for (const lead of rows) {
       if (lead.previous_run_id) await client.query(
@@ -135,7 +141,7 @@ export async function claimDueDiscoveryLeads(limit = 2, excludedTargets: string[
       const run = await client.query<{ id: string }>(
         `insert into ingestion_runs(started_at,status,execution_metadata) values(now(),'running',$1) returning id`,
         [{ component: "discovery-lead", lead_id: lead.id, attempt: lead.processing_attempts, lease_token: lead.processing_lease_token,
-          source_expansion_version: 10, processing_policy_version: 2,
+          source_expansion_version: 10, processing_policy_version: 3, ...(leadId ? { requested_reprocessing: true } : {}),
           ...(lead.url === UFSC_PPGRGV_ADMISSION_URL ? { ufsc_admission_checked: true } : {}) }],
       );
       lead.processing_run_id = run.rows[0].id;
@@ -277,7 +283,7 @@ export async function finishDiscoveryLead(lead: ProcessingLead, prepared: Prepar
   });
 }
 
-export async function runScheduledLeadProcessing(parentDeadline = Infinity) {
+export async function runScheduledLeadProcessing(parentDeadline = Infinity, leadId?: string) {
   const started = Date.now();
   const hardDeadline = Math.min(started + 185_000, parentDeadline);
   const roundTargets = new Set<string>();
@@ -285,15 +291,14 @@ export async function runScheduledLeadProcessing(parentDeadline = Infinity) {
   const report = { leadsChecked: 0, sourcesRegistered: 0, created: 0, updated: 0, published: 0, blocked: 0, retried: 0, deferred: 0, ignored: 0, leaseLost: 0, failed: 0, reasons: {} as Record<string, number> };
   // Stop starting work after 90 seconds; reserve a full 90-second chain plus
   // claim overhead before leasing. The final candidate may finish afterwards.
-  while (report.leadsChecked < 24 && Date.now() - started < 90_000 && hardDeadline - Date.now() >= 95_000) {
-    // Give evidenced, time-sensitive new announcements one slot before
-    // re-evaluating historical links from the same organizer.
+  while (report.leadsChecked < (leadId ? 1 : 24) && Date.now() - started < 90_000 && hardDeadline - Date.now() >= 95_000) {
+    // Three slots prioritize unseen links. One keeps previously blocked links moving.
     const preferFresh = report.leadsChecked % 4 === 0;
     const preferReevaluation = report.leadsChecked % 4 === 1;
-    let [lead] = await claimDueDiscoveryLeads(1, [...roundTargets], preferReevaluation, preferFresh);
+    let [lead] = await claimDueDiscoveryLeads(1, [...roundTargets], preferReevaluation, preferFresh, leadId);
     if (!lead && roundTargets.size) {
       roundTargets.clear();
-      [lead] = await claimDueDiscoveryLeads(1, [], preferReevaluation, preferFresh);
+      [lead] = await claimDueDiscoveryLeads(1, [], preferReevaluation, preferFresh, leadId);
     }
     if (!lead) break;
     roundTargets.add(lead.target_id);

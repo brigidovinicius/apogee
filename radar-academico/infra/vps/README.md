@@ -72,8 +72,8 @@ As migrações `0005_courses_national_scope.sql`, `0006_crawl_progress.sql`,
 cursos, execução da coleta, catálogo ao vivo e as sete categorias de navegação.
 `0009_discovery_watchlist.sql` adiciona um banco privado de páginas observadas,
 links candidatos e edições anuais. O scheduler existente na VPS os consulta
-diariamente sem GitHub Actions agendado, serviço externo pago ou publicação
-automática dos candidatos. O painel `/admin/descoberta` permite cadastrar novas
+continuamente, com publicação automática dos candidatos depois da validação
+da fonte, do prazo e das condições de inscrição. O painel `/admin/descoberta` permite cadastrar novas
 páginas e acompanhar a agenda; novas páginas começam pausadas.
 `0010_discovery_official_audit.sql` registra a conferência das páginas oficiais
 da curadoria inicial e pausa qualquer alvo sem revisão. O banco rejeita ativar
@@ -104,3 +104,20 @@ Para ativar, confirmar a conta **Free** do Resend e o domínio remetente, manter
 Antes de cada implantação: backup com checksum e restauração isolada; deploy da Apogee compatível antes de liberar eventos sem prazo no Radar; migração aditiva e imagem no mesmo SHA. Validar o catálogo comum e o ciclo subscribe → confirmação → mudança → cancelamento. Se envio estiver desativado, a API rejeita novos cadastros e a UI informa que os avisos estão em preparação, sem prometer envio.
 
 Rollback: desativar `RADAR_ALERTS_ENABLED`, pausar scheduler e voltar à imagem anterior. Preservar as novas tabelas/fila e a migração aditiva. A versão antiga da Apogee não aceita `not_informed`; desativar fontes novas com essa modalidade antes de reverter o consumidor. Não restaurar um dump sobre inscrições ou oportunidades novas sem reconciliação.
+
+## Descoberta diária, reprocessamento e troca da API
+
+O scheduler roda continuamente. Em três de cada quatro posições de um lote, links inéditos das últimas 72 horas têm prioridade. A posição restante permite reavaliar links já bloqueados. Uma mudança na página de listagem só reabre automaticamente um bloqueio que tenha sido processado há pelo menos 72 horas. O processamento de uma ficha pode resultar em publicação, atualização, bloqueio ou nova tentativa.
+
+Para reprocessar uma ficha de descoberta, chame a API interna com a credencial do cron e o identificador do link. A chamada usa o mesmo coletor e a mesma validação do scheduler.
+
+```text
+POST /api/cron/ingest-official-sources?leadsOnly=1&leadId=<UUID>
+Authorization: Bearer <credencial do cron>
+```
+
+No CNPq, o Radar compara a página oficial com o edital PDF vinculado à mesma chamada. Para publicar, verifica o número do edital, o prazo de submissão, o horário de Brasília, a elegibilidade e as instruções da Plataforma Integrada Carlos Chagas.
+
+A coleta consulta a fonte oficial diretamente. A sobreposição `firecrawl.compose.yml` usa a API local de renderização apenas para páginas autorizadas que dependem de JavaScript. Configure `RADAR_RENDER_API_URL` no arquivo de ambiente protegido para escolher entre a API local (`http://radar-firecrawl:3002/render`), a coleta direta (`off`) e um endpoint HTTPS compatível. Para um endpoint alternativo, defina o token separado `RADAR_RENDER_API_TOKEN`. O contrato recebe `{url, resources}` via POST e devolve `{url, engine: "local-browser", html}`. Recrie apenas o serviço `web` para aplicar a configuração. Se a API estiver indisponível ou devolver uma resposta inválida, o Radar conserva a resposta direta. A rotina de publicação exige evidência oficial para cada oportunidade.
+
+Para conferir a rotina diária, compare os horários de criação, publicação e rechecagem no banco com o log do scheduler. O contador legado `published` também soma atualizações de fichas válidas.

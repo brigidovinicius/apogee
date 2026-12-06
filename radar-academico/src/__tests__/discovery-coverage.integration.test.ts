@@ -445,3 +445,17 @@ it('prioritizes recent event access evidence in the fresh slot while preserving 
   const [nextFresh] = await claimDueDiscoveryLeads(1, [], false, true);
   expect(nextFresh.url).toBe(parent + 'chamada-nova');
 });
+
+it('prioritizes first attempts in the discovery lane and supports a targeted retry', async () => {
+  const historical = parent + 'chamada-antiga';
+  const fresh = parent + 'chamada-inedita';
+  const { rows } = await state.db!.query<{ id: string }>(`
+    insert into discovery_leads(target_id,url,title,first_seen_at,processing_status,processing_attempts,processing_reason)
+    values ($1,$2,'Chamada antiga de pesquisa',now()-interval '5 days','blocked',4,'invalid_deadline'),
+           ($1,$3,'Chamada inédita de pesquisa',now(),'pending',0,null)
+    returning id`, [target, historical, fresh]);
+  expect((await claimDueDiscoveryLeads(1, [target]))[0]?.url).toBe(fresh);
+  const [retry] = await claimDueDiscoveryLeads(1, [], false, false, rows[0].id);
+  expect(retry).toMatchObject({ url: historical, processing_attempts: 1 });
+  expect(await claimDueDiscoveryLeads(1, [], false, false, rows[0].id)).toEqual([]);
+});
