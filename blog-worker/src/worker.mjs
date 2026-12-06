@@ -168,8 +168,9 @@ export async function tick({store,config,identity,provider,apiProvider,api,apiSe
     }
     const reserve=protectReserve?await store.editorialReserve():null;
     if(reserve)replenishmentDesks=desksToReplenish(reserve.stock);
+    const workOptions={reserve,publicationReadyCovers:apiOnly,preferNews:apiOnly};
     let automatic=automaticEditorial&&store.nextAutomaticWork
-      ?await store.nextAutomaticWork(config.policy,{reserve,allowText:!replenishmentDesks?.length,publicationReadyCovers:apiOnly}):null;
+      ?await store.nextAutomaticWork(config.policy,{...workOptions,allowText:!replenishmentDesks?.length}):null;
     if(!automatic&&automaticEditorial&&store.prepareAutomaticResearch&&(!reserve||replenishmentDesks.length)){
       let researchPolicy=config.policy,googleResearchError=null;
       try{
@@ -188,8 +189,8 @@ export async function tick({store,config,identity,provider,apiProvider,api,apiSe
         try{await store.checkAPIResearchBudget(config,identity);researchPolicy=apiOperationPolicy(config.policy,config.openai,'comparison');}
         catch(apiError){if(!(apiError instanceof Blocked))throw apiError;if(googleResearchError)return {collection,research,generation:{status:'blocked',reason:apiError.code}};}
       }else if(googleResearchError)return {collection,research,generation:{status:'blocked',reason:googleResearchError.code}};
-      if(storage.capture_allowed)research=await store.prepareAutomaticResearch(researchPolicy,{replenishmentDesks});
-      automatic=store.nextAutomaticWork?await store.nextAutomaticWork(config.policy,{reserve,publicationReadyCovers:apiOnly}):null;
+      if(storage.capture_allowed)research=await store.prepareAutomaticResearch(researchPolicy,{replenishmentDesks,preferNews:apiOnly});
+      automatic=store.nextAutomaticWork?await store.nextAutomaticWork(config.policy,workOptions):null;
     }
     if(automaticEditorial&&store.nextAutomaticWork&&!automatic){
       const reason=reserve&&replenishmentDesks.length?'editorial_reserve_refilling':'waiting_for_evidence';

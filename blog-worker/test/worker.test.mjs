@@ -71,10 +71,12 @@ test('API-only mode replenishes through its adapter without Google quota or a CL
     editorialReserve:async()=>({stock,topics:[]}),
     nextAutomaticWork:async(_policy,options)=>{
       assert.equal(options.publicationReadyCovers,true);
+      assert.equal(options.preferNews,true);
       return prepared?{method:'reserveComparison',candidateId:'new-topic'}:null;
     },
-    prepareAutomaticResearch:async(policy,{replenishmentDesks})=>{
+    prepareAutomaticResearch:async(policy,{replenishmentDesks,preferNews})=>{
       assert.equal(policy.provider,'openai_api');
+      assert.equal(preferNews,true);
       assert.deepEqual(replenishmentDesks,['tecnologia','ia','negocios']);
       prepared=true;
       return {prepared:1};

@@ -12,6 +12,8 @@ As etapas exigem um dossiê atualizado com pelo menos 90% de corroboração, con
 
 Quando faltar estoque, o modo por API pode reavaliar uma vez um explicativo recente que já tinha sido aprovado e ainda aguarda redação. A reavaliação exige que todas as fontes sigam autorizadas, preserva os fatos críticos e registra um novo recibo de comparação. Uma comparação antiga não volta à reserva por si só.
 
+O modo por API prioriza notícias de Tecnologia, IA e Negócios na captação para a reserva e na escolha do próximo artigo. Uma rodada sem evidência independente dá espaço aos explicativos na rodada seguinte para manter a disponibilidade por editoria.
+
 ### Configuração anterior com Google OAuth
 
 As seções abaixo descrevem a configuração histórica do cliente Antigravity e da antiga recuperação complementar. O serviço Compose por API não monta o cliente, o perfil nem o chaveiro dessa configuração.
