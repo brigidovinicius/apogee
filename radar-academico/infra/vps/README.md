@@ -107,7 +107,7 @@ Rollback: desativar `RADAR_ALERTS_ENABLED`, pausar scheduler e voltar à imagem 
 
 ## Descoberta diária, reprocessamento e troca da API
 
-O scheduler roda continuamente. Em três de cada quatro posições de um lote, links inéditos das últimas 72 horas têm prioridade. A posição restante permite reavaliar links já bloqueados. Uma mudança na página de listagem só reabre automaticamente um bloqueio que tenha sido processado há pelo menos 72 horas. O processamento de uma ficha pode resultar em publicação, atualização, bloqueio ou nova tentativa.
+O scheduler roda continuamente. Em três de cada quatro posições de um lote, links inéditos das últimas 72 horas têm prioridade. A posição restante permite reavaliar links já bloqueados. Mudanças nas páginas oficiais continuam acionando rechecagens. O processamento de uma ficha pode resultar em publicação, atualização, bloqueio ou nova tentativa.
 
 Para reprocessar uma ficha de descoberta, chame a API interna com a credencial do cron e o identificador do link. A chamada usa o mesmo coletor e a mesma validação do scheduler.
 
