@@ -59,7 +59,8 @@ async function main(env=process.env,args=process.argv.slice(2)) {
       }catch(error){state={component:'blog-worker',at:new Date().toISOString(),alive:false,reason:error instanceof Blocked?error.code:'internal_error'};}
       await heartbeat(file,state);console.log(JSON.stringify(state));
       if(command==='once'||stopped)break;
-      await new Promise(done=>{const timer=setTimeout(done,60000);wake=()=>{clearTimeout(timer);done();};});
+      const progressed=['comparison_ready','draft','cover_ready'].includes(state.generation?.status)||state.research?.prepared>0;
+      await new Promise(done=>{const timer=setTimeout(done,progressed?15000:60000);wake=()=>{clearTimeout(timer);done();};});
     }while(!stopped);}finally{for(const signal of ['SIGTERM','SIGINT'])process.off(signal,stop);}
   }finally{await sql.end({timeout:5});}
 }

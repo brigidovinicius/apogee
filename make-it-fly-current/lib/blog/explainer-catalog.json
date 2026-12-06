@@ -1887,5 +1887,232 @@
     ],
     "writing_brief": "RPO expressa a perda de dados tolerável em tempo e RTO expressa a demora aceitável para restaurar o serviço. Usar um exemplo simples com metas e testes de recuperação.",
     "priority": true
+  },
+  {
+    "key": "http-download-parcial-range",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como uma requisição HTTP Range permite retomar o download de um arquivo?",
+    "terms": [
+      "Range header",
+      "byte range",
+      "partial",
+      "resume"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests",
+      "https://docs.cloud.google.com/storage/docs/downloading-objects"
+    ],
+    "writing_brief": "Explique a solicitação de um intervalo de bytes e a retomada do download sem baixar novamente o arquivo inteiro. Delimite o suporte do servidor e os detalhes exclusivos de cada plataforma.",
+    "priority": true
+  },
+  {
+    "key": "armazenamento-regras-ciclo-de-vida",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como regras de ciclo de vida mudam a classe ou removem objetos de um armazenamento?",
+    "terms": [
+      "lifecycle policy",
+      "condition",
+      "tier",
+      "delete",
+      "age"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/storage/docs/lifecycle",
+      "https://learn.microsoft.com/en-us/azure/storage/blobs/lifecycle-management-overview"
+    ],
+    "writing_brief": "Explique a combinação de condições, como idade, com ações de transição de classe ou remoção. Distinga a regra aplicada automaticamente de um backup ou de uma decisão de retenção legal.",
+    "priority": true
+  },
+  {
+    "key": "armazenamento-redundancia-regional",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como a redundância geográfica muda a disponibilidade de dados quando uma região falha?",
+    "terms": [
+      "geographic",
+      "region",
+      "replication",
+      "redundancy",
+      "outage"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/storage/docs/availability-durability",
+      "https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy"
+    ],
+    "writing_brief": "Use apenas os princípios comuns sobre cópias em regiões separadas e indisponibilidade regional. Exclua promessas numéricas e ressalve as diferenças de replicação e recuperação de cada opção.",
+    "priority": true
+  },
+  {
+    "key": "rastreamento-distribuido-latencia",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como o rastreamento distribuído ajuda a localizar a etapa mais lenta de uma requisição?",
+    "terms": [
+      "distributed tracing",
+      "latency",
+      "span",
+      "requests",
+      "dependency"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/trace/docs/overview",
+      "https://learn.microsoft.com/en-us/previous-versions/azure/azure-monitor/app/classic-api"
+    ],
+    "writing_brief": "Responda sobre a ligação entre operações da mesma requisição, as dependências e a identificação de latência. Exclua passos e recursos exclusivos dos produtos.",
+    "priority": true
+  },
+  {
+    "key": "regularizacao-l2-pesos-grandes",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Por que a regularização L2 penaliza pesos grandes no treinamento de um modelo?",
+    "terms": [
+      "regularization",
+      "L2",
+      "penalize",
+      "complexity",
+      "overfitting"
+    ],
+    "urls": [
+      "https://developers.google.com/machine-learning/crash-course/overfitting/regularization",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/concept-manage-ml-pitfalls?view=azureml-api-2"
+    ],
+    "writing_brief": "Explique o acréscimo de uma penalidade à função de custo para limitar a complexidade e reduzir o risco de sobreajuste. Preserve as condições e evite prometer melhoria automática em todo conjunto de dados.",
+    "priority": true
+  },
+  {
+    "key": "classes-raras-reamostragem-pesos",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como a reamostragem ajuda um modelo a aprender com uma classe rara?",
+    "terms": [
+      "class imbalance",
+      "minority class",
+      "downsampling",
+      "resample",
+      "weight"
+    ],
+    "urls": [
+      "https://developers.google.com/machine-learning/crash-course/overfitting/imbalanced-datasets",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/concept-manage-ml-pitfalls?view=azureml-api-2"
+    ],
+    "writing_brief": "Explique a distribuição desigual de exemplos, a ideia de reamostragem e as diferenças entre aumentar a representação da classe rara e reduzir exemplos da classe majoritária.",
+    "priority": true
+  },
+  {
+    "key": "faixas-numericas-atributos-modelo",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Quando agrupar um atributo numérico em faixas ajuda a representar os dados de um modelo?",
+    "terms": [
+      "binning",
+      "buckets",
+      "continuous",
+      "discrete",
+      "ranges"
+    ],
+    "urls": [
+      "https://developers.google.com/machine-learning/crash-course/numerical-data/binning",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/component-reference/group-data-into-bins?view=azureml-api-2"
+    ],
+    "writing_brief": "Explique a transformação de valores contínuos em intervalos e a escolha de seus limites. Evite confundir agrupamento em faixas com normalização do valor original.",
+    "priority": true
+  },
+  {
+    "key": "florestas-aleatorias-agregacao-arvores",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como uma floresta aleatória combina decisões de várias árvores em uma previsão?",
+    "terms": [
+      "forest",
+      "decision trees",
+      "voting",
+      "ensemble",
+      "bagging"
+    ],
+    "urls": [
+      "https://developers.google.com/machine-learning/decision-forests/random-forests",
+      "https://learn.microsoft.com/en-us/azure/machine-learning/component-reference/two-class-decision-forest?view=azureml-api-2"
+    ],
+    "writing_brief": "Destaque a combinação de várias árvores e a agregação de previsões na classificação. Distinga a explicação do algoritmo das opções exclusivas de uma implementação.",
+    "priority": true
+  },
+  {
+    "key": "estoque-contagem-conciliacao-registros",
+    "category": "negocios",
+    "subcategory": null,
+    "question": "Como a contagem física revela diferenças entre o estoque real e o registro da empresa?",
+    "terms": [
+      "stocktake",
+      "inventory",
+      "count",
+      "records",
+      "physical"
+    ],
+    "urls": [
+      "https://business.gov.au/products-and-services/inventory-management/prepare-for-stocktake",
+      "https://www.bdc.ca/en/articles-tools/operations/inventory-management/inventory-monitoring-4-money-saving-tips"
+    ],
+    "writing_brief": "Explique o cruzamento entre contagem física e registros, a investigação de diferenças e o uso de contagens regulares. Exclua exigências fiscais ou trabalhistas de qualquer país.",
+    "priority": true
+  },
+  {
+    "key": "faturas-prazos-verificacao-empresas",
+    "category": "negocios",
+    "subcategory": null,
+    "question": "O que deixar claro na fatura para reduzir atrasos no pagamento de serviços?",
+    "terms": [
+      "payment terms",
+      "invoice",
+      "payment",
+      "due date",
+      "reminder"
+    ],
+    "urls": [
+      "https://business.gov.au/finance/payments-and-invoicing/payment-terms",
+      "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/collect-invoices-more-effectively"
+    ],
+    "writing_brief": "Limite aos controles operacionais comuns, como comunicar condições e vencimento cedo, enviar a fatura e acompanhar atrasos. Exclua recomendações jurídicas e regras locais de cobrança.",
+    "priority": true
+  },
+  {
+    "key": "capital-giro-intervalo-pagamentos",
+    "category": "negocios",
+    "subcategory": null,
+    "question": "Por que uma empresa precisa financiar o intervalo entre pagar fornecedores e receber dos clientes?",
+    "terms": [
+      "working capital",
+      "suppliers",
+      "cash flow",
+      "payment terms",
+      "customers"
+    ],
+    "urls": [
+      "https://business.gov.au/guide/guide-to-managing-cash-flow/",
+      "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/making-most-working-capital"
+    ],
+    "writing_brief": "Foque no intervalo operacional entre pagamentos e recebimentos e no efeito de estoque e prazo sobre a disponibilidade de caixa. Exclua conselho de crédito ou regra contábil local.",
+    "priority": true
+  },
+  {
+    "key": "liquidez-balanco-curto-prazo",
+    "category": "negocios",
+    "subcategory": null,
+    "question": "O que indicadores de liquidez ajudam a identificar sobre obrigações de curto prazo?",
+    "terms": [
+      "current assets",
+      "current liabilities",
+      "liquidity",
+      "current ratio",
+      "balance sheet"
+    ],
+    "urls": [
+      "https://business.gov.au/finance/financial-tools-and-templates/set-up-a-balance-sheet",
+      "https://www.bdc.ca/en/articles-tools/money-finance/manage-finances/financial-ratios-4-ways-assess-business"
+    ],
+    "writing_brief": "Explique como as categorias de curto prazo ajudam a comparar recursos e obrigações. Evite tratar um índice isolado como garantia de pagamento ou indicar um valor universal.",
+    "priority": true
   }
 ]
