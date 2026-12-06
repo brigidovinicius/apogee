@@ -1999,7 +1999,7 @@ try{
     assert.equal(JSON.parse(cli('status').stdout).usage.attempts,0);
     const credits=cli('check-openai-credits');assert.equal(credits.status,0);
     assert.deepEqual(JSON.parse(credits.stdout),{status:'credit_authorization_checked',eligible:false,reason:'benefit_unverified',
-      api_generation_active:false,active_provider:'google_subscription',provider_calls:0,key_configured:false,
+      api_generation_active:false,active_provider:'openai',provider_calls:0,key_configured:false,
       auto_recharge_enabled:false,paid_balance_fallback_enabled:false});
     assert.equal((await admin`select count(*)::int as count from blog_worker.attempt`)[0].count,0);
     const migration=cli('migrate');assert.equal(migration.status,1);assert.equal(JSON.parse(migration.stderr).reason,'explicit_execution_required');
