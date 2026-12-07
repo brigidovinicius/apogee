@@ -47,7 +47,6 @@ export async function EditorialHome() {
       <section className={styles.intro} aria-labelledby="home-title">
         <div className={styles.introHeading}>
           <h1 id="home-title">Uma comunidade para criar com IA.</h1>
-          <p className={styles.introLead}>Encontre oportunidades no Radar, consulte ofertas de parceiros e troque ideias com quem está construindo com IA.</p>
           <div className={styles.introActions}>
             <Link data-ap-button="primary" className={styles.heroPrimary} href={entryHref} prefetch={false}>{entryLabel}<ArrowUpRight aria-hidden="true" size={16} /></Link>
             <Link data-ap-button="secondary" className={styles.heroSecondary} href="#radar">Explorar o Radar</Link>
@@ -101,19 +100,14 @@ export async function EditorialHome() {
         </div>
       </section>
 
-      <section className={styles.community} aria-labelledby="home-community-title">
-        <div className={styles.communityCopy}>
-          <h2 data-ap-title="" id="home-community-title">Escolha como participar</h2>
-          <p>Comece com uma conta gratuita. Veja o que a assinatura anual inclui se precisar de acesso completo ao Radar.</p>
-          <Link className={styles.inlineAction} href="/comunidade#planos" prefetch={false}>Comparar os planos</Link>
-        </div>
-        <article className={styles.experience} aria-labelledby="home-experience-title">
+      <section className={styles.experienceSection} aria-labelledby="home-experience-title">
+        <div className={styles.experience}>
           <Image className={styles.eventArt} src="/brand/apogee-star.svg" alt="" width={703} height={870} sizes="100px" />
-          <div><p>Evento gratuito</p><h3 id="home-experience-title">Codex Community</h3>
+          <div><p>Evento gratuito</p><h2 id="home-experience-title">Codex Community</h2>
             <p>Um encontro para colocar a inteligência artificial em prática.</p>
             <Link href="/evento-openai" prefetch={false}>Conhecer o evento</Link>
           </div>
-        </article>
+        </div>
       </section>
     </main>
     <SiteFooter />
