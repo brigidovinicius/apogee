@@ -91,6 +91,15 @@ Espere o healthcheck retornar `healthy`. A validação HTTP confirma somente a d
 
 Se o novo container não ficar saudável, use a mesma sequência do passo 3 com o SHA anterior conhecido e validado, reconstruindo apenas `web`. Não altere banco, rede, DNS ou variáveis durante o rollback. Registre o SHA que falhou e o SHA restaurado.
 
+## Blog editorial às 10h em 7 de dezembro de 2026
+
+- A revisão `b51c772828ff29d1a51eca81f929d0609389104b` aplicou a migração 022 e ativou a publicação das dez matérias no mesmo horário, às 10h de Brasília. O backup do esquema editorial foi verificado com `pg_restore --list` e `sha256sum -c` antes da transação.
+- A revisão `84202f39e84a4d036c27316d32e8ce140fa8e9d0` acrescentou a reposição antecipada de 24 horas e o controle da janela de API até o envio. A implantação usou checkout destacado no SHA conferido, `docker build` e `docker compose up -d --no-deps --no-build --force-recreate blog-worker`. A inspeção confirmou o worker saudável e os demais contêineres do Compose preservados.
+- `npm test` verificou 212 casos e `npm run test:integration` verificou 112 casos em PostgreSQL temporário. O teste integrado confirma a publicação simultânea, o lote incompleto mantido em rascunho e duas execuções concorrentes com um único lote.
+- Para verificar a operação, compare os recibos de `blog_worker.publication_receipt` com as datas nas páginas públicas. Leia `blog_worker.control` para conferir a reserva 8/6/6. A captação de RSS e a exposição de artigos agendados funcionam fora da janela de geração entre 06h e 09h55. Pautas sem evidência corroborada, texto íntegro ou capa válida seguem retidas.
+- Às 07h57 de Brasília, o banco registrava dez recibos para as 10h de 7 de dezembro, com divisão 4/3/3 e uso exclusivo da API OpenAI nas três etapas. Os dez links ainda retornavam 404, conforme esperado antes da liberação. A reserva tinha 21 pautas aprovadas.
+- Às 10h16 de Brasília, os dez links respondiam HTTP 200 e todas as páginas exibiam a data de 7 de dezembro às 10h. A reserva seguia em 21 pautas, com oito de Tecnologia, sete de IA e seis de Negócios. A verificação do worker retornou `outside_api_generation_window` após o fechamento da janela.
+
 ## OAuth Google em modo de teste
 
 O Google OAuth do ambiente atual possui criação explícita de conta em `/membros/cadastro` e login em `/membros/entrar`. Enquanto o consentimento OAuth estiver como **Testando**, somente usuários adicionados à audiência de teste no Console Google conseguem concluir a autorização. A inclusão de usuários de teste e a publicação do consentimento são ações administrativas separadas do deploy e exigem confirmação própria.
