@@ -2646,5 +2646,138 @@
     ],
     "writing_brief": "Concentre a resposta nos sinais de criação bem-sucedida e de identificação do novo recurso. Separe as regras gerais das recomendações para APIs REST apresentadas pelas fontes.",
     "priority": true
+  },
+  {
+    "key": "http-if-modified-since-cache",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como o navegador verifica se um arquivo em cache ainda está atualizado?",
+    "terms": [
+      "If-Modified-Since",
+      "304",
+      "GET",
+      "modified",
+      "Last-Modified"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Modified-Since",
+      "https://learn.microsoft.com/en-us/rest/api/storageservices/specifying-conditional-headers-for-blob-service-operations"
+    ],
+    "writing_brief": "Explique a revalidação por data e a resposta sem corpo quando o recurso não mudou, se a condição se aplicar. Concentre nos GETs condicionais documentados pelas duas fontes.",
+    "priority": true
+  },
+  {
+    "key": "copias-incrementais-discos-cloud",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como um snapshot incremental aproveita dados de uma cópia anterior do disco?",
+    "terms": [
+      "incremental",
+      "snapshot",
+      "disk",
+      "changes",
+      "previous"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/compute/docs/disks/snapshots",
+      "https://learn.microsoft.com/en-us/azure/virtual-machines/disks-incremental-snapshots"
+    ],
+    "writing_brief": "Destaque que as cópias subsequentes registram alterações e ainda podem servir à recuperação conforme o produto. Exclua promessas numéricas, períodos de retenção ou detalhes exclusivos dos provedores.",
+    "priority": true
+  },
+  {
+    "key": "replica-leitura-atraso-postgres",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Por que uma réplica de leitura pode demorar para mostrar a gravação feita no PostgreSQL?",
+    "terms": [
+      "read replica",
+      "asynchronous",
+      "lag",
+      "primary",
+      "replication"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/sql/docs/postgres/replication",
+      "https://learn.microsoft.com/en-us/azure/postgresql/read-replica/concepts-read-replicas"
+    ],
+    "writing_brief": "Explique a réplica de leitura, a replicação assíncrona quando documentada e a consequência do atraso entre banco primário e réplica. Exclua passos de operação exclusivos.",
+    "priority": true
+  },
+  {
+    "key": "http-content-type-payload",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Como o cabeçalho Content-Type ajuda uma API a interpretar o corpo da requisição?",
+    "terms": [
+      "Content-Type",
+      "request body",
+      "media type",
+      "415",
+      "JSON"
+    ],
+    "urls": [
+      "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Type",
+      "https://learn.microsoft.com/en-us/aspnet/core/web-api/?view=aspnetcore-10.0"
+    ],
+    "writing_brief": "Foque em declarar o tipo do conteúdo transmitido para que a API decida como interpretá-lo. Evite detalhes de formatação exclusivos de cada implementação e opiniões sobre protocolos.",
+    "priority": true
+  },
+  {
+    "key": "ssml-pausas-pronuncia-voz-sintetica",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como o SSML orienta pausas e pronúncia na fala sintetizada?",
+    "terms": [
+      "SSML",
+      "break",
+      "pause",
+      "pronunciation",
+      "speech"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/text-to-speech/docs/ssml",
+      "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-synthesis-markup"
+    ],
+    "writing_brief": "Explique o uso de marcação para controlar a fala e ensine quais aspectos são comuns às fontes. Evite assumir que as mesmas opções são implementadas por todos os fornecedores.",
+    "priority": true
+  },
+  {
+    "key": "pontuacao-automatica-transcricao",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "O que muda ao ativar a pontuação automática numa transcrição de áudio?",
+    "terms": [
+      "punctuation",
+      "speech",
+      "recognition",
+      "automatic",
+      "text"
+    ],
+    "urls": [
+      "https://docs.cloud.google.com/speech-to-text/docs/automatic-punctuation",
+      "https://learn.microsoft.com/en-us/azure/ai-services/speech-service/display-text-format"
+    ],
+    "writing_brief": "Limite a comparação à inserção de sinais no texto transcrito. Não confunda a apresentação da transcrição com melhora de reconhecimento de palavras ou entendimento do áudio.",
+    "priority": true
+  },
+  {
+    "key": "resultado-periodo-receita-lucro-liquido",
+    "category": "negocios",
+    "subcategory": null,
+    "question": "Como uma demonstração de resultado mostra a diferença entre receita e lucro do período?",
+    "terms": [
+      "income statement",
+      "revenues",
+      "expenses",
+      "net profit",
+      "period"
+    ],
+    "urls": [
+      "https://business.gov.au/finance/financial-tools-and-templates/set-up-a-profit-and-loss-statement",
+      "https://www.bdc.ca/en/articles-tools/entrepreneur-toolkit/templates-business-guides/glossary/income-statement"
+    ],
+    "writing_brief": "Explique a leitura do resultado do período pela combinação de receitas e despesas. Distinga lucro de faturamento sem afirmar regras fiscais ou recomendações para um país.",
+    "priority": true
   }
 ]
