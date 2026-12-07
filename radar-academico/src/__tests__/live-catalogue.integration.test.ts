@@ -30,7 +30,8 @@ import { listLiveCatalogue, listCalendarCatalogue } from "@/lib/db/live-catalogu
 import { manageCatalogue } from "@/lib/official-sources/catalogue-management";
 import { claimDueOfficialSources, completeScheduledSource } from "@/lib/ingestion/official-source-registry";
 import { claimDueDiscoveryTargets, completeDiscoveryTarget } from "@/lib/discovery/watchlist";
-import { withAdminTransaction } from "@/lib/db/client";
+import { queryPublic, withAdminTransaction } from "@/lib/db/client";
+import { automaticPublicationTime } from "@/lib/ingestion/publication-time";
 import { FGV_DATATHON_ID, CPS_ROBOCODE_ID, IFMG_JECT_ID, AMAZONIA_ID } from "@/lib/ingestion/normalize-extracurricular-20261017";
 import { calendarAuditSource } from "@/lib/ingestion/calendar-sources";
 import { runOfficialSourceIngestion } from "@/lib/ingestion";
@@ -1024,4 +1025,45 @@ it('announces the pending future edition even when it supplied the first explici
   await save(candidate({discovery,contentHash:'confirmed-opening'}));expect(await queueOpportunityChanges()).toBe(1);
   expect(await queueOpportunityChanges()).toBe(0);
  }finally{vi.useRealTimers();}
+});
+
+it("sets the daily cutoff at 10 Brasília time across the civil date boundary", async () => {
+  vi.stubEnv("RADAR_DAILY_PUBLICATION_HOUR", "10");
+  try {
+    const schedule = (instant: string) => withAdminTransaction(client => automaticPublicationTime(client, instant));
+    expect(await schedule("2026-12-07T12:59:59Z")).toBe("2026-12-07T13:00:00.000Z");
+    expect(await schedule("2026-12-07T13:00:00Z")).toBe("2026-12-08T13:00:00.000Z");
+    expect(await schedule("2027-01-01T01:00:00Z")).toBe("2027-01-01T13:00:00.000Z");
+  } finally {
+    vi.stubEnv("RADAR_DAILY_PUBLICATION_HOUR", undefined);
+  }
+});
+
+it("keeps scheduled entries and their sources private, preserving their slot on recheck", async () => {
+  vi.stubEnv("RADAR_DAILY_PUBLICATION_HOUR", "10");
+  try {
+    expect(await save()).toMatchObject({ created: 1, published: 0 });
+    const item = (await state.db!.query<{ id: string; release: string }>(
+      "select id,to_char(published_at at time zone 'America/Sao_Paulo','YYYY-MM-DD HH24:MI:SS') as release from opportunities"
+    )).rows[0];
+    expect(item.release).toMatch(/ 10:00:00$/);
+    const discovery: NonNullable<OpportunityCandidate["discovery"]> = { areas: [], editions: [{ id: "example", name: "Edição 2099", stages: [
+      { id: "registration", kind: "registration", name: "Inscrições", start: "2099-10-20", sourceUrl: evidence.source_url, checkedAt: new Date().toISOString() },
+    ] }] };
+    expect(await save(candidate({ contentHash: "rechecked", discovery }))).toMatchObject({ created: 0, updated: 1, published: 0 });
+    expect((await state.db!.query(
+      "select to_char(published_at at time zone 'America/Sao_Paulo','YYYY-MM-DD HH24:MI:SS') as release from opportunities where id=$1", [item.id]
+    )).rows).toEqual([{ release: item.release }]);
+    expect(await listLiveCatalogue()).toEqual([]);
+    expect(await listCalendarCatalogue()).toEqual([]);
+    expect((await queryPublic("select id from opportunities where id=$1", [item.id])).rows).toEqual([]);
+    expect((await queryPublic("select id from opportunity_sources where opportunity_id=$1", [item.id])).rows).toEqual([]);
+    await state.db!.query("update opportunities set published_at=now()-interval '1 second' where id=$1", [item.id]);
+    expect(await listLiveCatalogue()).toMatchObject([{ id: item.id }]);
+    expect(await listCalendarCatalogue()).toMatchObject([{ id: item.id }]);
+    expect((await queryPublic("select id from opportunity_sources where opportunity_id=$1", [item.id])).rows).toHaveLength(1);
+    expect(await save(candidate({ contentHash: "after-release", discovery }))).toMatchObject({ created: 0, updated: 1, published: 1 });
+  } finally {
+    vi.stubEnv("RADAR_DAILY_PUBLICATION_HOUR", undefined);
+  }
 });

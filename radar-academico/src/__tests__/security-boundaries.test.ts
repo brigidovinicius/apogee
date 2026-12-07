@@ -28,7 +28,7 @@ it("every outward SQL query includes editorial and publication constraints", asy
   expect(queryPublic).toHaveBeenCalledTimes(3);
   for (const [sql] of vi.mocked(queryPublic).mock.calls) {
     expect(sql).toContain("where"); expect(sql).toContain("o.review_status='approved'");
-    expect(sql).toContain("o.published_at is not null"); expect(sql).toContain("o.verified_at is not null");
+    expect(sql).toContain("o.published_at <= now()"); expect(sql).toContain("o.verified_at is not null");
     expect(sql).toContain("o.opportunity_status in ('open','upcoming')"); expect(sql).toContain("o.deadline_at >= now()");
     expect(sql).toContain("o.deadline_precision='date_only'");
     expect(sql).toContain("America/Sao_Paulo");

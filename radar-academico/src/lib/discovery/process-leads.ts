@@ -32,7 +32,7 @@ export const LEAD_PROCESSING_REASONS = new Set([
   "candidate_unconfirmed", "detail_layout_unrecognized", "unsupported_source", "unsupported_content", "listing_or_ambiguous", "expired", "event_started",
   "invalid_source", "source_conflict", "status_unconfirmed", "invalid_deadline", "application_route_unconfirmed",
   "missing_evidence", "national_scope_unconfirmed", "deleted", "identity_conflict", "manual_override",
-  "unchanged", "published", "updated", "processing_failed", "retry_exhausted", "previously_reviewed", "lease_expired",
+  "unchanged", "published", "scheduled", "updated", "processing_failed", "retry_exhausted", "previously_reviewed", "lease_expired",
   "robots_unavailable_or_disallowed", "url_or_network_disallowed", "redirect_disallowed_or_exhausted",
   "response_limit_exceeded", "evidence_changed_or_unconfirmed", "request_timeout", "dns_failure",
   "tls_verification_failed", "source_request_failed", "http_400", "http_401", "http_403", "http_404",
@@ -278,7 +278,9 @@ export async function finishDiscoveryLead(lead: ProcessingLead, prepared: Prepar
     if (opportunity.source_page_url !== candidate.sourcePageUrl) {
       return recordOutcome(client, lead, { ...blocked("manual_override", false, lead.processing_attempts), sourceId: source.id });
     }
-    return recordOutcome(client, lead, { state: "completed", reason: result.created ? "published" : result.updated ? "updated" : "unchanged",
+    const scheduled = new Date(opportunity.published_at).getTime() > Date.now();
+    const reason = scheduled ? "scheduled" : result.created ? "published" : result.updated ? "updated" : "unchanged";
+    return recordOutcome(client, lead, { state: "completed", reason,
       created: result.created, updated: result.updated, published: result.published, opportunityId: result.id, sourceId: source.id, sourcesRegistered });
   });
 }

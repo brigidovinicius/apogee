@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import type { OfficialSource, OpportunityCandidate } from "./types";
 import { canonicalOpportunityKey } from "./revision-key";
 import { publicationIssue } from "./publication";
+import { automaticPublicationTime } from "./publication-time";
 import { eventHasNotStarted } from "./event-start";
 import { categoriesFromEvidence } from "./categories";
 import { parseDiscovery, classifyDiscovery, discoveryContent } from "./discovery";
@@ -21,6 +22,7 @@ export type CandidateField = keyof typeof candidateColumns;
 export type StoredOpportunity = Record<string, unknown> & {
   id: string; version: number; deleted_at: string | null; management_overrides: Partial<OpportunityCandidate>;
   content_hash: string; official_source_id: string;
+  published_at?: Date | string | null; publication_issue?: string | null;
 };
 
 export async function lockSource(client: PoolClient, source: OfficialSource) {
@@ -103,9 +105,13 @@ export async function persistCandidate(client: PoolClient, source: OfficialSourc
   const enrichment = candidate.discovery ?? (stored?.areas?.length || stored?.subtype || stored?.editions?.length ? stored : classifyDiscovery(candidate.title, candidate.categories));
   candidate.discovery = parseDiscovery(enrichment, source);
   values.discovery = candidate.discovery;
+  const now = new Date().toISOString();
+  const currentPublication = existing?.publication_issue === null ? existing.published_at : null;
+  const publicationAt = issue ? null : currentPublication ??
+    (options.mode === "automatic" ? await automaticPublicationTime(client, now) : now);
+  values.published_at = publicationAt;
   const fields = Object.keys(values);
   const args: unknown[] = Object.values(values);
-  const now = new Date().toISOString();
   const changed = !existing || existing.content_hash !== incoming.contentHash || options.mode === "admin" || existing.publication_issue !== issue || !isDeepStrictEqual(discoveryContent(existing.discovery as OpportunityCandidate["discovery"]), discoveryContent(candidate.discovery));
   let id: string;
   if (existing) {
@@ -115,7 +121,6 @@ export async function persistCandidate(client: PoolClient, source: OfficialSourc
       next_source_check_at=now()+interval '${sourceCheckHours(source.id)} hours',
       last_source_check_at=case when $${dateIndex+1}='automatic' then $${dateIndex}::timestamptz else last_source_check_at end,
       verified_at=$${dateIndex},verification_method=$${dateIndex+1},
-      published_at=case when publication_issue is null and $${fields.indexOf("publication_issue")+1}::text is null then coalesce(published_at,$${dateIndex}::timestamptz) when $${fields.indexOf("publication_issue")+1}::text is null then $${dateIndex}::timestamptz else null end,
       version=version+${changed ? 1 : 0},updated_at=case when ${changed} then $${dateIndex}::timestamptz else updated_at end
       where id=$${args.length}`, args);
     id = existing.id;
@@ -124,7 +129,7 @@ export async function persistCandidate(client: PoolClient, source: OfficialSourc
       target_academic_levels: [candidate.applicantType], verified_at: now, verification_method: options.mode,
       next_source_check_at: options.mode === "admin" || incoming.extractionMethod === "manual_assisted"
         ? now : new Date(Date.parse(now) + sourceCheckHours(source.id) * 60 * 60 * 1000).toISOString(),
-      last_source_check_at: options.mode === "automatic" ? now : null, published_at: issue ? null : now, extracted_at: now });
+      last_source_check_at: options.mode === "automatic" ? now : null, extracted_at: now });
     const cols = Object.keys(values);
     const inserted = await client.query<{ id: string }>(`insert into opportunities (${cols.join(",")}) values (${cols.map((_, i) => `$${i+1}`).join(",")}) returning id`, Object.values(values));
     id = inserted.rows[0].id;
@@ -147,7 +152,9 @@ export async function persistCandidate(client: PoolClient, source: OfficialSourc
   if (changed) {
     await client.query(`insert into opportunity_management_events (opportunity_id,actor,action,previous_data,new_data)
       values ($1,$2,$3,$4,$5)`, [id, options.actor ?? "radar:automatic", existing ? "update" : "create", existing ?? null,
-      { candidate, publicationIssue: issue, verificationMethod: options.mode }]);
+      { candidate, publicationIssue: issue, verificationMethod: options.mode, publishedAt: publicationAt }]);
   }
-  return { id, saved: changed ? 1 : 0, published: !issue && changed ? 1 : 0, blocked: issue ? 1 : 0, created: existing ? 0 : 1, updated: existing && changed ? 1 : 0 };
+  const publicationTime = publicationAt instanceof Date ? publicationAt.getTime() : Date.parse(publicationAt ?? "");
+  const isLive = publicationTime <= Date.parse(now);
+  return { id, saved: changed ? 1 : 0, published: isLive && changed ? 1 : 0, blocked: issue ? 1 : 0, created: existing ? 0 : 1, updated: existing && changed ? 1 : 0 };
 }

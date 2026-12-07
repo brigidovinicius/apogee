@@ -121,3 +121,11 @@ No CNPq, o Radar compara a página oficial com o edital PDF vinculado à mesma c
 A coleta consulta a fonte oficial diretamente. A sobreposição `firecrawl.compose.yml` usa a API local de renderização apenas para páginas autorizadas que dependem de JavaScript. Configure `RADAR_RENDER_API_URL` no arquivo de ambiente protegido para escolher entre a API local (`http://radar-firecrawl:3002/render`), a coleta direta (`off`) e um endpoint HTTPS compatível. Para um endpoint alternativo, defina o token separado `RADAR_RENDER_API_TOKEN`. O contrato recebe `{url, resources}` via POST e devolve `{url, engine: "local-browser", html}`. Recrie apenas o serviço `web` para aplicar a configuração. Se a API estiver indisponível ou devolver uma resposta inválida, o Radar conserva a resposta direta. A rotina de publicação exige evidência oficial para cada oportunidade.
 
 Para conferir a rotina diária, compare os horários de criação, publicação e rechecagem no banco com o log do scheduler. O contador legado `published` também soma atualizações de fichas válidas.
+
+## Publicações diárias às 10h de Brasília
+
+A descoberta, a validação de fontes oficiais e a atualização de fichas publicadas continuam no agendador existente. Cada nova ficha validada automaticamente recebe o próximo horário de publicação das 10h em `America/Sao_Paulo`. Catálogo, detalhes e calendários só liberam a ficha a partir desse horário. Fichas encerradas antes da liberação seguem as verificações normais de prazo e estado. A edição editorial mantém sua operação habitual.
+
+O Compose define `RADAR_DAILY_PUBLICATION_HOUR=10` por padrão. A mudança do relógio civil é calculada no PostgreSQL. A publicação usa as consultas do catálogo e o horário já armazenado, por isso independe de uma chamada à API ou de um ciclo exatamente às 10h.
+
+A rotina padrão tem `RADAR_AUTOMATIC_DISCOVERY_AI=false` e valida fontes diretamente. Em produção, o controle `radar_ai.control.manual_paused` também deve permanecer ativo até uma autorização separada de uso de IA. O renderizador local e a API privada do Radar seguem com as credenciais restritas aos serviços de servidor.
