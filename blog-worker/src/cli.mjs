@@ -30,7 +30,8 @@ async function main(env=process.env,args=process.argv.slice(2)) {
   if(!['run','once','status','check-openai-credits','migrate','attest-grant','attest-subscription','reconcile','correct-image-price','resume'].includes(command))fail('invalid_command');
   const admin=['migrate','attest-grant','attest-subscription','reconcile','correct-image-price','resume'].includes(command);
   if(admin&&!args.includes('--execute'))fail('explicit_execution_required');
-  const sql=await database(env,admin),store=new Store(sql);
+  // The next chance to replenish may be the following morning.
+  const sql=await database(env,admin),store=new Store(sql,{reserveReplenishBeforeMs:24*60*60*1000});
   try{
     if(command==='migrate'){console.log(JSON.stringify({status:await migrate(sql)}));return;}
     if(command==='status'){console.log(JSON.stringify(await store.summary()));return;}

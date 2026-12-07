@@ -125,6 +125,22 @@ test('the API generation window uses Brasília time and keeps automatic publishi
     generationWindow:{isOpen:()=>window.isOpen(at('12:55'))}});
   assert.deepEqual(result.generation,{status:'idle',reason:'outside_api_generation_window'});
   assert.equal(result.publication.status,'scheduled');
+
+  let open=true;
+  const reservation={status:'reserved',kind:'comparison'};
+  store.nextAutomaticWork=async()=>({method:'reserveComparison',candidateId:'morning-topic'});
+  store.finish=async(actual,outcome)=>{
+    assert.equal(actual,reservation);
+    assert.deepEqual(outcome,{outcome:'not_sent',reason:'outside_api_generation_window'});
+    return {status:'not_generated',reason:outcome.reason,charged_micro_usd:0};
+  };
+  const crossing=await tick({store,config,apiSelection:'openai',generationWindow:{isOpen:()=>open},api:{
+    id:'openai_api',
+    reserve:async()=>{open=false;return reservation;},
+    dispatch:()=>assert.fail('delivery cannot start after the window has closed'),
+  }});
+  assert.equal(crossing.generation.charged_micro_usd,0);
+  assert.equal(crossing.publication.status,'scheduled');
 });
 test('byte-bound excerpting preserves original evidence and complete opening sentences',()=>{
   const c=candidate(),original=('This is a complete institutional evidence sentence with a bounded factual claim. ').repeat(100).trim();

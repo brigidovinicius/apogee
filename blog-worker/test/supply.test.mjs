@@ -46,3 +46,13 @@ test('replenishment starts with each desk at its floor or nearing expiry',()=>{
   assert.equal(canUseApprovedTopic(stock,ai(0)),false);
   assert.equal(canUseApprovedTopic(supplyStatus([tech(40),ai(5),business(7)]),tech(0)),false);
 });
+
+test('a daily morning window replenishes topics expiring before tomorrow without changing the live floor',()=>{
+  const at=new Date('2026-12-07T12:00:00Z');
+  const rows=[tech(9),ai(7),business(6),{...business(1),expires_at:'2026-12-08T08:30:00Z'}];
+  assert.deepEqual(desksToReplenish(supplyStatus(rows,at)),[]);
+  const daily=supplyStatus(rows,at,24*60*60*1000);
+  assert.deepEqual(desksToReplenish(daily),['negocios']);
+  assert.equal(daily.approvable,23);
+  assert.equal(daily.level,'ok');
+});

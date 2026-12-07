@@ -142,6 +142,10 @@ export async function tick({store,config,identity,provider,apiProvider,api,apiSe
           return {status:'blocked',reason:error.code,provider:api.id};
         }
         if(reservation.status!=='reserved')return reservation;
+        if(!generationOpen()){
+          const result=await store.finish(reservation,{outcome:'not_sent',reason:'outside_api_generation_window'});
+          return {...result,provider:api.id};
+        }
         let result;try{result=await api.dispatch(reservation);}catch{result={outcome:'unknown'};}
         return {...await store.finish(reservation,result),provider:api.id};
       }

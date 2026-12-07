@@ -3,7 +3,7 @@ import {FOCUS_TARGETS,focusPool} from '../../make-it-fly-current/lib/blog/editor
 const RESERVE_DAYS=2;
 const REPLENISH_BEFORE_MS=12*60*60*1000;
 
-export function supplyStatus(approvedRows,at=new Date()){
+export function supplyStatus(approvedRows,at=new Date(),replenishBeforeMs=REPLENISH_BEFORE_MS){
   const counts=new Map();
   for(const row of approvedRows){
     const key=focusPool(row);
@@ -11,7 +11,7 @@ export function supplyStatus(approvedRows,at=new Date()){
     const desk=counts.get(key)??{approved:0,lasting:0};
     const count=row.count??1;
     desk.approved+=count;
-    if(!row.expires_at||+new Date(row.expires_at)>+at+REPLENISH_BEFORE_MS)desk.lasting+=count;
+    if(!row.expires_at||+new Date(row.expires_at)>+at+replenishBeforeMs)desk.lasting+=count;
     counts.set(key,desk);
   }
   const by_editoria=FOCUS_TARGETS.map(({key,label,target})=>{

@@ -56,7 +56,10 @@ export async function lock(tx) {
   const [{at}]=await tx`select clock_timestamp() as at`;return {control,at};
 }
 export class Store {
-  constructor(sql){this.sql=sql;}
+  constructor(sql,{reserveReplenishBeforeMs}={}){
+    this.sql=sql;
+    this.reserveReplenishBeforeMs=reserveReplenishBeforeMs;
+  }
   async openAICreditStatus(identity,sql=this.sql) {
     // Read only: no attestation, reservation, provider request or quota change.
     const rows=await sql`select * from blog_worker.benefit where starts_at<=now() and expires_at>now() and revoked_at is null`;
@@ -915,7 +918,7 @@ export class Store {
         and comparison.kind='comparison' and comparison.state='confirmed' and comparison.reason is null
         and comparison.finished_at between ${at}::timestamptz-interval '48 hours' and ${at}::timestamptz
         and not exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.state in ('reserved','unknown'))`;
-    return {topics,stock:supplyStatus(topics,at)};
+    return {topics,stock:supplyStatus(topics,at,this.reserveReplenishBeforeMs)};
   }
   async editorialStock(at=new Date()){
     return (await this.editorialReserve(at)).stock;
