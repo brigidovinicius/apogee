@@ -73,6 +73,25 @@ try{
   const options=(overrides={})=>({policy,catalog:[price()],identity,sources:[source],...overrides});
   async function check(name,run){await run();passed++;console.log('PASS '+name);}
 
+  await check('migration 023 enables both editorial leads without authorizing their content',async()=>{
+    const ids=['SIG_DESCHAMPS','SIG_MANO_DEYVIN'];
+    const definitions=await admin`select id,definition from blog_worker.source_catalog where id=any(${ids}::text[]) order by id`;
+    assert.deepEqual(definitions.map(({id,definition:d})=>[id,d.type,d.enabled,d.discovery_only,d.feed_content_approved]),
+      [['SIG_DESCHAMPS','tabnews_author',true,true,false],['SIG_MANO_DEYVIN','rss',true,true,false]]);
+    const source=definitions[0].definition,links=['https://openai.com/index/synthetic-launch/','https://www.anthropic.com/news/synthetic-launch'];
+    const item={title:'OpenAI anuncia lançamento sintético',link:'https://www.tabnews.com.br/NewsletterOficial/fixture',
+      isoDate:new Date().toISOString(),source_url:links[0]};
+    const discovered=normalizeItem(item,source,new Date());
+    assert.equal(await store.ingest(discovered),'created');
+    assert.equal(await store.ingest(normalizeItem({...item,source_url:links[1]},source,new Date())),'duplicate');
+    const [row]=await admin`select artifact,evidence from blog_worker.candidate where id=${discovered.id}`;
+    assert.deepEqual(row.artifact.discovery.urls,links.slice(1));
+    assert.deepEqual(row.evidence,[]);
+    const references=await admin`select definition from blog_worker.research_reference where id=any(${ids.map(id=>'ARTICLE_'+id)}::text[])`;
+    assert.equal(references.length,2);
+    assert.ok(references.every(r=>r.definition.enabled===true&&r.definition.content_approved===false));
+    assert.equal((await admin`select count(*)::int n from blog_worker.captured_document where candidate_id=${discovered.id}`)[0].n,0);
+  });
   await check('migration 021 enables the curated sources atomically and is idempotent',async()=>{
     await reset();
     const migration=await readFile(new URL('../sql/021-curated-sources.sql',import.meta.url),'utf8');

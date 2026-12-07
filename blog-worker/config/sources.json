@@ -822,5 +822,41 @@
     "rights_reference": null,
     "keywords": [],
     "weight": -50
+  },
+  {
+    "id": "SIG_DESCHAMPS",
+    "name": "Filipe Deschamps / Newsletter Oficial",
+    "editoria": "tecnologia",
+    "type": "tabnews_author",
+    "url": "https://www.tabnews.com.br/api/v1/contents/NewsletterOficial?strategy=new&per_page=20",
+    "article_hosts": [
+      "www.tabnews.com.br"
+    ],
+    "interval_minutes": 60,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "discovery_only": true,
+    "weight": 10
+  },
+  {
+    "id": "SIG_MANO_DEYVIN",
+    "name": "Mano Deyvin / Blog",
+    "editoria": "tecnologia",
+    "type": "rss",
+    "url": "https://manodeyvin.com.br/feed",
+    "article_hosts": [
+      "manodeyvin.com.br"
+    ],
+    "interval_minutes": 60,
+    "enabled": false,
+    "collection_approval_reference": null,
+    "feed_content_approved": false,
+    "rights_reference": null,
+    "keywords": [],
+    "discovery_only": true,
+    "weight": 10
   }
 ]

@@ -15,9 +15,16 @@ export function researchPrimaryLinks(document){
   }
   return [...new Set(links.map(url=>{try{return canonicalResearchUrl(url);}catch{return null;}}).filter(Boolean))].filter(url=>{const r=referenceForUrl(url);return articleUrl(url)&&(!r||referenceUrl(url)!==referenceUrl(r.url))&&(primaryReference(r)||/^https:\/\/(?:dx\.)?doi\.org\/10\.\d{4,9}\//i.test(url)||independentReference(r)&&r.publisher!==publisher);}).sort((a,b)=>Number(primaryReference(referenceForUrl(b))||/doi\.org\//.test(b))-Number(primaryReference(referenceForUrl(a))||/doi\.org\//.test(a))).slice(0,8);
 }
-export function researchPriority(candidate,at=new Date()){
- const doc=candidate.evidence?.[0],links=doc?researchPrimaryLinks(doc):[];
- const curated=sourceCuration(candidate,links,at);
+function discoveryLead(candidate){
+  const discovery=candidate.artifact?.discovery;
+  if(discovery?.source_id!==candidate.source_id||!Array.isArray(discovery?.urls)
+    ||referenceForUrl(candidate.url)?.role!=='sinal_de_pauta')return null;
+  return {url:candidate.url,title:candidate.title,related_urls:discovery.urls,text:''};
+}
+
+export function researchPriority(candidate,at=new Date(),preferTech=false){
+ const doc=candidate.evidence?.[0]??discoveryLead(candidate),links=doc?researchPrimaryLinks(doc):[];
+ const curated=sourceCuration(candidate,links,at,preferTech);
  return curated.eligible?curated.priority+links.filter(url=>/doi\.org\//.test(url)).length:-1;
 }
 export const defaultArticleReader=createArticleReader();
@@ -60,8 +67,16 @@ export async function enrichResearch({store,candidate,topic,captures,read=defaul
       try{await obtain(url);}catch{/* Restrictions, robots and the shared HTTP budget remain enforced. */}
     }
   };
-  let own;
-  try{own=await obtain(candidate.url,candidate);}catch(error){
+  const lead=discoveryLead(candidate);
+  let own=lead;
+  if(own){
+    // The creator's post is a lead. Use its public links transiently without
+    // storing the text or entering it in the comparison.
+    try{
+      const listing=await read(candidate.url,budget,{fallbackTitle:candidate.title,fallbackDate:candidate.published_at});
+      own={...own,related_urls:[...own.related_urls,...(listing.related_urls??[])]};
+    }catch{/* A feed's explicit links remain useful if the page is unavailable. */}
+  }else try{own=await obtain(candidate.url,candidate);}catch(error){
     // A publisher-authorized RSS excerpt remains a separate public resource
     // when its HTML page is unavailable. Follow its registered references;
     // never extract a gated body or substitute another article's snapshot.
@@ -79,10 +94,21 @@ export async function enrichResearch({store,candidate,topic,captures,read=defaul
     return {primary:await store.researchCandidate(candidate.url),topic,requests:budget.used};
   }
   let lastReason='research_primary_missing';
-  for(const url of researchPrimaryLinks(own)){
+  const urls=researchPrimaryLinks(own);
+  const originalUrls=new Set(urls);
+  for(const url of urls){
     try{
       const primary=await obtain(url);
-      if(!primaryDocument(primary)){lastReason='research_primary_missing';continue;}
+      if(!primaryDocument(primary)){
+        // If a curator points to independent coverage, also accept its
+        // explicit links to registered primary sources within the same budget.
+        if(lead&&originalUrls.has(url)&&independentReference(referenceForUrl(primary.url))){
+          const next=researchPrimaryLinks(primary).filter(link=>!urls.includes(link)&&
+            (primaryReference(referenceForUrl(link))||/^https:\/\/(?:dx\.)?doi\.org\/10\./i.test(link)));
+          urls.push(...next.slice(0,2));
+        }
+        lastReason='research_primary_missing';continue;
+      }
       const source=articleSource(referenceForUrl(primary.url));
       // The candidate is current because of the dated news seed. Its captured
       // source retains its actual publication date (including unknown), separately.

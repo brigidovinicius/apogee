@@ -24,7 +24,7 @@ export function researchTopic(c){
   if(/startup|empreendedor|\bventure\b|acquisit|acquire|aquisicao|spinout|rodada de/.test(title))return headline({category:'negocios',subcategory:'empreendedorismo-startups'});
   if(/robot|robo\b|hardware|semiconductor|chip\b|processor|processador|\bgpu\b/.test(title))return headline({category:'tecnologia',subcategory:'hardware-robotica'});
   if(/nasa|mars\b|marte\b|spacecraft|lunar|orbit|rocket|foguete|astronom|espacia|space telescope/.test(title))return headline({category:'ciencia',subcategory:'aeroespacial'});
-  if(/\bai\b|\bia\b|artificial intelligence|inteligencia artificial|machine learning|aprendizado de maquina|deep learning|neural network|rede neural|embeddings|chatgpt|gemini|openai|llm/.test(title))return headline({category:'tecnologia',subcategory:'ia'});
+  if(/\bai\b|\bia\b|artificial intelligence|inteligencia artificial|machine learning|aprendizado de maquina|deep learning|neural network|rede neural|embeddings|chatgpt|gemini|openai|llm|\b(?:grok|claude|copilot)\b|coding agent|agentes? de codigo/.test(title))return headline({category:'tecnologia',subcategory:'ia'});
   if(/neuro|brain|cerebr|alzheimer/.test(title))return headline({category:'ciencia',subcategory:'neurociencia'});
   if(/software|application|aplicativo|ferramenta|browser|navegador|sistema operacional|windows|android|collaborativ|colaborativ/.test(title))return headline({category:'tecnologia',subcategory:'software-ferramentas'});
   const ref=sourceReference(c.source_id);

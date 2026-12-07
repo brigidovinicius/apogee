@@ -7,11 +7,12 @@ import {dealTitle} from './deals.mjs';
 import {DEFAULT_OPENAI_CONFIG,validateOpenAIConfig,apiOperationPolicy,API_FALLBACK_REASONS,GOOGLE_FALLBACK_REASONS} from './openai-routing.mjs';
 import {focusedEditorial} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
 import {desksToReplenish} from './supply.mjs';
+import {TABNEWS_AUTHOR_URL,tabNewsAuthorItems} from './tabnews-feed.mjs';
 
 // Curated catalog (2026-11-30): official/primary channels plus independent
 // outlets for the pair check. Sitemaps cover official newsrooms without RSS.
 export const MAX_SOURCES=80;
-export const SOURCE_TYPES=Object.freeze(['rss','sitemap']);
+export const SOURCE_TYPES=Object.freeze(['rss','sitemap','tabnews_author']);
 // Sitemap entries carry only URL and lastmod: the slug is a provisional title,
 // the item stays "discovered" (no feed text) and research reads the page.
 export function sitemapItems(body,source){
@@ -34,6 +35,9 @@ export function validateSources(sources) {
       || !CATEGORIES[s.editoria] || !SOURCE_TYPES.includes(s.type) || !Number.isInteger(s.interval_minutes)||s.interval_minutes<60||s.interval_minutes>1440
       || (s.weight!==undefined&&(!Number.isInteger(s.weight)||s.weight<-50||s.weight>50))
       || (s.type==='sitemap'&&(typeof s.path_prefix!=='string'||!/^\/([a-z0-9/_-]{1,80}\/)?$/.test(s.path_prefix)))
+      || (s.discovery_only!==undefined&&typeof s.discovery_only!=='boolean')
+      || (s.discovery_only&&s.feed_content_approved)
+      || (s.type==='tabnews_author'&&(s.url!==TABNEWS_AUTHOR_URL||s.discovery_only!==true||s.article_hosts?.length!==1))
       || !Array.isArray(s.article_hosts)||!s.article_hosts.length||s.article_hosts.some(h=>typeof h!=='string'||!/^[a-z0-9.-]+\.[a-z]+$/.test(h))
       || !Array.isArray(s.keywords)||s.keywords.length>30||s.keywords.some(x=>typeof x!=='string'||!x||x.length>100))fail('invalid_source');
     allowedUrl(s.url,s.article_hosts);
@@ -72,10 +76,12 @@ export async function collect({store,sources,download=getFeed,at=new Date()}) {
     const state=await store.claimSource(source);if(!state)continue;
     stats.sources++;
     try{
-      const feed=await download(source.url,source.article_hosts,{etag:state.etag,lastModified:state.last_modified});
+      const json=source.type==='tabnews_author';
+      const feed=await download(source.url,source.article_hosts,{etag:state.etag,lastModified:state.last_modified,
+        ...(json?{accept:'application/json',maxBytes:65536}:{})});
       if(feed.notModified){await store.sourceResult(source.id,'not_modified');continue;}
-      assertSafeFeedXml(feed.body);
-      const parsed=source.type==='sitemap'?{items:sitemapItems(feed.body,source)}:await new Parser().parseString(feed.body);
+      if(!json)assertSafeFeedXml(feed.body);
+      const parsed=json?{items:tabNewsAuthorItems(feed.body)}:source.type==='sitemap'?{items:sitemapItems(feed.body,source)}:await new Parser().parseString(feed.body);
       // Limit the whole document by bytes before parsing; then inspect at most 20 recent items.
       const items=(parsed.items??[]).sort((a,b)=>Date.parse(b.isoDate??b.pubDate)-Date.parse(a.isoDate??a.pubDate)).slice(0,20);
       let dealsBlocked=0;const dealsSample=[];

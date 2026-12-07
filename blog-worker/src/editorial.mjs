@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {dealTitle} from './deals.mjs';
 
 export const SEO_GUIDELINES=JSON.parse(readFileSync(new URL('../../make-it-fly-current/lib/blog/seo-guidelines.json',import.meta.url),'utf8'));
-export const PROMPT_VERSION='blog-editorial-v6-context-and-dates';
+export const PROMPT_VERSION='blog-editorial-v7-timely-tech-news';
 export function canonicalUrl(value,hosts) {
   const url=allowedUrl(value,hosts);url.hash='';
   for(const key of [...url.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(key))url.searchParams.delete(key);
@@ -23,14 +23,22 @@ export function normalizeItem(item,source,at) {
   const searchable=(title+' '+content).toLocaleLowerCase('pt-BR');
   if(terms.length && !terms.some(x=>searchable.includes(x)))return null;
   const eligible=source.feed_content_approved===true && !!source.rights_reference && content.length>=200 && content.length<=12000;
-  const related_urls=[...new Set((String(item['content:encoded']??item.content??'').match(/https?:\/\/[^\s"'<>]+/g)??[]).map(v=>{try{const u=new URL(v.replaceAll('&amp;','&'));if(u.protocol==='http:')return canonicalResearchUrl(u.href);if(u.username||u.password||u.port)return null;u.hash='';return u.href;}catch{return null;}}).filter(Boolean))].slice(0,40);
+  const linked=String(item['content:encoded']??item.content??'').match(/https?:\/\/[^\s"'<>]+/g)??[];
+  if(typeof item.source_url==='string')linked.unshift(item.source_url);
+  const related_urls=[...new Set(linked.map(v=>{try{
+    const u=new URL(v.replaceAll('&amp;','&'));
+    if(source.discovery_only||u.protocol==='http:')return canonicalResearchUrl(u.href);
+    if(u.username||u.password||u.port)return null;
+    u.hash='';return u.href;
+  }catch{return null;}}).filter(Boolean))].slice(0,40);
   const evidence=eligible?[{id:'E1',url,title,published_at:published.toISOString(),text:content,
     source_id:source.id,rights_reference:source.rights_reference,content_hash:hash(content),related_urls}]:[];
   const dois=[...new Set((content.match(/\b10\.\d{4,9}\/[a-z0-9._;()/:+-]+/gi)??[]).map(v=>v.replace(/[.,;)]+$/,'').toLowerCase()))];
   return {id:hash(url),url,source_id:source.id,guid:hash(String(item.guid??url)),title,editoria:source.editoria,
-    event_key:hash(dois.length===1?'doi:'+dois[0]+':day:'+published.toISOString().slice(0,10):title.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()),
+    event_key:hash(source.discovery_only?'discovery:'+url:dois.length===1?'doi:'+dois[0]+':day:'+published.toISOString().slice(0,10):title.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()),
     published_at:published.toISOString(),score:Math.max(0,50+Math.min(10,terms.filter(x=>searchable.includes(x)).length)+(source.weight??0)),
-    evidence,status:eligible?'ready':'discovered',evidence_hash:hash(evidence)};
+    evidence,status:eligible?'ready':'discovered',evidence_hash:hash(evidence),
+    ...(source.discovery_only?{artifact:{discovery:{source_id:source.id,urls:related_urls}}}:{})};
 }
 export const articleSchema={type:'object',additionalProperties:false,required:['title','excerpt','paragraphs','seoTitle','seoDescription'],properties:{
   title:{type:'string'},excerpt:{type:'string'},seoTitle:{type:'string'},seoDescription:{type:'string'},
@@ -61,6 +69,8 @@ export function buildRequest(candidate,policy,repair=false) {
       body.instructions+=' FORMATO EXPLICATIVO: responda à pergunta editorial indicada, começando pela definição ou mecanismo central e desenvolvendo funcionamento, contexto e limites sustentados. Fontes podem ter datas distintas e tratar de conhecimento estabelecido. Não escreva como notícia, lançamento ou descoberta de hoje. Não extrapole recomendações legais, financeiras ou médicas nem aplique regras de outro país ao Brasil. Preserve a autoria independente dos guias. A data de apuração será acrescentada pelo sistema; não invente uma data de publicação das fontes.';
       if(candidate.editorial.writing_brief)body.instructions+=' Use o briefing editorial como orientação de estrutura. Identifique explicitamente qualquer exemplo como hipotético e vincule sua explicação aos fatos verificados. Preserve o nome da pauta e a autoria da fonte original.';
       const input=JSON.parse(body.input);input.editorial=candidate.editorial;body.input=JSON.stringify(input);
+    }else{
+      body.instructions+=' FORMATO NOTÍCIA: abra com o acontecimento específico e seu impacto confirmado. Para lançamentos e mudanças de ferramentas, diga o que mudou e quem pode usar, conforme as fontes. Para incidentes de segurança, apresente o impacto documentado e orientações defensivas confirmadas. Omita instruções de exploração ou reprodução de ataques.';
     }
     if(Buffer.byteLength(JSON.stringify(body))+1024>policy.input_tokens_cap_including_overhead)fail('input_limit');
     return body;

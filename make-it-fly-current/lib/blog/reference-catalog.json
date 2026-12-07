@@ -1921,5 +1921,49 @@
       "Valor Econômico"
     ],
     "collection_enabled": false
+  },
+  {
+    "id": "SIG_DESCHAMPS",
+    "name": "Filipe Deschamps / Newsletter Oficial",
+    "publisher": "filipe-deschamps",
+    "url": "https://www.tabnews.com.br/NewsletterOficial",
+    "hosts": [
+      "tabnews.com.br"
+    ],
+    "categories": [
+      "tecnologia"
+    ],
+    "subcategories": [
+      "ia",
+      "software-ferramentas"
+    ],
+    "role": "sinal_de_pauta",
+    "access": "canal_publico_apenas_descoberta_de_pautas",
+    "aliases": [
+      "Filipe Deschamps / Newsletter Oficial"
+    ],
+    "collection_enabled": false
+  },
+  {
+    "id": "SIG_MANO_DEYVIN",
+    "name": "Mano Deyvin / Blog",
+    "publisher": "mano-deyvin",
+    "url": "https://manodeyvin.com.br/",
+    "hosts": [
+      "manodeyvin.com.br"
+    ],
+    "categories": [
+      "tecnologia"
+    ],
+    "subcategories": [
+      "ia",
+      "software-ferramentas"
+    ],
+    "role": "sinal_de_pauta",
+    "access": "canal_publico_apenas_descoberta_de_pautas",
+    "aliases": [
+      "Mano Deyvin / Blog"
+    ],
+    "collection_enabled": false
   }
 ]

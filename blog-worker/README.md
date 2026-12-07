@@ -12,7 +12,9 @@ As etapas exigem um dossiê atualizado com pelo menos 90% de corroboração, con
 
 Quando faltar estoque, o modo por API pode reavaliar uma vez um explicativo recente que já tinha sido aprovado e ainda aguarda redação. A reavaliação exige que todas as fontes sigam autorizadas, preserva os fatos críticos e registra um novo recibo de comparação. Uma comparação antiga não volta à reserva por si só.
 
-O modo por API prioriza notícias de Tecnologia, IA e Negócios na captação para a reserva e na escolha do próximo artigo. Uma rodada sem evidência independente dá espaço aos explicativos na rodada seguinte para manter a disponibilidade por editoria.
+O modo por API prioriza mudanças recentes em Tecnologia e IA, como lançamentos, alterações de plataformas e incidentes confirmados. A apuração e a redação preferem notícias corroboradas. O worker pode tentar até duas rodadas seguidas de apuração de notícias sem sucesso antes de buscar um explicativo.
+
+A newsletter oficial do Filipe Deschamps é coletada a cada hora pela API pública da conta `NewsletterOficial` no TabNews. O Blog do Mano Deyvin é coletado a cada hora pelo RSS público. Ambos fornecem títulos e links para descoberta de pautas. Seus posts não entram no dossiê como evidência editorial. A notícia precisa de fonte primária e cobertura independente registradas.
 
 A rotina automática só inicia chamadas à API entre 06h e 09h55, no horário de Brasília. Fora dessa janela, leitores de RSS, publicação, verificação de saúde e manutenção do estoque local podem rodar sem consumir tokens. Durante a manhã, a reposição considera as pautas que expiram nas próximas 24 horas para proteger a reserva até a janela seguinte. Ajuste a janela pelo Compose em `APOGEE_BLOG_API_GENERATION_WINDOW` no formato `HH:MM-HH:MM`. O horário final fica excluído e a janela deve estar dentro do mesmo dia.
 

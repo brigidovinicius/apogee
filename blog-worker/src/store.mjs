@@ -1,5 +1,6 @@
 import {automaticDossier,balancedResearchCandidates,nextResearchCandidate} from './automatic-research.mjs';
 import {enrichResearch,enrichSelectedEvidence,researchPriority,defaultArticleReader} from './research-service.mjs';
+import {timelyTechNews} from './source-discovery.mjs';
 import {articleSource,referenceForUrl,ARTICLE_EXTRACTION_VERSION} from './article-research.mjs';
 import {explainerCatalog,explainerId,explainerWindowOpen,nextExplainer,automaticExplainerDossier,explainerRecoveryEligible,explainerEvidenceHash,expandExplainerSources,editorialAttemptLimit,explainerSupply} from './explainers.mjs';
 import {renewableExplainerPlans,storedExplainerPlans,nextReferenceDiscovery,substantiveGuide} from './replenishment.mjs';
@@ -21,7 +22,7 @@ function recheckFacts(document) {
 }
 
 export async function migrate(sql) {
-  const sources=await Promise.all(['001-initial.sql','002-editorial-images.sql','003-google-subscription.sql','004-multisource.sql','005-automatic-research.sql','006-google-access.sql','007-article-research.sql','008-primary-corporate-references.sql','009-marketing-startups-references.sql','010-hybrid-explainers.sql','011-complete-reference-guides.sql','012-research-recovery.sql','013-hourly-publication.sql','014-ste-editorial-references.sql','015-research-provenance-kinds.sql','016-autonomous-evidence-recovery.sql','017-capped-openai-text.sql','018-renewable-editorial-queue.sql','019-resilient-free-credit-pipeline.sql','020-human-md-references.sql','021-curated-sources.sql','022-daily-morning-publication.sql'].map(f=>readFile(new URL('../sql/'+f,import.meta.url),'utf8')));
+  const sources=await Promise.all(['001-initial.sql','002-editorial-images.sql','003-google-subscription.sql','004-multisource.sql','005-automatic-research.sql','006-google-access.sql','007-article-research.sql','008-primary-corporate-references.sql','009-marketing-startups-references.sql','010-hybrid-explainers.sql','011-complete-reference-guides.sql','012-research-recovery.sql','013-hourly-publication.sql','014-ste-editorial-references.sql','015-research-provenance-kinds.sql','016-autonomous-evidence-recovery.sql','017-capped-openai-text.sql','018-renewable-editorial-queue.sql','019-resilient-free-credit-pipeline.sql','020-human-md-references.sql','021-curated-sources.sql','022-daily-morning-publication.sql','023-editorial-discovery-feeds.sql'].map(f=>readFile(new URL('../sql/'+f,import.meta.url),'utf8')));
   return sql.begin(async tx=>{
     await tx`select pg_advisory_xact_lock(174911,601)`;
     const [{exists}]=await tx`select to_regclass('blog_worker.migration') is not null as exists`;
@@ -143,8 +144,8 @@ export class Store {
   }
   async ingest(c) {
     return this.sql.begin(async tx=>{
-      const inserted=await tx`insert into blog_worker.candidate(id,source_id,guid,url,event_key,title,editoria,score,published_at,evidence,evidence_hash,status)
-        values(${c.id},${c.source_id},${c.guid},${c.url},${c.event_key},${c.title},${c.editoria},${c.score},${c.published_at},${tx.json(c.evidence)},${c.evidence_hash},${c.status}) on conflict do nothing returning id`;
+      const inserted=await tx`insert into blog_worker.candidate(id,source_id,guid,url,event_key,title,editoria,score,published_at,evidence,evidence_hash,status,artifact)
+        values(${c.id},${c.source_id},${c.guid},${c.url},${c.event_key},${c.title},${c.editoria},${c.score},${c.published_at},${tx.json(c.evidence)},${c.evidence_hash},${c.status},${c.artifact?tx.json(c.artifact):null}) on conflict do nothing returning id`;
       const [parent]=await tx`select id from blog_worker.candidate where id=${c.id} or event_key=${c.event_key} order by case when id=${c.id} then 0 else 1 end limit 1`;
       const [previousRSS]=!inserted.length&&parent&&!c.evidence.some(e=>e.extraction_method==='public_article')?await tx`select document from blog_worker.captured_document where candidate_id=${parent.id} and source_id=${c.source_id} and document->>'extraction_method' is distinct from 'public_article' order by captured_at desc,id limit 1`:[];
       if(parent)for(const e of c.evidence)await tx`insert into blog_worker.captured_document(id,candidate_id,source_id,url,snapshot_hash,document)
@@ -153,6 +154,12 @@ export class Store {
       // Preserve dossiers already used by a reservation or reviewed draft. Changed evidence requires human assessment.
       const [current]=await tx`select * from blog_worker.candidate where id=${c.id} for update`;
       if(current && current.source_id!==c.source_id)return 'duplicate'; // Preserve curated input while retaining the raw snapshot.
+      if(current?.artifact?.discovery&&c.artifact?.discovery){
+        await tx`update blog_worker.candidate
+          set artifact=jsonb_set(artifact,'{discovery}',${tx.json(c.artifact.discovery)}::jsonb)
+          where id=${c.id} and artifact->'discovery' is distinct from ${tx.json(c.artifact.discovery)}::jsonb`;
+        return 'duplicate';
+      }
       if(current?.evidence.some(e=>e.extraction_method==='public_article')&&!c.evidence.some(e=>e.extraction_method==='public_article')){
         // Summaries cannot replace full article evidence. A changed RSS snapshot
         // still fences every dependent dossier, preserving the original captures.
@@ -415,9 +422,11 @@ export class Store {
   async prepareAutomaticResearch(policy,{read,at=new Date(),replenishmentDesks=null,preferNews=false}={}){
     const [control]=await this.sql`select paused,snapshot#>'{operation,research}' as previous_research from blog_worker.control where singleton=true`;
     if(control?.paused)return {prepared:0};
-    // Give fresh news the first pass, then offer explainers a cycle after an
-    // unsuccessful network attempt so that slow news days can sustain supply.
-    const newsFirst=preferNews&&(control.previous_research?.kind!=='news'||control.previous_research.prepared>0);
+    // Give fresh news up to two missed research passes before offering a cycle
+    // to an explainer. An empty news queue can still fall through immediately.
+    const previous=control.previous_research;
+    const previousMisses=previous?.kind==='news'&&previous.prepared===0?(previous.consecutive_misses??1):0;
+    const newsFirst=preferNews&&previousMisses<2;
     const priority=()=>this.prepareAutomaticExplainer(policy,{read,plans:priorityExplainers,at,replenishmentDesks});
     if(!newsFirst){
       const preferred=await priority();
@@ -427,6 +436,8 @@ export class Store {
     const candidates=await this.sql`select * from (select c.*,row_number() over(partition by c.source_id order by c.score desc,c.published_at desc) as source_rank
       from blog_worker.candidate c where c.content_kind='news' and c.post_id is null and c.first_attempt_day is null and c.published_at>now()-interval '7 days'
       and c.reason is distinct from 'source_changed_after_reservation' and c.reason is distinct from 'operator_hold' and c.reason is distinct from 'retention'
+      and (c.artifact->'discovery' is null or exists(select 1 from blog_worker.source_catalog s where s.id=c.source_id
+        and s.definition->>'enabled'='true' and s.definition->>'discovery_only'='true'))
       and not exists(select 1 from blog_worker.dossier_version v where v.candidate_id=c.id)
       and not exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id)) q
       order by source_rank,score desc,published_at desc limit ${preferNews?180:1000}`;
@@ -435,9 +446,13 @@ export class Store {
       where (s.definition->>'enabled'='true' and s.definition->>'feed_content_approved'='true' or r.definition->>'enabled'='true' and r.definition->>'content_approved'='true')
       and d.captured_at>now()-interval '7 days' order by (d.document->>'extraction_method'='public_article') desc nulls last,d.captured_at desc limit 2000`;
     const captures=rows.map(r=>({...r.document,capture_id:r.capture_id,source_id:r.source_id,captured_at:r.captured_at}));
-    const ranked=candidates.map((candidate,index)=>({candidate,index,priority:researchPriority(candidate,at)})).filter(v=>v.priority>=0).sort((a,b)=>b.priority-a.priority||a.index-b.index).map(v=>v.candidate);
+    const ranked=candidates.map((candidate,index)=>({candidate,index,priority:researchPriority(candidate,at,preferNews)})).filter(v=>v.priority>=0).sort((a,b)=>b.priority-a.priority||a.index-b.index).map(v=>v.candidate);
     const plan=balancedResearchCandidates(ranked,usage,1000,policy,at)
       .filter(({topic})=>!replenishmentDesks||replenishmentDesks.includes(focusPool(topic)));
+    if(preferNews){
+      const order=new Map(ranked.map((candidate,index)=>[candidate.id,index]));
+      plan.sort((a,b)=>order.get(a.candidate.id)-order.get(b.candidate.id));
+    }
     const due=c=>!c.artifact?.research?.next_at||Date.parse(c.artifact.research.next_at)<=Date.now();
     let publicReadUsed=false,publicReadRequests=0;
     const prepare=async(candidate,topic,{allowNetwork=true,freshOnly=false}={})=>{
@@ -481,7 +496,7 @@ export class Store {
     if(!newsFirst){const fallback=await explanations();if(fallback)return fallback;}
     // After the hybrid window, a topic already researched today gets its
     // explanatory fallback before another news-page enrichment can starve it.
-    const news=result=>preferNews?{...result,kind:'news'}:result;
+    const news=result=>preferNews?{...result,kind:'news',consecutive_misses:result.prepared?0:Math.min(2,previousMisses+1)}:result;
     for(const {candidate,topic} of plan){
       if(await prepare(candidate,topic,{allowNetwork:due(candidate),freshOnly:!due(candidate)}))return news({prepared:1,...(publicReadRequests?{requests:publicReadRequests}:{})});
       if(publicReadUsed){
@@ -490,7 +505,7 @@ export class Store {
         return news({prepared:0,reason:'research_independent_missing',requests:publicReadRequests});
       }
     }
-    const recovered=await this.prepareAutomaticNewsRecovery(policy,{read,at,replenishmentDesks});if(recovered?.prepared||recovered?.requests)return recovered;
+    const recovered=await this.prepareAutomaticNewsRecovery(policy,{read,at,replenishmentDesks});if(recovered?.prepared||recovered?.requests)return news(recovered);
     const selected=nextResearchCandidate(plan.filter(({candidate})=>due(candidate)&&(candidate.artifact?.research?.day!==day||Number(candidate.artifact?.research?.tries??0)<3)),history);
     if(!selected){
       if(newsFirst){
@@ -543,7 +558,7 @@ export class Store {
     const replenishmentDesks=reserve?desksToReplenish(reserve.stock):null;
     const atDraftCap=reserve&&(usage.reduce((sum,row)=>sum+row.day,0)>=dailyDraftCap(policy,at)
       ||usage.reduce((sum,row)=>sum+row.week,0)>=policy.new_drafts_per_week_cap);
-    const rows=await this.sql`select c.id,c.status,c.reason,c.first_attempt_day,c.content_kind,v.document,v.assessment,
+    const rows=await this.sql`select c.id,c.status,c.reason,c.first_attempt_day,c.content_kind,c.title,c.published_at,v.document,v.assessment,
       v.actor_id='automatic_research_recovery' and exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison' and a.dossier_revision<v.revision) as refreshed_research,
       (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind in ('text','comparison')) as attempts,
       (select count(*)::int from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison') as comparisons,
@@ -566,7 +581,7 @@ export class Store {
         if(!topicOpen)continue;
         if(!reserve)return {method:'reserve',candidateId:c.id};
         const topic=approved.get(c.id);
-        const rank=preferNews&&c.content_kind==='news'?0:1;
+        const rank=preferNews&&c.content_kind==='news'?-1-timelyTechNews(c,at):0;
         if(allowText&&!atDraftCap&&topic&&canUseApprovedTopic(reserve.stock,topic)
           &&(!oldest||rank<oldest.rank||rank===oldest.rank&&topic.expires_at<oldest.expires_at))oldest={...topic,rank};
         continue;
@@ -926,7 +941,7 @@ export class Store {
   async recordAutomaticOutcome(result){
     // Operational state only. It cannot pause/resume, change policy or expose a
     // provider credential. The actual receipts remain the source of truth.
-    const part=value=>value?Object.fromEntries(['status','reason','prepared','kind','renewable','requests','post_id','scheduled_at','cadence','provider','fallback_from','fallback_reason'].filter(k=>Object.hasOwn(value,k)).map(k=>[k,value[k]])):null;
+    const part=value=>value?Object.fromEntries(['status','reason','prepared','kind','renewable','requests','consecutive_misses','post_id','scheduled_at','cadence','provider','fallback_from','fallback_reason'].filter(k=>Object.hasOwn(value,k)).map(k=>[k,value[k]])):null;
     let supply=null;
     try {
       const existing=await this.sql`select c.explainer_key,c.post_id,c.first_attempt_day,c.reason,v.revision is not null as has_dossier,v.document,v.assessment,
