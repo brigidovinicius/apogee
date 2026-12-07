@@ -93,7 +93,18 @@ export async function collect({store,sources,download=getFeed,at=new Date()}) {
   }
   return stats;
 }
-export async function tick({store,config,identity,provider,apiProvider,api,apiSelection,download}) {
+const brasiliaTime=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+export function apiGenerationWindow(value='06:00-09:55'){
+  const parts=/^((?:[01]\d|2[0-3]):[0-5]\d)-((?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  if(!parts||parts[1]>=parts[2])fail('invalid_api_generation_window');
+  const [,start,end]=parts;
+  return {firstHour:Number(start.slice(0,2)),isOpen:(at=new Date())=>{
+    const time=brasiliaTime.format(at);
+    return time>=start&&time<end;
+  }};
+}
+
+export async function tick({store,config,identity,provider,apiProvider,api,apiSelection,download,generationWindow}) {
   validatePolicy(config.policy);validateSources(config.sources);
   const apiOnly=!!apiSelection;
   await store.recover();
@@ -107,12 +118,14 @@ export async function tick({store,config,identity,provider,apiProvider,api,apiSe
   const command=store.claimCommand?await store.claimCommand():null;
   const storage=await store.maintenance();
   const collection=storage.capture_allowed?await collect({store,sources,download}):{sources:0,created:0,duplicate:0,failed:0,reason:'storage_cap'};
+  const generationOpen=()=>!apiOnly||!!command||!generationWindow||generationWindow.isOpen();
   let research={prepared:0};
   let replenishmentDesks=null;
   async function generate(){
     if(command?.kind==='collect')return {collection,generation:{status:'idle'}};
     if(!config.policy.generation_enabled)return {collection,generation:{status:'blocked',reason:'generation_disabled'}};
     if(config.policy.operator_commands_only && !command)return {collection,generation:{status:'idle',reason:'waiting_for_editor'}};
+    if(!generationOpen())return {collection,generation:{status:'idle',reason:'outside_api_generation_window'}};
     if(apiOnly?!api:!provider&&!apiProvider)return {collection,generation:{status:'blocked',reason:'credentials_missing'}};
     const automaticEditorial=!command&&(apiOnly||config.policy.provider==='google_subscription')&&!config.policy.operator_commands_only;
     const protectReserve=automaticEditorial&&focusedEditorial(config.policy)&&!!store.editorialReserve;
@@ -120,6 +133,7 @@ export async function tick({store,config,identity,provider,apiProvider,api,apiSe
     async function perform(method){
       const kind=method==='reserveComparison'?'comparison':method==='reserveImage'?'image':'text';
       if(apiOnly){
+        if(!generationOpen())return {status:'idle',reason:'outside_api_generation_window'};
         let reservation;
         try{reservation=await api.reserve(store,method,options,kind);}
         catch(error){

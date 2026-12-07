@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import postgres from 'postgres';
 import {Blocked,fail} from './policy.mjs';
 import {Store,migrate} from './store.mjs';
-import {loadConfig,tick,heartbeat,healthy} from './worker.mjs';
+import {apiGenerationWindow,loadConfig,tick,heartbeat,healthy} from './worker.mjs';
 import {apiProviderSelection,createApiProvider} from './api-provider.mjs';
 
 export async function database(env,administrative=false) {
@@ -25,6 +25,7 @@ async function main(env=process.env,args=process.argv.slice(2)) {
   const directory=pathToFileURL(resolve(env.BLOG_CONFIG_DIR??fileURLToPath(new URL('../config/',import.meta.url)))+'/');
   const config=await loadConfig(directory);
   const apiSelection=apiProviderSelection(env.BLOG_API_PROVIDER??'openai');
+  const generationWindow=apiGenerationWindow(env.BLOG_API_GENERATION_WINDOW);
   if(command==='check'){console.log(JSON.stringify({status:'configuration_valid',generation_enabled:config.policy.generation_enabled,api_provider:apiSelection,enabled_sources:config.sources.filter(s=>s.enabled).length,approved_prices:config.catalog.filter(p=>p.approved).length}));return;}
   if(!['run','once','status','check-openai-credits','migrate','attest-grant','attest-subscription','reconcile','correct-image-price','resume'].includes(command))fail('invalid_command');
   const admin=['migrate','attest-grant','attest-subscription','reconcile','correct-image-price','resume'].includes(command);
@@ -54,8 +55,12 @@ async function main(env=process.env,args=process.argv.slice(2)) {
       try{
         const current=await loadConfig(directory);
         if(current.policy.provider!=='google_subscription')fail('invalid_editorial_policy');
+        if(current.policy.automatic_explainers_enabled){
+          const fallbackHour=Math.max(6,generationWindow.firstHour);
+          current.policy={...current.policy,explainer_after_local_hour:Math.min(current.policy.explainer_after_local_hour,fallbackHour)};
+        }
         const api=createApiProvider(apiSelection,{config:current,env,identity});
-        state={component:'blog-worker',alive:true,...await tick({store,config:current,identity,api,apiSelection}),at:new Date().toISOString()};
+        state={component:'blog-worker',alive:true,...await tick({store,config:current,identity,api,apiSelection,generationWindow}),at:new Date().toISOString()};
       }catch(error){state={component:'blog-worker',at:new Date().toISOString(),alive:false,reason:error instanceof Blocked?error.code:'internal_error'};}
       await heartbeat(file,state);console.log(JSON.stringify(state));
       if(command==='once'||stopped)break;

@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {actualUsageCost,validatePolicy,validateGrant,selectPrice,cycleCap,usageCost,periodKeys,hash,comparisonReservationPolicy,fail} from '../src/policy.mjs';
 import {canonicalUrl,normalizeItem,validateArticle,cacheKey,buildRequest} from '../src/editorial.mjs';
 import {publicIPv4,allowedUrl,getFeed,boundedJson,retryAfterSeconds} from '../src/http.mjs';
-import {collect,tick,loadConfig,assertSafeFeedXml} from '../src/worker.mjs';
+import {apiGenerationWindow,collect,tick,loadConfig,assertSafeFeedXml} from '../src/worker.mjs';
 import {supplyStatus} from '../src/supply.mjs';
 import {FOCUSED_EDITORIAL_PLAN} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
 import {openAIProvider} from '../src/provider.mjs';
@@ -105,6 +105,26 @@ test('API-only mode replenishes through its adapter without Google quota or a CL
   assert.equal(apiProviderSelection('openai'),'openai');
   assert.throws(()=>apiProviderSelection('unknown'),/api_provider_unsupported/);
   assert.equal(createApiProvider('openai',{config,env:{},identity}),null);
+});
+test('the API generation window uses Brasília time and keeps automatic publishing active outside it',async()=>{
+  const window=apiGenerationWindow();
+  const at=time=>new Date(`2026-12-07T${time}:00Z`);
+  assert.equal(window.isOpen(at('08:59')),false);
+  assert.equal(window.isOpen(at('09:00')),true);
+  assert.equal(window.isOpen(at('12:54')),true);
+  assert.equal(window.isOpen(at('12:55')),false);
+  assert.throws(()=>apiGenerationWindow('09:55-06:00'),/invalid_api_generation_window/);
+  const config=await loadConfig(new URL('../config/',import.meta.url));
+  config.policy={...config.policy,generation_enabled:true,operator_commands_only:false,google_account_email:'blog-owner@example.test'};
+  const store={
+    recover:async()=>0,maintenance:async()=>({capture_allowed:true}),
+    nextAutomaticWork:()=>assert.fail('closed window must not queue metered work'),
+    publishAutomatically:async()=>({status:'scheduled'}),
+  };
+  const result=await tick({store,config,apiSelection:'openai',api:{reserve:()=>assert.fail('outside generation window')},
+    generationWindow:{isOpen:()=>window.isOpen(at('12:55'))}});
+  assert.deepEqual(result.generation,{status:'idle',reason:'outside_api_generation_window'});
+  assert.equal(result.publication.status,'scheduled');
 });
 test('byte-bound excerpting preserves original evidence and complete opening sentences',()=>{
   const c=candidate(),original=('This is a complete institutional evidence sentence with a bounded factual claim. ').repeat(100).trim();

@@ -151,6 +151,7 @@ services:
       BLOG_DATABASE_URL: ${BLOG_DATABASE_URL:-}
       BLOG_DATABASE_CA_CERT_FILE: /run/apogee/pgbouncer-ca.crt
       BLOG_API_PROVIDER: ${APOGEE_BLOG_API_PROVIDER:-openai}
+      BLOG_API_GENERATION_WINDOW: ${APOGEE_BLOG_API_GENERATION_WINDOW:-06:00-09:55}
       BLOG_CONFIG_DIR: /app/config
     volumes:
       - ${PGBOUNCER_CA_PATH:-/opt/apogee-membros/certs/server.crt}:/run/apogee/pgbouncer-ca.crt:ro

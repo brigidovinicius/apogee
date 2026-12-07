@@ -14,6 +14,8 @@ Quando faltar estoque, o modo por API pode reavaliar uma vez um explicativo rece
 
 O modo por API prioriza notícias de Tecnologia, IA e Negócios na captação para a reserva e na escolha do próximo artigo. Uma rodada sem evidência independente dá espaço aos explicativos na rodada seguinte para manter a disponibilidade por editoria.
 
+A rotina automática só inicia chamadas à API entre 06h e 09h55, no horário de Brasília. Fora dessa janela, leitores de RSS, publicação, verificação de saúde e manutenção do estoque local podem rodar sem consumir tokens. Ajuste a janela pelo Compose em `APOGEE_BLOG_API_GENERATION_WINDOW` no formato `HH:MM-HH:MM`. O horário final fica excluído e a janela deve estar dentro do mesmo dia.
+
 ### Configuração anterior com Google OAuth
 
 As seções abaixo descrevem a configuração histórica do cliente Antigravity e da antiga recuperação complementar. O serviço Compose por API não monta o cliente, o perfil nem o chaveiro dessa configuração.
