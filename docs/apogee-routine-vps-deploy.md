@@ -100,6 +100,12 @@ Se o novo container não ficar saudável, use a mesma sequência do passo 3 com 
 - Às 07h57 de Brasília, o banco registrava dez recibos para as 10h de 7 de dezembro, com divisão 4/3/3 e uso exclusivo da API OpenAI nas três etapas. Os dez links ainda retornavam 404, conforme esperado antes da liberação. A reserva tinha 21 pautas aprovadas.
 - Às 10h16 de Brasília, os dez links respondiam HTTP 200 e todas as páginas exibiam a data de 7 de dezembro às 10h. A reserva seguia em 21 pautas, com oito de Tecnologia, sete de IA e seis de Negócios. A verificação do worker retornou `outside_api_generation_window` após o fechamento da janela.
 
+## Fontes de pauta de Tecnologia e IA em 7 de dezembro de 2026
+
+- A revisão `effde2e2b424d0f35fe36cb7b2b11fab3a08c843` adicionou a coleta horária da newsletter oficial de Filipe Deschamps pela API do TabNews e do Blog do Mano Deyvin pelo RSS. São canais de descoberta. A apuração continua exigindo fonte primária e cobertura independente.
+- O deploy reconstruiu apenas `blog-worker` a partir do SHA conferido. Após confirmar a saúde do worker, a migração 023 foi aplicada por `psql` em uma transação com bloqueio consultivo. O backup do esquema editorial passou por `pg_restore --list` e `sha256sum -c`.
+- Os 215 testes unitários e 113 testes integrados passaram. A primeira coleta na VPS, às 12h11 de Brasília, registrou nove sinais do TabNews e um do Blog do Mano Deyvin. A checagem confirmou 52 fontes ativas no catálogo, reserva de 21 pautas e zero chamadas à API desde as 12h.
+
 ## OAuth Google em modo de teste
 
 O Google OAuth do ambiente atual possui criação explícita de conta em `/membros/cadastro` e login em `/membros/entrar`. Enquanto o consentimento OAuth estiver como **Testando**, somente usuários adicionados à audiência de teste no Console Google conseguem concluir a autorização. A inclusão de usuários de teste e a publicação do consentimento são ações administrativas separadas do deploy e exigem confirmação própria.
