@@ -16,6 +16,8 @@ O modo por API prioriza notícias de Tecnologia, IA e Negócios na captação pa
 
 A rotina automática só inicia chamadas à API entre 06h e 09h55, no horário de Brasília. Fora dessa janela, leitores de RSS, publicação, verificação de saúde e manutenção do estoque local podem rodar sem consumir tokens. Ajuste a janela pelo Compose em `APOGEE_BLOG_API_GENERATION_WINDOW` no formato `HH:MM-HH:MM`. O horário final fica excluído e a janela deve estar dentro do mesmo dia.
 
+A atualização 022 permite publicar as dez matérias juntas às 10h de Brasília. O responsável pelo banco ativa o lote definindo `daily_batch_starts_on` e `daily_batch_authorization_reference` na política de publicação. O lote usa `first_hour` e mantém a divisão 4/3/3. O agendador valida todos os textos, fontes e capas e só confirma os novos horários quando o lote tem dez artigos. Uma publicação previamente marcada para o mesmo horário pode contar na transição. Os agendamentos existentes conservam seus horários. Se o lote ficar incompleto até o horário de saída, a rotina avalia o próximo dia e revalida a elegibilidade.
+
 ### Configuração anterior com Google OAuth
 
 As seções abaixo descrevem a configuração histórica do cliente Antigravity e da antiga recuperação complementar. O serviço Compose por API não monta o cliente, o perfil nem o chaveiro dessa configuração.

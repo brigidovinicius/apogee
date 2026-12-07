@@ -66,7 +66,7 @@ try{
   async function reset(){
     await admin.unsafe('TRUNCATE blog_worker.reference_discovery,blog_worker.google_access,blog_worker.subscription,blog_worker.source_catalog,blog_worker.command,blog_worker.operator_event,blog_worker.attempt,blog_worker.candidate,blog_worker.benefit,blog_worker.source_state,public.blog_post_event,public.blog_post RESTART IDENTITY CASCADE');
     await admin`update blog_worker.control set paused=false,reason=null`;
-    await admin`update blog_worker.publication_policy set enabled=false,catch_up_enabled=false`;
+    await admin`update blog_worker.publication_policy set enabled=false,catch_up_enabled=false,daily_batch_starts_on=null,daily_batch_authorization_reference=null`;
     await admin`update blog_worker.openai_circuit set blocked=false,reason=null`;
   }
   async function setup({benefit=grant(),items=[candidate()]}={}){await reset();await operator.attestGrant(benefit,identity);for(const c of items)await store.ingest(c);}
@@ -1758,8 +1758,13 @@ try{
     const [ledger]=await admin`select sum(charged_micro_usd)::int charged,count(*) filter(where state<>'confirmed')::int pending from blog_worker.attempt where provider='openai_api'`;
     assert.equal(ledger.charged,4997700);assert.equal(ledger.pending,0);assert.equal((await store.summary()).control.paused,false);
   });
-  await check('API-only mode completes thirty stages with ten credited native publication receipts and no Google access',async()=>{
+  await check('API-only mode publishes ten verified articles as one morning batch and never schedules an incomplete batch',async()=>{
     await reset();await operator.attestGrant(cappedGrant(),identity);await authorizePublication();
+    await assert.rejects(()=>runtime`select blog_worker.schedule_next_automatic_publication(current_date)`,/permission denied/);
+    await assert.rejects(()=>admin`update blog_worker.publication_policy set daily_batch_starts_on=current_date`,/publication_daily_batch_authorization/);
+    await admin`update blog_worker.publication_policy set first_hour=10,last_hour=19,
+      daily_batch_starts_on=(now() at time zone 'America/Sao_Paulo')::date,
+      daily_batch_authorization_reference='Synthetic owner authorization for the 10h morning batch'`;
     const focus={...hybridPolicy,editorial_focus:FOCUSED_EDITORIAL_PLAN};
     const freeConfig={...apiConfig,schema_version:2,comparison_enabled:true,image_enabled:true,image_model_id:'gpt-image-2.5-flare-2026-09-08',image_quality:'low'};
     const imgPrice={...imagePrice(),model:freeConfig.image_model_id,quality:'low'};
@@ -1781,10 +1786,29 @@ try{
     }});
     const worker=workerWithFilledReserve({preparedDossiersOnly:true});
     worker.revalidateGoogleAccess=google;
-    for(let i=0;i<30;i++)await tick({store:worker,identity,provider:google,api,apiSelection:'openai',config});
+    const cycle=()=>tick({store:worker,identity,provider:google,api,apiSelection:'openai',config});
+    for(let i=0;i<29;i++)await cycle();
+    assert.equal((await admin`select count(*)::int n from blog_worker.publication_receipt`)[0].n,0);
+    const publish=worker.publishAutomatically;
+    worker.publishAutomatically=async()=>null;
+    assert.equal((await cycle()).generation.status,'cover_ready');
+    worker.publishAutomatically=publish;
+    const tampered=ids.at(-1);
+    await admin`update public.blog_post p set body=p.body||' Alteração sintética' from blog_worker.candidate c where p.id=c.post_id and c.id=${tampered}`;
+    assert.equal((await store.publishAutomatically()).reason,'waiting_for_complete_morning_batch');
+    assert.equal((await admin`select count(*)::int n from blog_worker.publication_receipt`)[0].n,0);
+    assert.equal((await admin`select count(*)::int n from public.blog_post where status='draft'`)[0].n,10);
+    await admin`update public.blog_post p set body=c.artifact->'generated_post'->>'body' from blog_worker.candidate c where p.id=c.post_id and c.id=${tampered}`;
+    const publications=await Promise.all([store.publishAutomatically(),second.publishAutomatically()]);
+    assert.equal(publications.filter(r=>r.status==='scheduled'&&r.count===10).length,1);
     assert.equal(googleCalls,0);assert.equal(apiCalls,30);
     assert.equal((await store.productionUsage()).reduce((n,r)=>n+r.day,0),10);
     assert.equal((await admin`select count(*)::int n from blog_worker.publication_receipt`)[0].n,10);
+    const [batch]=await admin`select count(distinct scheduled_at)::int as slots, bool_and(cadence='daily_batch') as native,
+      min(to_char(scheduled_at at time zone 'America/Sao_Paulo','HH24:MI:SS')) as time
+      from blog_worker.publication_receipt`;
+    assert.deepEqual(batch,{slots:1,native:true,time:'10:00:00'});
+    assert.equal((await cms.listPublicPostUrls()).length,0);
     assert.equal((await admin`select count(*)::int n from public.blog_post where cover_media_id is not null and status='scheduled'`)[0].n,10);
     const [ledger]=await admin`select count(*)::int n,bool_and(blog_worker.valid_generation_receipt(id)) valid,sum(charged_micro_usd)::int charged from blog_worker.attempt where candidate_id=any(${ids}::text[])`;
     assert.equal(ledger.n,30);assert.equal(ledger.valid,true);assert.ok(ledger.charged<250000);
