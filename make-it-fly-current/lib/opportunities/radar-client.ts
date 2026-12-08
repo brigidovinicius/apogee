@@ -3,6 +3,7 @@ import { REVIEW_EVENTS } from "./review-catalogue";
 import { readDiscovery, stageEnd } from "./discovery";
 import "server-only";
 import { readEmployment } from "@/contracts/employment";
+import { isIaBrasilFellowship2027 } from "@/contracts/ia-brasil-fellowship";
 import {
   type EducationLevel,
   type OpportunityKind,
@@ -136,8 +137,16 @@ export function toOpportunity(value: unknown): StudentOpportunity | null {
   const deadlineUnknown = deadlinePrecision === "not_informed";
   const discovery = readDiscovery(value.discovery);
   const hasCalendarStages = ["open", "upcoming", "closed", "result_published"].includes(String(value.opportunityStatus)) && discovery.editions.some(edition => edition.stages.some(stage => stageEnd(stage) >= Date.now()));
+  const hasConfirmedFellowshipApplication = deadlineAt === null && value.opportunityStatus === "open" &&
+    value.verificationMethod === "admin" && isIaBrasilFellowship2027(title, officialUrl, benefitType, categories);
   if (benefitType === "employment" && (!employment || employment.workplace !== "remote" || employment.brazilEligibility !== "confirmed" || Date.parse(lastCheckedAt) > Date.now() || Date.now() - Date.parse(lastCheckedAt) >= 48 * 3600_000)) return null;
-  if (deadlineUnknown && !employment && !hasCalendarStages && !currentAmazonInternship(value, officialUrl, lastCheckedAt) && (deadlineAt || !categories.includes("eventos") || !["open","closed","result_published"].includes(String(value.opportunityStatus)) || !eventStartsAt || !Number.isFinite(Date.parse(eventStartsAt)))) return null;
+  if (deadlineUnknown && !employment && !hasCalendarStages && !hasConfirmedFellowshipApplication &&
+      !currentAmazonInternship(value, officialUrl, lastCheckedAt)) {
+    const hasConfirmedEventStart = !deadlineAt && categories.includes("eventos") &&
+      ["open", "closed", "result_published"].includes(String(value.opportunityStatus)) &&
+      eventStartsAt && Number.isFinite(Date.parse(eventStartsAt));
+    if (!hasConfirmedEventStart) return null;
+  }
   if (deadlinePrecision !== "continuous_flow" && !deadlineUnknown && !deadline && !hasCalendarStages) return null;
 
   const editorialNature = editorialNatureFromRadar(value);

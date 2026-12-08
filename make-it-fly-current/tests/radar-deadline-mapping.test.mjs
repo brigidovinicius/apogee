@@ -54,6 +54,30 @@ test("Radar accepts a confirmed open event with an unknown deadline without trea
  for(const patch of [{categories:["formacao"]},{eventStartsAt:null},{deadlineAt:"2026-10-20"},{opportunityStatus:"upcoming"}])assert.equal(client.toOpportunity({...item,...patch}),null);
 });
 
+test("Radar shows the verified IA Brasil Fellowship application with no closing date", () => {
+  const client = opportunityLoader()("lib/opportunities/radar-client.ts");
+  const item = {
+    id: "fellowship", title: "IA Brasil Fellowship 2027", institution: "Fundação IA Brasil",
+    officialUrl: "https://iabrasil.com/bolsa#inscricao", lastCheckedAt: "2026-12-08T21:43:00Z",
+    verificationMethod: "admin", benefitType: "academic_scholarship", applicantType: "mixed",
+    categories: ["bolsas"], opportunityStatus: "open", deadlineAt: null, deadlinePrecision: "not_informed",
+  };
+  const mapped = client.toOpportunity(item);
+  assert.ok(mapped);
+  assert.equal(mapped.kind, "Bolsa");
+  assert.equal(mapped.deadlineLabel, "Prazo não informado");
+  assert.equal(mapped.deadline, null);
+  assert.equal(mapped.officialUrl, item.officialUrl);
+  for (const patch of [
+    { title: "IA Brasil Fellowship 2028" },
+    { officialUrl: "https://iabrasil.com/bolsa" },
+    { opportunityStatus: "closed" },
+    { verificationMethod: "automatic" },
+  ]) {
+    assert.equal(client.toOpportunity({ ...item, ...patch }), null);
+  }
+});
+
 test("audited admission metadata survives the Radar bridge only for course options",async()=>{
  const client=opportunityLoader()("lib/opportunities/radar-client.ts");
  const item={id:"course",title:"Curso",institution:"IFSC",officialUrl:"https://www.ifsc.edu.br/tecnicos",lastCheckedAt:"2026-10-14T15:00:00Z",benefitType:"other",applicantType:"mixed",categories:["formacao"],isCourse:true,deadlineAt:"2099-10-20",deadlinePrecision:"date_only",admissionProcess:{id:"ifsc-technical-exam-2027-1",title:"IFSC 2027.1"}};
