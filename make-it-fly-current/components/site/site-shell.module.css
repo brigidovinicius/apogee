@@ -417,3 +417,25 @@
 .header[data-tone] .moreNavigation nav a:hover,
 .header[data-tone] .moreNavigation nav a:focus-visible { background:#edf3fa; }
 .header[data-adaptive][data-tone="light"] { background:#fff; }
+
+.header[data-compact] .memberLabel { display: none; }
+.header[data-compact]:has([data-account-menu]) .headerInner {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  inline-size: auto;
+  min-height: 4.3rem;
+  margin-inline: clamp(1rem, 2.6vw, 2rem);
+}
+.header[data-compact]:has([data-account-menu]) .brand img { width: 5rem; }
+.header[data-compact]:has([data-account-menu]) .memberLabel {
+  display: block;
+  justify-self: start;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--ap-line);
+  color: var(--ap-text);
+  font: 550 .85rem/1.35 var(--ap-font);
+}
+@media (max-width: 42rem) {
+  .header[data-compact]:has([data-account-menu]) .headerInner { grid-template-columns: auto 1fr; }
+  .header[data-compact]:has([data-account-menu]) .memberLabel { display: none; }
+}

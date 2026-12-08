@@ -1,3 +1,4 @@
+import { MemberPageHero } from "@/components/members/member-page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDateTime, plural } from "@/components/members/format";
@@ -15,7 +16,7 @@ export default async function ForumPage() {
 
   return <MemberWorkspace member={member} current="forum">
     <div className={styles.container}>
-      <header className={styles.pageHead}><h1 className={styles.title}>Conversas da comunidade</h1></header>
+      <MemberPageHero area="forum" title="Conversas da comunidade" summary="Mostre seu projeto, faça perguntas e troque experiências." />
       {categories.length === 0 ? <p className={styles.empty}>Nenhuma categoria criada ainda.</p> : <ul className={styles.list}>
         {categories.map(category => <li className={styles.listItem} key={category.id}>
           <div>

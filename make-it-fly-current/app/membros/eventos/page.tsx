@@ -1,5 +1,5 @@
+import { MemberPageHero } from "@/components/members/member-page-hero";
 import { MemberWorkspace } from "@/components/members/member-workspace";
-import { AreaIcon } from "@/components/site/area-icon";
 import shared from "@/components/members/members.module.css";
 import styles from "@/components/eventos/eventos.module.css";
 import { requireSignedInMember } from "@/lib/members/dal";
@@ -11,7 +11,7 @@ export default async function EventsPage() {
   const member = await requireSignedInMember(EVENTS_PATH);
   return <MemberWorkspace member={member} current="eventos">
     <div className={`${shared.container} ${styles.page}`}>
-      <header className={styles.heading}><AreaIcon area="eventos" /><h1 className={shared.title}>Eventos</h1></header>
+      <MemberPageHero area="eventos" title="Eventos" summary="Acompanhe os próximos encontros e acesse as mídias dos eventos anteriores." />
       <section className={styles.section} aria-labelledby="proximos">
         <h2 id="proximos" data-ap-title="">Próximos eventos</h2>
         {upcomingEvents.length ? <div className={styles.cards}>{upcomingEvents.map(event =>

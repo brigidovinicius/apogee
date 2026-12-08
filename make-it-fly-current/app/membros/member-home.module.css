@@ -1,0 +1,18 @@
+.dashboardRow {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(13rem, 1fr);
+  gap: clamp(1rem, 1.8vw, 1.5rem);
+  margin-block-end: clamp(1.5rem, 3.2vw, 2.6rem);
+}
+.dashboard h2 {
+  margin: 0 0 .65rem;
+  font: 600 clamp(1.25rem, 2.6vw, 1.85rem)/1.15 var(--ap-font);
+  letter-spacing: -.032em;
+}
+.next, .side { padding: clamp(1rem, 2vw, 1.55rem); }
+.next { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem 1rem; }
+.next h3 { margin: 0 0 .35rem; font: 620 clamp(1.05rem, 1.8vw, 1.3rem)/1.2 var(--ap-font); }
+.next p, .side p { margin: 0; color: var(--ap-muted); }
+.side p + a { margin-block-start: .7rem; }
+.access { color: var(--ap-muted); margin-block: 1.35rem 0; }
+@media (max-width: 42rem) { .dashboardRow { grid-template-columns: 1fr; } }

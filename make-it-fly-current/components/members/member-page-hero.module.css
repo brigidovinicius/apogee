@@ -1,0 +1,72 @@
+.hero[data-member-hero] {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-block-size: clamp(10rem, 15.5vw, 14rem);
+  margin-block-end: clamp(1.15rem, 2.6vw, 2rem);
+  padding: clamp(1.25rem, 3.15vw, 2.85rem);
+  overflow: hidden;
+  border-radius: var(--ap-card-radius);
+  background: linear-gradient(110deg, var(--ap-navy) 15%, #142f4c 100%);
+  color: var(--ap-on-navy);
+}
+
+.hero[data-member-hero="home"] {
+  min-block-size: clamp(14rem, 24vw, 19rem);
+  background: linear-gradient(118deg, var(--ap-navy) 20%, #183d60 100%);
+}
+
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  inline-size: min(77%, 45rem);
+}
+
+.hero[data-member-hero] h1 {
+  margin: 0;
+  color: var(--ap-on-navy);
+  font: 590 clamp(2rem, 4.5vw, 4rem)/1.06 var(--ap-font);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.hero[data-member-hero] p {
+  max-width: 52ch;
+  margin: .65rem 0 0;
+  color: #d5e6f8;
+  font: 450 clamp(.9rem, 1.3vw, 1.03rem)/1.48 var(--ap-font);
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block-start: 1rem; }
+.hero[data-member-hero] .actions a[data-ap-button] {
+  background: var(--ap-brand-sky);
+  border-color: var(--ap-brand-sky);
+  color: var(--ap-navy);
+}
+.hero[data-member-hero] .actions a[data-ap-button]:hover { background: var(--ap-on-navy); }
+.hero[data-member-hero] .actions a:focus-visible { outline-color: var(--ap-brand-sky); }
+
+.artwork {
+  position: absolute;
+  z-index: -1;
+  inset: 7% 2.5% 7% auto;
+  inline-size: 28%;
+  background: var(--ap-art) center / contain no-repeat;
+}
+
+.hero[data-member-hero="home"] .artwork {
+  inset-block: 9%;
+  background-image: url("/brand/apogee-star.svg");
+  opacity: .82;
+}
+
+@media (max-width: 42rem) {
+  .hero[data-member-hero] { min-block-size: 9.5rem; }
+  .hero[data-member-hero="home"] { min-block-size: 13rem; }
+  .intro { gap: .65rem; inline-size: 100%; }
+  .hero[data-member-hero] h1 { font-size: clamp(1.9rem, 7vw, 2.6rem); }
+  .artwork { inline-size: 32%; opacity: .23; }
+  .hero[data-member-hero="home"] .artwork { opacity: .33; }
+}

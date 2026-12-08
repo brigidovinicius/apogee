@@ -241,6 +241,8 @@
 .benefitGrid article:nth-child(4) {background:#0d1c30;}
 .page .benefitGrid h3 {color:#f3f8ff; font-size:clamp(22px,2.05vw,32px); letter-spacing:-.044em; font-weight:570; line-height:1.06; margin:0 0 10px; max-width:15ch; text-wrap:balance;}
 .benefitGrid p {color:#dce7f3; line-height:1.45; font-size:clamp(14px,1.02vw,16px); margin:0; max-width:34ch;}
+.benefitGrid .benefitWithPrint {justify-content:flex-start; padding-block-start:clamp(10.5rem,16vw,14rem);}
+.benefitPrint {position:absolute; inset:clamp(.65rem,1vw,1rem) clamp(.55rem,.9vw,.9rem) auto; width:calc(100% - clamp(1.1rem,1.8vw,1.8rem)); height:clamp(9rem,14vw,12.5rem); border-radius:var(--ap-control-radius); object-fit:contain; object-position:center top;}
 .benefitGrid .workshopCard {background:#10243b url('/media/community/workshop.jpg') 55% 40% / cover no-repeat;}
 .workshopCard:before {content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(to bottom,transparent 10%,rgba(4,15,28,.04) 36%,rgba(4,15,28,.80) 71%,rgba(4,15,28,.97) 100%);}
 .workshopCard p {color:#f3f8ff;}
@@ -249,6 +251,8 @@
   .benefitGrid {grid-auto-flow:column;grid-auto-columns:min(78vw,330px);grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:thin;}
   .benefitGrid article {min-height:clamp(292px,82vw,330px);scroll-snap-align:start;padding:22px;}
   .page .benefitGrid h3 {font-size:26px;}
+  .benefitGrid .benefitWithPrint {padding-block-start:10.5rem;}
+  .benefitPrint {height:9rem;}
   .benefitGrid .workshopCard {background-position:55% 34%;}
 }
 .collectionShelf {

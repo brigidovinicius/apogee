@@ -1,3 +1,4 @@
+import { MemberPageHero } from "@/components/members/member-page-hero";
 import { PartnerMark } from "@/components/benefits/partner-mark";
 import { WorkshopVoucherCard } from "@/components/workshop-voucher/card";
 import Link from "next/link";
@@ -19,7 +20,8 @@ export async function BenefitPreviewCatalogue({ params, userId }: { params: Bene
   ]);
 
   return <div data-ap-benefits="preview" className={`${shared.container} ${styles.root}`} data-public-catalogue={!userId || undefined}>
-    <header className={styles.header}><h1>Benefícios</h1><p>Consulte as condições de até 10 ofertas por mês com a conta gratuita.</p></header>
+    {userId ? <MemberPageHero area="beneficios" title="Benefícios" summary="Encontre descontos e créditos de parceiros e confira as condições de cada oferta." /> :
+      <header className={styles.header}><h1>Benefícios</h1><p>Consulte as condições de até 10 ofertas por mês com a conta gratuita.</p></header>}
     {userId && <WorkshopVoucherCard />}
     {quota ? <MonthlyQuota quota={quota} area="Benefícios" next={listHref} /> : <p className={styles.createAccount}><Link data-ap-button="primary" href={`/membros/cadastro?next=${encodeURIComponent(listHref)}`} prefetch={false}>Criar conta gratuita</Link></p>}
     {catalogue ? <section aria-labelledby="preview-benefit-heading">

@@ -75,7 +75,8 @@ export function SiteHeader({
           ? <MemberBrandLink className={styles.brand}>{brandArtwork}</MemberBrandLink>
           : <Link className={styles.brand} href="/" aria-current={current === "home" ? "page" : undefined} aria-label="Apogee - início" prefetch={prefetch}>{brandArtwork}</Link>}
 
-        {!compact && (adaptive ? desktopNavigation : <p className={styles.signature}>Ideias que abrem caminhos.</p>)}
+        {compact ? <span className={styles.memberLabel}>Área de membros</span> :
+          adaptive ? desktopNavigation : <p className={styles.signature}>Ideias que abrem caminhos.</p>}
 
         <div className={styles.headerActions}>
           {compact ? <AccountMenu fallback={<CommunityEntryLink className={styles.memberLink} />} /> :

@@ -1,16 +1,15 @@
 import Link from "next/link";
-import styles from "./resource-header.module.css";
+import { MemberPageHero } from "./member-page-hero";
 
 const resources = {
-  beneficios: { title: "Benefícios", href: "/membros/beneficios", summary: "Ofertas, condições e resgates." },
-  ferramentas: { title: "Caixa de ferramentas", href: "/membros/ferramentas", summary: "Projetos para usar com sua IA, skills e aplicativos." },
+  beneficios: { title: "Benefícios", href: "/membros/beneficios", summary: "Encontre descontos e créditos de parceiros e confira as condições de cada oferta." },
+  ferramentas: { title: "Caixa de Ferramentas", href: "/membros/ferramentas", summary: "Uma curadoria de conteúdo para dar superpoderes à sua IA." },
 };
 
 export function ResourceHeader({ area, showRelated = true }: { area: keyof typeof resources; showRelated?: boolean }) {
   const current = resources[area];
   const other = resources[area === "beneficios" ? "ferramentas" : "beneficios"];
-  return <header data-ap-toolbox-studio={area === "ferramentas" ? "catalogue" : undefined} className={styles.head}>
-    <div><h1>{current.title}</h1><p>{current.summary}</p></div>
-    {showRelated && <Link href={other.href} className={styles.switchArea}>{other.title}</Link>}
-  </header>;
+  return <MemberPageHero area={area} title={current.title} summary={current.summary}>
+    {showRelated && <Link href={other.href} data-ap-button="secondary">{other.title}</Link>}
+  </MemberPageHero>;
 }

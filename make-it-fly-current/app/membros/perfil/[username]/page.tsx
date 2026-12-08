@@ -1,3 +1,4 @@
+import { MemberPageHero } from "@/components/members/member-page-hero";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -30,17 +31,9 @@ export default async function ProfilePage({ params }: Props) {
   return (
     <MemberWorkspace member={member} current={isOwn ? "perfil" : undefined}><div className={styles.container}>
 
-      <header className={styles.pageHead}>
-        <div className={styles.profileHead}>
-          <AvatarInitials name={profile.name} userId={profile.id} image={profile.image} size="large" />
-          <div>
-            <h1 className={styles.title}>{interfaceText(profile.name)}</h1>
-            <p className={styles.eyebrow} style={{ margin: "0.6rem 0 0" }}>
-              @{profile.username} · membro desde {formatMonthYear(profile.createdAt)}
-            </p>
-          </div>
-        </div>
-      </header>
+      <MemberPageHero area="perfil" title={interfaceText(profile.name)}
+        summary={`@${profile.username} · membro desde ${formatMonthYear(profile.createdAt)}`}
+        leading={<AvatarInitials name={profile.name} userId={profile.id} image={profile.image} size="large" />} />
       {profile.bio ? <p className={styles.bio}>{interfaceText(profile.bio)}</p> : null}
 
       {isOwn && <section className={styles.section} aria-labelledby="meu-perfil">

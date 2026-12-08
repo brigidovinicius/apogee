@@ -34,17 +34,17 @@ export async function EditorialHome() {
         <h2 id="home-community-title">Benefícios de ser membro</h2>
         <div className={styles.benefitGrid} tabIndex={0} role="region" aria-label="Entregas da comunidade">
 <article className={styles.workshopCard}><h3>Experiências no mundo real</h3><p>Prioridade em listas de eventos presenciais organizados pela Apogee.</p></article>
-<article>
-<svg className={styles.benefitMotif} aria-hidden="true" viewBox="0 0 160 100"><g><path d="m37 43 43-22 43 22-43 22z"/><path d="m37 54 43 22 43-22m-86 11 43 22 43-22"/><path d="m58 32 43 22" opacity=".48"/></g></svg>
-<h3>Caixa de Ferramentas</h3><p>Uma curadoria de skills e ferramentas para usar no seu dia a dia com IA.</p></article>
+<article className={styles.benefitWithPrint}>
+<Image className={styles.benefitPrint} data-benefit-print="ferramentas" src="/media/community/home-ferramentas.webp" alt="" width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
+<h3>Caixa de Ferramentas</h3><p>Uma curadoria de conteúdo para dar superpoderes à sua IA.</p></article>
 <article>
 <svg className={styles.benefitMotif} aria-hidden="true" viewBox="0 0 160 100"><path d="M24 76h36V51h39V25h37" strokeDasharray="3 3"/><g fill="#152c44"><circle cx="24" cy="76" r="5"/><circle cx="60" cy="51" r="5"/><circle cx="99" cy="25" r="5"/><circle cx="136" cy="25" r="5"/></g></svg>
 <h3>Trilha de Implementação</h3><p>Guias passo a passo para iniciar projetos e otimizar processos com IA.</p></article>
-<article>
-<svg className={styles.benefitMotif} aria-hidden="true" viewBox="0 0 160 100"><circle cx="80" cy="50" r="40"/><circle cx="80" cy="50" r="25" opacity=".65"/><circle cx="80" cy="50" r="10" opacity=".45"/><path d="m80 50 29-27"/><circle cx="60" cy="64" r="2.8" fill="currentColor"/><circle cx="103" cy="29" r="2.8" fill="currentColor"/></svg>
+<article className={styles.benefitWithPrint}>
+<Image className={styles.benefitPrint} data-benefit-print="radar" src="/media/community/home-radar.webp" alt="" width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
 <h3>Radar de Oportunidades</h3><p>Acompanhe eventos, cursos e oportunidades de formação que combinam com seu perfil e seus interesses.</p></article>
-<article>
-<svg className={styles.benefitMotif} aria-hidden="true" viewBox="0 0 160 100"><path d="M35 29h90v14a8 8 0 0 0 0 16v14H35V59a8 8 0 0 0 0-16z"/><path d="M96 30v5m0 7v5m0 7v5m0 7v5" opacity=".65"/><path d="m59 61 16-20"/><circle cx="60" cy="44" r="3"/><circle cx="74" cy="58" r="3"/></svg>
+<article className={styles.benefitWithPrint}>
+<Image className={styles.benefitPrint} data-benefit-print="beneficios" src="/media/community/home-beneficios.webp" alt="" width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
 <h3>Benefícios</h3><p>Encontre descontos e créditos de parceiros e confira as condições de cada oferta.</p></article>
 </div>
       </section>

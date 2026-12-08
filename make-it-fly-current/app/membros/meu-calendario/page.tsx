@@ -1,3 +1,4 @@
+import { MemberPageHero } from "@/components/members/member-page-hero";
 import {collectionsEnabled} from "@/lib/opportunities/collections";
 import { CalendarSaveProvider } from "@/components/opportunities/save-opportunity";
 import { calendarSaveState } from "@/lib/opportunities/personal-calendar";
@@ -36,7 +37,7 @@ export default async function MyCalendarPage({searchParams}:{searchParams:Promis
   const items=filterCalendarItems(source,filters);
   const saveState=await calendarSaveState(items.map(item=>item.id),returnTo);
   return <MemberWorkspace member={member} current="calendario"><div className={styles.page}><div className={styles.main}>
-    <div className={styles.hero}><h1>Meu calendário</h1><Link href="/calendarios">Explorar calendários</Link></div>
+    <MemberPageHero area="calendario" title="Meu calendário" summary="Acompanhe as datas e os prazos que você salvou no Radar."><Link href="/calendarios" data-ap-button="secondary">Explorar calendários</Link></MemberPageHero>
     <GoogleCalendar status={googleStatus} result={typeof query.google==="string"?query.google:undefined} returnTo={returnTo}/>
     <nav aria-label="Origem do calendário"><Link className={styles.action} href="/membros/meu-calendario">Minhas oportunidades salvas</Link><Link className={styles.action} href="/membros/meu-calendario?catalogo=1">Explorar catálogo com filtros</Link></nav>
     {collectionsEnabled()&&<p><Link className={styles.action} data-ap-button="secondary" href="/membros/colecoes">Minhas coleções</Link></p>}

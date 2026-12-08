@@ -1,3 +1,4 @@
+import { MemberPageHero } from "@/components/members/member-page-hero";
 import { radarAccess } from "@/lib/billing/store";
 import { radarMonthlyState } from "@/lib/opportunities/detail-store";
 import { MonthlyQuota } from "@/components/community/radar-quota";
@@ -42,14 +43,7 @@ export default async function MemberOpportunitiesPage({ searchParams }: {
   return (
     <MemberWorkspace member={member} current="radar"><div className={styles.container}>
 
-      <header data-ap-radar-hero="member" className={`${styles.pageHead} ${styles.radarHeader}`}>
-        <div>
-          <h1 className={styles.title}>Radar de oportunidades</h1>
-          <p className={styles.lead}>
-            Vagas, eventos e programas com fontes oficiais.
-          </p>
-        </div>
-      </header>
+      <MemberPageHero area="radar" title="Radar de oportunidades" summary="Vagas, eventos e programas com fontes oficiais." />
       {quota ? <MonthlyQuota quota={quota} area="Radar" next={returnTo} /> : <p className={styles.radarAccess}>Radar completo ativo.</p>}
       <RadarTabs current="catalogue" calendar={saveState.kind === "ready"}
         collections={saveState.kind === "ready" && Boolean(saveState.collections)} />

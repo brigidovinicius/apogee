@@ -1,13 +1,30 @@
-.workspace { display: grid; grid-template-columns: 15rem minmax(0, 1fr); align-items: start; gap: clamp(1.5rem, 3vw, 3rem); width: min(100%, 90rem); margin-inline: auto; }
-.content { min-width: 0; }
+.workspace {
+  display: grid;
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  align-items: start;
+  width: min(100%, 100rem);
+  min-block-size: 68vh;
+  margin-inline: auto;
+  color: var(--ap-text);
+}
+
+.content {
+  min-width: 0;
+  padding: clamp(1.15rem, 2.7vw, 2.6rem) clamp(1.15rem, 3vw, 3rem) 3rem;
+}
+
 .content > div[class] { width: 100%; max-width: none; min-height: 0; margin: 0; }
-.content h1 { font-size: clamp(2rem, 3.5vw, 3.25rem) !important; line-height: 1.1 !important; }
+.content h1:not([data-member-hero] h1) { font-size: clamp(2rem, 3.5vw, 3.25rem); line-height: 1.1; }
 .content :is(h1,h2,h3,h4,p,a) { overflow-wrap: anywhere; }
 .content:focus { outline: none; }
 .radarLoading { grid-column: 2; min-block-size: 100svh; }
-:global([data-apogee-design] main):has(.workspace) { padding: 2rem clamp(1rem, 3vw, 3rem) 4rem; }
+:global(html [data-apogee-design] main[data-ap-member-content]):has(.workspace) {
+  padding: 0;
+  background: var(--ap-canvas);
+}
+
 @media (max-width: 900px) {
-  .workspace { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .content { padding-inline: 1rem; padding-block-start: .6rem; }
   .radarLoading { grid-column: 1; }
-  :global([data-apogee-design] main):has(.workspace) { padding-top: 1rem; }
 }

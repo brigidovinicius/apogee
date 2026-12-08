@@ -1,3 +1,4 @@
+import { MemberPageHero } from "@/components/members/member-page-hero";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireSignedInMember } from "@/lib/members/dal";
@@ -18,7 +19,7 @@ export default async function McpConnectionsPage({ searchParams }: { searchParam
   const connections = await listMcpConnections(member.id);
   return <MemberWorkspace member={member} current="integracoes">
     <div className={styles.container}>
-      <h1 className={styles.title}>Conexões de IA</h1>
+      <MemberPageHero area="integracoes" title="Conexões de IA" summary="Conecte sua conta Apogee ao assistente de IA que você usa." />
       <McpSetup resource={mcpResource()} />
       {params.desconectado === "1" && <p role="status">Conexão desconectada. Para usar novamente, autorize a Apogee no aplicativo.</p>}
       <h2 data-ap-heading="">Aplicativos autorizados</h2>

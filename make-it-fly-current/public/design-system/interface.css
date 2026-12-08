@@ -202,8 +202,9 @@ html [data-ap-interface] [data-ap-integration-guide] input {
   background: var(--ap-navy);
 }
 html [data-ap-interface] [class*="member-navigation_links__"] a[aria-current=page] {
-  background: linear-gradient(125deg, #d9e9f9, var(--ap-brand-sky));
-  box-shadow: var(--ap-primary-shadow);
+  color: var(--ap-text);
+  background: var(--ap-frost);
+  box-shadow: none;
 }
 html [data-ap-interface] [class*="community-offer_overview__"] {
   --offer-ink: var(--ap-text);

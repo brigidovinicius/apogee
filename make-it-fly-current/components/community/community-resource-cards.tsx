@@ -25,7 +25,7 @@ export function CommunityResourceCards({ resources, destination }: {
     ...(resources?.ferramentas ? [{
       artwork: "ferramentas",
       name: "Caixa de Ferramentas",
-      text: "Ferramentas por categoria, com links oficiais.",
+      text: destination === "members" ? "Uma curadoria de conteúdo para dar superpoderes à sua IA." : "Ferramentas por categoria, com links oficiais.",
       href: { home: "/comunidade#ferramentas", members: "/membros/ferramentas", preview: "/membros/ferramentas" },
       action: destination === "home" ? "Conhecer ferramentas" : "Abrir ferramentas",
     }] : []),
@@ -46,8 +46,11 @@ export function CommunityResourceCards({ resources, destination }: {
   ];
 
   const directory = destination === "members";
+  const memberOrder = ["ferramentas", "perks", "eventos", "radar", "trilha"];
+  const displayedCards = directory ? cards.toSorted((first, second) =>
+    memberOrder.indexOf(first.artwork) - memberOrder.indexOf(second.artwork)) : cards;
   return <ul className={directory ? styles.memberResources : styles.pillarGrid} aria-label={directory ? "Recursos da comunidade" : undefined}>
-    {cards.map(card => (
+    {displayedCards.map(card => (
       <li data-ap-card={directory ? undefined : "resource"} data-ap-icon={card.artwork} className={styles.pillar} key={card.artwork}>
         <h3>{card.name}</h3>
         <p>{card.text}</p>

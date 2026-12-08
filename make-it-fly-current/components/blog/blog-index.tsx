@@ -1,3 +1,4 @@
+import { MemberPageHero } from "@/components/members/member-page-hero";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -49,10 +50,8 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
   return <div className={`${styles.page} ${styles.indexPage}`} data-member-blog={member || undefined}>
     {!member && <SiteHeader current="blog" />}
     <Content id={member ? undefined : "experiencia"} tabIndex={-1} className={styles.main}>
-      <section className={styles.hero}>
-        <h1>Blog</h1>
-        <p>Ciência, tecnologia e empreendedorismo.</p>
-      </section>
+      {member ? <MemberPageHero area="blog" title="Blog" summary="Ciência, tecnologia e empreendedorismo." /> :
+        <section className={styles.hero}><h1>Blog</h1><p>Ciência, tecnologia e empreendedorismo.</p></section>}
       <nav className={styles.categories} aria-label="Temas do blog">
         <Link href={basePath} aria-current={!category ? "page" : undefined}>Todos os temas</Link>
         {BLOG_CATEGORIES.map((item) => <Link key={item.value} href={`${basePath}?tema=${item.value}`} aria-current={category === item.value ? "page" : undefined}>{item.label}</Link>)}

@@ -1,3 +1,4 @@
+import { MemberPageHero } from "@/components/members/member-page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -24,10 +25,9 @@ export default async function EditProfilePage() {
         </li>
         <li aria-current="page">Editar</li>
       </ol>
-      <header className={styles.pageHead}>
-        <h1 className={styles.title}>Editar perfil</h1>
+      <MemberPageHero area="perfil" title="Editar perfil">
         <Link href={PROFILE_PREFERENCES} data-ap-button="secondary">Perfil e interesses</Link>
-      </header>
+      </MemberPageHero>
       <div className={styles.panel} style={{ marginTop: "2rem", maxWidth: "40rem" }}>
         <ProfileForm name={profile.name} userId={member.id} bio={profile.bio ?? ""} image={profile.image} />
       </div>
