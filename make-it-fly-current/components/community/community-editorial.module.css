@@ -197,7 +197,7 @@
 @supports (grid-template-rows: subgrid) {
   .planCard {
     display: grid;
-    grid-row: span 5;
+    grid-row: span 4;
     grid-template-rows: subgrid;
     align-items: start;
   }
@@ -214,6 +214,11 @@
   --ap-focus: var(--ap-brand-sky);
   color-scheme: dark;
   background: var(--ap-navy);
+}
+
+.planPricing {
+  display: grid;
+  gap: .35rem;
 }
 
 .price {
@@ -234,7 +239,7 @@
   color: var(--ap-muted);
 }
 
-.planTerms,
+.annualTotal,
 .planAction p,
 .planPaymentNote {
   color: var(--ap-muted);

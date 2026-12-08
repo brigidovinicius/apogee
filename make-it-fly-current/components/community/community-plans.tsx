@@ -23,7 +23,6 @@ export function CommunityPlans({
         <article id="plano-gratuito" className={styles.planCard} aria-labelledby="free-plan-title">
           <h3 id="free-plan-title">Conta gratuita</h3>
           <p className={styles.price}>Grátis</p>
-          <p className={styles.planTerms}>Sem cartão. Até {MONTHLY_DETAIL_LIMIT} consultas por mês no Radar e {MONTHLY_DETAIL_LIMIT} em Benefícios.</p>
           {!subscribed && (
             <div className={styles.planAction}>
               <CommunityJoinButton secondary preview={preview} signedIn={signedIn} next={next} />
@@ -32,13 +31,14 @@ export function CommunityPlans({
         </article>
         <article id="plano-anual" className={`${styles.planCard} ${styles.annualPlan}`} aria-labelledby="community-plan-title">
           <h3 id="community-plan-title">Assinatura anual</h3>
-          <p data-annual-stage="annual_price" className={styles.price}>R$ 1.438,80 <small>por ano</small></p>
-          <p className={styles.planTerms}>Pagamento integral anual. Renovação automática. Equivale a R$ 119,90 por mês.</p>
+          <div data-annual-stage="annual_price" className={styles.planPricing}>
+            <p className={styles.price}>R$ 119,90 <small>/mês</small></p>
+            <p className={styles.annualTotal}>R$ 1.438,80 em uma única cobrança anual.</p>
+          </div>
           <div className={styles.planAction}>
             {!available && !preview && !subscribed && <p>A contratação anual está temporariamente indisponível.</p>}
             <CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} />
           </div>
-          {!subscribed && available && <p className={styles.planPaymentNote}>Pagamento seguro com a Stripe.</p>}
           {preview && <p className={styles.planPaymentNote}>Pagamento desativado na prévia.</p>}
         </article>
       </div>
