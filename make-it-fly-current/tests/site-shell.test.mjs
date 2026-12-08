@@ -23,7 +23,15 @@ test("institutional shell is reused by the first public and member routes", asyn
   }
 
   const editorial = await source("components/home/editorial-home.tsx");
-  assert.match(editorial, /<HomeRadar presentation="carousel"/);
+  assert.match(editorial, /<CreationScene \/>/);
+  assert.match(editorial, /<McpConnectionStrip\b/);
+  assert.match(editorial, /member \? "\/membros" : "\/comunidade"/);
+  assert.match(editorial, /href=\{entryHref\}/);
+  assert.match(editorial, /\/loja#title-\$\{product\.slug\}/);
+  const scene = await source("components/home/creation/creation-scene.tsx");
+  assert.doesNotMatch(scene, /data-pause|Ativar movimento|Pausar movimento|O próximo salto é seu/);
+  assert.match(scene, /data-star=""[\s\S]*data-ap-signature=""[^>]*>Building<br \/>the future<\/span>/);
+  assert.doesNotMatch(editorial, /HomeRadar|CommunityResourceCards|href="#radar"|Sem cartão|href="\/blog"/);
   assert.match(editorial, /<main id="experiencia" tabIndex=\{-1\}>/);
   assert.doesNotMatch(editorial, /^["']use client["']|DEMO_OPPORTUNITIES|localStorage|Prévia local/);
   const earth = await source("components/home/earth-radar/earth-radar-preview.tsx");

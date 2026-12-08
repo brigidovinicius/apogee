@@ -2,6 +2,7 @@ export const products = [
   {
     slug: "camiseta-need-money-for-tokens",
     name: "Camiseta Need Money for Tokens",
+    homeCover: { src: "/images/loja/camiseta-need-money-for-tokens-estudio.webp", width: 1254, height: 1254 },
     detail: "Branca",
     description: "Camiseta de manga curta e gola redonda, com a frase Need Money for Tokens na frente.",
     photos: [
