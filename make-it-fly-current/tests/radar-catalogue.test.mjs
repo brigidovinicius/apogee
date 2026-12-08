@@ -7,7 +7,7 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 let query = "";
 const load = opportunityLoader({
   "next/navigation": { useRouter: () => ({ replace() {} }), usePathname: () => "/oportunidades", useSearchParams: () => new URLSearchParams(query) },
-  "next/link": { __esModule: true, default: ({ children, ...props }) => React.createElement("a", props, children) },
+  "next/link": { __esModule: true, default: ({ children, ...props }) => React.createElement("a", { ...props, "data-next-link": "" }, children) },
 });
 const { buildOpportunityPage } = load("lib/opportunities/catalogue.ts");
 const { rankOpportunities, DEFAULT_RANKING } = load("lib/opportunities/ranking.ts");
@@ -82,7 +82,16 @@ test("pagination groups before slicing, limits serialized records, clamps pages 
   for (const value of ["-1", "NaN", "1.5", "Infinity"]) assert.equal(page(`pagina=${value}`, data).page, 1);
   assert.equal(page("pagina=999", data).page, 3);
   query = "pagina=2&busca=event";
-  try { assert.match(html(pages[1]), /pagina=3/); assert.match(html(pages[1]), /Página 2 de 3/); } finally { query = ""; }
+  try {
+    const pagination = html(pages[1]).match(/<nav[^>]*aria-label="Páginas do Radar"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+    assert.ok(pagination);
+    assert.match(pagination, /href="\/oportunidades\?busca=event#mural-title">Página anterior<\/a>/);
+    assert.match(pagination, /href="\/oportunidades\?pagina=3&amp;busca=event#mural-title">Próxima página<\/a>/);
+    assert.match(pagination, /Página 2 de 3/);
+    assert.doesNotMatch(pagination, /data-next-link/);
+  } finally {
+    query = "";
+  }
   const courses = Array.from({ length: 59 }, (_, i) => exam(`curso-${i}`));
   assert.equal(page("categoria=vestibular", courses).total, 1);
 });
