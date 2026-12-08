@@ -1,7 +1,3 @@
-.toolbar { background:#dceafa; color:#07182d; padding:12px max(20px,calc((100% - 1280px)/2)); font:400 .78rem/1.6 var(--font-inter),Arial,sans-serif; border-bottom:1px solid #a3bad0; }
-.toolbar>div { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; }
-.toolbar p { margin:4px 0 0; color:#435870; font-size:.72rem; }
-.toolbar a { color:inherit; min-height:30px; display:inline-flex; align-items:center; text-underline-offset:3px; }
 .page { color:#07182d; background:white; min-height:100vh; font-family:var(--font-inter),Arial,sans-serif; }
 .main { width:min(1280px,calc(100% - 64px)); padding-block:45px 70px; margin:auto; }
 .main h1 { font-size:clamp(2.2rem,5vw,3.7rem); line-height:1.08; letter-spacing:-.055em; margin:0 0 20px; }
@@ -11,7 +7,7 @@
 .controls>strong { margin-right:auto; color:var(--ap-text, #07182d); font-size:1rem; }
 .controls button { min-height:44px; padding:10px 13px; border:1px solid #a5b9cc; border-radius:4px; color:#23486d; background:#f2f6fa; cursor:pointer; font:inherit; font-size:.8rem; }
 .controls button[aria-pressed=true] { background:#07182d; color:white; }
-.demo :is(a,button,input):focus-visible,.toolbar a:focus-visible { outline:3px solid #417bad; outline-offset:4px; }
+.demo :is(a,button,input):focus-visible { outline:3px solid #417bad; outline-offset:4px; }
 .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; padding:0; list-style:none; }
 .cards>li { display:flex; flex-direction:column; padding:25px; border:1px solid #cdd8e4; border-radius:4px; background:white; }
 .cards small { color:#546c82; font-size:.75rem; }
