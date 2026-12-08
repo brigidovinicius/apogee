@@ -555,7 +555,7 @@
   line-height: 1.35;
 }
 
-.fieldHint { color: rgb(7 24 45 / 55%); }
+.fieldHint { color: var(--apogee-ink-muted, #29415c); }
 .fieldError { color: #aa2f3b; }
 
 .consent {
