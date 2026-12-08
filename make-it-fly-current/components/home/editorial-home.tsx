@@ -17,7 +17,7 @@ export async function EditorialHome() {
   const hasSessionCookie = Boolean(getSessionCookie(await headers()));
   const member = hasSessionCookie ? await getCurrentMember() : null;
   const entryHref = member ? "/membros" : "/comunidade";
-  const entryLabel = member ? "Minha comunidade" : "Criar conta gratuita";
+  const entryLabel = member ? "Minha comunidade" : "Criar Conta";
   return <div className={styles.page} data-creation-home="">
     <SiteHeader current="home" prefetch={false} adaptive tone="light" />
     <main id="experiencia" tabIndex={-1}>
