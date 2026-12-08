@@ -172,7 +172,7 @@ function RegionForm({ memberId, photo, position }: { memberId: string; photo: st
     </label>
     <div className={styles.controls}>
       <button type="submit" data-ap-button="primary" disabled={!box || !confirmed || !loaded || !imageReady || busy || !!corner}>Salvar marcação</button>
-      {saved && <button type="button" data-ap-button="secondary" disabled={busy} onClick={() => change()}>Remover marcação</button>}
+      {saved && <button type="button" data-ap-button="destructive" disabled={busy} onClick={() => change()}>Remover marcação</button>}
       {!loaded && error && <button type="button" data-ap-button="secondary" onClick={() => {
         setError("");
         setStatus("Carregando a marcação…");

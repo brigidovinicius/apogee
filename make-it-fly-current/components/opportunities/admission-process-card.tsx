@@ -39,14 +39,14 @@ export function AdmissionProcessCard({ group, management = false, detailHref, pu
         <OpportunityBenefits opportunity={course} />
         {management ? <dl className={styles.details}><OpportunityCosts opportunity={course} /></dl> : null}
         {!sharedWindow ? <p>{interfaceText(course.deadlineLabel)}{course.opportunityStatus === "upcoming" ? " · Inscrições futuras" : ""}</p> : null}
-        {!management ? <Link prefetch={false} data-ap-button="primary" className={`${styles.externalLink} ${styles.detailButton}`} href={detailHref?.(course) ?? opportunityDetailPath(course.id)}>{publicCatalogue ? "Ver resumo deste curso" : "Ver detalhes deste curso"}</Link> : !sharedUrl ? <Link data-ap-button="primary" className={`${styles.externalLink} ${styles.detailButton}`} href={course.officialUrl} target="_blank" rel="noopener noreferrer">Ver fonte oficial deste curso</Link> : null}
+        {!management ? <Link prefetch={false} data-ap-button="secondary" className={`${styles.externalLink} ${styles.detailButton}`} href={detailHref?.(course) ?? opportunityDetailPath(course.id)}>{publicCatalogue ? "Ver resumo deste curso" : "Ver detalhes deste curso"}</Link> : !sharedUrl ? <Link data-ap-button="primary" className={`${styles.externalLink} ${styles.detailButton}`} href={course.officialUrl} target="_blank" rel="noopener noreferrer">Ver fonte oficial deste curso</Link> : null}
         {!management&&<SaveOpportunityButton id={course.id} title={course.title}/>}
         <ShareButton title={interfaceText(course.title)} path={publicOpportunityPath(course)} compact />
         <p>{course.verificationMethod === "admin" ? "Atualizado pela equipe" : "Fonte consultada"} em <time dateTime={course.verificationTimestamp ?? course.verifiedAt}>{course.verifiedAt.split("-").reverse().join("/")}</time></p>
         {management ? <Link data-ap-button="primary" className={`${styles.externalLink} ${styles.detailButton}`} href={`/admin/radar?editar=${encodeURIComponent(course.id.replace(/^radar-/, ""))}`}>Editar ou excluir este curso</Link> : null}
       </li>)}</ul>
     </details>
-    {management && sharedUrl ? <div className={styles.cardFooter}>
+    {management && sharedUrl ? <div className={styles.cardFooter} data-ap-card-actions="">
       <Link data-ap-button="primary" className={`${styles.externalLink} ${styles.detailButton}`} href={first.officialUrl} target="_blank" rel="noopener noreferrer" aria-label={`Ver página oficial de ${interfaceText(group.title)}`}>
         Ver processo seletivo
       </Link>

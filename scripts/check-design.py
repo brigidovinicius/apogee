@@ -23,6 +23,7 @@ CONTRAST_PAIRS = [
     for background in ("canvas", "surface", "section")
 ] + [
     ("on-navy", "navy", 4.5),
+    ("destructive", "surface", 4.5),
     ("checkout-ink", "checkout-fill", 4.5),
     ("checkout-ink", "checkout-hover", 4.5),
     ("checkout-ink", "checkout-pressed", 4.5),

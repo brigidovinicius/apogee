@@ -492,12 +492,12 @@ export function OpportunityCard({ opportunity, management = false, detailed = ma
       <OpportunityCountdown opportunity={opportunity} />
       {detailed && isOpportunityOpen(opportunity) ? <OpportunityAlert id={opportunity.id} title={opportunity.title} available={opportunity.alertsAvailable === true}/> : null}
       <p className={styles.verifiedAt}>{opportunity.verificationMethod === "admin" ? "Atualizado pela equipe" : "Fonte consultada"} em <time dateTime={opportunity.verificationTimestamp ?? opportunity.verifiedAt} title="Horário de Brasília">{formatDate(opportunity.verificationTimestamp ?? opportunity.verifiedAt)}</time></p>
-      <div className={styles.cardFooter}>
+      <div className={styles.cardFooter} data-ap-card-actions="">
         <Link
           href={detailed ? opportunity.officialUrl : detailHref ?? opportunityDetailPath(opportunity.id)}
           data-behavior-action={detailed ? "official_link" : undefined}
           prefetch={false}
-          data-ap-button="primary" className={`${styles.externalLink} ${styles.detailButton}`}
+          data-ap-button={detailed ? "primary" : "secondary"} className={`${styles.externalLink} ${styles.detailButton}`}
           target={detailed ? "_blank" : undefined}
           rel={detailed ? "noopener noreferrer" : undefined}
           aria-label={`${actionLabel}: ${interfaceText(displayOpportunityTitle(opportunity.title))}`}

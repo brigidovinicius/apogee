@@ -168,7 +168,7 @@ export default async function SurveyResponsesPage({ params, searchParams }: {
         <p>Remova os envios e os registros de progresso que já passaram do prazo desta pesquisa.</p>
         <form action={purgeSurveyAction}>
           <input name="id" type="hidden" value={id} />
-          <button type="submit" data-ap-button="secondary">Excluir registros vencidos</button>
+          <button type="submit" data-ap-button="destructive">Excluir registros vencidos</button>
         </form>
       </details>
     </div>

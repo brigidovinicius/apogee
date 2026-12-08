@@ -24,6 +24,15 @@
 .support a,.empty a { display: inline-flex; align-items: center; min-height: 44px; color: #d0e5fb; text-underline-offset: .25em; }
 .result { margin: 1.2rem 0; color: #c4d3e1; font-size: .82rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+@supports (grid-template-rows: subgrid) {
+  :is(.cards, .featuredGrid) > .offerCard {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 1rem;
+  }
+  :is(.cards, .featuredGrid) > .offerCard > .offerFooter { align-self: end; }
+}
 .card { min-width: 0; padding: clamp(1.1rem,2.5vw,1.75rem); color: #11283e; background: #f4f7fc; border: 1px solid #d6e1ef; border-radius: 5px; overflow-wrap: anywhere; }
 .cardTop { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .6rem; }
 .category { display: inline-flex; padding: .35rem .55rem; background: #e0eaf5; color: #254965; border-radius: 3px; font-size: .7rem; }
@@ -41,14 +50,20 @@
 .brandMeta { min-width: 0; }
 .brandMeta p { margin: 0 0 .2rem; font-size: .86rem; font-weight: 650; }
 .brandMeta .category { padding: .22rem .42rem; }
-.offerBody { flex: 1; }
 .offerBody h3 { margin: 0 0 .65rem; font: 600 clamp(1.08rem, 2vw, 1.28rem)/1.35 var(--font-inter), sans-serif; letter-spacing: -.02em; }
 .offerBody h3 a { display: block; color: inherit; text-decoration: none; }
 .offerBody h3 a:hover { text-decoration: underline; text-underline-offset: .17em; }
 .offerBody .description { line-height: 1.6; }
 .offerBody .condition { margin: .85rem 0 0; padding: .65rem .75rem; border-radius: 7px; background: #e8eff8; color: #314c66; line-height: 1.5; }
 .offerBody .condition strong { display: block; margin-bottom: .2rem; color: #183e62; }
-.offerFooter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .65rem 1rem; padding-top: .85rem; border-top: 1px solid #cfdae8; }
+.offerFooter {
+  display: grid;
+  justify-items: start;
+  gap: var(--ap-control-gap);
+  border-top: 1px solid var(--ap-line);
+}
+.offerFooter > div { min-width: 0; align-self: start; }
+.offerFooter .offerLink { align-self: end; }
 .validity { color: #354f69; font-size: .76rem; }
 .provider { display: block; margin-top: .28rem; color: #52677c; font-size: .72rem; }
 /* The member page's link rule otherwise inherits the card's dark text. */
@@ -198,7 +213,6 @@
 .root[data-ap-benefits] :is(.card,.empty) { background: var(--ap-card-fill); color: var(--ap-text); border: 1px solid var(--ap-line); border-radius: var(--ap-card-radius); box-shadow: var(--ap-shadow); }
 .root[data-ap-benefits] .offerBody .condition { background: var(--ap-section); border-inline-start: 2px solid var(--ap-line); color: var(--ap-muted); }
 .root[data-ap-benefits] .offerBody .condition strong { color: var(--ap-text); }
-.root[data-ap-benefits] .offerFooter { border-color: var(--ap-line); }
 .root[data-ap-benefits] :is(.empty p,.detail dd) { color: var(--ap-text); }
 .root[data-ap-benefits="preview"] .card { display: flex; flex-direction: column; align-items: start; }
 .root[data-ap-benefits="preview"] .cardTop { width: 100%; padding-bottom: .8rem; border-bottom: 1px solid var(--ap-line); }

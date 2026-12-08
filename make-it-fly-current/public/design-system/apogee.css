@@ -15,6 +15,7 @@
   --ap-line: light-dark(#cedbe6, #344961);
   --ap-frost: light-dark(#f4f8fc, #1b3048);
   --ap-accent: light-dark(#264f78, #b9d9fb);
+  --ap-destructive: light-dark(#9a2630, #ffc0c3);
   --ap-brand-sky: #b9d3ee;
   --ap-navy: #07182d;
   --ap-on-navy: #f3f8ff;
@@ -23,8 +24,10 @@
   --ap-display: "Apogee Didot", Georgia, serif;
   --ap-control-radius: .8125rem;
   --ap-card-radius: 1.125rem;
+  --ap-card-action-gap: .75rem;
   --ap-panel-radius: 1.375rem;
   --ap-control-height: 2.75rem;
+  --ap-control-height-large: 3.375rem;
   --ap-control-gap: .625rem;
   --ap-control-padding: .64rem 1.05rem;
   --ap-focus-width: 3px;
@@ -49,13 +52,18 @@
   align-items: center;
   justify-content: center;
   gap: var(--ap-control-gap);
-  min-height: var(--ap-control-height);
+  min-block-size: var(--ap-control-height);
+  min-inline-size: var(--ap-control-height);
+  max-inline-size: 100%;
   padding: var(--ap-control-padding);
   border: 1px solid var(--ap-line);
   border-radius: var(--ap-control-radius);
   font: 550 .875rem/1.35 var(--ap-font);
   letter-spacing: -.012em;
   text-decoration: none;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition: transform var(--ap-quick) var(--ap-ease), box-shadow var(--ap-quick), border-color var(--ap-quick);
 }
@@ -71,6 +79,16 @@
   box-shadow: var(--ap-edge);
 }
 [data-ap-chip] { border-radius: 100vmax; }
+:is([data-ap-button], [data-ap-chip]) > svg { flex: none; }
+[data-ap-button=destructive] {
+  color: var(--ap-destructive);
+  background: var(--ap-surface);
+  border-color: currentColor;
+}
+[data-ap-card-actions] {
+  margin-block-start: auto;
+  padding-block-start: var(--ap-card-action-gap);
+}
 [data-ap-section] { color: var(--ap-text); background: var(--ap-canvas); }
 [data-ap-section=tonal] { background: var(--ap-section); }
 [data-ap-card], [data-ap-panel] {
@@ -124,11 +142,21 @@
   outline: var(--ap-focus-width) solid var(--ap-focus);
   outline-offset: var(--ap-focus-offset);
 }
-:is([data-ap-button],[data-ap-chip]):disabled { opacity: .56; cursor: default; }
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  :is([data-ap-button],[data-ap-chip]):hover:not(:disabled) { transform: translateY(-1px); border-color: var(--ap-focus); }
-  a[data-ap-card]:hover, [data-ap-card]:focus-within { border-color: var(--ap-focus); }
-  :is([data-ap-button],[data-ap-chip]):active:not(:disabled) { transform: translateY(1px); }
+:is([data-ap-button], [data-ap-chip]):is(:disabled, [aria-disabled=true]) {
+  opacity: .56;
+  cursor: not-allowed;
+}
+:is([data-ap-button], [data-ap-chip])[aria-busy=true] { cursor: wait; }
+@media (hover: hover) {
+  :is([data-ap-button], [data-ap-chip]):hover:not(:disabled, [aria-disabled=true]) { border-color: var(--ap-focus); }
+  a[data-ap-card]:hover { border-color: var(--ap-focus); }
+}
+[data-ap-card]:focus-within { border-color: var(--ap-focus); }
+:is([data-ap-button], [data-ap-chip]):active:not(:disabled, [aria-disabled=true]) {
+  filter: brightness(.88);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-ap-button], [data-ap-chip]):active:not(:disabled, [aria-disabled=true]) { transform: translateY(1px); }
 }
 @keyframes ap-material-light { from {background-position: 100% 0} to {background-position: 0 0} }
 @keyframes ap-section-arrive { from { transform: translateY(10px) } to { transform: none } }
@@ -155,7 +183,7 @@
 }
 #plano-anual [data-ap-button=checkout] { color-scheme: dark; }
 html body [data-ap-interface] [data-ap-button=checkout] {
-  min-block-size: 54px;
+  min-block-size: var(--ap-control-height-large);
   inline-size: 14rem;
   max-inline-size: 100%;
   padding: .875rem 1.2rem;
@@ -169,7 +197,6 @@ html body [data-ap-interface] [data-ap-button=checkout] {
   transition: background-color var(--ap-quick), transform var(--ap-quick) var(--ap-ease);
 }
 [data-annual-checkout] { margin: 0; }
-[data-ap-button=checkout] svg { flex: none; }
 html body [data-ap-interface] [data-ap-button=checkout][aria-busy=true] {
   opacity: 1;
   cursor: wait;
@@ -183,6 +210,7 @@ html body [data-ap-interface] [data-ap-button=checkout][aria-busy=true] {
 }
 html body [data-ap-interface] [data-ap-button=checkout]:active:not(:disabled) {
   background: var(--ap-checkout-pressed);
+  filter: none;
   transform: none;
 }
 @media (prefers-reduced-motion: no-preference) {

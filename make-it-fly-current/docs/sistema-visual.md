@@ -7,9 +7,10 @@ A interface do site e da plataforma compartilha a folha `public/design-system/ap
 | Elemento | Contrato |
 | --- | --- |
 | Ação principal | `data-ap-button="primary"`. Marinho, aresta iluminada e rótulo claro. |
-| Compra da assinatura | `data-ap-button="checkout"`. Verde, profundidade e um único reflexo na entrada. Reservado para iniciar o checkout; foco visível e movimento reduzido. |
 | Ação de compra | `data-ap-button="checkout"`. Verde sólido, resposta ao pressionar, foco visível e animação desativada quando o usuário prefere movimento reduzido. |
 | Ação secundária | `data-ap-button="secondary"`. Superfície translúcida, borda e rótulo do tema. |
+| Ação destrutiva | `data-ap-button="destructive"`. Texto e borda vermelhos. Use ao excluir dados ou remover algo de forma definitiva. |
+| Ações em cards | `data-ap-card-actions` no grupo final. Em cards de uma mesma grade, alinhe os cabeçalhos e os grupos de ações às linhas compartilhadas e deixe o conteúdo expandir. |
 | Filtro | `data-ap-chip`. O controle define seu estado com `aria-pressed`. |
 | Card e painel | `data-ap-card` para conteúdo. `data-ap-panel` para uma superfície sobreposta, como menu ou filtros. |
 | Seção | `data-ap-section` para a superfície principal ou `data-ap-section="tonal"` para a alternada. Preserve o grid, a ordem e os pontos de quebra da página. |
@@ -25,7 +26,7 @@ A interface do site e da plataforma compartilha a folha `public/design-system/ap
 
 ## Regras globais de hierarquia e ícones
 
-Use texto como padrão em títulos, cartões, listas, metadados, links secundários e rodapés. As folhas compartilhadas não acrescentam ícones herdados aos títulos. Para um conjunto de destinos, prefira linhas com divisórias e indicação clara de link. Dê a cada região uma ação principal.
+Use texto como padrão em títulos, cartões, listas, metadados, links secundários e rodapés. As folhas compartilhadas não acrescentam ícones herdados aos títulos. Para um conjunto de destinos, prefira linhas com divisórias e indicação clara de link. Dê destaque a uma ou duas ações por tela. Use a mesma altura para opções lado a lado, diferenciando-as pela aparência. Em catálogos, use ações secundárias nos cards repetidos e destaque a ação principal na busca ou na ficha do item. [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/buttons).
 
 Use ícones explícitos em menus e controles de busca, filtros, carrosséis e estados quando esclarecem a função. Todo botão composto apenas por um ícone precisa de nome acessível. Reserve ilustrações para aberturas estratégicas, para os cards expandidos de “O que você recebe” e para a grade de recursos da Home e de “Minha comunidade”. Marcas oficiais identificam a Apogee, ferramentas e parceiros. No rodapé, a única imagem é o logo oficial da Apogee com estrela.
 
@@ -35,7 +36,7 @@ Referência: [hierarquia e agrupamento no Astryx](https://astryx.atmeta.com/docs
 
 Use os tokens `--ap-canvas`, `--ap-section`, `--ap-surface`, `--ap-text`, `--ap-muted`, `--ap-line` e `--ap-accent` para novas superfícies. As famílias de botão e card usam os preenchimentos, bordas e sombras da mesma folha. No contêiner `data-ap-interface`, `data-ap-theme="sistema"` segue a preferência do dispositivo. Os valores `claro` e `escuro` permitem escolha explícita. Cores funcionais de erro, aprovação, prazos e alertas continuam ligadas a seus estados.
 
-A altura mínima dos controles é 44 px. A ação pressionada, o foco de teclado e o estado de seleção têm tratamentos próprios. O acabamento de vidro pertence aos controles e painéis. Campos de leitura longa usam superfícies contínuas. Movimento reduzido desliga as animações do sistema. A faixa “Energizados por” mantém o deslocamento contínuo em velocidade mais baixa. Transparência reduzida torna os painéis opacos.
+A área interativa dos botões tem pelo menos 44 × 44 px. A ação pressionada, o foco de teclado e o estado de seleção têm tratamentos próprios. O acabamento de vidro pertence aos controles e painéis. Campos de leitura longa usam superfícies contínuas. Movimento reduzido desliga as animações do sistema. A faixa “Energizados por” mantém o deslocamento contínuo em velocidade mais baixa. Transparência reduzida torna os painéis opacos.
 
 Nos contornos claros sobre superfícies escuras do Radar, da área restrita e da integração MCP, use `--apogee-focus-ring` como cor. Controles que acompanham o tema mantêm o token `--ap-focus`.
 

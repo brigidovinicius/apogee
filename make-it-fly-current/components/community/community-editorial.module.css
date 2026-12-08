@@ -52,26 +52,23 @@
 .heroActions {
   display: flex;
   flex-wrap: wrap;
-  gap: .65rem;
+  gap: var(--ap-control-gap);
   margin-block-start: 1.65rem;
 }
 
 .heroActions [data-ap-button],
-.planAction [data-ap-button] {
-  min-height: 2.875rem;
-  text-align: center;
-  white-space: normal;
+.page .planAction [data-ap-button] {
+  min-block-size: var(--ap-control-height-large);
+  padding-inline: 1.5rem;
+  font-size: 1rem;
+  font-weight: 650;
 }
 
 .heroActions .plansCta {
   --ap-primary-fill: var(--ap-brand-sky);
   --ap-primary-edge: var(--ap-brand-sky);
   --ap-on-navy: var(--ap-navy);
-  min-block-size: 3.375rem;
   min-inline-size: 10.5rem;
-  padding-inline: 1.5rem;
-  font-size: 1rem;
-  font-weight: 650;
 }
 
 .heroPhoto {
@@ -126,6 +123,8 @@
 }
 
 .resource {
+  display: grid;
+  grid-template-rows: auto 1fr;
   min-width: 0;
   overflow: clip;
   border: 1px solid var(--ap-line);
@@ -133,7 +132,18 @@
   background: var(--ap-surface);
 }
 
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 601px) {
+    .resource {
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+}
+
 .resourceImage {
+  grid-row: 1;
   margin: 0;
   background: var(--ap-section);
   border-bottom: 1px solid var(--ap-line);
@@ -150,10 +160,21 @@
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
 }
 
 .resourceCopy {
+  grid-row: 2;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
   padding: clamp(1rem, 2.3vw, 1.65rem);
+}
+
+.resource:not(:has(.resourceImage)) .resourceCopy {
+  grid-row: 1 / -1;
 }
 
 .resourceCopy h3 {
@@ -171,7 +192,7 @@
   display: inline-flex;
   align-items: center;
   gap: .4rem;
-  min-height: 2.75rem;
+  min-block-size: var(--ap-control-height);
   color: var(--ap-accent);
   font-weight: 600;
   text-decoration: underline;
@@ -240,6 +261,7 @@
 }
 
 .planAction p {
+  margin-block: 0 .55rem;
   color: var(--ap-muted);
   font-size: clamp(.9rem, 1.45vw, 1.05rem);
   line-height: 1.55;
@@ -247,25 +269,10 @@
 
 .planAction {
   width: 100%;
-  margin-top: auto;
-  padding-top: .45rem;
 }
 
 .page .planAction [data-ap-button] {
   inline-size: 100%;
-  min-block-size: 3.375rem;
-}
-
-.planAction p {
-  margin-top: .54rem;
-}
-
-.page .planAction [data-ap-button][aria-disabled="true"] {
-  cursor: default;
-}
-
-.planAction svg {
-  flex-shrink: 0;
 }
 
 .events,

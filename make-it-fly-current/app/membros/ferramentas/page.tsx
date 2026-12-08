@@ -119,7 +119,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
               const domain = productDomain(t.url);
               return <li data-ap-card="" className={styles.tool} key={t.id}>
               <div><p className={styles.domain}>{new URL(t.url).hostname.replace(/^www\./, "")}</p><h3 data-ap-heading=""><ProductMark name={t.name} brand={skills ? undefined : toolBrand(t.name, t.url)} fallbackSrc={domain ? `/api/marcas?site=${encodeURIComponent(domain)}` : undefined} />{t.name}</h3><p className={styles.description}>{t.description}</p>{t.conditions && <p className={styles.conditions}>{t.conditions}</p>}</div>
-              <a data-ap-button="primary" className={styles.open} href={t.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+              <a data-ap-button="secondary" className={styles.open} href={t.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                 {skills ? "Abrir skill" : "Abrir aplicativo"}<span className="sr-only"> {t.name} (abre em nova aba)</span>
               </a>
             </li>;
