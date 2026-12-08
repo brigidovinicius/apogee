@@ -16,18 +16,13 @@ function render(props = {}, enabled = false) {
 test("sales page retains the complete offer and honest delivery states with working section links", () => {
   const html = render();
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-  for (const text of ["Caixa de Ferramentas", "Benefícios", "R$ 1.438,80", "R$ 119,90", "10 oportunidades no Radar e 10 ofertas em Benefícios por mês", "Acessos antigos válidos seguem as condições originais", "as condições e a elegibilidade de cada oferta", "independente da assinatura"]) assert.ok(html.includes(text), text);
+  for (const text of ["Caixa de Ferramentas", "Benefícios", "R$ 1.438,80", "R$ 119,90", "10 oportunidades no Radar e 10 ofertas em Benefícios por mês", "Acessos antigos válidos seguem as condições originais", "resgate de benefícios conforme as condições de cada oferta", "independente da assinatura"]) assert.ok(html.includes(text), text);
   for (const id of ["inicio", "comunidade", "radar", "ferramentas", "trilha", "perks", "planos", "plano-gratuito", "plano-anual", "participar", "duvidas"]) assert.ok(html.includes(`id="${id}"`), id);
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `broken section link: ${id}`);
-  const comparison = html.match(/<tbody>(.*?)<\/tbody>/)?.[1];
-  const rows = [...(comparison ?? "").matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)];
-  assert.deepEqual(rows.map(row => row.slice(1)), [
-    ["Radar", "10 consultas por mês", "Radar completo"],
-    ["Benefícios", "10 consultas por mês", "Resgate conforme as condições e a elegibilidade de cada oferta"],
-    ["Caixa de Ferramentas", "Disponível na assinatura", "Curadoria completa por tarefa"],
-    ["Trilha de Aprendizagem", "Incluída", "Incluída"],
-    ["Fórum", "Com conta verificada", "Com conta verificada"],
-  ]);
+  const plans = html.match(/<section id="planos".*?<\/section>/)?.[0] ?? "";
+  assert.equal((plans.match(/<article\b/g) ?? []).length, 2);
+  assert.doesNotMatch(plans, /<table\b|Curadoria completa por tarefa|10 consultas por mês/);
+  assert.match(plans, /href="#duvidas">cotas, renovação e acessos anteriores/);
   assert.match(html, /href="\/evento-openai#workshop-florianopolis"/);
   assert.match(html, /href="\/galeria"[^>]*>Ver fotos do Make It Fly/);
   assert.doesNotMatch(html, /href="\/makeitfly"/);
@@ -84,13 +79,12 @@ test("benefits availability reflects the real catalogue without promising eligib
   for (const hasBenefits of [true, null]) {
     assert.doesNotMatch(render({ hasBenefits }), /Sem ofertas vigentes no momento/);
   }
-  assert.match(render({ hasBenefits: true }), /elegibilidade de cada oferta/);
+  assert.match(render({ hasBenefits: true }), /dependem de disponibilidade e elegibilidade/);
 });
 
-test("the comparison includes the learning track for both types of account", () => {
+test("the learning track remains available to members", () => {
   const visitor = render();
   assert.match(visitor, /href="#plano-gratuito">Ver acesso à Trilha/);
-  assert.match(visitor, /<th scope="row">Trilha de Aprendizagem<\/th><td>Incluída<\/td><td>Incluída<\/td>/);
   assert.match(render({ signedIn: true }), /href="\/membros\/trilha">Abrir a Trilha/);
   const subscriber = render({ signedIn: true, subscribed: true });
   assert.match(subscriber, /Acessar meus recursos/);

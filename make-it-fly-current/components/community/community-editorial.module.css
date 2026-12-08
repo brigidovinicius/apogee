@@ -177,34 +177,26 @@
 .planCards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .65rem clamp(.625rem, 2.5vw, 1.5rem);
-  margin-block: clamp(1.45rem, 3vw, 2.5rem) clamp(1.45rem, 3.7vw, 3rem);
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  margin-block: clamp(1.5rem, 3.5vw, 2.75rem) clamp(1rem, 2.5vw, 1.75rem);
 }
 
 .planCard {
   min-width: 0;
+  min-block-size: clamp(19rem, 25vw, 22rem);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: .65rem;
-  padding: clamp(.8rem, 3vw, 2rem);
+  gap: clamp(.9rem, 2vw, 1.4rem);
+  padding: clamp(1.4rem, 3.8vw, 3.1rem);
   background: var(--ap-surface);
   color: var(--ap-text);
   border: 1px solid var(--ap-line);
   border-radius: var(--ap-panel-radius);
 }
 
-@supports (grid-template-rows: subgrid) {
-  .planCard {
-    display: grid;
-    grid-row: span 4;
-    grid-template-rows: subgrid;
-    align-items: start;
-  }
-}
-
 .planCard h3 {
-  font: 600 clamp(.84rem, 2vw, 1.15rem)/1.25 var(--ap-font);
+  font: 600 clamp(1.05rem, 2.1vw, 1.4rem)/1.25 var(--ap-font);
   letter-spacing: -.012em;
 }
 
@@ -226,24 +218,23 @@
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: .6rem;
-  font-size: clamp(1.12rem, 4.2vw, 2.95rem);
+  font-size: clamp(2.25rem, 5.4vw, 4.3rem);
   line-height: 1.1;
   font-weight: 550;
   letter-spacing: -.04em;
 }
 
 .price small {
-  font-size: .875rem;
+  font-size: clamp(.95rem, 1.4vw, 1.15rem);
   font-weight: 400;
   letter-spacing: 0;
   color: var(--ap-muted);
 }
 
 .annualTotal,
-.planAction p,
-.planPaymentNote {
+.planAction p {
   color: var(--ap-muted);
-  font-size: clamp(.79rem, 1.45vw, .95rem);
+  font-size: clamp(.9rem, 1.45vw, 1.05rem);
   line-height: 1.55;
 }
 
@@ -251,6 +242,11 @@
   width: 100%;
   margin-top: auto;
   padding-top: .45rem;
+}
+
+.page .planAction [data-ap-button] {
+  inline-size: 100%;
+  min-block-size: 3.375rem;
 }
 
 .planAction p {
@@ -263,46 +259,6 @@
 
 .planAction svg {
   flex-shrink: 0;
-}
-
-.comparison {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  table-layout: fixed;
-  text-align: left;
-  color: var(--ap-text);
-  background: var(--ap-surface);
-  border: 1px solid var(--ap-line);
-  border-radius: var(--ap-card-radius);
-  font-size: clamp(.77rem, 1.6vw, .99rem);
-  line-height: 1.45;
-}
-
-.comparison :is(th, td) {
-  padding: clamp(.62rem, 2vw, 1.15rem);
-  vertical-align: top;
-  overflow-wrap: anywhere;
-}
-
-.comparison th {
-  font-weight: 620;
-}
-
-.comparison :is(thead th, tbody tr:not(:last-child) > *) {
-  border-bottom: 1px solid var(--ap-line);
-}
-
-.comparison tr > :last-child {
-  background: var(--ap-frost);
-}
-
-.comparison thead th:last-child {
-  border-start-end-radius: var(--ap-card-radius);
-}
-
-.comparison tbody tr:last-child td:last-child {
-  border-end-end-radius: var(--ap-card-radius);
 }
 
 .events,
@@ -376,19 +332,12 @@
 }
 
 @media (max-width: 600px) {
-  .directory {
+  .directory,
+  .planCards {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .planAction [data-ap-button],
-  :global([data-ap-interface]) .page .planAction [data-ap-button="checkout"] {
-    width: 100%;
-    min-block-size: 2.875rem;
-    padding-inline: .45rem;
-    font-size: .78rem;
-  }
-
-  .planAction svg {
-    display: none;
+  .planCard {
+    min-block-size: 14.5rem;
   }
 }

@@ -71,7 +71,7 @@ export function CommunitySalesPage({
           <section id="planos" tabIndex={-1} className={`${styles.section} ${styles.plansSection}`} aria-labelledby="plans-title">
             <div className={styles.wrap}>
               <h2 id="plans-title">Escolha seu acesso.</h2>
-              <CommunityPlans resources={resources} preview={preview} signedIn={signedIn} subscribed={subscribed} next={next} />
+              <CommunityPlans preview={preview} signedIn={signedIn} subscribed={subscribed} next={next} />
             </div>
           </section>
 

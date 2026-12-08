@@ -1,19 +1,15 @@
 import { communityBillingEnabled } from "@/lib/billing/community-config";
-import { MONTHLY_DETAIL_LIMIT } from "@/content/community-offer";
 import { CommunityCheckoutButton } from "./community-checkout-button";
 import { CommunityJoinButton } from "./community-funnel";
 import styles from "./community-editorial.module.css";
 
-import type { PublishedResources } from "./community-deliverables";
-
 export function CommunityPlans({
-  preview = false, signedIn = false, subscribed = false, next, resources,
+  preview = false, signedIn = false, subscribed = false, next,
 }: {
   preview?: boolean;
   signedIn?: boolean;
   subscribed?: boolean;
   next?: string;
-  resources: PublishedResources;
 }) {
   const available = !preview && communityBillingEnabled();
 
@@ -39,23 +35,9 @@ export function CommunityPlans({
             {!available && !preview && !subscribed && <p>A contratação anual está temporariamente indisponível.</p>}
             <CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} />
           </div>
-          {preview && <p className={styles.planPaymentNote}>Pagamento desativado na prévia.</p>}
         </article>
       </div>
-      <table className={styles.comparison} aria-label="Comparação entre conta gratuita e assinatura anual">
-        <thead>
-          <tr><th scope="col">Recurso</th><th scope="col">Conta gratuita</th><th scope="col">Assinatura anual</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Radar</th><td>{MONTHLY_DETAIL_LIMIT} consultas por mês</td><td>Radar completo</td></tr>
-          <tr><th scope="row">Benefícios</th><td>{MONTHLY_DETAIL_LIMIT} consultas por mês</td><td>Resgate conforme as condições e a elegibilidade de cada oferta</td></tr>
-          {resources.ferramentas && (
-            <tr><th scope="row">Caixa de Ferramentas</th><td>Disponível na assinatura</td><td>Curadoria completa por tarefa</td></tr>
-          )}
-          <tr><th scope="row">Trilha de Aprendizagem</th><td>Incluída</td><td>Incluída</td></tr>
-          <tr><th scope="row">Fórum</th><td>Com conta verificada</td><td>Com conta verificada</td></tr>
-        </tbody>
-      </table>
+      {preview && <p className={styles.note}>Pagamento desativado na prévia.</p>}
       <p className={styles.note}>Consulte as regras de <a href="#duvidas">cotas, renovação e acessos anteriores</a>.</p>
     </>
   );
