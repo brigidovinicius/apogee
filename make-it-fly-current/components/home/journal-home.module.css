@@ -1,4 +1,5 @@
 .page {
+  --journal-dark-surface: #101f34;
   --journal-paper: #fff;
   --collection-paper: #edf0f2;
   --journal-ink: #07182d;
@@ -228,7 +229,7 @@
 
 .communitySummary {
   padding: clamp(2rem,5vw,5rem) var(--home-gutter);
-  background: linear-gradient(var(--journal-ink), #09182a);
+  background: linear-gradient(var(--journal-dark-surface), #09182a);
   color: #f3f8ff;
 }
 .page .communitySummary h2 {color:inherit;}
@@ -311,7 +312,7 @@
 .experienceSection {
   width: 100%;
   padding: clamp(2.5rem,5vw,5rem) var(--home-gutter) clamp(3rem,7vw,7rem);
-  background: linear-gradient(to bottom, var(--collection-paper), #e6edf2 38%, #e6edf2 80%, var(--journal-ink));
+  background: linear-gradient(to bottom, var(--collection-paper), #e6edf2 38%, #e6edf2 80%, var(--journal-dark-surface));
 }
 .experience { padding: clamp(2.1rem,5vw,5.25rem); border: 0; border-radius: 0; background: #e6edf2; }
 .experience > img.eventArt { width: clamp(110px,23vw,300px); opacity: .14; right: 3%; top: 50%; transform: translate(calc((.5 - var(--scene, .5)) * 12%), -50%) rotate(calc((var(--scene, .5) - .5) * 36deg)); }
@@ -319,12 +320,12 @@
 .page .experience a { text-decoration: underline; }
 .footerScene { position: relative; }
 .footerScene footer {
-  background: radial-gradient(ellipse at calc(8% + 28% * var(--scene, .5)) 32%, rgb(156 192 221 / 13%), transparent 44%), var(--journal-ink);
+  background: radial-gradient(ellipse at calc(8% + 28% * var(--scene, .5)) 32%, rgb(156 192 221 / 13%), transparent 44%), var(--journal-dark-surface);
 }
 @media (prefers-reduced-motion: reduce) {
   .collectionCard .collectionImage { transform: none; }
   .experience > img.eventArt { transform: translateY(-50%); }
-  .footerScene footer { background: var(--journal-ink); }
+  .footerScene footer { background: var(--journal-dark-surface); }
 }
 @media (max-width: 1100px) {
   .introHeading { column-gap: 1.5rem; }
