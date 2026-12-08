@@ -817,9 +817,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: start;
-  gap: .75rem;
-  margin-top: auto;
-  padding-top: 1rem;
+  gap: var(--ap-control-gap);
   border-top: 1px solid var(--radar-card-line);
 }
 
@@ -845,7 +843,7 @@
   text-decoration: none;
   white-space: normal;
 }
-.card .detailButton:hover { filter: brightness(.9); color: var(--radar-button-text); }
+.card .detailButton:hover { border-color: var(--radar-card-accent); }
 .card :is(a, button, summary, input):focus-visible, .board .card :is(a, button, summary, input):focus-visible { outline: 3px solid var(--radar-card-accent); outline-offset: 4px; }
 .card .detailButton svg { flex-shrink: 0; }
 
@@ -1064,7 +1062,7 @@
 .alertForm label { display: grid; gap: .3rem; }
 .alertForm input[type="email"] { width: 100%; min-height: 2.5rem; border: 1px solid currentColor; border-radius: .5rem; background: transparent; color: inherit; padding: .5rem; }
 .alertForm .alertConsent { display: flex; align-items: flex-start; gap: .5rem; }
-.alertForm button { min-height: 2.5rem; border: 1px solid currentColor; border-radius: .5rem; background: transparent; color: inherit; cursor: pointer; }
+.alertForm button { min-height: var(--ap-control-height); border: 1px solid currentColor; border-radius: .5rem; background: transparent; color: inherit; cursor: pointer; }
 .alertForm button:disabled { opacity: .6; cursor: wait; }
 
 .admissionSection { margin-bottom: 2.5rem; }

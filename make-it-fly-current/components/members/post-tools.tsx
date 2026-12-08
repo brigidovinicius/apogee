@@ -53,7 +53,7 @@ export function PostTools({ postId, body, category, isOpening }: PostToolsProps)
         <form action={deleteAction}>
           <input type="hidden" name="post" value={postId} />
           <input type="hidden" name="category" value={category} />
-          <button className={styles.danger} type="submit" disabled={deletePending}>
+          <button data-ap-button="destructive" type="submit" disabled={deletePending}>
             {isOpening ? "Confirmar: apagar tópico" : "Confirmar exclusão"}
           </button>{" "}
           <button className={styles.linkButton} type="button" onClick={() => setConfirming(false)}>

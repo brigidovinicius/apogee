@@ -26,12 +26,12 @@ export function BenefitCard({ benefit, validity, detailSearch = "" }: { benefit:
         {benefit.provider_access !== "unconfirmed" && <p className={styles.access}>{PROVIDER_ACCESS_LABELS[benefit.provider_access]}</p>}
       </div>
 
-      <div className={styles.offerFooter}>
+      <div className={styles.offerFooter} data-ap-card-actions="">
         <div>
           <span className={styles.validity}>{validity}</span>
           {benefit.provider_label && <span className={styles.provider}>{benefit.provider_label}</span>}
         </div>
-        <Link href={href} className={styles.offerLink} data-ap-button="primary" aria-label={`Ver condições da oferta: ${benefit.name}`}>
+        <Link href={href} className={styles.offerLink} data-ap-button="secondary" aria-label={`Ver condições da oferta: ${benefit.name}`}>
           Ver condições
         </Link>
       </div>

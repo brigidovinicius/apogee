@@ -19,7 +19,7 @@ export default async function LearningPage() {
     <MemberWorkspace member={member} current="trilha">
       <div className={styles.container}>
         <MemberPageHero area="trilha" title="Trilha de Aprendizagem" summary="Prepare sua primeira entrega e teste o projeto antes de publicar." />
-        {activity ? <article className={learning.card} id={`atividade-${activity.id}`}>
+        {activity ? <article className={learning.card} data-ap-card="" id={`atividade-${activity.id}`}>
           <h2>{activity.name}</h2>
           <p>Defina a primeira entrega, escolha a infraestrutura e teste seu projeto. O guia inclui um roteiro de checkout com Stripe para projetos com cobrança.</p>
           <Link href={FIRST_DEPLOY_GUIDE.memberHref} data-ap-button="primary">{FIRST_DEPLOY_GUIDE.title}</Link>
