@@ -1190,6 +1190,14 @@
   box-shadow: none;
   border-color: var(--ap-line);
 }
+:global([data-ap-interface]) .board[data-ap-radar-board][data-public-catalogue] .pagination .loadMore {
+  color: var(--ap-accent);
+  border-color: var(--ap-accent);
+}
+:global([data-ap-interface]) .board[data-ap-radar-board][data-public-catalogue] .pagination .loadMore:is(:hover, :focus-visible) {
+  color: var(--ap-text);
+  background: var(--ap-frost);
+}
 :global([data-ap-interface]) .board[data-ap-radar-board] :is(.count, .kicker, .searchBar label) {
   color: var(--ap-muted);
 }
