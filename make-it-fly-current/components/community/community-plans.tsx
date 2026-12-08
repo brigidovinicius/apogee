@@ -27,10 +27,9 @@ export function CommunityPlans({
         </article>
         <article id="plano-anual" className={`${styles.planCard} ${styles.annualPlan}`} aria-labelledby="community-plan-title">
           <h3 id="community-plan-title">Assinatura anual</h3>
-          <div data-annual-stage="annual_price" className={styles.planPricing}>
-            <p className={styles.price}>R$ 119,90 <small>/mês</small></p>
-            <p className={styles.annualTotal}>R$ 1.438,80 em uma única cobrança anual.</p>
-          </div>
+          <p data-annual-stage="annual_price" className={styles.price}>
+            R$ 119,90 <small>equivalente mensal</small>
+          </p>
           <div className={styles.planAction}>
             {!available && !preview && !subscribed && <p>A contratação anual está temporariamente indisponível.</p>}
             <CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} />

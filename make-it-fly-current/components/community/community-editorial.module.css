@@ -221,11 +221,6 @@
   background: var(--ap-navy);
 }
 
-.planPricing {
-  display: grid;
-  gap: .35rem;
-}
-
 .price {
   display: flex;
   flex-wrap: wrap;
@@ -244,7 +239,6 @@
   color: var(--ap-muted);
 }
 
-.annualTotal,
 .planAction p {
   color: var(--ap-muted);
   font-size: clamp(.9rem, 1.45vw, 1.05rem);

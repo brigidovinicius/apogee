@@ -65,7 +65,8 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   const annualCard = active.match(/<article id="plano-anual".*?<\/article>/)?.[0] ?? "";
   assert.match(freeCard, /Grátis.*Criar conta gratuita/);
   assert.doesNotMatch(freeCard, /Sem cartão|consultas|reabra|fórum/i);
-  assert.match(annualCard, /data-annual-stage="annual_price".*R\$ 119,90 <small>\/mês<\/small>.*R\$ 1\.438,80 em uma única cobrança anual/);
+  assert.match(annualCard, /data-annual-stage="annual_price".*R\$ 119,90 <small>equivalente mensal<\/small>/);
+  assert.doesNotMatch(annualCard, /R\$ 1\.438,80/);
   assert.doesNotMatch(annualCard, /renovação|Stripe|Caixa de Ferramentas|Radar completo|benefícios de parceiros|licenças/i);
   assert.match(active, /renovação automática/i);
   assert.doesNotMatch(active, /O catálogo ainda está em preparação|valor proposto|serão apresentados antes da adesão/);
