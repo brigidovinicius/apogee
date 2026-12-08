@@ -32,9 +32,11 @@ export function CommunityDirectory({
               <h3>{entry.label}</h3>
               <p>{entry.description}</p>
               {entry.id === "perks" && hasBenefits === false && <p className={styles.note}>Sem ofertas vigentes no momento.</p>}
-              <Link href={accessLink.href} prefetch={false}>
-                {accessLink.action} <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
+              <div data-ap-card-actions="">
+                <Link href={accessLink.href} prefetch={false}>
+                  {accessLink.action} <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </article>
         );

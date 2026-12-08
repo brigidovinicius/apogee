@@ -39,7 +39,7 @@ export function ShareButton({ title, path, compact = false, inMembers = false }:
   }
 
   return <div className={`${styles.share}${compact ? ` ${styles.compact}` : ""}`}>
-    <button type="button" className={styles.button} data-ap-button={inMembers ? "secondary" : undefined} onClick={copyLink} disabled={busy} aria-label={`Copiar link de ${title}`} aria-describedby={feedbackId}>
+    <button type="button" className={styles.button} data-ap-button={inMembers ? "secondary" : undefined} onClick={copyLink} disabled={busy} aria-busy={busy} aria-label={`Copiar link de ${title}`} aria-describedby={feedbackId}>
       {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
       {busy ? "Copiando…" : copied ? "Link copiado" : "Copiar link"}
     </button>

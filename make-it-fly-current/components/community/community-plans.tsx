@@ -20,7 +20,7 @@ export function CommunityPlans({
           <h3 id="free-plan-title">Conta gratuita</h3>
           <p className={styles.price}>Grátis</p>
           {!subscribed && (
-            <div className={styles.planAction}>
+            <div className={styles.planAction} data-ap-card-actions="">
               <CommunityJoinButton secondary preview={preview} signedIn={signedIn} next={next} />
             </div>
           )}
@@ -30,7 +30,7 @@ export function CommunityPlans({
           <p data-annual-stage="annual_price" className={styles.price}>
             R$ 119,90 <small>equivalente mensal</small>
           </p>
-          <div className={styles.planAction}>
+          <div className={styles.planAction} data-ap-card-actions="">
             {!available && !preview && !subscribed && <p>A contratação anual está temporariamente indisponível.</p>}
             <CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} />
           </div>

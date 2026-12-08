@@ -19,23 +19,27 @@ function ProductGallery({ product, onBuy }: { product: StoreProduct; onBuy: () =
   const photo = product.photos[active];
   return (
     <article className={styles.product} aria-labelledby={`title-${product.slug}`}>
-      <button className={styles.mainPhoto} type="button" onClick={() => dialog.current?.showModal()} aria-label={`Ampliar foto de ${product.name}`} aria-haspopup="dialog">
-        <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw" loading="lazy" />
-        <span className={styles.enlarge} aria-hidden="true">Ampliar</span>
-      </button>
-      {product.photos.length > 1 && (
-        <div className={styles.thumbnails} role="group" aria-label={`Fotos de ${product.name}`}>
-          {product.photos.map((item, index) => (
-            <button type="button" key={item.src} onClick={() => setActive(index)} aria-pressed={index === active} aria-label={item.alt}>
-              <Image src={item.src} alt="" width={80} height={80} sizes="64px" />
-            </button>
-          ))}
-          <span>{active + 1} / {product.photos.length}</span>
-        </div>
-      )}
-      <div className={styles.productHeading}><h3 id={`title-${product.slug}`}>{product.name}</h3><span>{product.detail}</span></div>
-      <p>{product.description}</p>
-      <button data-behavior-action="store_interest" className={styles.productLink} type="button" onClick={onBuy} aria-haspopup="dialog" aria-controls="drop-purchase-dialog" aria-label={`Receber aviso de lançamento · ${product.name}`}>Receber aviso de lançamento</button>
+      <div>
+        <button className={styles.mainPhoto} type="button" onClick={() => dialog.current?.showModal()} aria-label={`Ampliar foto de ${product.name}`} aria-haspopup="dialog">
+          <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw" loading="lazy" />
+          <span className={styles.enlarge} aria-hidden="true">Ampliar</span>
+        </button>
+        {product.photos.length > 1 && (
+          <div className={styles.thumbnails} role="group" aria-label={`Fotos de ${product.name}`}>
+            {product.photos.map((item, index) => (
+              <button type="button" key={item.src} onClick={() => setActive(index)} aria-pressed={index === active} aria-label={item.alt}>
+                <Image src={item.src} alt="" width={80} height={80} sizes="64px" />
+              </button>
+            ))}
+            <span>{active + 1} / {product.photos.length}</span>
+          </div>
+        )}
+      </div>
+      <div className={styles.productCopy}>
+        <div className={styles.productHeading}><h3 id={`title-${product.slug}`}>{product.name}</h3><span>{product.detail}</span></div>
+        <p>{product.description}</p>
+      </div>
+      <button data-behavior-action="store_interest" data-ap-button="secondary" className={styles.productLink} type="button" onClick={onBuy} aria-haspopup="dialog" aria-controls="drop-purchase-dialog" aria-label={`Receber aviso de lançamento · ${product.name}`}>Receber aviso de lançamento</button>
       <dialog ref={dialog} className={styles.photoDialog} aria-label={`Foto ampliada de ${product.name}`} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <button className={styles.closePhoto} type="button" autoFocus onClick={() => dialog.current?.close()}>Fechar <X size={18} aria-hidden="true" /></button>
         <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="90vw" />
@@ -93,7 +97,7 @@ function DropSignup({ product }: { product: StoreProduct }) {
         </div>
         <div className={styles.honeypot} aria-hidden="true"><label>Site<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
         <label className={styles.consent}><input name="consent" type="checkbox" required /><span>{DROP_CONSENT_TEXT}</span></label>
-        <button className={styles.submit} type="submit" disabled={status === "sending"}>{status === "sending" ? "Cadastrando…" : "Quero receber novidades"}</button>
+        <button className={styles.submit} type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>{status === "sending" ? "Cadastrando…" : "Quero receber novidades"}</button>
         <p className={styles.feedback} role={status === "error" ? "alert" : "status"} data-state={status}>{message}</p>
       </form>
     </section>
@@ -131,6 +135,7 @@ export function StoreExperience() {
             <p>{featuredProduct.description}</p>
             <button
               className={styles.collectionLink}
+              data-ap-button="primary"
               type="button"
               data-behavior-action="store_interest"
               aria-haspopup="dialog"

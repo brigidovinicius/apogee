@@ -14,7 +14,7 @@ export function OpportunityAlert({id,title,available}:{id:string;title:string;av
       <label>E-mail para acompanhar {interfaceText(title)}<input name="email" type="email" autoComplete="email" maxLength={254} required disabled={busy}/></label>
       <label className={styles.alertConsent}><input name="consent" type="checkbox" required disabled={busy}/>Quero receber avisos desta oportunidade. Posso cancelar pelo link em cada e-mail.</label>
       <small>Seu e-mail será usado somente para este acompanhamento. Cadastros não confirmados expiram; os dados são removidos em até 30 dias após o fim ou cancelamento.</small>
-      <button type="submit" disabled={busy}>{busy?"Cadastrando…":"Receber avisos"}</button>
+      <button type="submit" disabled={busy} aria-busy={busy}>{busy?"Cadastrando…":"Receber avisos"}</button>
       {message?<p role="status">{message}</p>:null}
     </form>
   </details>;

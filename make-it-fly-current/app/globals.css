@@ -217,6 +217,14 @@
     min-height: var(--apogee-control-height);
   }
 
+  :where(button, [role="button"]) {
+    min-inline-size: var(--apogee-control-height);
+  }
+
+  :where(button, summary, [role="button"]):active:not(:where(:disabled, [aria-disabled="true"])) {
+    filter: brightness(.9);
+  }
+
   :where(input, select, textarea) {
     border-radius: var(--apogee-control-radius);
   }
