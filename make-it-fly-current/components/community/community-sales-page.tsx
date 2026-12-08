@@ -29,8 +29,6 @@ export function CommunitySalesPage({ preview = false, signedIn = false, subscrib
           <CommunityCheckoutButton signedIn={signedIn} next={next} preview={preview} subscribed={subscribed} />
           <div className={styles.joinAction}><Link data-ap-button="secondary" href={accountLink} prefetch={false}>Continuar com minha conta</Link></div>
         </div>
-        <p className={styles.accessNote}>R$ 1.438,80 por ano · equivalente a R$ 119,90/mês. Cobrança integral anual, com renovação automática.</p>
-        <a className={styles.textLink} href="#planos">Comparar conta gratuita e assinatura</a>
         <div data-ap-signature="" className={styles.communityWord} aria-hidden="true">Building<br />the future.</div>
       </section>
       <section id="comunidade" className={[styles.section, styles.communityBand].join(" ")} aria-labelledby="inside-title">
@@ -52,7 +50,7 @@ export function CommunitySalesPage({ preview = false, signedIn = false, subscrib
         </nav>
         <div className={styles.plansFrame}><CommunityPlans resources={resources} preview={preview} signedIn={signedIn} subscribed={subscribed} next={next} /></div>
       </section>
-      <RedBullSupport />
+      <RedBullSupport cinematic compact />
       <section id="radar" className={[styles.wrap, styles.section, styles.headingRow].join(" ")} aria-labelledby="radar-title">
         <div><p className={styles.eyebrow}>Apogee Radar</p><h2 id="radar-title">Encontre seu próximo passo.</h2></div>
         <div className={styles.courseCopy}>

@@ -1,3 +1,5 @@
+import { paintRedBullFrame } from "@/components/site/red-bull-motion";
+
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 function ease(value: number) {
   const p = clamp(value);
@@ -70,10 +72,7 @@ export function mountCreation(journey: HTMLDivElement) {
       const entry = Math.min(viewportHeight * .62, stageHeight * .66);
       const runway = Math.max(0, height - stageHeight);
       const p = reduced.matches ? 1 : clamp((entry - fromTop) / Math.max(1, entry + runway * .78));
-      setNumber(node, "--first-offset", 1 - ease(p / .88));
-      setNumber(node, "--second-offset", 1 - ease((p - .045) / .89));
-      setNumber(node, "--can-offset", 1 - ease((p - .055) / .945));
-      setNumber(node, "--spot", ease((p - .14) / .86));
+      paintRedBullFrame(node, p);
     }
   }
   function prepareLight() {
