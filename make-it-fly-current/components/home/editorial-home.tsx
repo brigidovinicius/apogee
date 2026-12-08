@@ -13,6 +13,41 @@ import { CollectionCarousel } from "./collection-carousel";
 import { CreationScene } from "./creation/creation-scene";
 import styles from "./journal-home.module.css";
 
+const memberBenefitCards = [
+  {
+    key: "ferramentas",
+    title: "Caixa de Ferramentas",
+    description: "Uma curadoria de conteúdo para dar superpoderes à sua IA.",
+    href: "/membros/ferramentas",
+    image: "/media/community/home-ferramentas.webp",
+    imageAlt: "Transforme ideias em diagramas com o Excalidraw. Copie o prompt para começar na sua IA.",
+  },
+  {
+    key: "trilha",
+    title: "Trilha de Aprendizagem",
+    description: "Guias passo a passo para iniciar projetos e otimizar processos com IA.",
+    href: "/membros/trilha",
+    image: "/media/community/home-trilha.webp",
+    imageAlt: "Do prompt ao primeiro deploy. Defina a primeira entrega, escolha a infraestrutura e teste antes de publicar.",
+  },
+  {
+    key: "radar",
+    title: "Radar de Oportunidades",
+    description: "Acompanhe eventos, cursos e oportunidades de formação que combinam com seu perfil e seus interesses.",
+    href: "/oportunidades",
+    image: "/media/community/home-radar.webp",
+    imageAlt: "Imagine Cup 2027. Prêmio de US$ 250.000 em dinheiro para o primeiro lugar geral.",
+  },
+  {
+    key: "beneficios",
+    title: "Benefícios",
+    description: "Encontre descontos e créditos de parceiros e confira as condições de cada oferta.",
+    href: "/beneficios",
+    image: "/media/community/home-beneficios.webp",
+    imageAlt: "HostGator. Até 83% de desconto em hospedagem conforme o plano e o ciclo contratados.",
+  },
+];
+
 export async function EditorialHome() {
   const hasSessionCookie = Boolean(getSessionCookie(await headers()));
   const member = hasSessionCookie ? await getCurrentMember() : null;
@@ -33,20 +68,35 @@ export async function EditorialHome() {
       <section id="comunidade" className={styles.communitySummary} aria-labelledby="home-community-title">
         <h2 id="home-community-title">Benefícios de ser membro</h2>
         <div className={styles.benefitGrid} tabIndex={0} role="region" aria-label="Entregas da comunidade">
-<article className={styles.workshopCard}><h3>Experiências no mundo real</h3><p>Prioridade em listas de eventos presenciais organizados pela Apogee.</p></article>
-<article className={styles.benefitWithPrint}>
-<Image className={styles.benefitPrint} data-benefit-print="ferramentas" src="/media/community/home-ferramentas.webp" alt="Transforme ideias em diagramas com o Excalidraw. Copie o prompt para começar na sua IA." width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
-<h3>Caixa de Ferramentas</h3><p>Uma curadoria de conteúdo para dar superpoderes à sua IA.</p></article>
-<article className={styles.benefitWithPrint}>
-<Image className={styles.benefitPrint} data-benefit-print="trilha" src="/media/community/home-trilha.webp" alt="Do prompt ao primeiro deploy. Defina a primeira entrega, escolha a infraestrutura e teste antes de publicar." width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
-<h3>Trilha de Aprendizagem</h3><p>Guias passo a passo para iniciar projetos e otimizar processos com IA.</p></article>
-<article className={styles.benefitWithPrint}>
-<Image className={styles.benefitPrint} data-benefit-print="radar" src="/media/community/home-radar.webp" alt="Imagine Cup 2027. Prêmio de US$ 250.000 em dinheiro para o primeiro lugar geral." width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
-<h3>Radar de Oportunidades</h3><p>Acompanhe eventos, cursos e oportunidades de formação que combinam com seu perfil e seus interesses.</p></article>
-<article className={styles.benefitWithPrint}>
-<Image className={styles.benefitPrint} data-benefit-print="beneficios" src="/media/community/home-beneficios.webp" alt="HostGator. Até 83% de desconto em hospedagem conforme o plano e o ciclo contratados." width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
-<h3>Benefícios</h3><p>Encontre descontos e créditos de parceiros e confira as condições de cada oferta.</p></article>
-</div>
+          <article className={styles.workshopCard}>
+            <h3>Experiências no mundo real</h3>
+            <p>Prioridade em listas de eventos presenciais organizados pela Apogee.</p>
+          </article>
+          {memberBenefitCards.map(card => (
+            <article className={styles.benefitWithPrint} key={card.key}>
+              <Link
+                className={styles.benefitLink}
+                href={card.href}
+                aria-labelledby={"home-benefit-" + card.key}
+                prefetch={false}
+              >
+                <Image
+                  className={styles.benefitPrint}
+                  data-benefit-print={card.key}
+                  src={card.image}
+                  alt={card.imageAlt}
+                  width={600}
+                  height={400}
+                  sizes="(max-width: 1100px) 300px, 18vw"
+                  unoptimized
+                />
+                <h3 id={"home-benefit-" + card.key}>{card.title}</h3>
+                <p>{card.description}</p>
+                <ArrowUpRight aria-hidden="true" size={17} />
+              </Link>
+            </article>
+          ))}
+        </div>
       </section>
       <McpConnectionStrip className={styles.integrationStrip} />
       <RedBullSupport cinematic />
