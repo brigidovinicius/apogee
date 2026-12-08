@@ -1,44 +1,62 @@
-import Link from "next/link";
 import { communityBillingEnabled } from "@/lib/billing/community-config";
+import { MONTHLY_DETAIL_LIMIT } from "@/content/community-offer";
 import { CommunityCheckoutButton } from "./community-checkout-button";
-import { COMMUNITY_SIGNUP_PATH } from "@/content/community-offer";
-import styles from "./community-offer.module.css";
+import { CommunityJoinButton } from "./community-funnel";
+import styles from "./community-editorial.module.css";
 
 import type { PublishedResources } from "./community-deliverables";
 
-export function CommunityPlans({ preview = false, signedIn = false, subscribed = false, next, resources }: { preview?: boolean; signedIn?: boolean; subscribed?: boolean; next?: string; resources?: PublishedResources }) {
+export function CommunityPlans({
+  preview = false, signedIn = false, subscribed = false, next, resources,
+}: {
+  preview?: boolean;
+  signedIn?: boolean;
+  subscribed?: boolean;
+  next?: string;
+  resources: PublishedResources;
+}) {
   const available = !preview && communityBillingEnabled();
-  const signup = preview ? "/previa/entrada" : next ? `/membros/cadastro?next=${encodeURIComponent(next)}` : COMMUNITY_SIGNUP_PATH;
-  const free = signedIn ? next ?? "/membros" : signup;
-  return <div className={styles.scope}>
-    <div className={styles.plans}>
-      <article id="plano-gratuito" className={styles.plan} aria-labelledby="free-plan-title">
-        <h3 id="free-plan-title">Conta gratuita</h3>
-        <div className={styles.price}><strong>Grátis</strong><span>sem cartão</span></div>
-        <ul>
-          <li>10 consultas mensais no Radar e 10 em Benefícios.</li>
-          <li>Reabra itens no mesmo mês sem gastar outra consulta.</li>
-          <li>Participe do fórum após verificar sua conta.</li>
-        </ul>
-        {!subscribed && <div className={styles.actions}><Link data-ap-button="secondary" className={styles.secondary} href={free} prefetch={false}>{signedIn ? "Continuar com minha conta gratuita" : "Criar minha conta gratuita"}</Link></div>}
-        {!signedIn && !preview && <p className={styles.note}>Já tem conta? <Link href={`/membros/entrar?next=${encodeURIComponent(next ?? "/membros")}`} prefetch={false}>Entrar</Link></p>}
-      </article>
-      <article id="plano-anual" className={`${styles.plan} ${styles.featured}`} aria-labelledby="community-plan-title">
-        <h3 id="community-plan-title">Assinatura anual</h3>
-        <div data-annual-stage="annual_price" className={`${styles.price} ${styles.annualPrice}`}><strong>R$ 1.438,80</strong><span>/ano</span></div>
-        <div>
-          <p className={styles.note}>Equivale a R$ 119,90/mês. Pagamento integral anual.</p>
-          <p className={styles.note}>Renovação automática. Cancele antes da próxima cobrança e mantenha o período pago.</p>
-        </div>
-        {!available && !preview && !subscribed && <p className={styles.note}>A contratação anual está temporariamente indisponível.</p>}
-        <div className={styles.actions}><CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} /></div>
-        {!subscribed && (available || preview) && <p className={styles.note}>Pagamento seguro com a Stripe.</p>}
-        <ul>
-          {resources?.ferramentas && <li>Caixa de Ferramentas organizada por tarefa.</li>}
-          <li>Radar completo: eventos, bolsas e editais.</li>
-        </ul>
-        <p className={styles.note}>Benefícios de parceiros conforme disponibilidade e elegibilidade. Licenças de ferramentas não incluídas.</p>
-      </article>
-    </div>
-  </div>;
+
+  return (
+    <>
+      <div className={styles.planCards}>
+        <article id="plano-gratuito" className={styles.planCard} aria-labelledby="free-plan-title">
+          <h3 id="free-plan-title">Conta gratuita</h3>
+          <p className={styles.price}>Grátis</p>
+          <p className={styles.planTerms}>Sem cartão. Até {MONTHLY_DETAIL_LIMIT} consultas por mês no Radar e {MONTHLY_DETAIL_LIMIT} em Benefícios.</p>
+          {!subscribed && (
+            <div className={styles.planAction}>
+              <CommunityJoinButton secondary preview={preview} signedIn={signedIn} next={next} />
+            </div>
+          )}
+        </article>
+        <article id="plano-anual" className={`${styles.planCard} ${styles.annualPlan}`} aria-labelledby="community-plan-title">
+          <h3 id="community-plan-title">Assinatura anual</h3>
+          <p data-annual-stage="annual_price" className={styles.price}>R$ 1.438,80 <small>por ano</small></p>
+          <p className={styles.planTerms}>Pagamento integral anual. Renovação automática. Equivale a R$ 119,90 por mês.</p>
+          <div className={styles.planAction}>
+            {!available && !preview && !subscribed && <p>A contratação anual está temporariamente indisponível.</p>}
+            <CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} />
+          </div>
+          {!subscribed && available && <p className={styles.planPaymentNote}>Pagamento seguro com a Stripe.</p>}
+          {preview && <p className={styles.planPaymentNote}>Pagamento desativado na prévia.</p>}
+        </article>
+      </div>
+      <table className={styles.comparison} aria-label="Comparação entre conta gratuita e assinatura anual">
+        <thead>
+          <tr><th scope="col">Recurso</th><th scope="col">Conta gratuita</th><th scope="col">Assinatura anual</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Radar</th><td>{MONTHLY_DETAIL_LIMIT} consultas por mês</td><td>Radar completo</td></tr>
+          <tr><th scope="row">Benefícios</th><td>{MONTHLY_DETAIL_LIMIT} consultas por mês</td><td>Resgate conforme as condições e a elegibilidade de cada oferta</td></tr>
+          {resources.ferramentas && (
+            <tr><th scope="row">Caixa de Ferramentas</th><td>Disponível na assinatura</td><td>Curadoria completa por tarefa</td></tr>
+          )}
+          <tr><th scope="row">Trilha de Aprendizagem</th><td>Incluída</td><td>Incluída</td></tr>
+          <tr><th scope="row">Fórum</th><td>Com conta verificada</td><td>Com conta verificada</td></tr>
+        </tbody>
+      </table>
+      <p className={styles.note}>Consulte as regras de <a href="#duvidas">cotas, renovação e acessos anteriores</a>.</p>
+    </>
+  );
 }

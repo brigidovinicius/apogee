@@ -6,7 +6,7 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
 function render(props = {}, enabled = false) {
   const load = opportunityLoader({
-    "next/image": { __esModule: true, default: ({ preload, ...props }) => { void preload; return React.createElement("img", props); } },
+    "next/image": { __esModule: true, default: ({ preload, unoptimized, ...props }) => { void preload; void unoptimized; return React.createElement("img", props); } },
     "next/link": { __esModule: true, default: ({ children, prefetch, ...props }) => { void prefetch; return React.createElement("a", props, children); } },
     "@/lib/billing/community-config": { communityBillingEnabled: () => enabled },
   });
@@ -16,9 +16,18 @@ function render(props = {}, enabled = false) {
 test("sales page retains the complete offer and honest delivery states with working section links", () => {
   const html = render();
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-  for (const text of ["Caixa de Ferramentas", "Benefícios", "R$ 1.438,80", "R$ 119,90", "10 consultas mensais no Radar e 10 em Benefícios", "Os acessos anteriores ao Radar continuam válidos", "depende das condições e da elegibilidade de cada oferta", "independente da assinatura"]) assert.ok(html.includes(text), text);
-  for (const id of ["comunidade", "radar", "ferramentas", "perks", "planos", "participar", "duvidas"]) assert.ok(html.includes(`id="${id}"`), id);
+  for (const text of ["Caixa de Ferramentas", "Benefícios", "R$ 1.438,80", "R$ 119,90", "10 consultas por mês no Radar e 10 em Benefícios", "Acessos antigos válidos seguem as condições originais", "as condições e a elegibilidade de cada oferta", "independente da assinatura"]) assert.ok(html.includes(text), text);
+  for (const id of ["inicio", "comunidade", "radar", "ferramentas", "trilha", "perks", "planos", "plano-gratuito", "plano-anual", "participar", "duvidas"]) assert.ok(html.includes(`id="${id}"`), id);
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `broken section link: ${id}`);
+  const comparison = html.match(/<tbody>(.*?)<\/tbody>/)?.[1];
+  const rows = [...(comparison ?? "").matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)];
+  assert.deepEqual(rows.map(row => row.slice(1)), [
+    ["Radar", "10 consultas por mês", "Radar completo"],
+    ["Benefícios", "10 consultas por mês", "Resgate conforme as condições e a elegibilidade de cada oferta"],
+    ["Caixa de Ferramentas", "Disponível na assinatura", "Curadoria completa por tarefa"],
+    ["Trilha de Aprendizagem", "Incluída", "Incluída"],
+    ["Fórum", "Com conta verificada", "Com conta verificada"],
+  ]);
   assert.match(html, /href="\/evento-openai#workshop-florianopolis"/);
   assert.match(html, /href="\/galeria"[^>]*>Ver fotos do Make It Fly/);
   assert.doesNotMatch(html, /href="\/makeitfly"/);
@@ -32,8 +41,8 @@ test("sales layout preserves the preview and safe return-destination contract", 
   assert.ok(render().includes('href="/membros/cadastro?next=%2Fmembros"'));
   const destination = "/membros/oportunidades/um-evento";
   assert.ok(render({ next: destination }).includes(`/membros/cadastro?next=${encodeURIComponent(destination)}`));
-  assert.match(render(), /href="\/membros\/entrar\?next=%2Fmembros">Continuar com minha conta/);
-  assert.ok(render({ next: destination }).includes(`href="/membros/entrar?next=${encodeURIComponent(destination)}">Continuar com minha conta`));
+  assert.match(render(), /href="\/membros\/entrar\?next=%2Fmembros">Entrar/);
+  assert.ok(render({ next: destination }).includes(`href="/membros/entrar?next=${encodeURIComponent(destination)}">Entrar`));
   assert.ok(render({ next: destination, signedIn: true }).includes(`href="${destination}">Continuar com minha conta`));
   const preview = render({ preview: true, next: destination });
   assert.match(preview, /href="\/previa\/entrada"/);
@@ -48,6 +57,11 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   const signedIn = render({ next, signedIn: true }, true);
   assert.ok(signedIn.includes(`action="/api/comunidade/assinatura/checkout?next=${encodeURIComponent(next)}"`));
   assert.match(signedIn, /method="post"/);
+  const hero = active.slice(active.indexOf('id="inicio"'), active.indexOf('id="comunidade"'));
+  assert.match(hero, /href="#planos">Ver planos/);
+  assert.match(hero, /Criar conta gratuita/);
+  assert.doesNotMatch(hero, /Assinar agora/);
+  assert.equal((active.match(/data-behavior-action="annual_choose"/g) ?? []).length, 1);
   assert.match(active, /Assinar agora/);
   assert.match(active, /R\$ 1\.438,80/);
   assert.match(active, /Pagamento integral anual/);
@@ -59,21 +73,28 @@ test("annual sales link is enabled only by the commercial switch and never by pr
 });
 
 test("benefits availability reflects the real catalogue without promising eligibility", () => {
-  assert.match(render({ hasBenefits: false }), /Sem ofertas vigentes no momento/);
+  const noOffers = render({ hasBenefits: false });
+  assert.match(noOffers, /Sem ofertas vigentes no momento/);
+  assert.doesNotMatch(noOffers, /home-beneficios\.webp/);
   for (const hasBenefits of [true, null]) {
     assert.doesNotMatch(render({ hasBenefits }), /Sem ofertas vigentes no momento/);
   }
   assert.match(render({ hasBenefits: true }), /elegibilidade de cada oferta/);
 });
 
-test("the learning track is absent from the public offer and local preview", () => {
-  for (const props of [{}, { preview: true }, { signedIn: true }, { signedIn: true, subscribed: true }]) {
-    assert.doesNotMatch(render(props, true), /trilha|#learn|id="learn"|primeiro resultado com IA/i);
-  }
+test("the comparison includes the learning track for both types of account", () => {
+  const visitor = render();
+  assert.match(visitor, /href="#plano-gratuito">Ver acesso à Trilha/);
+  assert.match(visitor, /<th scope="row">Trilha de Aprendizagem<\/th><td>Incluída<\/td><td>Incluída<\/td>/);
+  assert.match(render({ signedIn: true }), /href="\/membros\/trilha">Abrir a Trilha/);
+  const subscriber = render({ signedIn: true, subscribed: true });
+  assert.match(subscriber, /Acessar meus recursos/);
+  assert.match(subscriber, /href="\/membros\/ferramentas">Abrir a Caixa/);
+  assert.doesNotMatch(subscriber, /Assinar agora|Criar conta gratuita/);
 });
 
 test("the toolbox is absent from the offer when it has no published content", () => {
   const html = render({ resources: { ferramentas: false } });
   assert.doesNotMatch(html, /href="#ferramentas"|id="ferramentas"/);
-  assert.match(html, /10 consultas mensais no Radar e 10 em Benefícios/);
+  assert.match(html, /10 consultas por mês no Radar e 10 em Benefícios/);
 });
