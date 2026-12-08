@@ -1,4 +1,5 @@
 import { readEmployment } from "../../../contracts/employment";
+import { IA_BRASIL_FELLOWSHIP_SOURCE, isIaBrasilFellowship2027 } from "../../../contracts/ia-brasil-fellowship";
 import { jobUrlPostingId } from "./job-sources";
 import type { OpportunityCandidate, OfficialSource } from "./types";
 import { isOfficialSourceUrl } from "./validate-url";
@@ -35,7 +36,12 @@ export function publicationIssue(candidate: OpportunityCandidate, source: Offici
   if ((candidate.benefitType === "employment") !== Boolean(candidate.employment)) return "invalid_employment";
   if (candidate.sourceConflict) return "source_conflict";
   if (!["open", "upcoming"].includes(candidate.opportunityStatus)) return "status_unconfirmed";
-  if (!deadlineIsCurrent(candidate, now)) return "invalid_deadline";
+  const fellowshipWithoutDeadline = source.id === IA_BRASIL_FELLOWSHIP_SOURCE &&
+    source.extractionMode === "reference_only" && candidate.extractionMethod === "manual_assisted" &&
+    candidate.deadlinePrecision === "not_informed" && !candidate.deadlineAt &&
+    candidate.opportunityStatus === "open" && candidate.applicationRoute === "direct_application" &&
+    isIaBrasilFellowship2027(candidate.title, candidate.sourcePageUrl, candidate.benefitType, candidate.categories);
+  if (!fellowshipWithoutDeadline && !deadlineIsCurrent(candidate, now)) return "invalid_deadline";
   if (candidate.categories?.includes("eventos") && candidate.eventStartsAt &&
       !eventHasNotStarted(candidate.eventStartsAt, now)) return "status_unconfirmed";
   if (candidate.applicationRoute === "unclear") return "application_route_unconfirmed";
@@ -52,13 +58,16 @@ export function publicationIssue(candidate: OpportunityCandidate, source: Offici
     }
     return null;
   }
-  const fields = candidate.deadlinePrecision === "not_informed"
-    ? (isAmazonInternship(candidate) ? ["application_route", "location", "registration_availability", "opportunity_status"]
-      : ["event_start", "registration_availability", "opportunity_status"])
-    : ["deadline_at", "opportunity_status"];
+  let fields = ["deadline_at", "opportunity_status"];
+  if (candidate.deadlinePrecision === "not_informed") {
+    fields = ["registration_availability", "opportunity_status"];
+    if (isAmazonInternship(candidate)) fields.push("application_route", "location");
+    else if (!fellowshipWithoutDeadline) fields.push("event_start");
+  }
   for (const field of fields) {
     const evidence = candidate.evidenceJson[field];
-    if (!evidence?.excerpt.trim() || !isOfficialSourceUrl(evidence.source_url, [source])) return "missing_evidence";
+    if (!evidence?.excerpt.trim() || !isOfficialSourceUrl(evidence.source_url, [source]) ||
+      (fellowshipWithoutDeadline && evidence.source_url !== candidate.sourcePageUrl)) return "missing_evidence";
   }
   if (candidate.nationallyEligible && (candidate.stateCode || candidate.cityName || !candidate.evidenceJson.national_scope)) return "national_scope_unconfirmed";
   return null;

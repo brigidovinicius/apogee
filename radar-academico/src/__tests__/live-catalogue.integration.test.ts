@@ -54,6 +54,7 @@ function form(item: Record<string, unknown>, patch: Record<string, unknown> = {}
  return { ...item, categories: item.categories ?? ["formacao"], deadlineAt: String(item.deadlineAt).slice(0,10), actor: "apogee:test-admin", evidenceExcerpt: evidence.excerpt, ...patch };
 }
 let migrationSnapshot: unknown[] = [];
+let fellowshipSource: Record<string, unknown>;
 let pilotSourcesSnapshot: unknown[] = [];
 let cpsRedirectPaths: string[] = [];
 const extracurricularIds = [FGV_DATATHON_ID, CPS_ROBOCODE_ID, IFMG_JECT_ID, AMAZONIA_ID].sort();
@@ -72,6 +73,7 @@ beforeAll(async () => {
   }
   await state.db.exec(await readFile(new URL(name, dir), "utf8"));
  }
+ fellowshipSource = (await state.db.query("select * from official_sources where id='ia-brasil-fellowship-2027'")).rows[0];
  extracurricularSources = (await state.db.query<{ id: string; active: boolean; verification_status: string }>("select id,active,verification_status from official_sources where id=any($1::text[]) order by id", [extracurricularIds])).rows;
  const beforeReplay = (await state.db.query("select * from official_sources order by id")).rows;
  await state.db.exec(await readFile(new URL("0036_audited_extracurricular_editions.sql", dir), "utf8"));
@@ -154,6 +156,40 @@ it("publishes automatically with real RLS and the same public/admin catalogue", 
  expect(publicItems[0]).toMatchObject({ geographicScopeKind: "unknown", countryCode: null });
  const row = (await state.db!.query("select human_verified_at,verification_method,next_source_check_at >= now() + interval '23 hours' as recheck_tomorrow from opportunities")).rows[0];
  expect(row).toEqual({ human_verified_at: null, verification_method: "automatic", recheck_tomorrow: true });
+});
+it("publishes the verified fellowship form without publishing adjacent editions or inventing a deadline", async () => {
+ expect(fellowshipSource).toMatchObject({ active: true, verification_status: "verified", extraction_mode: "reference_only" });
+ await state.db!.query("insert into official_sources select * from json_populate_record(null::official_sources,$1::json)", [JSON.stringify(fellowshipSource)]);
+ const values = {
+  actor: "apogee:test-admin", officialSourceId: "ia-brasil-fellowship-2027",
+  title: "IA Brasil Fellowship 2027", institution: "Fundação IA Brasil",
+  officialUrl: "https://iabrasil.com/bolsa#inscricao", applicantType: "mixed",
+  applicationRoute: "direct_application", benefitType: "academic_scholarship",
+  categories: ["bolsas"], isCourse: false, nationallyEligible: true,
+  opportunityStatus: "open", deadlineAt: null, deadlinePrecision: "not_informed",
+  requirementsText: "Brasileiros de 12 a 25 anos.", amountText: "R$ 100 mil por bolsista.",
+  evidenceExcerpt: "INSCRIÇÃO · 01 / 03",
+ };
+ for (const patch of [
+  { title: "IA Brasil Fellowship 2028" },
+  { officialUrl: "https://iabrasil.com/bolsa" },
+  { opportunityStatus: "upcoming" },
+  { evidenceExcerpt: "" },
+ ]) {
+  await expect(manageCatalogue("POST", { ...values, ...patch })).rejects.toThrow();
+ }
+ const created = await manageCatalogue("POST", values);
+ expect(created).toMatchObject({ created: 1, published: 1 });
+ const [item] = await listLiveCatalogue();
+ expect(item).toMatchObject({
+  id: created.id, officialUrl: values.officialUrl, deadlineAt: null,
+  deadlinePrecision: "not_informed", opportunityStatus: "open", verificationMethod: "admin",
+ });
+ expect((await listLiveCatalogue(true))[0]).toMatchObject(item);
+ await expect(manageCatalogue("POST", values)).rejects.toThrow("já existe");
+ await state.db!.query("update official_sources set active=false where id=$1", [values.officialSourceId]);
+ expect(await listLiveCatalogue()).toEqual([]);
+ await state.db!.query("update official_sources set active=true where id=$1", [values.officialSourceId]);
 });
 it.each(["ifc-integrated-technical-2027", "ifsc-technical-courses-2027", "senac-sc-psg-open-cohorts"])("mantém cursos distintos na mesma página oficial e respeita exclusões: %s", async (sourceId) => {
  const ifcSource: OfficialSource = { ...source, id: sourceId, name: "IFC",

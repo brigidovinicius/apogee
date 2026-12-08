@@ -19,7 +19,8 @@ export const openDeadlinePredicate = `((o.benefit_type='employment' and o.deadli
     and coalesce(o.evidence_json->'registration_availability'->>'excerpt','')<>''
     and (${knownEventStart}) > now())
   or (o.deadline_precision='date_only' and (o.deadline_at at time zone 'UTC')::date >= (now() at time zone 'America/Sao_Paulo')::date)
-  or (o.deadline_precision='exact_datetime' and o.deadline_at >= now()))`;
+  or (o.deadline_precision='exact_datetime' and o.deadline_at >= now())
+  or public.radar_ia_brasil_fellowship_open(o))`;
 
 export const publishedOpportunityPredicate = `o.review_status='approved'
   and (o.benefit_type<>'employment' or public.radar_job_current(o.employment,coalesce(o.last_source_check_at,o.verified_at)))
