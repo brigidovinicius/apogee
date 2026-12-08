@@ -176,7 +176,7 @@ html [data-ap-interface] [class*="opportunities_catalogueHero__"] :is(h1,p),html
 html [data-ap-interface] [class*="opportunities_filterToolbar__"] > a {color:var(--ap-accent);}
 html [data-ap-interface] [class*="benefits_root__"][data-public-catalogue] {background:var(--ap-canvas);color:var(--ap-text);}
 html [data-ap-interface] [data-public-catalogue] :is([class*="benefits_header__"] > p,[class*="benefits_result__"],[class*="benefits_explanation__"],[class*="benefits_condition__"],[class*="benefits_access__"],[class*="benefits_partner__"]) {color:var(--ap-muted);}
-html [data-ap-interface] [class*="benefits_root__"][data-public-catalogue] > p > a {color:var(--ap-accent);}
+html [data-ap-interface] [class*="benefits_root__"][data-public-catalogue] > p > a:not(:where([data-ap-button])) {color:var(--ap-accent);}
 
 @media(prefers-reduced-transparency:reduce) {
   html [data-ap-interface] header[data-tone],html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] {background:var(--ap-surface);backdrop-filter:none;}

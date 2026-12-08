@@ -1,7 +1,7 @@
 .root { min-width: 0; color: #fff; }
 .root[data-public-catalogue] { color: #11283e; padding: 1.25rem clamp(1rem,3vw,2rem) 3rem; }
 .root[data-public-catalogue] .header > p:last-child,
-.root[data-public-catalogue] .result { color: #40566d; }
+.root[data-public-catalogue] .result { color: var(--ap-muted, #40566d); }
 .root[data-public-catalogue] > p > a:not([data-ap-button]) { display: inline-flex; align-items: center; min-height: 44px; color: #193f63; text-decoration: underline; text-underline-offset: .18em; }
 .createAccount { margin-bottom: 1rem; }
 .root[data-public-catalogue] .empty { color: #fff; }
