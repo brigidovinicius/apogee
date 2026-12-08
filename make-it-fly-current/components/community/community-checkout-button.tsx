@@ -15,13 +15,14 @@ export function CommunityCheckoutButton({ preview = false, signedIn = false, sub
   if (!communityBillingEnabled()) return null;
 
   const destination = communityReturnPath(next ?? "/membros");
-  if (!signedIn) return <div data-annual-checkout>
+  if (!signedIn && process.env.COMMUNITY_GUEST_CHECKOUT_ENABLED !== "true") return <div data-annual-checkout>
     <Link data-ap-button="checkout" href={annualSummaryPath(destination)} prefetch={false} data-behavior-action="annual_choose">
       Assinar agora <ArrowRight size={18} aria-hidden="true" />
     </Link>
   </div>;
 
-  return <form data-annual-checkout action={`/api/comunidade/assinatura/checkout?next=${encodeURIComponent(destination)}`} method="post" data-behavior-action="checkout_start">
+  const action = signedIn ? "/api/comunidade/assinatura/checkout" : "/api/comunidade/assinatura/iniciar";
+  return <form data-annual-checkout action={`${action}?next=${encodeURIComponent(destination)}`} method="post" data-behavior-action="checkout_start">
     <CheckoutSubmit />
   </form>;
 }

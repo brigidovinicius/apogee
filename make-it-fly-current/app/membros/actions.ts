@@ -90,7 +90,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   }
   const next = safeNextPath(text(form, "next"));
   const destination = needsVerification && !isAnnualPurchasePath(next) ? `${RADAR_ACCESS_PATH}?next=${encodeURIComponent(next)}` : next;
-  redirect(needsRadarProfile ? radarSetupPath(destination) : destination, RedirectType.replace);
+  redirect(needsRadarProfile && next !== "/membros/ativar-assinatura" ? radarSetupPath(destination) : destination, RedirectType.replace);
 }
 
 export async function completeUsername(_: FormState, form: FormData): Promise<FormState> {
@@ -117,7 +117,7 @@ export async function completeUsername(_: FormState, form: FormData): Promise<Fo
   }
 
   revalidatePath("/membros", "layout");
-  redirect(member.radarProfileRequired ? radarSetupPath(next) : next);
+  redirect(member.radarProfileRequired && next !== "/membros/ativar-assinatura" ? radarSetupPath(next) : next);
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {
