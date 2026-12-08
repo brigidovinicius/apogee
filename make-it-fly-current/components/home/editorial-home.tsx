@@ -68,30 +68,46 @@ export async function EditorialHome() {
       <section id="comunidade" className={styles.communitySummary} aria-labelledby="home-community-title">
         <h2 id="home-community-title">Benefícios de ser membro</h2>
         <div className={styles.benefitGrid} tabIndex={0} role="region" aria-label="Entregas da comunidade">
-          <article className={styles.workshopCard}>
-            <h3>Experiências no mundo real</h3>
-            <p>Prioridade em listas de eventos presenciais organizados pela Apogee.</p>
+          <article>
+            <div className={styles.benefitMedia}>
+              <Image
+                className={styles.benefitPhoto}
+                src="/media/community/workshop.jpg"
+                alt="Participantes em um workshop presencial da Apogee."
+                width={1200}
+                height={900}
+                sizes="(max-width: 1100px) 300px, 18vw"
+                unoptimized
+              />
+            </div>
+            <div className={styles.benefitCopy}>
+              <h3>Experiências no mundo real</h3>
+              <p>Prioridade em listas de eventos presenciais organizados pela Apogee.</p>
+            </div>
           </article>
           {memberBenefitCards.map(card => (
-            <article className={styles.benefitWithPrint} key={card.key}>
+            <article key={card.key}>
               <Link
                 className={styles.benefitLink}
                 href={card.href}
                 aria-labelledby={"home-benefit-" + card.key}
                 prefetch={false}
               >
-                <Image
-                  className={styles.benefitPrint}
-                  data-benefit-print={card.key}
-                  src={card.image}
-                  alt={card.imageAlt}
-                  width={600}
-                  height={400}
-                  sizes="(max-width: 1100px) 300px, 18vw"
-                  unoptimized
-                />
-                <h3 id={"home-benefit-" + card.key}>{card.title}</h3>
-                <p>{card.description}</p>
+                <div className={styles.benefitMedia}>
+                  <Image
+                    data-benefit-print={card.key}
+                    src={card.image}
+                    alt={card.imageAlt}
+                    width={600}
+                    height={400}
+                    sizes="(max-width: 1100px) 300px, 18vw"
+                    unoptimized
+                  />
+                </div>
+                <div className={styles.benefitCopy}>
+                  <h3 id={"home-benefit-" + card.key}>{card.title}</h3>
+                  <p>{card.description}</p>
+                </div>
                 <ArrowUpRight aria-hidden="true" size={17} />
               </Link>
             </article>
