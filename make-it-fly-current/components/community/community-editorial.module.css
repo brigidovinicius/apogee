@@ -63,6 +63,17 @@
   white-space: normal;
 }
 
+.heroActions .plansCta {
+  --ap-primary-fill: var(--ap-brand-sky);
+  --ap-primary-edge: var(--ap-brand-sky);
+  --ap-on-navy: var(--ap-navy);
+  min-block-size: 3.375rem;
+  min-inline-size: 10.5rem;
+  padding-inline: 1.5rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
 .heroPhoto {
   min-width: 0;
   margin: 0;
@@ -79,7 +90,6 @@
 }
 
 .heroPhoto figcaption,
-.entryNote,
 .note {
   margin-block: .75rem 0;
   color: var(--ap-muted);
@@ -88,7 +98,10 @@
 }
 
 .heroPhoto figcaption {
-  text-align: end;
+  color: var(--ap-text);
+  font: 600 .9rem/1.45 var(--ap-font);
+  letter-spacing: -.01em;
+  text-align: start;
 }
 
 .page main :where(p, li) a:not([data-ap-button]) {
@@ -332,6 +345,10 @@
 }
 
 @media (max-width: 600px) {
+  .heroActions [data-ap-button] {
+    flex: 1 1 100%;
+  }
+
   .directory,
   .planCards {
     grid-template-columns: minmax(0, 1fr);

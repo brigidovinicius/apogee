@@ -38,7 +38,6 @@ export function CommunityPlans({
         </article>
       </div>
       {preview && <p className={styles.note}>Pagamento desativado na prévia.</p>}
-      <p className={styles.note}>Consulte as regras de <a href="#duvidas">cotas, renovação e acessos anteriores</a>.</p>
     </>
   );
 }

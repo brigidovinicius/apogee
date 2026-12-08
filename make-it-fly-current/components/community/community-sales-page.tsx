@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { ApogeeInterface } from "@/components/site/apogee-design-system";
 import { EditorialPageShell } from "@/components/site/editorial-page-shell";
 import { RedBullSupport } from "@/components/site/red-bull-support";
@@ -23,8 +23,6 @@ export function CommunitySalesPage({
   hasBenefits?: boolean | null;
   resources: PublishedResources;
 }) {
-  const login = "/membros/entrar?next=" + encodeURIComponent(next);
-
   return (
     <ApogeeInterface editorial area="comunidade">
       <EditorialPageShell current="community" className={styles.page}>
@@ -33,10 +31,6 @@ export function CommunitySalesPage({
             <div className={`${styles.wrap} ${styles.heroLayout}`}>
               <div className={styles.heroCopy}>
                 <h1 id="community-title">Tire suas ideias do papel com IA.</h1>
-                <p className={styles.lead}>
-                  Comece na Comunidade Apogee. A assinatura anual inclui o Radar completo
-                  {resources.ferramentas ? ", a Caixa de Ferramentas e o" : " e o"} acesso ao resgate de benefícios de parceiros.
-                </p>
                 <div className={styles.heroActions}>
                   {subscribed ? (
                     <Link data-ap-button="primary" href="/membros" prefetch={false}>
@@ -44,27 +38,22 @@ export function CommunitySalesPage({
                     </Link>
                   ) : (
                     <>
-                      <a data-ap-button="primary" href="#planos">
-                        Ver planos <ArrowDown size={17} aria-hidden="true" />
-                      </a>
+                      <a className={styles.plansCta} data-ap-button="primary" href="#planos">Ver planos</a>
                       <CommunityJoinButton secondary preview={preview} signedIn={signedIn} next={next} />
                     </>
                   )}
                 </div>
-                {!signedIn && (
-                  <p className={styles.entryNote}>Já tem conta? <Link href={login} prefetch={false}>Entrar</Link></p>
-                )}
               </div>
               <figure className={styles.heroPhoto}>
                 <Image src="/media/community/workshop.jpg" alt="Participantes acompanham uma apresentação em uma mesa com notebooks."
                   width={1200} height={900} preload sizes="(max-width: 760px) 92vw, (max-width: 1240px) 42vw, 535px" />
-                <figcaption>Workshop Codex Community em Florianópolis</figcaption>
+                <figcaption>Encontros presenciais</figcaption>
               </figure>
             </div>
           </section>
 
           <section id="comunidade" className={`${styles.wrap} ${styles.section}`} aria-labelledby="inside-title">
-            <h2 id="inside-title">Veja o que você pode fazer.</h2>
+            <h2 id="inside-title">Benefícios da comunidade</h2>
             <CommunityDirectory resources={resources} signedIn={signedIn} subscribed={subscribed} hasBenefits={hasBenefits} />
           </section>
 

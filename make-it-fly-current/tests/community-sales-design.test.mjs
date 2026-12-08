@@ -22,7 +22,7 @@ test("sales page retains the complete offer and honest delivery states with work
   const plans = html.match(/<section id="planos".*?<\/section>/)?.[0] ?? "";
   assert.equal((plans.match(/<article\b/g) ?? []).length, 2);
   assert.doesNotMatch(plans, /<table\b|Curadoria completa por tarefa|10 consultas por mês/);
-  assert.match(plans, /href="#duvidas">cotas, renovação e acessos anteriores/);
+  assert.doesNotMatch(plans, /Consulte as regras|href="#duvidas">cotas, renovação e acessos anteriores/);
   assert.match(html, /href="\/evento-openai#workshop-florianopolis"/);
   assert.match(html, /href="\/galeria"[^>]*>Ver fotos do Make It Fly/);
   assert.doesNotMatch(html, /href="\/makeitfly"/);
@@ -36,8 +36,6 @@ test("sales layout preserves the preview and safe return-destination contract", 
   assert.ok(render().includes('href="/membros/cadastro?next=%2Fmembros"'));
   const destination = "/membros/oportunidades/um-evento";
   assert.ok(render({ next: destination }).includes(`/membros/cadastro?next=${encodeURIComponent(destination)}`));
-  assert.match(render(), /href="\/membros\/entrar\?next=%2Fmembros">Entrar/);
-  assert.ok(render({ next: destination }).includes(`href="/membros/entrar?next=${encodeURIComponent(destination)}">Entrar`));
   assert.ok(render({ next: destination, signedIn: true }).includes(`href="${destination}">Continuar com minha conta`));
   const preview = render({ preview: true, next: destination });
   assert.match(preview, /href="\/previa\/entrada"/);
@@ -53,7 +51,11 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.ok(signedIn.includes(`action="/api/comunidade/assinatura/checkout?next=${encodeURIComponent(next)}"`));
   assert.match(signedIn, /method="post"/);
   const hero = active.slice(active.indexOf('id="inicio"'), active.indexOf('id="comunidade"'));
-  assert.match(hero, /href="#planos">Ver planos/);
+  assert.match(hero, /href="#planos">Ver planos<\/a>/);
+  assert.match(hero, /<figcaption>Encontros presenciais<\/figcaption>/);
+  assert.doesNotMatch(hero, /Comece na Comunidade Apogee|A assinatura anual inclui|Já tem conta\?/);
+  assert.match(active, /<h2 id="inside-title">Benefícios da comunidade<\/h2>/);
+  assert.doesNotMatch(active, /Veja o que você pode fazer|Workshop Codex Community em Florianópolis/);
   assert.match(hero, /Criar conta gratuita/);
   assert.doesNotMatch(hero, /Assinar agora/);
   assert.equal((active.match(/data-behavior-action="annual_choose"/g) ?? []).length, 1);
