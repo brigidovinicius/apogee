@@ -75,6 +75,23 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.match(preview, /aria-disabled="true"/);
 });
 
+test("the public annual card opens the guest checkout when enabled", () => {
+  const previous = process.env.COMMUNITY_GUEST_CHECKOUT_ENABLED;
+  process.env.COMMUNITY_GUEST_CHECKOUT_ENABLED = "true";
+  try {
+    const html = render({ next: "/membros/beneficios" }, true);
+    const card = html.match(/<article id="plano-anual".*?<\/article>/)?.[0] ?? "";
+    assert.match(card, /action="\/api\/comunidade\/assinatura\/iniciar\?next=%2Fmembros%2Fbeneficios" method="post"/);
+    assert.doesNotMatch(card, /href="\/membros\/assinatura/);
+    assert.match(card, /R\$ 119,90 <small>equivalente mensal<\/small>/);
+    assert.doesNotMatch(render({ preview: true }, true), /action="\/api\/comunidade\/assinatura/);
+    assert.doesNotMatch(render({}, false), /action="\/api\/comunidade\/assinatura/);
+  } finally {
+    if (previous === undefined) delete process.env.COMMUNITY_GUEST_CHECKOUT_ENABLED;
+    else process.env.COMMUNITY_GUEST_CHECKOUT_ENABLED = previous;
+  }
+});
+
 test("benefits availability reflects the real catalogue without promising eligibility", () => {
   const noOffers = render({ hasBenefits: false });
   assert.match(noOffers, /Sem ofertas vigentes no momento/);

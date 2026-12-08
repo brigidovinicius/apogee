@@ -14,13 +14,14 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const params = await searchParams;
   const next = safeNextPath(params.next);
   const annual = isAnnualPurchasePath(next);
+  const activation = next.split(/[?#]/, 1)[0] === "/membros/ativar-assinatura";
   if (await getCurrentMember()) redirect(next);
 
   return (
     <div className={`${styles.narrow} ${styles.signup}`}>
       <header className={styles.authIntro}>
-        <h1 className={styles.title}>{annual ? "Crie sua conta para continuar a assinatura" : "Crie sua conta gratuita"}</h1>
-        <p className={styles.lead}>{annual ? "R$ 1.438,80 por ano, com renovação automática. Revise o total antes de pagar." : "Sem cartão. Até 10 consultas por mês no Radar e 10 em Benefícios."}</p>
+        <h1 className={styles.title}>{activation ? "Crie sua conta para ativar a assinatura" : annual ? "Crie sua conta para continuar a assinatura" : "Crie sua conta gratuita"}</h1>
+        <p className={styles.lead}>{activation ? "Use o mesmo e-mail informado no checkout. Sua compra será vinculada após a confirmação desse e-mail." : annual ? "R$ 1.438,80 por ano, com renovação automática. Revise o total antes de pagar." : "Sem cartão. Até 10 consultas por mês no Radar e 10 em Benefícios."}</p>
       </header>
       <div className={`${styles.panel} ${styles.authPanel}`}>
         <SignUpForm next={next} googleError={googleOAuthErrorMessage(params.error)}/>

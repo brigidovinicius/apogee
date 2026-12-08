@@ -14,13 +14,14 @@ import styles from "./community-editorial.module.css";
 import type { PublishedResources } from "./community-deliverables";
 
 export function CommunitySalesPage({
-  preview = false, signedIn = false, subscribed = false, next = "/membros", hasBenefits, resources,
+  preview = false, signedIn = false, subscribed = false, next = "/membros", hasBenefits, resources, checkoutStatus,
 }: {
   preview?: boolean;
   signedIn?: boolean;
   subscribed?: boolean;
   next?: string;
   hasBenefits?: boolean | null;
+  checkoutStatus?: "limited" | "unavailable" | "cancelled";
   resources: PublishedResources;
 }) {
   return (
@@ -60,6 +61,9 @@ export function CommunitySalesPage({
           <section id="planos" tabIndex={-1} className={`${styles.section} ${styles.plansSection}`} aria-labelledby="plans-title">
             <div className={styles.wrap}>
               <h2 id="plans-title">Escolha seu acesso.</h2>
+              {checkoutStatus === "limited" && <p role="alert" className={styles.note}>Aguarde alguns minutos antes de tentar abrir o checkout novamente.</p>}
+              {checkoutStatus === "unavailable" && <p role="alert" className={styles.note}>O checkout não pôde ser aberto agora. Tente novamente em instantes.</p>}
+              {checkoutStatus === "cancelled" && <p role="status" className={styles.note}>Você saiu do checkout. Pode retomar a assinatura quando quiser.</p>}
               <CommunityPlans preview={preview} signedIn={signedIn} subscribed={subscribed} next={next} />
             </div>
           </section>
