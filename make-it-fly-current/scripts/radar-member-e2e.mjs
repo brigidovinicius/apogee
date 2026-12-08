@@ -84,12 +84,12 @@ try {
   assert.equal(trackLogin.pathname, "/membros/entrar");
   assert.equal(trackLogin.searchParams.get("next"), "/membros/trilha");
   assert.match(communityBody, /href="\/membros\/trilha"/);
-  const lockedTrack = await get("/membros/trilha", cookie);
-  assert.equal(lockedTrack.status, 200);
-  const lockedTrackHtml = await lockedTrack.text();
-  assert.match(lockedTrackHtml, /data-locked-preview="trilha"/);
-  assert.match(lockedTrackHtml, /Em breve/);
-  assert.doesNotMatch(lockedTrackHtml, /Um primeiro resultado com IA|name="activityId"|Conhecer a assinatura anual/);
+  const track = await get("/membros/trilha", cookie);
+  assert.equal(track.status, 200, "a signed-in free member can open the learning track");
+  const trackHtml = await track.text();
+  assert.match(trackHtml, /<h1[^>]*>Trilha de Aprendizagem<\/h1>/);
+  assert.match(trackHtml, /Nenhuma atividade disponível/, "the disposable database has no published activities");
+  assert.doesNotMatch(trackHtml, /data-locked-preview="trilha"|Em breve|href="\/membros\/trilha\/primeiro-deploy"/);
   assert.equal((await database`select email_verified from public."user" where email='synthetic-radar@example.test'`)[0].email_verified, false);
   const benefits = await get("/membros/beneficios", cookie);
   assert.equal(benefits.status, 200);
