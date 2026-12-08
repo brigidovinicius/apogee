@@ -1,6 +1,6 @@
 {
   "engine": "0.1.32",
-  "reference": "6f3d011",
+  "reference": "e6a98f3",
   "findings": [
     {
       "antipattern": "gradient-text",
@@ -16,6 +16,16 @@
       "antipattern": "gradient-text",
       "file": "make-it-fly-current/public/design-system/apogee.css",
       "snippet": "background-clip: text + gradient"
+    },
+    {
+      "antipattern": "overused-font",
+      "file": "make-it-fly-current/components/community/first-deploy/spacesheep-document.ts",
+      "snippet": "font-family: 'Inter"
+    },
+    {
+      "antipattern": "overused-font",
+      "file": "make-it-fly-current/components/community/first-deploy/spacesheep-document.ts",
+      "snippet": "font-family: 'Instrument Serif"
     }
   ]
 }

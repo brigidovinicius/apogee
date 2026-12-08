@@ -77,3 +77,7 @@ O candidato de governança repetiu a amostra com conta fictícia e acrescentou 7
 O Radar, a Trilha e o guia de conexão MCP usam a cor `--apogee-focus-ring` nas regras de contorno que repetiam o azul-claro. Expandir a variável confirma a mesma cor nas cinco declarações migradas. Os contornos específicos de tema continuam definidos pelos seus seletores existentes.
 
 Typecheck, lint, build e 924 testes locais passaram. O lint manteve três avisos conhecidos. O Impeccable 0.1.32 registrou três achados conhecidos, zero novos e zero erros de tokens.
+
+## Fontes do guia da Trilha
+
+Em 8 de dezembro de 2026, a comparação da revisão publicada `e6a98f3` com a home `4f49581` encontrou os mesmos cinco avisos, nos mesmos arquivos, linhas e trechos. Duas declarações de fontes locais do guia da Trilha, introduzidas em `05c313f`, ainda não constavam na linha de base. Inter atende ao texto da marca e Instrument Serif às composições editoriais, conforme o [design system](../../DESIGN.md). A linha de base registra apenas essas duas ocorrências de `overused-font` no guia. Os dois relatórios passaram nas verificações de tokens. [Execução de referência](https://github.com/brigidovinicius/apogee/actions/runs/48082808848)
