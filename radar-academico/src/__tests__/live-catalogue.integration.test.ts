@@ -73,7 +73,9 @@ beforeAll(async () => {
   }
   await state.db.exec(await readFile(new URL(name, dir), "utf8"));
  }
- fellowshipSource = (await state.db.query("select * from official_sources where id='ia-brasil-fellowship-2027'")).rows[0];
+ fellowshipSource = (await state.db.query<Record<string, unknown>>(
+  "select * from official_sources where id='ia-brasil-fellowship-2027'",
+ )).rows[0];
  extracurricularSources = (await state.db.query<{ id: string; active: boolean; verification_status: string }>("select id,active,verification_status from official_sources where id=any($1::text[]) order by id", [extracurricularIds])).rows;
  const beforeReplay = (await state.db.query("select * from official_sources order by id")).rows;
  await state.db.exec(await readFile(new URL("0036_audited_extracurricular_editions.sql", dir), "utf8"));
