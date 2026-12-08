@@ -246,7 +246,6 @@
 .benefitGrid .workshopCard {background:#10243b url('/media/community/workshop.jpg') 55% 40% / cover no-repeat;}
 .workshopCard:before {content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(to bottom,transparent 10%,rgba(4,15,28,.04) 36%,rgba(4,15,28,.80) 71%,rgba(4,15,28,.97) 100%);}
 .workshopCard p {color:#f3f8ff;}
-.benefitMotif {position:absolute; z-index:-1; top:7%; left:50%; transform:translateX(-50%); width:66%; height:43%; color:#9fbfdc; opacity:.7; fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:round; stroke-linejoin:round;}
 @media(max-width:1099px){
   .benefitGrid {grid-auto-flow:column;grid-auto-columns:min(78vw,330px);grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:thin;}
   .benefitGrid article {min-height:clamp(292px,82vw,330px);scroll-snap-align:start;padding:22px;}

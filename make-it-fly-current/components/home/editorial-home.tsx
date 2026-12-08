@@ -35,11 +35,11 @@ export async function EditorialHome() {
         <div className={styles.benefitGrid} tabIndex={0} role="region" aria-label="Entregas da comunidade">
 <article className={styles.workshopCard}><h3>Experiências no mundo real</h3><p>Prioridade em listas de eventos presenciais organizados pela Apogee.</p></article>
 <article className={styles.benefitWithPrint}>
-<Image className={styles.benefitPrint} data-benefit-print="ferramentas" src="/media/community/home-ferramentas.webp" alt="" width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
+<Image className={styles.benefitPrint} data-benefit-print="ferramentas" src="/media/community/home-ferramentas.webp" alt="Transforme ideias em diagramas com o Excalidraw. Copie o prompt para começar na sua IA." width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
 <h3>Caixa de Ferramentas</h3><p>Uma curadoria de conteúdo para dar superpoderes à sua IA.</p></article>
-<article>
-<svg className={styles.benefitMotif} aria-hidden="true" viewBox="0 0 160 100"><path d="M24 76h36V51h39V25h37" strokeDasharray="3 3"/><g fill="#152c44"><circle cx="24" cy="76" r="5"/><circle cx="60" cy="51" r="5"/><circle cx="99" cy="25" r="5"/><circle cx="136" cy="25" r="5"/></g></svg>
-<h3>Trilha de Implementação</h3><p>Guias passo a passo para iniciar projetos e otimizar processos com IA.</p></article>
+<article className={styles.benefitWithPrint}>
+<Image className={styles.benefitPrint} data-benefit-print="trilha" src="/media/community/home-trilha.webp" alt="Do prompt ao primeiro deploy. Defina a primeira entrega, escolha a infraestrutura e teste antes de publicar." width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
+<h3>Trilha de Aprendizagem</h3><p>Guias passo a passo para iniciar projetos e otimizar processos com IA.</p></article>
 <article className={styles.benefitWithPrint}>
 <Image className={styles.benefitPrint} data-benefit-print="radar" src="/media/community/home-radar.webp" alt="Imagine Cup 2027. Prêmio de US$ 250.000 em dinheiro para o primeiro lugar geral." width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
 <h3>Radar de Oportunidades</h3><p>Acompanhe eventos, cursos e oportunidades de formação que combinam com seu perfil e seus interesses.</p></article>
