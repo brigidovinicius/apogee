@@ -133,6 +133,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     filterButtonRef.current?.focus();
   };
 
+  // Keep pagination native: Next.js can append the fragment again when reusing a cached route.
   const pageHref = (page: number) => {
     const params = new URLSearchParams(searchParams.toString());
     if (page > 1) params.set("pagina", String(page)); else params.delete("pagina");
@@ -427,9 +428,9 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
       ) : null}
       </div>
       {catalogue && catalogue.pageCount > 1 ? <nav className={styles.pagination} aria-label="Páginas do Radar">
-        {catalogue.page > 1 ? <Link className={styles.loadMore} href={pageHref(catalogue.page - 1)}>Página anterior</Link> : null}
+        {catalogue.page > 1 ? <a className={styles.loadMore} href={pageHref(catalogue.page - 1)}>Página anterior</a> : null}
         <span>Página {catalogue.page} de {catalogue.pageCount}</span>
-        {catalogue.page < catalogue.pageCount ? <Link className={styles.loadMore} href={pageHref(catalogue.page + 1)}>Próxima página</Link> : null}
+        {catalogue.page < catalogue.pageCount ? <a className={styles.loadMore} href={pageHref(catalogue.page + 1)}>Próxima página</a> : null}
       </nav> : !catalogue && entries.length > visibleLimit ? <button type="button" className={styles.loadMore}
         onClick={() => setVisibleLimit((limit) => limit + 24)}>
         Mostrar mais oportunidades ({Math.min(entries.length - visibleLimit, 24)} próximas)
