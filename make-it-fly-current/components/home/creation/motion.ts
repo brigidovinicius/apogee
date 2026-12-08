@@ -1,162 +1,202 @@
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
-const ease = (value: number) => { const p = clamp(value); return p * p * (3 - 2 * p); };
-const timing = { damping: 80, touch: 1450, retreatEnd: .96 };
-type Material = NonNullable<ReturnType<typeof import("./material").createApogeeMaterial>>;
+function ease(value: number) {
+  const p = clamp(value);
+  return p * p * (3 - 2 * p);
+}
+const approachMs = 950;
+const pulseMs = 820;
+type Material = ReturnType<typeof import("./material").createApogeeMaterial>;
+
+// Setting a custom property on a scene invalidates inherited styles throughout it.
+function setNumber(element: HTMLElement, property: string, value: number) {
+  const next = value.toFixed(3);
+  if (element.style.getPropertyValue(property) !== next) element.style.setProperty(property, next);
+}
 
 export function mountCreation(journey: HTMLDivElement) {
   const home = journey.closest<HTMLElement>("[data-creation-home]")!;
   const stage = journey.querySelector<HTMLElement>("[data-stage]")!;
   const plane = stage.querySelector<HTMLElement>("[data-plane]")!;
+  const skin = plane.querySelector<HTMLElement>("[data-skin]")!;
+  const metal = plane.querySelector<HTMLElement>("[data-metal]")!;
+  const finger = metal.querySelector<HTMLElement>("[data-finger]")!;
   const canvas = stage.querySelector("canvas")!;
   const star = stage.querySelector<HTMLButtonElement>("[data-star]")!;
-  const sceneFrame = journey.querySelector<HTMLElement>("[data-creation-frame]")!;
+  const signature = journey.querySelector<HTMLElement>("[data-ap-signature]")!;
+  const frameBox = journey.querySelector<HTMLElement>("[data-creation-frame]")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const abort = new AbortController();
   const events = { signal: abort.signal };
-  const sections = Array.from(home.querySelectorAll<HTMLElement>("[data-home-scene]"));
-  const energyStage = home.querySelector<HTMLElement>("[data-energy-stage]");
-  const visible = new Set<HTMLElement>();
-  let hasEntered = false;
-  let inView = false, frame = 0, last = 0, needsLayout = true;
-  let shader: Material | null = null, loading = false;
-  let x = 0, y = 0, proximity = 0, targetX = 0, targetY = 0, targetLight = 0;
-  let activation = -Infinity;
+  const sections = Array.from(home.querySelectorAll<HTMLElement>("[data-home-scene]"), node => ({
+    node, energy: node.querySelector<HTMLElement>("[data-energy-stage]"), top: 0, height: 1, stageHeight: 0,
+  }));
+  let frame = 0, inView = false, dirtyLayout = true, lastScroll = NaN, lastTime = 0;
+  let start = 0, finish = 1, viewportHeight = 1, starHalfWidth = 0;
   let layout = { width: 1, height: 1, left: 0, top: 0, scale: 1 };
+  let pointer: { clientX: number; clientY: number } | null = null;
+  let x = 0, y = 0, light = 0, targetX = 0, targetY = 0, targetLight = 0;
+  let openedAt: number | null = null, tappedAt = -Infinity, painted = false;
+  let frozenApproach: number | null = null;
+  let shader: Material = null, requestedMaterial = false, idleTimer = 0;
+
   function schedule() {
     if (!frame && !document.hidden && !abort.signal.aborted) frame = requestAnimationFrame(draw);
   }
-  function measure() {
+  function measure(scroll: number) {
     const rect = stage.getBoundingClientRect(), art = plane.getBoundingClientRect();
+    const bounds = journey.getBoundingClientRect();
+    const top = bounds.top + scroll;
+    viewportHeight = window.innerHeight;
+    start = Math.max(0, top - viewportHeight * .62);
+    finish = top + bounds.height - frameBox.offsetHeight;
     layout = { width: rect.width, height: rect.height, left: art.left - rect.left, top: art.top - rect.top, scale: art.width / 1536 };
-    if (rect.width && rect.height) shader?.resize(rect.width, rect.height);
-    needsLayout = false;
-  }
-  function updateScene(scene: HTMLElement) {
-    const box = scene.getBoundingClientRect();
-    const travel = clamp((innerHeight - box.top) / (innerHeight + box.height));
-    scene.style.setProperty("--scene", ease(travel).toFixed(4));
-    if (energyStage && scene === energyStage.parentElement) {
-      const stageHeight = energyStage.offsetHeight;
-      const runway = Math.max(0, box.height - stageHeight);
-      const start = Math.min(innerHeight * .49, stageHeight * .52);
-      const progress = clamp((start - box.top) / Math.max(1, start + runway * .84));
-      // Settle each element in turn, then hold the lit can at center through the last part of the pin.
-      scene.style.setProperty("--first-offset", (1 - ease((progress - .02) / .88)).toFixed(4));
-      scene.style.setProperty("--second-offset", (1 - ease((progress - .12) / .82)).toFixed(4));
-      scene.style.setProperty("--can-offset", (1 - ease((progress - .14) / .86)).toFixed(4));
-      scene.style.setProperty("--spot", ease((progress - .27) / .73).toFixed(4));
+    starHalfWidth = star.querySelector("img")!.offsetWidth / 2;
+    for (const scene of sections) {
+      const box = scene.node.getBoundingClientRect();
+      scene.top = box.top + scroll;
+      scene.height = box.height;
+      scene.stageHeight = scene.energy?.offsetHeight ?? 0;
     }
+    shader?.resize(rect.width, rect.height);
+    dirtyLayout = false;
+  }
+  function updateSections(scroll: number) {
+    for (const { node, energy, top, height, stageHeight } of sections) {
+      const fromTop = top - scroll;
+      if (!energy) {
+        setNumber(node, "--scene", reduced.matches ? .5 : ease((viewportHeight - fromTop) / (viewportHeight + height)));
+        continue;
+      }
+      const entry = Math.min(viewportHeight * .62, stageHeight * .66);
+      const runway = Math.max(0, height - stageHeight);
+      const p = reduced.matches ? 1 : clamp((entry - fromTop) / Math.max(1, entry + runway * .78));
+      setNumber(node, "--first-offset", 1 - ease(p / .88));
+      setNumber(node, "--second-offset", 1 - ease((p - .045) / .89));
+      setNumber(node, "--can-offset", 1 - ease((p - .055) / .945));
+      setNumber(node, "--spot", ease((p - .14) / .86));
+    }
+  }
+  function prepareLight() {
+    if (requestedMaterial || reduced.matches || !inView || document.hidden) return;
+    requestedMaterial = true;
+    import("./material").then(({ createApogeeMaterial }) => {
+      if (abort.signal.aborted) return;
+      if (!inView || document.hidden || reduced.matches) { requestedMaterial = false; return; }
+      shader = createApogeeMaterial(canvas, schedule);
+      shader?.resize(layout.width, layout.height);
+      schedule();
+    }).catch(() => { /* The painted masks also light the fingertips without WebGL. */ });
   }
   function draw(now: number) {
     frame = 0;
-    visible.forEach(updateScene);
-    if (!inView || document.hidden) return;
-    if (needsLayout) measure();
-    const bounds = journey.getBoundingClientRect();
+    if (document.hidden) return;
+    const scroll = window.scrollY;
+    const moved = dirtyLayout || lastScroll !== scroll;
+    if (dirtyLayout) measure(scroll);
+    if (inView && pointer) {
+      const rect = stage.getBoundingClientRect();
+      targetX = (pointer.clientX - rect.left) / layout.width * 2 - 1;
+      targetY = (pointer.clientY - rect.top) / layout.height * 2 - 1;
+      targetLight = ease(1 - Math.hypot(targetX, targetY * layout.height / layout.width) / .59);
+      pointer = null;
+    }
+    if (moved) updateSections(scroll);
+    lastScroll = scroll;
+    if (!inView) return;
     const quiet = reduced.matches;
-    const pin = parseFloat(getComputedStyle(sceneFrame).top) || 0;
-    const storyTop = bounds.top + window.scrollY;
-    const start = Math.max(0, storyTop - innerHeight * .62);
-    const finish = storyTop + bounds.height - sceneFrame.offsetHeight - pin;
-    const progress = clamp((window.scrollY - start) / Math.max(1, finish - start));
-    const signatureEntry = ease((progress - .07) / .53);
-    journey.style.setProperty("--signature-offset", (1 - signatureEntry).toFixed(4));
-    const end = ease(progress / timing.retreatEnd);
+    const progress = clamp((scroll - start) / Math.max(1, finish - start));
+    if (openedAt === null && (painted || quiet || progress > .04)) {
+      openedAt = quiet || progress > .04 ? -Infinity : now;
+    }
+    if (openedAt !== null && Number.isFinite(openedAt)) {
+      if (progress > .025 && frozenApproach === null && now < openedAt + approachMs) {
+        frozenApproach = Math.max(0, (lastTime || now) - openedAt);
+      } else if (progress <= .025 && frozenApproach !== null) {
+        openedAt = now - frozenApproach;
+        frozenApproach = null;
+      }
+    }
+    const elapsed = frozenApproach ?? (openedAt === null ? 0 : now - openedAt);
+    const intro = quiet ? 1 : ease(elapsed / approachMs);
+    const openingAge = openedAt === null || quiet || progress > .025 ? Infinity : elapsed - approachMs;
+    const age = Math.min(openingAge >= 0 ? openingAge : Infinity, now - tappedAt);
+    const pulse = ease(age / 110) * (1 - ease((age - 110) / (pulseMs - 110)));
+    const end = ease(progress / .96);
     const fade = quiet ? 1 - end : 1 - ease((progress - .66) / .30);
-    const factor = quiet ? 1 : 1 - Math.exp(-Math.min(now - last || 17, 50) / timing.damping);
-    last = now;
+    const factor = quiet ? 1 : 1 - Math.exp(-Math.min(now - lastTime || 17, 64) / 44);
+    lastTime = now;
     x += (targetX - x) * factor;
     y += (targetY - y) * factor;
-    proximity += (targetLight - proximity) * factor;
-    const age = now - activation;
-    const impulse = ease(age / 130) * (1 - ease((age - 130) / (timing.touch - 130)));
-    const level = Math.max(proximity, impulse * (quiet ? .6 : 1)) * fade;
-    const travel = (quiet ? 24 : layout.width * .53 + 26) * end;
+    light += (targetLight - light) * factor;
+    const energy = Math.max(light, pulse * (quiet ? .45 : 1)) * fade;
+    const spread = Math.min(118, Math.max(36, layout.width * .09));
+    const travel = (quiet ? 24 : layout.width * .56 + 26) * end;
+    const pull = (1 - intro) * spread * (1 - end);
     const drift = quiet ? 0 : x * (1 - end);
-    const reach = quiet ? 0 : level;
-    const skin = new DOMMatrix().translate(-travel + drift * 2 + reach * 5, quiet ? 0 : -y * 2).rotate(-drift * .55);
-    const steel = new DOMMatrix().translate(travel + drift * 7 - reach * 7, quiet ? 0 : y * 4).rotate(drift * 1.3);
-    const angle = quiet ? 0 : -level * 1.8;
-    const jointX = (966 - 1536 * .86) * layout.scale, jointY = (440 - 1024 * .45) * layout.scale;
-    const digit = steel.translate(jointX, jointY).rotate(angle).translate(-jointX, -jointY);
-    const css = stage.style;
-    css.setProperty("--skin", skin.toString());
-    css.setProperty("--metal", steel.toString());
-    css.setProperty("--digit", angle.toFixed(3) + "deg");
-    css.setProperty("--arms", fade.toFixed(3));
-    css.setProperty("--light", level.toFixed(3));
-    const dusk = ease((progress - .53) / .47).toFixed(3);
-    css.setProperty("--dusk", dusk);
-    journey.style.setProperty("--exit", dusk);
-    css.setProperty("--front", (Math.max(progress, impulse * .36) * 110).toFixed(2) + "%");
-    css.setProperty("--wave", (quiet ? 0 : clamp(age / timing.touch)).toFixed(3));
-    css.setProperty("--release", (quiet ? 0 : impulse).toFixed(3));
+    // The painted tips are at x=718 and x=809. Land on the edges of the official star.
+    const contact = quiet ? 0 : intro * (1 - end);
+    const reachLeft = Math.max(0, 50 * layout.scale - starHalfWidth * .94) * contact;
+    const reachRight = Math.max(0, 41 * layout.scale - starHalfWidth * .94) * contact;
+    const sx = -travel - pull + reachLeft + drift * 2, sy = quiet ? 0 : -y * 2;
+    const mx = travel + pull - reachRight + drift * 6, my = quiet ? 0 : y * 3;
+    const wrist = drift * 1.1, angle = quiet ? 0 : -light * 1.2;
+    skin.style.transform = `translate3d(${sx}px,${sy}px,0) rotate(${-drift * .5}deg)`;
+    metal.style.transform = `translate3d(${mx}px,${my}px,0) rotate(${wrist}deg)`;
+    finger.style.transform = `rotate(${angle}deg)`;
+    setNumber(signature, "--signature-offset", 1 - ease((progress - .025) / .5));
+    setNumber(stage, "--arms", fade);
+    setNumber(stage, "--light", energy);
+    setNumber(stage, "--dusk", ease((progress - .53) / .47));
+    setNumber(stage, "--front", Math.max(progress, pulse * .36));
+    setNumber(stage, "--wave", quiet ? 0 : clamp(age / pulseMs));
+    setNumber(stage, "--release", quiet ? 0 : pulse * fade);
     stage.toggleAttribute("data-relief", Boolean(shader?.hasRelief));
-    shader?.draw(progress, layout, [skin, steel, digit], level * .9, level);
-    if (age < timing.touch || Math.abs(proximity - targetLight) + Math.abs(x - targetX) + Math.abs(y - targetY) > .002) schedule();
-  }
-  function material() {
-    if (loading || !inView || shader || document.hidden || abort.signal.aborted) return;
-    loading = true;
-    import("./material").then(({ createApogeeMaterial }) => {
-      if (!abort.signal.aborted && inView && !document.hidden) {
-        shader = createApogeeMaterial(canvas, schedule);
-        needsLayout = true;
-        schedule();
-      }
-    }).catch(() => {}).finally(() => { loading = false; });
-  }
-  function resetPointer() { targetX = 0; targetY = 0; targetLight = 0; schedule(); }
-  function enterScene() {
-    if (!inView || document.hidden) return;
-    if (!hasEntered) {
-      hasEntered = true;
-      activation = performance.now();
+    if (shader?.hasRelief && energy > .002) {
+      const human = new DOMMatrix().translate(sx, sy).rotate(-drift * .5);
+      const machine = new DOMMatrix().translate(mx, my).rotate(wrist);
+      const jx = (966 - 1536 * .86) * layout.scale, jy = (440 - 1024 * .45) * layout.scale;
+      shader.draw(layout, [human, machine, machine.translate(jx, jy).rotate(angle).translate(-jx, -jy)], energy);
+    } else { shader?.clear(); }
+    if (!quiet && !requestedMaterial && !idleTimer && elapsed >= approachMs + pulseMs) {
+      idleTimer = window.setTimeout(() => { idleTimer = 0; prepareLight(); }, 120);
     }
-    material();
-    schedule();
+    if ((!quiet && openedAt !== null && frozenApproach === null && elapsed < approachMs + pulseMs) || now - tappedAt < pulseMs ||
+      Math.abs(light - targetLight) + Math.abs(x - targetX) + Math.abs(y - targetY) > .002) schedule();
   }
-  star.disabled = false;
-  journey.dataset.ready = "";
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      const node = entry.target as HTMLElement;
-      if (node === stage) {
-        inView = entry.isIntersecting;
-        if (inView) enterScene(); else resetPointer();
-      } else if (entry.isIntersecting) visible.add(node);
-      else { visible.delete(node); updateScene(node); }
-    }
+
+  function resetPointer() { pointer = null; targetX = 0; targetY = 0; targetLight = 0; schedule(); }
+  const resize = new ResizeObserver(() => { dirtyLayout = true; schedule(); });
+  for (const node of [home, journey, stage, plane, frameBox, ...sections.map(s => s.node)]) resize.observe(node);
+  const visibility = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (!inView) { if (openedAt !== null) openedAt = -Infinity; frozenApproach = null; resetPointer(); }
     schedule();
   });
-  [stage, ...sections].forEach(node => observer.observe(node));
-  const resize = new ResizeObserver(() => { needsLayout = true; schedule(); });
-  resize.observe(sceneFrame); resize.observe(stage); resize.observe(plane);
+  visibility.observe(stage);
+  Promise.all(Array.from(plane.querySelectorAll("img"), img => img.decode().catch(() => {})))
+    .then(() => { painted = true; schedule(); });
+  star.disabled = false;
+  journey.dataset.ready = "";
   window.addEventListener("scroll", schedule, { ...events, passive: true });
-  window.addEventListener("resize", schedule, events);
-  reduced.addEventListener("change", () => { needsLayout = true; resetPointer(); }, events);
+  window.addEventListener("resize", () => { dirtyLayout = true; schedule(); }, events);
+  reduced.addEventListener("change", () => { if (reduced.matches) { openedAt = -Infinity; frozenApproach = null; } dirtyLayout = true; resetPointer(); }, events);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { cancelAnimationFrame(frame); frame = 0; }
-    else { needsLayout = true; enterScene(); schedule(); }
+    else { dirtyLayout = true; schedule(); }
   }, events);
   stage.addEventListener("pointermove", event => {
-    if (event.pointerType === "touch") return;
-    const bounds = stage.getBoundingClientRect();
-    targetX = (event.clientX - bounds.left) / bounds.width * 2 - 1;
-    targetY = (event.clientY - bounds.top) / bounds.height * 2 - 1;
-    targetLight = ease(1 - Math.hypot(targetX, targetY * bounds.height / bounds.width) / .59);
-    schedule();
+    if (event.pointerType !== "touch") { pointer = { clientX: event.clientX, clientY: event.clientY }; schedule(); }
   }, events);
   stage.addEventListener("pointerleave", resetPointer, events);
   star.addEventListener("focus", () => { targetLight = .65; schedule(); }, events);
   star.addEventListener("blur", resetPointer, events);
-  star.addEventListener("click", () => { activation = performance.now(); schedule(); }, events);
+  star.addEventListener("click", () => { tappedAt = performance.now(); schedule(); }, events);
   canvas.addEventListener("webglcontextlost", event => {
     event.preventDefault(); shader?.dispose(); shader = null; stage.removeAttribute("data-relief"); schedule();
   }, events);
-  canvas.addEventListener("webglcontextrestored", material, events);
+  canvas.addEventListener("webglcontextrestored", () => { requestedMaterial = false; schedule(); }, events);
   return () => {
-    abort.abort(); observer.disconnect(); resize.disconnect(); cancelAnimationFrame(frame); shader?.dispose();
-    delete journey.dataset.ready;
+    abort.abort(); resize.disconnect(); visibility.disconnect(); cancelAnimationFrame(frame); clearTimeout(idleTimer);
+    shader?.dispose(); delete journey.dataset.ready;
   };
 }
