@@ -41,10 +41,10 @@ export async function EditorialHome() {
 <svg className={styles.benefitMotif} aria-hidden="true" viewBox="0 0 160 100"><path d="M24 76h36V51h39V25h37" strokeDasharray="3 3"/><g fill="#152c44"><circle cx="24" cy="76" r="5"/><circle cx="60" cy="51" r="5"/><circle cx="99" cy="25" r="5"/><circle cx="136" cy="25" r="5"/></g></svg>
 <h3>Trilha de Implementação</h3><p>Guias passo a passo para iniciar projetos e otimizar processos com IA.</p></article>
 <article className={styles.benefitWithPrint}>
-<Image className={styles.benefitPrint} data-benefit-print="radar" src="/media/community/home-radar.webp" alt="" width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
+<Image className={styles.benefitPrint} data-benefit-print="radar" src="/media/community/home-radar.webp" alt="Imagine Cup 2027. Prêmio de US$ 250.000 em dinheiro para o primeiro lugar geral." width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
 <h3>Radar de Oportunidades</h3><p>Acompanhe eventos, cursos e oportunidades de formação que combinam com seu perfil e seus interesses.</p></article>
 <article className={styles.benefitWithPrint}>
-<Image className={styles.benefitPrint} data-benefit-print="beneficios" src="/media/community/home-beneficios.webp" alt="" width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
+<Image className={styles.benefitPrint} data-benefit-print="beneficios" src="/media/community/home-beneficios.webp" alt="HostGator. Até 83% de desconto em hospedagem conforme o plano e o ciclo contratados." width={600} height={400} sizes="(max-width: 1100px) 300px, 18vw" unoptimized />
 <h3>Benefícios</h3><p>Encontre descontos e créditos de parceiros e confira as condições de cada oferta.</p></article>
 </div>
       </section>
