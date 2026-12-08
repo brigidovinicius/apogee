@@ -29,12 +29,21 @@ html [data-ap-interface] header[data-tone] :is(nav a,summary) { color:var(--ap-t
 html [data-ap-interface] header[data-tone] summary { border-color:var(--ap-line); }
 html [data-ap-interface][data-ap-art="eventos"] header[data-tone] [data-account-menu] > summary { background: var(--ap-surface); }
 html [data-ap-interface][data-ap-art="eventos"] header[data-tone] [data-account-menu] > summary:is(:hover, :focus-visible) { background: var(--ap-frost); }
-html [data-ap-interface] header[data-tone] details nav {
+html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] {
   background: color-mix(in srgb,var(--ap-surface) 94%,transparent); color:var(--ap-text);
   border: 1px solid var(--ap-line); border-radius:var(--ap-control-radius);
   box-shadow:var(--ap-shadow); backdrop-filter:blur(20px);
 }
-html [data-ap-interface] header[data-tone] details nav a:is(:hover,:focus-visible) { background:var(--ap-frost); color:var(--ap-text); }
+html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] a[href] {
+  color: var(--ap-text);
+}
+html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] a[href]:is(:hover, :focus-visible, [aria-current="page"]) {
+  background: var(--ap-frost);
+  color: var(--ap-text);
+}
+html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] a[href]:focus-visible {
+  outline-color: var(--ap-focus);
+}
 html [data-ap-interface] header[data-tone] [class*="desktopNavigation__"] a::after { background:var(--ap-accent); }
 html [data-ap-interface] [data-ap-button] { border-radius:var(--ap-control-radius); }
 html body [data-ap-interface] :is(a,button,summary)[data-ap-button=primary],
@@ -170,7 +179,7 @@ html [data-ap-interface] [data-public-catalogue] :is([class*="benefits_header__"
 html [data-ap-interface] [class*="benefits_root__"][data-public-catalogue] > p > a {color:var(--ap-accent);}
 
 @media(prefers-reduced-transparency:reduce) {
-  html [data-ap-interface] header[data-tone],html [data-ap-interface] header[data-tone] details nav {background:var(--ap-surface);backdrop-filter:none;}
+  html [data-ap-interface] header[data-tone],html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] {background:var(--ap-surface);backdrop-filter:none;}
 }
 @media (prefers-color-scheme:dark) {
   html [data-ap-interface][data-ap-theme=sistema] header[data-tone] [class*="brand__"] img[src*="navy"] {filter:brightness(0) invert(1);}
