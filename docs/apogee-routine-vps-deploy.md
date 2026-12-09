@@ -12,6 +12,12 @@ Este é o procedimento padrão para publicar uma revisão já aprovada da Apogee
 - Uma mudança de código não autoriza migração de banco, DNS, Caddy ou publicação de OAuth para todos os usuários. Cada um continua sendo um gate próprio; Vercel não integra o fluxo permitido.
 - Para a atualização ordinária do site, reconstrua somente `web` no Compose da Apogee. Não use o profile `public` e não toque nos outros stacks.
 
+## Troca do contêiner web
+
+O Caddy tenta conectar ao web por até 10 segundos quando a conexão inicial falha durante a troca do contêiner. Se a conexão já foi aberta, o Caddy aplica o padrão de repetir somente GET. Assim, um POST de checkout que chegou ao web não é reenviado pelo proxy. Se o web continuar indisponível após a janela, o Caddy devolve o erro ao navegador.
+
+Quando uma revisão autorizada alterar o Caddyfile, valide a nova configuração com o mesmo Caddy em uso, recarregue-a pela API de administração antes de recriar o web e confirme que o contêiner do Caddy preservou o ID. Passe o Caddyfile do checkout Git ao comando de recarga pela entrada padrão. O arquivo montado no contêiner existente pode continuar vinculado ao inode da versão anterior até a próxima criação do contêiner.
+
 ## 1. Publicar a revisão local no Git
 
 No worktree aprovado, confirme o diff e envie somente a branch autorizada:
