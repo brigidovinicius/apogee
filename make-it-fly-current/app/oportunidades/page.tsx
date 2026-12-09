@@ -1,7 +1,6 @@
 import { localStaticOfferPreview } from "@/lib/offer-preview";
 import { OfferPreviewPage } from "@/components/community/offer-preview";
 import { RadarOfferIntro } from "@/components/community/radar-offer-intro";
-import { CalendarSaveProvider } from "@/components/opportunities/save-opportunity";
 import { calendarSaveState } from "@/lib/opportunities/personal-calendar";
 import { calendarReturnPath } from "@/lib/opportunities/calendar-navigation";
 import type { Metadata } from "next";
@@ -68,7 +67,7 @@ export default async function OpportunitiesPage({ searchParams }: {
         </section>
 
         {catalogue ? <RadarAmplitude view="radar_list_viewed" /> : null}
-        {catalogue ? <CalendarSaveProvider key={JSON.stringify([returnTo,saveState])} state={saveState} returnTo={returnTo}><OpportunitiesBoard opportunities={catalogue.opportunities} catalogue={catalogue} showCalendarLink editorialFeed publicCatalogue /></CalendarSaveProvider> : <p role="alert">Catálogo temporariamente indisponível. Tente novamente em instantes</p>}
+        {catalogue ? <OpportunitiesBoard opportunities={catalogue.opportunities} catalogue={catalogue} calendarSave={{ state: saveState, returnTo }} showCalendarLink editorialFeed publicCatalogue /> : <p role="alert">Catálogo temporariamente indisponível. Tente novamente em instantes</p>}
         <RadarOfferIntro next={memberPath} />
       </main>
 

@@ -2,7 +2,8 @@
 import { OpportunitySearchSuggestions } from "./search-suggestions";
 import { trackBehavior } from "@/components/analytics/behavior-client";
 
-import { SaveOpportunityButton } from "./save-opportunity";
+import { CalendarSaveProvider, SaveOpportunityButton } from "./save-opportunity";
+import type { CalendarSaveState } from "@/lib/opportunities/calendar-save-types";
 import { AREAS, displayOpportunityTitle, publicOpportunityPath } from "@/lib/opportunities/discovery";
 import { radarCatalogueQuery, radarLocationOptOut } from "@/lib/opportunities/navigation";
 import { opportunityDetailPath } from "@/lib/opportunities/detail-path";
@@ -19,7 +20,7 @@ import { LiveCatalogueRefresh } from "./live-refresh";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, SlidersHorizontal, X } from "lucide-react";
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   EMPTY_OPPORTUNITY_FILTERS,
   OPPORTUNITY_CATEGORIES,
@@ -46,6 +47,7 @@ import type { OpportunityPage } from "@/lib/opportunities/catalogue";
 
 type OpportunityBoardProps = {
   catalogue?: OpportunityPage;
+  calendarSave?: { state: CalendarSaveState; returnTo: string };
   opportunities: readonly StudentOpportunity[];
   management?: boolean;
   editorialFeed?: boolean;
@@ -62,7 +64,7 @@ const formatDate = (date: string) =>
     timeZone: "America/Sao_Paulo",
   }).format(new Date(date.length > 10 ? date : `${date}T12:00:00Z`));
 
-export function OpportunitiesBoard({ opportunities, management = false, showCalendarLink = false, editorialFeed = false, catalogue, publicCatalogue = false }: OpportunityBoardProps) {
+export function OpportunitiesBoard({ opportunities, management = false, showCalendarLink = false, editorialFeed = false, catalogue, publicCatalogue = false, calendarSave }: OpportunityBoardProps) {
   const router = useRouter();
   const pathname = usePathname();
   const memberControls = pathname === "/membros/oportunidades";
@@ -79,6 +81,8 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   const [initialNow] = useState(Date.now);
   const today = catalogue?.today ?? initialToday;
   const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
+  const lastSubmittedValue = useRef<string | null>(null);
 
   const filterOptions = useMemo(
     () => catalogue?.filterOptions ?? getOpportunityFilterOptions(opportunities, today, initialNow, management),
@@ -91,6 +95,16 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     ),
     [catalogue, filterOptions, searchParams],
   );
+  const appliedQuery = filters.query ?? "";
+  useEffect(() => {
+    const field = searchField.current;
+    const submitted = lastSubmittedValue.current;
+    if (field && (submitted === null || field.value === submitted)) {
+      field.value = appliedQuery;
+    }
+    lastSubmittedValue.current = null;
+  }, [appliedQuery]);
+
   const visible = useMemo(
     () => catalogue ? opportunities : filterOpportunities(opportunities, filters, today, editorialFeed, management, initialNow, management),
     [catalogue, filters, opportunities, today, initialNow, editorialFeed, management],
@@ -127,7 +141,11 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     const query = params.toString();
     startTransition(() => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false }));
   };
-  const clearFilters = () => updateFilters({ ...EMPTY_OPPORTUNITY_FILTERS });
+  const clearFilters = () => {
+    if (searchField.current) searchField.current.value = "";
+    lastSubmittedValue.current = null;
+    updateFilters({ ...EMPTY_OPPORTUNITY_FILTERS });
+  };
   const closeFilters = () => {
     setFiltersOpen(false);
     filterButtonRef.current?.focus();
@@ -162,17 +180,17 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
 
   const quickFilters = <>
     <nav className={styles.categoryNavigation} aria-label="Categorias de oportunidades">
-      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={!filters.category ? "page" : undefined}
+      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={!filters.category}
         className={!filters.category ? styles.activeCategory : undefined}
         onClick={() => updateFilters({ ...filters, category: null })}>Todas</button>
       {[...OPPORTUNITY_CATEGORIES].sort((a, b) => OPPORTUNITY_CATEGORY_PRIORITY.indexOf(a.id) - OPPORTUNITY_CATEGORY_PRIORITY.indexOf(b.id)).map(({ id, label }) => (
-        <button key={id} type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={filters.category === id ? "page" : undefined}
+        <button key={id} type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.category === id}
           className={filters.category === id ? styles.activeCategory : undefined}
           onClick={() => updateFilters({ ...filters, category: id })}>
           {label} <span>({coverage.byCategory[id]})</span>
         </button>
       ))}
-      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-current={filters.category === "vestibular" ? "page" : undefined}
+      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.category === "vestibular"}
         className={filters.category === "vestibular" ? styles.activeCategory : undefined}
         onClick={() => updateFilters({ ...filters, category: "vestibular" })}>
         Ingresso por vestibular <span>({coverage.byCategory.vestibular})</span>
@@ -189,13 +207,18 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     </div>
   </>;
 
+  const cards = entries.slice(0, visibleLimit).map((entry) => entry.type === "admission"
+    ? <AdmissionProcessCard key={entry.id} group={entry.group} management={management} detailHref={detailHref} publicCatalogue={publicCatalogue} />
+    : <OpportunityCard key={entry.id} opportunity={entry.opportunity} management={management}
+        detailHref={detailHref(entry.opportunity)} detailLabel={publicCatalogue ? "Ver resumo" : undefined} inMembers={memberControls} />);
+
   return (
     <section data-ap-radar-board={management ? undefined : ""} className={memberControls ? `${styles.board} ${styles.memberBoard}` : styles.board} data-public-catalogue={publicCatalogue || undefined} aria-labelledby="mural-title">
       <LiveCatalogueRefresh />
       <div className={styles.boardHeading}>
         <div>
           {!publicCatalogue && !memberControls && <p className={styles.kicker}>Catálogo de oportunidades</p>}
-          <h2 data-ap-title="" id="mural-title">{publicCatalogue ? "Buscar no Radar" : memberControls ? "Buscar oportunidades" : "Explore o Radar"}</h2>
+          <h2 data-ap-title="" id="mural-title" tabIndex={-1}>{publicCatalogue ? "Buscar no Radar" : memberControls ? "Buscar oportunidades" : "Explore o Radar"}</h2>
         </div>
         <p className={styles.count} aria-live="polite">
           {memberControls && updating ? "Atualizando resultados…" : `${total} ${total === 1 ? "oportunidade visível" : "oportunidades visíveis"}`}
@@ -210,11 +233,12 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
       <div className={styles.searchBar}>
           <form className={styles.locationField} role="search" aria-labelledby="mural-title" onSubmit={(event) => {
             event.preventDefault();
-            const query = new FormData(event.currentTarget).get("busca");
-            updateFilters({ ...filters, query: String(query ?? "").trim().slice(0, 100) || null });
+            const query = String(new FormData(event.currentTarget).get("busca") ?? "");
+            lastSubmittedValue.current = query;
+            updateFilters({ ...filters, query: query.trim().slice(0, 100) || null });
           }}>
             <label htmlFor="opportunity-query">Buscar oportunidade, emprego ou instituição</label>
-            <input key={filters.query ?? ""} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={filters.query ?? ""} placeholder={memberControls ? "Ex.: evento ou vaga" : "Ex.: FDE, tecnologia, USP"} />
+            <input ref={searchField} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={appliedQuery} placeholder={memberControls ? "Ex.: evento ou vaga" : "Ex.: FDE, tecnologia, USP"} />
             <OpportunitySearchSuggestions id="opportunity-search-suggestions" />
             <button data-ap-button={memberControls ? "primary" : undefined} type="submit">Buscar</button>
           </form>
@@ -400,9 +424,9 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
       <div id="opportunity-results" aria-busy={memberControls && updating || undefined}>
       {entries.length > 0 ? (
         <div className={styles.grid}>
-          {entries.slice(0, visibleLimit).map((entry) => entry.type === "admission"
-            ? <AdmissionProcessCard key={entry.id} group={entry.group} management={management} detailHref={detailHref} publicCatalogue={publicCatalogue} />
-            : <OpportunityCard key={entry.id} opportunity={entry.opportunity} management={management} detailHref={detailHref(entry.opportunity)} detailLabel={publicCatalogue ? "Ver resumo" : undefined} inMembers={memberControls} />)}
+          {calendarSave ? <CalendarSaveProvider key={JSON.stringify(calendarSave)} {...calendarSave}>
+            {cards}
+          </CalendarSaveProvider> : cards}
         </div>
       ) : total === 0 ? (
         <div className={styles.empty} role="status">

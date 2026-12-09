@@ -6,15 +6,20 @@ import { EmbeddedGuide } from "./embedded-guide";
 import { spacesheepDocument } from "./spacesheep-document";
 import styles from "./guide.module.css";
 
-export async function FirstDeployMaterial({ backHref, children }: { backHref: string; children: ReactNode }) {
+export async function FirstDeployMaterial({ backHref, children, showCompletionLink = false }: { backHref: string; children: ReactNode; showCompletionLink?: boolean }) {
   const snapshot = await getSpacesheepGuideSnapshot();
   return <div className={styles.guide}>
-    <Link className={styles.back} href={backHref}>Voltar à atividade</Link>
+    <h1 className="sr-only">{FIRST_DEPLOY_GUIDE.title}</h1>
+    <div className={styles.guideNavigation}>
+      <Link className={styles.back} href={backHref}>Voltar à atividade</Link>
+      {showCompletionLink && <a className={styles.back} href="#conclusao-da-atividade">Conclusão da atividade</a>}
+    </div>
     <div className={styles.frame} data-ap-card="" data-guide-version={snapshot?.version}>
       <EmbeddedGuide title={FIRST_DEPLOY_GUIDE.title} html={spacesheepDocument(snapshot?.editorial, snapshot?.layout)}
         sectionIds={snapshot?.layout?.sections.map(({ id }) => id)} />
     </div>
-    <footer className={styles.footer} data-ap-section="tonal" aria-label="Conclusão da atividade">
+    <footer id={showCompletionLink ? "conclusao-da-atividade" : undefined} tabIndex={showCompletionLink ? -1 : undefined}
+      className={styles.footer} data-ap-section="tonal" aria-label="Conclusão da atividade">
       {children}
     </footer>
   </div>;

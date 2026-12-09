@@ -23,15 +23,28 @@ const liveItems = [
 
 const plannedItems = ["Moderação", "Fila e jobs", "Auditoria"];
 
+function closeMobileMenu(menu: HTMLDetailsElement | null | undefined) {
+  if (!menu?.open) return;
+  menu.open = false;
+  menu.querySelector("summary")?.focus();
+}
+
+export function AdminMobileMenu() {
+  return (
+    <details className={styles.mobileMenu} onKeyDown={(event) => {
+      if (event.key !== "Escape" || !event.currentTarget.open) return;
+      event.preventDefault();
+      closeMobileMenu(event.currentTarget);
+    }}>
+      <summary>Menu</summary>
+      <AdminNav compact />
+    </details>
+  );
+}
+
 export function AdminNav({ compact = false }: { compact?: boolean }) {
   const pathname = usePathname();
   const navigationRef = useRef<HTMLElement>(null);
-  const closeMobileMenu = () => {
-    const menu = navigationRef.current?.closest("details");
-    if (!menu) return;
-    menu.open = false;
-    menu.querySelector("summary")?.focus();
-  };
 
   return (
     <nav ref={navigationRef} className={compact ? styles.compactNav : styles.navigation} aria-label="Administração">
@@ -40,7 +53,7 @@ export function AdminNav({ compact = false }: { compact?: boolean }) {
         const current = item.exact ? pathname === item.href : pathname.startsWith(item.href);
         return (
           <Link href={item.href} key={item.href} aria-current={current ? "page" : undefined}
-            onNavigate={compact ? closeMobileMenu : undefined}>
+            onNavigate={compact ? () => closeMobileMenu(navigationRef.current?.closest("details")) : undefined}>
             <span aria-hidden>{item.label.slice(0, 2).toUpperCase()}</span>
             {item.label}
           </Link>

@@ -457,6 +457,23 @@
   border-color: var(--apogee-sky);
 }
 
+.userResultsTitle {
+  scroll-margin-top: 5.5rem;
+}
+
+.userPagination,
+.userPagination > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.userPagination {
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
 .userListItem {
   border: 1px solid var(--apogee-border-subtle);
   border-radius: var(--apogee-radius-soft);
@@ -486,6 +503,13 @@
 
 .userListItem[open] summary::after {
   content: "−";
+}
+
+.userIdentity,
+.userListItem summary > .verifiedState,
+.userListItem summary > time {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .userIdentity strong,
@@ -879,6 +903,10 @@
 }
 
 @media (max-width: 980px) {
+  .userListItem summary {
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto minmax(0, 0.65fr) minmax(0, 0.65fr);
+  }
+
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -977,7 +1005,7 @@
   }
 
   .userListItem summary {
-    grid-template-columns: 2.4rem 1fr auto;
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto;
   }
 
   .userListItem summary > time,

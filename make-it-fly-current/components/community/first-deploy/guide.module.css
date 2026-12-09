@@ -5,11 +5,17 @@
   padding: clamp(.5rem, 2.5vw, 2rem);
 }
 
+.guideNavigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ap-control-gap, .625rem);
+  margin-block-end: .6rem;
+}
+
 .back {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  margin-block-end: .6rem;
   color: var(--ap-text);
   font-weight: 600;
   text-underline-offset: .2em;
@@ -36,6 +42,7 @@
   justify-items: start;
   gap: .65rem;
   margin-block-start: 1rem;
+  scroll-margin-block-start: 5rem;
   padding: clamp(.9rem, 2.5vw, 1.6rem);
   border-radius: var(--ap-radius-lg, 1rem);
 }

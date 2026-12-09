@@ -32,7 +32,9 @@ export default async function OpportunityDetailPage({ params, searchParams }: {
   return <MemberWorkspace member={result.member} current="radar"><div className={styles.container}>
 
     <div className={styles.opportunityDetail}>
-      <p><Link href={query.get("origem") === "para-voce" ? RADAR_FOR_YOU : memberRadarPath(query)}>← Voltar ao Radar</Link></p>
+      <p>{query.get("origem") === "para-voce"
+        ? <Link href={RADAR_FOR_YOU}>← Voltar ao Radar</Link>
+        : <a href={`${memberRadarPath(query)}#mural-title`}>← Voltar ao Radar</a>}</p>
       <h1 className={styles.title}>{result.title}</h1>
       {result.quota ? <MonthlyQuota quota={result.quota} area="Radar" next={detailPath} /> : null}
       {result.opportunity ? <>

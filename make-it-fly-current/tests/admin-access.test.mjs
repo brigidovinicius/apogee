@@ -30,7 +30,7 @@ test("admin authorization is enforced on the server and repeated in the data lay
 
   assert.match(opportunities, /await requireAdmin\("\/admin\/radar"\)/);
   assert.match(dashboard, /getAdminOverview\(\)/);
-  assert.match(users, /listAdminUsers\(search, filter\)/);
+  assert.match(users, /await listAdminUsers\(/);
   assert.match(curation, /redirect\("\/admin\/radar"\)/);
   assert.match(posts, /await requireAdmin\("\/admin\/posts\/novo"\)/);
 

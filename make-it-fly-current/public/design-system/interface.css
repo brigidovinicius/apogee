@@ -176,7 +176,7 @@ html [data-ap-interface] #opportunity-filter-panel {position:relative;isolation:
 html [data-ap-interface] #opportunity-filter-panel :is(select,input:not([type=checkbox])) {background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-line);}
 html [data-ap-interface] #opportunity-filter-panel :is([class*="fieldHint__"],small) {color:var(--ap-muted);}
 html [data-ap-interface] [class*="categoryNavigation__"] button,html [data-ap-interface] [class*="jobShortcuts__"] button {border-radius:var(--ap-control-radius);color:var(--ap-text);border-color:var(--ap-line);background:var(--ap-surface);}
-html [data-ap-interface] [class*="categoryNavigation__"] button[aria-current=page],html [data-ap-interface] [class*="jobShortcuts__"] button[aria-pressed=true] {background:var(--ap-brand-sky);color:var(--ap-navy);}
+html [data-ap-interface] [class*="categoryNavigation__"] button[aria-pressed=true],html [data-ap-interface] [class*="jobShortcuts__"] button[aria-pressed=true] {background:var(--ap-brand-sky);color:var(--ap-navy);}
 html [data-ap-interface] [class*="opportunities_catalogueHero__"] :is(h1,p),html [data-ap-interface] [class*="opportunities_boardHeading__"] h2 {color:var(--ap-text);}
 html [data-ap-interface] [class*="opportunities_filterToolbar__"] > a {color:var(--ap-accent);}
 html [data-ap-interface] [class*="benefits_root__"][data-public-catalogue] {background:var(--ap-canvas);color:var(--ap-text);}

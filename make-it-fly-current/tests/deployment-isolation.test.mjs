@@ -202,9 +202,14 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/admin/beneficios/voucher-openai/page.tsx",
     "app/membros/beneficios/voucher-openai/page.tsx",
     "app/api/membros/workshop-voucher/abrir/route.ts",
+    "app/api/comunidade/assinatura/ativar/route.ts",
     "app/api/comunidade/assinatura/cancelar/route.ts",
     "app/api/comunidade/assinatura/checkout/route.ts",
+    "app/api/comunidade/assinatura/iniciar/route.ts",
     "app/api/comunidade/assinatura/portal/route.ts",
+    "app/api/comunidade/assinatura/retorno/route.ts",
+    "app/comunidade/ativar/page.tsx",
+    "app/membros/ativar-assinatura/page.tsx",
   ].sort());
   for (const path of ["pages", "src/pages", "app/(publicado)/page.tsx", "app/(publicado)/layout.tsx", "app/(teste)/teste-terra/page.tsx", "app/(teste)/layout.tsx"]) {
     assert.equal(existsSync(new URL(path, root)), false, `${path} must not expose another page`);
@@ -247,7 +252,7 @@ test("public home and Make It Fly remain indexable while the Robonauta preview s
   assert.equal(canonical.href, "https://www.apogee.community/makeitfly");
   assert.doesNotMatch(JSON.stringify(publishedMetadata), /Florianópolis|Setembro|40 participantes|apoio oficial|noindex|teste-terra/i);
   assert.match(publishedCss, /overflow-x:\s*clip/);
-  assert.equal(sha256(publishedCss), "aea4c2a15cd3f515161d259ddf541854b26a99093bba52013aab014f53bd5af3");
+  assert.equal(sha256(publishedCss), "199e3b1ed3dfc18aa9839b5f8806e0eae73f410afdced970a02d3074ca5e411c");
   assert.equal(opportunityLoader()("next.config.ts").default.experimental.cssChunking, false);
   assert.match(JSON.parse(pkg).scripts.build, /next build --webpack/);
 });

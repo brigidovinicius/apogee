@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { AdminPageHeader, adminStyles as styles } from "@/components/admin/admin-ui";
 import { listAdminUsers, type AdminUserFilter } from "@/lib/admin/data";
@@ -29,12 +30,20 @@ function initials(name: string) {
 export default async function AdminUsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ busca?: string; papel?: string }>;
+  searchParams: Promise<{ busca?: string | string[]; papel?: string | string[]; pagina?: string | string[] }>;
 }) {
   const params = await searchParams;
-  const search = params.busca ?? "";
-  const filter = roleFilter(params.papel);
-  const result = await listAdminUsers(search, filter);
+  const filter = roleFilter(typeof params.papel === "string" ? params.papel : undefined);
+  const result = await listAdminUsers(typeof params.busca === "string" ? params.busca : "", filter, params.pagina);
+
+  function pageHref(page: number) {
+    const query = new URLSearchParams();
+    if (result.search) query.set("busca", result.search);
+    if (filter !== "all") query.set("papel", filter);
+    if (page > 1) query.set("pagina", String(page));
+    const search = query.toString();
+    return "/admin/usuarios" + (search ? "?" + search : "") + "#users-result-title";
+  }
 
   return (
     <div className={styles.content}>
@@ -47,7 +56,7 @@ export default async function AdminUsersPage({
       <form className={styles.filters} method="get" role="search">
         <label className={styles.field}>
           <span>Buscar por nome, usuário ou e-mail</span>
-          <input name="busca" type="search" defaultValue={search.slice(0, 80)} maxLength={80} />
+          <input name="busca" type="search" defaultValue={result.search} maxLength={80} />
         </label>
         <label className={styles.field}>
           <span>Papel</span>
@@ -65,8 +74,8 @@ export default async function AdminUsersPage({
           <div className={styles.surfaceHeader}>
             <div>
               <p className={styles.sectionEyebrow}>Resultado</p>
-              <h2 id="users-result-title">Contas encontradas</h2>
-              {result.limited ? <p>Mostrando as 50 contas mais recentes deste filtro.</p> : null}
+              <h2 className={styles.userResultsTitle} id="users-result-title" tabIndex={-1}>Contas encontradas</h2>
+              {result.page === 1 && result.pageCount > 1 ? <p>Mostrando as 50 contas mais recentes deste filtro.</p> : null}
             </div>
           </div>
           <ul className={styles.userList}>
@@ -101,6 +110,15 @@ export default async function AdminUsersPage({
               </li>
             ))}
           </ul>
+          {result.pageCount > 1 ? (
+            <nav className={styles.userPagination} aria-label="Paginação">
+              <span>Página {result.page} de {result.pageCount}</span>
+              <div>
+                {result.page > 1 ? <Link className={styles.secondaryButton} href={pageHref(result.page - 1)}>Anterior</Link> : null}
+                {result.page < result.pageCount ? <Link className={styles.secondaryButton} href={pageHref(result.page + 1)}>Próxima</Link> : null}
+              </div>
+            </nav>
+          ) : null}
         </section>
       ) : (
         <section className={styles.emptyState} role="status">

@@ -3,6 +3,7 @@ import { and, count, desc, eq, gte, ilike, or, sql } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin/access";
 import { getDb } from "@/lib/members/db";
 import { forumPost, forumTopic, user } from "@/lib/members/schema";
+import { parsePage } from "@/lib/members/validation";
 
 const MAX_ADMIN_USERS = 50;
 
@@ -26,7 +27,9 @@ export type AdminUserFilter = "all" | "member" | "admin";
 
 export type AdminUserList = {
   total: number;
-  limited: boolean;
+  page: number;
+  pageCount: number;
+  search: string;
   users: Array<{
     id: string;
     name: string;
@@ -85,6 +88,7 @@ export async function getAdminOverview(): Promise<AdminOverview> {
 export async function listAdminUsers(
   rawSearch: string,
   filter: AdminUserFilter,
+  rawPage?: string | string[],
 ): Promise<AdminUserList> {
   await requireAdmin("/admin/usuarios");
   const db = getDb();
@@ -97,30 +101,37 @@ export async function listAdminUsers(
     ? and(searchCondition, roleCondition)
     : searchCondition ?? roleCondition;
 
-  const [totals] = await db.select({ value: count() }).from(user).where(where);
-  const users = await db
-    .select({
-      id: user.id,
-      name: user.name,
-      username: user.username,
-      email: user.email,
-      emailVerified: user.emailVerified,
-      role: user.role,
-      createdAt: user.createdAt,
-    })
-    .from(user)
-    .where(where)
-    .orderBy(desc(user.createdAt))
-    .limit(MAX_ADMIN_USERS);
+  return db.transaction(async (tx) => {
+    const [totals] = await tx.select({ value: count() }).from(user).where(where);
+    const total = totals?.value ?? 0;
+    const pageCount = Math.max(1, Math.ceil(total / MAX_ADMIN_USERS));
+    const page = Math.min(parsePage(rawPage), pageCount);
+    const users = await tx
+      .select({
+        id: user.id,
+        name: user.name,
+        username: user.username,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        role: user.role,
+        createdAt: user.createdAt,
+      })
+      .from(user)
+      .where(where)
+      .orderBy(desc(user.createdAt), desc(user.id))
+      .limit(MAX_ADMIN_USERS)
+      .offset((page - 1) * MAX_ADMIN_USERS);
 
-  const total = totals?.value ?? 0;
-  return {
-    total,
-    limited: total > MAX_ADMIN_USERS,
-    users: users.map((account) => ({
-      ...account,
-      username: account.username ?? "",
-      role: account.role === "admin" ? "admin" : "member",
-    })),
-  };
+    return {
+      total,
+      page,
+      pageCount,
+      search,
+      users: users.map((account) => ({
+        ...account,
+        username: account.username ?? "",
+        role: account.role === "admin" ? "admin" : "member",
+      })),
+    };
+  }, { isolationLevel: "repeatable read", accessMode: "read only" });
 }

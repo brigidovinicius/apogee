@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { AdminModeSwitcher } from "./admin-mode-switcher";
-import { AdminNav } from "./admin-nav";
+import { AdminMobileMenu, AdminNav } from "./admin-nav";
 import styles from "./admin.module.css";
 
 export function AdminShell({ children, showModeSwitcher }: { children: ReactNode; showModeSwitcher: boolean }) {
@@ -13,10 +13,7 @@ export function AdminShell({ children, showModeSwitcher }: { children: ReactNode
           <Image src="/brand/apogee-logo-white.svg" alt="" width={1595} height={986} sizes="88px" />
           <span>Admin</span>
         </Link>
-        <details className={styles.mobileMenu}>
-          <summary>Menu</summary>
-          <AdminNav compact />
-        </details>
+        <AdminMobileMenu />
       </header>
       {showModeSwitcher ? (
         <div className={styles.mobileModeSwitcher}>

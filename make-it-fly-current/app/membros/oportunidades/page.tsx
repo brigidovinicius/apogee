@@ -2,7 +2,6 @@ import { MemberPageHero } from "@/components/members/member-page-hero";
 import { radarAccess } from "@/lib/billing/store";
 import { radarMonthlyState } from "@/lib/opportunities/detail-store";
 import { MonthlyQuota } from "@/components/community/radar-quota";
-import { CalendarSaveProvider } from "@/components/opportunities/save-opportunity";
 import { calendarSaveState } from "@/lib/opportunities/personal-calendar";
 import { calendarReturnPath } from "@/lib/opportunities/calendar-navigation";
 import type { Metadata } from "next";
@@ -48,7 +47,7 @@ export default async function MemberOpportunitiesPage({ searchParams }: {
       <RadarTabs current="catalogue" calendar={saveState.kind === "ready"}
         collections={saveState.kind === "ready" && Boolean(saveState.collections)} />
       {catalogue ? <RadarAmplitude view="radar_list_viewed" memberId={member.id} /> : null}
-      {catalogue ? <CalendarSaveProvider key={JSON.stringify([returnTo,saveState])} state={saveState} returnTo={returnTo}><OpportunitiesBoard opportunities={catalogue.opportunities} catalogue={catalogue} showCalendarLink editorialFeed /></CalendarSaveProvider> : <section className={styles.panel}>
+      {catalogue ? <OpportunitiesBoard opportunities={catalogue.opportunities} catalogue={catalogue} calendarSave={{ state: saveState, returnTo }} showCalendarLink editorialFeed /> : <section className={styles.panel}>
         <h2 role="alert">Catálogo temporariamente indisponível</h2>
         <p>Tente abrir o catálogo novamente em instantes.</p>
         <Link href={RADAR_FOR_YOU} data-ap-button="secondary">Ir para Para você</Link>

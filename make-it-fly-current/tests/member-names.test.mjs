@@ -35,7 +35,7 @@ test("convites de administrador exigem autorização adicional e conta ativa", (
 test("nome malicioso legado permanece texto inerte no painel real", async () => {
   const malicious = '<img src=x onerror=alert(1)><script>alert(1)</script>';
   const pageLoad = opportunityLoader({ "@/lib/admin/data": {
-    listAdminUsers: async () => ({ total: 1, limited: false, users: [{ id: "fixture", name: malicious,
+    listAdminUsers: async () => ({ total: 1, search: "", page: 1, pageCount: 1, users: [{ id: "fixture", name: malicious,
       email: "fixture@example.test", username: "fixture", role: "member", emailVerified: true, createdAt: new Date() }] }),
   } });
   const page = pageLoad("app/admin/usuarios/page.tsx").default;
