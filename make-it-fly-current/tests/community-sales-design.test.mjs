@@ -6,7 +6,7 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
 function render(props = {}, enabled = false) {
   const load = opportunityLoader({
-    "next/image": { __esModule: true, default: ({ preload, unoptimized, ...props }) => { void preload; void unoptimized; return React.createElement("img", props); } },
+    "next/image": { __esModule: true, default: ({ preload, unoptimized, fill, ...props }) => { void preload; void unoptimized; void fill; return React.createElement("img", props); } },
     "next/link": { __esModule: true, default: ({ children, prefetch, ...props }) => { void prefetch; return React.createElement("a", props, children); } },
     "@/lib/billing/community-config": { communityBillingEnabled: () => enabled },
   });
@@ -21,7 +21,7 @@ test("sales page retains the complete offer and honest delivery states with work
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `broken section link: ${id}`);
   const plans = html.match(/<section id="planos".*?<\/section>/)?.[0] ?? "";
   assert.equal((plans.match(/<article\b/g) ?? []).length, 2);
-  assert.doesNotMatch(plans, /<table\b|Curadoria completa por tarefa|10 consultas por mês/);
+  assert.doesNotMatch(plans, /<table\b/);
   assert.doesNotMatch(plans, /Consulte as regras|href="#duvidas">cotas, renovação e acessos anteriores/);
   assert.match(html, /href="\/evento-openai#workshop-florianopolis"/);
   assert.match(html, /href="\/galeria"[^>]*>Ver fotos do Make It Fly/);
@@ -51,23 +51,42 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.ok(signedIn.includes(`action="/api/comunidade/assinatura/checkout?next=${encodeURIComponent(next)}"`));
   assert.match(signedIn, /method="post"/);
   const hero = active.slice(active.indexOf('id="inicio"'), active.indexOf('id="comunidade"'));
-  assert.match(hero, /href="#planos">Ver planos<\/a>/);
-  assert.match(hero, /<figcaption>Encontros presenciais<\/figcaption>/);
+  assert.match(hero, /href="#plano-anual">Ver plano anual<\/a>/);
+  assert.match(hero, /data-ap-button="primary"[^>]*>Criar conta gratuita/);
+  assert.match(hero, /Uma comunidade para aprender, criar e conviver com IA e com quem constrói\./);
+  assert.doesNotMatch(hero, /Sem cartão|10 consultas|Na Apogee, você conhece gente|primeiro deploy|primeiro prompt/i);
+  assert.ok(hero.indexOf("Criar conta gratuita") < hero.indexOf("Ver plano anual"));
+  const photos = [...hero.matchAll(/src="(\/media\/community\/workshop-[a-z]+\.webp)"/g)].map(match => match[1]);
+  assert.equal(new Set(photos).size, 5);
+  assert.doesNotMatch(hero, /\/rosa\//);
+  assert.doesNotMatch(hero, /Workshop Codex Community · Florianópolis/);
+  assert.match(hero, /aria-roledescription="carrossel"/);
+  assert.match(hero, /aria-label="Foto anterior"/);
+  assert.match(hero, /aria-label="Próxima foto"/);
+  assert.equal((hero.match(/aria-label="Ver foto /g) ?? []).length, 5);
   assert.doesNotMatch(hero, /Comece na Comunidade Apogee|A assinatura anual inclui|Já tem conta\?/);
-  assert.match(active, /<h2 id="inside-title">Benefícios da comunidade<\/h2>/);
-  assert.doesNotMatch(active, /Veja o que você pode fazer|Workshop Codex Community em Florianópolis/);
-  assert.match(hero, /Criar conta gratuita/);
-  assert.doesNotMatch(hero, /Assinar agora/);
+  const directory = active.slice(active.indexOf('id="comunidade"'), active.indexOf('id="planos"'));
+  assert.match(directory, /id="experiencias".*Experiências no mundo real.*href="#participar".*Ver os encontros/);
+  assert.match(directory, /curadoria de repositórios e skills que dão superpoderes à sua IA/);
+  assert.match(directory, /Descubra eventos, competições, bolsas e vagas que têm a ver com você/);
+  assert.match(directory, /Encontre benefícios que fazem sentido para você/);
+  assert.match(directory, /id="trilha".*Do primeiro prompt ao projeto no ar/);
+  assert.doesNotMatch(hero, /Assinar plano anual/);
   assert.equal((active.match(/data-behavior-action="annual_choose"/g) ?? []).length, 1);
-  assert.match(active, /Assinar agora/);
+  assert.match(active, /Assinar plano anual/);
   assert.match(active, /R\$ 1\.438,80/);
   const freeCard = active.match(/<article id="plano-gratuito".*?<\/article>/)?.[0] ?? "";
   const annualCard = active.match(/<article id="plano-anual".*?<\/article>/)?.[0] ?? "";
   assert.match(freeCard, /Grátis.*Criar conta gratuita/);
-  assert.doesNotMatch(freeCard, /Sem cartão|consultas|reabra|fórum/i);
+  assert.match(freeCard, /Sem cartão.*10 oportunidades.*10 ofertas.*Fórum/);
+  assert.doesNotMatch(freeCard, /deploy|Trilha|Caixa de Ferramentas/i);
   assert.match(annualCard, /data-annual-stage="annual_price".*R\$ 119,90 <small>equivalente mensal<\/small>/);
-  assert.doesNotMatch(annualCard, /R\$ 1\.438,80/);
-  assert.doesNotMatch(annualCard, /renovação|Stripe|Caixa de Ferramentas|Radar completo|benefícios de parceiros|licenças/i);
+  assert.match(annualCard, /R\$ 1\.438,80.*renovação automática.*Assinar plano anual/);
+  assert.doesNotMatch(annualCard, /Guia do primeiro deploy/i);
+  assert.match(annualCard, /<li>Experiências no mundo real<\/li>/);
+  for (const benefit of ["Trilha de Aprendizagem e Implementação", "Caixa de Ferramentas ilimitada", "Radar ilimitado", "Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta"]) {
+    assert.ok(annualCard.includes(benefit));
+  }
   assert.match(active, /renovação automática/i);
   assert.doesNotMatch(active, /O catálogo ainda está em preparação|valor proposto|serão apresentados antes da adesão/);
   const preview = render({ preview: true, next }, true);
@@ -102,14 +121,18 @@ test("benefits availability reflects the real catalogue without promising eligib
   assert.match(render({ hasBenefits: true }), /dependem de disponibilidade e elegibilidade/);
 });
 
-test("the learning track remains available to members", () => {
-  const visitor = render();
-  assert.match(visitor, /href="#plano-gratuito">Ver acesso à Trilha/);
-  assert.match(render({ signedIn: true }), /href="\/membros\/trilha">Abrir a Trilha/);
+test("the deploy guide points visitors and free accounts to the annual plan", () => {
+  for (const signedIn of [false, true]) {
+    const page = render({ signedIn });
+    assert.match(page, /href="#plano-anual">Conhecer o plano anual/);
+    assert.match(page, /Guia exclusivo para membros do plano anual/);
+    assert.doesNotMatch(page, /href="\/membros\/trilha"|home-trilha\.webp/);
+  }
   const subscriber = render({ signedIn: true, subscribed: true });
+  assert.match(subscriber, /href="\/membros\/trilha">Abrir a Trilha/);
   assert.match(subscriber, /Acessar meus recursos/);
   assert.match(subscriber, /href="\/membros\/ferramentas">Abrir a Caixa/);
-  assert.doesNotMatch(subscriber, /Assinar agora|Criar conta gratuita/);
+  assert.doesNotMatch(subscriber, /Assinar plano anual|Criar conta gratuita/);
 });
 
 test("the toolbox is absent from the offer when it has no published content", () => {

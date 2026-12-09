@@ -1,15 +1,17 @@
 import { communityBillingEnabled } from "@/lib/billing/community-config";
 import { CommunityCheckoutButton } from "./community-checkout-button";
 import { CommunityJoinButton } from "./community-funnel";
+import type { PublishedResources } from "./community-deliverables";
 import styles from "./community-editorial.module.css";
 
 export function CommunityPlans({
-  preview = false, signedIn = false, subscribed = false, next,
+  preview = false, signedIn = false, subscribed = false, next, resources,
 }: {
   preview?: boolean;
   signedIn?: boolean;
   subscribed?: boolean;
   next?: string;
+  resources: PublishedResources;
 }) {
   const available = !preview && communityBillingEnabled();
 
@@ -19,6 +21,12 @@ export function CommunityPlans({
         <article id="plano-gratuito" className={styles.planCard} aria-labelledby="free-plan-title">
           <h3 id="free-plan-title">Conta gratuita</h3>
           <p className={styles.price}>Grátis</p>
+          <p className={styles.terms}>Sem cartão e sem cobrança automática.</p>
+          <ul className={styles.features}>
+            <li>Até 10 oportunidades no Radar por mês</li>
+            <li>Consulta às condições de até 10 ofertas por mês</li>
+            <li>Fórum após verificar a conta</li>
+          </ul>
           {!subscribed && (
             <div className={styles.planAction} data-ap-card-actions="">
               <CommunityJoinButton secondary preview={preview} signedIn={signedIn} next={next} />
@@ -30,6 +38,15 @@ export function CommunityPlans({
           <p data-annual-stage="annual_price" className={styles.price}>
             R$ 119,90 <small>equivalente mensal</small>
           </p>
+          <p className={styles.terms}>R$ 1.438,80 em uma única cobrança anual, com renovação automática.</p>
+          <ul className={styles.features}>
+            <li>Todos os recursos da conta gratuita</li>
+            <li>Experiências no mundo real</li>
+            <li>Trilha de Aprendizagem e Implementação</li>
+            <li>Radar ilimitado</li>
+            {resources.ferramentas && <li>Caixa de Ferramentas ilimitada</li>}
+            <li>Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta</li>
+          </ul>
           <div className={styles.planAction} data-ap-card-actions="">
             {!available && !preview && !subscribed && <p>A contratação anual está temporariamente indisponível.</p>}
             <CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} />

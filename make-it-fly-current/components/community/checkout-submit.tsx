@@ -17,5 +17,5 @@ export function CheckoutSubmit({ preview = false }: { preview?: boolean }) {
     event.preventDefault();
     setPending(true);
     form.requestSubmit();
-  }}>{pending ? "Abrindo checkout…" : "Assinar agora"}{pending ? <LoaderCircle size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}</button>;
+  }}>{pending ? "Abrindo checkout…" : "Assinar plano anual"}{pending ? <LoaderCircle size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}</button>;
 }

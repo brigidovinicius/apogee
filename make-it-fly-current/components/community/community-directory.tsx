@@ -5,18 +5,17 @@ import { availableDeliverables, type PublishedResources } from "./community-deli
 import styles from "./community-editorial.module.css";
 
 export function CommunityDirectory({
-  resources, signedIn, subscribed, hasBenefits,
+  resources, subscribed, hasBenefits,
 }: {
   resources: PublishedResources;
-  signedIn: boolean;
   subscribed: boolean;
   hasBenefits?: boolean | null;
 }) {
   return (
     <div className={styles.directory}>
       {availableDeliverables(resources).map(entry => {
-        const accessLink = entry.id === "ferramentas" && subscribed ? { href: "/membros/ferramentas", action: "Abrir a Caixa" }
-          : entry.id === "trilha" && signedIn ? { href: "/membros/trilha", action: "Abrir a Trilha" }
+        const accessLink = entry.id === "ferramentas" && subscribed
+          ? { href: "/membros/ferramentas", action: "Abrir a Caixa" }
           : entry;
 
         return (
@@ -24,8 +23,7 @@ export function CommunityDirectory({
             {(entry.id !== "perks" || hasBenefits !== false) && (
               <figure className={styles.resourceImage}>
                 <Image src={entry.image} alt={entry.imageAlt} width={600} height={400}
-                  sizes="(max-width: 600px) 92vw, (max-width: 1240px) 45vw, 568px" unoptimized />
-                {entry.id === "perks" && <figcaption>Exemplo de oferta do catálogo</figcaption>}
+                  unoptimized />
               </figure>
             )}
             <div className={styles.resourceCopy}>

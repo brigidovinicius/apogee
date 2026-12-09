@@ -17,7 +17,7 @@ export function CommunityCheckoutButton({ preview = false, signedIn = false, sub
   const destination = communityReturnPath(next ?? "/membros");
   if (!signedIn && process.env.COMMUNITY_GUEST_CHECKOUT_ENABLED !== "true") return <div data-annual-checkout>
     <Link data-ap-button="checkout" href={annualSummaryPath(destination)} prefetch={false} data-behavior-action="annual_choose">
-      Assinar agora <ArrowRight size={18} aria-hidden="true" />
+      Assinar plano anual <ArrowRight size={18} aria-hidden="true" />
     </Link>
   </div>;
 

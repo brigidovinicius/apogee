@@ -10,14 +10,14 @@
 }
 
 .hero {
-  padding-block: clamp(2.75rem, 7vw, 6rem);
+  padding-block: clamp(2.5rem, 5.5vw, 5rem);
   background: var(--ap-section);
   border-bottom: 1px solid var(--ap-line);
 }
 
 .heroLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 5.25rem);
 }
@@ -34,14 +34,15 @@
 }
 
 .heroCopy h1 {
-  font-size: clamp(2.8rem, 6.1vw, 5.65rem);
+  font-size: clamp(2.25rem, 4.7vw, 4.25rem);
 }
 
 .section h2 {
-  font-size: clamp(2.4rem, 4.6vw, 4.15rem);
+  font-size: clamp(2rem, 3.75vw, 3.5rem);
+  line-height: 1.12;
 }
 
-.lead {
+.page .lead {
   max-width: 46ch;
   margin-block: 1rem 0;
   color: var(--ap-muted);
@@ -64,41 +65,202 @@
   font-weight: 650;
 }
 
-.heroActions .plansCta {
-  --ap-primary-fill: var(--ap-brand-sky);
-  --ap-primary-edge: var(--ap-brand-sky);
-  --ap-on-navy: var(--ap-navy);
-  min-inline-size: 10.5rem;
+.page .heroActions [data-ap-button="primary"] {
+  --ap-primary-fill: light-dark(var(--ap-identity-ink), var(--ap-identity-sun));
+  --ap-on-navy: light-dark(var(--ap-identity-paper), var(--ap-identity-ink));
+  --ap-primary-edge: var(--ap-primary-fill);
 }
 
 .heroPhoto {
   min-width: 0;
-  margin: 0;
+  position: relative;
+  container-type: inline-size;
 }
 
-.heroPhoto img {
+.photoTrack {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: var(--ap-card-radius);
+  background: var(--ap-surface);
+  user-select: none;
+  cursor: grab;
+}
+
+.photoTrack:active {
+  cursor: grabbing;
+}
+
+.photoTrack::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photoTrack {
+    scroll-behavior: smooth;
+  }
+}
+
+.photoSlide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 4 / 3;
+  scroll-snap-align: start;
+}
+
+.photoSlide img,
+.photoThumb img {
+  object-fit: cover;
+}
+
+.photoControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.5rem, 1vw, .8rem);
+  margin-block-start: 1rem;
+}
+
+.photoControls button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ap-text);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.photoControls button:hover {
+  border-color: var(--ap-text);
+}
+
+.photoControls .photoThumb {
+  flex: 0 1 60px;
+  min-width: 44px;
+  border: none;
+  border-radius: .5rem;
+}
+
+@container (max-width: 364px) {
+  .photoControls button:first-child,
+  .photoControls button:last-child {
+    position: absolute;
+    top: calc(37.5cqi - 22px);
+    width: 44px;
+    box-shadow: 0 1px 6px rgb(0 0 0 / .16);
+  }
+
+  .photoControls button:first-child {
+    left: .6rem;
+  }
+
+  .photoControls button:last-child {
+    right: .6rem;
+  }
+}
+
+.photoThumb img {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 5 / 4;
-  object-fit: cover;
-  object-position: 53% 45%;
-  border-radius: var(--ap-card-radius);
+  height: 44px;
+  border-radius: inherit;
 }
 
-.heroPhoto figcaption,
-.note {
+.photoThumb[aria-current] {
+  box-shadow: 0 0 0 2px var(--ap-section), 0 0 0 4px var(--ap-text);
+}
+
+.photoControls button:focus-visible,
+.photoTrack:focus-visible {
+  outline: 3px solid var(--ap-focus);
+  outline-offset: 5px;
+}
+
+.photoStatus {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.guide {
+  display: grid;
+  grid-template-columns: minmax(0, 24%) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+  margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(1.5rem, 3vw, 2.75rem);
+  border-radius: var(--ap-panel-radius);
+  background: var(--ap-section);
+}
+
+.guideArt {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.38;
+}
+
+.guideArt::before,
+.guideArt::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+}
+
+.guideArt::before {
+  height: 94%;
+  aspect-ratio: 1;
+  background: var(--ap-identity-sun);
+}
+
+.guideArt::after {
+  width: 98%;
+  height: 48%;
+  transform: rotate(-19deg);
+  border: 1px solid var(--ap-accent);
+}
+
+.guideArt img {
+  width: 94%;
+  height: auto;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 1.1rem .85rem rgb(14 39 71 / .18));
+}
+
+.guide h3 {
+  font: 600 clamp(1.55rem, 2.45vw, 2.25rem)/1.15 var(--ap-font);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.guide p {
+  max-width: 63ch;
+  margin-block-start: .75rem;
+  color: var(--ap-muted);
+  line-height: 1.55;
+}
+
+.guide .guideAccess {
+  color: var(--ap-text);
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+.page .note {
   margin-block: .75rem 0;
   color: var(--ap-muted);
   font-size: .875rem;
   line-height: 1.55;
-}
-
-.heroPhoto figcaption {
-  color: var(--ap-text);
-  font: 600 .9rem/1.45 var(--ap-font);
-  letter-spacing: -.01em;
-  text-align: start;
 }
 
 .page main :where(p, li) a:not([data-ap-button]) {
@@ -108,7 +270,7 @@
 }
 
 .section {
-  padding-block: clamp(3.25rem, 6.8vw, 6rem);
+  padding-block: clamp(2.8rem, 5.5vw, 5rem);
 }
 
 .page main :where(section, article)[id] {
@@ -117,9 +279,13 @@
 
 .directory {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.5rem, 3.4vw, 3.25rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1.15rem, 2vw, 1.65rem);
   margin-block-start: clamp(1.65rem, 3.2vw, 2.85rem);
+}
+
+.directory:where(:has(> :last-child:nth-child(3))) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .resource {
@@ -132,28 +298,11 @@
   background: var(--ap-surface);
 }
 
-@supports (grid-template-rows: subgrid) {
-  @media (min-width: 601px) {
-    .resource {
-      grid-row: span 2;
-      grid-template-rows: subgrid;
-      row-gap: 0;
-    }
-  }
-}
-
 .resourceImage {
   grid-row: 1;
   margin: 0;
   background: var(--ap-section);
   border-bottom: 1px solid var(--ap-line);
-}
-
-.resourceImage figcaption {
-  padding: .45rem .85rem;
-  color: var(--ap-muted);
-  font-size: .78rem;
-  line-height: 1.4;
 }
 
 .resourceImage img {
@@ -164,13 +313,21 @@
   object-fit: cover;
 }
 
+.resource:is([id="experiencias"], [id="ferramentas"]) .resourceImage {
+  background: var(--ap-identity-ink);
+}
+
+.resource:is([id="experiencias"], [id="ferramentas"]) .resourceImage img {
+  object-fit: contain;
+}
+
 .resourceCopy {
   grid-row: 2;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: start;
-  padding: clamp(1rem, 2.3vw, 1.65rem);
+  padding: clamp(1rem, 1.6vw, 1.4rem);
 }
 
 .resource:not(:has(.resourceImage)) .resourceCopy {
@@ -178,8 +335,9 @@
 }
 
 .resourceCopy h3 {
-  font: 600 clamp(1.15rem, 2vw, 1.5rem)/1.25 var(--ap-font);
+  font: 600 clamp(1.15rem, 1.7vw, 1.4rem)/1.25 var(--ap-font);
   letter-spacing: -.025em;
+  text-wrap: balance;
 }
 
 .resourceCopy p {
@@ -188,6 +346,11 @@
   line-height: 1.6;
 }
 
+.resourceCopy [data-ap-card-actions] {
+  margin-block-start: auto;
+}
+
+.guide a,
 .resourceCopy a {
   display: inline-flex;
   align-items: center;
@@ -221,8 +384,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: clamp(.9rem, 2vw, 1.4rem);
-  padding: clamp(1.4rem, 3.8vw, 3.1rem);
+  gap: clamp(.75rem, 1.4vw, 1.1rem);
+  padding: clamp(1.3rem, 3vw, 2.65rem);
   background: var(--ap-surface);
   color: var(--ap-text);
   border: 1px solid var(--ap-line);
@@ -260,6 +423,43 @@
   color: var(--ap-muted);
 }
 
+.terms {
+  font-size: .96rem;
+  line-height: 1.5;
+  color: var(--ap-muted);
+}
+
+.features {
+  display: grid;
+  width: 100%;
+  gap: .75rem;
+  padding: 1.25rem 0 0;
+  margin: 0;
+  border-top: 1px solid var(--ap-line);
+  list-style: none;
+  line-height: 1.45;
+}
+
+.features li {
+  display: grid;
+  grid-template-columns: 1.2rem minmax(0, 1fr);
+  gap: .7rem;
+}
+
+.features li::before {
+  content: "";
+  width: .9rem;
+  height: .5rem;
+  margin: .3rem 0 0 .12rem;
+  border-left: 2px solid;
+  border-bottom: 2px solid;
+  transform: rotate(-45deg);
+}
+
+.annualPlan .features li::before {
+  color: var(--ap-identity-sun);
+}
+
 .planAction p {
   margin-block: 0 .55rem;
   color: var(--ap-muted);
@@ -269,6 +469,21 @@
 
 .planAction {
   width: 100%;
+}
+
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 761px) {
+    .planCard {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+      align-items: start;
+    }
+
+    .planAction {
+      align-self: end;
+    }
+  }
 }
 
 .page .planAction [data-ap-button] {
@@ -282,15 +497,24 @@
   gap: clamp(1.25rem, 5vw, 4.5rem);
 }
 
-.events .lead {
-  margin-block-start: 0;
+.events {
+  align-items: center;
+}
+
+.events h2 {
+  font-size: clamp(2rem, 3.15vw, 2.95rem);
+}
+
+.backToPlans {
+  margin-top: 1.5rem;
 }
 
 .eventLinks {
   display: grid;
   gap: .4rem;
   margin-block: 1.1rem;
-  padding-left: 1.35rem;
+  padding: 0;
+  list-style: none;
 }
 
 .eventLinks a {
@@ -329,30 +553,54 @@
   color: var(--ap-muted);
 }
 
+@media (min-width: 761px) and (max-width: 920px) {
+  .heroActions [data-ap-button] {
+    padding-inline: .8rem;
+    font-size: .93rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1099px) {
+  .directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .heroLayout,
   .events,
-  .faqLayout {
+  .faqLayout,
+  .planCards {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .heroCopy h1 {
-    max-width: 16ch;
+    font-size: clamp(2rem, 8.9vw, 3.2rem);
   }
 
-  .heroPhoto img {
-    aspect-ratio: 5 / 3;
-  }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 639px) {
+  .hero {
+    padding-block: 2rem;
+  }
+
+  .heroLayout {
+    gap: 1.25rem;
+  }
+
   .heroActions [data-ap-button] {
     flex: 1 1 100%;
   }
 
   .directory,
-  .planCards {
+  .guide {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guideArt {
+    width: min(100%, 12rem);
+    margin-inline: auto;
   }
 
   .planCard {
