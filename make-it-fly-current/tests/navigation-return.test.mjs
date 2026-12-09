@@ -4,7 +4,7 @@ import * as React from "react";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
 const load = opportunityLoader();
-const { memberRadarPath, memberRadarLoginHref } = load("lib/opportunities/navigation.ts");
+const { memberRadarPath, memberRadarLoginHref, radarCatalogueReturnPath } = load("lib/opportunities/navigation.ts");
 const { safeNextPath } = load("lib/members/validation.ts");
 
 function nodes(tree, predicate) {
@@ -58,6 +58,25 @@ test("the public Radar sends visitors directly to sign-in and routes signed-in m
   assert.equal(nodes(tree, node => node.type?.name === "RadarOfferIntro")[0].props.next, memberRadarPath(params));
   signedIn = true;
   await assert.rejects(Page({ searchParams: Promise.resolve(query) }), error => error.message === memberRadarPath(params));
+  const returnParams = new URLSearchParams({
+    ...query,
+    busca: "ciência & inovação",
+    cartao: "opportunity:radar-example",
+  });
+  const publicReturn = new URL(radarCatalogueReturnPath("/oportunidades", returnParams), "https://apogee.test");
+  assert.equal(publicReturn.pathname, "/oportunidades");
+  assert.equal(publicReturn.searchParams.get("cartao"), "opportunity:radar-example");
+  assert.equal(publicReturn.searchParams.has("token"), false);
+  assert.equal(publicReturn.hash, "#radar-card-opportunity%253Aradar-example");
+
+  // The redirect only receives the query string. Browsers never send its fragment.
+  const memberReturn = "/membros/oportunidades?categoria=competicoes&busca=ci%C3%AAncia+%26+inova%C3%A7%C3%A3o&localizacao=off&pagina=2" + publicReturn.hash;
+  await assert.rejects(Page({ searchParams: Promise.resolve(Object.fromEntries(publicReturn.searchParams)) }),
+    error => error.message === memberReturn);
+  const login = new URL(memberRadarLoginHref(publicReturn.searchParams), "https://apogee.test");
+  assert.equal(safeNextPath(login.searchParams.get("next")), memberReturn);
+  await assert.rejects(Page({ searchParams: Promise.resolve({ ...query, cartao: "//evil.test" }) }),
+    error => error.message === memberRadarPath(params));
   assert.equal(catalogueReads, 1);
 });
 
