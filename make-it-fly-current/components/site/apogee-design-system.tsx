@@ -6,10 +6,13 @@ import { areaForPath, usesApogeeDesign } from "./design-scope.mjs";
 import styles from "./apogee-design-system.module.css";
 
 // Keep the styles and their theme on the routes that render the Apogee interface.
-export function ApogeeInterface({ children, editorial = false, area }: { children: ReactNode; editorial?: boolean; area?: string }) {
-  return <div className={editorial ? styles.interface : styles.scope} data-ap-interface="" data-ap-art={area} data-ap-theme="sistema" data-apogee-design={editorial ? undefined : true}>
+type Identity = "home" | "community" | "radar";
+
+export function ApogeeInterface({ children, editorial = false, area, identity }: { children: ReactNode; editorial?: boolean; area?: string; identity?: Identity }) {
+  return <div className={editorial ? styles.interface : styles.scope} data-ap-interface="" data-ap-art={area} data-ap-identity={identity} data-ap-theme="sistema" data-apogee-design={editorial ? undefined : true}>
     <link id="ap-foundations" rel="stylesheet" href="/design-system/apogee.css" precedence="apogee" />
     <link id="ap-interface" rel="stylesheet" href="/design-system/interface.css" precedence="apogee" />
+    {identity ? <link id="ap-identity" rel="stylesheet" href="/design-system/identidade.css" precedence="apogee-identity" /> : null}
     {children}
   </div>;
 }
@@ -17,5 +20,6 @@ export function ApogeeInterface({ children, editorial = false, area }: { childre
 export function ApogeeDesignSystem({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   if (!usesApogeeDesign(pathname)) return children;
-  return <ApogeeInterface area={areaForPath(pathname)}>{children}</ApogeeInterface>;
+  const identity = pathname === "/" ? "home" : pathname === "/membros/oportunidades" ? "radar" : undefined;
+  return <ApogeeInterface area={areaForPath(pathname)} identity={identity}>{children}</ApogeeInterface>;
 }

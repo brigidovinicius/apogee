@@ -25,7 +25,7 @@ export function CommunitySalesPage({
   resources: PublishedResources;
 }) {
   return (
-    <ApogeeInterface editorial area="comunidade">
+    <ApogeeInterface editorial area="comunidade" identity="community">
       <EditorialPageShell current="community" className={styles.page}>
         <main id="experiencia" tabIndex={-1} data-community-page>
           <section id="inicio" className={styles.hero} aria-labelledby="community-title">
