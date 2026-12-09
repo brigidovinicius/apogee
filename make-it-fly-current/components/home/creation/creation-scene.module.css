@@ -13,8 +13,6 @@
   --light: 0;
   --arms: 1;
 }
-.journey[data-ready] .frame { position: sticky; top: 0; }
-.journey[data-ready]::after { content: ""; display: block; height: var(--runway); }
 .plane { position: absolute; left: 50%; top: 50%; width: max(105%, 590px); aspect-ratio: 3/2; transform: translate(-50%, -44.7%); pointer-events: none; }
 .plane > *, .plane img, .plane i, .light, .dusk { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .paper { opacity: .62; background: url("/media/creation/paper.webp") center / cover; }
@@ -60,9 +58,9 @@
 .signatureBox { grid-column: 2; container-type: inline-size; text-align: right; }
 .signature {
   display: inline-block;
-  --signature-travel: min(23vw, 14rem);
+  --signature-travel: clamp(.5rem, 2vw, 1.125rem);
   transform: translateX(calc(var(--signature-offset, 0) * var(--signature-travel)));
-  opacity: calc(1 - .72 * var(--signature-offset, 0));
+  opacity: calc(1 - .42 * var(--signature-offset, 0));
   text-align: left;
   white-space: nowrap;
   font-size: clamp(1.875rem, 10.5cqi, 5.75rem);
@@ -80,13 +78,18 @@
   .plane { width: max(100%, 540px); }
   .journey { --runway: clamp(210px, 40svh, 375px); }
 }
+@media (max-height: 520px) {
+  .stage { height: max(190px, 62svh); }
+  .credits { padding-block: .75rem; }
+  .signature { font-size: min(12svh, max(1.65rem, 10.5cqi)); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .journey { --runway: clamp(120px, 24svh, 220px); }
-  .signature { --signature-travel: 1.35rem; opacity: calc(1 - .25 * var(--signature-offset, 0)); }
+  .signature { transform: none; opacity: 1; }
 }
 
 /* Reserve the sticky scene's scroll distance before hydration. */
-@media (scripting: enabled) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .journey[data-ready] .frame { position: sticky; top: 0; }
   .journey::after { content: ""; display: block; height: var(--runway); }
 }
 

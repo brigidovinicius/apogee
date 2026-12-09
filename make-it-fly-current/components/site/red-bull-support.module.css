@@ -57,6 +57,12 @@
   overflow: clip;
   background: radial-gradient(ellipse at 50% 48%, #1a2c43 0, #101f33 44%, #09182a 80%);
 }
+.sequence[data-home-scene] { --can-travel: min(27vw, 20rem); }
+.sequence[data-home-scene] .stage { container-type: inline-size; }
+/* Fit the entrance to each word, including wider text at increased zoom. */
+.sequence[data-home-scene] .statement {
+  --word-limit: max(0px, calc(50cqi - 50% - .75rem));
+}
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .sequence { min-height: calc(100svh + var(--runway)); }
   .stage { position: sticky; top: 0; }
@@ -79,13 +85,13 @@
 }
 .statement > span {
   font-style: italic;
-  transform: translateX(calc(-1 * var(--first-offset) * var(--word-travel)));
+  transform: translateX(calc(-1 * var(--first-offset) * min(var(--word-travel), var(--word-limit, var(--word-travel)))));
 }
 .statement > em {
   font-style: normal;
   color: transparent;
   -webkit-text-stroke: 1px #d7e4ef;
-  transform: translateX(calc(var(--second-offset) * var(--word-travel)));
+  transform: translateX(calc(var(--second-offset) * min(var(--word-travel), var(--word-limit, var(--word-travel)))));
 }
 .art {
   position: absolute;
@@ -138,6 +144,12 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sequence { --word-travel: clamp(1.5rem, 4vw, 2.8rem); --can-travel: .75rem; --rise: 0px; --turn: 0deg; }
+  .sequence[data-home-scene] .stage {
+    --first-offset: 0;
+    --second-offset: 0;
+    --can-offset: 0;
+    --spot: 1;
+  }
   .art .can { transform: none; }
   .statement > span { opacity: calc(1 - .54 * var(--first-offset)); }
   .statement > em { opacity: calc(1 - .54 * var(--second-offset)); }

@@ -103,7 +103,7 @@ export function mountCreation(journey: HTMLDivElement) {
     lastScroll = scroll;
     if (!inView) return;
     const quiet = reduced.matches;
-    const progress = clamp((scroll - start) / Math.max(1, finish - start));
+    const progress = quiet ? 0 : clamp((scroll - start) / Math.max(1, finish - start));
     if (openedAt === null && (painted || quiet || progress > .04)) {
       openedAt = quiet || progress > .04 ? -Infinity : now;
     }
@@ -121,7 +121,7 @@ export function mountCreation(journey: HTMLDivElement) {
     const age = Math.min(openingAge >= 0 ? openingAge : Infinity, now - tappedAt);
     const pulse = ease(age / 110) * (1 - ease((age - 110) / (pulseMs - 110)));
     const end = ease(progress / .96);
-    const fade = quiet ? 1 - end : 1 - ease((progress - .66) / .30);
+    const fade = 1 - ease((progress - .66) / .30);
     const factor = quiet ? 1 : 1 - Math.exp(-Math.min(now - lastTime || 17, 64) / 44);
     lastTime = now;
     x += (targetX - x) * factor;
@@ -129,7 +129,7 @@ export function mountCreation(journey: HTMLDivElement) {
     light += (targetLight - light) * factor;
     const energy = Math.max(light, pulse * (quiet ? .45 : 1)) * fade;
     const spread = Math.min(118, Math.max(36, layout.width * .09));
-    const travel = (quiet ? 24 : layout.width * .56 + 26) * end;
+    const travel = (layout.width * .56 + 26) * end;
     const pull = (1 - intro) * spread * (1 - end);
     const drift = quiet ? 0 : x * (1 - end);
     // The painted tips are at x=718 and x=809. Land on the edges of the official star.
@@ -142,15 +142,15 @@ export function mountCreation(journey: HTMLDivElement) {
     skin.style.transform = `translate3d(${sx}px,${sy}px,0) rotate(${-drift * .5}deg)`;
     metal.style.transform = `translate3d(${mx}px,${my}px,0) rotate(${wrist}deg)`;
     finger.style.transform = `rotate(${angle}deg)`;
-    setNumber(signature, "--signature-offset", 1 - ease((progress - .025) / .5));
+    setNumber(signature, "--signature-offset", quiet ? 0 : 1 - ease((progress - .025) / .5));
     setNumber(stage, "--arms", fade);
     setNumber(stage, "--light", energy);
     setNumber(stage, "--dusk", ease((progress - .53) / .47));
     setNumber(stage, "--front", Math.max(progress, pulse * .36));
     setNumber(stage, "--wave", quiet ? 0 : clamp(age / pulseMs));
     setNumber(stage, "--release", quiet ? 0 : pulse * fade);
-    stage.toggleAttribute("data-relief", Boolean(shader?.hasRelief));
-    if (shader?.hasRelief && energy > .002) {
+    stage.toggleAttribute("data-relief", !quiet && Boolean(shader?.hasRelief));
+    if (!quiet && shader?.hasRelief && energy > .002) {
       const human = new DOMMatrix().translate(sx, sy).rotate(-drift * .5);
       const machine = new DOMMatrix().translate(mx, my).rotate(wrist);
       const jx = (966 - 1536 * .86) * layout.scale, jy = (440 - 1024 * .45) * layout.scale;
