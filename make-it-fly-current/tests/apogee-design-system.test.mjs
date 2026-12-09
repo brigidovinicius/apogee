@@ -33,13 +33,23 @@ test('route changes preserve server children and render no theme DOM on event ro
   }, mod, mod.exports);
   const child = createElement('main', { id: 'experiencia' }, createElement('form', { action: '/existing-handler' }, createElement('button', { type: 'submit' }, 'Salvar')));
   const original = renderToStaticMarkup(child);
-  const render = () => renderToStaticMarkup(createElement(mod.exports.ApogeeDesignSystem, null, child));
+  const render = (signedIn = false) => renderToStaticMarkup(createElement(mod.exports.ApogeeDesignSystem, { signedIn }, child));
   for (pathname of ['/comunidade', '/gravacao', '/evento-openai', '/makeitfly', '/makeitfly/participar']) assert.equal(render(), original);
   for (pathname of ['/', '/admin', '/membros', '/galeria', '/blog']) {
     const html = render();
     assert.ok(html.includes('data-apogee-design'));
     assert.ok(html.includes(original), 'existing form and server-rendered children remain intact');
   }
+  for (pathname of ['/membros', '/membros/beneficios', '/membros/oportunidades/para-voce', '/membros/perfil/editar']) {
+    assert.match(render(true), /data-ap-identity="members"/);
+    assert.doesNotMatch(render(), /data-ap-identity/);
+  }
+  for (pathname of ['/admin', '/membros-extra', '/blog', '/makeitfly/participar']) {
+    assert.doesNotMatch(render(true), /data-ap-identity/);
+  }
+  pathname = '/membros/oportunidades';
+  assert.match(render(true), /data-ap-identity="radar"/);
+  assert.match(render(), /data-ap-identity="radar"/);
 });
 
 test('area artwork follows the destination on public routes and nested member links', () => {

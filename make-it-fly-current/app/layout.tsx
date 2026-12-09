@@ -109,7 +109,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <SkipLink />
         <SiteLegalLinksProvider value={getSiteLegalLinks()}>
           <McpAvailabilityProvider enabled={mcpEnabled()}>
-            <AccountProvider account={account}><ApogeeDesignSystem>{children}</ApogeeDesignSystem></AccountProvider>
+            <AccountProvider account={account}><ApogeeDesignSystem signedIn={account !== null}>{children}</ApogeeDesignSystem></AccountProvider>
           </McpAvailabilityProvider>
         </SiteLegalLinksProvider>
         {!localOfferPreview() && <JourneyTracker />}

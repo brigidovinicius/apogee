@@ -88,7 +88,7 @@ test("the single root layout preserves the approved visual wrapper and relocated
     .replace("          </McpAvailabilityProvider>\n", "")
     .replace("            <ApogeeDesignSystem>{localOfferPreview() && <OfferPreviewToolbar sandbox={localStripeSandboxReview()} />}{children}</ApogeeDesignSystem>", "        {children}")
     .replace("            <ApogeeDesignSystem>{localOfferPreview() && <OfferPreviewToolbar />}{children}</ApogeeDesignSystem>", "        {children}")
-    .replace("            <ApogeeDesignSystem>{children}</ApogeeDesignSystem>", "        {children}");
+    .replace("            <ApogeeDesignSystem signedIn={account !== null}>{children}</ApogeeDesignSystem>", "        {children}");
   assert.equal(sha256(visual), "bb2dbfad30652ec73ab9929b3732b448473f74112cbcb0cdaac56663c16f2cc0",
     "the event wrapper stays identical after removing metadata, analytics and the tested route-aware boundary");
   assert.ok(visual.includes("<html") && visual.includes("<body"));

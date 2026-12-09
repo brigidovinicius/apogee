@@ -1,4 +1,4 @@
-/* Apogee identity palette for the three reviewed surfaces. */
+/* Identity palette shared by the Apogee site and member area. */
 [data-ap-identity] {
   --ap-identity-cream: #f8f3e7;
   --ap-identity-paper: #fffdf7;
@@ -73,7 +73,7 @@ html [data-ap-identity="home"] #integracoes-ia {
 }
 
 [data-ap-identity="community"] [data-community-page],
-[data-ap-identity="radar"] [data-ap-member-content] {
+:is([data-ap-identity="radar"], [data-ap-identity="members"]) [data-ap-member-content] {
   --ap-canvas: light-dark(var(--ap-identity-paper), #0b1b30);
   --ap-surface: light-dark(var(--ap-identity-paper), #142946);
   --ap-section: light-dark(var(--ap-identity-cream), var(--ap-identity-ink));
@@ -101,7 +101,8 @@ html [data-ap-identity="community"] :is(#community-title, #inside-title, #plans-
   --ap-on-navy: var(--ap-identity-paper);
 }
 
-[data-ap-identity="community"] #plano-anual [data-ap-button="checkout"] {
+[data-ap-identity="community"] #plano-anual [data-ap-button="checkout"],
+[data-ap-identity="members"] [class*="subscription_annualCard__"] [data-ap-button="checkout"] {
   --ap-checkout-fill: var(--ap-identity-sun);
   --ap-checkout-hover: #ffe092;
   --ap-checkout-pressed: #eab839;
@@ -115,16 +116,17 @@ html [data-ap-identity="community"] :is(#community-title, #inside-title, #plans-
   --ap-on-navy: var(--ap-identity-ink);
 }
 
-[data-ap-identity="radar"] aside:has(> #navegacao-membro) {
+:is([data-ap-identity="radar"], [data-ap-identity="members"]) aside:has(> #navegacao-membro) {
   background-color: var(--ap-section);
 }
 
-html [data-ap-identity="radar"] #navegacao-membro a[aria-current="page"] {
+html :is([data-ap-identity="radar"], [data-ap-identity="members"]) #navegacao-membro a[aria-current="page"] {
   background-color: var(--ap-identity-frost);
   color: var(--ap-text);
 }
 
-html [data-ap-identity="radar"] [data-member-hero="radar"] {
+html [data-ap-identity="radar"] [data-member-hero="radar"],
+html [data-ap-identity="members"] [data-member-hero] {
   --ap-on-navy: var(--ap-identity-cream);
   background-image:
     radial-gradient(rgb(185 211 238 / .15) .55px, transparent .6px),
@@ -132,24 +134,25 @@ html [data-ap-identity="radar"] [data-member-hero="radar"] {
   background-size: 5px 5px, auto;
 }
 
-html [data-ap-identity="radar"] :is([data-member-hero="radar"] h1, #mural-title) {
+html [data-ap-identity="radar"] :is([data-member-hero="radar"] h1, #mural-title),
+html [data-ap-identity="members"] [data-member-hero] h1 {
   font-weight: 620;
 }
 
-html [data-ap-identity="radar"] [class*="radar-personalization_tabs__"] {
+html :is([data-ap-identity="radar"], [data-ap-identity="members"]) [class*="radar-personalization_tabs__"] {
   border-color: var(--ap-line);
 }
 
-html [data-ap-identity="radar"] [class*="radar-personalization_tabs__"] a {
+html :is([data-ap-identity="radar"], [data-ap-identity="members"]) [class*="radar-personalization_tabs__"] a {
   color: light-dark(#435873, var(--ap-brand-sky));
 }
 
-html [data-ap-identity="radar"] [class*="radar-personalization_tabs__"] a:is(:hover, :focus-visible) {
+html :is([data-ap-identity="radar"], [data-ap-identity="members"]) [class*="radar-personalization_tabs__"] a:is(:hover, :focus-visible) {
   background-color: var(--ap-frost);
   color: var(--ap-text);
 }
 
-html [data-ap-identity="radar"] [class*="radar-personalization_tabs__"] a[aria-current="page"] {
+html :is([data-ap-identity="radar"], [data-ap-identity="members"]) [class*="radar-personalization_tabs__"] a[aria-current="page"] {
   color: light-dark(var(--ap-identity-cobalt), var(--ap-identity-cream));
   border-bottom-color: currentColor;
 }
@@ -168,4 +171,117 @@ html body [data-ap-identity="radar"] [data-ap-radar-board] [data-ap-chip][aria-p
   --ap-member-action-fill: var(--ap-brand-sky);
   --ap-member-action-hover: #d0e3f5;
   --ap-member-action-pressed: #a3c3e5;
+}
+
+/* The members area uses the Radar palette on its existing surfaces and controls. */
+[data-ap-identity="members"] [data-ap-member-content] {
+  --ap-muted: light-dark(#44566d, #bdcde0);
+  --ap-accent: light-dark(var(--ap-identity-cobalt), var(--ap-brand-sky));
+  --ap-card-fill: linear-gradient(150deg, var(--ap-surface) 45%, var(--ap-section));
+}
+
+html body [data-ap-identity="members"] :is([data-ap-member-content], [data-account-menu]) {
+  --ap-member-control-edge: light-dark(#7d8ba1, #6f8aaf);
+  --ap-member-primary-fill: light-dark(var(--ap-identity-cobalt), var(--ap-brand-sky));
+  --ap-member-primary-hover: light-dark(#24498a, #d0e3f5);
+  --ap-member-primary-pressed: light-dark(var(--ap-identity-ink), #a3c3e5);
+  --ap-member-primary-text: light-dark(var(--ap-identity-paper), var(--ap-identity-ink));
+}
+
+html [data-ap-identity="members"] [data-ap-member-area] h1:not([data-member-hero] h1),
+html [data-ap-identity="members"] [data-ap-member-area] :is([class*="members_panelTitle__"], [class*="radar-personalization_question__"] legend),
+html [data-ap-identity="members"] :is([data-ap-integration-guide], [class*="radar-personalization_profileDialog__"]) h2 {
+  font-family: var(--ap-font);
+  font-weight: 580;
+}
+
+html [data-ap-identity="members"] [class*="members_memberFooter__"] {
+  color: var(--ap-identity-cream);
+  background-color: var(--ap-identity-ink);
+  border-color: #355179;
+}
+
+html [data-ap-identity="members"] [data-ap-member-area] :is([class*="members_panel__"], [class*="subscription_annualCard__"]) {
+  --navy: var(--ap-text);
+  --paper: var(--ap-surface);
+  --line: var(--ap-line);
+  --muted: var(--ap-muted);
+  color: var(--ap-text);
+  background-color: var(--ap-surface);
+  border-color: var(--ap-line);
+}
+
+html [data-ap-identity="members"] :is([class*="resource-header_head__"], [class*="members_pageHead__"]) h1 {
+  color: var(--ap-text);
+}
+
+html [data-ap-identity="members"] :is([class*="resource-header_head__"] p, [class*="members_lead__"], [class*="subscription_annualList__"] p,
+  [class*="subscription_annualScope__"], [class*="subscription_annualFootnote__"], [class*="subscription_annualEquivalent__"],
+  [class*="subscription_annualCheckoutNote__"], [class*="subscription_annualTrust__"]) {
+  color: var(--ap-muted);
+}
+
+html [data-ap-identity="members"] :is([class*="resource-header_switchArea__"], [class*="resource-header_filters__"] a) {
+  color: var(--ap-accent);
+}
+
+html [data-ap-identity="members"] :is([class*="resource-header_tabs__"], [class*="subscription_annualList__"] li,
+  [class*="subscription_annualTerms__"], [class*="subscription_annualFootnote__"], [class*="protection_page__"] :is(section, li)) {
+  border-color: var(--ap-line);
+}
+
+html [data-ap-identity="members"] [class*="resource-header_tabs__"] a {
+  color: var(--ap-muted);
+}
+
+html [data-ap-identity="members"] [class*="resource-header_tabs__"] a[aria-current="page"] {
+  color: var(--ap-accent);
+  border-bottom-color: currentColor;
+}
+
+html [data-ap-identity="members"] [class*="resource-header_tabs__"] a:hover {
+  background-color: var(--ap-frost);
+}
+
+html [data-ap-identity="members"] :is([class*="resource-header_filters__"], [class*="subscription_annualLegacy__"], [class*="subscription_annualStatus__"]) {
+  color: var(--ap-text);
+  background-color: var(--ap-section);
+  border-color: var(--ap-line);
+}
+
+html [data-ap-identity="members"] :is([class*="resource-header_filters__"] :is(input, select), [class*="members_field__"] :is(input, textarea),
+  [class*="protection_page__"] :is(input:not([type="checkbox"]), select), [data-ap-integration-guide] input) {
+  background-color: var(--ap-surface);
+  border-color: var(--ap-member-control-edge);
+  color: var(--ap-text);
+}
+
+html [data-ap-identity="members"] :is([class*="resource-header_searchInput__"] svg, [data-ap-integration-guide] [class*="mcp-setup_hint__"],
+  [data-ap-integration-guide] [class*="mcp-setup_feedback__"]) {
+  color: var(--ap-muted);
+}
+
+html html [data-ap-identity="members"] [data-ap-integration-guide] {
+  color-scheme: inherit;
+  background-image: linear-gradient(145deg, var(--ap-surface), var(--ap-section) 67%);
+}
+
+html [data-ap-identity="members"] [data-ap-integration-guide] :is([class*="mcp-setup_eyebrow__"], [class*="mcp-setup_address__"] button),
+html [data-ap-identity="members"] [class*="protection_page__"] a {
+  color: var(--ap-accent);
+}
+
+html [data-ap-identity="members"] [class*="admin-mode-switcher_switcher__"][data-surface="user"] {
+  background-color: var(--ap-section);
+  border-color: var(--ap-line);
+  color: var(--ap-text);
+}
+
+html [data-ap-identity="members"] [class*="admin-mode-switcher_options__"] {
+  background-color: var(--ap-frost);
+}
+
+html [data-ap-identity="members"] [class*="admin-mode-switcher_options__"] :is(a:hover, [aria-current="page"]) {
+  background-color: var(--ap-surface);
+  color: var(--ap-text);
 }
