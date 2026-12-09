@@ -53,7 +53,7 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   const hero = active.slice(active.indexOf('id="inicio"'), active.indexOf('id="comunidade"'));
   assert.match(hero, /href="#plano-anual">Ver plano anual<\/a>/);
   assert.match(hero, /data-ap-button="primary"[^>]*>Criar conta gratuita/);
-  assert.match(hero, /Uma comunidade para aprender, criar e conviver com IA e com quem constrói\./);
+  assert.match(hero, /Uma comunidade para aprender, criar e conviver com quem constrói com IA<\/h1>/);
   assert.doesNotMatch(hero, /Sem cartão|10 consultas|Na Apogee, você conhece gente|primeiro deploy|primeiro prompt/i);
   assert.ok(hero.indexOf("Criar conta gratuita") < hero.indexOf("Ver plano anual"));
   const photos = [...hero.matchAll(/src="(\/media\/community\/workshop-[a-z]+\.webp)"/g)].map(match => match[1]);

@@ -52,7 +52,7 @@ export function CommunitySalesPage({
           <section id="inicio" className={styles.hero} aria-labelledby="community-title">
             <div className={`${styles.wrap} ${styles.heroLayout}`}>
               <div className={styles.heroCopy}>
-                <h1 id="community-title">Uma comunidade para aprender, criar e conviver com IA e com quem constrói.</h1>
+                <h1 id="community-title">Uma comunidade para aprender, criar e conviver com quem constrói com IA</h1>
                 <div className={styles.heroActions}>
                   {subscribed ? (
                     <Link data-ap-button="primary" href="/membros" prefetch={false}>
