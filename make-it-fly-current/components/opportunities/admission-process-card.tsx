@@ -10,8 +10,9 @@ import { publicOpportunityPath } from "@/lib/opportunities/discovery";
 import type { StudentOpportunity } from "@/lib/opportunities/types";
 import { ShareButton } from "@/components/site/share-button";
 
-export function AdmissionProcessCard({ group, management = false, detailHref, publicCatalogue = false }: {
+export function AdmissionProcessCard({ group, anchorId, management = false, detailHref, publicCatalogue = false }: {
   group: AdmissionGroup;
+  anchorId?: string;
   management?: boolean;
   detailHref?: (course: StudentOpportunity) => string;
   publicCatalogue?: boolean;
@@ -19,11 +20,12 @@ export function AdmissionProcessCard({ group, management = false, detailHref, pu
   const first = group.courses[0];
   const sharedWindow = group.courses.every((course) => course.deadline === first.deadline && course.deadlineAt === first.deadlineAt && course.opportunityStatus === first.opportunityStatus);
   const sharedUrl = group.courses.every((course) => course.officialUrl === first.officialUrl);
-  return <article data-ap-card="" className={styles.card}>
+  const titleId = anchorId ? "title-" + anchorId : undefined;
+  return <article data-ap-card="" id={anchorId} tabIndex={anchorId ? -1 : undefined} aria-labelledby={titleId} className={styles.card}>
     <div className={styles.cardTopline}><span className={styles.kind}>Ingresso por vestibular{sharedWindow && first.opportunityStatus === "upcoming" ? " · Em breve" : ""}</span></div>
     <div className={styles.cardMain}>
       <p className={styles.organization}>{interfaceText(first.organization)}</p>
-      <h3>{interfaceText(group.title)}</h3>
+      <h3 id={titleId}>{interfaceText(group.title)}</h3>
       <p className={styles.summary}>Um processo seletivo · {group.courses.length} {group.courses.length === 1 ? "opção de curso corresponde" : "opções de curso correspondem"} aos filtros.</p>
     </div>
     <p className={styles.coursePreview}>{[...new Set(group.courses.map(course => interfaceText(course.title).split(/ [\u2013\u2014-] /)[0]))].slice(0, 4).join(" · ")}{group.courses.length > 4 ? " e outros." : ""}</p>

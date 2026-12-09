@@ -845,6 +845,8 @@
   white-space: normal;
 }
 .card .detailButton:hover { border-color: var(--radar-card-accent); }
+.card[id] { scroll-margin-block-start: 5rem; }
+.card[id]:focus-visible,
 .card :is(a, button, summary, input):focus-visible, .board .card :is(a, button, summary, input):focus-visible { outline: 3px solid var(--radar-card-accent); outline-offset: 4px; }
 .card .detailButton svg { flex-shrink: 0; }
 

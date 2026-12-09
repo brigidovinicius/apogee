@@ -37,7 +37,7 @@ test("highlights rotate across Brazilian days, remain stable within a day and pr
     assert.equal(rankOpportunities([...options, prize], logic.EMPTY_OPPORTUNITY_FILTERS, day)[0], prize);
   }
 });
-const html = catalogue => renderToStaticMarkup(React.createElement(OpportunitiesBoard, { opportunities: catalogue.opportunities, catalogue, editorialFeed: true })).replace(/<!--.*?-->/g, "");
+const html = (catalogue, publicCatalogue = false) => renderToStaticMarkup(React.createElement(OpportunitiesBoard, { opportunities: catalogue.opportunities, catalogue, editorialFeed: true, publicCatalogue })).replace(/<!--.*?-->/g, "");
 
 test("A/C: default, Todas, search, geography and education never opt into vestibular; removing it restores feed", () => {
   for (const params of ["", "categoria=Todas", "busca=Quimica", "uf=SC&cidade=Gaspar", "formacao=Ensino+médio", "modalidade=Curso", "categoria=formacao"]) {
@@ -94,6 +94,27 @@ test("pagination groups before slicing, limits serialized records, clamps pages 
   }
   const courses = Array.from({ length: 59 }, (_, i) => exam(`curso-${i}`));
   assert.equal(page("categoria=vestibular", courses).total, 1);
+});
+
+test("public detail links identify the exact individual or admission card", () => {
+  const grouped = ["course-one", "course-two"].map(id => exam(id, {
+    admissionProcess: { id: "Ingresso 2027.1", title: "Ingresso IFSC" },
+  }));
+  query = "localizacao=off&origem=para-voce&cartao=opportunity:stale";
+  try {
+    const markup = html(page(query, [item("event-one")]), true);
+    assert.match(markup, /<article[^>]+id="radar-card-opportunity%3Aevent-one"[^>]+tabindex="-1"[^>]+aria-labelledby="title-radar-card-opportunity%3Aevent-one"/);
+    assert.match(markup, /event-one--event-one\?localizacao=off&amp;cartao=opportunity%3Aevent-one/);
+    query += "&categoria=vestibular";
+    const admissions = html(page(query, grouped), true);
+    assert.match(admissions, /<article[^>]+id="radar-card-admission%3AIngresso%202027.1"/);
+    for (const id of ["course-one", "course-two"]) {
+      assert.ok(admissions.includes(id + "?categoria=vestibular&amp;localizacao=off&amp;cartao=admission%3AIngresso+2027.1"));
+    }
+    assert.doesNotMatch(markup, /origem=para-voce|opportunity%3Astale/);
+  } finally {
+    query = "";
+  }
 });
 
 test("ranking diversifies organizations within nature tiers and cash never promotes formal admissions", () => {

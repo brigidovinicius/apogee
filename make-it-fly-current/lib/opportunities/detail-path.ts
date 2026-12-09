@@ -2,8 +2,27 @@ import { calendarReturnPath } from './calendar-navigation';
 import { radarCatalogueQuery } from './navigation';
 import { RADAR_FOR_YOU } from './radar-preferences';
 
+export const radarCardPrefix = "radar-card-";
+
+export function radarCardId(entryId: string | null) {
+  if (!entryId || !/^(?:opportunity|admission):[^\p{Cc}\p{Cs}]{1,240}$/u.test(entryId)) return;
+  return radarCardPrefix + encodeURIComponent(entryId);
+}
+
+export function radarCatalogueDetailQuery(params: URLSearchParams) {
+  const query = new URLSearchParams(radarCatalogueQuery(params));
+  const entryId = params.get("cartao");
+  if (entryId && radarCardId(entryId)) query.set("cartao", entryId);
+  return query.size ? "?" + query : "";
+}
+
+export function radarCatalogueReturnPath(path: "/oportunidades" | "/membros/oportunidades", params: URLSearchParams) {
+  const target = radarCardId(params.get("cartao")) ?? "mural-title";
+  return path + radarCatalogueQuery(params) + "#" + encodeURIComponent(target);
+}
+
 export function radarDetailQuery(params: URLSearchParams) {
-  return params.get("origem") === "para-voce" ? "?origem=para-voce" : radarCatalogueQuery(params);
+  return params.get("origem") === "para-voce" ? "?origem=para-voce" : radarCatalogueDetailQuery(params);
 }
 
 export function opportunityDetailPath(id: string, params = new URLSearchParams()) {

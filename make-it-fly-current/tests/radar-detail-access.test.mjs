@@ -124,6 +124,18 @@ test("first navigation explains the free consultation and preserves the filtered
   assert.doesNotMatch(opened, /Usar consulta gratuita|Abrindo detalhes/);
 });
 
+test("the free detail returns to its exact card before and after opening", async () => {
+  const { load } = fixture();
+  const Page = load("app/membros/oportunidades/[id]/page.tsx").default;
+  const filters = { busca: "Evento", categoria: "eventos", pagina: "2", cartao: "opportunity:radar-first" };
+  const props = { params: Promise.resolve({ id: first.id }), searchParams: Promise.resolve(filters) };
+  const expectedReturn = /href="\/membros\/oportunidades\?categoria=eventos&amp;busca=Evento&amp;pagina=2#radar-card-opportunity%253Aradar-first"/;
+  assert.match(renderToStaticMarkup(await Page(props)), expectedReturn);
+  const { openFreeOpportunity } = load("app/membros/oportunidades/[id]/actions.ts");
+  await assert.rejects(openFreeOpportunity(first.id, new URLSearchParams(filters).toString()), /REDIRECT:.*cartao=opportunity%3Aradar-first$/);
+  assert.match(renderToStaticMarkup(await Page(props)), expectedReturn);
+});
+
 test("a blocked detail presents the community and never starts a checkout", async () => {
   const { state, load } = fixture();
   state.selected = first.id;
@@ -167,6 +179,8 @@ test("checkout return destination rejects external, unrelated, malformed and nes
   for (const input of [null, ["x"], "https://evil.test", "//evil.test", "/membros/perfil", "/membros/oportunidades/../perfil", "/membros/oportunidades/a?next=evil", "/membros/oportunidades/a/b", "/membros/oportunidades/%2f%2fevil.test"]) assert.equal(radarDetailReturnPath(input), expected);
   assert.equal(radarDetailReturnPath("/membros/oportunidades/radar-first"), "/membros/oportunidades/radar-first");
   assert.equal(radarDetailReturnPath("/membros/oportunidades/radar-first?busca=IA&token=secret&pagina=2"), "/membros/oportunidades/radar-first?busca=IA&pagina=2");
+  assert.equal(radarDetailReturnPath("/membros/oportunidades/radar-first?cartao=admission%3AIFSC"), "/membros/oportunidades/radar-first?cartao=admission%3AIFSC");
+  assert.equal(radarDetailReturnPath("/membros/oportunidades/radar-first?busca=IA&cartao=//evil.test"), "/membros/oportunidades/radar-first?busca=IA");
 });
 
 test("paid details show the calendar controls with active Radar access", async () => {

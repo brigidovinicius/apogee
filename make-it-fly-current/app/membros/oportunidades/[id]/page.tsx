@@ -5,9 +5,8 @@ import { formatCalendarDate } from "@/components/opportunities/calendar-list";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { OpportunityCard } from "@/components/opportunities/opportunities-board";
 import { MonthlyQuota } from "@/components/community/radar-quota";
-import { memberRadarPath } from "@/lib/opportunities/navigation";
 import { radarOpportunityDetail } from "@/lib/opportunities/detail-access";
-import { opportunityDetailPath, radarDetailQuery } from "@/lib/opportunities/detail-path";
+import { opportunityDetailPath, radarCatalogueReturnPath, radarDetailQuery } from "@/lib/opportunities/detail-path";
 import { RADAR_FOR_YOU } from "@/lib/opportunities/radar-preferences";
 import { openFreeOpportunity } from "./actions";
 import styles from "@/components/members/members.module.css";
@@ -34,7 +33,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: {
     <div className={styles.opportunityDetail}>
       <p>{query.get("origem") === "para-voce"
         ? <Link href={RADAR_FOR_YOU}>← Voltar ao Radar</Link>
-        : <a href={`${memberRadarPath(query)}#mural-title`}>← Voltar ao Radar</a>}</p>
+        : <a href={radarCatalogueReturnPath("/membros/oportunidades", query)}>← Voltar ao Radar</a>}</p>
       <h1 className={styles.title}>{result.title}</h1>
       {result.quota ? <MonthlyQuota quota={result.quota} area="Radar" next={detailPath} /> : null}
       {result.opportunity ? <>

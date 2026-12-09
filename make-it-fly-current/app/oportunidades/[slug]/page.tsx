@@ -3,8 +3,7 @@ import { cache } from "react";
 import { listRadarOpportunities } from "@/lib/opportunities/radar-client";
 import { opportunityCardData } from "@/lib/opportunities/card-data";
 import { publicOpportunityPath, displayOpportunityTitle } from "@/lib/opportunities/discovery";
-import { radarCatalogueQuery } from "@/lib/opportunities/navigation";
-import { opportunityDetailPath } from "@/lib/opportunities/detail-path";
+import { opportunityDetailPath, radarCatalogueDetailQuery, radarCatalogueReturnPath } from "@/lib/opportunities/detail-path";
 import { OpportunityCard } from "@/components/opportunities/opportunities-board";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -30,15 +29,15 @@ export default async function PreviewPage({ params, searchParams }: Props) {
   for (const [key, value] of Object.entries(await searchParams)) {
     if (typeof value === "string") filters.set(key, value);
   }
-  const query = radarCatalogueQuery(filters);
+  const query = radarCatalogueDetailQuery(filters);
   if (canonical !== `/oportunidades/${slug}`) permanentRedirect(canonical + query);
-  const detailPath = opportunityDetailPath(item.id, filters);
+  const detailPath = opportunityDetailPath(item.id, new URLSearchParams(query));
 
   return <div className={styles.page}>
     <SiteHeader current="opportunities" adaptive tone="light" memberHref={`/membros/entrar?next=${encodeURIComponent(detailPath)}`} />
     <main id="experiencia" className={styles.main} tabIndex={-1}>
       <div className={`${styles.hero} ${styles.previewHero}`}>
-        <a href={`/oportunidades${query}#mural-title`}>← Voltar ao Radar</a>
+        <a href={radarCatalogueReturnPath("/oportunidades", filters)}>← Voltar ao Radar</a>
         <h1>{displayOpportunityTitle(item.title)}</h1>
         <p>Entre na Apogee para consultar requisitos e o link oficial.</p>
       </div>

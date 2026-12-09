@@ -6,7 +6,7 @@ import { CalendarSaveProvider, SaveOpportunityButton } from "./save-opportunity"
 import type { CalendarSaveState } from "@/lib/opportunities/calendar-save-types";
 import { AREAS, displayOpportunityTitle, publicOpportunityPath } from "@/lib/opportunities/discovery";
 import { radarCatalogueQuery, radarLocationOptOut } from "@/lib/opportunities/navigation";
-import { opportunityDetailPath } from "@/lib/opportunities/detail-path";
+import { opportunityDetailPath, radarCardId, radarCardPrefix, radarCatalogueDetailQuery } from "@/lib/opportunities/detail-path";
 import { employmentExperienceSummary } from "@/lib/opportunities/employment-experience";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { OpportunityBenefits, OpportunityCosts } from "./opportunity-financials";
@@ -69,11 +69,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   const pathname = usePathname();
   const memberControls = pathname === "/membros/oportunidades";
   const searchParams = useSearchParams();
-  const catalogueParams = new URLSearchParams(searchParams.toString());
-  const catalogueQuery = publicCatalogue ? radarCatalogueQuery(catalogueParams) : "";
-  const detailHref = (item: StudentOpportunity) => publicCatalogue
-    ? publicOpportunityPath(item) + catalogueQuery
-    : opportunityDetailPath(item.id, management ? undefined : catalogueParams);
+  const linkToCard = !management && (publicCatalogue || memberControls);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [updating, startTransition] = useTransition();
   const [visibleLimit, setVisibleLimit] = useState(24);
@@ -104,6 +100,18 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     }
     lastSubmittedValue.current = null;
   }, [appliedQuery]);
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!linkToCard || !hash.startsWith("#" + radarCardPrefix)) return;
+    // Decode the fragment just as the browser does for fragment navigation.
+    const targetId = new URLSearchParams("id=" + hash.slice(1)).get("id") ?? "";
+    const target = document.getElementById(targetId) ?? document.getElementById("mural-title");
+    if (target && (document.activeElement === document.body || document.activeElement === target)) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [linkToCard]);
 
   const visible = useMemo(
     () => catalogue ? opportunities : filterOpportunities(opportunities, filters, today, editorialFeed, management, initialNow, management),
@@ -207,10 +215,22 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     </div>
   </>;
 
-  const cards = entries.slice(0, visibleLimit).map((entry) => entry.type === "admission"
-    ? <AdmissionProcessCard key={entry.id} group={entry.group} management={management} detailHref={detailHref} publicCatalogue={publicCatalogue} />
-    : <OpportunityCard key={entry.id} opportunity={entry.opportunity} management={management}
-        detailHref={detailHref(entry.opportunity)} detailLabel={publicCatalogue ? "Ver resumo" : undefined} inMembers={memberControls} />);
+  const cards = entries.slice(0, visibleLimit).map((entry) => {
+    const anchorId = linkToCard ? radarCardId(entry.id) : undefined;
+    const params = new URLSearchParams(management ? undefined : searchParams.toString());
+    if (linkToCard) {
+      params.delete("origem");
+      params.delete("cartao");
+      if (anchorId) params.set("cartao", entry.id);
+    }
+    const detailHref = (item: StudentOpportunity) => publicCatalogue
+      ? publicOpportunityPath(item) + radarCatalogueDetailQuery(params)
+      : opportunityDetailPath(item.id, params);
+    return entry.type === "admission"
+      ? <AdmissionProcessCard key={entry.id} group={entry.group} anchorId={anchorId} management={management} detailHref={detailHref} publicCatalogue={publicCatalogue} />
+      : <OpportunityCard key={entry.id} opportunity={entry.opportunity} anchorId={anchorId} management={management}
+          detailHref={detailHref(entry.opportunity)} detailLabel={publicCatalogue ? "Ver resumo" : undefined} inMembers={memberControls} />;
+  });
 
   return (
     <section data-ap-radar-board={management ? undefined : ""} className={memberControls ? `${styles.board} ${styles.memberBoard}` : styles.board} data-public-catalogue={publicCatalogue || undefined} aria-labelledby="mural-title">
@@ -463,8 +483,9 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   );
 }
 
-export function OpportunityCard({ opportunity, management = false, detailed = management, detailHref, detailLabel = "Ver detalhes", showTitle = true, recommendation, inMembers = false }: {
+export function OpportunityCard({ opportunity, anchorId, management = false, detailed = management, detailHref, detailLabel = "Ver detalhes", showTitle = true, recommendation, inMembers = false }: {
   opportunity: StudentOpportunity;
+  anchorId?: string;
   management?: boolean;
   detailed?: boolean;
   detailHref?: string;
@@ -474,15 +495,16 @@ export function OpportunityCard({ opportunity, management = false, detailed = ma
   inMembers?: boolean;
 }) {
   const actionLabel = detailed ? "Ver página oficial e inscrição" : detailLabel;
+  const titleId = anchorId && showTitle ? "title-" + anchorId : undefined;
   return (
-    <article data-ap-card="" className={`${styles.card} ${detailed ? styles.detailedCard : ""}`}>
+    <article data-ap-card="" id={anchorId} tabIndex={anchorId ? -1 : undefined} aria-labelledby={titleId} className={`${styles.card} ${detailed ? styles.detailedCard : ""}`}>
       <div className={styles.cardTopline}>
         <span className={styles.kind}>{OPPORTUNITY_CATEGORIES.find(category => category.id === primaryOpportunityCategory(opportunity))?.label ?? opportunity.kind}{opportunity.opportunityStatus === "upcoming" ? " · Em breve" : ""}</span>
         <span>{opportunity.kind === "Emprego" ? "Emprego" : opportunity.level}</span>
       </div>
       <div className={styles.cardMain}>
         <p className={styles.organization} title={interfaceText(opportunity.organization)}>{interfaceText(opportunity.organization)}</p>
-        {showTitle && <h3>{interfaceText(displayOpportunityTitle(opportunity.title))}</h3>}
+        {showTitle && <h3 id={titleId}>{interfaceText(displayOpportunityTitle(opportunity.title))}</h3>}
         {recommendation}
         <OpportunityBenefits opportunity={opportunity} />
         {detailed && <p className={styles.summary}>{interfaceText(opportunity.summary)}</p>}
