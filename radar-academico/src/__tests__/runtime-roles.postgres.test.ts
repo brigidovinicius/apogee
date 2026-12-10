@@ -364,3 +364,70 @@ suite("rediscovery rechecks semantic blocks at most daily without restarting exh
     expect(await withAdminTransaction(client => requeueDiscoveryLeads(client, { leadId: leadIds[0], reason: "manual_recheck" }))).toBe(0);
   });
 });
+
+suite("delegated publication authorizes only the dedicated token and replays the same catalogue decision", async () => {
+  const token = "synthetic-publication-token-for-local-test";
+  const oldToken = "synthetic-catalogue-admin-token-for-local-test";
+  vi.stubEnv("RADAR_ACADEMICO_PUBLICATION_API_TOKEN", token);
+  vi.stubEnv("RADAR_ACADEMICO_ADMIN_API_TOKEN", oldToken);
+  vi.stubEnv("DATABASE_EDITOR_URL", connection("radar_editor"));
+  vi.stubEnv("DATABASE_READER_URL", connection("radar_reader"));
+  vi.stubEnv("DATABASE_POOL_MAX", "2");
+  vi.resetModules();
+  const bridge = await import("@/app/api/internal/editorial/publication/route");
+  const catalogue = await import("@/app/api/internal/editorial/opportunities/route");
+  const input = {
+    id: null, version: null, actor: "apogee:test-publisher",
+    title: "Ficha delegada de teste", institution: "Instituto", officialSourceId: "security-test",
+    officialUrl: "https://example.edu.br/delegated-publication", benefitType: "research_scholarship",
+    applicantType: "mixed", applicationRoute: "direct_application", opportunityStatus: "open",
+    deadlinePrecision: "date_only", deadlineAt: "2099-12-31", eventStartsAt: "",
+    stateCode: "", cityName: "", requirementsText: "Estudantes", amountText: "",
+    evidenceExcerpt: "Inscrições abertas até 31 de dezembro de 2099.",
+    isCourse: false, nationallyEligible: false, categories: ["bolsas"], discovery: { areas: [], editions: [] },
+  };
+  const publish = (requestId: string, fields: object = input, key = token) =>
+    bridge.POST(new Request("http://radar-academico:3000/api/internal/editorial/publication", {
+      method: "POST", body: JSON.stringify(fields),
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": requestId },
+    }));
+  const requestId = randomUUID();
+  expect((await publish(requestId, input, oldToken)).status).toBe(401);
+  expect((await catalogue.GET(new Request("http://radar-academico:3000/api/internal/editorial/opportunities", {
+    headers: { Authorization: `Bearer ${token}` },
+  }))).status).toBe(401);
+  expect((await publish(requestId, { ...input, action: "delete" })).status).toBe(400);
+
+  const [created, repeated] = await Promise.all([publish(requestId), publish(requestId)]);
+  expect([created.status, repeated.status]).toEqual([200, 200]);
+  const receipt = await created.json();
+  expect(receipt).toEqual({ requestId, status: "applied", id: expect.any(String) });
+  expect(await repeated.json()).toEqual(receipt);
+  const conflict = await publish(requestId, { ...input, title: "Solicitação diferente" });
+  expect(conflict.status).toBe(409);
+  expect(await conflict.json()).toMatchObject({ status: "request_conflict" });
+  const [base] = (await admin.query("select version, title from opportunities where id=$1", [receipt.id])).rows;
+  expect(base).toMatchObject({ title: input.title });
+  const { queryPublic } = await import("@/lib/db/client");
+  expect((await queryPublic("select title from opportunities where id=$1", [receipt.id])).rows).toEqual([{ title: input.title }]);
+  expect((await admin.query("select count(*)::int as count from opportunity_management_events where opportunity_id=$1", [receipt.id])).rows[0].count).toBe(1);
+
+  const editId = randomUUID();
+  const edit = { ...input, id: receipt.id, version: base.version, title: "Ficha revisada por publicação delegada" };
+  expect((await publish(editId, edit)).status).toBe(200);
+  expect((await publish(editId, edit)).status).toBe(200);
+  const staleId = randomUUID();
+  for (let repeat = 0; repeat < 2; repeat += 1) {
+    const stale = await publish(staleId, edit);
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toEqual({ requestId: staleId, status: "rejected", reason: "stale" });
+  }
+  expect((await admin.query("select version, title from opportunities where id=$1", [receipt.id])).rows)
+    .toEqual([{ version: base.version + 1, title: edit.title }]);
+  expect((await admin.query("select count(*)::int as count from opportunity_management_events where opportunity_id=$1", [receipt.id])).rows[0].count).toBe(2);
+  expect((await admin.query("select response_code from radar_editorial_publication_receipt order by response_code")).rows)
+    .toEqual([{ response_code: 200 }, { response_code: 200 }, { response_code: 409 }]);
+  expect((await editor.query("select request_id from radar_editorial_publication_receipt")).rows).toEqual([]);
+  await expect(editor.query("delete from radar_editorial_publication_receipt")).rejects.toMatchObject({ code: "42501" });
+  await expect(reader.query("select request_id from radar_editorial_publication_receipt")).rejects.toMatchObject({ code: "42501" });
+});
