@@ -16,7 +16,7 @@ export const tracks = {
     tasks: [
       ["avaliar", "Avaliar domínio e VPS", "Confira os planos e a renovação do domínio antes de decidir."],
       ["ssh", "Preparar acesso ao servidor", "Use SSH com chaves e confirme que a conta de deploy consegue entrar."],
-      ["compose", "Versionar e preparar a aplicação", "Use Git e GitHub, Docker Engine e Docker Compose. Inclua PostgreSQL se o projeto guardar dados persistentes."],
+      ["compose", "Preparar a aplicação na VPS", "Confira a versão do código com git log -1. Configure as variáveis de ambiente no servidor e suba a aplicação com Docker Compose. Inclua PostgreSQL se precisar guardar dados."],
       ["dns", "Apontar o domínio para o servidor", "Crie o registro DNS no provedor do domínio ou na Cloudflare."],
       ["https", "Configurar o Caddy", "Encaminhe o tráfego para a aplicação e confira HTTPS no navegador."],
     ],
@@ -92,6 +92,7 @@ export const resources = [
   ["hPanel", "Abrir o painel da Hostinger", "https://hpanel.hostinger.com/"],
   ["Ubuntu Server LTS", "Baixar o sistema do servidor", "https://ubuntu.com/download/server"],
   ["Git", "Baixar o Git", "https://git-scm.com/downloads/"],
+  ["GitHub", "Enviar um projeto local para o GitHub", "https://docs.github.com/pt/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github"],
   ["GitHub", "Criar um novo repositório", "https://docs.github.com/pt/repositories/creating-and-managing-repositories/creating-a-new-repository"],
   ["SSH", "Configurar o OpenSSH no Ubuntu", "https://ubuntu.com/server/docs/how-to/security/openssh-server/"],
   ["Docker Engine", "Instalar no Ubuntu", "https://docs.docker.com/engine/install/ubuntu/"],

@@ -41,7 +41,15 @@ test("the learning page requires a session and shows the guide only for its publ
   assert.doesNotMatch(html, /Em breve|Um primeiro resultado com IA|name="activityId"|Conhecer a assinatura anual/);
   activity = { id: "ab4bc7a8-e19f-45bf-9848-bdf3b909cf09", name: "3. Confira e decida o próximo passo", completed: true };
   const published = renderToStaticMarkup(await LearningPage());
-  assert.match(published, /Confira e decida o próximo passo/);
+  assert.match(published, /<h2>3\. Tudo que você precisa pra iniciar com um projeto com IA<\/h2>/);
+  assert.doesNotMatch(published, /Confira e decida o próximo passo/);
+  assert.match(published, /Módulo 1 · PRD/);
+  assert.match(published, /Módulo 2 · Infraestrutura web/);
+  assert.match(published, /href="\/membros\/trilha\/primeiro-deploy#infraestrutura"/);
+  activity = { ...activity, name: "Outro título editorial", completed: false };
+  const revised = renderToStaticMarkup(await LearningPage());
+  assert.match(revised, /Outro título editorial/);
+  assert.doesNotMatch(revised, /Atividade concluída/);
   assert.ok(published.includes(`id="atividade-${activity.id}"`));
   assert.match(published, /href="\/membros\/trilha\/primeiro-deploy"/);
   assert.match(published, /Atividade concluída/);

@@ -50,6 +50,23 @@ const makeLayout = (color = "#b9d3ee", extra = "") => `<!doctype html><html><hea
   <script src="https://example.invalid/tracker.js"></script>
   </body></html>`;
 
+test("the bundled and synced guides share two modules, Git setup and the PRD handoff", () => {
+  for (const layout of [undefined, readGuideLayout(makeLayout())]) {
+    const html = spacesheepDocument(undefined, layout);
+    const navigation = html.match(/<div class="guide-modules">([\s\S]*?)<\/div>/)?.[1];
+    assert.ok(navigation);
+    assert.equal(navigation.match(/<a /g)?.length, 2);
+    assert.match(navigation, /href="#primeira-versao" aria-current="step">Módulo 1 · PRD/);
+    assert.match(navigation, /href="#infraestrutura">Módulo 2 · Infraestrutura web/);
+    assert.match(html, /href="#infraestrutura">Avançar para infraestrutura web/);
+    assert.match(html, /git init -b main/);
+    assert.match(html, /git remote add origin URL_DO_REPOSITORIO/);
+    assert.match(html, /href="#valide-entrega" class="toc-link"/);
+    assert.match(html, /href="#catalogo" class="toc-link"/);
+    assert.doesNotMatch(html, /href="#(?:primeira-versao|infraestrutura)" class="toc-link"/);
+  }
+});
+
 test("renders the source order, styles, and new sections with only Apogee's interactive controls", () => {
   const source = makeLayout("#07182d", `<section class="comparison" style="padding: 2rem">
     <h2>Custos &amp; autonomia</h2><details><summary>Exemplo</summary><p>Compare os custos.</p></details>

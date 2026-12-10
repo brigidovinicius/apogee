@@ -670,7 +670,20 @@
     .hero-lead { max-width: 49ch; color: var(--ap-light-blue); }
 
     .toc-bar { position: static; }
-    .toc-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; overflow: visible; white-space: normal; }
+    .guide-modules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding-block: .75rem; }
+    .guide-modules a {
+      display: flex; align-items: center; min-height: 44px; padding: .65rem .8rem;
+      font-size: 1rem; line-height: 1.35; font-weight: 600; color: var(--ap-muted);
+      text-decoration: none; border-radius: .65rem;
+    }
+    .guide-modules a:hover { text-decoration: underline; }
+    .module-next a { text-decoration: none; }
+    .guide-modules a[aria-current] { color: var(--ap-heading); background: var(--ap-surface-hover); }
+    .toc-list { display: flex; flex-wrap: wrap; gap: .4rem; overflow: visible; white-space: normal; border-top: 1px solid var(--ap-border); }
+    .git-steps { display: grid; gap: .8rem; padding-inline-start: 1.25rem; }
+    .git-steps li { min-width: 0; }
+    .git-steps .code-block { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .module-next { margin-block-start: 1.5rem; }
     .toc-link { display: flex; min-height: 44px; padding: .4rem .65rem; align-items: center; }
     .section-num { text-transform: none; letter-spacing: normal; }
     .card, .prompt-card, .resource-card { box-shadow: none; }
@@ -687,7 +700,7 @@
     .manual-copy, .prompt-text, .code-block, .preview-box { overflow-wrap: anywhere; }
 
     @media (max-width: 38rem) {
-      .toc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-modules { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
       .track-tabs { display: grid; gap: .45rem; border: 0; }
       .track-btn { border-radius: .5rem; text-align: left; white-space: normal; }
       .prompt-header { align-items: flex-start; }
@@ -705,7 +718,7 @@
       <!-- WIDGET:BRAND --><img class="hero-logo" src="@@APOGEE_LOGO@@" alt="Apogee"><!-- /WIDGET:BRAND -->
       <h1>Do primeiro prompt ao primeiro deploy</h1>
       <p class="hero-lead"><!-- GUIDE:HERO_LEAD -->
-        Um guia prático para usar IA em dois pontos de partida: iniciar um projeto web com uma jornada pequena testada no próprio computador ou adequar um projeto existente, registrando o que já funciona e testando só a mudança.
+        Comece pelo PRD para definir a primeira entrega. Se já tem um plano, vá direto para a infraestrutura web e prepare o projeto para os testes.
       <!-- /GUIDE:HERO_LEAD --></p>
     </div>
   </header>
@@ -713,11 +726,13 @@
   <!-- Sticky In-page Navigation -->
   <!-- WIDGET:CONTENTS --><nav class="toc-bar" aria-label="Sumário da trilha">
     <div class="container">
-      <ul class="toc-list">
-        <li><a href="#primeira-versao" class="toc-link">1. Primeira versão</a></li>
-        <li><a href="#infraestrutura" class="toc-link">2. Infraestrutura</a></li>
-        <li><a href="#valide-entrega" class="toc-link">3. Validação</a></li>
-        <li><a href="#catalogo" class="toc-link">Catálogo Oficial</a></li>
+      <div class="guide-modules">
+        <a href="#primeira-versao" aria-current="step">Módulo 1 · PRD</a>
+        <a href="#infraestrutura">Módulo 2 · Infraestrutura web</a>
+      </div>
+      <ul class="toc-list" hidden>
+        <li><a href="#valide-entrega" class="toc-link">Validação</a></li>
+        <li><a href="#catalogo" class="toc-link">Catálogo oficial</a></li>
       </ul>
     </div>
   </nav><!-- /WIDGET:CONTENTS -->
@@ -794,6 +809,9 @@ Preencha o formulário acima para gerar a especificação...
 ## 4. Dados Necessários
 ...</div>
           </div>
+        </div>
+        <div class="module-next">
+          <a class="btn btn-primary" href="#infraestrutura">Avançar para infraestrutura web</a>
         </div><!-- /WIDGET:PRD -->
       </div>
     </section>
@@ -803,7 +821,38 @@ Preencha o formulário acima para gerar a especificação...
       <div class="container">
         <span class="section-num">Etapa 02</span>
         <h2><!-- GUIDE:INFRA_TITLE -->Escolha o caminho de infraestrutura<!-- /GUIDE:INFRA_TITLE --></h2>
-        <!-- WIDGET:INFRA_INTRO --><p>Onde seu aplicativo vai rodar? Escolha um percurso. As marcações valem enquanto esta página estiver aberta.<br><br><strong>Compare custo e autonomia</strong><span style="display:block;margin-top:12px;">1. <strong>Some o custo completo:</strong> renovação de domínio e servidor, backups, manutenção e migração.</span><span style="display:block;margin-top:12px;">2. <strong>Reaproveite recursos compatíveis:</strong> compare a conveniência de uma hospedagem gerenciada com a responsabilidade de cuidar de um servidor próprio.</span><span style="display:block;margin-top:12px;">3. <strong>Preserve a liberdade de mudar:</strong> mantenha controle do domínio e do repositório e documente a exportação e a restauração dos dados para poder trocar de fornecedor.</span>
+        <!-- WIDGET:INFRA_INTRO --><p>Comece salvando uma versão do projeto com Git. Depois, escolha entre testar no computador, preparar uma VPS (servidor virtual privado) ou usar um servidor que você já tem.</p>
+        <details>
+          <summary>Configurar o Git e conectar o projeto ao GitHub</summary>
+          <div class="details-body">
+            <ol class="git-steps">
+              <li><strong>Confira a pasta do projeto.</strong> Verifique se o Git está instalado e se a pasta já tem um repositório.
+                <pre class="code-block">git --version
+git status</pre>
+                Se for um projeto novo e a pasta ainda estiver fora de um repositório, execute <code>git init -b main</code>. Se já usa Git, mantenha o histórico e a branch da equipe.
+              </li>
+              <li><strong>Identifique seus commits.</strong> Substitua os exemplos pelo nome e e-mail que quer exibir no histórico deste projeto.
+                <pre class="code-block">git config user.name "Seu Nome"
+git config user.email "voce@example.com"</pre>
+              </li>
+              <li><strong>Revise os arquivos.</strong> Crie ou atualize o arquivo <code>.gitignore</code> para excluir <code>.env</code> e outros arquivos com segredos. Se baixou o PRD do módulo 1, retire dados privados e coloque o arquivo na pasta do projeto.
+                <pre class="code-block">git add .gitignore prd-apogee.md
+git diff --cached</pre>
+                Confira o que será salvo. Se estiver correto, registre a primeira versão.
+                <pre class="code-block">git commit -m "Documenta a primeira entrega"</pre>
+              </li>
+              <li><strong>Conecte o GitHub.</strong> Confira os destinos com <code>git remote -v</code>. Para um projeto novo, crie um repositório privado vazio no GitHub. Se ainda não houver um destino chamado <code>origin</code>, substitua <code>URL_DO_REPOSITORIO</code> pela URL que você copiou do GitHub.
+                <pre class="code-block">git remote add origin URL_DO_REPOSITORIO</pre>
+              </li>
+              <li><strong>Envie a primeira versão.</strong> Com a autenticação do GitHub configurada, envie a branch do repositório novo. Em projetos existentes, siga o fluxo da equipe.
+                <pre class="code-block">git push -u origin main</pre>
+                Confira no GitHub se o último commit e os arquivos são os esperados.
+              </li>
+            </ol>
+          </div>
+        </details>
+        <h3>Escolha onde testar o projeto</h3>
+        <p>Escolha um percurso. As marcações valem enquanto esta página estiver aberta.<br><br><strong>Compare custo e autonomia</strong><span style="display:block;margin-top:12px;">1. <strong>Some o custo completo:</strong> renovação de domínio e servidor, backups, manutenção e migração.</span><span style="display:block;margin-top:12px;">2. <strong>Reaproveite recursos compatíveis:</strong> compare a conveniência de uma hospedagem gerenciada com a responsabilidade de cuidar de um servidor próprio.</span><span style="display:block;margin-top:12px;">3. <strong>Preserve a liberdade de mudar:</strong> mantenha controle do domínio e do repositório e documente a exportação e a restauração dos dados para poder trocar de fornecedor.</span>
 </p><!-- /WIDGET:INFRA_INTRO -->
 
         <!-- Track Selector -->
@@ -1279,19 +1328,48 @@ ${d}
         });
       });
 
+      // Both the bundled guide and the editorial layout use the same module links.
+      // Keep the controls mounted so a round trip never clears the PRD or checklist.
+      const moduleLinks = document.querySelectorAll('.guide-modules a');
+      const contents = document.querySelector('.guide-modules + .toc-list');
+      const prd = document.getElementById('primeira-versao');
+      const infra = document.getElementById('infraestrutura');
+      const extraSections = Array.from(contents.querySelectorAll('.toc-link'), link => document.getElementById(link.hash.slice(1)));
+      function selectModule(first) {
+        prd.hidden = !first;
+        infra.hidden = first;
+        contents.hidden = first;
+        for (const section of extraSections) {
+          if (section && !prd.contains(section)) section.hidden = first;
+        }
+        for (const link of moduleLinks) {
+          if (link.hash === (first ? '#primeira-versao' : '#infraestrutura')) link.setAttribute('aria-current', 'step');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      for (const [section, label] of [[prd, 'Módulo 1 · PRD'], [infra, 'Módulo 2 · Infraestrutura web'], [document.getElementById('valide-entrega'), 'Testes do projeto']]) {
+        const number = section.querySelector('.section-num');
+        if (number) number.textContent = label;
+      }
+      selectModule(true);
+
       function jumpToSection(id, focus = false) {
         const section = document.getElementById(id);
         const title = section?.querySelector('h2, h3');
         if (!title) return;
+        selectModule(prd.contains(section));
         if (focus) {
           title.tabIndex = -1;
           title.focus({ preventScroll: true });
         }
-        notifyParent('apogee-guide:scroll', { offset: section.getBoundingClientRect().top, section: id });
+        const start = section === prd || section === infra ? contents.closest('nav') : section;
+        notifyParent('apogee-guide:scroll', { offset: start.getBoundingClientRect().top, section: id });
       }
 
-      document.querySelectorAll('.toc-link').forEach(link => {
+      document.querySelectorAll('a[href^="#"]').forEach(link => {
         link.addEventListener('click', event => {
+          const target = document.getElementById(link.hash.slice(1));
+          if (!target?.querySelector('h2, h3')) return;
           event.preventDefault();
           jumpToSection(link.hash.slice(1), true);
         });

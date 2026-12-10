@@ -13,7 +13,7 @@ export default async function MemberFirstDeployPage() {
 
   return <MemberWorkspace member={member} current="trilha">
     <FirstDeployMaterial backHref={`/membros/trilha#atividade-${activity.id}`} showCompletionLink>
-      <p>Marque a conclusão na Apogee quando tiver conferido a primeira jornada do seu projeto.</p>
+      <p>Depois dos dois módulos, confira se a primeira tarefa funciona como você definiu no PRD e marque a atividade como concluída.</p>
       <FirstDeployProgress completed={activity.completed} />
     </FirstDeployMaterial>
   </MemberWorkspace>;

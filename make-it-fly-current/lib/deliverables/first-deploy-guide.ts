@@ -8,4 +8,5 @@ export const FIRST_DEPLOY_GUIDE = {
   href: "/admin/trilha/primeiro-deploy",
   memberHref: "/membros/trilha/primeiro-deploy",
   title: "Do primeiro prompt ao primeiro deploy",
+  activityTitle: "3. Tudo que você precisa pra iniciar com um projeto com IA",
 } as const;

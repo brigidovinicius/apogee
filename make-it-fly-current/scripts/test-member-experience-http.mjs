@@ -48,6 +48,9 @@ const firstDeployPath = "/membros/trilha/primeiro-deploy";
 async function trackActivity() {
   const html = clean(await page("/membros/trilha", /Do primeiro prompt ao primeiro deploy/));
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy"/);
+  assert.match(html, /href="\/membros\/trilha\/primeiro-deploy#infraestrutura"/);
+  assert.match(html, /Módulo 1 · PRD/);
+  assert.match(html, /Módulo 2 · Infraestrutura web/);
   assert.doesNotMatch(html, /data-locked-preview="trilha"|Um primeiro resultado com IA|Conhecer a assinatura anual/);
 }
 async function login(name) {
