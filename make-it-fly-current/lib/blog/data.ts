@@ -98,7 +98,9 @@ export async function removePostMedia(postId: number, mediaId: string) {
 
 export type BlogPostRow = typeof blogPost.$inferSelect;
 
-export async function savePost(input: {
+export type BlogWriteTransaction = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+export type BlogWriteInput = {
   id: number | null;
   revision: number | null;
   slug: string;
@@ -117,44 +119,50 @@ export async function savePost(input: {
   scheduledAt: Date | null;
   actorId: string;
   actorName: string;
-}): Promise<{ id: number; slug: string } | "conflict"> {
-  return getDb().transaction(async (tx) => {
-    // Match the worker lock order before touching a post or its review trigger.
-    const installed = await tx.execute(sql`select to_regclass('blog_worker.control') is not null as ready`);
-    if (installed[0]?.ready) await tx.execute(sql`select singleton from blog_worker.control where singleton=true for update`);
-    const now = new Date();
-    const current = input.id === null ? null : (await tx.select().from(blogPost).where(eq(blogPost.id, input.id)).limit(1))[0];
-    if (input.id !== null && (!current || current.revision !== input.revision)) return "conflict";
-    if (input.coverMediaId && (!current || !(await tx.select({ id: blogMedia.id }).from(blogMedia)
-      .where(and(eq(blogMedia.postId, current.id), eq(blogMedia.id, input.coverMediaId))).limit(1)).length)) return "conflict";
+  publishedAtOverride?: Date;
+};
 
-    let status: BlogStatus = current?.status ?? "draft";
-    let publishedAt = current?.publishedAt ?? null;
-    let scheduledAt = current?.scheduledAt ?? null;
-    if (input.intent === "publish") { status = "published"; publishedAt = now; scheduledAt = null; }
-    if (input.intent === "schedule") { status = "scheduled"; scheduledAt = input.scheduledAt; publishedAt = null; }
-    if (input.intent === "unpublish") { status = "draft"; publishedAt = null; scheduledAt = null; }
-    if (input.intent === "archive") { status = "archived"; publishedAt = null; scheduledAt = null; }
-    if (input.intent === "save" && status === "archived") status = "draft";
+export async function savePost(input: BlogWriteInput) {
+  return getDb().transaction((tx) => savePostInTransaction(tx, input));
+}
 
-    const fields = {
-      slug: input.slug, title: input.title, excerpt: input.excerpt, body: input.body.replace(/\r\n?/g, "\n"),
-      category: input.category, featured: input.featured, seoTitle: input.seoTitle,
-      seoDescription: input.seoDescription, focusKeyword: input.focusKeyword,
-      seoNoIndex: input.seoNoIndex, coverMediaId: input.coverMediaId, videoUrl: input.videoUrl,
-      status, publishedAt, scheduledAt, updatedAt: now,
-    };
-    const [post] = current
-      ? await tx.update(blogPost).set({ ...fields, revision: current.revision + 1 })
-        .where(and(eq(blogPost.id, current.id), eq(blogPost.revision, current.revision)))
-        .returning({ id: blogPost.id, slug: blogPost.slug })
-      : await tx.insert(blogPost).values({ ...fields, authorId: input.actorId, authorName: input.actorName })
-        .returning({ id: blogPost.id, slug: blogPost.slug });
-    if (!post) return "conflict";
-    await tx.insert(blogPostEvent).values({
-      postId: post.id, actorId: input.actorId, actorName: input.actorName,
-      action: input.intent === "save" ? (current ? "editado" : "criado") : input.intent,
-    });
-    return post;
+export async function savePostInTransaction(tx: BlogWriteTransaction, input: BlogWriteInput):
+  Promise<{ id: number; slug: string } | "conflict"> {
+  // Match the worker lock order before touching a post or its review trigger.
+  const installed = await tx.execute(sql`select to_regclass('blog_worker.control') is not null as ready`);
+  if (installed[0]?.ready) await tx.execute(sql`select singleton from blog_worker.control where singleton=true for update`);
+  const now = new Date();
+  const current = input.id === null ? null : (await tx.select().from(blogPost).where(eq(blogPost.id, input.id)).limit(1))[0];
+  if (input.id !== null && (!current || current.revision !== input.revision)) return "conflict";
+  if (input.coverMediaId && (!current || !(await tx.select({ id: blogMedia.id }).from(blogMedia)
+    .where(and(eq(blogMedia.postId, current.id), eq(blogMedia.id, input.coverMediaId))).limit(1)).length)) return "conflict";
+
+  let status: BlogStatus = current?.status ?? "draft";
+  let publishedAt = current?.publishedAt ?? null;
+  let scheduledAt = current?.scheduledAt ?? null;
+  if (input.intent === "publish") { status = "published"; publishedAt = input.publishedAtOverride ?? now; scheduledAt = null; }
+  if (input.intent === "schedule") { status = "scheduled"; scheduledAt = input.scheduledAt; publishedAt = null; }
+  if (input.intent === "unpublish") { status = "draft"; publishedAt = null; scheduledAt = null; }
+  if (input.intent === "archive") { status = "archived"; publishedAt = null; scheduledAt = null; }
+  if (input.intent === "save" && status === "archived") status = "draft";
+
+  const fields = {
+    slug: input.slug, title: input.title, excerpt: input.excerpt, body: input.body.replace(/\r\n?/g, "\n"),
+    category: input.category, featured: input.featured, seoTitle: input.seoTitle,
+    seoDescription: input.seoDescription, focusKeyword: input.focusKeyword,
+    seoNoIndex: input.seoNoIndex, coverMediaId: input.coverMediaId, videoUrl: input.videoUrl,
+    status, publishedAt, scheduledAt, updatedAt: now,
+  };
+  const [post] = current
+    ? await tx.update(blogPost).set({ ...fields, revision: current.revision + 1 })
+      .where(and(eq(blogPost.id, current.id), eq(blogPost.revision, current.revision)))
+      .returning({ id: blogPost.id, slug: blogPost.slug })
+    : await tx.insert(blogPost).values({ ...fields, authorId: input.actorId, authorName: input.actorName })
+      .returning({ id: blogPost.id, slug: blogPost.slug });
+  if (!post) return "conflict";
+  await tx.insert(blogPostEvent).values({
+    postId: post.id, actorId: input.actorId, actorName: input.actorName,
+    action: input.intent === "save" ? (current ? "editado" : "criado") : input.intent,
   });
+  return post;
 }

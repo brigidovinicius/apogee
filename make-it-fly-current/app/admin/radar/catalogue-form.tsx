@@ -3,16 +3,21 @@ import { DiscoveryFields } from "./discovery-fields";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { useActionState, useState } from "react";
 import { adminStyles as styles } from "@/components/admin/admin-ui";
+import { catalogueApplicants as applicants, catalogueApplicationRoutes as routes, catalogueBenefits as benefits } from "@/lib/opportunities/catalogue-labels";
 import type { RadarManagedOpportunity, RadarEditorialSource } from "@/lib/opportunities/radar-editorial-client";
 import { OPPORTUNITY_CATEGORIES } from "@/lib/opportunities/types";
 import { IA_BRASIL_FELLOWSHIP_SOURCE, isIaBrasilFellowship2027 } from "@/contracts/ia-brasil-fellowship";
-import { saveRadarOpportunity, deleteRadarOpportunity } from "./actions";
-const benefits = { employment: "Emprego", academic_scholarship: "Bolsa acadêmica", research_scholarship: "Bolsa de pesquisa", extension_scholarship: "Bolsa de extensão", monitor_scholarship: "Monitoria", internship: "Estágio", financial_aid: "Auxílio financeiro", housing_aid: "Moradia", mobility_aid: "Mobilidade", prize: "Prêmio", project_funding: "Fomento", unpaid_opportunity: "Oportunidade não remunerada", other: "Outro" };
-const applicants = { undergraduate_student: "Graduação", postgraduate_student: "Pós-graduação", high_school_student: "Ensino médio", graduate_professional: "Profissional formado", professor: "Professor", researcher: "Pesquisador", company: "Empresa", institution: "Instituição", mixed: "Público diverso" };
-const routes = { direct_application: "Candidatura direta", direct_student_application: "Inscrição direta", application_via_university: "Pela universidade", application_via_department: "Pelo departamento", application_via_professor: "Pelo professor", application_via_project_coordinator: "Pelo coordenador", institutional_call: "Chamada institucional", invitation_only: "Por convite" };
-function options(values: Record<string, string>) { return Object.entries(values).map(([value, label]) => <option value={value} key={value}>{label}</option>); }
-export function CatalogueForm({ item, sources }: { item?: RadarManagedOpportunity; sources: RadarEditorialSource[] }) {
-  const [state, saveAction, saving] = useActionState(saveRadarOpportunity, { error: "" });
+import { saveRadarOpportunity, deleteRadarOpportunity, type CatalogueFormState } from "./actions";
+function options(values: Readonly<Record<string, string>>) { return Object.entries(values).map(([value, label]) => <option value={value} key={value}>{label}</option>); }
+export type CatalogueFormItem = Omit<RadarManagedOpportunity, "lastCheckedAt" | "verifiedAt" | "verificationMethod">;
+type DraftAction = (state: CatalogueFormState, form: FormData) => Promise<CatalogueFormState>;
+
+export function CatalogueForm({ item, sources, draftAction }: {
+  item?: CatalogueFormItem;
+  sources: Pick<RadarEditorialSource, "id" | "name">[];
+  draftAction?: DraftAction;
+}) {
+  const [state, saveAction, saving] = useActionState(draftAction ?? saveRadarOpportunity, { error: "" });
   const [deletion, deleteAction, deleting] = useActionState(deleteRadarOpportunity, { error: "" });
   const [selectedCategories, setSelectedCategories] = useState<string[]>(item?.categories ?? []);
   const deadline = item?.deadlineAt ? item.deadlinePrecision === "date_only" ? item.deadlineAt.slice(0,10) : new Date(item.deadlineAt).toISOString() : "";
@@ -39,10 +44,11 @@ export function CatalogueForm({ item, sources }: { item?: RadarManagedOpportunit
   } });
   const check = (field: string) => ({ checked: values[field] === true, onChange: (event: React.ChangeEvent<HTMLInputElement>) => { const checked = event.target.checked; setValues((previous) => ({ ...previous, [field]: checked })); } });
   return <section className={styles.surface}>
-    <h2>{item ? "Editar oportunidade" : "Criar oportunidade"}</h2><p>Salvar atualiza o catálogo público. Preencha apenas informações sustentadas pela fonte oficial.</p>
+    <h2>{item ? "Editar oportunidade" : "Criar oportunidade"}</h2>
+    <p>{draftAction ? "A revisão fica disponível na área editorial." : "Salvar atualiza o catálogo público. Preencha apenas informações sustentadas pela fonte oficial."}</p>
     <form action={saveAction} className={styles.catalogueForm}>
       <input type="hidden" name="id" value={item?.id ?? ""} /><input type="hidden" name="version" value={item?.version ?? 0} />
-      <label className={styles.field}><span>Fonte oficial</span><select name="officialSourceId" required {...bind("officialSourceId")}><option value="">Selecione</option>{sources.filter((s) => !item || s.id === item.officialSourceId).map((s) => <option key={s.id} value={s.id}>{interfaceText(s.name)}</option>)}</select></label>
+      <label className={styles.field}><span>Fonte oficial</span><select name="officialSourceId" required {...bind("officialSourceId")}><option value="">Selecione</option>{sources.filter((s) => !item?.id || s.id === item.officialSourceId).map((s) => <option key={s.id} value={s.id}>{interfaceText(s.name)}</option>)}</select></label>
       <label className={styles.field}><span>Título</span><input name="title" required maxLength={500} {...bind("title")} /></label>
       <label className={styles.field}><span>Instituição</span><input name="institution" required maxLength={500} {...bind("institution")} /></label>
       <label className={styles.field}><span>Link oficial</span><input name="officialUrl" type="url" required maxLength={2000} {...bind("officialUrl")} /></label>
@@ -75,9 +81,9 @@ export function CatalogueForm({ item, sources }: { item?: RadarManagedOpportunit
       <label className={styles.field}><span>Requisitos, quando informados</span><textarea name="requirementsText" maxLength={6000} {...bind("requirementsText")} /></label>
       <label className={styles.field}><span>Apoio ou benefício, quando informado</span><textarea name="amountText" maxLength={2000} {...bind("amountText")} /></label>
       <label className={styles.field}><span>Trecho da fonte que confirma inscrições, prazo, início do evento e abrangência</span><textarea name="evidenceExcerpt" required maxLength={4000} {...bind("evidenceExcerpt")} /></label>
-      {state.error ? <p role="alert">{state.error}</p> : null}<button className={styles.button} disabled={saving || deleting || !sources.length || !selectedCategories.length}>{saving ? "Salvando…" : "Salvar no catálogo ao vivo"}</button>
+      {state.error ? <p role="alert">{state.error}</p> : null}<button className={styles.button} disabled={saving || deleting || !sources.length || !selectedCategories.length}>{saving ? "Salvando…" : draftAction ? "Salvar revisão privada" : "Salvar no catálogo ao vivo"}</button>
     </form>
-    {item ? <form action={deleteAction} className={styles.catalogueForm}><input type="hidden" name="id" value={item.id} /><input type="hidden" name="version" value={item.version} />
+    {item && !draftAction ? <form action={deleteAction} className={styles.catalogueForm}><input type="hidden" name="id" value={item.id} /><input type="hidden" name="version" value={item.version} />
       <label><input type="checkbox" name="confirmDelete" required /> Excluir esta oportunidade do catálogo público</label>
       {deletion.error ? <p role="alert">{deletion.error}</p> : null}<button className={styles.secondaryButton} disabled={saving || deleting}>{deleting ? "Excluindo…" : "Excluir oportunidade"}</button></form> : null}
   </section>;

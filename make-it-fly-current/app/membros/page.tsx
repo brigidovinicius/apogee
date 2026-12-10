@@ -8,6 +8,7 @@ import { communityAccess } from "@/lib/billing/community-store";
 import { radarAccess } from "@/lib/billing/store";
 import { firstDeployActivity } from "@/lib/deliverables/first-deploy-activity";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
+import { editorialAccess, editorialPath } from "@/lib/editorial/access";
 import { requireSignedInMember } from "@/lib/members/dal";
 import { memberResourceAvailability } from "@/lib/members/resource-availability";
 import { personalCalendarEnabled, savedOpportunities } from "@/lib/opportunities/personal-calendar";
@@ -18,11 +19,12 @@ export const metadata: Metadata = { title: "Sua comunidade | Apogee" };
 export default async function MemberHomePage() {
   const member = await requireSignedInMember("/membros");
   const livemode = process.env.STRIPE_MODE !== "test";
-  const [radar, annual, resources, learning] = await Promise.all([
+  const [radar, annual, resources, learning, editorial] = await Promise.all([
     radarAccess(member.id, livemode).catch(() => null),
     communityAccess(member.id, livemode).catch(() => null),
     memberResourceAvailability(member.id, member.role),
     firstDeployActivity("/membros").catch(() => null),
+    editorialAccess(member).catch(() => null),
   ]);
 
   const showCalendar = radar?.active && personalCalendarEnabled();
@@ -37,6 +39,8 @@ export default async function MemberHomePage() {
       <MemberPageHero area="home" title="Minha comunidade"
         summary="Encontre sua próxima oportunidade, avance no seu projeto e aproveite os recursos da Apogee.">
         <Link href="/membros/oportunidades" data-ap-button="primary">Explorar o Radar <ArrowRight size={16} aria-hidden="true" /></Link>
+        {editorial?.ready && (editorial.admin || editorial.roles.length > 0) ?
+          <Link href={editorialPath} data-ap-button="secondary">Área editorial</Link> : null}
       </MemberPageHero>
       <div className={styles.dashboardRow}>
         <section aria-labelledby="member-next-title">
