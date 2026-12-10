@@ -6,7 +6,7 @@ import type postgres from "postgres";
 import { cache } from "react";
 import { getCurrentMember, type CurrentMember } from "@/lib/members/dal";
 import { getSql } from "@/lib/members/db";
-import { editorialRoles, hasEditorialCapability, type EditorialArea, type EditorialCapability, type EditorialRole } from "./permissions";
+import { editorialRole, hasEditorialCapability, type EditorialArea, type EditorialCapability, type EditorialRole } from "./permissions";
 
 export const editorialPath = "/membros/editorial";
 
@@ -15,7 +15,8 @@ export const editorialStorageReady = cache(async () => {
     to_regclass('public.editorial_role_grant') is not null and
     to_regclass('public.editorial_role_event') is not null and
     to_regclass('public.editorial_draft') is not null and
-    to_regclass('public.editorial_draft_revision') is not null as ready`;
+    to_regclass('public.editorial_draft_revision') is not null and
+    to_regclass('public.editorial_publication') is not null as ready`;
   return result?.ready === true;
 });
 
@@ -59,7 +60,7 @@ export async function lockEditorialWriter(tx: postgres.TransactionSql, userId: s
   if (actor.role === "admin") return true;
   if (actor.role !== "member") return false;
   const [grant] = await tx`select role from public.editorial_role_grant
-    where user_id = ${userId} and role = ${editorialRoles[area]} for share`;
+    where user_id = ${userId} and role = ${editorialRole(area, "edit")} for share`;
   return Boolean(grant);
 }
 
@@ -75,10 +76,11 @@ export async function listEditorialGrants() {
 export async function changeEditorialGrant(input: {
   actorId: string;
   area: EditorialArea;
+  permission?: "edit" | "publish";
   target: { action: "grant"; email: string } | { action: "revoke"; userId: string };
 }) {
   const { actorId, area, target } = input;
-  const role = editorialRoles[area];
+  const role = editorialRole(area, input.permission ?? "edit");
   return getSql().begin(async (tx) => {
     const [actor] = await tx`select id from public."user" where id = ${actorId} and role = 'admin'
       and can_manage_admins and email_verified and not blocked for share`;

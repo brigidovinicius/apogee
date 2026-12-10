@@ -4,9 +4,9 @@ import editorStyles from "@/app/admin/posts/posts.module.css";
 import { AdminNotice, AdminPageHeader, adminStyles as styles } from "@/components/admin/admin-ui";
 import { listAdminPosts } from "@/lib/blog/data";
 import { statusLabel } from "@/lib/blog/shared";
-import { editorialPath, requireEditorialCapability } from "@/lib/editorial/access";
+import { editorialAccess, editorialPath, requireEditorialCapability } from "@/lib/editorial/access";
 import { listEditorialDrafts } from "@/lib/editorial/drafts";
-import { editorialArea, editorialLabels, type EditorialArea } from "@/lib/editorial/permissions";
+import { editorialArea, editorialLabels, hasEditorialCapability, type EditorialArea } from "@/lib/editorial/permissions";
 import { listRadarManagedOpportunities } from "@/lib/opportunities/radar-editorial-client";
 
 const catalogueLength = 30;
@@ -42,7 +42,8 @@ export default async function EditorialAreaPage({ params, searchParams }: {
 }) {
   const area = editorialArea((await params).area);
   if (!area) notFound();
-  await requireEditorialCapability(`${area}.read`);
+  const member = await requireEditorialCapability(`${area}.read`);
+  const canEdit = hasEditorialCapability(await editorialAccess(member), `${area}.edit`);
   const search = await searchParams;
   const page = readPage(search.pagina);
   const catalogue = readPage(search.catalogo);
@@ -57,15 +58,17 @@ export default async function EditorialAreaPage({ params, searchParams }: {
 
   return <div className={styles.content}>
     <Link href={editorialPath}>Voltar à área editorial</Link>
-    <AdminPageHeader eyebrow="Área editorial" title={editorialLabels[area]} aside={
+    <AdminPageHeader eyebrow="Área editorial" title={editorialLabels[area]} aside={canEdit ?
       <Link href={`${areaPath}/novo`} data-ap-button="primary">{area === "radar" ? "Nova oportunidade" : "Novo artigo"}</Link>
-    } />
-    {area === "blog" ? <p><Link href={`${areaPath}/novo?tipo=pauta`} data-ap-button="secondary">Sugerir pauta</Link></p> : null}
+    : null} />
+    {area === "blog" && canEdit ? <p><Link href={`${areaPath}/novo?tipo=pauta`} data-ap-button="secondary">Sugerir pauta</Link></p> : null}
     <section className={editorStyles.list} aria-labelledby="private-drafts">
       <div className={editorStyles.listHeader}><h2 id="private-drafts">Revisões privadas</h2></div>
       {drafts.rows.length ? drafts.rows.map((draft) => <article className={editorStyles.listRow} key={draft.id}>
         <div><h3><Link href={`${areaPath}/${draft.id}`}>{draft.title}</Link></h3>
-          <p>{draft.kind === "pitch" ? "Pauta" : draft.baseId ? "Revisão de conteúdo existente" : "Novo rascunho"} · versão {draft.revision}</p></div>
+          <p>{draft.kind === "pitch" ? "Pauta" : draft.baseId ? "Revisão de conteúdo existente" : "Novo rascunho"} · versão {draft.revision}
+            {draft.publicationStatus === "applied" ? area === "blog" ? " · Publicada" : " · Aplicada ao catálogo" : draft.publicationStatus === "pending" ? " · Aguardando confirmação"
+              : draft.publicationStatus === "rejected" ? " · Publicação recusada" : ""}</p></div>
       </article>) : <p className={editorStyles.empty}>Ainda não há revisões nesta página.</p>}
     </section>
     {page > 1 || drafts.hasNext ? <nav className={editorStyles.pagination} aria-label="Páginas de revisões">
@@ -82,7 +85,7 @@ export default async function EditorialAreaPage({ params, searchParams }: {
       {live.available && !live.items.length ? <p className={editorStyles.empty}>Nenhum conteúdo encontrado.</p> : null}
       {live.items.map((item) => <article className={editorStyles.listRow} key={item.id}>
         <div><h3>{item.title}</h3><p>{item.detail}</p></div>
-        <Link href={`${areaPath}/novo?base=${encodeURIComponent(item.id)}`} aria-label={`Criar revisão de ${item.title}`}>Criar revisão</Link>
+        {canEdit ? <Link href={`${areaPath}/novo?base=${encodeURIComponent(item.id)}`} aria-label={`Criar revisão de ${item.title}`}>Criar revisão</Link> : null}
       </article>)}
     </section>
     {catalogue > 1 || live.hasNext ? <nav className={editorStyles.pagination} aria-label="Páginas do catálogo">

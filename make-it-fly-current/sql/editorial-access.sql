@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS public.editorial_role_grant (
   user_id text NOT NULL REFERENCES public."user"(id) ON DELETE CASCADE,
-  role text NOT NULL CHECK (role IN ('radar_editor', 'blog_editor')),
+  role text NOT NULL,
   granted_by text NOT NULL,
   granted_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, role)
@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS public.editorial_role_grant (
 CREATE TABLE IF NOT EXISTS public.editorial_role_event (
   id uuid PRIMARY KEY,
   user_id text NOT NULL,
-  role text NOT NULL CHECK (role IN ('radar_editor', 'blog_editor')),
+  role text NOT NULL,
   action text NOT NULL CHECK (action IN ('grant', 'revoke')),
   actor_id text NOT NULL,
   occurred_at timestamptz NOT NULL DEFAULT now()
@@ -41,4 +41,26 @@ CREATE TABLE IF NOT EXISTS public.editorial_draft_revision (
   payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (draft_id, revision)
+);
+
+ALTER TABLE public.editorial_role_grant DROP CONSTRAINT IF EXISTS editorial_role_grant_role_check;
+ALTER TABLE public.editorial_role_grant ADD CONSTRAINT editorial_role_grant_role_check
+  CHECK (role IN ('radar_editor', 'blog_editor', 'radar_publisher', 'blog_publisher'));
+ALTER TABLE public.editorial_role_event DROP CONSTRAINT IF EXISTS editorial_role_event_role_check;
+ALTER TABLE public.editorial_role_event ADD CONSTRAINT editorial_role_event_role_check
+  CHECK (role IN ('radar_editor', 'blog_editor', 'radar_publisher', 'blog_publisher'));
+
+CREATE TABLE IF NOT EXISTS public.editorial_publication (
+  draft_id uuid NOT NULL,
+  revision integer NOT NULL,
+  request_id uuid NOT NULL UNIQUE,
+  status text NOT NULL CHECK (status IN ('pending', 'applied', 'rejected')),
+  target_id text,
+  submitted_by text NOT NULL,
+  applied_by text,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (draft_id, revision),
+  FOREIGN KEY (draft_id, revision) REFERENCES public.editorial_draft_revision(draft_id, revision),
+  CHECK ((status = 'applied' AND target_id IS NOT NULL AND applied_by IS NOT NULL) OR
+    (status <> 'applied' AND target_id IS NULL AND applied_by IS NULL))
 );

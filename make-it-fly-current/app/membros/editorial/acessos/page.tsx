@@ -18,7 +18,7 @@ export default async function EditorialAccessPage({ searchParams }: { searchPara
 
   return <div className={styles.content}>
     <Link href={editorialPath}>Voltar à área editorial</Link>
-    <AdminPageHeader eyebrow="Área editorial" title="Acessos editoriais" description="Gerencie quem pode criar e editar revisões em cada editoria." />
+    <AdminPageHeader eyebrow="Área editorial" title="Acessos editoriais" description="Gerencie as permissões de edição e publicação em cada editoria." />
     {message ? <p role="status">{message}</p> : null}
     {!access.ready ? <AdminNotice title="Área em preparação" description="A base editorial ainda precisa ser instalada." /> : <>
       <form action={manageEditorialAccess} className={`${styles.surface} ${styles.catalogueForm}`}>
@@ -27,19 +27,28 @@ export default async function EditorialAccessPage({ searchParams }: { searchPara
         <div className={styles.field}><label htmlFor="editorial-grant-area">Editoria</label><select id="editorial-grant-area" name="area" required>
           {editorialAreas.map((area) => <option value={area} key={area}>{editorialLabels[area]}</option>)}
         </select></div>
+        <div className={styles.field}><label htmlFor="editorial-grant-permission">Permissão</label>
+          <select id="editorial-grant-permission" name="permission" required>
+            <option value="edit">Editor</option>
+            <option value="publish">Publicador</option>
+          </select>
+        </div>
         <button type="submit" data-ap-button="primary">Conceder acesso</button>
       </form>
       <section className={styles.surface} aria-labelledby="editorial-access-list">
         <h2 id="editorial-access-list">Atribuições atuais</h2>
         {grants.length ? <ul className={styles.radarSourceList}>{grants.map((grant) => {
-          const area = grant.role === "radar_editor" ? "radar" : "blog";
+          const area = grant.role.startsWith("radar_") ? "radar" : "blog";
+          const permission = grant.role.endsWith("_publisher") ? "publish" : "edit";
+          const roleLabel = permission === "publish" ? "Publicador" : "Editor";
           return <li key={`${grant.userId}-${grant.role}`} className={styles.surface}>
-            <p><strong>{grant.name}</strong> · {grant.email} · {editorialLabels[area]}</p>
+            <p><strong>{grant.name}</strong> · {grant.email} · {editorialLabels[area]} · {roleLabel}</p>
             <form action={manageEditorialAccess}>
               <input type="hidden" name="action" value="revoke" />
               <input type="hidden" name="userId" value={grant.userId} />
               <input type="hidden" name="area" value={area} />
-              <button type="submit" data-ap-button="secondary" aria-label={`Revogar acesso de ${grant.name} a ${editorialLabels[area]}`}>Revogar</button>
+              <input type="hidden" name="permission" value={permission} />
+              <button type="submit" data-ap-button="secondary" aria-label={`Revogar papel de ${roleLabel} de ${grant.name} em ${editorialLabels[area]}`}>Revogar</button>
             </form>
           </li>;
         })}</ul> : <p>Nenhuma atribuição registrada.</p>}

@@ -11,7 +11,8 @@ export async function manageEditorialAccess(form: FormData) {
   if (!access.ready) notFound();
   const area = editorialArea(form.get("area"));
   const action = form.get("action");
-  if (!area || (action !== "grant" && action !== "revoke")) notFound();
+  const permission = form.get("permission");
+  if (!area || (action !== "grant" && action !== "revoke") || (permission !== "edit" && permission !== "publish")) notFound();
   const value = form.get(action === "grant" ? "email" : "userId");
   const result = action === "grant" ? z.email().max(320).safeParse(typeof value === "string" ? value.trim() : value)
     : z.string().min(1).max(256).safeParse(value);
@@ -20,6 +21,7 @@ export async function manageEditorialAccess(form: FormData) {
   const status = await changeEditorialGrant({
     actorId: member.id,
     area,
+    permission,
     target: action === "grant" ? { action, email: result.data } : { action, userId: result.data },
   });
   if (status === "forbidden") notFound();
