@@ -50,11 +50,11 @@ export async function loadOfficialSource(id: string, transaction?: import("pg").
   return rows[0] ? toOfficialSource(rows[0]) : null;
 }
 
-export async function loadActiveOfficialSources(): Promise<OfficialSource[]> {
+export async function loadActiveOfficialSources(transaction?: import("pg").PoolClient): Promise<OfficialSource[]> {
   if (!process.env.DATABASE_EDITOR_URL) return officialSourceRegistry.filter((source) => source.active);
-  const rows = await withAdminTransaction(async (client) =>
-    (await client.query<SourceRow>("select * from official_sources where active=true and verification_status='verified' order by priority desc")).rows,
-  );
+  const load = (client: import("pg").PoolClient) =>
+    client.query<SourceRow>("select * from official_sources where active=true and verification_status='verified' order by priority desc");
+  const { rows } = transaction ? await load(transaction) : await withAdminTransaction(load);
   return rows.map(toOfficialSource);
 }
 

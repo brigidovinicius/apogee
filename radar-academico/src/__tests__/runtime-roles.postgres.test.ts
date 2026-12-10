@@ -431,3 +431,42 @@ suite("delegated publication authorizes only the dedicated token and replays the
   await expect(editor.query("delete from radar_editorial_publication_receipt")).rejects.toMatchObject({ code: "42501" });
   await expect(reader.query("select request_id from radar_editorial_publication_receipt")).rejects.toMatchObject({ code: "42501" });
 });
+
+suite("editorial indications deduplicate into the discovery queue and retain its outcome", async () => {
+  await withLeadProcessingFixture(async ({ source, processor }) => {
+    const token = "synthetic-intake-token-for-local-postgres-test";
+    const publisherToken = "synthetic-publication-token-for-local-test";
+    vi.stubEnv("RADAR_ACADEMICO_INTAKE_API_TOKEN", token);
+    vi.stubEnv("RADAR_ACADEMICO_PUBLICATION_API_TOKEN", publisherToken);
+    const { GET, POST } = await import("@/app/api/internal/editorial/suggestions/route");
+    const base = "http://radar-academico:3000/api/internal/editorial/suggestions";
+    const requestId = randomUUID();
+    const url = new URL("edital-de-bolsas", source.baseUrl).href;
+    const body = { url, title: "Edital de bolsas de pesquisa" };
+    const send = (id: string, payload = body, key = token) => POST(new Request(base, {
+      method: "POST", headers: { Authorization: `Bearer ${key}`, "Idempotency-Key": id },
+      body: JSON.stringify(payload),
+    }));
+    const status = (id: string) => GET(new Request(`${base}?id=${id}`, { headers: { Authorization: `Bearer ${token}` } }));
+    expect((await send(requestId, body, publisherToken)).status).toBe(401);
+    const queued = await send(requestId);
+    expect(await queued.json()).toEqual({ requestId, status: "queued" });
+    expect((await send(requestId)).status).toBe(200);
+    expect((await send(requestId, { ...body, title: "Versão divergente" })).status).toBe(409);
+    expect((await send(randomUUID())).status).toBe(200);
+    const rows = await admin.query<{ id: string }>("select id from discovery_leads where url=$1", [url]);
+    expect(rows.rows).toHaveLength(1);
+    expect((await admin.query("select id from opportunities where official_source_id=$1", [source.id])).rowCount).toBe(0);
+    const unknown = randomUUID();
+    expect(await (await send(unknown, { ...body, url: "https://unverified.example.edu.br/edital" })).json())
+      .toEqual({ requestId: unknown, status: "needs_source" });
+
+    expect(await (await status(requestId)).json()).toMatchObject({ state: "queued" });
+    const [lead] = await processor.claimDueDiscoveryLeads(1, [], false, false, rows.rows[0].id);
+    expect(lead.url).toBe(url);
+    expect(await (await status(requestId)).json()).toMatchObject({ state: "processing" });
+    await processor.finishDiscoveryLead(lead, { reason: "invalid_deadline" });
+    expect(await (await status(requestId)).json()).toMatchObject({ state: "blocked", reason: "invalid_deadline" });
+    expect((await admin.query("select id from opportunities where official_source_id=$1", [source.id])).rowCount).toBe(0);
+  });
+});
