@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { ApogeeInterface } from "@/components/site/apogee-design-system";
 import { EditorialPageShell } from "@/components/site/editorial-page-shell";
 import { RedBullSupport } from "@/components/site/red-bull-support";
-import { COMMUNITY_FAQ } from "@/content/community";
 import { WORKSHOP_MEDIA_PATH } from "@/lib/eventos/catalogo";
 import { CommunityJoinButton } from "./community-funnel";
 import { CommunityPhotos } from "./community-photos";
@@ -102,23 +101,6 @@ export function CommunitySalesPage({
           </section>
 
           <RedBullSupport cinematic compact />
-
-          <section id="duvidas" className={`${styles.section} ${styles.faqSection}`} aria-labelledby="faq-title">
-            <div className={`${styles.wrap} ${styles.faqLayout}`}>
-              <h2 id="faq-title">Dúvidas frequentes</h2>
-              <div className={styles.faq}>
-                {COMMUNITY_FAQ.map(item => (
-                  <details key={item.question}>
-                    <summary>{item.question}</summary>
-                    <p>{item.answer}</p>
-                  </details>
-                ))}
-                <a className={styles.backToPlans} data-ap-button="secondary" href="#planos">
-                  Voltar aos planos <ArrowUp size={16} aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          </section>
         </main>
       </EditorialPageShell>
     </ApogeeInterface>

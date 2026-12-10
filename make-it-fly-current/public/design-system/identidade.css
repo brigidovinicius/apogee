@@ -87,7 +87,7 @@ html [data-ap-identity="community"] #planos {
   background-size: 5px 5px;
 }
 
-html [data-ap-identity="community"] :is(#community-title, #inside-title, #plans-title, #join-title, #faq-title) {
+html [data-ap-identity="community"] :is(#community-title, #inside-title, #plans-title, #join-title) {
   font-family: var(--ap-font);
   font-weight: 580;
 }

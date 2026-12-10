@@ -490,23 +490,15 @@
   inline-size: 100%;
 }
 
-.events,
-.faqLayout {
+.events {
   display: grid;
   grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
   gap: clamp(1.25rem, 5vw, 4.5rem);
-}
-
-.events {
   align-items: center;
 }
 
 .events h2 {
   font-size: clamp(2rem, 3.15vw, 2.95rem);
-}
-
-.backToPlans {
-  margin-top: 1.5rem;
 }
 
 .eventLinks {
@@ -521,36 +513,6 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-}
-
-.faqSection {
-  background: var(--ap-section);
-  border-top: 1px solid var(--ap-line);
-}
-
-.faq details {
-  border-bottom: 1px solid var(--ap-line);
-}
-
-.faq details:first-child {
-  border-top: 1px solid var(--ap-line);
-}
-
-.faq summary {
-  min-height: 2.75rem;
-  padding: .85rem .4rem;
-  color: var(--ap-text);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.faq summary::marker {
-  color: var(--ap-accent);
-}
-
-.faq p {
-  padding: 0 .4rem 1rem;
-  color: var(--ap-muted);
 }
 
 @media (min-width: 761px) and (max-width: 920px) {
@@ -569,7 +531,6 @@
 @media (max-width: 760px) {
   .heroLayout,
   .events,
-  .faqLayout,
   .planCards {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -16,13 +16,13 @@ function render(props = {}, enabled = false) {
 test("sales page retains the complete offer and honest delivery states with working section links", () => {
   const html = render();
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-  for (const text of ["Caixa de Ferramentas", "Benefícios", "R$ 1.438,80", "R$ 119,90", "10 oportunidades no Radar e 10 ofertas em Benefícios por mês", "Acessos antigos válidos seguem as condições originais", "resgate de benefícios conforme as condições de cada oferta", "independente da assinatura"]) assert.ok(html.includes(text), text);
-  for (const id of ["inicio", "comunidade", "radar", "ferramentas", "trilha", "perks", "planos", "plano-gratuito", "plano-anual", "participar", "duvidas"]) assert.ok(html.includes(`id="${id}"`), id);
+  for (const text of ["Caixa de Ferramentas", "Benefícios", "R$ 1.438,80", "R$ 119,90", "Até 10 oportunidades no Radar por mês", "Consulta às condições de até 10 ofertas por mês", "independente da assinatura"]) assert.ok(html.includes(text), text);
+  for (const id of ["inicio", "comunidade", "radar", "ferramentas", "trilha", "perks", "planos", "plano-gratuito", "plano-anual", "participar"]) assert.ok(html.includes(`id="${id}"`), id);
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `broken section link: ${id}`);
   const plans = html.match(/<section id="planos".*?<\/section>/)?.[0] ?? "";
   assert.equal((plans.match(/<article\b/g) ?? []).length, 2);
   assert.doesNotMatch(plans, /<table\b/);
-  assert.doesNotMatch(plans, /Consulte as regras|href="#duvidas">cotas, renovação e acessos anteriores/);
+  assert.doesNotMatch(plans, /Consulte as regras/);
   assert.match(html, /href="\/evento-openai#workshop-florianopolis"/);
   assert.match(html, /href="\/galeria"[^>]*>Ver fotos do Make It Fly/);
   assert.doesNotMatch(html, /href="\/makeitfly"/);
@@ -30,6 +30,17 @@ test("sales page retains the complete offer and honest delivery states with work
   assert.doesNotMatch(html, /href="\/membros\/ferramentas"|href="\/membros\/assinatura"/);
   assert.match(html, /A contratação anual está temporariamente indisponível/);
   assert.doesNotMatch(html, /Ver o que está incluído|10 consultas mensais na conta gratuita|consultas gratuitas por mês|Explore o catálogo sem usar a sua cota/);
+});
+
+test("the community page omits the FAQ and its return link for every access level", () => {
+  for (const props of [{}, { signedIn: true }, { signedIn: true, subscribed: true }, { preview: true }]) {
+    const html = render(props, true);
+    assert.doesNotMatch(html, /id="duvidas"|href="#duvidas"|Dúvidas frequentes|Voltar aos planos/);
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+    assert.ok(main);
+    assert.doesNotMatch(main, /<summary\b/);
+    assert.match(html, /id="planos".*id="participar".*Encontros da Apogee/);
+  }
 });
 
 test("sales layout preserves the preview and safe return-destination contract", () => {
@@ -118,7 +129,7 @@ test("benefits availability reflects the real catalogue without promising eligib
   for (const hasBenefits of [true, null]) {
     assert.doesNotMatch(render({ hasBenefits }), /Sem ofertas vigentes no momento/);
   }
-  assert.match(render({ hasBenefits: true }), /dependem de disponibilidade e elegibilidade/);
+  assert.match(render({ hasBenefits: true }), /resgate-os conforme as condições de cada oferta/);
 });
 
 test("the deploy guide points visitors and free accounts to the annual plan", () => {
@@ -138,5 +149,5 @@ test("the deploy guide points visitors and free accounts to the annual plan", ()
 test("the toolbox is absent from the offer when it has no published content", () => {
   const html = render({ resources: { ferramentas: false } });
   assert.doesNotMatch(html, /href="#ferramentas"|id="ferramentas"/);
-  assert.match(html, /10 oportunidades no Radar e 10 ofertas em Benefícios por mês/);
+  assert.match(html, /Até 10 oportunidades no Radar por mês.*Consulta às condições de até 10 ofertas por mês/);
 });
