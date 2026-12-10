@@ -9,7 +9,7 @@ import { McpConnectionStrip } from "@/components/site/mcp-connect-link";
 import { RedBullSupport } from "@/components/site/red-bull-support";
 import { products } from "@/lib/store/products";
 import { getCurrentMember } from "@/lib/members/dal";
-import { CollectionCarousel } from "./collection-carousel";
+import { BenefitsCarousel, CollectionCarousel } from "./collection-carousel";
 import { CreationScene } from "./creation/creation-scene";
 import styles from "./journal-home.module.css";
 
@@ -66,8 +66,7 @@ export async function EditorialHome() {
         <CreationScene />
       </section>
       <section id="comunidade" className={styles.communitySummary} aria-labelledby="home-community-title">
-        <h2 id="home-community-title">Benefícios de ser membro</h2>
-        <div className={styles.benefitGrid} tabIndex={0} role="region" aria-label="Entregas da comunidade">
+        <BenefitsCarousel>
           <article>
             <div className={styles.benefitMedia}>
               <Image
@@ -112,7 +111,7 @@ export async function EditorialHome() {
               </Link>
             </article>
           ))}
-        </div>
+        </BenefitsCarousel>
       </section>
       <McpConnectionStrip className={styles.integrationStrip} />
       <RedBullSupport cinematic />

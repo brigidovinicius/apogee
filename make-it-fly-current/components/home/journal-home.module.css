@@ -232,9 +232,16 @@
   background: linear-gradient(var(--journal-dark-surface), #09182a);
   color: #f3f8ff;
 }
-.page .communitySummary h2 {color:inherit;}
-.page .communitySummary .benefitGrid:focus-visible {outline-color:var(--journal-sky);}
-.page .communitySummary h2 {max-width:24ch; margin:0 0 clamp(1.5rem,3vw,2.8rem); font-size:clamp(2rem,4.1vw,4rem); line-height:1.04; letter-spacing:-.054em; font-weight:570; text-wrap:balance;}
+.benefitHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.8rem);
+}
+.benefitHeading .carouselControls { display: none; }
+.page .communitySummary :is(.benefitGrid, button):focus-visible { outline-color: var(--journal-sky); }
+.page .communitySummary h2 {color:inherit; max-width:24ch; margin:0; font-size:clamp(2rem,4.1vw,4rem); line-height:1.04; letter-spacing:-.054em; font-weight:570; text-wrap:balance;}
 .benefitGrid {--benefit-card-padding:clamp(16px,1.7vw,26px); display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px; border-radius:18px; overflow:hidden;}
 .benefitGrid article {position:relative; isolation:isolate; display:flex; flex-direction:column; overflow:hidden; min-height:clamp(300px,27vw,390px); background:#122238; color:#f3f8ff;}
 .benefitGrid article:nth-child(3) {background:#152c44;}
@@ -282,10 +289,55 @@
   text-decoration-thickness:.06em;
   text-underline-offset:.15em;
 }
-@media(max-width:1099px){
-  .benefitGrid {--benefit-card-padding:22px; grid-auto-flow:column;grid-auto-columns:min(78vw,330px);grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:thin;}
-  .benefitGrid article {min-height:clamp(292px,82vw,330px);scroll-snap-align:start;}
-  .page .benefitGrid h3 {font-size:26px;}
+@media (max-width: 1099px) {
+  .benefitHeading .carouselControls { display: flex; }
+  .benefitHeading .carouselControls button {
+    background: var(--journal-sky);
+    border-color: transparent;
+    color: var(--ap-navy);
+  }
+  .benefitHeading .carouselControls button:hover:enabled {
+    background: var(--ap-on-navy);
+    border-color: transparent;
+    color: var(--ap-navy);
+  }
+  .benefitHeading .carouselControls button:disabled {
+    background: transparent;
+    border-color: currentColor;
+    color: var(--journal-sky);
+    opacity: .55;
+  }
+  .benefitGrid {
+    --benefit-card-padding: clamp(1rem, 4.5vw, 1.375rem);
+    --benefit-gap: .75rem;
+    position: relative;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: calc((100% - var(--benefit-gap)) / 1.25);
+    gap: var(--benefit-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: var(--journal-sky) transparent;
+    border-radius: 0;
+  }
+  .benefitGrid article {
+    min-height: clamp(292px, 82vw, 330px);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    border-radius: var(--ap-card-radius);
+  }
+  .page .benefitGrid h3 { font-size: clamp(1.375rem, 6.7vw, 1.625rem); }
+}
+@media (max-width: 379px) {
+  .page .communitySummary h2 { font-size: 8vw; }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  .benefitGrid { grid-auto-columns: calc((100% - 2 * var(--benefit-gap)) / 2.25); }
+}
+@media (min-width: 935px) and (max-width: 1099px) {
+  .benefitGrid { grid-auto-columns: calc((100% - 3 * var(--benefit-gap)) / 3.25); }
 }
 .collectionShelf {
   width: var(--journal-width);
@@ -331,10 +383,10 @@
 .collectionCopy .entryTitle a:focus-visible { outline-offset: 1px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .collectionTrack { scroll-behavior: smooth; }
+  .benefitGrid, .collectionTrack { scroll-behavior: smooth; }
 }
 @media (scripting: none) {
-  .collectionHeading .carouselControls { display: none; }
+  .benefitHeading .carouselControls, .collectionHeading .carouselControls { display: none; }
 }
 @media (max-width: 900px) {
   .collectionShelf { grid-template-columns: minmax(0, 1fr); gap: .75rem; }

@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { stepCard, watchBenefitGestures } from "./benefit-scroll";
 import styles from "./journal-home.module.css";
 
-export function CollectionCarousel({ children }: { children: ReactNode }) {
+function useCarousel() {
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
 
@@ -29,13 +30,7 @@ export function CollectionCarousel({ children }: { children: ReactNode }) {
 
   function step(direction: number) {
     const row = track.current;
-    if (!row) return;
-    const limit = row.scrollWidth - row.clientWidth;
-    const positions = Array.from(row.children, card => Math.min(limit, (card as HTMLElement).offsetLeft));
-    const target = direction > 0
-      ? positions.find(left => left > row.scrollLeft + 2) ?? limit
-      : positions.reverse().find(left => left < row.scrollLeft - 2) ?? 0;
-    row.scrollTo({ left: target });
+    if (row) stepCard(row, direction);
   }
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
@@ -44,6 +39,40 @@ export function CollectionCarousel({ children }: { children: ReactNode }) {
     event.preventDefault();
     step(event.key === "ArrowLeft" ? -1 : 1);
   }
+
+  return { track, edges, step, navigate };
+}
+
+export function BenefitsCarousel({ children }: { children: ReactNode }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const { track, edges, step, navigate } = useCarousel();
+  const canScroll = !edges.start || !edges.end;
+
+  useEffect(() => {
+    if (canScroll && stage.current && track.current) return watchBenefitGestures(track.current, stage.current);
+  }, [canScroll, track]);
+
+  return (
+    <div ref={stage}>
+      <div className={styles.benefitHeading}>
+        <h2 id="home-community-title">Benefícios de ser membro</h2>
+        <div className={styles.carouselControls} role="group" aria-label="Navegar pelos benefícios">
+          <button type="button" aria-label="Benefício anterior" aria-controls="home-benefits-track"
+            disabled={edges.start} onClick={() => step(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
+          <button type="button" aria-label="Próximo benefício" aria-controls="home-benefits-track"
+            disabled={edges.end} onClick={() => step(1)}><ArrowRight size={20} aria-hidden="true" /></button>
+        </div>
+      </div>
+      <div id="home-benefits-track" ref={track} className={styles.benefitGrid}
+        role="region" aria-label="Entregas da comunidade" tabIndex={canScroll ? 0 : undefined} onKeyDown={navigate}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export function CollectionCarousel({ children }: { children: ReactNode }) {
+  const { track, edges, step, navigate } = useCarousel();
 
   return (
     <section id="colecao" className={styles.featureBand} aria-labelledby="home-collection-title" data-home-scene="colecao">
