@@ -13,6 +13,7 @@ const liveItems = [
   { href: "/admin/trilha", label: "Trilha", exact: false },
   { href: "/admin/assinaturas", label: "Assinaturas", exact: false },
   { href: "/admin/posts", label: "Blog", exact: false },
+  { href: "/membros/editorial", label: "Área editorial", exact: false },
   { href: "/admin/convites", label: "Convites", exact: false },
   { href: "/admin/comunidade", label: "Contatos do evento", exact: false },
   { href: "/admin/pesquisas", label: "Pesquisas", exact: false },

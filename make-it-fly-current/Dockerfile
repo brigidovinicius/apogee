@@ -30,6 +30,8 @@ COPY --from=builder --chown=nextjs:nextjs /app/.next/static ./.next/static
 # concessão e o driver necessário, sem levar as demais dependências de build.
 COPY --from=builder --chown=nextjs:nextjs /app/package.json ./package.json
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/members-grant-admin.mjs ./scripts/members-grant-admin.mjs
+COPY --from=builder --chown=nextjs:nextjs /app/scripts/editorial-access-migrate.mjs ./scripts/editorial-access-migrate.mjs
+COPY --from=builder --chown=nextjs:nextjs /app/sql/editorial-access.sql ./sql/editorial-access.sql
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/gallery-migrate.mjs ./scripts/gallery-migrate.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/members-avatar-migrate.mjs ./scripts/members-avatar-migrate.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/members-invitations-migrate.mjs ./scripts/members-invitations-migrate.mjs
