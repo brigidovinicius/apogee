@@ -55,6 +55,7 @@ function isFactualReviewRequired(error: unknown): boolean {
 
 export async function saveBlogPost(id: number | null, _state: EditorState, form: FormData): Promise<EditorState> {
   const admin = await requireAdmin(id === null ? "/admin/posts/novo" : `/admin/posts/${id}`);
+  if (id === null) redirect("/membros/editorial/blog/sugestoes/nova");
   const values = Object.fromEntries(
     ["title", "slug", "excerpt", "body", "category", "seoTitle", "seoDescription", "focusKeyword", "seoNoIndex", "coverMediaId", "videoUrl", "scheduledAt", "featured"]
       .map((key) => [key, read(form, key)]),

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PostEditor, type PostEditorFields } from "@/app/admin/posts/post-editor";
 import { CatalogueForm, type CatalogueFormItem } from "@/app/admin/radar/catalogue-form";
 import { AdminNotice, AdminPageHeader, adminStyles as styles } from "@/components/admin/admin-ui";
@@ -11,6 +11,7 @@ import { getEditorialDraft, type DraftBase, type DraftKind, type DraftLocation }
 import { blogDraftSchema, editorialId, pitchSchema, radarDraftSchema } from "@/lib/editorial/forms";
 import { editorialArea, hasEditorialCapability } from "@/lib/editorial/permissions";
 import { radarPublicationAvailable } from "@/lib/editorial/radar-publication";
+import { suggestionStorageReady } from "@/lib/editorial/suggestions";
 import { catalogueApplicants, catalogueApplicationRoutes, catalogueBenefits } from "@/lib/opportunities/catalogue-labels";
 import { listRadarEditorialSources, listRadarManagedOpportunities } from "@/lib/opportunities/radar-editorial-client";
 import { AREAS, OPPORTUNITY_CATEGORIES, SUBTYPES } from "@/lib/opportunities/vocabulary";
@@ -155,6 +156,8 @@ export default async function EditorialDraftPage({ params, searchParams }: {
   if (!saved) await requireEditorialCapability(`${area}.${source ? "edit" : "create"}`);
   const draft = saved ? { id: saved.id, revision: saved.revision } : null;
   const areaPath = `${editorialPath}/${area}`;
+  const suggestions = await suggestionStorageReady();
+  if (!saved && !source && suggestions) redirect(`${areaPath}/sugestoes/nova`);
   const pitch = area === "blog" && (saved?.kind === "pitch" || (!saved && !source && query.tipo === "pauta"));
   const title = pitch ? "Pauta do Blog" : source ? "Revisão de conteúdo" : area === "radar" ? "Nova oportunidade" : "Novo artigo";
   const pitchData = pitchSchema.safeParse(saved?.payload);
@@ -172,6 +175,7 @@ export default async function EditorialDraftPage({ params, searchParams }: {
     {publication === "pending" ? <p role="status">O Radar ainda não confirmou a publicação desta versão.</p> : null}
     {publication === "rejected" ? <p role="status">O Radar recusou a publicação. Confira os dados e a versão de origem.</p> : null}
     {message ? <p role="alert">{message}</p> : null}
+    {suggestions && pitch && draft && canEdit ? <p><Link href={`${areaPath}/sugestoes/nova?origem=${draft.id}`} data-ap-button="secondary">Encaminhar para apuração</Link></p> : null}
     {saved && (!canEdit || canPublish) ? <SavedRevision kind={saved.kind} payload={saved.payload} /> : null}
     {canPublish && draft && publication !== "applied" && publication !== "rejected" ?
       area === "radar" && !radarPublicationAvailable() ?

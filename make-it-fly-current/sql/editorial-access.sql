@@ -64,3 +64,29 @@ CREATE TABLE IF NOT EXISTS public.editorial_publication (
   CHECK ((status = 'applied' AND target_id IS NOT NULL AND applied_by IS NOT NULL) OR
     (status <> 'applied' AND target_id IS NULL AND applied_by IS NULL))
 );
+
+CREATE TABLE IF NOT EXISTS public.editorial_suggestion (
+  id uuid PRIMARY KEY,
+  area text NOT NULL CHECK (area IN ('blog', 'radar')),
+  author_id text NOT NULL,
+  title text NOT NULL CHECK (char_length(title) BETWEEN 5 AND 180),
+  rationale text NOT NULL CHECK (char_length(rationale) BETWEEN 10 AND 4000),
+  source_url text,
+  source_date date,
+  blog_topic text,
+  state text NOT NULL DEFAULT 'draft' CHECK (state IN ('draft', 'pending', 'queued')),
+  issue text,
+  request_id uuid UNIQUE,
+  candidate_id text,
+  revision integer NOT NULL DEFAULT 1 CHECK (revision > 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (
+    (state = 'draft' AND request_id IS NULL AND candidate_id IS NULL) OR
+    (area = 'radar' AND state IN ('pending', 'queued') AND request_id IS NOT NULL AND candidate_id IS NULL) OR
+    (area = 'blog' AND state = 'queued' AND candidate_id IS NOT NULL AND request_id IS NULL)
+  )
+);
+
+CREATE INDEX IF NOT EXISTS editorial_suggestion_area_recent
+  ON public.editorial_suggestion (area, updated_at DESC, id DESC);

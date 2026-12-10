@@ -15,7 +15,7 @@ export function AdminPageHeader({
   return (
     <header className={styles.pageHeader}>
       <div>
-        <p className={styles.eyebrow}>{eyebrow}</p>
+        {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
         <h1>{title}</h1>
         {description && <p>{description}</p>}
       </div>

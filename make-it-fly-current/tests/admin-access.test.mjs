@@ -59,7 +59,7 @@ test("curation redirects to the authorized live catalogue management", async () 
   assert.match(curation, /requireAdmin/);
   assert.doesNotMatch(curation, /<form|<button[^>]*name="decision"/);
   assert.match(curation, /redirect\("\/admin\/radar"\)/);
-  assert.match(editor, /<PostEditor post=\{null\}/);
+  assert.match(editor, /redirect\("\/membros\/editorial\/blog\/sugestoes\/nova"\)/);
   assert.match(blogActions, /await requireAdmin\(/);
   assert.match(blogActions, /revalidatePath\("\/blog"\)/);
   for (const label of ["Moderação", "Assinaturas", "Fila e jobs", "Auditoria"]) {

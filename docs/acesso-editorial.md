@@ -13,6 +13,16 @@ Editores abrem uma revisão privada de conteúdo existente ou criam um rascunho 
 
 O publicador abre a revisão salva e confirma a versão que será aplicada. Uma pauta permanece como proposta editorial. O Blog usa as regras de publicação e de revisão factual já existentes e mantém a capa, o endereço e a data pública durante a atualização de um artigo no ar. O Radar valida a fonte e a versão atual da ficha no catálogo. Em caso de perda de comunicação, a mesma confirmação retoma a tentativa com o identificador original. A revisão fica bloqueada para edição enquanto o Radar confirma e após a aplicação.
 
+## Sugestões para o fluxo editorial
+
+Use **Sugerir pauta** no Blog ou **Sugerir oportunidade** no Radar. A sugestão fica registrada com a conta que a enviou. Em **Acompanhar sugestões**, a editoria consulta o estado da fila e completa indicações com informações pendentes. Uma pauta privada anterior pode ser encaminhada pelo botão **Encaminhar para apuração**.
+
+No Blog, assunto, área e referência recente cadastrada dão origem a um candidato de pesquisa na fila do worker. Uma ideia que ainda precisa de fonte, data ou área fica disponível para curadoria. Apuração, comparação, redação, capa e agendamento seguem as regras da Central Editorial. No Radar, uma indicação com link compatível com fonte e alvo de descoberta verificados vira um lead na mesma fila do coletor. Indicações de fontes ainda sem cobertura ficam disponíveis para complementar.
+
+Os atalhos de criação dos painéis administrativos abrem esses formulários. A API de importação CSV do Radar encaminha os links compatíveis à descoberta e retorna a quantidade encaminhada e a quantidade bloqueada. Revise a cobertura das fontes antes de reenviar um lote bloqueado.
+
+Para instalar a entrada, aplique a versão atual de `make-it-fly-current/sql/editorial-access.sql` antes da release Web e a migração `0067_editorial_lead_intake.sql` antes da release Radar. Configure a mesma credencial dedicada `RADAR_ACADEMICO_INTAKE_API_TOKEN` nos dois serviços. O token de sugestões é distinto dos tokens de leitura, publicação, administração e agendamento.
+
 ## Base e concessões
 
 A migração aditiva está em `make-it-fly-current/sql/editorial-access.sql`. A partir de `make-it-fly-current/`, `npm run editorial:access:migrate -- --execute` aplica a migração na base configurada. A aplicação em produção segue as aprovações de banco e release do repositório.

@@ -56,6 +56,7 @@ export type CatalogueFormState = { error: string };
 export async function saveRadarOpportunity(_state: CatalogueFormState, formData: FormData): Promise<CatalogueFormState> {
   const admin = await requireAdmin("/admin/radar");
   const id = String(formData.get("id") ?? "");
+  if (!id) redirect("/membros/editorial/radar/sugestoes/nova");
   const fields = ["title", "institution", "officialSourceId", "officialUrl", "benefitType", "applicantType", "applicationRoute", "opportunityStatus", "deadlineAt", "deadlinePrecision", "eventStartsAt", "stateCode", "cityName", "requirementsText", "amountText", "evidenceExcerpt"];
   const input: Record<string, unknown> = Object.fromEntries(fields.map((field) => [field, String(formData.get(field) ?? "")]));
   const discovery = formData.get("discovery");
@@ -66,7 +67,7 @@ export async function saveRadarOpportunity(_state: CatalogueFormState, formData:
   input.isCourse = formData.get("isCourse") === "on";
   input.categories = formData.getAll("categories").map(String);
   input.nationallyEligible = formData.get("nationallyEligible") === "on";
-  const result = await mutateRadarCatalogue(id ? "PATCH" : "POST", { ...input, id, version: Number(formData.get("version")), actor: `apogee:${admin.id}` });
+  const result = await mutateRadarCatalogue("PATCH", { ...input, id, version: Number(formData.get("version")), actor: `apogee:${admin.id}` });
   if (!result.ok) return { error: result.error };
   for (const path of ["/admin/radar", "/admin/curadoria", "/membros/oportunidades", "/oportunidades"]) revalidatePath(path);
   redirect("/admin/radar?resultado=salva");

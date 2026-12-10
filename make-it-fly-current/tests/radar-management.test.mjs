@@ -26,15 +26,16 @@ test("management uses session actor and returns errors without redirecting away 
  const mutations = []; const handlers = await actions(true, mutations); const data = new FormData();
  data.set("actor", "forged"); data.set("title", "Entered title");
  data.append("categories", "formacao"); data.append("categories", "bolsas");
- assert.deepEqual(await handlers.saveRadarOpportunity({ error: "" }, data), { error: "conflict" });
- assert.equal(mutations[0].method, "POST"); assert.equal(mutations[0].input.actor, "apogee:real-admin");
- assert.deepEqual(mutations[0].input.categories, ["formacao", "bolsas"]);
+ await assert.rejects(handlers.saveRadarOpportunity({ error: "" }, data), /REDIRECT \/membros\/editorial\/radar\/sugestoes\/nova/);
+ assert.equal(mutations.length, 0);
  data.set("id", "test-id"); data.set("version", "3");
- await handlers.saveRadarOpportunity({ error: "" }, data);
- assert.equal(mutations[1].method, "PATCH"); assert.equal(mutations[1].input.version, 3);
- await handlers.deleteRadarOpportunity({ error: "" }, data); assert.equal(mutations.length, 2);
+ assert.deepEqual(await handlers.saveRadarOpportunity({ error: "" }, data), { error: "conflict" });
+ assert.equal(mutations[0].method, "PATCH"); assert.equal(mutations[0].input.actor, "apogee:real-admin");
+ assert.deepEqual(mutations[0].input.categories, ["formacao", "bolsas"]);
+ assert.equal(mutations[0].input.version, 3);
+ await handlers.deleteRadarOpportunity({ error: "" }, data); assert.equal(mutations.length, 1);
  data.set("confirmDelete", "on"); await handlers.deleteRadarOpportunity({ error: "" }, data);
- assert.equal(mutations[2].method, "DELETE");
+ assert.equal(mutations[1].method, "DELETE");
 });
 test("editorial form carries classification and stages while preserving the session actor", async () => {
  const mutations=[];const handlers=await actions(true,mutations);const data=new FormData();
@@ -45,6 +46,7 @@ test("editorial form carries classification and stages while preserving the sess
 });
 test("editorial form rejects malformed and oversized stage JSON before calling the service", async () => {
  const mutations=[];const handlers=await actions(true,mutations);const data=new FormData();
+ data.set("id","test-id");
  data.set("discovery","{invalid");
  assert.deepEqual(await handlers.saveRadarOpportunity({error:""},data),{error:"Calendário inválido."});
  data.set("discovery"," ".repeat(40001));

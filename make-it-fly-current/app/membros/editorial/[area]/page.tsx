@@ -7,6 +7,7 @@ import { statusLabel } from "@/lib/blog/shared";
 import { editorialAccess, editorialPath, requireEditorialCapability } from "@/lib/editorial/access";
 import { listEditorialDrafts } from "@/lib/editorial/drafts";
 import { editorialArea, editorialLabels, hasEditorialCapability, type EditorialArea } from "@/lib/editorial/permissions";
+import { suggestionStorageReady } from "@/lib/editorial/suggestions";
 import { listRadarManagedOpportunities } from "@/lib/opportunities/radar-editorial-client";
 
 const catalogueLength = 30;
@@ -49,7 +50,9 @@ export default async function EditorialAreaPage({ params, searchParams }: {
   const catalogue = readPage(search.catalogo);
   const query = typeof search.busca === "string" ? search.busca.trim().slice(0, 120) : "";
   const areaPath = `${editorialPath}/${area}`;
-  const [drafts, live] = await Promise.all([listEditorialDrafts(area, page), findCatalogue(area, catalogue, query)]);
+  const [drafts, live, suggestions] = await Promise.all([
+    listEditorialDrafts(area, page), findCatalogue(area, catalogue, query), suggestionStorageReady(),
+  ]);
   const link = (draftPage: number, cataloguePage: number) => {
     const queryString = new URLSearchParams({ pagina: String(draftPage), catalogo: String(cataloguePage) });
     if (query) queryString.set("busca", query);
@@ -59,9 +62,10 @@ export default async function EditorialAreaPage({ params, searchParams }: {
   return <div className={styles.content}>
     <Link href={editorialPath}>Voltar à área editorial</Link>
     <AdminPageHeader eyebrow="Área editorial" title={editorialLabels[area]} aside={canEdit ?
-      <Link href={`${areaPath}/novo`} data-ap-button="primary">{area === "radar" ? "Nova oportunidade" : "Novo artigo"}</Link>
-    : null} />
-    {area === "blog" && canEdit ? <p><Link href={`${areaPath}/novo?tipo=pauta`} data-ap-button="secondary">Sugerir pauta</Link></p> : null}
+      <Link href={`${areaPath}/${suggestions ? "sugestoes/nova" : "novo"}`} data-ap-button="primary">
+        {suggestions ? area === "radar" ? "Sugerir oportunidade" : "Sugerir pauta" : area === "radar" ? "Nova oportunidade" : "Novo artigo"}
+      </Link> : null} />
+    {suggestions ? <p><Link href={`${areaPath}/sugestoes`}>Acompanhar sugestões</Link></p> : null}
     <section className={editorStyles.list} aria-labelledby="private-drafts">
       <div className={editorStyles.listHeader}><h2 id="private-drafts">Revisões privadas</h2></div>
       {drafts.rows.length ? drafts.rows.map((draft) => <article className={editorStyles.listRow} key={draft.id}>
