@@ -4,6 +4,8 @@ import { radarAccess } from "@/lib/billing/store";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CalendarDays } from "lucide-react";
+import { personalCalendarEnabled } from "@/lib/opportunities/personal-calendar";
 import { formatDateTime } from "@/components/members/format";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import styles from "@/components/members/members.module.css";
@@ -27,10 +29,12 @@ export default async function MemberHomePage() {
     <MemberWorkspace member={member} current="home"><div className={styles.container}>
 
       <header className={styles.pageHead}>
-        <div>
-          <h1 className={styles.title}>Minha comunidade</h1>
-
-        </div>
+        {personalCalendarEnabled() ? (
+          <Link className={styles.primary} href="/membros/meu-calendario" prefetch={false}>
+            <CalendarDays size={18} aria-hidden="true" /> Minha agenda
+          </Link>
+        ) : null}
+        <h1 className={styles.title}>Minha comunidade</h1>
       </header>
 
       <MemberOfferOverview name={interfaceText(member.name).split(" ")[0]} radarFullAccess={access?.active ?? null} annual={annual?.active ?? false} contentAccess={member.role === "admin" || Boolean(annual?.active)} />

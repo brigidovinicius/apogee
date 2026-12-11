@@ -73,6 +73,8 @@
   margin-bottom: 2.25rem;
 }
 
+.pageHead > .primary + .title { width: 100%; }
+
 .radarEntry {
   display: flex;
   flex-wrap: wrap;
