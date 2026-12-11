@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { CommunityResourceCards } from "@/components/community/community-resource-cards";
@@ -37,7 +37,10 @@ export default async function MemberHomePage() {
   return <MemberWorkspace member={member} current="home">
     <div className={styles.dashboard}>
       <MemberPageHero area="home" title="Minha comunidade"
-        summary="Encontre sua próxima oportunidade, avance no seu projeto e aproveite os recursos da Apogee.">
+        summary="Encontre sua próxima oportunidade, avance no seu projeto e aproveite os recursos da Apogee."
+        leading={showCalendar ? <Link href="/membros/meu-calendario" prefetch={false} data-ap-button="secondary">
+          <CalendarDays size={16} aria-hidden="true" /> Minha agenda
+        </Link> : null}>
         <Link href="/membros/oportunidades" data-ap-button="primary">Explorar o Radar <ArrowRight size={16} aria-hidden="true" /></Link>
         {editorial?.ready && (editorial.admin || editorial.roles.length > 0) ?
           <Link href={editorialPath} data-ap-button="secondary">Área editorial</Link> : null}
