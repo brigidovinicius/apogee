@@ -21,8 +21,9 @@ test("every exclusive preview is inert, decorative and contains no real action o
 });
 
 test("pending free accounts can discover their home without reading the forum or granting access", async () => {
-  let forumReads = 0;
+  let forumReads = 0, calendarEnabled = true;
   const Page = opportunityLoader({ ...uiMocks,
+    "@/lib/opportunities/personal-calendar": { personalCalendarEnabled: () => calendarEnabled },
     "@/lib/members/dal": { requireSignedInMember: async () => member },
     "@/lib/members/protection": { adultAccess: async () => false },
     "@/lib/members/forum": { listCategories: async () => { forumReads++; throw Error("Private forum must remain unread"); } },
@@ -30,6 +31,9 @@ test("pending free accounts can discover their home without reading the forum or
     "@/lib/billing/community-store": { communityAccess: async () => ({ active: false }) },
   })("app/membros/page.tsx").default;
   const html = renderToStaticMarkup(await Page());
+  assert.match(html, /href="\/membros\/meu-calendario".*Minha agenda<\/a>\s*<h1/);
+  calendarEnabled = false;
+  assert.doesNotMatch(renderToStaticMarkup(await Page()), /meu-calendario/);
   assert.equal(forumReads, 0);
   for (const path of ["/membros/ferramentas", "/membros/beneficios", "/membros/trilha", "/membros/oportunidades"]) assert.ok(html.includes(`href="${path}"`), path);
   assert.match(html, /Verificar minha conta/);
@@ -62,6 +66,7 @@ test("free and legacy members never load paid catalogues; paid members still req
 test("administrator content access still requires account verification and never invents a paid subscription in the home", async () => {
   const admin = { ...member, role: "admin" };
   const load = opportunityLoader({ ...uiMocks,
+    "@/lib/opportunities/personal-calendar": { personalCalendarEnabled: () => false },
     "@/lib/members/dal": { requireSignedInMember: async () => admin, requireMember: async () => { throw Error("VERIFICATION_REQUIRED"); } },
     "@/lib/members/db": { getSql: () => { throw Error("PRIVATE_READ"); } },
     "@/lib/billing/community-store": { communityAccess: async () => ({ active: false }) },

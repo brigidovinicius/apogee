@@ -16,6 +16,7 @@ export type MemberBarProps = { member: CurrentMember; current?: MemberSection };
 
 export function MemberBar({ member, current }: MemberBarProps) {
   const links = [
+    ...(personalCalendarEnabled() ? [{ key: "calendario", href: "/membros/meu-calendario", label: "Meu calendário", icon: CalendarDays }] : []),
     { key: "home", href: "/membros", label: "Início", icon: House },
     { key: "trilha", href: "/membros/trilha", label: "Trilha de aprendizagem", icon: BookOpen },
     { key: "beneficios", href: "/membros/beneficios", label: "Benefícios", icon: Gift },
@@ -23,7 +24,6 @@ export function MemberBar({ member, current }: MemberBarProps) {
     { key: "radar", href: "/membros/oportunidades", label: "Radar", icon: Compass },
     { key: "blog", href: "/membros/blog", label: "Blog", icon: Newspaper },
     { key: "forum", href: "/membros#forum", label: "Fórum", icon: MessageCircle },
-    ...(personalCalendarEnabled() ? [{ key: "calendario", href: "/membros/meu-calendario", label: "Meu calendário", icon: CalendarDays }] : []),
     ...(collectionsEnabled() ? [{ key: "colecoes", href: "/membros/colecoes", label: "Minhas coleções", icon: Layers }] : []),
   ];
   const account = [
