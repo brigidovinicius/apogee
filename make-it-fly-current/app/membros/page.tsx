@@ -47,14 +47,14 @@ export default async function MemberHomePage() {
           <h2 id="member-next-title">{activity ? "Trilha de Implementação" : "Seu próximo passo"}</h2>
           <div className={styles.next} data-ap-card="">
             <div>
-              <h3>{activity ? FIRST_DEPLOY_GUIDE.title : resources.ferramentas ? "Escolha uma ferramenta" : "Explore o Radar"}</h3>
+              <h3>{activity ? FIRST_DEPLOY_GUIDE.chapterTitle : resources.ferramentas ? "Escolha uma ferramenta" : "Explore o Radar"}</h3>
               <p>{activity ? activity.completed ? "Atividade concluída. Revise o guia quando quiser." :
                 "Defina a primeira entrega e escolha como publicar seu projeto." :
                 resources.ferramentas ? "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver." :
                 "Busque vagas, eventos e programas e confira os prazos de inscrição."}</p>
             </div>
             <Link href={activity ? `/membros/trilha#atividade-${activity.id}` : resources.ferramentas ? "/membros/ferramentas" : "/membros/oportunidades"} data-ap-button="secondary">
-              {activity ? "Ver atividade" : resources.ferramentas ? "Abrir ferramentas" : "Abrir o Radar"}
+              {activity ? "Ver capítulo" : resources.ferramentas ? "Abrir ferramentas" : "Abrir o Radar"}
             </Link>
           </div>
         </section>

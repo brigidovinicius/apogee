@@ -25,25 +25,41 @@ export default async function LearningPage() {
         </section>
         <section className={learning.section} aria-labelledby="implementacao">
           <h2 id="implementacao">Trilha de Implementação</h2>
-          {activity ? <article className={learning.card} data-ap-card="" id={`atividade-${activity.id}`}>
-            <h3>{activity.name === "3. Confira e decida o próximo passo" ? FIRST_DEPLOY_GUIDE.activityTitle : activity.name}</h3>
-            <p>{FIRST_DEPLOY_GUIDE.title}</p>
-            <section className={learning.guideModule}>
-              <div>
-                <h4>Módulo 1 · PRD</h4>
-                <p>Defina quem vai usar o projeto, a primeira tarefa e como saber se ela funcionou. Gere e baixe o documento de requisitos do produto (PRD).</p>
-              </div>
-              <Link href={FIRST_DEPLOY_GUIDE.memberHref} data-ap-button="primary">Criar meu PRD</Link>
-            </section>
-            <section className={learning.guideModule}>
-              <div>
-                <h4>Módulo 2 · Infraestrutura web</h4>
-                <p>Configure o Git e o GitHub, teste no seu computador e prepare a VPS, o domínio e o HTTPS. Se o projeto tiver cobrança, teste o checkout com Stripe.</p>
-              </div>
-              <Link href={FIRST_DEPLOY_GUIDE.memberHref + "#infraestrutura"} data-ap-button="secondary">Configurar infraestrutura</Link>
-            </section>
-            {activity.completed && <p>Atividade concluída.</p>}
-          </article> : <p>Nenhuma atividade disponível.</p>}
+          <article className={learning.card} data-ap-card="" id={activity && `atividade-${activity.id}`}>
+            <h3>Capítulo 1 · {FIRST_DEPLOY_GUIDE.chapterTitle}</h3>
+            {activity ? <>
+              <p>{[FIRST_DEPLOY_GUIDE.activityTitle, "3. Confira e decida o próximo passo"].includes(activity.name)
+                ? FIRST_DEPLOY_GUIDE.title : activity.name}</p>
+              <section className={learning.guideModule}>
+                <div>
+                  <h4>Módulo 1 · Criar a documentação de pré-requisitos da solução (PRD)</h4>
+                  <p>Defina quem vai usar o projeto, a primeira tarefa e como saber se ela funcionou. Gere e baixe o documento de requisitos do produto (PRD).</p>
+                </div>
+                <Link href={FIRST_DEPLOY_GUIDE.memberHref} data-ap-button="primary">Criar meu PRD</Link>
+              </section>
+              <section className={learning.guideModule}>
+                <div>
+                  <h4>Módulo 2 · Infraestrutura web</h4>
+                  <p>Configure o Git e o GitHub, teste no seu computador e prepare a VPS, o domínio e o HTTPS. Se o projeto tiver cobrança, teste o checkout com Stripe.</p>
+                </div>
+                <Link href={FIRST_DEPLOY_GUIDE.memberHref + "#infraestrutura"} data-ap-button="secondary">Configurar infraestrutura</Link>
+              </section>
+              {activity.completed && <p>Atividade concluída.</p>}
+            </> : <p>Nenhuma atividade disponível neste capítulo.</p>}
+          </article>
+          <article className={learning.card} data-ap-card="">
+            <h3>Capítulo 2 · Crie sua equipe de funcionários</h3>
+            <p>Os três módulos ainda não foram publicados.</p>
+            <ul>
+              <li>Módulo 1</li>
+              <li>Módulo 2</li>
+              <li>Módulo 3</li>
+            </ul>
+          </article>
+          <article className={learning.card} data-ap-card="">
+            <h3>Capítulo 3 · Gerar NF com IA</h3>
+            <p>Módulo único sobre geração de nota fiscal com IA. Conteúdo ainda não publicado.</p>
+          </article>
         </section>
       </div>
     </MemberWorkspace>
