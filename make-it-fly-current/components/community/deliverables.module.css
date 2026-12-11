@@ -10,7 +10,7 @@
   padding-block: 1.5rem;
   border-block-start: 1px solid var(--ap-line);
 }
-.card .guideModule h3 { margin: 0 0 .45rem; }
+.card .guideModule h4 { margin: 0 0 .45rem; }
 .guideModule p { margin: 0; max-width: 62ch; color: var(--ap-muted); }
 .guideModule:first-of-type { margin-block-start: 1.5rem; }
 @media (max-width: 48rem) {

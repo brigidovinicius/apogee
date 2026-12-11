@@ -30,7 +30,7 @@ export async function MemberBar({ member, current }: MemberBarProps) {
   ];
   const more = [
     ...(resources.ferramentas ? [{ key: "ferramentas", href: "/membros/ferramentas", label: "Caixa de Ferramentas" }] : []),
-    { key: "trilha", href: "/membros/trilha", label: "Trilha de Aprendizagem" },
+    { key: "trilha", href: "/membros/trilha", label: "Educação" },
     { key: "blog", href: "/membros/blog", label: "Blog" },
     { key: "forum", href: "/membros/forum", label: "Fórum" },
     ...(mcpEnabled() ? [{ key: "integracoes", href: "/membros/integracoes/mcp", label: "Integrações de IA" }] : []),

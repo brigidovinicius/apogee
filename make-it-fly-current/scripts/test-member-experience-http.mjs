@@ -121,7 +121,7 @@ try {
   report.results.push({ profile, path: "logout revokes session", result: "passed" });
   cookie = "";
   await login("revisaolivre");
-  assert.doesNotMatch(clean(await page("/membros", /Ver a Trilha de Aprendizagem/)), /Conversas da comunidade/);
+  assert.doesNotMatch(clean(await page("/membros", /Ver trilhas/)), /Conversas da comunidade/);
   await page("/membros/forum", /Conversas da comunidade/);
   await trackActivity();
   const guide = await page(firstDeployPath, /<iframe[^>]+title="Do primeiro prompt ao primeiro deploy"/);
@@ -155,7 +155,7 @@ try {
   await page(firstPath, /Detalhe protegido/);
   await login("revisaoanual");
   await page("/membros/ferramentas", /Google Flow/);
-  assert.match(clean(await page("/membros", /Ver a Trilha de Aprendizagem/)), /href="\/membros\/trilha"/);
+  assert.match(clean(await page("/membros", /Ver trilhas/)), /href="\/membros\/trilha"/);
   await trackActivity();
   await page("/membros/beneficios", /Nenhum benefício confirmado/);
   await page("/membros/meu-calendario", /Minhas oportunidades salvas/);

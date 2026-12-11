@@ -7,7 +7,7 @@ export type LockedAreaReason = "annual" | "unavailable";
 const previews: Record<LockedAreaKind, { name: string; items: string[] }> = {
   ferramentas: { name: "Caixa de ferramentas", items: ["Vídeo", "Imagem e design", "Áudio", "Texto e pesquisa", "Produtividade", "Programação"] },
   beneficios: { name: "Benefícios", items: ["Condições de acesso", "Elegibilidade", "Como resgatar"] },
-  trilha: { name: "Trilha de Aprendizagem", items: ["Módulo", "Atividade", "Material de apoio"] },
+  trilha: { name: "Educação", items: ["Trilha de Aprendizagem", "Trilha de Implementação"] },
   forum: { name: "Conversas da comunidade", items: ["Boas-vindas", "Ideias e projetos", "Dúvidas"] },
   calendario: { name: "Meu calendário", items: ["Oportunidades salvas", "Próximas etapas", "Combinações de filtros"] },
   colecoes: { name: "Minhas coleções", items: ["Seleções pessoais", "Organizar oportunidades", "Coleções acompanhadas"] },

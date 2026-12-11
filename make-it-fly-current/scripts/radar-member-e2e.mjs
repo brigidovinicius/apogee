@@ -71,7 +71,7 @@ try {
   const communityBody = await community.text();
   assert.equal(community.status, 200, "a newly registered member can discover the platform");
   assert.match(communityBody, /<h1[^>]*>Minha comunidade<\/h1>/);
-  assert.match(communityBody, /Ver a Trilha de Aprendizagem/);
+  assert.match(communityBody, /Ver trilhas/);
   assert.doesNotMatch(communityBody, /Conversas da comunidade|data-locked-preview="forum"|Verificar minha conta/);
   const preview = await get("/membros/ferramentas", cookie);
   assert.equal(preview.status, 200, "the free member can navigate to the toolbox");
@@ -87,7 +87,7 @@ try {
   const track = await get("/membros/trilha", cookie);
   assert.equal(track.status, 200, "a signed-in free member can open the learning track");
   const trackHtml = await track.text();
-  assert.match(trackHtml, /<h1[^>]*>Trilha de Aprendizagem<\/h1>/);
+  assert.match(trackHtml, /<h1[^>]*>Educação<\/h1>/);
   assert.match(trackHtml, /Nenhuma atividade disponível/, "the disposable database has no published activities");
   assert.doesNotMatch(trackHtml, /data-locked-preview="trilha"|Em breve|href="\/membros\/trilha\/primeiro-deploy"/);
   assert.equal((await database`select email_verified from public."user" where email='synthetic-radar@example.test'`)[0].email_verified, false);

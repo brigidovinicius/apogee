@@ -11,7 +11,7 @@ export function CommunityResourceCards({ resources, destination }: {
     {
       artwork: "radar",
       name: "Radar",
-      text: "Oportunidades, requisitos e prazos.",
+      text: destination === "members" ? "Encontre eventos e oportunidades de acordo com seus interesses." : "Oportunidades, requisitos e prazos.",
       href: { home: "/oportunidades", members: "/membros/oportunidades", preview: "/oportunidades" },
       action: destination === "home" ? "Explorar o Radar" : "Abrir o Radar",
     },
@@ -31,10 +31,10 @@ export function CommunityResourceCards({ resources, destination }: {
     }] : []),
     ...(destination === "members" ? [{
       artwork: "trilha",
-      name: "Trilha de Aprendizagem",
-      text: "Aprenda a iniciar ou adaptar um projeto com IA e validar a primeira entrega.",
+      name: "Educação",
+      text: "Trilha de Aprendizagem e Trilha de Implementação.",
       href: { home: "/membros/trilha", members: "/membros/trilha", preview: "/membros/trilha" },
-      action: "Ver a Trilha de Aprendizagem",
+      action: "Ver trilhas",
     }] : []),
     ...(destination !== "home" ? [{
       artwork: "eventos",

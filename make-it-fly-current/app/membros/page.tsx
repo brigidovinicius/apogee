@@ -44,7 +44,7 @@ export default async function MemberHomePage() {
       </MemberPageHero>
       <div className={styles.dashboardRow}>
         <section aria-labelledby="member-next-title">
-          <h2 id="member-next-title">{activity ? "Sua trilha" : "Seu próximo passo"}</h2>
+          <h2 id="member-next-title">{activity ? "Trilha de Implementação" : "Seu próximo passo"}</h2>
           <div className={styles.next} data-ap-card="">
             <div>
               <h3>{activity ? FIRST_DEPLOY_GUIDE.title : resources.ferramentas ? "Escolha uma ferramenta" : "Explore o Radar"}</h3>
@@ -53,8 +53,8 @@ export default async function MemberHomePage() {
                 resources.ferramentas ? "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver." :
                 "Busque vagas, eventos e programas e confira os prazos de inscrição."}</p>
             </div>
-            <Link href={activity ? "/membros/trilha" : resources.ferramentas ? "/membros/ferramentas" : "/membros/oportunidades"} data-ap-button="secondary">
-              {activity ? "Abrir trilha" : resources.ferramentas ? "Abrir ferramentas" : "Abrir o Radar"}
+            <Link href={activity ? `/membros/trilha#atividade-${activity.id}` : resources.ferramentas ? "/membros/ferramentas" : "/membros/oportunidades"} data-ap-button="secondary">
+              {activity ? "Ver atividade" : resources.ferramentas ? "Abrir ferramentas" : "Abrir o Radar"}
             </Link>
           </div>
         </section>
