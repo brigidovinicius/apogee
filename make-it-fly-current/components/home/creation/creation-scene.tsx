@@ -12,7 +12,7 @@ export function CreationScene() {
   }, []);
 
   return <div className={styles.journey} ref={journey} data-creation-journey="">
-    <div className={styles.frame} data-creation-frame="">
+    <div data-creation-frame="">
       <div className={styles.stage} data-stage="">
         <div className={styles.plane} data-plane="" aria-hidden="true">
           <div className={styles.paper} />

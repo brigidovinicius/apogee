@@ -25,7 +25,6 @@ export function mountCreation(journey: HTMLDivElement) {
   const canvas = stage.querySelector("canvas")!;
   const star = stage.querySelector<HTMLButtonElement>("[data-star]")!;
   const signature = journey.querySelector<HTMLElement>("[data-ap-signature]")!;
-  const frameBox = journey.querySelector<HTMLElement>("[data-creation-frame]")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const abort = new AbortController();
   const events = { signal: abort.signal };
@@ -33,7 +32,7 @@ export function mountCreation(journey: HTMLDivElement) {
     node, energy: node.querySelector<HTMLElement>("[data-energy-stage]"), top: 0, height: 1, stageHeight: 0,
   }));
   let frame = 0, inView = false, dirtyLayout = true, lastScroll = NaN, lastTime = 0;
-  let start = 0, finish = 1, viewportHeight = 1, starHalfWidth = 0;
+  let stageTop = 0, start = 0, finish = 1, viewportHeight = 1, starHalfWidth = 0;
   let layout = { width: 1, height: 1, left: 0, top: 0, scale: 1 };
   let pointer: { clientX: number; clientY: number } | null = null;
   let x = 0, y = 0, light = 0, targetX = 0, targetY = 0, targetLight = 0;
@@ -46,11 +45,11 @@ export function mountCreation(journey: HTMLDivElement) {
   }
   function measure(scroll: number) {
     const rect = stage.getBoundingClientRect(), art = plane.getBoundingClientRect();
-    const bounds = journey.getBoundingClientRect();
-    const top = bounds.top + scroll;
+    stageTop = rect.top + scroll;
     viewportHeight = window.innerHeight;
-    start = Math.max(0, top - viewportHeight * .62);
-    finish = top + bounds.height - frameBox.offsetHeight;
+    start = Math.max(0, stageTop - viewportHeight * .62);
+    // Complete the exit while the star is still visible in the scrolling artwork.
+    finish = stageTop + rect.height * .45;
     layout = { width: rect.width, height: rect.height, left: art.left - rect.left, top: art.top - rect.top, scale: art.width / 1536 };
     starHalfWidth = star.querySelector("img")!.offsetWidth / 2;
     for (const scene of sections) {
@@ -92,6 +91,13 @@ export function mountCreation(journey: HTMLDivElement) {
     const scroll = window.scrollY;
     const moved = dirtyLayout || lastScroll !== scroll;
     if (dirtyLayout) measure(scroll);
+    const visible = scroll < stageTop + layout.height && scroll + viewportHeight > stageTop;
+    if (inView && !visible) {
+      if (openedAt !== null) openedAt = -Infinity;
+      frozenApproach = null;
+      resetPointer();
+    }
+    inView = visible;
     if (inView && pointer) {
       const rect = stage.getBoundingClientRect();
       targetX = (pointer.clientX - rect.left) / layout.width * 2 - 1;
@@ -165,13 +171,7 @@ export function mountCreation(journey: HTMLDivElement) {
 
   function resetPointer() { pointer = null; targetX = 0; targetY = 0; targetLight = 0; schedule(); }
   const resize = new ResizeObserver(() => { dirtyLayout = true; schedule(); });
-  for (const node of [home, journey, stage, plane, frameBox, ...sections.map(s => s.node)]) resize.observe(node);
-  const visibility = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    if (!inView) { if (openedAt !== null) openedAt = -Infinity; frozenApproach = null; resetPointer(); }
-    schedule();
-  });
-  visibility.observe(stage);
+  for (const node of [home, journey, stage, plane, ...sections.map(s => s.node)]) resize.observe(node);
   Promise.all(Array.from(plane.querySelectorAll("img"), img => img.decode().catch(() => {})))
     .then(() => { painted = true; schedule(); });
   star.disabled = false;
@@ -195,7 +195,7 @@ export function mountCreation(journey: HTMLDivElement) {
   }, events);
   canvas.addEventListener("webglcontextrestored", () => { requestedMaterial = false; schedule(); }, events);
   return () => {
-    abort.abort(); resize.disconnect(); visibility.disconnect(); cancelAnimationFrame(frame); clearTimeout(idleTimer);
+    abort.abort(); resize.disconnect(); cancelAnimationFrame(frame); clearTimeout(idleTimer);
     shader?.dispose(); delete journey.dataset.ready;
   };
 }

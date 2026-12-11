@@ -1,5 +1,4 @@
 .journey {
-  --runway: clamp(340px, 62svh, 720px);
   --paper: #e8e7e2;
   background: var(--journal-ink);
 }
@@ -76,7 +75,6 @@
 @media (max-width: 680px) {
   .stage { height: clamp(300px, 78vw, 430px); }
   .plane { width: max(100%, 540px); }
-  .journey { --runway: clamp(210px, 40svh, 375px); }
 }
 @media (max-height: 520px) {
   .stage { height: max(190px, 62svh); }
@@ -85,12 +83,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .signature { transform: none; opacity: 1; }
-}
-
-/* Reserve the sticky scene's scroll distance before hydration. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .journey[data-ready] .frame { position: sticky; top: 0; }
-  .journey::after { content: ""; display: block; height: var(--runway); }
 }
 
 .dust { pointer-events: none; position: absolute; left: 50%; top: 50%; }
