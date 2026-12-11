@@ -1,3 +1,4 @@
+import { AreaIcon } from "@/components/site/area-icon";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,11 +21,17 @@ export default async function LearningPage() {
       <div className={styles.container}>
         <MemberPageHero area="trilha" title="Educação" summary="Escolha uma trilha para estudar os fundamentos ou colocar seu projeto em prática." />
         <section className={learning.section} aria-labelledby="aprendizagem">
-          <h2 id="aprendizagem">Trilha de Aprendizagem</h2>
+          <h2 id="aprendizagem" className={learning.trackTitle}>
+            <AreaIcon area="trilha" />
+            Trilha de Aprendizagem
+          </h2>
           <p>Ainda não há aulas publicadas nesta trilha.</p>
         </section>
         <section className={learning.section} aria-labelledby="implementacao">
-          <h2 id="implementacao">Trilha de Implementação</h2>
+          <h2 id="implementacao" className={learning.trackTitle}>
+            <AreaIcon area="implementacao" />
+            Trilha de Implementação
+          </h2>
           <article className={learning.card} data-ap-card="" id={activity && `atividade-${activity.id}`}>
             <h3>Capítulo 1 · {FIRST_DEPLOY_GUIDE.chapterTitle}</h3>
             {activity ? <>
