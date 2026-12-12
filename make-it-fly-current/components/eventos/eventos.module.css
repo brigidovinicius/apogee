@@ -24,7 +24,7 @@
   block-size: 3.25rem;
 }
 .page .section > h2[data-ap-title] {
-  color: var(--ap-on-navy);
+  color: var(--ap-text);
   font-size: 1.45rem;
   line-height: 1.2;
 }
@@ -160,7 +160,9 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--ap-brand-sky);
+  color: var(--ap-accent);
+  font-weight: 600;
+  gap: .45rem;
   text-decoration: underline;
   text-underline-offset: .2em;
 }
@@ -173,4 +175,62 @@
 
 .section > h2[id] {
   scroll-margin-block-start: 6rem;
+}
+
+.listing [data-member-hero="eventos"] {
+  margin-block-end: 0;
+}
+
+.listing .section {
+  gap: .8rem;
+}
+
+.listing .agendaEmpty {
+  padding-block-start: 0;
+  color: var(--ap-text);
+}
+
+.listing .agendaEmpty a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.listing .eventMeta {
+  gap: .5rem 1.25rem;
+}
+
+.eventMeta :is(time, span) {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+
+.listing svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 42rem) {
+  .listing [data-member-hero="eventos"] {
+    align-items: flex-start;
+  }
+
+  .listing [data-member-hero="eventos"] > [aria-hidden] {
+    inset: .5rem 1rem auto auto;
+    inline-size: 4.25rem;
+    block-size: 3.5rem;
+    opacity: 1;
+  }
+
+  .listing [data-member-hero="eventos"] h1 {
+    padding-inline-end: 4.5rem;
+  }
+
+  .listing [data-member-hero="eventos"] p {
+    margin-block-start: 1.15rem;
+  }
+
+  .listing .panel [data-ap-button] {
+    width: 100%;
+    min-height: 3rem;
+    margin-block-start: .4rem;
+  }
 }
