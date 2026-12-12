@@ -43,8 +43,16 @@ export default async function MemberHomePage() {
           <Link href={editorialPath} data-ap-button="secondary">Área editorial</Link> : null}
       </MemberPageHero>
       <div className={styles.dashboardRow}>
+        {showCalendar && <section aria-labelledby="member-agenda-title">
+          <h2 id="member-agenda-title">Minha agenda</h2>
+          <div className={styles.side} data-ap-card="">
+            <p>{savedCount === undefined ? "Consulte suas oportunidades no calendário." : savedCount === 0 ?
+              "Nenhuma oportunidade salva." : savedCount === 1 ? "1 oportunidade salva." : `${savedCount} oportunidades salvas.`}</p>
+            <Link href="/membros/meu-calendario" data-ap-button="secondary">Abrir calendário</Link>
+          </div>
+        </section>}
         <section aria-labelledby="member-next-title">
-          <h2 id="member-next-title">{activity ? "Trilha de Implementação" : "Seu próximo passo"}</h2>
+          <h2 id="member-next-title">Seu próximo passo</h2>
           <div className={styles.next} data-ap-card="">
             <div>
               <h3>{activity ? FIRST_DEPLOY_GUIDE.chapterTitle : resources.ferramentas ? "Escolha uma ferramenta" : "Explore o Radar"}</h3>
@@ -58,19 +66,13 @@ export default async function MemberHomePage() {
             </Link>
           </div>
         </section>
-        <section aria-labelledby="member-agenda-title">
-          <h2 id="member-agenda-title">{showCalendar ? "Minha agenda" : "Meu acesso"}</h2>
+        {!showCalendar && <section aria-labelledby="member-access-title">
+          <h2 id="member-access-title">Meu acesso</h2>
           <div className={styles.side} data-ap-card="">
-            {showCalendar ? <>
-              <p>{savedCount === undefined ? "Consulte suas oportunidades no calendário." : savedCount === 0 ?
-                "Nenhuma oportunidade salva." : savedCount === 1 ? "1 oportunidade salva." : `${savedCount} oportunidades salvas.`}</p>
-              <Link href="/membros/meu-calendario" data-ap-button="secondary">Abrir calendário</Link>
-            </> : <>
-              {accessLabel && <p>{accessLabel}</p>}
-              <Link href="/membros/assinatura" data-ap-button="secondary">Ver meu acesso</Link>
-            </>}
+            {accessLabel && <p>{accessLabel}</p>}
+            <Link href="/membros/assinatura" data-ap-button="secondary">Ver meu acesso</Link>
           </div>
-        </section>
+        </section>}
       </div>
       <section aria-labelledby="member-today-title">
         <h2 id="member-today-title">O que você pode fazer hoje</h2>

@@ -13,7 +13,7 @@ export default async function MemberFirstDeployPage() {
 
   return <MemberWorkspace member={member} current="trilha">
     <FirstDeployMaterial backHref={`/membros/trilha#atividade-${activity.id}`} showCompletionLink>
-      <p>Depois dos dois módulos, confira se a primeira tarefa funciona como você definiu no PRD e marque a atividade como concluída.</p>
+      <p>Depois dos três módulos, confira se a primeira tarefa funciona no endereço publicado como você definiu no PRD e marque a atividade como concluída.</p>
       <FirstDeployProgress completed={activity.completed} />
     </FirstDeployMaterial>
   </MemberWorkspace>;

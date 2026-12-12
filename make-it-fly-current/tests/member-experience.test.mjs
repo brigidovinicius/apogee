@@ -58,9 +58,13 @@ test("the learning page requires a session and shows the guide only for its publ
   assert.match(invoice, /<h3>Capítulo 3 · Gerar NF com IA<\/h3><p>Módulo único/);
   assert.doesNotMatch(team + invoice, /href=|<button/);
   assert.doesNotMatch(published, /Confira e decida o próximo passo/);
-  assert.match(project, /Módulo 1 · Criar a documentação de pré-requisitos da solução \(PRD\)/);
-  assert.match(project, /Módulo 2 · Infraestrutura web/);
-  assert.match(published, /href="\/membros\/trilha\/primeiro-deploy#infraestrutura"/);
+  assert.deepEqual([...project.matchAll(/<h4>(Módulo .*?)<\/h4>/g)].map(match => match[1]), [
+    "Módulo 1 · Caixa de PRD",
+    "Módulo 2 · Infraestrutura web",
+    "Módulo 3 · Como deployar seu projeto",
+  ]);
+  assert.match(project, /href="\/membros\/trilha\/primeiro-deploy#infraestrutura"/);
+  assert.match(project, /href="\/membros\/trilha\/primeiro-deploy#valide-entrega"/);
   activity = { ...activity, name: "Outro título editorial", completed: false };
   const revised = renderToStaticMarkup(await LearningPage());
   assert.match(revised, /Outro título editorial/);
@@ -71,7 +75,7 @@ test("the learning page requires a session and shows the guide only for its publ
   assert.doesNotMatch(published, /Em breve|Conhecer a assinatura anual/);
 });
 
-test("free accounts see the learning entry on the home and the forum on its own page", async () => {
+test("free accounts see separate track cards on the home and the forum on its own page", async () => {
   let forumReads = 0;
   const load = opportunityLoader({ ...uiMocks,
     "@/lib/members/dal": { requireSignedInMember: async () => member },
@@ -82,8 +86,12 @@ test("free accounts see the learning entry on the home and the forum on its own 
   const html = renderToStaticMarkup(await load("app/membros/page.tsx").default());
   assert.equal(forumReads, 0);
   assert.doesNotMatch(html, /href="\/membros\/ferramentas"/);
-  for (const path of ["/membros/beneficios", "/membros/oportunidades", "/membros/assinatura", "/membros/trilha"]) assert.ok(html.includes(`href="${path}"`), path);
-  assert.match(html, /Ver trilhas/);
+  for (const path of ["/membros/beneficios", "/membros/oportunidades", "/membros/assinatura"]) assert.ok(html.includes(`href="${path}"`), path);
+  const cards = [...html.matchAll(/<li data-ap-icon="(implementacao|trilha)"[^>]*>(.*?)<\/li>/g)];
+  assert.deepEqual(cards.map(card => card[1]), ["implementacao", "trilha"]);
+  assert.match(cards[0][2], /<h3>Trilha de Implementação<\/h3>.*href="\/membros\/trilha#implementacao"/);
+  assert.match(cards[1][2], /<h3>Trilha de Aprendizagem<\/h3>.*href="\/membros\/trilha#aprendizagem"/);
+  assert.doesNotMatch(html, /<h3>Educação<\/h3>|Ver trilhas/);
   assert.match(html, /<h3>Radar<\/h3><p>Encontre eventos e oportunidades de acordo com seus interesses\.<\/p>/);
   assert.doesNotMatch(html, /Conversas da comunidade|\/membros\/forum\/boas-vindas|Verificar minha conta|data-locked-preview="forum"/);
   const forum = renderToStaticMarkup(await load("app/membros/forum/page.tsx").default());
@@ -123,6 +131,10 @@ test("administrator content is visible without inventing a paid subscription in 
     } },
     "@/lib/billing/community-store": { communityAccess: async () => ({ active: false }) },
     "@/lib/billing/store": { radarAccess: async () => ({ active: true }) },
+    "@/lib/opportunities/personal-calendar": {
+      personalCalendarEnabled: () => true,
+      savedOpportunities: async () => [{ removedAt: null }],
+    },
     "@/lib/members/forum": { listCategories: async () => [] },
   });
   const deliverables = load("lib/deliverables/store.ts");
@@ -131,6 +143,7 @@ test("administrator content is visible without inventing a paid subscription in 
   const html = renderToStaticMarkup(await home());
   assert.doesNotMatch(html, /Exclusivo da assinatura|Assinatura anual ativa|Prévia administrativa/);
   assert.match(html, /href="\/membros\/ferramentas"/);
+  assert.match(html, /<h2 id="member-agenda-title">Minha agenda<\/h2>.*1 oportunidade salva.*href="\/membros\/meu-calendario".*<h2 id="member-next-title">Seu próximo passo<\/h2>/);
   assert.doesNotMatch(html, /Um primeiro resultado com IA|name="activityId"/);
 });
 

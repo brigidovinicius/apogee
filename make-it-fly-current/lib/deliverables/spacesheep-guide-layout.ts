@@ -220,7 +220,7 @@ export function readCachedGuideLayout(value: unknown): GuideLayout | undefined {
 }
 
 export function renderGuideLayout(layout: GuideLayout, widgetMarkup: Record<string, string>) {
-  const contents = layout.sections.filter(({ id }) => id !== "primeira-versao" && id !== "infraestrutura").map(({ id, title }) =>
+  const contents = layout.sections.filter(({ id }) => id === "catalogo" || !baseSections.includes(id)).map(({ id, title }) =>
     `<li><a href="#${id}" class="toc-link">${escapeGuideText(title)}</a></li>`).join("");
   return layout.body.replace(/<span data-apogee-widget="([A-Z_\d]+)"><\/span>/g, (_, widget: Widget) => {
     const markup = widgetMarkup[widget];

@@ -56,7 +56,10 @@ export function spacesheepDocument(editorial?: Partial<GuideEditorial>, layout?:
   const widgets = Object.fromEntries(Array.from(local.matchAll(/<!-- WIDGET:([A-Z_\d]+) -->([\s\S]*?)<!-- \/WIDGET:\1 -->/g),
     ([, name, markup]) => [name, markup]));
   widgets.PRD = replacements.PROJECT_INSTRUCTIONS + widgets.PRD;
-  const body = renderGuideLayout(layout, widgets);
+  const body = renderGuideLayout(layout, widgets).replace(
+    /(<h[23]\b[^>]*\bid="validation-title"[^>]*>)[\s\S]*?(<\/h[23]>)/,
+    "$1Como deployar seu projeto$2",
+  );
   // The layout has no scripts or inputs. Only this document's trusted script
   // runs, in a sandbox without origin privileges or external requests.
   const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'";

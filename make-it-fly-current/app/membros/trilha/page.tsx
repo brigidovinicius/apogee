@@ -39,17 +39,24 @@ export default async function LearningPage() {
                 ? FIRST_DEPLOY_GUIDE.title : activity.name}</p>
               <section className={learning.guideModule}>
                 <div>
-                  <h4>Módulo 1 · Criar a documentação de pré-requisitos da solução (PRD)</h4>
-                  <p>Defina quem vai usar o projeto, a primeira tarefa e como saber se ela funcionou. Gere e baixe o documento de requisitos do produto (PRD).</p>
+                  <h4>Módulo 1 · Caixa de PRD</h4>
+                  <p>Defina como iniciar sua solução. Identifique o público, a primeira tarefa e o critério de aceite. Gere e baixe o PRD.</p>
                 </div>
                 <Link href={FIRST_DEPLOY_GUIDE.memberHref} data-ap-button="primary">Criar meu PRD</Link>
               </section>
               <section className={learning.guideModule}>
                 <div>
                   <h4>Módulo 2 · Infraestrutura web</h4>
-                  <p>Configure o Git e o GitHub, teste no seu computador e prepare a VPS, o domínio e o HTTPS. Se o projeto tiver cobrança, teste o checkout com Stripe.</p>
+                  <p>Configure o Git e o GitHub, teste no seu computador e prepare a hospedagem, o domínio e o HTTPS.</p>
                 </div>
                 <Link href={FIRST_DEPLOY_GUIDE.memberHref + "#infraestrutura"} data-ap-button="secondary">Configurar infraestrutura</Link>
+              </section>
+              <section className={learning.guideModule}>
+                <div>
+                  <h4>Módulo 3 · Como deployar seu projeto</h4>
+                  <p>Coloque a primeira versão no ar, publique novas alterações e aprenda a voltar à versão anterior se uma publicação falhar.</p>
+                </div>
+                <Link href={FIRST_DEPLOY_GUIDE.memberHref + "#valide-entrega"} data-ap-button="secondary">Aprender a fazer deploy</Link>
               </section>
               {activity.completed && <p>Atividade concluída.</p>}
             </> : <p>Nenhuma atividade disponível neste capítulo.</p>}

@@ -112,7 +112,7 @@
 [data-ap-art="radar"], [data-ap-icon="radar"] { --ap-art: url("/design-system/recursos/antena.webp"); }
 [data-ap-art="beneficios"], [data-ap-icon="perks"] { --ap-art: url("/design-system/recursos/carteira.webp"); }
 [data-ap-art="trilha"], [data-ap-icon="trilha"], [data-ap-icon="learn"] { --ap-art: url("/design-system/recursos/caderno-de-campo.webp"); }
-[data-ap-art="implementacao"] { --ap-art: url("/design-system/recursos/chave-engrenagem.webp"); }
+[data-ap-art="implementacao"], [data-ap-icon="implementacao"] { --ap-art: url("/design-system/recursos/chave-engrenagem.webp"); }
 [data-ap-art="ferramentas"], [data-ap-icon="ferramentas"] { --ap-art: url("/design-system/recursos/estojo-aberto.webp"); }
 [data-ap-art="comunidade"] { --ap-art: url("/design-system/recursos/forum.webp"); }
 [data-ap-art="participar"], [data-ap-icon="participar"] { --ap-art: url("/design-system/icons/participar.webp"); }

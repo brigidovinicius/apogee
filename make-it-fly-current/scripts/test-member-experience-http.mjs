@@ -49,8 +49,8 @@ async function trackActivity() {
   const html = clean(await page("/membros/trilha", /Do primeiro prompt ao primeiro deploy/));
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy"/);
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy#infraestrutura"/);
-  assert.match(html, /Módulo 1 · Criar a documentação de pré-requisitos da solução/);
-  assert.match(html, /Módulo 2 · Infraestrutura web/);
+  assert.match(html, /href="\/membros\/trilha\/primeiro-deploy#valide-entrega"/);
+  assert.match(html, /Módulo 1 · Caixa de PRD[\s\S]*Módulo 2 · Infraestrutura web[\s\S]*Módulo 3 · Como deployar seu projeto/);
   assert.doesNotMatch(html, /data-locked-preview="trilha"|Um primeiro resultado com IA|Conhecer a assinatura anual/);
 }
 async function login(name) {
@@ -121,7 +121,9 @@ try {
   report.results.push({ profile, path: "logout revokes session", result: "passed" });
   cookie = "";
   await login("revisaolivre");
-  assert.doesNotMatch(clean(await page("/membros", /Ver trilhas/)), /Conversas da comunidade/);
+  const freeHome = clean(await page("/membros", /href="\/membros\/trilha#implementacao"/));
+  assert.match(freeHome, /href="\/membros\/trilha#aprendizagem"/);
+  assert.doesNotMatch(freeHome, /Conversas da comunidade|<h3>Educação<\/h3>/);
   await page("/membros/forum", /Conversas da comunidade/);
   await trackActivity();
   const guide = await page(firstDeployPath, /<iframe[^>]+title="Do primeiro prompt ao primeiro deploy"/);
@@ -155,7 +157,8 @@ try {
   await page(firstPath, /Detalhe protegido/);
   await login("revisaoanual");
   await page("/membros/ferramentas", /Google Flow/);
-  assert.match(clean(await page("/membros", /Ver trilhas/)), /href="\/membros\/trilha"/);
+  const annualHome = clean(await page("/membros", /href="\/membros\/trilha#implementacao"/));
+  assert.match(annualHome, /href="\/membros\/trilha#aprendizagem"/);
   await trackActivity();
   await page("/membros/beneficios", /Nenhum benefício confirmado/);
   await page("/membros/meu-calendario", /Minhas oportunidades salvas/);

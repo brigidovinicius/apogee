@@ -50,20 +50,25 @@ const makeLayout = (color = "#b9d3ee", extra = "") => `<!doctype html><html><hea
   <script src="https://example.invalid/tracker.js"></script>
   </body></html>`;
 
-test("the bundled and synced guides share two modules, Git setup and the PRD handoff", () => {
+test("the bundled and synced guides share three modules and their handoffs", () => {
   for (const layout of [undefined, readGuideLayout(makeLayout())]) {
     const html = spacesheepDocument(undefined, layout);
     const navigation = html.match(/<div class="guide-modules">([\s\S]*?)<\/div>/)?.[1];
     assert.ok(navigation);
-    assert.equal(navigation.match(/<a /g)?.length, 2);
-    assert.match(navigation, /href="#primeira-versao" aria-current="step">Módulo 1 · PRD/);
-    assert.match(navigation, /href="#infraestrutura">Módulo 2 · Infraestrutura web/);
+    assert.deepEqual([...navigation.matchAll(/href="(#.*?)"[^>]*>([^<]+)</g)].map(match => match.slice(1)), [
+      ["#primeira-versao", "Módulo 1 · Caixa de PRD"],
+      ["#infraestrutura", "Módulo 2 · Infraestrutura web"],
+      ["#valide-entrega", "Módulo 3 · Como deployar seu projeto"],
+    ]);
     assert.match(html, /href="#infraestrutura">Avançar para infraestrutura web/);
     assert.match(html, /git init -b main/);
     assert.match(html, /git remote add origin URL_DO_REPOSITORIO/);
-    assert.match(html, /href="#valide-entrega" class="toc-link"/);
+    assert.match(html, /href="#valide-entrega">Avançar para o deploy/);
+    assert.match(html, /<h2[^>]+id="validation-title">Como deployar seu projeto<\/h2>/);
+    assert.match(html, /docker compose up -d --build --no-deps --wait web/);
+    assert.match(html, /restaure a última versão funcional/);
     assert.match(html, /href="#catalogo" class="toc-link"/);
-    assert.doesNotMatch(html, /href="#(?:primeira-versao|infraestrutura)" class="toc-link"/);
+    assert.doesNotMatch(html, /href="#(?:primeira-versao|infraestrutura|valide-entrega)" class="toc-link"/);
   }
 });
 

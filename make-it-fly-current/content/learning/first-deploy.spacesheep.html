@@ -670,7 +670,7 @@
     .hero-lead { max-width: 49ch; color: var(--ap-light-blue); }
 
     .toc-bar { position: static; }
-    .guide-modules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; padding-block: .75rem; }
+    .guide-modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; padding-block: .75rem; }
     .guide-modules a {
       display: flex; align-items: center; min-height: 44px; padding: .65rem .8rem;
       font-size: 1rem; line-height: 1.35; font-weight: 600; color: var(--ap-muted);
@@ -727,11 +727,11 @@
   <!-- WIDGET:CONTENTS --><nav class="toc-bar" aria-label="Sumário da trilha">
     <div class="container">
       <div class="guide-modules">
-        <a href="#primeira-versao" aria-current="step">Módulo 1 · PRD</a>
+        <a href="#primeira-versao" aria-current="step">Módulo 1 · Caixa de PRD</a>
         <a href="#infraestrutura">Módulo 2 · Infraestrutura web</a>
+        <a href="#valide-entrega">Módulo 3 · Como deployar seu projeto</a>
       </div>
       <ul class="toc-list" hidden>
-        <li><a href="#valide-entrega" class="toc-link">Validação</a></li>
         <li><a href="#catalogo" class="toc-link">Catálogo oficial</a></li>
       </ul>
     </div>
@@ -877,6 +877,9 @@ git diff --cached</pre>
         <!-- Checklist Container -->
         <!-- WIDGET:CHECKLIST --><div id="checklist-container" class="card">
           <!-- Injetado dinamicamente via script com fallback seguro -->
+        </div>
+        <div class="module-next">
+          <a class="btn btn-primary" href="#valide-entrega">Avançar para o deploy</a>
         </div><!-- /WIDGET:CHECKLIST -->
 
         <!-- Componentes e Comandos Técnicos Expansíveis -->
@@ -953,8 +956,32 @@ volumes:
     <section id="valide-entrega">
       <div class="container">
         <span class="section-num">Etapa 03</span>
-        <h2 id="validation-title"><!-- GUIDE:VALIDATION_TITLE -->Valide a entrega<!-- /GUIDE:VALIDATION_TITLE --></h2>
-        <!-- WIDGET:DELIVERY_INTRO --><p>Use a IA de sua preferência. Envie o PRD e as instruções do projeto juntos e peça que leia primeiro o PRD. Uma skill é um conjunto reutilizável de instruções. Se a sua IA não aceitar anexos ou skills, cole os dois textos na mesma mensagem. Inclua as regras do projeto, o que precisa continuar funcionando e como você vai conferir a entrega. Se a IA não puder acessar arquivos ou executar testes, peça passos reproduzíveis e registre o que ainda precisa de verificação.</p><!-- /WIDGET:DELIVERY_INTRO -->
+        <h2 id="validation-title">Como deployar seu projeto</h2>
+        <!-- WIDGET:DELIVERY_INTRO --><p>Da primeira publicação às próximas atualizações, o deploy começa com uma revisão testada e termina quando você verifica a entrega no endereço público.</p>
+        <ol class="git-steps">
+          <li><strong>Escolha a revisão.</strong> Confira as mudanças no Git, rode os testes e o build e registre o hash do commit aprovado. Se o time usa pull requests, confirme qual commit foi integrado à branch de publicação.</li>
+          <li><strong>Prepare o ambiente.</strong> Confira o domínio e configure as variáveis de produção na hospedagem. Se houver mudança no banco, teste a migração, faça backup e confirme a estratégia de recuperação antes de publicar.</li>
+          <li><strong>Publique o commit aprovado.</strong> No primeiro deploy, inicialize os serviços previstos na infraestrutura. Nas atualizações, promova a revisão pelo fluxo da hospedagem ou atualize só os serviços afetados na VPS. Mantenha a versão anterior disponível para reverter.</li>
+          <li><strong>Confira a entrega no ar.</strong> Verifique o status da publicação e os logs. Abra a URL pública com HTTPS e reproduza a primeira tarefa definida no PRD. Se houver falha, restaure a última versão funcional e valide de novo. Caso o banco tenha mudado, siga a estratégia de recuperação testada para preservar os dados.</li>
+        </ol>
+        <details>
+          <summary>Exemplo de deploy em uma VPS com Docker Compose</summary>
+          <div class="details-body">
+            <p>No diretório do Compose da revisão aprovada, confirme o hash e valide a configuração. Use os mesmos arquivos e o mesmo nome de projeto configurados para esse ambiente.</p>
+            <pre class="code-block">git rev-parse HEAD
+docker compose config --quiet</pre>
+            <p>Na primeira publicação, suba os serviços. Confira antes se os volumes e as variáveis de produção estão configurados.</p>
+            <pre class="code-block">docker compose up -d --build --wait</pre>
+            <p>Se apenas a aplicação mudou e o serviço no Compose se chama <code>web</code>, atualize-o sem recriar as dependências. Se o projeto usa imagens publicadas pelo CI, use a imagem da revisão aprovada conforme o fluxo da equipe.</p>
+            <pre class="code-block">docker compose up -d --build --no-deps --wait web
+docker compose ps
+docker compose logs --tail=80 web</pre>
+            <p>Abra o domínio configurado no navegador para validar a entrega de fora do servidor. Se precisar reverter, reaplique a revisão ou imagem anterior com a configuração de release correspondente.</p>
+            <p><a href="https://docs.docker.com/compose/how-tos/production/" target="_blank" rel="noopener noreferrer">Docker Compose em produção</a></p>
+          </div>
+        </details>
+        <h3>Teste a primeira entrega</h3>
+        <p>Use a IA de sua preferência. Envie o PRD e as instruções do projeto juntos e peça que leia primeiro o PRD. Uma skill é um conjunto reutilizável de instruções. Se a sua IA não aceitar anexos ou skills, cole os dois textos na mesma mensagem. Inclua as regras do projeto, o que precisa continuar funcionando e como você vai conferir a entrega. Se a IA não puder acessar arquivos ou executar testes, peça passos reproduzíveis e registre o que ainda precisa de verificação.</p><!-- /WIDGET:DELIVERY_INTRO -->
 
         <!-- Prompt Card 1 -->
         <!-- WIDGET:PROMPT_1 --><div class="prompt-card">
@@ -1233,7 +1260,11 @@ ${d}
 
     function resumeNext() {
       const pending = TRACK_DATA[currentTrack].items.find(item => !isDone(item.id));
-      const target = pending ? document.getElementById(`task-${pending.id}`) : document.querySelector('#audit-checklist li:not([hidden]) input:not(:checked)') || document.getElementById('validation-title');
+      if (!pending) {
+        document.querySelector('.guide-modules a[href="#valide-entrega"]').click();
+        return;
+      }
+      const target = document.getElementById(`task-${pending.id}`);
       if (!target.hasAttribute('tabindex') && target.tagName !== 'INPUT') target.tabIndex = -1;
       target.focus({ preventScroll: true });
       notifyParent('apogee-guide:scroll', { offset: target.getBoundingClientRect().top, center: true });
@@ -1331,38 +1362,43 @@ ${d}
       // Both the bundled guide and the editorial layout use the same module links.
       // Keep the controls mounted so a round trip never clears the PRD or checklist.
       const moduleLinks = document.querySelectorAll('.guide-modules a');
+      const modules = Array.from(moduleLinks, link => document.getElementById(link.hash.slice(1)));
+      const deployment = modules.at(-1);
       const contents = document.querySelector('.guide-modules + .toc-list');
-      const prd = document.getElementById('primeira-versao');
-      const infra = document.getElementById('infraestrutura');
-      const extraSections = Array.from(contents.querySelectorAll('.toc-link'), link => document.getElementById(link.hash.slice(1)));
-      function selectModule(first) {
-        prd.hidden = !first;
-        infra.hidden = first;
-        contents.hidden = first;
-        for (const section of extraSections) {
-          if (section && !prd.contains(section)) section.hidden = first;
+      const extraLinks = Array.from(contents.querySelectorAll('.toc-link'), link => ({
+        item: link.closest('li'),
+        section: document.getElementById(link.hash.slice(1))
+      }));
+
+      function selectModule(active) {
+        for (const module of modules) module.hidden = module !== active;
+        for (const { item, section } of extraLinks) {
+          const parentModule = modules.find(module => module.contains(section));
+          item.hidden = (parentModule ?? deployment) !== active;
+          if (section && !parentModule) section.hidden = item.hidden;
         }
+        contents.hidden = extraLinks.every(({ item }) => item.hidden);
         for (const link of moduleLinks) {
-          if (link.hash === (first ? '#primeira-versao' : '#infraestrutura')) link.setAttribute('aria-current', 'step');
+          if (link.hash === `#${active.id}`) link.setAttribute('aria-current', 'step');
           else link.removeAttribute('aria-current');
         }
       }
-      for (const [section, label] of [[prd, 'Módulo 1 · PRD'], [infra, 'Módulo 2 · Infraestrutura web'], [document.getElementById('valide-entrega'), 'Testes do projeto']]) {
+      for (const [index, section] of modules.entries()) {
         const number = section.querySelector('.section-num');
-        if (number) number.textContent = label;
+        if (number) number.textContent = `Módulo ${index + 1}`;
       }
-      selectModule(true);
+      selectModule(modules[0]);
 
       function jumpToSection(id, focus = false) {
         const section = document.getElementById(id);
         const title = section?.querySelector('h2, h3');
         if (!title) return;
-        selectModule(prd.contains(section));
+        selectModule(modules.find(module => module.contains(section)) ?? deployment);
         if (focus) {
           title.tabIndex = -1;
           title.focus({ preventScroll: true });
         }
-        const start = section === prd || section === infra ? contents.closest('nav') : section;
+        const start = modules.includes(section) ? contents.closest('nav') : section;
         notifyParent('apogee-guide:scroll', { offset: start.getBoundingClientRect().top, section: id });
       }
 

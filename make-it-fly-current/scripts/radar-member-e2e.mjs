@@ -71,7 +71,8 @@ try {
   const communityBody = await community.text();
   assert.equal(community.status, 200, "a newly registered member can discover the platform");
   assert.match(communityBody, /<h1[^>]*>Minha comunidade<\/h1>/);
-  assert.match(communityBody, /Ver trilhas/);
+  assert.match(communityBody, /href="\/membros\/trilha#implementacao"/);
+  assert.match(communityBody, /href="\/membros\/trilha#aprendizagem"/);
   assert.doesNotMatch(communityBody, /Conversas da comunidade|data-locked-preview="forum"|Verificar minha conta/);
   const preview = await get("/membros/ferramentas", cookie);
   assert.equal(preview.status, 200, "the free member can navigate to the toolbox");
@@ -83,7 +84,6 @@ try {
   const trackLogin = new URL(anonymousTrack.headers.get("location"), origin);
   assert.equal(trackLogin.pathname, "/membros/entrar");
   assert.equal(trackLogin.searchParams.get("next"), "/membros/trilha");
-  assert.match(communityBody, /href="\/membros\/trilha"/);
   const track = await get("/membros/trilha", cookie);
   assert.equal(track.status, 200, "a signed-in free member can open the learning track");
   const trackHtml = await track.text();
