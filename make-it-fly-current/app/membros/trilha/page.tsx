@@ -19,16 +19,30 @@ export default async function LearningPage() {
   return (
     <MemberWorkspace member={member} current="trilha">
       <div className={styles.container}>
-        <MemberPageHero area="trilha" title="Educação" summary="Escolha uma trilha para estudar os fundamentos ou colocar seu projeto em prática." />
+        <MemberPageHero
+          area="trilha"
+          title="Trilhas para criar com IA"
+          summary="Uma trilha para entender os fundamentos da IA. Outra para planejar, testar e publicar seu primeiro projeto web."
+        />
         <section className={learning.section} aria-labelledby="aprendizagem">
-          <h2 id="aprendizagem" className={learning.trackTitle}>
+          <h2 id="aprendizagem" className={learning.trackTitle} data-ap-title="" tabIndex={-1}>
             <AreaIcon area="trilha" />
             Trilha de Aprendizagem
           </h2>
-          <p>Ainda não há aulas publicadas nesta trilha.</p>
+          <p className={learning.trackIntro}>
+            Pense em uma tarefa do seu projeto. Onde a IA pode ajudar e como você vai conferir o resultado?
+          </p>
+          <div className={learning.lessonAvailability} data-ap-section="tonal">
+            <p>As primeiras aulas ainda não foram publicadas.</p>
+            {activity ? (
+              <a href="#implementacao" data-ap-button="secondary">Ver módulos de implementação</a>
+            ) : (
+              <Link href="/membros" data-ap-button="secondary">Voltar à minha comunidade</Link>
+            )}
+          </div>
         </section>
         <section className={learning.section} aria-labelledby="implementacao">
-          <h2 id="implementacao" className={learning.trackTitle}>
+          <h2 id="implementacao" className={learning.trackTitle} data-ap-title="" tabIndex={-1}>
             <AreaIcon area="implementacao" />
             Trilha de Implementação
           </h2>

@@ -38,6 +38,8 @@ test("the learning page requires a session and shows the guide only for its publ
   signedIn = true;
   const html = renderToStaticMarkup(await LearningPage());
   assert.match(html, /Nenhuma atividade disponível/);
+  assert.match(html, /href="\/membros"[^>]*>Voltar à minha comunidade<\/a>/);
+  assert.doesNotMatch(html, /href="#implementacao"/);
   assert.doesNotMatch(html, /Em breve|Um primeiro resultado com IA|name="activityId"|Conhecer a assinatura anual/);
   activity = { id: "ab4bc7a8-e19f-45bf-9848-bdf3b909cf09", name: "3. Confira e decida o próximo passo", completed: true };
   const published = renderToStaticMarkup(await LearningPage());
@@ -46,7 +48,8 @@ test("the learning page requires a session and shows the guide only for its publ
   const learning = published.slice(tracks[0].index, tracks[1].index);
   const implementation = published.slice(tracks[1].index);
   assert.match(learning, /Trilha de Aprendizagem/);
-  assert.match(learning, /Ainda não há aulas publicadas/);
+  assert.match(learning, /As primeiras aulas ainda não foram publicadas/);
+  assert.match(learning, /href="#implementacao"[^>]*>Ver módulos de implementação<\/a>/);
   assert.doesNotMatch(learning, /primeiro-deploy|Infraestrutura web|PRD/);
   assert.match(implementation, /Trilha de Implementação/);
   const chapters = [...implementation.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]);

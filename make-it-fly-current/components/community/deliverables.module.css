@@ -3,10 +3,35 @@
   display: flex;
   align-items: center;
   gap: .75rem;
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  line-height: 1.12;
 }
 .section .trackTitle > [data-ap-art] {
+  flex: none;
   inline-size: clamp(3rem, 6vw, 4.25rem);
   block-size: clamp(2.5rem, 5vw, 3.5rem);
+}
+.trackIntro {
+  max-inline-size: 56ch;
+  margin: .75rem 0 1.25rem;
+  color: var(--ap-text);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: 1.6;
+}
+.lessonAvailability {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  padding: 1rem clamp(1rem, 2.5vw, 1.75rem);
+  border-radius: var(--ap-card-radius);
+}
+.lessonAvailability p {
+  margin: 0;
+  color: var(--ap-muted);
+  line-height: 1.5;
 }
 .card { margin-block: 1rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid rgb(185 211 238 / 35%); border-radius: var(--apogee-radius-soft); }
 .card h2, .card h3, .card h4 { margin-block: 0 1rem; }
