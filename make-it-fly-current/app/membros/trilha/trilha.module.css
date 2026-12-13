@@ -1,0 +1,218 @@
+.tracks {
+  --chapter-padding: clamp(1.25rem, 2.25vw, 2rem);
+  --ap-member-primary-fill: light-dark(var(--ap-identity-ink), var(--ap-brand-sky));
+  font-family: var(--ap-font);
+  color: var(--ap-text);
+  overflow-wrap: anywhere;
+}
+
+.index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ap-control-gap);
+}
+
+.tracks :is(h2, h3, h4, p) { margin: 0; }
+.tracks :is(h2, h3, h4) { text-wrap: balance; }
+.tracks p { text-wrap: pretty; }
+
+.learning,
+.chapterHeader,
+.upcoming {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.learning {
+  padding-block: .25rem clamp(1.5rem, 2.6vw, 2.25rem);
+  border-bottom: 1px solid var(--ap-line);
+  margin-block-end: clamp(1.5rem, 2.6vw, 2.25rem);
+}
+
+.learning > div { flex: 1 1 28rem; }
+.learning .intro {
+  margin-block: .5rem .75rem;
+  max-inline-size: 55ch;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.55;
+}
+
+.trackTitle {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: clamp(1.75rem, 2.6vw, 2rem);
+  line-height: 1.16;
+}
+
+.tracks .trackTitle > [data-ap-art] {
+  inline-size: clamp(2.4rem, 4.25vw, 3.5rem);
+  block-size: clamp(2rem, 3.75vw, 3rem);
+}
+
+.chapter { scroll-margin-block-start: 1rem; }
+
+/* Keep the opening and its two destinations together on direct entry. */
+.learning .trackTitle { scroll-margin-block-start: min(26rem, 50svh); }
+.tracks .trackTitle:focus { outline: none; }
+.tracks:has([id="aprendizagem"]:target) .index a[href="#aprendizagem"],
+.tracks:has([id="implementacao"]:target) .index a[href="#implementacao"] {
+  background: var(--ap-identity-paper);
+  border-color: var(--ap-identity-paper);
+}
+
+.chapter {
+  margin-block: 1.25rem .75rem;
+  --ap-card-fill: var(--ap-surface);
+  --ap-shadow: none;
+}
+
+.chapterHeader,
+.upcoming {
+  padding: 1.375rem var(--chapter-padding);
+}
+
+.chapterHeader {
+  background: var(--ap-section);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+
+.tracks h3 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: clamp(1.3125rem, 2vw, 1.5rem);
+  font-weight: 625;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+}
+
+.tracks h3 span {
+  flex: none;
+  border-inline-end: 1px solid var(--ap-line);
+  padding-inline-end: 1rem;
+  font-size: .9375rem;
+  line-height: 1.5;
+  font-weight: 550;
+  letter-spacing: 0;
+  color: var(--ap-muted);
+}
+
+.modules { margin: 0; padding: 0; list-style: none; }
+.modules li {
+  --number-size: 2.375rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 1.5rem var(--chapter-padding);
+  border-block-start: 1px solid var(--ap-line);
+}
+
+.modules li:last-child {
+  border-end-start-radius: var(--ap-card-radius);
+  border-end-end-radius: var(--ap-card-radius);
+}
+
+.modules li > div {
+  position: relative;
+  padding-inline-start: calc(var(--number-size) + 1rem);
+}
+
+.number {
+  position: absolute;
+  inset: -.25rem auto auto 0;
+  display: grid;
+  place-items: center;
+  inline-size: var(--number-size);
+  block-size: var(--number-size);
+  border-radius: 50%;
+  color: var(--ap-accent);
+  background: color-mix(in srgb, var(--ap-brand-sky) 30%, var(--ap-canvas));
+  font-size: 1rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.modules h4 {
+  font-size: 1.25rem;
+  line-height: 1.32;
+  font-weight: 625;
+  letter-spacing: -.025em;
+}
+
+.modules p,
+.empty {
+  margin-block-start: .4rem;
+  max-inline-size: 60ch;
+  color: var(--ap-muted);
+  line-height: 1.55;
+  font-size: 1rem;
+}
+
+.empty { padding: 1rem var(--chapter-padding); }
+.modules a { inline-size: 12.75rem; }
+
+/* Each row has a single destination and a single keyboard stop. */
+.modules a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* A transformed or filtered link would shrink the hit area on pointer-down. */
+.modules li a[data-ap-button]:active {
+  transform: none;
+  filter: none;
+}
+
+@media (hover: hover) {
+  .modules li:hover { background-color: var(--ap-section); }
+  .modules li:hover h4 { text-decoration: underline; text-underline-offset: .18em; }
+}
+
+.modules li:focus-within { background-color: var(--ap-section); }
+.modules li:active { background-color: var(--ap-frost); }
+.upcoming + .upcoming { border-block-start: 1px solid var(--ap-line); }
+.upcoming h3 { font-size: 1.25rem; font-weight: 550; }
+.status {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .9375rem;
+  line-height: 1.5;
+  color: var(--ap-muted);
+}
+.status svg { flex: none; }
+
+@media (max-width: 64rem) {
+  .modules li { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .modules a { margin-inline-start: calc(var(--number-size) + 1rem); }
+}
+
+@media (max-width: 42rem) {
+  .tracks { --chapter-padding: 1rem; }
+  .index { width: 100%; gap: .5rem; }
+  .index a[data-ap-button] { flex: 1 1 8rem; padding-inline: .5rem; gap: .4rem; }
+  .trackTitle { font-size: 1.5rem; }
+  .learning > a { width: 100%; }
+  .tracks h3 { display: block; }
+  .tracks h3 span {
+    display: block;
+    padding: 0;
+    border: 0;
+    margin-block-end: .3rem;
+  }
+  .chapterHeader, .upcoming { gap: .5rem; padding-block: 1.125rem; }
+  .modules li { --number-size: 2rem; padding-block: 1.25rem; justify-items: stretch; }
+  .modules li > div { padding-inline-start: 0; }
+  .modules h4 { padding-inline-start: calc(var(--number-size) + .75rem); font-size: 1.125rem; }
+  .modules p { margin-block-start: .75rem; }
+  .number { inset-block-start: 0; }
+  .modules a { margin: 0; inline-size: 100%; }
+}
