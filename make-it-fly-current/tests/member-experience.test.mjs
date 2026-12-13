@@ -86,11 +86,12 @@ test("the learning page requires a session and shows the guide only for its publ
 });
 
 test("free accounts see separate track cards on the home and the forum on its own page", async () => {
-  let forumReads = 0;
+  let forumReads = 0, radarActive = false, calendarEnabled = true;
   const load = opportunityLoader({ ...uiMocks,
     "@/lib/members/dal": { requireSignedInMember: async () => member },
     "@/lib/members/forum": { listCategories: async () => { forumReads++; return [{ id: 1, slug: "boas-vindas", name: "Boas-vindas", topics: 0, replies: 0 }]; } },
-    "@/lib/billing/store": { radarAccess: async () => ({ active: false }) },
+    "@/lib/billing/store": { radarAccess: async () => ({ active: radarActive }) },
+    "@/lib/opportunities/personal-calendar": { personalCalendarEnabled: () => calendarEnabled, savedOpportunities: async () => [] },
     "@/lib/billing/community-store": { communityAccess: async () => ({ active: false }) },
   });
   const html = renderToStaticMarkup(await load("app/membros/page.tsx").default());
@@ -104,6 +105,15 @@ test("free accounts see separate track cards on the home and the forum on its ow
   assert.doesNotMatch(html, /<h3>Educação<\/h3>|Ver trilhas/);
   assert.match(html, /<h3>Radar<\/h3><p>Encontre eventos e oportunidades de acordo com seus interesses\.<\/p>/);
   assert.doesNotMatch(html, /Conversas da comunidade|\/membros\/forum\/boas-vindas|Verificar minha conta|data-locked-preview="forum"/);
+  const calendarHref = 'href="/membros/meu-calendario"';
+  assert.ok(!html.includes(calendarHref));
+  radarActive = true;
+  const entitled = renderToStaticMarkup(await load("app/membros/page.tsx").default());
+  const shortcut = entitled.indexOf(calendarHref);
+  assert.ok(shortcut >= 0 && shortcut < entitled.indexOf("<h1>Minha comunidade</h1>"));
+  calendarEnabled = false;
+  const disabledHome = renderToStaticMarkup(await load("app/membros/page.tsx").default());
+  assert.ok(!disabledHome.includes(calendarHref));
   const forum = renderToStaticMarkup(await load("app/membros/forum/page.tsx").default());
   assert.equal(forumReads, 1);
   assert.match(forum, /Conversas da comunidade/);

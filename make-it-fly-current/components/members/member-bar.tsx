@@ -21,11 +21,11 @@ export async function MemberBar({ member, current }: MemberBarProps) {
     (calendar || collections) ? radarAccess(member.id, process.env.STRIPE_MODE !== "test", { claimPurchases: false }).catch(() => null) : null,
   ]);
   const links = [
+    ...(radar?.active && calendar ? [{ key: "calendario", href: "/membros/meu-calendario", label: "Meu calendário" }] : []),
     { key: "home", href: "/membros", label: "Minha comunidade" },
     { key: "radar", href: "/membros/oportunidades", label: "Radar" },
     { key: "beneficios", href: "/membros/beneficios", label: "Benefícios" },
     { key: "eventos", href: EVENTS_PATH, label: "Eventos" },
-    ...(radar?.active && calendar ? [{ key: "calendario", href: "/membros/meu-calendario", label: "Meu calendário" }] : []),
     ...(radar?.active && collections ? [{ key: "colecoes", href: "/membros/colecoes", label: "Minhas coleções" }] : []),
   ];
   const more = [

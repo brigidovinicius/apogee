@@ -125,11 +125,11 @@ test("member route and data guard keep Radar state when authentication or onboar
 });
 
 test("member navigation makes Events and entitled Radar resources directly reachable", async () => {
-  let radarActive = false;
+  let radarActive = false, calendarEnabled = true;
   const loadBar = opportunityLoader({
     "next/link": { __esModule: true, default: "Link" },
     "./member-navigation": { MemberNavigation: "MemberNavigation" },
-    "@/lib/opportunities/personal-calendar": { personalCalendarEnabled: () => true },
+    "@/lib/opportunities/personal-calendar": { personalCalendarEnabled: () => calendarEnabled },
     "@/lib/opportunities/collections": { collectionsEnabled: () => true },
     "@/lib/members/resource-availability": { memberResourceAvailability: async () => ({ ferramentas: false }) },
     "@/lib/billing/store": { radarAccess: async () => ({ active: radarActive }) },
@@ -144,8 +144,11 @@ test("member navigation makes Events and entitled Radar resources directly reach
   assert.deepEqual((await links()).map(link => link.href), ["/membros", "/membros/oportunidades", "/membros/beneficios", "/membros/eventos"]);
   radarActive = true;
   const direct = await links();
-  assert.deepEqual(direct.slice(-2).map(link => link.href), ["/membros/meu-calendario", "/membros/colecoes"]);
-  assert.equal(direct.at(-2)["aria-current"], "page");
+  assert.equal(direct[0].href, "/membros/meu-calendario");
+  assert.equal(direct[0]["aria-current"], "page");
+  assert.equal(direct.at(-1).href, "/membros/colecoes");
+  calendarEnabled = false;
+  assert.ok(!(await links()).some(link => link.href === "/membros/meu-calendario"));
 });
 
 test("shared navigation marks only a defined current section and preserves the configured member destination", () => {
