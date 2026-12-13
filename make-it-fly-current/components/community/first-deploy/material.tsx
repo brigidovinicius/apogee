@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
 import { getSpacesheepGuideSnapshot } from "@/lib/deliverables/spacesheep-guide-sync";
@@ -11,7 +10,7 @@ export async function FirstDeployMaterial({ backHref, children, showCompletionLi
   return <div className={styles.guide}>
     <h1 className="sr-only">{FIRST_DEPLOY_GUIDE.title}</h1>
     <div className={styles.guideNavigation}>
-      <Link className={styles.back} href={backHref}>{showCompletionLink ? "Voltar à Trilha de Implementação" : "Voltar à atividade"}</Link>
+      <a className={styles.back} href={backHref}>{showCompletionLink ? "Voltar à Trilha de Implementação" : "Voltar à atividade"}</a>
       {showCompletionLink && <a className={styles.back} href="#conclusao-da-atividade">Conclusão da atividade</a>}
     </div>
     <div className={styles.frame} data-ap-card="" data-guide-version={snapshot?.version}>

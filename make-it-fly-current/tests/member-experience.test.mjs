@@ -60,6 +60,10 @@ test("education links to two independent pages and learning never fetches the im
 test("only the implementation page renders published modules and chapter progress", async () => {
   let activity;
   const ImplementationPage = opportunityLoader({ ...uiMocks,
+    "next/link": { __esModule: true, default: props => {
+      assert.ok(!props.href.includes("#capitulo-"), "A bookmarked chapter must return through a native anchor");
+      return Link(props);
+    } },
     "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async path => {
       assert.equal(path, implementation);
       return { member, access: { allowed: true }, activity };

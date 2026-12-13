@@ -159,9 +159,10 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
           <h3>{item.title ?? `Módulo ${index + 1}`}</h3>
           <p className={styles.availability}>Conteúdo pendente</p>
           <p>O material deste módulo aparecerá aqui assim que for publicado.</p>
-          <Link href={`${track.href}#capitulo-${chapter.number}`} data-ap-button="secondary">
+          {/* Native navigation prevents the router from appending a second fragment to a bookmarked chapter. */}
+          <a href={`${track.href}#capitulo-${chapter.number}`} data-ap-button="secondary">
             <ArrowLeft size={17} aria-hidden="true" /> Voltar ao capítulo {chapter.number}
-          </Link>
+          </a>
         </article>
       ) : <Chapters activity={activity} />}
     </MemberWorkspace>
