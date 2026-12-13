@@ -18,3 +18,9 @@ Abertura a partir de `/membros` na versão `2ff393a`. Em 390 px, o link de Apren
 - `tsc --noEmit --incremental false`, ESLint nos arquivos TypeScript e JavaScript alterados, `python3 -B scripts/check-design.py` e `git diff --check` passaram. O detector apontou cinco achados conhecidos, nenhum novo e nenhum erro de tokens. O build de produção ficou fora da validação local por falta de espaço em disco.
 
 A revisão reaproveita melhorias de leitura e interação propostas no PR #236, também presentes no #237. As mudanças de agenda, Radar e nova aula de nota fiscal do #238 ficam fora desta entrega. Conciliar o capítulo de nota fiscal na página de Implementação e validar o acesso anual também nos materiais antes de liberar essa aula.
+
+## Capítulos 2 e 3 navegáveis
+
+- Em cada uma das três páginas, a inspeção no navegador passou em nove larguras de 320 a 1440 px nos temas claro e escuro. Os sete módulos de Implementação ficaram alinhados, com controles de pelo menos 44 px e sem rolagem horizontal. O teclado alcançou o primeiro módulo do capítulo selecionado com foco visível.
+- Na prévia anual, abrimos os quatro módulos pendentes e voltamos ao capítulo de origem em 390 e 1280 px. A conta gratuita recebeu a tela de assinatura nas quatro URLs, sem o conteúdo. Os três links do primeiro capítulo continuam apontando para as partes correspondentes do guia.
+- A primeira execução geral foi interrompida por falta de espaço no Mac. Após liberar os bundles da prévia encerrada, corrigimos a tipagem dos parâmetros da página e o nome de uma variável do teste. A rodada final passou em TypeScript, no ESLint dos 23 arquivos, no detector visual e nos 969 testes de `node --test --test-reporter=spec --test-concurrency=1 tests/*.test.mjs tests/member-deliverables.integration.mjs`, sem exclusões.

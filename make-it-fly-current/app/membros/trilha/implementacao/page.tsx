@@ -141,11 +141,11 @@ function Chapters({ activity }: { activity: Awaited<ReturnType<typeof firstDeplo
   );
 }
 
-type PageProps = { searchParams?: Promise<{ modulo?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ modulo?: string | string[] }> };
 
-export default async function ImplementationPage({ searchParams }: PageProps = {}) {
+export default async function ImplementationPage({ searchParams }: PageProps) {
   const { member, access, activity } = await firstDeployActivity(track.href);
-  const id = (await searchParams)?.modulo;
+  const { modulo: id } = await searchParams;
   const chapter = pendingChapters.find(chapter => chapter.modules.some(item => item.id === id));
   const index = chapter?.modules.findIndex(item => item.id === id) ?? -1;
   const item = chapter?.modules[index];
