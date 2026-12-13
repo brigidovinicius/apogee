@@ -6,7 +6,7 @@ Abertura a partir de `/membros` na versão `2ff393a`. Em 390 px, o link de Apren
 
 - `/membros/trilha` oferece a escolha da trilha. A compatibilidade com os fragmentos antigos depende do JavaScript do navegador, pois o servidor não recebe o trecho após `#`. Os cartões novos são links diretos.
 - `/membros/trilha/aprendizagem` usa o livro e informa que ainda não há aulas. Não consulta atividades de implementação.
-- `/membros/trilha/implementacao` usa a chave com engrenagem. Cada linha abre um módulo do mesmo guia. A conclusão vale para a atividade inteira. Os capítulos em preparação ficam separados e sem links.
+- `/membros/trilha/implementacao` usa a chave com engrenagem. Os atalhos levam aos três capítulos. No primeiro, cada linha abre uma parte do guia e a conclusão vale para a atividade inteira. Os três módulos de equipe e o de nota fiscal abrem na própria trilha com o estado de conteúdo pendente e um link de volta ao capítulo. Não registram progresso.
 - `/membros/trilha/primeiro-deploy` mantém o endereço anterior e as âncoras do guia. O retorno leva à atividade em Implementação.
 - A sessão, a verificação anual e o acesso de administradores usam as funções já existentes. A lista de destinos após a assinatura aceita os dois caminhos exatos, sem liberar parâmetros adicionais. A home e a página da Comunidade identificam o guia como Implementação.
 

@@ -79,11 +79,33 @@ test("only the implementation page renders published modules and chapter progres
   const chapters = [...published.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]);
   assert.equal(chapters.length, 3);
   const [project, team, invoice] = chapters;
-  assert.match(project, /<h2>Capítulo 1 · Iniciar Projeto com IA<\/h2>/);
-  assert.match(team, /<h3>Capítulo 2 · Crie sua equipe de funcionários<\/h3>/);
-  assert.deepEqual([...team.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]), ["Módulo 1", "Módulo 2", "Módulo 3"]);
-  assert.match(invoice, /<h3>Capítulo 3 · Gerar NF com IA<\/h3><p>Módulo único/);
-  assert.doesNotMatch(team + invoice, /href=|<button/);
+  assert.match(project, /<h2[^>]*>Capítulo 1 · Iniciar Projeto com IA<\/h2>/);
+  assert.match(team, /<h2>Capítulo 2 · Crie sua equipe de funcionários<\/h2>/);
+  assert.match(invoice, /<h2>Capítulo 3 · Gerar NF com IA<\/h2>/);
+  assert.doesNotMatch(published, /Capítulos ainda não publicados/);
+  for (const number of [1, 2, 3]) {
+    assert.ok(published.includes(`href="#capitulo-${number}"`));
+    assert.ok(published.includes(`id="capitulo-${number}"`));
+  }
+  assert.doesNotMatch(team + invoice, /primeiro-deploy|Atividade concluída|Revisar o guia|<form|<button/);
+  for (const [chapter, body, ids] of [[2, team, ["equipe-1", "equipe-2", "equipe-3"]], [3, invoice, ["nota-fiscal"]]]) {
+    const items = [...body.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]);
+    assert.equal(items.length, ids.length);
+    for (const [i, id] of ids.entries()) {
+      const title = chapter === 2 ? "Módulo " + (i + 1) : "Nota fiscal de serviço";
+      assert.ok(items[i].includes(title));
+      assert.match(items[i], /Conteúdo pendente/);
+      assert.deepEqual([...items[i].matchAll(/href="([^"]+)"/g)].map(match => match[1]), [implementation + "?modulo=" + id + "#modulo"]);
+      const module = renderToStaticMarkup(await ImplementationPage({ searchParams: Promise.resolve({ modulo: id }) }));
+      assert.ok(module.includes(`<h3>${title}</h3>`));
+      assert.ok(module.includes(`href="${implementation}#capitulo-${chapter}"`));
+      assert.match(module, /Conteúdo pendente/);
+      assert.doesNotMatch(module, /primeiro-deploy|Atividade concluída|<button|<form|<iframe|Abrir módulo|Aprendizagem/);
+    }
+  }
+  for (const modulo of ["inexistente", ["equipe-1", "nota-fiscal"]]) {
+    assert.equal(renderToStaticMarkup(await ImplementationPage({ searchParams: Promise.resolve({ modulo }) })), published);
+  }
   const rows = [...project.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]);
   assert.deepEqual(rows.map(row => row.match(/<h3>(.*?)<\/h3>/)[1].replace(/<[^>]*>/g, "")), [
     "Módulo 1 · Defina a primeira entrega no PRD", "Módulo 2 · Prepare a infraestrutura web", "Módulo 3 · Coloque seu projeto no ar",
@@ -131,7 +153,8 @@ test("the track and direct guide URL check annual rights before fetching activit
   const learningPage = load("app/membros/trilha/aprendizagem/page.tsx").default;
   const trackPage = load("app/membros/trilha/implementacao/page.tsx").default;
   const guidePage = load("app/membros/trilha/primeiro-deploy/page.tsx").default;
-  const pages = [[directory, education], [learningPage, learning], [trackPage, implementation], [guidePage, guide]];
+  const pending = () => trackPage({ searchParams: Promise.resolve({ modulo: "nota-fiscal" }) });
+  const pages = [[directory, education], [learningPage, learning], [trackPage, implementation], [pending, implementation], [guidePage, guide]];
   for (const [page, path] of pages) await assert.rejects(page(), { message: "LOGIN " + path });
   signedIn = true;
   for (const [page, path] of pages) {
@@ -140,7 +163,7 @@ test("the track and direct guide URL check annual rights before fetching activit
     if (path === learning) assert.doesNotMatch(html, /implementação|deploy/i);
     if (path === implementation || path === guide) assert.doesNotMatch(html, /aprendizagem/i);
     assert.ok(html.includes(`/comunidade?next=${encodeURIComponent(path)}#plano-anual`));
-    assert.doesNotMatch(html, /PRIVATE_|<iframe|<form|Atividade concluída|srcDoc=|Capítulo 1|Caixa de PRD|Defina a primeira entrega no PRD|Infraestrutura web|Como deployar|Coloque seu projeto no ar/i);
+    assert.doesNotMatch(html, /PRIVATE_|<iframe|<form|Atividade concluída|srcDoc=|Capítulo [123]|Conteúdo pendente|Nota fiscal de serviço|Caixa de PRD|Defina a primeira entrega no PRD|Infraestrutura web|Como deployar|Coloque seu projeto no ar/i);
   }
   assert.equal(reads, 0);
   assert.equal(renders, 0);
@@ -157,6 +180,7 @@ test("the track and direct guide URL check annual rights before fetching activit
   for (const id of ["admin", "admin2"]) {
     current = { ...member, role: "admin", id };
     assert.match(renderToStaticMarkup(await trackPage()), /PRIVATE_ACTIVITY/);
+    assert.match(renderToStaticMarkup(await pending()), /Nota fiscal de serviço/);
     assert.match(renderToStaticMarkup(await guidePage()), /PRIVATE_GUIDE/);
   }
   assert.equal(renders, 3);
