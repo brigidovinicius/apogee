@@ -1,3 +1,5 @@
+import { reviewFixture } from "./helpers/toolbox-security.mjs";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { before, after, test } from "node:test";
@@ -160,14 +162,30 @@ test("local review catalogue survives a controlled database restart without rese
   finally{await fixture.close();}
 });
 
-test("GitHub has its own filters, private prompt with the canonical URL and an independent access gate", async () => {
+test("GitHub has its own filters, private prompt with the canonical URL and an independent access gate", async t => {
   const categoryId = await store.writeToolboxCategory("admin", categoryForm({ name: "GitHub Vídeo" }));
   const project = toolForm({ categoryId, name: "Projeto de teste", description: "Use para legendar vídeos.", url: "https://github.com/example-integration/VideoTest",
     conditions: "No navegador. Leia a documentação. Licença: MIT." });
   await assert.rejects(store.writeToolboxTool("admin", toolForm({
     categoryId, url: "https://github.com/example-integration/VideoTest/releases",
   })), /endereço principal/);
+  const fixture = reviewFixture(t,[Object.fromEntries(project)]);
+  await assert.rejects(store.writeToolboxTool("admin", project), /segurança/);
+  await assert.rejects(store.writeToolboxTool("admin", toolForm({ url:project.get("url") })), /categoria de repositórios/);
+  project.set("status","draft");
+  const id = await store.writeToolboxTool("admin", project);
+  project.set("status","published");
+  project.set("id",id);
+  project.set("version","1");
+  await assert.rejects(store.writeToolboxTool("admin", project), /segurança/);
+  fixture.enable();
   await store.writeToolboxTool("admin", project);
+  fixture.disable();
+  await store.writeToolboxCategory("admin", categoryForm({ id:categoryId, version:1, name:"GitHub Vídeo", status:"archived" }));
+  const restore = categoryForm({ id:categoryId, version:2, name:"GitHub Vídeo" });
+  await assert.rejects(store.writeToolboxCategory("admin", restore), /segurança/);
+  fixture.enable();
+  await store.writeToolboxCategory("admin", restore);
   const skills = await store.writeToolboxCategory("admin", categoryForm({ name: "Skills" }));
   await store.writeToolboxTool("admin", toolForm({ categoryId: skills, name: "Skill de teste", url: "https://example.org/skill-tool" }));
   await assert.rejects(store.writeToolboxTool("admin", toolForm({
@@ -184,6 +202,21 @@ test("GitHub has its own filters, private prompt with the canonical URL and an i
   assert.match(initial, /data-repository-preview="frame"/);
   assert.match(initial, /Vídeo com legendas/);
   assert.match(initial, /Exemplo ilustrativo/);
+  const held = createHash("sha256").update(project.get("url").toLowerCase()).digest("hex");
+  const heldStore = opportunityLoader({
+    "@/lib/members/db":{getSql:()=>sql},
+    "@/lib/members/dal":{requireMember:member,requireSignedInMember:member},
+    "@/lib/admin/access":{requireAdmin:admin},
+    "./repository-security.mjs":{heldRepositoryHashes:[held]},
+  })("lib/toolbox/store.ts");
+  const withheld = await heldStore.memberToolbox();
+  assert.ok(!withheld.tools.some(t => t.id === id));
+  assert.ok(!withheld.categories.some(c => c.slug === "github-video"));
+  assert.ok(withheld.tools.some(t => t.url === "https://example.org/skill-tool"));
+  assert.equal((await heldStore.memberToolbox("github-video")).tools.length,0);
+  current = "admin";
+  assert.ok((await heldStore.adminToolbox()).tools.some(t => t.id === id && t.status === "published"));
+  current = "paid";
   const apps = await render({ secao: "aplicativos" });
   assert.match(apps, /aria-current="page"[^>]*>Aplicativos<\/a>/);
   assert.match(apps, /Abrir aplicativo/);
@@ -209,7 +242,7 @@ test("GitHub has its own filters, private prompt with the canonical URL and an i
   }
 });
 
-test("curation imports once and its official previews and solution titles are available to members", async () => {
+test("curation imports once and its official previews and solution titles are available to members", async t => {
   const privateManifest = process.env.APOGEE_PRIVATE_GITHUB_EXPANSION_MANIFEST;
   const categorySlug = "github-dados-e-apresentacoes";
   const perspectiveUrl = "https://github.com/perspective-dev/perspective";
@@ -230,6 +263,7 @@ test("curation imports once and its official previews and solution titles are av
       order: 0,
     }],
   };
+  reviewFixture(t,manifest.tools).enable();
   const expectedCount = privateManifest ? 7 : 1;
   const parameters = { manifest, expectedRole: "apogee_local", releaseSha: "a".repeat(40), expectedSha256: curationFingerprint(manifest) };
   const plan = await importMemberToolbox(sql, parameters);

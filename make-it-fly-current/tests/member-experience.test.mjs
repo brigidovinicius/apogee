@@ -179,10 +179,10 @@ test("administrator content is visible without inventing a paid subscription in 
   const admin = { ...member, role: "admin" };
   const load = opportunityLoader({ ...uiMocks,
     "@/lib/members/dal": { requireSignedInMember: async () => admin, requireMember: async () => { throw Error("SESSION_REQUIRED"); } },
-    "@/lib/members/db": { getSql: () => async (query) => {
+    "@/lib/members/db": { getSql: () => Object.assign(async (query) => {
       assert.doesNotMatch(query.join(""), /member_learning/);
       return [{ ferramentas: true }];
-    } },
+    }, { array: values => values }) },
     "@/lib/billing/community-store": { communityAccess: async () => ({ active: false }) },
     "@/lib/billing/store": { radarAccess: async () => ({ active: true }) },
     "@/lib/opportunities/personal-calendar": {

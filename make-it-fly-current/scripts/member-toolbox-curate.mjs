@@ -6,6 +6,7 @@ import postgres from "postgres";
 import { databaseOptions } from "./members-grant-admin.mjs";
 import { migrateMemberToolbox } from "./member-toolbox-migrate.mjs";
 import { isGitHubRepository, isRepositoryCategory, repositorySetup } from "../lib/toolbox/repositories.mjs";
+import { isGitHubSource, prepareRepositoryReviews, securityFingerprint } from "../lib/toolbox/repository-security.mjs";
 
 const key = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const normalizedName = value => value.normalize("NFC").trim().toLocaleLowerCase("pt-BR");
@@ -35,6 +36,7 @@ export function validateToolboxCuration(manifest) {
     text(tool.name, 100); text(tool.description, 280);
     const url = publicUrl(tool.url);
     const source = publicUrl(tool.sourceUrl);
+    if (!repositories && isGitHubSource(url)) throw Error("Use a curadoria de repositórios para links do GitHub.");
     if (repositories) {
       text(tool.conditions, 280);
       const setup = repositorySetup(tool.conditions);
@@ -63,6 +65,7 @@ export async function importMemberToolbox(sql, { apply = false, releaseSha, expe
   if(typeof releaseSha!=="string" || !/^[a-f0-9]{40}$/.test(releaseSha))throw Error("Informe o SHA exato do release operacional.");
   const schema = await migrateMemberToolbox(sql, { expectedRole });
   if (schema.pending) throw Error("A migração 0019 deve ser aplicada e conferida antes da curadoria.");
+  const securityIssue = await prepareRepositoryReviews(manifest.tools);
   return sql.begin(async tx => {
     await tx`select set_config('lock_timeout','5s',true)`;
     await tx`select set_config('statement_timeout','60s',true)`;
@@ -87,6 +90,10 @@ export async function importMemberToolbox(sql, { apply = false, releaseSha, expe
     }
     const newCategories = manifest.categories.filter(category => !categoriesBySlug.has(category.slug));
     const newTools = manifest.tools.filter(tool => !existingTool(tool));
+    for (const tool of newTools) {
+      const reason = securityIssue(tool);
+      if (reason) conflicts.push({ tool:tool.name, reason });
+    }
     const result = { actor:"release-import", releaseSha, reviewMethod:manifest.reviewMethod, manifest:manifest.id, sha256:fingerprint, apply,
       newCategories:newCategories.map(c=>c.slug), newTools:newTools.map(t=>t.name),
       preservedTools:manifest.tools.filter(existingTool).map(t=>({name:t.name,status:existingTool(t).status})), conflicts,
@@ -112,17 +119,26 @@ export async function importMemberToolbox(sql, { apply = false, releaseSha, expe
 }
 
 async function main() {
-  if (process.argv.slice(2).some(arg => arg !== "--apply")) throw Error("Use somente --apply; envie o manifesto revisado pela entrada padrão.");
+  const args = process.argv.slice(2);
+  if (args.length > 1 || args.some(arg => !["--apply", "--check-security"].includes(arg))) throw Error("Escolha apenas uma operação.");
   if (process.env.DATABASE_SSL_MODE && process.env.DATABASE_SSL_MODE !== "require") throw Error("A importação operacional exige TLS.");
   const input=readFileSync(0,"utf8");
   if(Buffer.byteLength(input,"utf8")>131072)throw Error("Manifesto grande demais.");
   const manifest=JSON.parse(input);
   validateToolboxCuration(manifest);
   if(manifest.reviewMethod!=="official-sources-agent-review")throw Error("Somente curadoria conferida nas fontes oficiais pode ser importada operacionalmente.");
+  if (args[0] === "--check-security") {
+    if (manifest.kind !== "github-repositories") throw Error("Use um lote de repositórios.");
+    const issue = await prepareRepositoryReviews(manifest.tools);
+    const cards = manifest.tools.map(tool => ({ sha256:securityFingerprint(tool), reason:issue(tool) }));
+    console.log(JSON.stringify({ sha256:curationFingerprint(manifest), cards }));
+    if (cards.some(card => card.reason)) process.exitCode = 2;
+    return;
+  }
   const { url, options } = databaseOptions(), sql = postgres(url, { ...options, connect_timeout:10 });
   try { console.log(JSON.stringify(await importMemberToolbox(sql, { apply:process.argv.includes("--apply"), releaseSha:process.env.APOGEE_RELEASE_SHA, manifest, expectedSha256:process.env.APOGEE_TOOLBOX_CURATION_SHA256 }))); }
   finally { await sql.end(); }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(() => {
-  console.error("Curadoria não aplicada. Confira release, migração, manifesto e conflitos no preflight. Nenhum segredo foi exibido."); process.exitCode=1;
+  console.error("Curadoria não aplicada. Confira release, migração, manifesto, revisão de segurança e conflitos no preflight. Nenhum segredo foi exibido."); process.exitCode=1;
 });

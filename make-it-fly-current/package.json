@@ -41,7 +41,7 @@
     "test:member-deliverables": "node --test --test-concurrency=1 tests/member-deliverables.integration.mjs",
     "test:member-auth-journey": "node --test --test-concurrency=1 tests/member-auth-journey.integration.mjs",
     "members:toolbox:curate": "node scripts/member-toolbox-curate.mjs",
-    "test:member-toolbox-curation": "node --test --test-concurrency=1 tests/member-toolbox-curation.integration.mjs"
+    "test:member-toolbox-curation": "node --test --test-concurrency=1 tests/member-toolbox-curation.integration.mjs tests/member-toolbox-security.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

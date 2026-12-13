@@ -1,3 +1,4 @@
+import { reviewFixture } from "./helpers/toolbox-security.mjs";
 import assert from "node:assert/strict";
 import { before, after, test } from "node:test";
 import { readFileSync } from "node:fs";
@@ -104,7 +105,7 @@ test("private reviewed catalogue imports, repeats and stays behind annual access
   for(const account of ['free','legacy']){current=account;const denied=await store.memberToolbox();assert.deepEqual(denied.tools,[]);assert.deepEqual(denied.categories,[]);}
 });
 
-test("reviewed GitHub batch preserves hosted apps, validates links and imports idempotently", async () => {
+test("reviewed GitHub batch preserves hosted apps, validates links and imports idempotently", async t => {
   const manifest = {
     ...toolboxCuration,
     id: "synthetic-github",
@@ -127,18 +128,34 @@ test("reviewed GitHub batch preserves hosted apps, validates links and imports i
     mutate(invalid);
     assert.throws(() => validateToolboxCuration(invalid));
   }
+  const fixture = reviewFixture(t, manifest.tools);
+  const start = await counts();
+  const blocked = await importMemberToolbox(sql, parameters);
+  assert.equal(blocked.conflicts[0].reason, "security_review_missing");
+  await assert.rejects(importMemberToolbox(sql, { ...parameters, apply:true }), /Conflito/);
+  assert.deepEqual(await counts(), start);
+  const bypass = structuredClone(toolboxCuration);
+  bypass.tools[0].url = manifest.tools[0].url;
+  assert.throws(() => validateToolboxCuration(bypass), /GitHub/);
+  fixture.enable();
   const preflight = await importMemberToolbox(sql, parameters);
   assert.deepEqual(preflight.conflicts, []);
   assert.deepEqual(preflight.newTools, ["Ferramenta B"]);
+  fixture.state.commit = "c".repeat(40);
+  await assert.rejects(importMemberToolbox(sql, { ...parameters, apply:true }), /Conflito/);
+  assert.deepEqual(await counts(), start);
+  fixture.state.commit = "d".repeat(40);
   assert.equal((await importMemberToolbox(sql, { ...parameters, apply: true })).insertedTools, 1);
+  fixture.disable();
   const repeat = await importMemberToolbox(sql, { ...parameters, apply: true });
   assert.equal(repeat.insertedTools, 0);
   const review = await sql`select t.url,t.conditions from member_tool t where name='Ferramenta B' order by t.url`;
   assert.deepEqual(review.map(row => row.conditions), [null, manifest.tools[0].conditions]);
 });
 
-test("the private 24-project batch validates and imports in a disposable database", { skip: !process.env.APOGEE_PRIVATE_GITHUB_MANIFEST }, async () => {
+test("the private 24-project batch validates and imports in a disposable database", { skip: !process.env.APOGEE_PRIVATE_GITHUB_MANIFEST }, async t => {
   const manifest = JSON.parse(readFileSync(process.env.APOGEE_PRIVATE_GITHUB_MANIFEST, "utf8"));
+  reviewFixture(t,manifest.tools).enable();
   assert.equal(manifest.tools.length, 24);
   assert.equal(manifest.categories.length, 8);
   const parameters = { ...options, manifest, expectedSha256: curationFingerprint(manifest) };

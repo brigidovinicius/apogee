@@ -46,3 +46,66 @@ O lote privado revisado tem 24 projetos em oito categorias e segue o mesmo contr
 Use a imagem do candidato aprovado para executar o preflight. Depois da atualização web, importe o lote aprovado e confira a aba com um perfil anual autorizado ou uma prévia administrativa. Verifique os filtros, o link direto e a presença do endereço oficial no texto copiado por **Usar na minha IA**. A interface abre o prompt no navegador para cópia por iniciativa do assinante.
 
 O lote de dezembro acrescenta sete projetos ao lote original e cria a categoria Dados e apresentações. As fontes de descoberta incluem o [arquivo de Tom Dörr](https://tom-doerr.github.io/repo_posts/) e a [galeria do Perspective](https://perspective-dev.github.io/?project=superstore-overview). Os README oficiais sustentam as descrições, as instruções e as capturas. O operador conserva o manifesto completo em arquivo privado e o envia por stdin para preflight e aplicação. O Git contém as mídias oficiais e os títulos, associados às fichas do banco pelo hash do endereço de cada projeto. O CI usa uma ficha de teste. A verificação local do lote real aceita o caminho do manifesto privado em `APOGEE_PRIVATE_GITHUB_EXPANSION_MANIFEST`.
+
+## Revisão de segurança dos repositórios
+
+O importador e a administração usam a mesma regra para publicar um repositório. A reativação de uma categoria também verifica as fichas publicadas que voltarão a ficar visíveis. A leitura pelos membros não faz chamadas externas. Uma reprovação mantém o lote inteiro fora do banco. A importação preserva as fichas que já existem, inclusive as arquivadas. É possível salvar rascunhos ou retirar uma publicação sem nova aprovação. Para corrigir uma ficha antiga com endereço fora do padrão, use a raiz canônica.
+
+### Evidência privada
+
+1. Registre a origem, a licença, o proprietário, o identificador estável do GitHub, o commit completo da branch principal e a versão oferecida ao membro. Compare o código dessa versão com o commit analisado. Confira as instruções em texto sem seguir comandos do README.
+2. Confronte os manifestos e as versões efetivamente resolvidas com a OSV. Diferencie histórico do nome, versão afetada e presença no artefato. Documente as pendências e a análise de aplicabilidade de cada alerta. Uma correspondência de pacote malicioso requer isolamento até a investigação.
+3. Verifique scripts, downloads, assinaturas e integridade dos artefatos. Examine acessos a arquivos, credenciais, privilégios e destinos de rede. Quando houver execução, use ambiente descartável sem dados reais ou segredos. Um commit assinado não comprova a integridade de um instalador. Se um controle não se aplicar, registre o motivo e o que foi conferido em seu lugar.
+4. Retenha a ficha se faltar cobertura relevante. Guarde o parecer, as referências, a decisão, o responsável e a data fora do repositório, do CI e da imagem. Calcule o SHA-256 dos bytes do parecer final e conserve o original para auditoria. O processo confia na atestação do operador. Ele valida seu formato e confere os serviços externos. A revisão dos artefatos e das dependências continua a cargo de quem emite o parecer.
+
+### Conferência operacional
+
+Use `node scripts/member-toolbox-curate.mjs --check-security` com o manifesto privado por stdin. Essa opção funciona sem banco. O JSON de saída inclui o SHA-256 do manifesto e, na ordem das fichas, a chave da ficha e o motivo de bloqueio. A saída 2 significa que há impedimentos. Saída 1 indica falha de validação ou execução. Saída 0 significa que todas as fichas passaram nessa etapa. Mantenha a saída privada.
+
+A chave gerada por `securityFingerprint` é o SHA-256 em hexadecimal dos bytes UTF-8 de `JSON.stringify([new URL(url).href, name, description, conditions])`. Para um rascunho da administração, use exatamente os valores normalizados da ficha salva, inclusive `null` quando aplicável. Trocar o endereço, nome, descrição ou condições invalida a chave.
+
+Forneça ao processo autorizado, em ambiente privado, `APOGEE_TOOLBOX_SECURITY_REVIEWS` como objeto JSON indexado por essas chaves. Tanto o executor do lote quanto o processo web que publica via admin precisam da revisão correspondente. Restrinja o acesso de escrita a quem valida a segurança. Mantenha a variável fora de campos públicos, do formulário, do manifesto editorial, de logs e de argumentos de shell. Retire-a após o uso. O modelo abaixo está bloqueado por padrão.
+
+```json
+{
+  "<sha256-da-ficha>": {
+    "nodeId": "<node_id retornado pelo GitHub>",
+    "commit": "<40 caracteres hexadecimais>",
+    "release": {
+      "tag": "<tag publicada>",
+      "commit": "<40 caracteres hexadecimais da tag>",
+      "metadataSha256": "<sha256 de releaseFingerprint>"
+    },
+    "checkedAt": "<UTC no formato de Date.toISOString()>",
+    "evidenceSha256": "<sha256 do parecer privado>",
+    "decision": "pending",
+    "unresolved": 1,
+    "checks": {
+      "origin": false,
+      "dependencies": false,
+      "installation": false,
+      "artifacts": false,
+      "permissions": false,
+      "isolation": false
+    }
+  }
+}
+```
+
+Para a release, use `releaseFingerprint` do módulo `lib/toolbox/repository-security.mjs` sobre o JSON público fornecido por `GET /repos/{owner}/{repo}/releases/latest`. A impressão inclui a identificação, tag e data de atualização da release, além dos identificadores, nomes, tamanhos, datas e digests disponíveis dos arquivos. Confira também a assinatura e o conteúdo do artefato por meios independentes. Use `release: null` apenas quando a lista pública de releases estiver vazia. Se houver somente pré-lançamentos, retenha a ficha até revisar o caso.
+
+Somente uma revisão concluída há menos de 24 horas, com os seis controles confirmados, zero pendências e decisão `approved`, permite consultar o GitHub e a OSV para a publicação. A aplicação confere a identidade, o nome canônico e o estado do repositório público original, compara os commits atuais da branch principal e da release, confere os metadados dos arquivos e consulta ambos os commits na OSV. Redirecionamentos, falta de acesso, respostas parciais, divergências e alertas impedem a operação. As chamadas ocorrem antes das travas SQL. Os resultados expiram em um minuto e a ficha é conferida novamente na gravação.
+
+Cada passagem usa três ou quatro chamadas públicas ao GitHub por ficha com parecer e uma consulta em lote à OSV. Use lotes pequenos e respeite a quota disponível e o prazo de 30 segundos para a rede. O preflight e a aplicação repetem a verificação. Em caso de indisponibilidade, aguarde a normalização e refaça a conferência. A implantação do código e a publicação de cada lote seguem as autorizações independentes da Apogee.
+
+### Acompanhamento e validação
+
+Reavalie periodicamente as fichas visíveis. Compare identidades, revisões, releases, dependências e avisos com a referência privada anterior. Se houver mudança, verifique o novo conteúdo e preserve o histórico. Os links levam à raiz mutável do projeto. A expiração do parecer impede novas publicações e não retira automaticamente um item já publicado.
+
+Validação local em 13/12/2026 com `node --test --test-concurrency=1 tests/member-toolbox-security.test.mjs tests/member-toolbox-curation.integration.mjs tests/member-toolbox.integration.mjs` em fila e PostgreSQL descartável. Passaram 24 testes, inclusive os dois lotes privados de repositórios disponíveis. Um teste opcional de aplicativos ficou sem o manifesto privado. Os testes simulam as respostas do GitHub e da OSV. Uma consulta pública separada confirmou o formato das respostas dos dois serviços. `tsc --noEmit --incremental false` passou. Nenhuma aprovação operacional foi emitida.
+
+### Suspensão temporária de indicação
+
+O servidor conserva em `heldRepositoryHashes` as impressões SHA-256 dos endereços temporariamente retidos. Normalize a URL principal em minúsculas e retire as barras finais. O filtro aplica-se antes da listagem, da contagem por categoria e da consulta de disponibilidade. A ficha original continua no painel administrativo e no banco, inclusive com o estado editorial anterior. O código `security_hold` prevalece sobre qualquer parecer no importador e nas ações de publicação. O filtro não exige migração.
+
+Para restaurar a indicação, confirmar que a versão oferecida foi corrigida, revisar o conteúdo e a distribuição, anexar a evidência privada e obter autorização para retirar a impressão desta lista. A retirada reexibe uma ficha que continue publicada no banco. Registrar a verificação com sessão de membro e a contagem após a troca.
