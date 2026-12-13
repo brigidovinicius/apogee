@@ -2,6 +2,7 @@ import { AreaIcon } from "@/components/site/area-icon";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { invoicePublished } from "@/lib/deliverables/invoice-package";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import styles from "@/components/members/members.module.css";
 import learning from "@/components/community/deliverables.module.css";
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
 
 export default async function LearningPage() {
   const { member, activity } = await firstDeployActivity("/membros/trilha");
+
+  const hasInvoice = await invoicePublished();
 
   return (
     <MemberWorkspace member={member} current="trilha">
@@ -72,7 +75,15 @@ export default async function LearningPage() {
           </article>
           <article className={learning.card} data-ap-card="">
             <h3>Capítulo 3 · Gerar NF com IA</h3>
-            <p>Módulo único sobre geração de nota fiscal com IA. Conteúdo ainda não publicado.</p>
+            {hasInvoice ? (
+              <section className={learning.guideModule}>
+                <div>
+                  <h4>Nota fiscal de serviço</h4>
+                  <p>Assista à aula ou siga o guia escrito. Consulte os recursos enquanto realiza a tarefa.</p>
+                </div>
+                <Link href="/membros/trilha/nota-fiscal/aula" prefetch={false} target="_top" data-ap-button="primary">Acessar aula</Link>
+              </section>
+            ) : <p>Módulo único sobre geração de nota fiscal com IA. Conteúdo ainda não publicado.</p>}
           </article>
         </section>
       </div>
