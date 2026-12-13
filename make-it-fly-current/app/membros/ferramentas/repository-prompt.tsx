@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import { Check, Copy, Sparkles, X } from "lucide-react";
 import styles from "./toolbox.module.css";
 
-export function RepositoryPrompt({ name, prompt }: { name: string; prompt: string }) {
+export function RepositoryPrompt({ name, prompt, reading }: { name: string; prompt: string; reading: boolean }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -29,14 +29,16 @@ export function RepositoryPrompt({ name, prompt }: { name: string; prompt: strin
     </button>
     <dialog ref={dialog} className={styles.promptDialog} aria-labelledby={id} aria-describedby={`${id}-help`}>
       <div className={styles.promptHead}>
-        <h3 id={id}>Experimente {name} com sua IA</h3>
+        <h3 id={id}>{reading ? name : "Experimente " + name + " com sua IA"}</h3>
         <form method="dialog">
           <button type="submit" data-ap-button="secondary" aria-label="Fechar">
             <X size={18} aria-hidden="true" />
           </button>
         </form>
       </div>
-      <p id={`${id}-help`}>Copie o prompt e cole na IA que você já usa. Ela vai te guiar a partir do link oficial.</p>
+      <p id={`${id}-help`}>{reading
+        ? "Copie o texto e cole na sua IA. A atividade é só de leitura. Não instale programas nem execute comandos."
+        : "Copie o prompt e cole na IA que você já usa. Ela vai te guiar a partir do link oficial."}</p>
       <label className={styles.promptLabel}>
         Prompt para copiar
         <textarea ref={field} value={prompt} readOnly rows={9} />

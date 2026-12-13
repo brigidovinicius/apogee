@@ -13,7 +13,7 @@ import memberStyles from "@/components/members/members.module.css";
 import { toolboxReturnPath } from "@/lib/billing/community-navigation";
 import { memberToolbox } from "@/lib/toolbox/store";
 import { repositoryEditorial } from "@/lib/toolbox/repository-editorial";
-import { isGitHubRepository, isRepositoryCategory, repositoryModes, repositoryPrompt, repositorySetup } from "@/lib/toolbox/repositories.mjs";
+import { isGitHubRepository, isRepositoryCategory, repositoryModes, repositoryPrompt, repositoryReadingScope, repositorySetup } from "@/lib/toolbox/repositories.mjs";
 import { RepositoryPrompt } from "./repository-prompt";
 import { RepositoryPreview } from "./repository-preview";
 import styles from "./toolbox.module.css";
@@ -91,6 +91,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
             <ul className={repositories ? `${styles.repositoryGrid}${showcase ? ` ${styles.showcase}` : ""}` : styles.tools}>{items.map(t => {
               if (repositories) {
                 const { mode, details } = repositorySetup(t.conditions);
+                const reading = repositoryReadingScope(t) !== null;
                 const entry = repositoryEditorial(t.url);
                 const featured = showcase && entry?.featured;
                 return <li data-ap-card="" className={styles.repository} data-featured={featured || undefined} key={t.id}>
@@ -104,12 +105,15 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
                     </p>}
                     <details className={styles.setup}>
                       <summary>Como começar<span className="sr-only"> com {t.name}</span></summary>
-                      <p>Abra sua IA. Clique em <strong>Usar na minha IA</strong>, logo abaixo, e depois em <strong>Copiar prompt</strong>. Cole o texto na conversa com a sua IA.</p>
-                      {details && <p>{details}</p>}
+                      {reading && details && <p>{details}</p>}
+                      {reading
+                        ? <p>Para fazer a atividade com ajuda, escolha <strong>Usar na minha IA</strong>. Copie o texto e cole na conversa com sua IA.</p>
+                        : <p>Abra sua IA. Clique em <strong>Usar na minha IA</strong>, logo abaixo, e depois em <strong>Copiar prompt</strong>. Cole o texto na conversa com a sua IA.</p>}
+                      {!reading && details && <p>{details}</p>}
                     </details>
                   </div>
                   <div className={styles.repositoryActions}>
-                    <RepositoryPrompt name={t.name} prompt={repositoryPrompt(t)} />
+                    <RepositoryPrompt name={t.name} prompt={repositoryPrompt(t)} reading={reading} />
                     <a data-ap-button="secondary" href={t.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                       Abrir no GitHub <ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> {t.name} (abre em nova aba)</span>
                     </a>
