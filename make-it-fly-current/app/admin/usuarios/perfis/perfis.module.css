@@ -1,0 +1,60 @@
+.page {
+  min-width: 0;
+  max-width: 78rem;
+  margin-inline: auto;
+  color: var(--apogee-white);
+  font: 400 .95rem/1.55 var(--apogee-font-sans, sans-serif);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.page h1, .page h2, .page h3, .page p, .page dl, .page dd { margin: 0; }
+.page h1, .page h2 { line-height: 1.22; letter-spacing: -.025em; font-weight: 610; }
+.page h1 { font-size: 2rem; }
+.page h2 { font-size: 1.25rem; margin-bottom: .6rem; }
+.page h3 { font-size: 1rem; }
+.page p, .page dt { color: var(--apogee-sky); font-size: .9rem; }
+.page strong { color: var(--apogee-white); font-weight: 640; }
+.page a, .page summary { color: var(--apogee-sky); text-underline-offset: .25rem; }
+.page summary { min-height: 2.75rem; padding-block: .68rem; cursor: pointer; font-weight: 550; }
+.page details { border-bottom: 1px solid var(--apogee-border-subtle); }
+.page details[open] { padding-bottom: .8rem; }
+.page :is(a,summary,button,input):focus-visible { outline: 3px solid var(--apogee-sky); outline-offset: 3px; }
+.page a:hover, .page summary:hover { color: var(--apogee-white); }
+.head,.tabs,.item,.lead { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.25rem; }
+.head { justify-content: space-between; margin-bottom: 1rem; }
+.head > div { min-width: 0; }
+.head > a,.tabs a,.page button { min-height: 2.75rem; display: inline-flex; align-items: center; }
+.tabs { border-bottom: 1px solid var(--apogee-border-subtle); margin-bottom: 1.35rem; gap: 0; }
+.tabs a { padding: .6rem .95rem; text-decoration: none; font-weight: 550; font-size: .9rem; border-bottom: 3px solid transparent; }
+.tabs a[aria-current] { color: var(--apogee-white); border-color: var(--apogee-sky); background: var(--apogee-surface-raised); }
+.lead { justify-content: space-between; padding-bottom: 1rem; }
+.lead h2 { font-size: 1.42rem; max-width: 29rem; }
+.lead h2 strong {color: var(--apogee-sky); }
+.lead dl { display:flex; flex-wrap:wrap; gap:1.3rem; }
+.lead dt { font-size:.85rem; }
+.lead dd { font-size:1.45rem; font-weight:620; }
+.cols { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:1.75rem 4%; }
+.cols section { padding-top:1.25rem; border-top: 1px solid var(--apogee-border-subtle); }
+.page table { width:100%; border-collapse:collapse; margin-block:.6rem; font-size:.9rem; }
+.page td, .page th { text-align:right; padding:.55rem .15rem; border-bottom:1px solid var(--apogee-border-subtle); white-space:nowrap; }
+.page th { text-align:left; font-weight:480; white-space:normal; }
+.page thead th { color:var(--apogee-sky); font-size:.81rem; }
+.page thead th:not(:first-child) { text-align:right; white-space:nowrap; }
+.page td:last-child { width:4rem; color:var(--apogee-sky); }
+.bar { display:inline-block; width:5rem; height:.38rem; background:var(--apogee-border-subtle); border-radius:.2rem; overflow:hidden; margin-right:.65rem; vertical-align:middle; }
+.bar i { display:block; height:100%; background:var(--apogee-sky); }
+.list > div, .item { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap: .5rem 1rem; padding:.85rem 0; border-bottom:1px solid var(--apogee-border-subtle); }
+.item { grid-template-columns: minmax(0,2fr) minmax(0,1fr); }
+.item form { display:grid; gap:.45rem; font-size:.87rem; justify-items:start; }
+.page button { padding:.5rem .9rem; background:var(--apogee-surface-raised); color:var(--apogee-sky); border:1px solid currentColor; border-radius:var(--apogee-control-radius); cursor:pointer; }
+.gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,12rem),1fr)); gap:1rem; margin:1rem 0; padding:0; list-style:none; }
+.gallery img { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:var(--apogee-control-radius); }
+@media(max-width:1120px) { .bar { display:none; } }
+@media(max-width:980px) { .cols { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:640px) {
+  .page h1 { font-size:1.65rem; }
+  .tabs a { padding:.6rem .5rem; font-size:.85rem; }
+  .item,.list > div { grid-template-columns:minmax(0,1fr); gap:.25rem; }
+  .lead dl { gap:.8rem; }
+  .page table { font-size:.84rem; }
+}

@@ -297,6 +297,21 @@ class AlbumTest(unittest.TestCase):
         album.delete("workshop", photo_id)
         self.assertEqual(self.request("/workshop/saved"), (200, {"ids": []}))
 
+    def test_admin_saved_summary_and_scoped_images(self):
+        self.seed()
+        photo_id = self.enroll()
+        self.request(f"/workshop/saved/{photo_id}", REQUEST_METHOD="PUT")
+        self.assertEqual(self.request("/workshop/admin/summary"), (200, {"accounts": 1, "saves": 1, "photos": 1}))
+        self.assertEqual(self.request("/workshop/admin/summary", HTTP_AUTHORIZATION="")[0], 401)
+        self.assertEqual(self.request("/workshop/admin/saved")[1]["items"][0]["id"], photo_id)
+        other = dict(HTTP_X_ALBUM_ACTOR=self.actor(member="other"), HTTP_X_ALBUM_MEMBER="other")
+        path = f"/workshop/admin/saved/{photo_id}/thumb"
+        self.assertEqual(self.request(path)[0], 200)
+        self.assertEqual(self.request(path, **other)[0], 404)
+        self.assertEqual(self.request(path, HTTP_X_ALBUM_MEMBER="other")[0], 403)
+        self.request(f"/workshop/saved/{photo_id}", REQUEST_METHOD="DELETE")
+        self.assertEqual(self.request(path)[0], 404)
+
     def test_manual_saves_join_search_results_without_requiring_selfie_consent(self):
         self.seed()
         album.import_batch("otro-evento", self.source)

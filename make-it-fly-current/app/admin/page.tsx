@@ -77,6 +77,7 @@ export default async function AdminDashboardPage() {
               <h2 id="recent-title">Cadastros recentes</h2>
               <p>Sem candidaturas, notas privadas ou credenciais.</p>
             </div>
+            <Link className={styles.textLink} href="/admin/usuarios/perfis">Perfis e atividade</Link>
             <Link className={styles.textLink} href="/admin/usuarios">Ver usuários</Link>
           </div>
           {overview.recentAccounts.length > 0 ? (

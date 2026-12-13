@@ -1,3 +1,4 @@
+import { ActivityActions } from "@/components/members/activity-actions";
 import { notFound } from "next/navigation";
 import { FotosDoEvento } from "@/components/eventos/fotos-do-evento";
 import styles from "@/components/eventos/eventos.module.css";
@@ -29,6 +30,7 @@ export default async function EventMediaPage({ params }: { params: Promise<{ slu
           Gerenciar marcações autorizadas
         </a>}
       </header>
+      <ActivityActions userId={member.id} />
       {album ? <FotosDoEvento album={album.photos} browse={album.browse} expires={expires} selfieEnabled={config?.selfie === true} /> :
         <section data-ap-card="" className={styles.panel} aria-labelledby="fotos">
           <h2 id="fotos" data-ap-title="">Fotos do evento</h2>

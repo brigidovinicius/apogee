@@ -37,6 +37,9 @@ function fixture() {
     },
     "next/navigation": { notFound: () => { throw Error("NOT_FOUND"); }, redirect: path => { throw Error(`REDIRECT:${path}`); } },
     "@/components/members/member-bar": { MemberBar: () => null },
+    "@/components/members/activity-actions": {
+      ActivityActions: ({ userId, item }) => React.createElement("span", null, "atividade/" + userId + "/" + item.id),
+    },
     "@/components/opportunities/opportunities-board": { OpportunityCard: ({ opportunity }) => React.createElement("p", null, opportunity.eligibility) },
     "next/link": { __esModule: true, default: ({ children, prefetch, ...props }) => { void prefetch; return React.createElement("a", props, children); } },
     "@/lib/admin/access": { requireAdmin: async () => {} },
@@ -114,13 +117,14 @@ test("first navigation explains the free consultation and preserves the filtered
   assert.match(html, /Usar consulta gratuita/);
   assert.match(html, /Abrir usa uma consulta do Radar\. Reabrir no mesmo mês não usa outra\./);
   assert.match(html, /href="\/membros\/oportunidades\?busca=Evento&amp;pagina=2#mural-title"/);
-  assert.doesNotMatch(html, /data-radar-detail-opening|REQUISITO_PRIVADO|do-not-forward/);
+  assert.doesNotMatch(html, /data-radar-detail-opening|REQUISITO_PRIVADO|do-not-forward|atividade\//);
   assert.match(state.authenticatedPaths.at(-1), /radar-first\?busca=Evento&pagina=2$/);
   assert.equal(state.claims, 0);
   await assert.rejects(load("app/membros/oportunidades/[id]/actions.ts").openFreeOpportunity(first.id, "busca=Evento&pagina=2"), /REDIRECT:\/membros\/oportunidades\/radar-first\?busca=Evento&pagina=2$/);
   assert.equal(state.claims, 1);
   const opened = renderToStaticMarkup(await Page(props));
   assert.match(opened, /REQUISITO_PRIVADO/);
+  assert.match(opened, /atividade\/member-a\/radar-first/);
   assert.doesNotMatch(opened, /Usar consulta gratuita|Abrindo detalhes/);
 });
 
@@ -144,7 +148,7 @@ test("a blocked detail presents the community and never starts a checkout", asyn
   const html = renderToStaticMarkup(await page({ params: Promise.resolve({ id: second.id }), searchParams: Promise.resolve({}) }));
   assert.match(html, /Conhecer o plano anual/);
   assert.match(html, /href="\/comunidade\?next=%2Fmembros%2Foportunidades%2Fradar-second#planos"/);
-  assert.doesNotMatch(html, /\/api\/radar\/checkout|Abrindo checkout|method="post"|REQUISITO_PRIVADO/);
+  assert.doesNotMatch(html, /\/api\/radar\/checkout|Abrindo checkout|method="post"|REQUISITO_PRIVADO|atividade\//);
   assert.equal(state.claims, 0);
   const preserved = renderToStaticMarkup(await page({ params: Promise.resolve({ id: first.id }), searchParams: Promise.resolve({}) }));
   assert.ok(preserved.includes(first.eligibility));
@@ -192,6 +196,7 @@ test("paid details show the calendar controls with active Radar access", async (
   const html = renderToStaticMarkup(await Page(props));
   assert.match(html, /REQUISITO_PRIVADO/);
   assert.match(html, /Salvar no meu calendário/);
+  assert.match(html, /atividade\/member-a\/radar-first/);
 });
 
 test("Ver detalhes goes straight to the protected detail while sharing retains its public URL", () => {

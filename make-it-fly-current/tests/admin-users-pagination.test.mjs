@@ -39,7 +39,7 @@ function fixture(total) {
       transaction.push(options);
       return run(db);
     } }) },
-    "next/link": { __esModule: true, default: props => createElement("a", props) },
+    "next/link": { __esModule: true, default: props => createElement("a", { href: props.href }, props.children) },
     "next/navigation": { usePathname: () => "/admin/usuarios" },
   });
   return { load, queries, transaction, authorized };
@@ -68,6 +68,7 @@ test("admin user pagination preserves search and role and brings navigation back
     searchParams: Promise.resolve({ busca: "ciência & inovação", papel: "member", pagina: "2" }),
   }));
   assert.match(html, /Página 2 de 3/);
+  assert.match(html, /href="\/admin\/usuarios\/perfis\/fixture"/);
   assert.match(html, /papel=member#users-result-title">Anterior/);
   assert.match(html, /papel=member&amp;pagina=3#users-result-title">Próxima/);
   assert.match(html, /busca=ci%C3%AAncia\+%26\+inova%C3%A7%C3%A3o/);

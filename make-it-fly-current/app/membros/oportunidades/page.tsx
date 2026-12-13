@@ -46,6 +46,7 @@ export default async function MemberOpportunitiesPage({ searchParams }: {
       {quota ? <MonthlyQuota quota={quota} area="Radar" next={returnTo} /> : <p className={styles.radarAccess}>Radar completo ativo.</p>}
       <RadarTabs current="catalogue" calendar={saveState.kind === "ready"}
         collections={saveState.kind === "ready" && Boolean(saveState.collections)} />
+      <p><Link href="/membros/minha-atividade" data-ap-button="secondary">Favoritos e participações</Link></p>
       {catalogue ? <RadarAmplitude view="radar_list_viewed" memberId={member.id} /> : null}
       {catalogue ? <OpportunitiesBoard opportunities={catalogue.opportunities} catalogue={catalogue} calendarSave={{ state: saveState, returnTo }} showCalendarLink editorialFeed /> : <section className={styles.panel}>
         <h2 role="alert">Catálogo temporariamente indisponível</h2>

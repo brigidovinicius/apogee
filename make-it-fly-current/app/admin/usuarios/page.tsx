@@ -53,6 +53,10 @@ export default async function AdminUsersPage({
         aside={<span className={styles.dataBadge}>{result.total} {result.total === 1 ? "conta" : "contas"}</span>}
       />
 
+      <nav aria-label="Usuários">
+        <Link className={styles.secondaryButton} href="/admin/usuarios" aria-current="page">Contas</Link>{" "}
+        <Link className={styles.secondaryButton} href="/admin/usuarios/perfis">Perfis e atividade</Link>
+      </nav>
       <form className={styles.filters} method="get" role="search">
         <label className={styles.field}>
           <span>Buscar por nome, usuário ou e-mail</span>
@@ -105,6 +109,9 @@ export default async function AdminUsersPage({
                       <dt>Conta criada</dt>
                       <dd>{dateTime.format(account.createdAt)}</dd>
                     </div>
+                    <div><dt>Ficha</dt><dd><Link prefetch={false} className={styles.textLink}
+                      href={"/admin/usuarios/perfis/" + encodeURIComponent(account.id)}
+                      aria-label={"Ver perfil de " + account.name}>Ver perfil</Link></dd></div>
                   </dl>
                 </details>
               </li>

@@ -71,6 +71,29 @@ class Service:
                     return result(respond, "200 OK", {"members": [row["member_id"] for row in members]})
                 if len(route) == 2 and PHOTO_RE.fullmatch(route[1]) and method in {"GET", "PUT", "DELETE"}:
                     return self.reference(db, event, route[1], env, respond, method)
+            if method == "GET" and route == ["admin", "summary"]:
+                row = db.execute("""
+                    SELECT count(distinct s.member_id) AS accounts, count(*) AS saves,
+                           count(distinct s.photo) AS photos
+                    FROM saved_photo s JOIN photo p ON p.event=s.event AND p.id=s.photo
+                    WHERE s.event=? AND p.state='ready'
+                """, (event,)).fetchone()
+                return result(respond, "200 OK", dict(row))
+            if method == "GET" and route[:2] == ["admin", "saved"]:
+                member = self.member(event, env)
+                if not member:
+                    return result(respond, "403 Forbidden", {"error": "forbidden"})
+                rows = db.execute("""
+                    SELECT s.photo AS id, s.saved_at AS saved
+                    FROM saved_photo s JOIN photo p ON p.event=s.event AND p.id=s.photo
+                    WHERE s.event=? AND s.member_id=? AND p.state='ready'
+                    ORDER BY s.saved_at DESC, s.photo
+                """, (event, member)).fetchall()
+                if len(route) == 2:
+                    return result(respond, "200 OK", {"items": [dict(row) for row in rows]})
+                if len(route) == 4 and PHOTO_RE.fullmatch(route[2]) and any(r["id"] == route[2] for r in rows):
+                    return self.media(db, event, route[2], route[3], respond, env)
+                return result(respond, "404 Not Found", {"error": "not_found"})
             if method == "GET" and route == ["saved"]:
                 return self.saved(db, event, env, respond, method)
             if (method in {"GET", "PUT", "DELETE"} and len(route) == 2
