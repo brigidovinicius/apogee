@@ -31,6 +31,7 @@ export default async function EventMediaPage({ params }: { params: Promise<{ slu
         </a>}
       </header>
       <ActivityActions userId={member.id} />
+      {album && <p className={styles.meta}>Gestores verificados da Apogee podem consultar as fotos salvas na sua conta, inclusive as encontradas pela busca. Cada acesso fica registrado.</p>}
       {album ? <FotosDoEvento album={album.photos} browse={album.browse} expires={expires} selfieEnabled={config?.selfie === true} /> :
         <section data-ap-card="" className={styles.panel} aria-labelledby="fotos">
           <h2 id="fotos" data-ap-title="">Fotos do evento</h2>

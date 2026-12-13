@@ -20,8 +20,6 @@ export function MemberProfileQuestions({ settings, required, onboardingNext }: {
   const [selectionError, setSelectionError] = useState(false);
   const [workArea, setWorkArea] = useState(settings.workArea ?? "");
 
-  const [album, setAlbum] = useState(settings.adminSharing?.album === true);
-
   function checkRequiredAnswers(event: FormEvent<HTMLFormElement>) {
     if (!required) return;
     const data = new FormData(event.currentTarget);
@@ -95,17 +93,7 @@ export function MemberProfileQuestions({ settings, required, onboardingNext }: {
       </div>
     </fieldset>
 
-    <fieldset className={styles.question}>
-      <legend>Compartilhamento com a administração</legend>
-      <div className={styles.questionBody}>
-        <p className={styles.questionHint}>Opcional. Para entender seus interesses e acompanhar sua participação, a administração da Apogee pode consultar os itens que você autorizar, inclusive os anteriores e futuros. Desmarque e salve para retirar a autorização.</p>
-        <label className={styles.option}><input type="checkbox" name="shareProfile" value="yes" defaultChecked={settings.adminSharing?.profile === true} /> Perfil, interesses, trabalho e estudos</label>
-        <label className={styles.option}><input type="checkbox" name="shareRadar" value="yes" defaultChecked={settings.adminSharing?.radar === true} /> Favoritos, agenda e itens das minhas coleções no Radar</label>
-        <label className={styles.option}><input type="checkbox" name="shareAttendance" value="yes" defaultChecked={settings.adminSharing?.attendance === true} /> Participações e conferência de presença pela organização</label>
-        <label className={styles.option}><input type="checkbox" name="shareAlbum" value="yes" checked={album} onChange={event => setAlbum(event.target.checked)} /> Quantidade e datas das fotos salvas do Codex Community Workshop</label>
-        {album && <label className={styles.option}><input type="checkbox" name="shareImages" value="yes" defaultChecked={settings.adminSharing?.image === true} /> Permitir também a visualização dessas fotos</label>}
-      </div>
-    </fieldset>
+    <p className={styles.questionHint}>Para administrar e melhorar a Apogee, gestores verificados podem consultar suas respostas, favoritos, agenda do Radar, itens de coleções privadas e compartilhadas, participações e fotos salvas, inclusive registros anteriores. Esses acessos ficam registrados.</p>
     {error && <p className={styles.error} role="alert">{error}</p>}
     <button type="submit" data-ap-button="primary" disabled={pending}>
       {pending ? "Salvando…" : onboardingNext ? "Concluir perfil e entrar" : "Salvar meu perfil"}

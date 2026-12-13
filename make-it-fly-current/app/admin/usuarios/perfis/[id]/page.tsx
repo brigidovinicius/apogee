@@ -33,7 +33,7 @@ export default async function AccountPage({params,searchParams}:{
   const path = PROFILES+"/"+encodeURIComponent(id);
   const tab = typeof aba==="string" && Object.hasOwn(sections,aba) ? aba : "perfil";
   let account;
-  let body:ReactNode=<p role="status">Acesso restrito. Esta seção exige permissão de gestão e autorização do membro em Perfil e interesses.</p>;
+  let body:ReactNode = null;
   if (tab==="radar") {
     const data = await privateRadar(id);
     account=data.account;
@@ -46,7 +46,8 @@ export default async function AccountPage({params,searchParams}:{
           {(Object.keys(filters) as (keyof typeof filters)[]).map(k=><a key={k} href={path+"?aba=radar&filtro="+k}
             aria-current={filter===k ? "page":undefined}>{filters[k]} · {items.filter(r=>k==="todos"||r[k]).length}</a>)}
         </nav>
-        {!visible.length && <p>Nenhum item nesta seleção.</p>}
+        {!visible.length && <p role="status">{items.length ? "Nenhum item nesta seleção." :
+          "Este perfil ainda não tem favoritos, itens na agenda ou oportunidades em coleções ativas."}</p>}
         {visible.map(item=><article key={item.id} className={styles.item}><div><h3>{item.title}</h3>
           <p>{[item.kind,item.org,item.date && "Realização em "+day(item.date),item.deadline && "Inscrições até "+day(item.deadline)].filter(Boolean).join(" · ")}</p>
         </div><p>{[item.favorite&&"Favorito",item.agenda&&"Na agenda",item.collection&&"Em coleção"].filter(Boolean).join(" · ")}</p></article>)}
@@ -69,11 +70,12 @@ export default async function AccountPage({params,searchParams}:{
     account=data.account;
     if (data.state==="unavailable") body=<p role="status">Álbum indisponível no momento. Tente novamente.</p>;
     if (data.state==="ready") body=<section><h2>{WORKSHOP.title}</h2>
-      <p>{data.items.length} fotos salvas · {account?.images ? "Selecione uma imagem para ampliar." : "Visualização das imagens restrita."}</p>
+      <p>{data.items.length ? (data.items.length === 1 ? "1 foto salva" : data.items.length+" fotos salvas") +
+        " · Selecione uma imagem para ampliar." : "Nenhuma foto salva neste evento."}</p>
       <ul className={styles.gallery}>{data.items.map((p,i)=>{
         const url = path+"/fotos/"+p.id;
-        return <li key={i}>{p.id && <a href={url+"?ampliar=1"} target="_blank" rel="noreferrer">
-          <Image src={url} alt={"Ampliar foto "+(i+1)} width={360} height={270} unoptimized /></a>}
+        return <li key={i}><a href={url+"?ampliar=1"} target="_blank" rel="noreferrer">
+          <Image src={url} alt={"Ampliar foto "+(i+1)} width={360} height={270} unoptimized /></a>
           Foto {i+1} · {new Date(p.saved*1000).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})}</li>;
       })}</ul></section>;
   } else {
@@ -85,7 +87,7 @@ export default async function AccountPage({params,searchParams}:{
         "Interesses":labels(s.interests,PROFILE_INTERESTS),"Biografia":account?.bio}}/>
       <Fields title="Trabalho e estudos" values={{"Empresa":s.employer,"Cargo":s.jobTitle,
         "Área de trabalho":s.workArea==="other" && s.workAreaOther ? s.workAreaOther : labels([s.workArea||""],WORK_AREAS),
-        "Instituição":s.institution,"Curso":s.course,"Etapa":labels([s.stage],RADAR_STAGES)}}/>
+        "Instituição":s.institution,"Curso":s.course,"Etapa":labels([s.stage||""],RADAR_STAGES)}}/>
     </div>;
   }
   if (!account) notFound();
@@ -96,6 +98,8 @@ export default async function AccountPage({params,searchParams}:{
     <a href="/admin/usuarios">Contas</a><a href={PROFILES}>Visão geral</a></header>
     <nav aria-label="Ficha individual" className={styles.tabs}>{Object.entries(sections).map(([key,label])=>
       <a key={key} href={path+"?aba="+key} aria-current={tab===key ? "page":undefined}>{label}</a>)}</nav>
-    {body}
+    {body ?? <p role="status">{account.blocked ? "Esta conta está bloqueada." :
+      "Esta seção está disponível para administradores com e-mail verificado e permissão de gestão."}</p>}
+    {account.allowed && <p>Consulta administrativa registrada. Use essas informações apenas na gestão e melhoria da Apogee.</p>}
   </div>;
 }

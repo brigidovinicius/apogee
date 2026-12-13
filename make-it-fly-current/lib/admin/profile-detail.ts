@@ -8,10 +8,15 @@ import { primaryOpportunityCategory } from "@/lib/opportunities/types";
 export async function privateProfile(id:string) {
   const account = await openProfile(id,"profile");
   if (!account?.allowed) return {account,settings:null};
-  const [row] = await getSql()<{settings:RadarPreferences}[]>`
-    select settings from radar_preference where user_id=${id}
-    and settings#>'{adminSharing,profile}'='true'::jsonb`;
-  return {account,settings:row?.settings ?? null};
+  type Profile = Partial<Pick<RadarPreferences, "profiles"|"interests"|"workArea"|"workAreaOther"|
+    "employer"|"jobTitle"|"institution"|"stage"|"course">>;
+  const [row] = await getSql()<{settings:Profile}[]>`
+    select jsonb_object_agg(field.key,field.value) as settings
+    from radar_preference p cross join lateral jsonb_each(p.settings) field
+    where p.user_id=${id} and field.key in
+      ('profiles','interests','workArea','workAreaOther','employer','jobTitle','institution','stage','course')`;
+  const settings:Profile = row?.settings ?? {};
+  return {account,settings};
 }
 
 type Saved = {id:string; title:string; org:string|null; date:string|null; deadline:string|null;

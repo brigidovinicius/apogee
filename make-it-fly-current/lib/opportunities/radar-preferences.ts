@@ -74,7 +74,6 @@ export type RadarPreferences = {
   employer?: string;
   jobTitle?: string;
   institution?: string;
-  adminSharing?: Partial<Record<"profile" | "radar" | "attendance" | "album" | "image", boolean>>;
   categories: Category[];
   format: keyof typeof RADAR_FORMATS;
   stateCode: BrazilianStateCode | null;
@@ -107,7 +106,7 @@ function textField(data: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-type ProfileAnswers = Pick<RadarPreferences, "profiles" | "interests" | "course" | "stage" | "workArea" | "workAreaOther" | "employer" | "jobTitle" | "institution" | "adminSharing">;
+type ProfileAnswers = Pick<RadarPreferences, "profiles" | "interests" | "course" | "stage" | "workArea" | "workAreaOther" | "employer" | "jobTitle" | "institution">;
 type RadarFilters = Pick<RadarPreferences, "categories" | "format" | "stateCode" | "cityName">;
 
 export function parseMemberProfileAnswers(data: FormData): { settings: ProfileAnswers } | { error: string } {
@@ -126,13 +125,7 @@ export function parseMemberProfileAnswers(data: FormData): { settings: ProfileAn
   if ([employer, jobTitle, institution].some(value => value.length > 100 || /[\p{Cc}]/u.test(value))) {
     return { error: "Confira a empresa, o cargo e a instituição de ensino. Use até 100 caracteres por campo." };
   }
-  const album = data.get("shareAlbum") === "yes";
-  const adminSharing = {
-    profile: data.get("shareProfile") === "yes", radar: data.get("shareRadar") === "yes",
-    attendance: data.get("shareAttendance") === "yes", album,
-    image: album && data.get("shareImages") === "yes",
-  };
-  return { settings: { profiles, interests, course, stage, workArea, workAreaOther, employer, jobTitle, institution, adminSharing } };
+  return { settings: { profiles, interests, course, stage, workArea, workAreaOther, employer, jobTitle, institution } };
 }
 
 export function parseRadarPreferences(data: FormData): { settings: RadarFilters; email: RadarEmail } | { error: string } {

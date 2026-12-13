@@ -20,7 +20,7 @@ export default async function ProfileInterestsPage({ searchParams }: { searchPar
       <header className={styles.pageHead}>
         <div>
           <h1 className={styles.title}>{onboarding ? "Complete seu perfil para começar" : "Perfil e interesses"}</h1>
-          <p className={styles.lead}>Conte um pouco sobre você. Suas respostas são privadas por padrão. Você decide o que compartilhar com a administração e pode editar depois. As estatísticas gerais usam contagens sem identificação.</p>
+          <p className={styles.lead}>Suas respostas ajudam a personalizar o Radar. Você pode editá-las depois. Elas ficam disponíveis para os gestores verificados da Apogee e não aparecem no seu perfil público.</p>
           {onboarding && <p className={styles.hint}>Para continuar, escolha pelo menos um perfil e um interesse.</p>}
         </div>
         {!onboarding && <Link href={`/membros/perfil/${encodeURIComponent(member.username)}`} data-ap-button="secondary">Voltar ao meu perfil</Link>}

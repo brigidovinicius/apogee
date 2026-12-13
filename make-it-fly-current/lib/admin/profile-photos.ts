@@ -27,6 +27,6 @@ export async function memberPhotos(id: string) {
     if (!Array.isArray(items) || items.length > 400 || items.some(p => !PHOTO_ID.test(p.id) || !Number.isSafeInteger(p.saved))) {
       return { account, state:"unavailable" } as const;
     }
-    return {account,state:"ready", items:items.map(p => ({saved:p.saved,id:account.images ? p.id : null}))} as const;
+    return {account,state:"ready",items} as const;
   } catch { return {account,state:"unavailable"} as const; }
 }

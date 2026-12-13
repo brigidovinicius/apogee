@@ -15,7 +15,7 @@ export default async function MyActivity() {
     <MemberPageHero area="radar" title="Favoritos e participações" summary="Guarde oportunidades e acompanhe as participações que você informou.">
       <Link href="/membros/oportunidades" data-ap-button="secondary">Voltar ao Radar</Link>
     </MemberPageHero>
-    <p>Você pode escolher o que compartilhar em <Link href="/membros/perfil/radar">Perfil e interesses</Link>.</p>
+    <p>Gestores verificados da Apogee podem consultar sua atividade. Saiba mais em <Link href="/membros/perfil/radar">Perfil e interesses</Link>.</p>
     <section className={styles.section}><h2 className={styles.sectionTitle}>Favoritos</h2>
       {!favorites.length && <p>Use “Favoritar” nos detalhes de uma oportunidade.</p>}
       {favorites.map(f => <form key={f.opportunity_id} className={styles.panel} action={updateActivity.bind(null,f.opportunity_id,"","unfavorite")}>

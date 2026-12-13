@@ -70,7 +70,7 @@ export default async function ProfilesPage() {
         {photos ? <><p><strong>{photos.accounts} contas</strong> · {photos.photos} imagens distintas · {photos.saves} salvamentos</p>
           <p>Inclui todas as contas do álbum e os resultados salvos pela busca de fotos. Uma mesma imagem pode estar em várias contas.</p></> :
           <p role="status">Álbum indisponível para consulta.</p>}</section>
-      <section><h2>Ficha individual</h2><p>Procure a conta por nome, usuário ou e-mail e selecione “Ver perfil”. Respostas privadas e atividades dependem de autorização.</p>
+      <section><h2>Ficha individual</h2><p>Procure a conta por nome, usuário ou e-mail e selecione “Ver perfil”. Somente administradores verificados com permissão de gestão podem consultar os detalhes. Cada consulta fica registrada.</p>
         <Link href="/admin/usuarios">Buscar uma conta</Link></section>
     </div>
   </div>;

@@ -15,9 +15,8 @@ export async function verifyCheckin(id:string, record:string, confirm:boolean, d
     with updated as (
       update member_participation r set confirmed_at=case when ${confirm} then now() else null end,
         confirmed_by=case when ${confirm} then ${admin.id}::text else null end
-      from "user" a,"user" m,radar_preference p
+      from "user" a,"user" m
       where r.id=${record}::uuid and r.user_id=${id} and m.id=r.user_id and not m.blocked
-        and p.user_id=m.id and p.settings#>'{adminSharing,attendance}'='true'::jsonb
         and a.id=${admin.id} and a.role='admin' and a.email_verified and a.can_manage_admins
         and not a.blocked and a.id<>m.id and (r.confirmed_at is null)=${confirm}
       returning r.user_id
