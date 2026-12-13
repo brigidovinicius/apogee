@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { invoicePublished } from "@/lib/deliverables/invoice-package";
 import { adminDeliverables } from "@/lib/deliverables/store";
 import { FIRST_DEPLOY_GUIDE, firstDeployActivityIds } from "@/lib/deliverables/first-deploy-guide";
 import { DeliverableEditor } from "@/components/community/deliverable-editor";
@@ -6,9 +7,36 @@ import { AdminPageHeader } from "@/components/admin/admin-ui";
 import styles from "@/components/community/deliverables.module.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Trilha inicial" };
-export default async function LearningAdmin() {
+type Props = { searchParams: Promise<{ pacote?: string }> };
+
+export default async function LearningAdmin({ searchParams }: Props) {
   const { tracks, modules, activities } = await adminDeliverables();
+  const published = await invoicePublished();
+  const { pacote } = await searchParams;
   return <div className={styles.admin}><AdminPageHeader title="Trilha inicial" description="Gerencie atividades e revise o material da Trilha." />
+    <h2 id="nota-fiscal">Capítulo 3 · Gerar NF com IA</h2>
+    <section className={styles.card} data-ap-card="" aria-labelledby="nota-fiscal">
+      <p role="status">{published ? "Disponível para membros autenticados." : "Aula oculta para os membros."}</p>
+      {pacote === "invalido" && <p role="alert">O arquivo não corresponde à versão aprovada. Selecione o ZIP original, sem alterações.</p>}
+      {pacote === "erro" && <p role="alert">Não foi possível salvar a alteração. Verifique o armazenamento do site e tente novamente.</p>}
+      {published ? <>
+        <a href="/membros/trilha/nota-fiscal/aula" data-ap-button="secondary">Ver aula</a>
+        <details>
+          <summary>Retirar a aula da trilha</summary>
+          <p>Para publicar novamente, você precisará do ZIP original. O progresso salvo neste navegador será mantido.</p>
+          <form action="/admin/trilha/nota-fiscal" method="post">
+            <button type="submit" name="acao" value="ocultar" data-ap-button="secondary">Confirmar e ocultar aula</button>
+          </form>
+        </details>
+      </> : (
+        <form className={styles.editor} action="/admin/trilha/nota-fiscal" method="post" encType="multipart/form-data">
+          <label htmlFor="pacote">Pacote privado da aula (.zip)</label>
+          <input id="pacote" name="pacote" type="file" accept=".zip" required />
+          <p>Ao publicar, o vídeo, o guia e os materiais ficam disponíveis na Trilha de Implementação para membros autenticados.</p>
+          <button type="submit" name="acao" value="publicar" data-ap-button="primary">Publicar para membros</button>
+        </form>
+      )}
+    </section>
     <h2>Trilhas</h2><details><summary>Nova trilha</summary><DeliverableEditor kind="track" /></details>
     {tracks.map(t => <details key={t.id}><summary>{t.name} · {t.status}</summary><DeliverableEditor kind="track" values={{ id: t.id, revision: t.revision ?? "", name: t.name, description: t.description, status: t.status, sortOrder: String(t.sort_order) }} /></details>)}
     <h2>Módulos</h2>{!tracks.length ? <p>Crie uma trilha antes de incluir módulos.</p> : <details><summary>Novo módulo</summary><DeliverableEditor kind="module" choices={tracks} /></details>}

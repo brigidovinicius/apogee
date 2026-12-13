@@ -26,6 +26,7 @@ services:
       # Certificado público do PgBouncer, nunca a chave privada.
       - ${PGBOUNCER_CA_PATH:-/opt/apogee-membros/certs/server.crt}:/run/apogee/pgbouncer-ca.crt:ro
       - next_cache:/app/.next/cache
+      - invoice_lesson:/app/invoice-lesson
     networks: [public, members_edge, radar_bridge]
     read_only: true
     tmpfs:
@@ -207,6 +208,8 @@ volumes:
     name: apogee_benefit_discovery_state
   google_calendar_worker_state:
     name: apogee_google_calendar_worker_state
+  invoice_lesson:
+    name: apogee_site_invoice_lesson
   next_cache:
     name: apogee_site_next_cache
   caddy_data:

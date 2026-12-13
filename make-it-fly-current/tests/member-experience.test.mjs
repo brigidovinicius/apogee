@@ -23,7 +23,9 @@ test("every exclusive preview is inert, decorative and contains no real action o
 test("the learning page requires a session and shows the guide only for its published activity", async () => {
   let signedIn = false;
   let activity;
+  let hasInvoice = false;
   const LearningPage = opportunityLoader({ ...uiMocks,
+    "@/lib/deliverables/invoice-package": { invoicePublished: async () => hasInvoice },
     "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async path => {
       assert.equal(path, "/membros/trilha");
       if (!signedIn) throw Error("SIGN_IN_REQUIRED");
@@ -57,6 +59,11 @@ test("the learning page requires a session and shows the guide only for its publ
   assert.deepEqual([...team.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]), ["Módulo 1", "Módulo 2", "Módulo 3"]);
   assert.match(invoice, /<h3>Capítulo 3 · Gerar NF com IA<\/h3><p>Módulo único/);
   assert.doesNotMatch(team + invoice, /href=|<button/);
+  hasInvoice = true;
+  const withInvoice = renderToStaticMarkup(await LearningPage());
+  assert.ok(withInvoice.includes('href="/membros/trilha/nota-fiscal/aula"'));
+  assert.doesNotMatch(withInvoice, /Conteúdo ainda não publicado/);
+  hasInvoice = false;
   assert.doesNotMatch(published, /Confira e decida o próximo passo/);
   assert.deepEqual([...project.matchAll(/<h4>(Módulo .*?)<\/h4>/g)].map(match => match[1]), [
     "Módulo 1 · Caixa de PRD",
