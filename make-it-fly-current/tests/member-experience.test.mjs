@@ -38,36 +38,46 @@ test("the learning page requires a session and shows the guide only for its publ
   signedIn = true;
   const html = renderToStaticMarkup(await LearningPage());
   assert.match(html, /Nenhuma atividade disponível/);
+  assert.match(html, /href="\/membros"[^>]*>Voltar à minha comunidade<\/a>/);
+  assert.doesNotMatch(html, /Ver módulos práticos|href="\/membros\/trilha\/primeiro-deploy/);
   assert.doesNotMatch(html, /Em breve|Um primeiro resultado com IA|name="activityId"|Conhecer a assinatura anual/);
   activity = { id: "ab4bc7a8-e19f-45bf-9848-bdf3b909cf09", name: "3. Confira e decida o próximo passo", completed: true };
   const published = renderToStaticMarkup(await LearningPage());
+  const index = published.match(/<nav[^>]*aria-label="Trilhas"[^>]*>(.*?)<\/nav>/)[1];
+  assert.deepEqual([...index.matchAll(/href="([^"]+)"/g)].map(match => match[1]), ["#aprendizagem", "#implementacao"]);
   const tracks = [...published.matchAll(/<section[^>]+aria-labelledby="(aprendizagem|implementacao)">/g)];
   assert.deepEqual(tracks.map(match => match[1]), ["aprendizagem", "implementacao"]);
   const learning = published.slice(tracks[0].index, tracks[1].index);
   const implementation = published.slice(tracks[1].index);
   assert.match(learning, /Trilha de Aprendizagem/);
-  assert.match(learning, /Ainda não há aulas publicadas/);
+  assert.match(learning, /Aulas sobre os fundamentos da IA em preparação/);
+  assert.match(learning, /href="#implementacao"[^>]*>Ver módulos práticos/);
   assert.doesNotMatch(learning, /primeiro-deploy|Infraestrutura web|PRD/);
   assert.match(implementation, /Trilha de Implementação/);
   const chapters = [...implementation.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]);
   assert.equal(chapters.length, 3);
   const [project, team, invoice] = chapters;
-  assert.match(project, /<h3>Capítulo 1 · Iniciar Projeto com IA<\/h3>/);
-  assert.match(team, /<h3>Capítulo 2 · Crie sua equipe de funcionários<\/h3>/);
-  assert.deepEqual([...team.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]), ["Módulo 1", "Módulo 2", "Módulo 3"]);
-  assert.match(invoice, /<h3>Capítulo 3 · Gerar NF com IA<\/h3><p>Módulo único/);
+  assert.match(project, /Capítulo 1.*Do primeiro prompt ao primeiro deploy<\/h3>/);
+  assert.match(team, /Capítulo 2.*Monte sua equipe<\/h3>.*3 módulos em preparação/);
+  assert.match(invoice, /Capítulo 3.*Gere notas fiscais com IA<\/h3>.*1 módulo em preparação/);
   assert.doesNotMatch(team + invoice, /href=|<button/);
   assert.doesNotMatch(published, /Confira e decida o próximo passo/);
-  assert.deepEqual([...project.matchAll(/<h4>(Módulo .*?)<\/h4>/g)].map(match => match[1]), [
-    "Módulo 1 · Caixa de PRD",
-    "Módulo 2 · Infraestrutura web",
-    "Módulo 3 · Como deployar seu projeto",
+  const modules = [...project.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]);
+  assert.deepEqual(modules.map(row => row.match(/<h4>(.*?)<\/h4>/)[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()), [
+    "Módulo 1 Defina a primeira entrega do seu projeto",
+    "Módulo 2 Prepare o ambiente de desenvolvimento",
+    "Módulo 3 Coloque seu projeto no ar",
   ]);
-  assert.match(project, /href="\/membros\/trilha\/primeiro-deploy#infraestrutura"/);
-  assert.match(project, /href="\/membros\/trilha\/primeiro-deploy#valide-entrega"/);
+  assert.deepEqual(modules.map(row => [...row.matchAll(/href="([^"]+)"/g)].map(match => match[1])), [
+    ["/membros/trilha/primeiro-deploy"],
+    ["/membros/trilha/primeiro-deploy#infraestrutura"],
+    ["/membros/trilha/primeiro-deploy#valide-entrega"],
+  ]);
+  assert.match(project, /Revisar o guia/);
   activity = { ...activity, name: "Outro título editorial", completed: false };
   const revised = renderToStaticMarkup(await LearningPage());
   assert.match(revised, /Outro título editorial/);
+  assert.match(revised, /data-ap-button="primary"[^>]*>Criar meu PRD/);
   assert.doesNotMatch(revised, /Atividade concluída/);
   assert.ok(published.includes(`id="atividade-${activity.id}"`));
   assert.match(published, /href="\/membros\/trilha\/primeiro-deploy"/);

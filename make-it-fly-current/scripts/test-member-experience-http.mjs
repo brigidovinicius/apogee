@@ -50,7 +50,7 @@ async function trackActivity() {
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy"/);
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy#infraestrutura"/);
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy#valide-entrega"/);
-  assert.match(html, /Módulo 1 · Caixa de PRD[\s\S]*Módulo 2 · Infraestrutura web[\s\S]*Módulo 3 · Como deployar seu projeto/);
+  assert.match(html, /Defina a primeira entrega do seu projeto[\s\S]*Prepare o ambiente de desenvolvimento[\s\S]*Coloque seu projeto no ar/);
   assert.doesNotMatch(html, /data-locked-preview="trilha"|Um primeiro resultado com IA|Conhecer a assinatura anual/);
 }
 async function login(name) {

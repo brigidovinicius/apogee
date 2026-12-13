@@ -62,6 +62,18 @@
   opacity: .82;
 }
 
+.hero[data-member-hero="trilha"] {
+  padding-block: clamp(1.5rem, 2.75vw, 2.5rem);
+}
+
+.hero[data-member-hero="trilha"] h1 {
+  font-size: clamp(2.5rem, 3.6vw, 3rem);
+}
+
+.hero[data-member-hero="trilha"] .actions {
+  margin-block-start: 1.25rem;
+}
+
 @media (max-width: 42rem) {
   .hero[data-member-hero] { min-block-size: 9.5rem; }
   .hero[data-member-hero="home"] { min-block-size: 13rem; }
@@ -69,4 +81,15 @@
   .hero[data-member-hero] h1 { font-size: clamp(1.9rem, 7vw, 2.6rem); }
   .artwork { inline-size: 32%; opacity: .23; }
   .hero[data-member-hero="home"] .artwork { opacity: .33; }
+  .hero[data-member-hero="trilha"] .intro > div { width: 100%; }
+  .hero[data-member-hero="trilha"] h1 {
+    max-inline-size: 70%;
+    font-size: clamp(1.875rem, 7.8vw, 2.125rem);
+  }
+  .hero[data-member-hero="trilha"] .artwork {
+    inset: 1rem 3% auto auto;
+    block-size: 5rem;
+    inline-size: 27%;
+    opacity: 1;
+  }
 }
