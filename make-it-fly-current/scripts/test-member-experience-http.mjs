@@ -53,6 +53,28 @@ async function trackActivity() {
   assert.match(html, /Módulo 1 · Caixa de PRD[\s\S]*Módulo 2 · Infraestrutura web[\s\S]*Módulo 3 · Como deployar seu projeto/);
   assert.doesNotMatch(html, /data-locked-preview="trilha"|Um primeiro resultado com IA|Conhecer a assinatura anual/);
 }
+async function lockedGuide() {
+  const privateMaterial = /<iframe|srcDoc=|PRIVATE_INSTRUCTIONS|Caixa de PRD|Infraestrutura web|Como deployar|Marcar atividade como concluída|Reabrir atividade|data-guide-version|apogee-guide:download/i;
+  for (const path of ["/membros/trilha", firstDeployPath]) {
+    const html = await page(path, /data-locked-preview="trilha"/);
+    assert.doesNotMatch(html, privateMaterial);
+    assert.ok(html.includes(encodeURIComponent(path)));
+  }
+  // Next can redirect to the same route with a cache key for client-side navigation.
+  const options = { headers: { RSC: "1" } };
+  let response = await request(firstDeployPath, options);
+  if (response.status === 307) {
+    const next = new URL(response.headers.get("location"), origin);
+    assert.equal(next.origin, origin);
+    assert.equal(next.pathname, firstDeployPath);
+    response = await request(next.pathname + next.search, options);
+  }
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /text\/x-component/);
+  const payload = await response.text();
+  assert.match(payload, /data-locked-preview/);
+  assert.doesNotMatch(payload, privateMaterial);
+}
 async function login(name) {
   const response = await request("/api/auth/sign-in/email", { method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify({ email: `${name}@example.test`, password: "RevisaoLocal2026!" }) });
   assert.equal(response.status, 200, `login ${name}`);
@@ -93,15 +115,18 @@ try {
     report.results.push(...previous.results);
   } else {
   await page("/membros/suporte", /Como podemos ajudar/);
-  const anonymousTrack = await request("/membros/trilha");
-  assert.equal(anonymousTrack.status, 307);
-  const trackLogin = new URL(anonymousTrack.headers.get("location"), origin);
-  assert.equal(trackLogin.pathname, "/membros/entrar");
-  assert.equal(trackLogin.searchParams.get("next"), "/membros/trilha");
+  for (const path of ["/membros/trilha", firstDeployPath]) {
+    const anonymousTrack = await request(path);
+    assert.equal(anonymousTrack.status, 307);
+    const trackLogin = new URL(anonymousTrack.headers.get("location"), origin);
+    assert.equal(trackLogin.pathname, "/membros/entrar");
+    assert.equal(trackLogin.searchParams.get("next"), path);
+  }
   const protectedResponse = await request("/membros");
   assert.equal(protectedResponse.status, 307);
   assert.match(protectedResponse.headers.get("location"), /\/membros\/entrar/);
   await login("revisaopendente");
+  await lockedGuide();
   const home = await page("/membros", /Sua comunidade/);
   assert.match(home, /Minha conta/); assert.match(home, /Sair da conta/);
   for (const part of ["ferramentas", "beneficios"]) {
@@ -125,15 +150,7 @@ try {
   assert.match(freeHome, /href="\/membros\/trilha#aprendizagem"/);
   assert.doesNotMatch(freeHome, /Conversas da comunidade|<h3>Educação<\/h3>/);
   await page("/membros/forum", /Conversas da comunidade/);
-  await trackActivity();
-  const guide = await page(firstDeployPath, /<iframe[^>]+title="Do primeiro prompt ao primeiro deploy"/);
-  const documentFrame = clean(guide).match(/<iframe\b[^>]+>/)?.[0];
-  assert.match(documentFrame, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
-  await submit(firstDeployPath, guide, form => form.includes("Marcar atividade como concluída"));
-  await page("/membros/trilha", /Atividade concluída/);
-  const completed = await page(firstDeployPath, /Reabrir atividade/);
-  await submit(firstDeployPath, completed, form => form.includes("Reabrir atividade"));
-  assert.doesNotMatch(clean(await page("/membros/trilha", /Do primeiro prompt ao primeiro deploy/)), /Atividade concluída/);
+  await lockedGuide();
   await page("/membros/forum/boas-vindas", /Novo tópico/);
   await page("/membros/perfil/editar", /Editar perfil/);
   await page("/membros/meu-calendario", /Conhecer a assinatura anual/);
@@ -160,6 +177,14 @@ try {
   const annualHome = clean(await page("/membros", /href="\/membros\/trilha#implementacao"/));
   assert.match(annualHome, /href="\/membros\/trilha#aprendizagem"/);
   await trackActivity();
+  const guide = await page(firstDeployPath, /<iframe[^>]+title="Do primeiro prompt ao primeiro deploy"/);
+  const documentFrame = clean(guide).match(/<iframe\b[^>]+>/)?.[0];
+  assert.match(documentFrame, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
+  await submit(firstDeployPath, guide, form => form.includes("Marcar atividade como concluída"));
+  await page("/membros/trilha", /Atividade concluída/);
+  const completed = await page(firstDeployPath, /Reabrir atividade/);
+  await submit(firstDeployPath, completed, form => form.includes("Reabrir atividade"));
+  assert.doesNotMatch(clean(await page("/membros/trilha", /Do primeiro prompt ao primeiro deploy/)), /Atividade concluída/);
   await page("/membros/beneficios", /Nenhum benefício confirmado/);
   await page("/membros/meu-calendario", /Minhas oportunidades salvas/);
   const collections = await page("/membros/colecoes", /Criar coleção privada/);
@@ -178,16 +203,18 @@ try {
   assert.doesNotMatch(missing, /Coleção sintética de navegação/);
   report.results.push({ profile, path: "foreign collection", status: otherCollection.status, result: "not-found state; private collection absent" });
   await login("revisaolegado");
+  await lockedGuide();
   await page("/membros/meu-calendario", /Minhas oportunidades salvas/);
   await page("/membros/ferramentas", /data-locked-preview="ferramentas"/);
   for (const name of ["revisaoexpirado", "revisaoreembolso"]) {
     await login(name);
     await page("/membros/ferramentas", /data-locked-preview="ferramentas"/);
-    await trackActivity();
+    await lockedGuide();
   }
   await login("revisaoadmin");
   await page("/admin/trilha", /Um primeiro resultado com IA/);
   await trackActivity();
+  await page(firstDeployPath, /<iframe/);
   await login("revisaopendente");
   await page("/membros", /Sua comunidade/);
   report.completed = true;

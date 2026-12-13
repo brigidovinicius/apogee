@@ -18,11 +18,12 @@ const previews: Record<LockedAreaKind, { name: string; items: string[] }> = {
 // No catalogue, redemption link, lesson or personal data is accepted by this component.
 export function LockedMemberArea({ kind, next, reason = "annual" }: { kind: LockedAreaKind; next: string; reason?: LockedAreaReason }) {
   const preview = previews[kind];
+  const tracks = kind === "trilha" && reason === "annual";
   const titles = {
     unavailable: kind === "trilha" ? "Em breve" : "Esta área está em preparação",
-    annual: `${preview.name} para assinantes anuais`,
+    annual: tracks ? "Trilhas para assinantes" : `${preview.name} para assinantes anuais`,
   };
-  return <section className={styles.preview} aria-label={`${preview.name}: prévia com acesso restrito`}>
+  return <section className={styles.preview} data-tracks={tracks || undefined} aria-label={`${preview.name}: prévia com acesso restrito`}>
     <div className={styles.stage}>
       <div className={styles.skeleton} aria-hidden="true" inert data-locked-preview={kind}>
         {preview.items.map(item => <div key={item} className={styles.card}><span className={styles.icon} /><strong>{item}</strong><span className={styles.line} /><span className={styles.shortLine} /><span className={styles.control} /></div>)}
@@ -30,12 +31,14 @@ export function LockedMemberArea({ kind, next, reason = "annual" }: { kind: Lock
       <div className={styles.notice}>
         <LockKeyhole size={28} strokeWidth={1.5} aria-hidden="true" />
         <h2 data-ap-heading="" data-ap-art={kind}>{titles[reason]}</h2>
-        {reason === "annual" && <p>Disponível durante a vigência da assinatura anual.</p>}
+        {reason === "annual" && <p>{tracks
+          ? "A assinatura anual inclui as trilhas de Aprendizagem e Implementação, o guia do primeiro deploy e o registro do seu progresso."
+          : "Disponível durante a vigência da assinatura anual."}</p>}
         {kind === "beneficios" ? <p className={styles.note}>Benefícios de parceiros em preparação.</p> : null}
         {kind === "ferramentas" ? <p className={styles.note}>Ferramentas de terceiros seguem suas próprias condições.</p> : null}
         <div className={styles.actions}>
           {reason === "annual" ? <Link className={styles.primary} data-ap-button="primary" href={`/comunidade?next=${encodeURIComponent(next)}#plano-anual`} prefetch={false}>Conhecer a assinatura anual <ArrowUpRight size={16} aria-hidden="true" /></Link> : null}
-          <Link href="/membros/oportunidades">Continuar no Radar</Link>
+          {tracks ? <Link href="/membros">Voltar à comunidade</Link> : <Link href="/membros/oportunidades">Continuar no Radar</Link>}
         </div>
       </div>
     </div>

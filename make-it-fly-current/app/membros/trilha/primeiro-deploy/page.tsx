@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { FirstDeployMaterial } from "@/components/community/first-deploy/material";
+import { MemberFeaturePreview } from "@/components/members/member-feature-preview";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { firstDeployActivity } from "@/lib/deliverables/first-deploy-activity";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
@@ -8,7 +9,10 @@ import { FirstDeployProgress } from "./progress";
 export const metadata = { title: FIRST_DEPLOY_GUIDE.title, robots: { index: false, follow: false } };
 
 export default async function MemberFirstDeployPage() {
-  const { member, activity } = await firstDeployActivity(FIRST_DEPLOY_GUIDE.memberHref);
+  const { member, access, activity } = await firstDeployActivity(FIRST_DEPLOY_GUIDE.memberHref);
+  if (!access.allowed) {
+    return <MemberFeaturePreview member={member} kind="trilha" title={FIRST_DEPLOY_GUIDE.title} next={FIRST_DEPLOY_GUIDE.memberHref} reason="annual" />;
+  }
   if (!activity) notFound();
 
   return <MemberWorkspace member={member} current="trilha">

@@ -4,7 +4,6 @@ import { ArrowRight } from "lucide-react";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { CommunityResourceCards } from "@/components/community/community-resource-cards";
-import { communityAccess } from "@/lib/billing/community-store";
 import { radarAccess } from "@/lib/billing/store";
 import { firstDeployActivity } from "@/lib/deliverables/first-deploy-activity";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
@@ -19,9 +18,8 @@ export const metadata: Metadata = { title: "Sua comunidade | Apogee" };
 export default async function MemberHomePage() {
   const member = await requireSignedInMember("/membros");
   const livemode = process.env.STRIPE_MODE !== "test";
-  const [radar, annual, resources, learning, editorial] = await Promise.all([
+  const [radar, resources, learning, editorial] = await Promise.all([
     radarAccess(member.id, livemode).catch(() => null),
-    communityAccess(member.id, livemode).catch(() => null),
     memberResourceAvailability(member.id, member.role),
     firstDeployActivity("/membros").catch(() => null),
     editorialAccess(member).catch(() => null),
@@ -30,6 +28,7 @@ export default async function MemberHomePage() {
   const showCalendar = radar?.active && personalCalendarEnabled();
   const saved = showCalendar ? await savedOpportunities(member.id).catch(() => null) : null;
   const savedCount = saved?.filter(item => !item.removedAt).length;
+  const annual = learning?.access;
   const activity = learning?.activity;
   const accessLabel = annual?.active ? "Assinatura anual ativa." : radar?.active ? "Radar completo ativo." :
     annual && radar ? "Conta gratuita. 10 consultas mensais no Radar e 10 em Benefícios." : null;

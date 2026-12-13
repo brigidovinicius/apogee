@@ -79,17 +79,19 @@ try {
   const toolbox = await preview.text();
   assert.match(toolbox, /aria-hidden="true" inert="" data-locked-preview="ferramentas"/);
   assert.match(toolbox, /Conhecer a assinatura anual/);
-  const anonymousTrack = await get("/membros/trilha");
-  assert.equal(anonymousTrack.status, 307);
-  const trackLogin = new URL(anonymousTrack.headers.get("location"), origin);
-  assert.equal(trackLogin.pathname, "/membros/entrar");
-  assert.equal(trackLogin.searchParams.get("next"), "/membros/trilha");
-  const track = await get("/membros/trilha", cookie);
-  assert.equal(track.status, 200, "a signed-in free member can open the learning track");
-  const trackHtml = await track.text();
-  assert.match(trackHtml, /<h1[^>]*>Educação<\/h1>/);
-  assert.match(trackHtml, /Nenhuma atividade disponível/, "the disposable database has no published activities");
-  assert.doesNotMatch(trackHtml, /data-locked-preview="trilha"|Em breve|href="\/membros\/trilha\/primeiro-deploy"/);
+  for (const path of ["/membros/trilha", "/membros/trilha/primeiro-deploy"]) {
+    const anonymousTrack = await get(path);
+    assert.equal(anonymousTrack.status, 307);
+    const trackLogin = new URL(anonymousTrack.headers.get("location"), origin);
+    assert.equal(trackLogin.pathname, "/membros/entrar");
+    assert.equal(trackLogin.searchParams.get("next"), path);
+    const track = await get(path, cookie);
+    assert.equal(track.status, 200);
+    const trackHtml = await track.text();
+    assert.match(trackHtml, /data-locked-preview="trilha"/);
+    assert.match(trackHtml, /Conhecer a assinatura anual/);
+    assert.doesNotMatch(trackHtml, /<iframe|srcDoc=|data-guide-version|href="\/membros\/trilha\/primeiro-deploy"/i);
+  }
   assert.equal((await database`select email_verified from public."user" where email='synthetic-radar@example.test'`)[0].email_verified, false);
   const benefits = await get("/membros/beneficios", cookie);
   assert.equal(benefits.status, 200);

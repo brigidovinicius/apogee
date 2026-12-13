@@ -10,7 +10,7 @@ const uiMocks = { "next/link": { __esModule: true, default: Link }, "@/component
 
 test("every exclusive preview is inert, decorative and contains no real action or private record", () => {
   const { LockedMemberArea } = opportunityLoader(uiMocks)("components/members/locked-member-area.tsx");
-  for (const kind of ["ferramentas", "beneficios", "forum", "calendario", "colecoes", "perfil"]) {
+  for (const kind of ["ferramentas", "beneficios", "trilha", "forum", "calendario", "colecoes", "perfil"]) {
     const html = renderToStaticMarkup(React.createElement(LockedMemberArea, { kind, next: `/membros/${kind}` }));
     assert.match(html, /aria-hidden="true" inert="" data-locked-preview=/);
     const backdrop = html.slice(html.indexOf('data-locked-preview='), html.indexOf('class="notice"'));
@@ -27,7 +27,7 @@ test("the learning page requires a session and shows the guide only for its publ
     "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async path => {
       assert.equal(path, "/membros/trilha");
       if (!signedIn) throw Error("SIGN_IN_REQUIRED");
-      return { member, activity };
+      return { member, access: { allowed: true }, activity };
     } },
     "@/components/members/member-workspace": { MemberWorkspace: ({ current, children }) => {
       assert.equal(current, "trilha");
@@ -75,6 +75,59 @@ test("the learning page requires a session and shows the guide only for its publ
   assert.doesNotMatch(published, /Em breve|Conhecer a assinatura anual/);
 });
 
+test("the track and direct guide URL check annual rights before fetching activity or rendering material", async () => {
+  let signedIn = false, paid = false, reads = 0, renders = 0;
+  let current = member;
+  const guide = "/membros/trilha/primeiro-deploy";
+  const load = opportunityLoader({ ...uiMocks,
+    "@/lib/members/dal": { requireSignedInMember: async next => {
+      if (!signedIn) throw Error("LOGIN " + next);
+      return current;
+    }, requireMember: async () => current },
+    "@/lib/billing/community-store": { communityAccess: async id => {
+      assert.equal(id, current.id);
+      return { active: paid };
+    } },
+    "@/lib/members/db": { getSql: () => async () => {
+      reads++;
+      return [{ id: "conferir-resultado", name: "PRIVATE_ACTIVITY", completed: true }];
+    } },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "@/components/community/first-deploy/material": { FirstDeployMaterial: () => {
+      renders++;
+      return React.createElement("iframe", { title: "PRIVATE_GUIDE" });
+    } },
+    "./progress": { FirstDeployProgress: () => null },
+  });
+  const trackPage = load("app/membros/trilha/page.tsx").default;
+  const guidePage = load("app/membros/trilha/primeiro-deploy/page.tsx").default;
+  await assert.rejects(trackPage(), { message: "LOGIN /membros/trilha" });
+  await assert.rejects(guidePage(), { message: "LOGIN " + guide });
+  signedIn = true;
+  for (const [page, path] of [[trackPage, "/membros/trilha"], [guidePage, guide]]) {
+    const html = renderToStaticMarkup(await page());
+    assert.match(html, /data-locked-preview="trilha"/);
+    assert.ok(html.includes(`/comunidade?next=${encodeURIComponent(path)}#plano-anual`));
+    assert.doesNotMatch(html, /PRIVATE_|<iframe|<form|Atividade concluída|srcDoc=|Capítulo 1|Caixa de PRD|Infraestrutura web|Como deployar/i);
+  }
+  assert.equal(reads, 0);
+  assert.equal(renders, 0);
+  paid = true;
+  assert.match(renderToStaticMarkup(await trackPage()), /PRIVATE_ACTIVITY/);
+  assert.match(renderToStaticMarkup(await guidePage()), /PRIVATE_GUIDE/);
+  assert.equal(renders, 1);
+  paid = false;
+  assert.match(renderToStaticMarkup(await guidePage()), /data-locked-preview="trilha"/);
+  assert.equal(reads, 2);
+  assert.equal(renders, 1);
+  for (const id of ["admin", "admin2"]) {
+    current = { ...member, role: "admin", id };
+    assert.match(renderToStaticMarkup(await trackPage()), /PRIVATE_ACTIVITY/);
+    assert.match(renderToStaticMarkup(await guidePage()), /PRIVATE_GUIDE/);
+  }
+  assert.equal(renders, 3);
+});
+
 test("free accounts see separate track cards on the home and the forum on its own page", async () => {
   let forumReads = 0;
   const load = opportunityLoader({ ...uiMocks,
@@ -91,6 +144,7 @@ test("free accounts see separate track cards on the home and the forum on its ow
   assert.deepEqual(cards.map(card => card[1]), ["implementacao", "trilha"]);
   assert.match(cards[0][2], /<h3>Trilha de Implementação<\/h3>.*href="\/membros\/trilha#implementacao"/);
   assert.match(cards[1][2], /<h3>Trilha de Aprendizagem<\/h3>.*href="\/membros\/trilha#aprendizagem"/);
+  assert.doesNotMatch(html, /Ver capítulo|Iniciar Projeto com IA|Atividade concluída|#atividade-/);
   assert.doesNotMatch(html, /<h3>Educação<\/h3>|Ver trilhas/);
   assert.match(html, /<h3>Radar<\/h3><p>Encontre eventos e oportunidades de acordo com seus interesses\.<\/p>/);
   assert.doesNotMatch(html, /Conversas da comunidade|\/membros\/forum\/boas-vindas|Verificar minha conta|data-locked-preview="forum"/);

@@ -2,6 +2,7 @@ import { AreaIcon } from "@/components/site/area-icon";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MemberFeaturePreview } from "@/components/members/member-feature-preview";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import styles from "@/components/members/members.module.css";
 import learning from "@/components/community/deliverables.module.css";
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default async function LearningPage() {
-  const { member, activity } = await firstDeployActivity("/membros/trilha");
+  const { member, access, activity } = await firstDeployActivity("/membros/trilha");
+  if (!access.allowed) {
+    return <MemberFeaturePreview member={member} kind="trilha" title="Educação" next="/membros/trilha" reason="annual" />;
+  }
 
   return (
     <MemberWorkspace member={member} current="trilha">
@@ -32,7 +36,7 @@ export default async function LearningPage() {
             <AreaIcon area="implementacao" />
             Trilha de Implementação
           </h2>
-          <article className={learning.card} data-ap-card="" id={activity && `atividade-${activity.id}`}>
+          <article className={learning.card} data-ap-card="" id={activity ? `atividade-${activity.id}` : undefined}>
             <h3>Capítulo 1 · {FIRST_DEPLOY_GUIDE.chapterTitle}</h3>
             {activity ? <>
               <p>{[FIRST_DEPLOY_GUIDE.activityTitle, "3. Confira e decida o próximo passo"].includes(activity.name)

@@ -1,3 +1,4 @@
+import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
 import { radarDetailReturnPath } from "@/lib/opportunities/detail-path";
 
 export type ToolboxSection = "github" | "aplicativos";
@@ -5,6 +6,7 @@ export type ToolboxSection = "github" | "aplicativos";
 /** Only product destinations; never forward personal data, arbitrary queries or external URLs. */
 export function communityReturnPath(value: unknown): string {
   if (typeof value !== "string" || value.length > 4096 || /[\\\u0000-\u001f]/.test(value)) return "/membros/oportunidades";
+  if (value === "/membros/trilha" || value === FIRST_DEPLOY_GUIDE.memberHref) return value;
   if (value === "/membros" || value === "/membros/beneficios") return value;
   try {
     const u = new URL(value, "https://apogee.invalid");
@@ -45,6 +47,8 @@ export function annualSummaryPath(resource: string) {
 }
 
 export function annualResourceLabel(path: string) {
+  if (path === "/membros/trilha") return "Abrir trilhas";
+  if (path === FIRST_DEPLOY_GUIDE.memberHref) return "Abrir o guia do primeiro deploy";
   if (path.startsWith("/membros/meu-calendario/salvar/")) return "Salvar a oportunidade na agenda";
   if (path.startsWith("/membros/oportunidades/")) return "Abrir a oportunidade";
   if (path.startsWith("/membros/oportunidades")) return "Continuar no Radar";

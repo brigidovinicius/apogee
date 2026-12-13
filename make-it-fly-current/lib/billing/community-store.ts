@@ -1,8 +1,9 @@
 import "server-only";
+import type postgres from "postgres";
 import { getSql } from "@/lib/members/db";
 
-export async function communityAccess(userId: string, livemode: boolean) {
-  const [row] = await getSql()`select max(i.period_end) as paid_until
+export async function communityAccess(userId: string, livemode: boolean, sql: postgres.ISql = getSql()) {
+  const [row] = await sql`select max(i.period_end) as paid_until
     from community_subscription s join community_invoice i on i.subscription_id=s.id
     join "user" u on u.id=s.user_id
     where s.user_id=${userId} and s.livemode=${livemode} and u.blocked=false

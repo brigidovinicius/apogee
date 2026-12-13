@@ -2,11 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {opportunityLoader} from './helpers/load-opportunity-module.mjs';
 const load=opportunityLoader();
-const {communityReturnPath}=load('lib/billing/community-navigation.ts');
+const {communityReturnPath,annualResourceLabel}=load('lib/billing/community-navigation.ts');
 test('annual journey preserves product context and strips unrelated, private or external destinations',()=>{
   for(const path of ['/membros','/membros/beneficios','/membros/ferramentas','/membros/ferramentas?categoria=video','/membros/oportunidades/event-1']) assert.equal(communityReturnPath(path),path);
   assert.equal(communityReturnPath('/membros/ferramentas?categoria=video&token=private&email=private'),'/membros/ferramentas?categoria=video');
-  for(const path of ['/membros/trilha','/membros/trilha#atividade-2','https://evil.test/membros/trilha','//evil.test/membros/trilha','/membros\\@evil.test','/membros/trilha?token=secret','/admin','/membros/assinatura','/membros/trilha\n']) assert.equal(communityReturnPath(path),'/membros/oportunidades',path);
+  for(const path of ['/membros/trilha/primeiro-deploy?token=secret','/membros/trilha#atividade-2','https://evil.test/membros/trilha','//evil.test/membros/trilha','/membros\\@evil.test','/membros/trilha?token=secret','/admin','/membros/assinatura','/membros/trilha\n']) assert.equal(communityReturnPath(path),'/membros/oportunidades',path);
+});
+test('the annual plan returns only to the exact tracks or guide URL',()=>{
+  for (const [path,label] of [['/membros/trilha','Abrir trilhas'],['/membros/trilha/primeiro-deploy','Abrir o guia do primeiro deploy']]) {
+    assert.equal(communityReturnPath(path),path);
+    assert.equal(annualResourceLabel(path),label);
+    for (const unsafe of [path+'/extra',path+'?token=private',path+'#private','https://evil.test'+path]) {
+      assert.equal(communityReturnPath(unsafe),'/membros/oportunidades');
+    }
+  }
 });
 test('functional and Stripe review use real public forms, production never exposes local studies',()=>{
   const saved={...process.env};

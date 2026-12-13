@@ -11,7 +11,7 @@ import { migrateCommunityAccess } from "../scripts/community-access-migrate.mjs"
 import { migrateMemberBenefits } from "../scripts/member-benefits-migrate.mjs";
 import { migrateMemberDeliverables } from "../scripts/member-deliverables-migrate.mjs";
 let db, sql, store, actor = "admin", validations, load;
-const users = ["admin", "revoked-admin", "blocked-admin", "free0", "free9", "free10", "legacy", "paid", "cancelled", "expired", "refunded", "other", "blocked"];
+const users = ["admin", "admin2", "revoked-admin", "blocked-admin", "free0", "free9", "free10", "legacy", "paid", "cancelled", "expired", "refunded", "other", "blocked"];
 import { syntheticOfferCheck } from "./helpers/synthetic-benefit-check.mjs";
 const benefit = { name: "BENEFIT_PRIVATE_FIXTURE", partner: "Synthetic partner", description: "Synthetic agreement for isolation test only", evidenceUrl: "https://example.org/agreement", eligibility: "Annual account", availability: "One use per account, verified by the fixture partner", startsAt: "2026-01-01", endsAt: "2099-01-01", redemption: "Follow the confirmed partner instructions", redemptionUrl: "https://example.org/redeem", status: "published", sortOrder: 1 };
 before(async () => {
@@ -22,14 +22,19 @@ before(async () => {
   const predecessor = journal[19], source = await readFile(new URL(`../drizzle/${predecessor.tag}.sql`, import.meta.url), "utf8");
   await sql.unsafe(source);
   await sql`insert into drizzle.__drizzle_migrations(hash,created_at) values(${createHash("sha256").update(source).digest("hex")},${predecessor.when})`;
-  for (const id of users) await sql`insert into "user"(id,name,email,email_verified,role,adult_declared,blocked) values(${id},'Pessoa Sintética',${id + "@example.test"},true,${id === "admin" || id === "blocked-admin" ? "admin" : "member"},true,${id === "blocked" || id === "blocked-admin"})`;
+  for (const id of users) await sql`insert into "user"(id,name,email,email_verified,role,adult_declared,blocked) values(${id},'Pessoa Sintética',${id + "@example.test"},true,${["admin", "admin2", "blocked-admin"].includes(id) ? "admin" : "member"},true,${id === "blocked" || id === "blocked-admin"})`;
   process.env.STRIPE_MODE = "test";
   const signedIn = async () => { if (!actor) throw Error("AUTH"); const [member] = await sql`select id,role,blocked from "user" where id=${actor}`; if (!member || member.blocked) throw Error("AUTH"); return { id: member.id, role: member.role }; };
-  load = opportunityLoader({ "@/lib/members/db": { getSql: () => sql }, "@/lib/members/dal": {
-    requireMember: signedIn,
-    requireSignedInMember: signedIn,
-    requireAdmin: async () => { if (actor !== "admin") throw Error("ADMIN"); return { id: actor, role: "admin" }; },
-  } });
+  load = opportunityLoader({
+    "@/lib/members/rate-limit": { consumeRateLimit: async () => true },
+    "next/cache": { revalidatePath: () => {} },
+    "@/lib/members/db": { getSql: () => sql },
+    "@/lib/members/dal": {
+      requireMember: signedIn,
+      requireSignedInMember: signedIn,
+      requireAdmin: async () => { if (actor !== "admin") throw Error("ADMIN"); return { id: actor, role: "admin" }; },
+    },
+  });
   store = load("lib/deliverables/store.ts"); validations = load("lib/deliverables/validation.ts");
 });
 after(async () => { await db?.close(); });
@@ -96,6 +101,56 @@ test("learning content stays accessible only through administrative curatorship"
   assert.equal(tracks.find(track => track.id === trackId)?.status, "published");
   assert.equal(modules.find(module => module.id === moduleId)?.track_id, trackId);
   assert.match(activities.find(activity => activity.id === activityId)?.instructions, /PRIVATE_INSTRUCTIONS/);
+  assert.equal((await sql`select count(*)::int as n from member_learning_progress`)[0].n, 0);
+});
+test("tracks, guide and progress require current annual access or an active admin, even for an old form", async () => {
+  const { firstDeployActivity, saveFirstDeployProgress } = load("lib/deliverables/first-deploy-activity.ts");
+  const { FIRST_DEPLOY_GUIDE, firstDeployActivityIds } = load("lib/deliverables/first-deploy-guide.ts");
+  const read = () => firstDeployActivity(FIRST_DEPLOY_GUIDE.memberHref);
+  const { updateFirstDeployProgress } = load("app/membros/trilha/actions.ts");
+  const form = new FormData();
+  form.set("completed", "true");
+  form.set("memberId", "paid"); // Forged form data must not override the session.
+  const id = firstDeployActivityIds[0];
+  await sql`insert into member_learning_activity(id,module_id,name,instructions,status,reviewed_by)
+    values(${id},${moduleId},'PRIVATE_GUIDE','PRIVATE_PROMPT','published','admin')`;
+  for (actor of [null, "blocked", "blocked-admin"]) await assert.rejects(read(), /AUTH/);
+  for (actor of ["free0", "legacy", "expired", "refunded", "revoked-admin"]) {
+    assert.equal((await read()).activity, null, actor);
+    assert.equal((await updateFirstDeployProgress({}, form)).saved, undefined, actor);
+    assert.equal(await saveFirstDeployProgress(actor, true), false, actor);
+    assert.equal(await saveFirstDeployProgress(actor, false), false, actor);
+  }
+  assert.equal(await saveFirstDeployProgress("blocked", true), false);
+  assert.equal(await saveFirstDeployProgress("blocked-admin", true), false);
+  for (actor of ["paid", "cancelled", "admin", "admin2"]) {
+    assert.equal((await read()).activity.id, id);
+    assert.equal(await saveFirstDeployProgress(actor, true), true);
+    assert.equal((await read()).activity.completed, true);
+    assert.equal(await saveFirstDeployProgress(actor, false), true);
+  }
+  // A previously authorized form must not reopen progress after demotion.
+  actor = "admin2";
+  assert.equal((await updateFirstDeployProgress({}, form)).saved, true);
+  await sql`update "user" set role='member' where id='admin2'`;
+  form.set("completed", "false");
+  assert.equal((await read()).activity, null);
+  assert.equal((await updateFirstDeployProgress({}, form)).saved, undefined);
+  await sql`update "user" set role='admin' where id='admin2'`;
+  assert.equal((await read()).activity.completed, true);
+  assert.equal(await saveFirstDeployProgress(actor, false), true);
+  actor = "paid";
+  form.set("completed", "true");
+  assert.equal((await read()).activity.completed, false);
+  assert.equal((await updateFirstDeployProgress({}, form)).saved, true);
+  form.set("completed", "false");
+  await sql`update community_invoice set fraud_review_required=true where id='in_paid'`;
+  assert.equal((await read()).activity, null);
+  assert.equal((await updateFirstDeployProgress({}, form)).saved, undefined);
+  assert.equal(await saveFirstDeployProgress(actor, false), false);
+  await sql`update community_invoice set fraud_review_required=false where id='in_paid'`;
+  assert.equal((await read()).activity.completed, true);
+  assert.equal(await saveFirstDeployProgress(actor, false), true);
   assert.equal((await sql`select count(*)::int as n from member_learning_progress`)[0].n, 0);
 });
 test("archived and expired benefits are hidden from otherwise eligible accounts", async () => {

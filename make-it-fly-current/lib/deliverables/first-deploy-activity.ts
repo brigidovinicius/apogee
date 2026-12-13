@@ -1,12 +1,15 @@
 import "server-only";
 import { getSql } from "@/lib/members/db";
-import { requireSignedInMember } from "@/lib/members/dal";
+import { communityAccess } from "@/lib/billing/community-store";
+import { deliverableMember } from "./store";
 import { firstDeployActivityIds } from "./first-deploy-guide";
 
 const [editorialId, starterId] = firstDeployActivityIds;
 
 export async function firstDeployActivity(next: string) {
-  const member = await requireSignedInMember(next);
+  const { member, access } = await deliverableMember(next);
+  if (!access.allowed) return { member, access, activity: null };
+
   const [activity] = await getSql()<{ id: string; name: string; completed: boolean }[]>`
     select a.id, a.name, (p.completed_at is not null) as completed
     from member_learning_activity a
@@ -18,13 +21,15 @@ export async function firstDeployActivity(next: string) {
     order by (a.id = ${editorialId}) desc
     limit 1
   `;
-  return { member, activity };
+  return { member, access, activity };
 }
 
 export async function saveFirstDeployProgress(memberId: string, completed: boolean) {
   return getSql().begin(async tx => {
-    const [account] = await tx`select id from "user" where id = ${memberId} and blocked = false for share`;
+    const [account] = await tx`select role from "user" where id = ${memberId} and blocked = false for share`;
     if (!account) return false;
+    // Recheck the current role and paid period even when the form was opened earlier.
+    if (account.role !== "admin" && !(await communityAccess(memberId, process.env.STRIPE_MODE !== "test", tx)).active) return false;
 
     const [activity] = await tx`
       select a.id from member_learning_activity a
