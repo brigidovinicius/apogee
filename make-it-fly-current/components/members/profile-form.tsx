@@ -77,7 +77,7 @@ function AvatarEditor({ name, userId, initialImage }: { name: string; userId: st
   );
 }
 
-export function ProfileForm({ name, userId, bio, image }: { name: string; userId: string; bio: string; image: string | null }) {
+export function ProfileForm({ name, userId, bio, interests = [], image }: { name: string; userId: string; bio: string; interests?: string[]; image: string | null }) {
   const [state, action, pending] = useActionState(updateProfile, {} as FormState);
   const formRef = useFormErrorFocus(state);
   return (
@@ -92,6 +92,13 @@ export function ProfileForm({ name, userId, bio, image }: { name: string; userId
       </Field>
       <Field name="bio" label="Bio" error={state.errors?.bio} hint="Até 500 caracteres. Conte o que você está construindo.">
         {(props) => <textarea {...props} name="bio" rows={5} maxLength={500} defaultValue={state.values?.bio ?? bio} />}
+      </Field>
+      <Field name="interests" label="Tags de interesse" error={state.errors?.interests}
+        hint="Visíveis para outros membros. Separe até 10 interesses por vírgulas, com até 40 caracteres cada.">
+        {(props) => (
+          <input {...props} name="interests" maxLength={500} placeholder="Robótica, música, astronomia"
+            defaultValue={state.values?.interests ?? interests.join(", ")} />
+        )}
       </Field>
       <div className={styles.actions}>
         <button className={styles.primary} type="submit" disabled={pending}>

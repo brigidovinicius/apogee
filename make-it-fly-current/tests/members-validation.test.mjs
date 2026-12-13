@@ -100,3 +100,11 @@ test("post-login redirects stay inside protected application routes", () => {
     assert.equal(v.safeNextPath(bad), "/membros", String(bad));
   }
 });
+
+test("profile interests preserve spelling, ignore duplicates and can be cleared", () => {
+  const parse = (interests) => v.profileSchema.parse({ name: "Maria", bio: "", interests }).interests;
+  assert.deepEqual(parse(" Música, , música, C++, Ciência   de dados "), ["Música", "C++", "Ciência de dados"]);
+  assert.deepEqual(parse(""), []);
+  assert.throws(() => parse("x".repeat(41)));
+  assert.throws(() => parse(Array.from({ length: 11 }, (_, i) => i).join(",")));
+});

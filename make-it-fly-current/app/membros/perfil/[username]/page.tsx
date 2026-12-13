@@ -48,6 +48,11 @@ export default async function ProfilePage({ params }: Props) {
           </Link>
         ) : null}
       </header>
+      {profile.interests.length > 0 && (
+        <ul className={styles.interests} aria-label="Interesses">
+          {profile.interests.map((tag) => <li key={tag}>{tag}</li>)}
+        </ul>
+      )}
       {profile.bio ? <p className={styles.bio}>{interfaceText(profile.bio)}</p> : null}
 
       <section className={styles.section} aria-labelledby="topicos">

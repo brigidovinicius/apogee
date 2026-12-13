@@ -93,6 +93,28 @@ test("convites com Better Auth real e PostgreSQL: persistência, permissões, ve
     const outsider = await signup("other@example.test", "otherperson");
     await sql`update "user" set role = 'admin', can_manage_admins = true, email_verified = true where id = ${issuer.id}`;
     await sql`update "user" set role = 'admin' where id = ${operator.id}`;
+    await t.test("perfil da comunidade mostra foto e interesses sem expor o e-mail", async () => {
+      const avatar = load("lib/members/avatar.ts");
+      const route = load("app/api/membros/avatar/[id]/route.ts");
+      const owner = { userId: member.id, name: "Ana M.", bio: "" };
+      assert.deepEqual((await forum.getOwnProfile(member.id)).interests, []);
+      const image = await avatar.saveAvatar(member.id, Buffer.from("test"));
+      const interests = ["Robótica", "C++"];
+      await forum.updateProfile({ ...owner, interests });
+      const profile = await forum.getProfile("memberperson");
+      assert.deepEqual(profile.interests, interests);
+      assert.equal(profile.image, image);
+      assert.equal("email" in profile, false);
+      const request = (cookie) => route.GET(new Request(new URL(image, process.env.BETTER_AUTH_URL), {
+        headers: headers(cookie),
+      }), { params: Promise.resolve({ id: member.id }) });
+      assert.equal((await request(outsider.cookie)).status, 200);
+      assert.equal((await request()).status, 404);
+      await avatar.removeAvatar(member.id);
+      await forum.updateProfile({ ...owner, interests: [] });
+      assert.deepEqual((await forum.getProfile("memberperson")).interests, []);
+      assert.equal((await request(outsider.cookie)).status, 404);
+    });
     let memberInvite, adminInvite;
     await t.test("bootstrap exige admin existente, não promove membro e é idempotente", async () => {
       await assert.rejects(grantInvitationManager(sql, "other@example.test", outsider.id));

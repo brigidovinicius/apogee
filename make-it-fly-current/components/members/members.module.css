@@ -720,6 +720,23 @@
   gap: 1.5rem;
 }
 
+.interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  list-style: none;
+}
+
+.interests li {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid currentColor;
+  border-radius: 1.5rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
 .bio {
   max-width: 40rem;
   margin: 1.25rem 0 0;

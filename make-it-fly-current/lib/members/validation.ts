@@ -77,6 +77,16 @@ export const topicSchema = z.object({
 export const replySchema = z.object({ body: postBodySchema });
 
 export const profileSchema = z.object({
+  interests: z.string().max(500, "Use até 500 caracteres.").transform((value) => {
+    const tags = new Map<string, string>();
+    for (const part of value.split(",")) {
+      const tag = part.normalize("NFC").trim().replace(/\s+/g, " ");
+      const key = tag.toLocaleLowerCase("pt-BR");
+      if (tag && !tags.has(key)) tags.set(key, tag);
+    }
+    return [...tags.values()];
+  }).pipe(z.array(z.string().max(40, "Cada interesse pode ter até 40 caracteres."))
+    .max(10, "Escolha até 10 interesses.")).optional(),
   name: nameSchema,
   bio: z.string().trim().max(500, "A bio pode ter no máximo 500 caracteres."),
 });

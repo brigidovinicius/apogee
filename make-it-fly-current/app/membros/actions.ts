@@ -210,7 +210,7 @@ function safeCategory(slug: string) {
 
 export async function updateProfile(_: FormState, form: FormData): Promise<FormState> {
   const member = await requireMember();
-  const values = { name: text(form, "name"), bio: text(form, "bio") };
+  const values = { name: text(form, "name"), bio: text(form, "bio"), interests: text(form, "interests") };
   const parsed = profileSchema.safeParse(values);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 

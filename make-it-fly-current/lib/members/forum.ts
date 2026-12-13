@@ -119,7 +119,7 @@ export async function listPosts(topicId: number, page: number) {
 export async function getProfile(username: string) {
   const db = getDb();
   const [profile] = await db
-    .select({ id: user.id, name: user.name, username: user.username, image: user.image, bio: user.bio, createdAt: user.createdAt })
+    .select({ id: user.id, name: user.name, username: user.username, image: user.image, bio: user.bio, interests: user.interests, createdAt: user.createdAt })
     .from(user)
     .where(eq(user.username, username))
     .limit(1);
@@ -249,10 +249,10 @@ export async function deleteOwnPost(input: { authorId: string; postId: number })
   });
 }
 
-export async function updateProfile(input: { userId: string; name: string; bio: string }) {
+export async function updateProfile(input: { userId: string; name: string; bio: string; interests?: string[] }) {
   await getDb()
     .update(user)
-    .set({ name: nameSchema.parse(input.name), nameNeedsConfirmation: false, bio: input.bio || null, updatedAt: sql`now()` })
+    .set({ name: nameSchema.parse(input.name), nameNeedsConfirmation: false, bio: input.bio || null, interests: input.interests, updatedAt: sql`now()` })
     .where(eq(user.id, input.userId));
 }
 
@@ -267,7 +267,7 @@ export async function completeGoogleUsername(userId: string, previousUsername: s
 
 export async function getOwnProfile(userId: string) {
   const [profile] = await getDb()
-    .select({ name: user.name, username: user.username, image: user.image, bio: user.bio })
+    .select({ name: user.name, username: user.username, image: user.image, bio: user.bio, interests: user.interests })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1);

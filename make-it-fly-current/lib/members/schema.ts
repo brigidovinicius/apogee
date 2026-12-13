@@ -29,6 +29,7 @@ export const user = pgTable("user", {
   image: text("image"),
   username: text("username").unique(),
   bio: text("bio"),
+  interests: text("interests").array().notNull().default(sql`'{}'::text[]`),
   canManageAdmins: boolean("can_manage_admins").notNull().default(false),
   blocked: boolean("blocked").notNull().default(false),
   adultDeclared: boolean("adult_declared").notNull().default(false),
