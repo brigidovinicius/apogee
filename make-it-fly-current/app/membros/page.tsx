@@ -1,3 +1,4 @@
+import { educationTracks } from "@/lib/deliverables/education-tracks";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
@@ -60,7 +61,7 @@ export default async function MemberHomePage() {
                 resources.ferramentas ? "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver." :
                 "Busque vagas, eventos e programas e confira os prazos de inscrição."}</p>
             </div>
-            <Link href={activity ? `/membros/trilha#atividade-${activity.id}` : resources.ferramentas ? "/membros/ferramentas" : "/membros/oportunidades"} data-ap-button="secondary">
+            <Link href={activity ? `${educationTracks.implementacao.href}#atividade-${activity.id}` : resources.ferramentas ? "/membros/ferramentas" : "/membros/oportunidades"} data-ap-button="secondary">
               {activity ? "Ver capítulo" : resources.ferramentas ? "Abrir ferramentas" : "Abrir o Radar"}
             </Link>
           </div>

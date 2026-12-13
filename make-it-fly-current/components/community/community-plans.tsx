@@ -42,7 +42,7 @@ export function CommunityPlans({
           <ul className={styles.features}>
             <li>Todos os recursos da conta gratuita</li>
             <li>Experiências no mundo real</li>
-            <li>Trilha de Aprendizagem e Implementação</li>
+            <li>Trilhas de Aprendizagem e Implementação</li>
             <li>Radar ilimitado</li>
             {resources.ferramentas && <li>Caixa de Ferramentas ilimitada</li>}
             <li>Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta</li>

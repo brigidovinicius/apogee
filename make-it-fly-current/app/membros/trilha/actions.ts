@@ -1,5 +1,6 @@
 "use server";
 
+import { educationTracks } from "@/lib/deliverables/education-tracks";
 import { revalidatePath } from "next/cache";
 import { saveFirstDeployProgress } from "@/lib/deliverables/first-deploy-activity";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
@@ -18,7 +19,8 @@ export async function updateFirstDeployProgress(_: ProgressState, form: FormData
   } catch {
     return { message: "Não foi possível salvar seu progresso. Tente novamente." };
   }
-  revalidatePath("/membros/trilha");
+  revalidatePath(educationTracks.implementacao.href);
+  revalidatePath("/membros");
   revalidatePath(FIRST_DEPLOY_GUIDE.memberHref);
   return { message: completed === "true" ? "Atividade concluída na sua conta." : "Atividade reaberta.", saved: true };
 }

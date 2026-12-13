@@ -8,7 +8,8 @@
 .guideNavigation {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--ap-control-gap, .625rem);
+  justify-content: space-between;
+  gap: 0 1rem;
   margin-block-end: .6rem;
 }
 

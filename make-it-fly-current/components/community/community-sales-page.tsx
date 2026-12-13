@@ -1,3 +1,4 @@
+import { educationTracks } from "@/lib/deliverables/education-tracks";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -17,15 +18,15 @@ function GuideHighlight({ subscribed }: { subscribed: boolean }) {
   return (
     <article id="trilha" className={styles.guide} aria-labelledby="guide-title">
       <div className={styles.guideArt} aria-hidden="true">
-        <Image src="/design-system/recursos/caderno-de-campo.webp" width={768} height={512} alt=""
+        <Image src="/design-system/recursos/chave-engrenagem.webp" width={768} height={512} alt=""
           sizes="(max-width: 639px) 200px, 260px" />
       </div>
       <div>
         <h3 id="guide-title">Do primeiro prompt ao projeto no ar.</h3>
-        <p>O guia do primeiro deploy é um dos módulos da Trilha de Aprendizagem e Implementação. Nele, você aprende a planejar, testar e publicar seu primeiro projeto web com IA.</p>
+        <p>Na Trilha de Implementação, o guia do primeiro deploy mostra como planejar, testar e publicar seu primeiro projeto web com IA.</p>
         {!subscribed && <p className={styles.guideAccess}>Guia exclusivo para membros do plano anual.</p>}
-        <Link href={subscribed ? "/membros/trilha" : "#plano-anual"} prefetch={false}>
-          {subscribed ? "Abrir a Trilha" : "Conhecer o plano anual"}
+        <Link href={subscribed ? educationTracks.implementacao.href : "#plano-anual"} prefetch={false}>
+          {subscribed ? "Abrir a Trilha de Implementação" : "Conhecer o plano anual"}
           <ArrowUpRight size={18} aria-hidden="true" />
         </Link>
       </div>

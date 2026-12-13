@@ -44,18 +44,23 @@ async function page(path, expected, status = 200) {
   report.results.push({ profile, path, status, result: "passed" });
   return html;
 }
+const implementationPath = "/membros/trilha/implementacao";
+const learningPath = "/membros/trilha/aprendizagem";
 const firstDeployPath = "/membros/trilha/primeiro-deploy";
 async function trackActivity() {
-  const html = clean(await page("/membros/trilha", /Do primeiro prompt ao primeiro deploy/));
+  const learning = clean(await page(learningPath, /Ainda não há aulas publicadas/));
+  assert.doesNotMatch(learning, /primeiro-deploy|Caixa de PRD|Infraestrutura web|Trilha de Implementação/);
+  const html = clean(await page(implementationPath, /Do primeiro prompt ao primeiro deploy/));
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy"/);
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy#infraestrutura"/);
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy#valide-entrega"/);
-  assert.match(html, /Módulo 1 · Caixa de PRD[\s\S]*Módulo 2 · Infraestrutura web[\s\S]*Módulo 3 · Como deployar seu projeto/);
+  assert.doesNotMatch(html, /Trilha de Aprendizagem|Ainda não há aulas publicadas/);
+  assert.match(html.replace(/<[^>]*>/g, ""), /Módulo 1 · Defina a primeira entrega no PRD[\s\S]*Módulo 2 · Prepare a infraestrutura web[\s\S]*Módulo 3 · Coloque seu projeto no ar/);
   assert.doesNotMatch(html, /data-locked-preview="trilha"|Um primeiro resultado com IA|Conhecer a assinatura anual/);
 }
 async function lockedGuide() {
-  const privateMaterial = /<iframe|srcDoc=|PRIVATE_INSTRUCTIONS|Caixa de PRD|Infraestrutura web|Como deployar|Marcar atividade como concluída|Reabrir atividade|data-guide-version|apogee-guide:download/i;
-  for (const path of ["/membros/trilha", firstDeployPath]) {
+  const privateMaterial = /<iframe|srcDoc=|PRIVATE_INSTRUCTIONS|Caixa de PRD|Defina a primeira entrega no PRD|Infraestrutura web|Como deployar|Coloque seu projeto no ar|Marcar atividade como concluída|Reabrir atividade|data-guide-version|apogee-guide:download/i;
+  for (const path of ["/membros/trilha", learningPath, implementationPath, firstDeployPath]) {
     const html = await page(path, /data-locked-preview="trilha"/);
     assert.doesNotMatch(html, privateMaterial);
     assert.ok(html.includes(encodeURIComponent(path)));
@@ -115,7 +120,7 @@ try {
     report.results.push(...previous.results);
   } else {
   await page("/membros/suporte", /Como podemos ajudar/);
-  for (const path of ["/membros/trilha", firstDeployPath]) {
+  for (const path of ["/membros/trilha", learningPath, implementationPath, firstDeployPath]) {
     const anonymousTrack = await request(path);
     assert.equal(anonymousTrack.status, 307);
     const trackLogin = new URL(anonymousTrack.headers.get("location"), origin);
@@ -146,8 +151,8 @@ try {
   report.results.push({ profile, path: "logout revokes session", result: "passed" });
   cookie = "";
   await login("revisaolivre");
-  const freeHome = clean(await page("/membros", /href="\/membros\/trilha#implementacao"/));
-  assert.match(freeHome, /href="\/membros\/trilha#aprendizagem"/);
+  const freeHome = clean(await page("/membros", /href="\/membros\/trilha\/implementacao"/));
+  assert.match(freeHome, /href="\/membros\/trilha\/aprendizagem"/);
   assert.doesNotMatch(freeHome, /Conversas da comunidade|<h3>Educação<\/h3>/);
   await page("/membros/forum", /Conversas da comunidade/);
   await lockedGuide();
@@ -174,17 +179,17 @@ try {
   await page(firstPath, /Detalhe protegido/);
   await login("revisaoanual");
   await page("/membros/ferramentas", /Google Flow/);
-  const annualHome = clean(await page("/membros", /href="\/membros\/trilha#implementacao"/));
-  assert.match(annualHome, /href="\/membros\/trilha#aprendizagem"/);
+  const annualHome = clean(await page("/membros", /href="\/membros\/trilha\/implementacao"/));
+  assert.match(annualHome, /href="\/membros\/trilha\/aprendizagem"/);
   await trackActivity();
   const guide = await page(firstDeployPath, /<iframe[^>]+title="Do primeiro prompt ao primeiro deploy"/);
   const documentFrame = clean(guide).match(/<iframe\b[^>]+>/)?.[0];
   assert.match(documentFrame, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
   await submit(firstDeployPath, guide, form => form.includes("Marcar atividade como concluída"));
-  await page("/membros/trilha", /Atividade concluída/);
+  await page(implementationPath, /Atividade concluída/);
   const completed = await page(firstDeployPath, /Reabrir atividade/);
   await submit(firstDeployPath, completed, form => form.includes("Reabrir atividade"));
-  assert.doesNotMatch(clean(await page("/membros/trilha", /Do primeiro prompt ao primeiro deploy/)), /Atividade concluída/);
+  assert.doesNotMatch(clean(await page(implementationPath, /Do primeiro prompt ao primeiro deploy/)), /Atividade concluída/);
   await page("/membros/beneficios", /Nenhum benefício confirmado/);
   await page("/membros/meu-calendario", /Minhas oportunidades salvas/);
   const collections = await page("/membros/colecoes", /Criar coleção privada/);

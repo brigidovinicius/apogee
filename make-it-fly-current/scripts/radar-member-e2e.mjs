@@ -71,15 +71,15 @@ try {
   const communityBody = await community.text();
   assert.equal(community.status, 200, "a newly registered member can discover the platform");
   assert.match(communityBody, /<h1[^>]*>Minha comunidade<\/h1>/);
-  assert.match(communityBody, /href="\/membros\/trilha#implementacao"/);
-  assert.match(communityBody, /href="\/membros\/trilha#aprendizagem"/);
+  assert.match(communityBody, /href="\/membros\/trilha\/implementacao"/);
+  assert.match(communityBody, /href="\/membros\/trilha\/aprendizagem"/);
   assert.doesNotMatch(communityBody, /Conversas da comunidade|data-locked-preview="forum"|Verificar minha conta/);
   const preview = await get("/membros/ferramentas", cookie);
   assert.equal(preview.status, 200, "the free member can navigate to the toolbox");
   const toolbox = await preview.text();
   assert.match(toolbox, /aria-hidden="true" inert="" data-locked-preview="ferramentas"/);
   assert.match(toolbox, /Conhecer a assinatura anual/);
-  for (const path of ["/membros/trilha", "/membros/trilha/primeiro-deploy"]) {
+  for (const path of ["/membros/trilha", "/membros/trilha/aprendizagem", "/membros/trilha/implementacao", "/membros/trilha/primeiro-deploy"]) {
     const anonymousTrack = await get(path);
     assert.equal(anonymousTrack.status, 307);
     const trackLogin = new URL(anonymousTrack.headers.get("location"), origin);

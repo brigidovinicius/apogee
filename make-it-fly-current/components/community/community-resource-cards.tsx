@@ -1,3 +1,4 @@
+import { educationTracks } from "@/lib/deliverables/education-tracks";
 import Link from "next/link";
 import type { PublishedResources } from "./community-deliverables";
 import { EVENTS_PATH } from "@/lib/eventos/catalogo";
@@ -29,22 +30,7 @@ export function CommunityResourceCards({ resources, destination }: {
       href: destination === "home" ? "/comunidade#ferramentas" : "/membros/ferramentas",
       action: destination === "home" ? "Conhecer ferramentas" : "Abrir ferramentas",
     }] : []),
-    ...(destination === "members" ? [
-      {
-        artwork: "implementacao",
-        name: "Trilha de Implementação",
-        text: "Aplique IA ao seu projeto com atividades práticas.",
-        href: "/membros/trilha#implementacao",
-        action: "Ver implementação",
-      },
-      {
-        artwork: "trilha",
-        name: "Trilha de Aprendizagem",
-        text: "Ainda não há aulas publicadas.",
-        href: "/membros/trilha#aprendizagem",
-        action: "Ver aprendizagem",
-      },
-    ] : []),
+    ...(destination === "members" ? Object.values(educationTracks) : []),
     ...(destination !== "home" ? [{
       artwork: "eventos",
       name: "Eventos",

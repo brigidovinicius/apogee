@@ -95,7 +95,7 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.match(annualCard, /R\$ 1\.438,80.*renovação automática.*Assinar plano anual/);
   assert.doesNotMatch(annualCard, /Guia do primeiro deploy/i);
   assert.match(annualCard, /<li>Experiências no mundo real<\/li>/);
-  for (const benefit of ["Trilha de Aprendizagem e Implementação", "Caixa de Ferramentas ilimitada", "Radar ilimitado", "Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta"]) {
+  for (const benefit of ["Trilhas de Aprendizagem e Implementação", "Caixa de Ferramentas ilimitada", "Radar ilimitado", "Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta"]) {
     assert.ok(annualCard.includes(benefit));
   }
   assert.match(active, /renovação automática/i);
@@ -137,10 +137,10 @@ test("the deploy guide points visitors and free accounts to the annual plan", ()
     const page = render({ signedIn });
     assert.match(page, /href="#plano-anual">Conhecer o plano anual/);
     assert.match(page, /Guia exclusivo para membros do plano anual/);
-    assert.doesNotMatch(page, /href="\/membros\/trilha"|home-trilha\.webp/);
+    assert.doesNotMatch(page, /href="\/membros\/trilha(?:\/implementacao)?"|home-trilha\.webp/);
   }
   const subscriber = render({ signedIn: true, subscribed: true });
-  assert.match(subscriber, /href="\/membros\/trilha">Abrir a Trilha/);
+  assert.match(subscriber, /href="\/membros\/trilha\/implementacao">Abrir a Trilha de Implementação/);
   assert.match(subscriber, /Acessar meus recursos/);
   assert.match(subscriber, /href="\/membros\/ferramentas">Abrir a Caixa/);
   assert.doesNotMatch(subscriber, /Assinar plano anual|Criar conta gratuita/);

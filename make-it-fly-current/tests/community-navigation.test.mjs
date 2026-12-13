@@ -9,7 +9,10 @@ test('annual journey preserves product context and strips unrelated, private or 
   for(const path of ['/membros/trilha/primeiro-deploy?token=secret','/membros/trilha#atividade-2','https://evil.test/membros/trilha','//evil.test/membros/trilha','/membros\\@evil.test','/membros/trilha?token=secret','/admin','/membros/assinatura','/membros/trilha\n']) assert.equal(communityReturnPath(path),'/membros/oportunidades',path);
 });
 test('the annual plan returns only to the exact tracks or guide URL',()=>{
-  for (const [path,label] of [['/membros/trilha','Abrir trilhas'],['/membros/trilha/primeiro-deploy','Abrir o guia do primeiro deploy']]) {
+  for (const [path,label] of [['/membros/trilha','Abrir trilhas'],
+    ['/membros/trilha/implementacao','Abrir a Trilha de Implementação'],
+    ['/membros/trilha/aprendizagem','Abrir a Trilha de Aprendizagem'],
+    ['/membros/trilha/primeiro-deploy','Abrir o guia do primeiro deploy']]) {
     assert.equal(communityReturnPath(path),path);
     assert.equal(annualResourceLabel(path),label);
     for (const unsafe of [path+'/extra',path+'?token=private',path+'#private','https://evil.test'+path]) {

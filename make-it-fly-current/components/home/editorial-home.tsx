@@ -1,3 +1,4 @@
+import { educationTracks } from "@/lib/deliverables/education-tracks";
 import { getSessionCookie } from "better-auth/cookies";
 import { headers } from "next/headers";
 import Image from "next/image";
@@ -24,9 +25,9 @@ const memberBenefitCards = [
   },
   {
     key: "trilha",
-    title: "Trilha de Aprendizagem",
+    title: educationTracks.implementacao.name,
     description: "Guias passo a passo para iniciar projetos e otimizar processos com IA.",
-    href: "/membros/trilha",
+    href: educationTracks.implementacao.href,
     image: "/media/community/home-trilha.webp",
     imageAlt: "Do prompt ao primeiro deploy. Defina a primeira entrega, escolha a infraestrutura e teste antes de publicar.",
   },
