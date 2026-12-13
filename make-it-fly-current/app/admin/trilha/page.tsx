@@ -20,7 +20,7 @@ export default async function LearningAdmin({ searchParams }: Props) {
       {pacote === "invalido" && <p role="alert">O arquivo não corresponde à versão aprovada. Selecione o ZIP original, sem alterações.</p>}
       {pacote === "erro" && <p role="alert">Não foi possível salvar a alteração. Verifique o armazenamento do site e tente novamente.</p>}
       {published ? <>
-        <a href="/membros/trilha/nota-fiscal/aula" data-ap-button="secondary">Ver aula</a>
+        <Link href="/membros/trilha/nota-fiscal/aula" prefetch={false} target="_top" data-ap-button="secondary">Ver aula</Link>
         <details>
           <summary>Retirar a aula da trilha</summary>
           <p>Para publicar novamente, você precisará do ZIP original. O progresso salvo neste navegador será mantido.</p>

@@ -81,7 +81,7 @@ export default async function LearningPage() {
                   <h4>Nota fiscal de serviço</h4>
                   <p>Assista à aula ou siga o guia escrito. Consulte os recursos enquanto realiza a tarefa.</p>
                 </div>
-                <a href="/membros/trilha/nota-fiscal/aula" data-ap-button="primary">Acessar aula</a>
+                <Link href="/membros/trilha/nota-fiscal/aula" prefetch={false} target="_top" data-ap-button="primary">Acessar aula</Link>
               </section>
             ) : <p>Módulo único sobre geração de nota fiscal com IA. Conteúdo ainda não publicado.</p>}
           </article>
