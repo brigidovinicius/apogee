@@ -45,6 +45,9 @@
     "braces": "file:vendor/braces"
   },
   "overrides": {
-    "braces": "$braces"
+    "braces": "$braces",
+    "cheerio-select": {
+      "css-what": "8.1.0"
+    }
   }
 }
