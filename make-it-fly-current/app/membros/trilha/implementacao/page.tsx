@@ -171,7 +171,7 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
   if (item?.id === "nota-fiscal" && hasInvoice) redirect(invoiceHref);
 
   return (
-    <MemberWorkspace member={member} current="trilha">
+    <MemberWorkspace member={member} current="implementacao">
       <TrackHeader track="implementacao" />
       {!access.allowed ? <LockedMemberArea kind="trilha" next={track.href} /> : chapter && item ? (
         <article className={styles.empty} id="modulo" tabIndex={-1}>

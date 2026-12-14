@@ -73,7 +73,7 @@ test("only the implementation page renders published modules and chapter progres
       return { member, access: { allowed: true }, activity };
     } },
     "@/components/members/member-workspace": { MemberWorkspace: ({ current, children }) => {
-      assert.equal(current, "trilha");
+      assert.equal(current, "implementacao");
       return children;
     } },
   })("app/membros/trilha/implementacao/page.tsx").default;
@@ -210,7 +210,9 @@ test("the track and direct guide URL check annual rights before fetching activit
   for (const [page, path] of pages) await assert.rejects(page(), { message: "LOGIN " + path });
   signedIn = true;
   for (const [page, path] of pages) {
-    const html = renderToStaticMarkup(await page());
+    const view = await page();
+    if (path === implementation || path === guide) assert.equal(view.props.current, "implementacao");
+    const html = renderToStaticMarkup(view);
     assert.match(html, /data-locked-preview="trilha"/);
     if (path === learning) assert.doesNotMatch(html, /implementação|deploy/i);
     if (path === implementation || path === guide) assert.doesNotMatch(html, /aprendizagem/i);
@@ -223,7 +225,9 @@ test("the track and direct guide URL check annual rights before fetching activit
   for (const page of [directory, learningPage]) assert.doesNotMatch(renderToStaticMarkup(await page()), /PRIVATE_|data-locked-preview/);
   assert.equal(reads, 0);
   assert.match(renderToStaticMarkup(await trackPage()), /PRIVATE_ACTIVITY/);
-  assert.match(renderToStaticMarkup(await guidePage()), /PRIVATE_GUIDE/);
+  const guideView = await guidePage();
+  assert.equal(guideView.props.current, "implementacao");
+  assert.match(renderToStaticMarkup(guideView), /PRIVATE_GUIDE/);
   assert.equal(renders, 1);
   paid = false;
   assert.match(renderToStaticMarkup(await guidePage()), /data-locked-preview="trilha"/);

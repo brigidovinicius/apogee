@@ -13,14 +13,14 @@ export const metadata = { title: FIRST_DEPLOY_GUIDE.title, robots: { index: fals
 export default async function MemberFirstDeployPage() {
   const { member, access, activity } = await firstDeployActivity(FIRST_DEPLOY_GUIDE.memberHref);
   if (!access.allowed) {
-    return <MemberWorkspace member={member} current="trilha">
+    return <MemberWorkspace member={member} current="implementacao">
       <TrackHeader track="implementacao" />
       <LockedMemberArea kind="trilha" next={FIRST_DEPLOY_GUIDE.memberHref} />
     </MemberWorkspace>;
   }
   if (!activity) notFound();
 
-  return <MemberWorkspace member={member} current="trilha">
+  return <MemberWorkspace member={member} current="implementacao">
     <FirstDeployMaterial backHref={`${educationTracks.implementacao.href}#atividade-${activity.id}`} showCompletionLink>
       <p>Depois dos três módulos, confira se a primeira tarefa funciona no endereço publicado como você definiu no PRD e marque a atividade como concluída.</p>
       <FirstDeployProgress completed={activity.completed} />

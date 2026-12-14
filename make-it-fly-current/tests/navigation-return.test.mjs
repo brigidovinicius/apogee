@@ -124,6 +124,27 @@ test("member route and data guard keep Radar state when authentication or onboar
   assert.equal(catalogueRead, false);
 });
 
+test("member resources link directly to implementation and highlight only the selected section", async () => {
+  const { MemberBar } = opportunityLoader({
+    "next/link": { __esModule: true, default: "Link" },
+    "@/lib/opportunities/personal-calendar": { personalCalendarEnabled: () => false },
+    "@/lib/opportunities/collections": { collectionsEnabled: () => false },
+    "@/lib/members/resource-availability": { memberResourceAvailability: async () => ({ ferramentas: false }) },
+  })("components/members/member-bar.tsx");
+  const member = { id: "fixture", role: "member" };
+  const education = "/membros/trilha", implementation = education + "/implementacao";
+  for (const [current, destination] of [["trilha", education], ["implementacao", implementation]]) {
+    const tree = await MemberBar({ member, current });
+    const [resources] = nodes(tree, node => node.props?.["aria-labelledby"] === "member-resource-nav");
+    const links = nodes(resources, node => node.type === "Link").map(node => node.props);
+    const tracks = links.filter(link => link.href.startsWith(education));
+    assert.deepEqual(tracks.map(link => link.href), [education, implementation]);
+    assert.equal(tracks[1].children[1], "Trilha de Implementação");
+    assert.equal(tracks[1].prefetch, false);
+    assert.deepEqual(links.filter(link => link["aria-current"] === "page").map(link => link.href), [destination]);
+  }
+});
+
 test("member navigation makes Events and entitled Radar resources directly reachable", async () => {
   let radarActive = false;
   const loadBar = opportunityLoader({
