@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { McpConnectionStrip } from "@/components/site/mcp-connect-link";
 import { RedBullSupport } from "@/components/site/red-bull-support";
+import { COMMUNITY_SIGNUP_PATH } from "@/content/community-offer";
 import { products } from "@/lib/store/products";
 import { getCurrentMember } from "@/lib/members/dal";
 import { BenefitsCarousel, CollectionCarousel } from "./collection-carousel";
@@ -52,17 +53,29 @@ const memberBenefitCards = [
 export async function EditorialHome() {
   const hasSessionCookie = Boolean(getSessionCookie(await headers()));
   const member = hasSessionCookie ? await getCurrentMember() : null;
-  const entryHref = member ? "/membros" : "/comunidade";
-  const entryLabel = member ? "Minha comunidade" : "Criar Conta";
+  const entryHref = member ? "/membros" : COMMUNITY_SIGNUP_PATH;
+  const entryLabel = member ? "Minha comunidade" : "Criar conta gratuita";
   return <div className={styles.page} data-creation-home="">
     <SiteHeader current="home" prefetch={false} adaptive tone="light" />
     <main id="experiencia" tabIndex={-1}>
       <section className={styles.intro} aria-labelledby="home-title">
         <div className={styles.introHeading}>
           <h1 id="home-title">Uma comunidade para quem cria com IA.</h1>
-          <Link data-ap-button="primary" className={styles.heroPrimary} href={entryHref} prefetch={false}>
-            {entryLabel}<ArrowUpRight aria-hidden="true" size={16} />
-          </Link>
+          <div className={styles.introActions}>
+            <Link
+              data-ap-button={member ? "primary" : "secondary"}
+              className={member ? styles.heroPrimary : styles.heroSecondary}
+              href={entryHref}
+              prefetch={false}
+            >
+              {entryLabel}<ArrowUpRight aria-hidden="true" size={16} />
+            </Link>
+            {!member && (
+              <Link data-ap-button="primary" className={styles.heroPrimary} href="/comunidade" prefetch={false}>
+                Fazer Parte
+              </Link>
+            )}
+          </div>
         </div>
         <CreationScene />
       </section>
@@ -76,7 +89,7 @@ export async function EditorialHome() {
                 alt="Participantes em um workshop presencial da Apogee."
                 width={1200}
                 height={900}
-                sizes="(max-width: 1100px) 300px, 18vw"
+                fetchPriority="low"
                 unoptimized
               />
             </div>
@@ -100,7 +113,7 @@ export async function EditorialHome() {
                     alt={card.imageAlt}
                     width={600}
                     height={400}
-                    sizes="(max-width: 1100px) 300px, 18vw"
+                    fetchPriority="low"
                     unoptimized
                   />
                 </div>

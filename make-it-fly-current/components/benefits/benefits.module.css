@@ -155,6 +155,7 @@
   box-shadow: var(--ap-edge);
 }
 .root[data-ap-benefits] .catalogueFilters[role="search"] {
+  container-type: inline-size;
   display: grid;
   gap: .25rem;
   padding: clamp(.75rem, 1.8vw, 1.15rem);
@@ -162,6 +163,11 @@
   box-shadow: none;
 }
 .catalogueSearch { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .65rem; }
+@container (max-width: 15rem) {
+  .catalogueSearch { grid-template-columns: minmax(0, 1fr); }
+  .catalogueSearch label svg { top: 50%; left: 12px; transform: translateY(-50%); }
+  .catalogueSearch input[type="search"] { padding-inline: 38px .5rem; }
+}
 .catalogueFilterDetails { border-top: 1px solid var(--ap-line); margin-top: .6rem; }
 .catalogueFilterDetails > summary, .voucherDisclosure > summary {
   min-height: 44px;

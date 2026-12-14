@@ -32,7 +32,7 @@ export function mountCreation(journey: HTMLDivElement) {
     node, energy: node.querySelector<HTMLElement>("[data-energy-stage]"), top: 0, height: 1, stageHeight: 0,
   }));
   let frame = 0, inView = false, dirtyLayout = true, lastScroll = NaN, lastTime = 0;
-  let stageTop = 0, start = 0, finish = 1, viewportHeight = 1, starHalfWidth = 0;
+  let stageTop = 0, stageLeft = 0, start = 0, finish = 1, viewportHeight = 1, starHalfWidth = 0;
   let layout = { width: 1, height: 1, left: 0, top: 0, scale: 1 };
   let pointer: { clientX: number; clientY: number } | null = null;
   let x = 0, y = 0, light = 0, targetX = 0, targetY = 0, targetLight = 0;
@@ -46,6 +46,7 @@ export function mountCreation(journey: HTMLDivElement) {
   function measure(scroll: number) {
     const rect = stage.getBoundingClientRect(), art = plane.getBoundingClientRect();
     stageTop = rect.top + scroll;
+    stageLeft = rect.left;
     viewportHeight = window.innerHeight;
     start = Math.max(0, stageTop - viewportHeight * .62);
     // Complete the exit while the star is still visible in the scrolling artwork.
@@ -89,7 +90,7 @@ export function mountCreation(journey: HTMLDivElement) {
     frame = 0;
     if (document.hidden) return;
     const scroll = window.scrollY;
-    const moved = dirtyLayout || lastScroll !== scroll;
+    const moved = dirtyLayout || (!reduced.matches && lastScroll !== scroll);
     if (dirtyLayout) measure(scroll);
     const visible = scroll < stageTop + layout.height && scroll + viewportHeight > stageTop;
     if (inView && !visible) {
@@ -99,9 +100,8 @@ export function mountCreation(journey: HTMLDivElement) {
     }
     inView = visible;
     if (inView && pointer) {
-      const rect = stage.getBoundingClientRect();
-      targetX = (pointer.clientX - rect.left) / layout.width * 2 - 1;
-      targetY = (pointer.clientY - rect.top) / layout.height * 2 - 1;
+      targetX = (pointer.clientX - stageLeft) / layout.width * 2 - 1;
+      targetY = (pointer.clientY + scroll - stageTop) / layout.height * 2 - 1;
       targetLight = ease(1 - Math.hypot(targetX, targetY * layout.height / layout.width) / .59);
       pointer = null;
     }

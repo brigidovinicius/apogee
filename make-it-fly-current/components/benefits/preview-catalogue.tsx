@@ -26,7 +26,7 @@ export async function BenefitPreviewCatalogue({ params, userId }: { params: Bene
     {quota ? <MonthlyQuota quota={quota} area="Benefícios" next={listHref} /> : <p className={styles.createAccount}><Link data-ap-button="primary" href={`/membros/cadastro?next=${encodeURIComponent(listHref)}`} prefetch={false}>Criar conta gratuita</Link></p>}
     {catalogue ? <section aria-labelledby="preview-benefit-heading">
       <h2 data-ap-heading="" id="preview-benefit-heading" className={styles.offerHeading}>Ofertas da Apogee</h2>
-      <BenefitFilters action={base} placeholder="Oferta ou parceiro" query={query} category={category} audience={audience}
+      <BenefitFilters action={base} placeholder="Ex.: IA" query={query} category={category} audience={audience}
         categories={catalogue.categories} canClear={Boolean(query || category || audience)} />
       <p className={styles.result} role="status">Ofertas encontradas ({catalogue.offers.length}).</p>
       {catalogue.offers.length > 0 ? <div className={styles.cards}>{catalogue.offers.map(offer => <article key={offer.id} id={`oferta-${offer.id}`} tabIndex={-1} data-ap-card="" className={styles.card}>

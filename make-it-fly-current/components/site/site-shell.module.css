@@ -1,3 +1,6 @@
+/* Let the public shell reflow when the browser's default font size grows. */
+body:has(.header) { min-width: 0; }
+
 .header {
   position: relative;
   z-index: 10;
@@ -223,17 +226,17 @@
 :global([data-apogee-design]) .headerInner { width: auto; margin-inline: var(--apogee-page-margin); }
 :global([data-apogee-design]) .headerInner { min-height: 5rem; }
 :global([data-apogee-design]) .brand img { width: 7.5rem; }
-:global([data-apogee-design]) .desktopNavigation { gap: clamp(.8rem, 2vw, 2rem); }
-:global([data-apogee-design]) .desktopNavigation a,
-:global([data-apogee-design]) .memberLink,
-:global([data-apogee-design]) .mobileNavigation summary,
-:global([data-apogee-design]) .mobileNavigation a {
+:global([data-ap-interface]) .desktopNavigation { gap: clamp(.8rem, 2vw, 2rem); }
+:global([data-ap-interface]) .desktopNavigation a,
+:global([data-ap-interface]) .memberLink,
+:global([data-ap-interface]) .mobileNavigation summary,
+:global([data-ap-interface]) .mobileNavigation a {
   font-size: .9rem; font-weight: 500; letter-spacing: 0; text-transform: none;
 }
-:global([data-apogee-design]) .desktopNavigation a { opacity: 1; }
-:global([data-apogee-design]) .desktopNavigation a::after { display: block; height: 2px; bottom: .3rem; }
-:global([data-apogee-design]) .desktopNavigation a[aria-current="page"] { font-weight: 650; }
-:global([data-apogee-design]) .mobileNavigation a[aria-current="page"] { font-weight: 650; text-decoration: underline; text-underline-offset: .25em; }
+:global([data-ap-interface]) .desktopNavigation a { opacity: 1; }
+:global([data-ap-interface]) .desktopNavigation a::after { display: block; height: 2px; bottom: .3rem; }
+:global([data-ap-interface]) .desktopNavigation a[aria-current="page"] { font-weight: 650; }
+:global([data-ap-interface]) .mobileNavigation a[aria-current="page"] { font-weight: 650; text-decoration: underline; text-underline-offset: .25em; }
 :global([data-apogee-design]) .desktopNavigation a:hover,
 :global([data-apogee-design]) .desktopNavigation a[aria-current="page"] { color: var(--apogee-sky); }
 :global([data-apogee-design]) .header[data-tone="light"] { background: var(--apogee-paper-soft); }
@@ -410,6 +413,13 @@
   .header[data-editorial] .headerInner { grid-template-columns:1fr auto; min-height:5rem; }
 }
 @media (max-width: 400px) {
+  .header[data-adaptive] .headerInner {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: .25rem;
+  }
+  .header[data-adaptive] .headerActions { margin-inline-start: auto; max-width: 100%; }
+  .header[data-adaptive] .mobileNavigation summary { padding-inline: min(.75rem, 4vw); }
   .header[data-tone] .headerActions .memberLink { padding-inline: .55rem; font-size: .8125rem; }
   .headerActions .memberLink [data-ap-nav-icon] { display: none; }
 }

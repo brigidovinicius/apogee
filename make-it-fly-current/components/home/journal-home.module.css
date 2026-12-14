@@ -30,7 +30,7 @@
   padding-block: clamp(2rem, 3.8vw, 3.75rem);
 }
 .page .intro h1 { max-width: 15ch; margin: 0; font-size: clamp(2.875rem, 4.6vw, 4.5rem); font-weight: 550; line-height: 1.06; letter-spacing: -.04em; text-wrap: balance; }
-.introActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+.introActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .entryNote { margin: .65rem 0 0; color: var(--journal-muted); font-size: .875rem; }
 .heroPrimary, .heroSecondary { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 44px; padding: .75rem 1rem; border: 1px solid var(--journal-rule); border-radius: 999px; font-size: .8125rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .page main a.heroPrimary { color: #fff; background: var(--journal-ink); border-color: var(--journal-ink); }
@@ -50,7 +50,7 @@
   font-size: .875rem;
   text-align: center;
 }
-.integrationStrip > div { display: flex; gap: .6rem; justify-content: center; }
+.integrationStrip > div { display: flex; flex-wrap: wrap; max-width: 100%; gap: .6rem; justify-content: center; }
 .page[data-creation-home] .integrationStrip button {
   cursor: pointer;
   font-family: inherit;
@@ -71,7 +71,7 @@
   font-size: .875rem;
   font-weight: 650;
   text-decoration: none;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 .integrationStrip button img { width: 22px; height: 22px; border-radius: .35rem; object-fit: contain; background: white; }
@@ -88,8 +88,8 @@
 @media (prefers-reduced-motion: reduce) {
   .integrationStrip button:is(:hover, :active) { transform: none; }
 }
-.integrationStrip [role="status"] { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-.integrationStrip label { flex-basis: 100%; }
+.integrationStrip [role="status"] { width: 100%; }
+.integrationStrip [role="status"]:empty { position: absolute; }
 .integrationStrip textarea { display: block; width: min(96%, 36rem); margin: .4rem auto 0; color: #16283a; background: white; border-radius: .35rem; padding: .5rem; }
 .starStage { overflow: clip; --light-x: 50%; --light-y: 42%; position: relative; display: grid; place-items: center; min-height: clamp(11rem, 22vw, 20rem); isolation: isolate; }
 .starFigure { position: relative; width: min(84%, 240px); aspect-ratio: 703 / 870; filter: drop-shadow(0 16px 20px rgb(7 24 45 / 7%)); transition: filter 500ms ease, transform 650ms ease; }
@@ -182,7 +182,7 @@
 @media (max-width: 820px) {
   .intro { grid-template-columns: 1fr; gap: 1rem; padding-block: 1.75rem 1.25rem; }
   .page .intro h1 { max-width: 18ch; font-size: clamp(2.2rem, 9.6vw, 3.5rem); }
-  .introActions { margin-top: 1.125rem; gap: .5rem; }
+  .introActions { gap: .5rem; }
   .heroPrimary, .heroSecondary { padding-inline: .75rem; font-size: .8125rem; }
   .starStage { min-height: 0; }
   .starFigure { width: min(100%, 3.75rem); }
@@ -224,11 +224,13 @@
   gap: 1.2rem 2rem;
 }
 .page .intro h1 { max-width: 18ch; font-size: clamp(3rem, 4.6vw, 4.5rem); line-height: 1.01; letter-spacing: -.04em; }
-.introHeading > .heroPrimary { justify-self: start; }
+.introActions > a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.introActions .heroSecondary { --ap-secondary-fill: var(--ap-identity-paper); }
 .featureBand { padding-block: clamp(1.75rem, 4vw, 4rem); }
 
 .communitySummary {
   padding: clamp(2rem,5vw,5rem) var(--home-gutter);
+  overflow-wrap: anywhere;
   background: linear-gradient(var(--journal-dark-surface), #09182a);
   color: #f3f8ff;
 }
@@ -340,6 +342,7 @@
   .benefitGrid { grid-auto-columns: calc((100% - 3 * var(--benefit-gap)) / 3.25); }
 }
 .collectionShelf {
+  container-type: inline-size;
   width: var(--journal-width);
   margin-inline: auto;
   display: grid;
@@ -396,6 +399,9 @@
 }
 @media (max-width: 600px) {
   .collectionTrack { grid-auto-columns: 86%; }
+}
+@container (max-width: 15rem) {
+  .collectionHeading { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 }
 .experienceSection {
   width: 100%;

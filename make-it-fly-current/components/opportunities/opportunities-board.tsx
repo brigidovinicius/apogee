@@ -126,6 +126,9 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   const selectedCategory = filters.category === "vestibular"
     ? "Ingresso por vestibular"
     : OPPORTUNITY_CATEGORIES.find(({ id }) => id === filters.category)?.label;
+  const selectedKind = filters.kind === "Emprego" && filters.workplace === "remote" && filters.brazilJobs
+    ? "Empregos remotos para o Brasil"
+    : filters.kind;
   const coverage = useMemo(() => {
     if (catalogue) return catalogue.coverage;
     const open = management ? opportunities : opportunities.filter((item) => isOpportunityOpen(item, today, initialNow));
@@ -241,7 +244,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
           <h2 data-ap-title="" id="mural-title" tabIndex={-1}>{publicCatalogue ? "Buscar no Radar" : memberControls ? "Buscar oportunidades" : "Explore o Radar"}</h2>
         </div>
         <p className={styles.count} aria-live="polite">
-          {memberControls && updating ? "Atualizando resultados…" : `${total} ${total === 1 ? "oportunidade visível" : "oportunidades visíveis"}`}
+          {updating ? "Atualizando resultados…" : `${total} ${total === 1 ? "oportunidade visível" : "oportunidades visíveis"}`}
         </p>
       </div>
       {management ? <p className={styles.coverageProgress}>
@@ -258,14 +261,14 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
             updateFilters({ ...filters, query: query.trim().slice(0, 100) || null });
           }}>
             <label htmlFor="opportunity-query">Buscar oportunidade, emprego ou instituição</label>
-            <input ref={searchField} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={appliedQuery} placeholder={memberControls ? "Ex.: evento ou vaga" : "Ex.: FDE, tecnologia, USP"} />
+            <input ref={searchField} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={appliedQuery} placeholder="Ex.: IA" />
             <OpportunitySearchSuggestions id="opportunity-search-suggestions" />
             <button data-ap-button={memberControls ? "primary" : undefined} type="submit">Buscar</button>
           </form>
       </div>
 
-      {memberControls ? <details className={styles.quickFilters}>
-        <summary>Categorias e tipos{selectedCategory ? ` · ${selectedCategory}` : ""}</summary>
+      {publicCatalogue || memberControls ? <details className={styles.quickFilters}>
+        <summary>{["Categorias e tipos", selectedCategory, selectedKind].filter(Boolean).join(" · ")}</summary>
         {quickFilters}
       </details> : quickFilters}
 
@@ -441,7 +444,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
 
       {!management && !editorialFeed ? <p className={styles.previewCount}><Link href="/membros/entrar?next=%2Fmembros%2Foportunidades">Entre na comunidade para continuar explorando o Radar.</Link></p> : null}
       {memberControls && locationNotice}
-      <div id="opportunity-results" aria-busy={memberControls && updating || undefined}>
+      <div id="opportunity-results" aria-busy={updating || undefined}>
       {entries.length > 0 ? (
         <div className={styles.grid}>
           {calendarSave ? <CalendarSaveProvider key={JSON.stringify(calendarSave)} {...calendarSave}>

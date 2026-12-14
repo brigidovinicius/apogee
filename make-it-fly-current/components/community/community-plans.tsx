@@ -36,9 +36,9 @@ export function CommunityPlans({
         <article id="plano-anual" className={`${styles.planCard} ${styles.annualPlan}`} aria-labelledby="community-plan-title">
           <h3 id="community-plan-title">Assinatura anual</h3>
           <p data-annual-stage="annual_price" className={styles.price}>
-            R$ 119,90 <small>equivalente mensal</small>
+            R$ 1.438,80 <small>por ano</small>
           </p>
-          <p className={styles.terms}>R$ 1.438,80 em uma única cobrança anual, com renovação automática.</p>
+          <p className={styles.terms}>Cobrança única anual com renovação automática. Equivale a R$ 119,90 por mês.</p>
           <ul className={styles.features}>
             <li>Todos os recursos da conta gratuita</li>
             <li>Experiências no mundo real</li>

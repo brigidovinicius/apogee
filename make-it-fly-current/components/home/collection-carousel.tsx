@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { stepCard, watchBenefitGestures } from "./benefit-scroll";
+import { stepCard } from "./benefit-scroll";
 import styles from "./journal-home.module.css";
 
 function useCarousel() {
@@ -44,16 +44,11 @@ function useCarousel() {
 }
 
 export function BenefitsCarousel({ children }: { children: ReactNode }) {
-  const stage = useRef<HTMLDivElement>(null);
   const { track, edges, step, navigate } = useCarousel();
   const canScroll = !edges.start || !edges.end;
 
-  useEffect(() => {
-    if (canScroll && stage.current && track.current) return watchBenefitGestures(track.current, stage.current);
-  }, [canScroll, track]);
-
   return (
-    <div ref={stage}>
+    <>
       <div className={styles.benefitHeading}>
         <h2 id="home-community-title">Benefícios de ser membro</h2>
         <div className={styles.carouselControls} role="group" aria-label="Navegar pelos benefícios">
@@ -67,7 +62,7 @@ export function BenefitsCarousel({ children }: { children: ReactNode }) {
         role="region" aria-label="Entregas da comunidade" tabIndex={canScroll ? 0 : undefined} onKeyDown={navigate}>
         {children}
       </div>
-    </div>
+    </>
   );
 }
 

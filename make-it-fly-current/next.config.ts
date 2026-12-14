@@ -52,6 +52,10 @@ const nextConfig: NextConfig = {
   ]])),
   // The loopback preview runs next start from this checkout, not a container bundle.
   ...(process.env.APOGEE_LOCAL_PREVIEW === "1" ? { output: undefined, devIndicators: false } : {}),
+  ...(process.env.APOGEE_FUNCTIONAL_REVIEW === "1" ? {
+    devIndicators: false,
+    allowedDevOrigins: ["127.0.0.1", ...(process.env.APOGEE_REVIEW_HOST ? [process.env.APOGEE_REVIEW_HOST] : [])],
+  } : {}),
   // Preserve the approved landing's CSS output during promotion to the root.
   experimental: {
     cssChunking: false,

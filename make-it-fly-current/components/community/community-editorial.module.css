@@ -406,6 +406,7 @@
 }
 
 .price {
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -462,6 +463,7 @@
 
 .planAction p {
   margin-block: 0 .55rem;
+  overflow-wrap: anywhere;
   color: var(--ap-muted);
   font-size: clamp(.9rem, 1.45vw, 1.05rem);
   line-height: 1.55;
@@ -539,6 +541,12 @@
     font-size: clamp(2rem, 8.9vw, 3.2rem);
   }
 
+  /* Keep desktop cards in the shared subgrid. Only stacked prices need a local limit. */
+  .planCard { container-type: inline-size; }
+  .price { font-size: min(clamp(2.25rem, 5.4vw, 4.3rem), 23cqi); }
+  @container (max-width: 12rem) {
+    .page .planAction [data-ap-button] { padding-inline: 5cqi; }
+  }
 }
 
 @media (max-width: 639px) {
