@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function LearningPage() {
   const { member, access } = await deliverableMember(track.href);
   return (
-    <MemberWorkspace member={member} current="trilha">
+    <MemberWorkspace member={member} current="aprendizagem">
       <TrackHeader track="aprendizagem" />
       {access.allowed ? (
         <section className={styles.empty}>
