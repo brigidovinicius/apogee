@@ -6,7 +6,11 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
 const Link = ({ children, prefetch, ...props }) => { void prefetch; return React.createElement("a", props, children); };
 const member = { id: "synthetic-member", name: "Pessoa Revisora", username: "revisora", role: "member", image: null };
-const uiMocks = { "next/link": { __esModule: true, default: Link }, "@/components/members/member-bar": { MemberBar: () => null } };
+const uiMocks = {
+  "next/link": { __esModule: true, default: Link },
+  "@/components/members/member-bar": { MemberBar: () => null },
+  "@/lib/deliverables/invoice-package": { invoicePublished: async () => false },
+};
 
 test("every exclusive preview is inert, decorative and contains no real action or private record", () => {
   const { LockedMemberArea } = opportunityLoader(uiMocks)("components/members/locked-member-area.tsx");
@@ -128,6 +132,48 @@ test("only the implementation page renders published modules and chapter progres
   assert.match(revised, /Outro título editorial/);
   assert.match(revised, /Criar meu PRD/);
   assert.doesNotMatch(revised, /Atividade concluída|Revisar o guia/);
+});
+
+test("only the approved invoice changes chapter 3 and its saved module URL", async () => {
+  let published = false, allowed = true, reads = 0;
+  const href = education + "/nota-fiscal/aula";
+  const load = opportunityLoader({ ...uiMocks,
+    "next/navigation": { redirect: target => { throw Error("REDIRECT " + target); } },
+    "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async () => ({
+      member, access: { allowed }, activity: { name: "PRIVATE_ACTIVITY", completed: true },
+    }) },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "@/lib/deliverables/invoice-package": { invoicePublished: async () => { reads++; return published; } },
+  });
+  const page = load("app/membros/trilha/implementacao/page.tsx").default;
+  const view = async id => renderToStaticMarkup(await page(implementationProps(id)));
+  const before = await view();
+  assert.ok(!before.includes(href));
+  published = true;
+  const after = await view();
+  const chapters = html => html.split('<article class="chapter" id="capitulo-3">');
+  assert.equal(chapters(before)[0], chapters(after)[0]);
+  assert.ok(chapters(after)[1].includes('href="' + href + '" target="_top"'));
+  assert.match(chapters(after)[1], /Acessar aula/);
+  assert.doesNotMatch(chapters(after)[1], /Conteúdo pendente|Abrir módulo/);
+  await assert.rejects(view("nota-fiscal"), { message: "REDIRECT " + href });
+  const currentReads = reads;
+  for (const team of ["equipe-1", "equipe-2", "equipe-3"]) {
+    const html = await view(team);
+    assert.match(html, /Conteúdo pendente/);
+    assert.doesNotMatch(html, /nota-fiscal|Acessar aula/);
+  }
+  allowed = false;
+  for (const id of [undefined, "nota-fiscal"]) {
+    const html = await view(id);
+    assert.match(html, /data-locked-preview="trilha"/);
+    assert.doesNotMatch(html, /nota-fiscal|Acessar aula|PRIVATE_ACTIVITY/);
+  }
+  assert.equal(reads, currentReads);
+  allowed = true;
+  published = false;
+  assert.equal(await view(), before);
+  assert.match(await view("nota-fiscal"), /Conteúdo pendente/);
 });
 
 test("the track and direct guide URL check annual rights before fetching activity or rendering material", async () => {

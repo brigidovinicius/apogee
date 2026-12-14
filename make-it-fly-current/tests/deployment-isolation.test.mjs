@@ -203,6 +203,8 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/previa/stripe/page.tsx",
     "app/membros/assinatura/page.tsx",
     "app/membros/ferramentas/page.tsx",
+    "app/admin/trilha/nota-fiscal/route.ts",
+    "app/membros/trilha/nota-fiscal/[...arquivo]/route.ts",
     "app/admin/ferramentas/page.tsx", "app/admin/beneficios/page.tsx", "app/admin/trilha/page.tsx", "app/admin/trilha/primeiro-deploy/page.tsx", "app/admin/assinaturas/page.tsx",
     "app/membros/beneficios/page.tsx", "app/membros/trilha/page.tsx", "app/membros/trilha/aprendizagem/page.tsx",
     "app/membros/trilha/implementacao/page.tsx", "app/membros/trilha/primeiro-deploy/page.tsx", "app/membros/suporte/page.tsx",
