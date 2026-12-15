@@ -15,6 +15,9 @@ apogee.community {
 
 www.apogee.community {
   encode zstd gzip
+  # Forward only a fixed label. Requests never reach the file tree.
+  @sensitive path_regexp config (?i)(^|/)([.]env([.~-][^/]*)?|[.]git(/.*)?|[^/]+[.](bak|sql|old|backup))$
+  rewrite @sensitive /api/internal/config-denied?
   header {
     X-Content-Type-Options "nosniff"
     # Preserva políticas mais restritas enviadas pela aplicação (ex.: recuperação de senha).
@@ -26,7 +29,7 @@ www.apogee.community {
   # remote_ip rejects TLS early data with 425 until the peer is verified.
   # Browsers retry after the handshake; HTTP/3 stays enabled (RFC 8470).
   @verified_peer remote_ip 0.0.0.0/0 ::/0
-  reverse_proxy @verified_peer web:3000 {
+  reverse_proxy @verified_peer {$APOGEE_UPSTREAM:web:3000} {
     # Durante a troca do web, aguarda a porta do novo contêiner responder.
     # O Caddy só repete um POST quando a conexão com o web ainda não foi aberta.
     lb_try_duration 10s

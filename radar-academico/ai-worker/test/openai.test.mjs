@@ -27,6 +27,18 @@ test('only the fixed official endpoint, selected org/project and reserved reques
   assert.equal(init.headers['OpenAI-Project'],config.projectId);assert.equal(init.headers['X-Client-Request-Id'],context.operationId);
   assert.equal(JSON.parse(init.body).store,false);assert.equal(JSON.parse(init.body).service_tier,'default');
 });
+test('mixed text and unsolicited provider actions never reach ingestion, preserving billing',async()=>{
+  let calls=0;
+  const provider=createOpenAIProvider({...config,fetchImpl:async()=>{
+    calls++;
+    return response(result({output:[...result().output,{type:"function_call",name:"external"}]}));
+  }});
+  const reply=await provider(body,context);
+  assert.equal(calls,1);
+  assert.equal(reply.costMicro,140);
+  assert.equal(reply.value.complete,false);
+  assert.equal(reply.value.text,"");
+});
 test('credential, tariff, storage and service tier failures cannot reach HTTP',async()=>{
   let calls=0;const fetchImpl=async()=>{calls++;return response(result());};
   assert.throws(()=>createOpenAIProvider({...config,apiKey:'not-a-key',fetchImpl}),/credentials_unavailable/);

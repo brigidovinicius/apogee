@@ -3,12 +3,12 @@ import { RequestBodyError, readRequestBody, UPLOAD_BODY_TIMEOUT_MS } from "@/lib
 import { applicationOrigin } from "@/lib/members/mail";
 
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
+import { convertUpload } from "@/lib/security/image";
 import { createPostMedia, getAdminPost, removePostMedia } from "./data";
 
 const MAX_REQUEST = 6 * 1024 * 1024;
 const MAX_FILE = 5 * 1024 * 1024;
-const MAX_OUTPUT = 2 * 1024 * 1024;
+
 
 class MediaError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
@@ -60,15 +60,7 @@ export async function uploadBlogMedia(request: Request, postId: number): Promise
     let converted: { data: Buffer; info: { width: number; height: number } } | undefined;
     try {
       const input = Buffer.from(await file.arrayBuffer());
-      for (const dimension of [2000, 1600, 1200]) {
-        for (const quality of [82, 68, 54]) {
-          const attempt = await sharp(input, { limitInputPixels: 40_000_000, failOn: "error" })
-            .rotate().resize({ width: dimension, height: dimension, fit: "inside", withoutEnlargement: true })
-            .webp({ quality, effort: 4 }).toBuffer({ resolveWithObject: true });
-          if (attempt.data.byteLength <= MAX_OUTPUT) { converted = attempt; break; }
-        }
-        if (converted) break;
-      }
+      converted=await convertUpload(input,file.type,"article");
     } catch { throw new MediaError(400, "Não foi possível processar esta imagem."); }
     if (!converted) throw new MediaError(413, "A imagem processada ainda excede 2 MB.");
     const id = randomUUID();
@@ -90,7 +82,7 @@ export async function deleteBlogMedia(request: Request, postId: number, mediaId:
 }
 
 function mediaErrorResponse(error: unknown) {
-  if (!(error instanceof MediaError)) console.error("Blog media error", error);
+  if (!(error instanceof MediaError)) console.error("[blog] falha ao processar mídia");
   return Response.json({ error: error instanceof MediaError ? error.message : "Não foi possível concluir a operação." }, {
     status: error instanceof MediaError ? error.status : 500,
     headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex" },

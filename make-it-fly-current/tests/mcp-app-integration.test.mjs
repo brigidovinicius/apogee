@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { test } from "node:test";
+import { readFile } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
@@ -38,6 +39,8 @@ test("real Apogee auth, PostgreSQL, code-family hook and MCP transport work toge
     "./mail": { applicationOrigin: () => origin, memberMailAvailable: () => false, sendMemberMail: () => { throw Error("Real mail prohibited"); } },
   });
   try {
+    await database.pg.exec("create table member_invitation_event(id int); create table member_profile_access(id int)");
+    await database.pg.exec(await readFile(new URL("../sql/security.sql",import.meta.url),"utf8"));
     const auth = load("lib/members/auth.ts").getAuth(); await auth.$context;
     async function call(path, body, headers = {}) {
       const form = body instanceof URLSearchParams;
@@ -113,10 +116,26 @@ test("real Apogee auth, PostgreSQL, code-family hook and MCP transport work toge
       assert.equal(profile.isError, undefined, JSON.stringify(profile)); assert.equal(profile.structuredContent.username, "pessoa");
       const created = await accountClient.callTool({ name: "create_collection", arguments: { name: "Via OAuth e SDK" } });
       assert.equal(created.isError, undefined, JSON.stringify(created));
-      assert.equal((await database.sql`select user_id from radar_calendar_collection where id=${created.structuredContent.id}`)[0].user_id, account.user.id);
+      assert.equal(created.structuredContent.status,"confirmation_required");
+      const pending=load("lib/mcp/confirm.ts").pendingChange;
+      const id=new URL(created.structuredContent.apogeeUrl).searchParams.get("confirmar");
+      assert.equal((await database.sql`select user_id from radar_calendar_collection`).length,0);
+      assert.equal(await pending("wrong-account",id,true),null);
+      assert.equal((await pending(account.user.id,id)).args.name,"Via OAuth e SDK");
+      const decide=load("app/membros/integracoes/mcp/actions.ts").decideMcpChange;
+      const form=new FormData();
+      form.set("id",id);form.set("decision","apply");form.set("name","Texto alterado");
+      await assert.rejects(decide(form),err=>err.url?.endsWith("resultado=aplicado"));
+      await assert.rejects(decide(form),err=>err.url?.endsWith("resultado=indisponivel"));
+      const saved=await database.sql`select user_id,name from radar_calendar_collection`;
+      assert.equal(saved.length,1);assert.equal(saved[0].user_id,account.user.id);
+      assert.equal(saved[0].name,"Via OAuth e SDK");
+      const extra=await accountClient.callTool({name:"create_collection",arguments:{name:"Revogação"}});
+      const nextId=new URL(extra.structuredContent.apogeeUrl).searchParams.get("confirmar");
       assert.equal((await accountClient.callTool({ name: "set_calendar_opportunity", arguments: { opportunityId: opportunity.id, saved: true } })).isError, true,
         "collections write grant cannot write personal calendar");
       await load("lib/mcp/connections.ts").revokeMcpConnection(account.user.id, client.client_id);
+      assert.equal(await pending(account.user.id,nextId,true),null);
       const rejected = await accountClient.callTool({ name: "list_my_collections", arguments: {} }).catch(() => null);
       assert.ok(!rejected || rejected.isError, "revoked account token cannot read account data");
     } finally { await accountClient.close(); }

@@ -8,6 +8,8 @@ import { getDb } from "./db";
 import { user as users } from "./schema";
 import { nameSchema } from "./validation";
 import { getAuth } from "./auth";
+import { securityRequired } from "@/lib/security/events";
+import { verifiedAdmin } from "@/lib/security/grant";
 import { isGeneratedGoogleUsername } from "./validation";
 import { memberClientIp } from "./client-ip";
 import { needsRadarSetup, radarProfileRequiredFor, radarSetupPath } from "./radar-onboarding";
@@ -18,6 +20,8 @@ export type CurrentMember = {
   username: string;
   image: string | null;
   role: "member" | "admin";
+  adminNeedsVerification?: boolean;
+  adminProofAt?: number;
   nameNeedsConfirmation: boolean;
   profileBioMissing: boolean;
   radarProfileRequired: boolean;
@@ -30,6 +34,10 @@ export async function getMemberFromHeaders(requestHeaders: Headers): Promise<Cur
   // Papel/bloqueio vêm da linha atual, nunca de cookie cacheado ou metadados.
   const [user] = await getDb().select().from(users).where(eq(users.id, session.user.id)).limit(1);
   if (!user || user.blocked) return null;
+  const privileged = user.role === "admin";
+  const proof = privileged && securityRequired()
+    ? await verifiedAdmin({id:user.id,sessionId:session.session.id}).catch(()=>null)
+    : undefined;
   return {
     id: user.id,
     name: user.name,
@@ -39,7 +47,9 @@ export async function getMemberFromHeaders(requestHeaders: Headers): Promise<Cur
     profileBioMissing: !user.bio?.trim(),
     radarProfileRequired: radarProfileRequiredFor(user.createdAt),
     radarPromptSession: createHash("sha256").update(session.session?.id ?? user.id).digest("hex").slice(0, 24),
-    role: user.role === "admin" ? "admin" : "member",
+    role: user.role === "admin" && proof !== null ? "admin" : "member",
+    ...(privileged && proof === null ? { adminNeedsVerification:true } : {}),
+    ...(proof ? {adminProofAt:proof} : {}),
   };
 }
 
@@ -66,6 +76,7 @@ export const requireMember = requireSignedInMember;
 
 export async function requireAdmin(next?: string): Promise<CurrentMember> {
   const member = await requireMember(next);
+  if (member.adminNeedsVerification) redirect("/admin/confirmar");
   if (member.role !== "admin") notFound();
   return member;
 }

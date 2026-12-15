@@ -3,14 +3,14 @@ import { RequestBodyError, readRequestBody, UPLOAD_BODY_TIMEOUT_MS } from "@/lib
 
 import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
-import sharp from "sharp";
+import { convertUpload } from "@/lib/security/image";
 import { getDb } from "./db";
 import { applicationOrigin } from "./mail";
 import { memberAvatar, user } from "./schema";
 
 const MAX_REQUEST = 6 * 1024 * 1024;
 const MAX_FILE = 5 * 1024 * 1024;
-const MAX_OUTPUT = 256 * 1024;
+
 const MIME_FORMAT: Record<string, string> = {
   "image/jpeg": "jpeg",
   "image/png": "png",
@@ -55,20 +55,10 @@ export async function convertAvatar(file: FormDataEntryValue | null): Promise<Bu
   }
   try {
     const input = Buffer.from(await file.arrayBuffer());
-    const metadata = await sharp(input, { limitInputPixels: 20_000_000, failOn: "error" }).metadata();
-    if (metadata.format !== MIME_FORMAT[file.type] || !metadata.width || !metadata.height) {
-      throw new AvatarError(400, "O formato da foto não corresponde ao arquivo enviado.");
-    }
-    for (const dimension of [512, 384]) {
-      for (const quality of [80, 65, 50]) {
-        const output = await sharp(input, { limitInputPixels: 20_000_000, failOn: "error" })
-          .rotate()
-          .resize({ width: dimension, height: dimension, fit: "cover", position: "attention", withoutEnlargement: true })
-          .webp({ quality, effort: 4 })
-          .toBuffer();
-        if (output.byteLength <= MAX_OUTPUT) return output;
-      }
-    }
+    const converted=await convertUpload(input,file.type,"avatar").catch(()=>{
+      throw new AvatarError(400,"O formato da foto não corresponde ao arquivo enviado.");
+    });
+    if (converted) return converted.data;
   } catch (error) {
     if (error instanceof AvatarError) throw error;
     throw new AvatarError(400, "Não foi possível processar esta foto.");

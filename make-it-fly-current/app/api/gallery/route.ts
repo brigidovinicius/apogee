@@ -1,5 +1,6 @@
 import { listCommunityPhotos, uploadCommunityPhoto } from "@/lib/gallery";
 
+import { observe } from "@/lib/security/events";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -8,5 +9,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  return uploadCommunityPhoto(request);
+  const result=await uploadCommunityPhoto(request);
+  if (!result.ok) await observe("upload_denied",{headers:request.headers});
+  return result;
 }

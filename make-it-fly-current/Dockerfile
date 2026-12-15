@@ -4,12 +4,25 @@ COPY package.json package-lock.json ./
 COPY vendor/braces ./vendor/braces
 RUN npm ci
 
+FROM node:24-bookworm-slim AS image-worker
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=dependencies /app/node_modules/sharp ./node_modules/sharp
+COPY --from=dependencies /app/node_modules/@img ./node_modules/@img
+COPY --from=dependencies /app/node_modules/semver ./node_modules/semver
+COPY --from=dependencies /app/node_modules/detect-libc ./node_modules/detect-libc
+COPY scripts/security-image-worker.mjs scripts/security-image-server.mjs ./scripts/
+COPY lib/security/raster.ts ./lib/security/raster.ts
+USER node
+CMD ["node","scripts/security-image-worker.mjs"]
+
 FROM node:24-bookworm-slim AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-RUN CIRCLE_NODE_TOTAL=2 NODE_OPTIONS=--max-old-space-size=2048 npm run build
+RUN CIRCLE_NODE_TOTAL=2 NODE_OPTIONS=--max-old-space-size=2048 npm run build \
+  && node scripts/security-artifacts.mjs
 
 FROM node:24-bookworm-slim AS runner
 WORKDIR /app
@@ -30,6 +43,8 @@ COPY --from=builder --chown=nextjs:nextjs /app/.next/static ./.next/static
 # concessão e o driver necessário, sem levar as demais dependências de build.
 COPY --from=builder --chown=nextjs:nextjs /app/package.json ./package.json
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/members-grant-admin.mjs ./scripts/members-grant-admin.mjs
+COPY --from=builder --chown=nextjs:nextjs /app/scripts/security-forwarder.mjs ./scripts/security-forwarder.mjs
+COPY --from=builder --chown=nextjs:nextjs /app/scripts/security-billing.mjs ./scripts/security-billing.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/editorial-access-migrate.mjs ./scripts/editorial-access-migrate.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/sql/editorial-access.sql ./sql/editorial-access.sql
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/gallery-migrate.mjs ./scripts/gallery-migrate.mjs

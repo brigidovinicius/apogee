@@ -7,6 +7,7 @@ import styles from "./admin.module.css";
 
 const liveItems = [
   { href: "/admin", label: "Painel", exact: true },
+  { href: "/admin/seguranca", label: "Segurança", exact: false },
   { href: "/admin/radar", label: "Radar", exact: false },
   { href: "/admin/ferramentas", label: "Caixa de ferramentas", exact: false },
   { href: "/admin/beneficios", label: "Benefícios", exact: false },

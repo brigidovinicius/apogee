@@ -5,6 +5,7 @@ import { BillingError, webhookSecret } from "@/lib/billing/config";
 import { fulfillRadarEvent } from "@/lib/billing/fulfillment";
 import { billingFailure, billingResponse, webhookBody } from "@/lib/billing/http";
 import { stripeClient } from "@/lib/billing/stripe";
+import { observe } from "@/lib/security/events";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,5 +23,9 @@ export async function POST(request: Request) {
     if(communityProcessingRequired()) await fulfillCommunityEvent(event);
     if(radarBillingEnabled()) await fulfillRadarEvent(event);
     return billingResponse({ received: true });
-  } catch (error) { return billingFailure(error); }
+  } catch (error) {
+    const result = billingFailure(error);
+    await observe(result.status < 500 ? "stripe_invalid" : "payment_error", { headers: request.headers });
+    return result;
+  }
 }

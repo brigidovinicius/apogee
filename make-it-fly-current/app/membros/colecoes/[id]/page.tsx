@@ -18,7 +18,7 @@ export const metadata={title:'Minha coleção | Apogee',robots:{index:false,foll
 export default async function CollectionPage({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>}) {
  const {id}=await params;const path='/membros/colecoes/'+id;const member=await requireCollectionMember(path);
  const collection=await ownedCollection(member.id,id);if(!collection)notFound();
- const refs=await collectionItems(id),ids=new Set(refs.map(r=>r.id));
+ const refs=await collectionItems(id,member.id),ids=new Set(refs.map(r=>r.id));
  const live=await listRadarOpportunities(true).catch(()=>null);
  const items=live?.filter(i=>ids.has(i.id)).map(opportunityCardData)??[];
  const query=await searchParams;const q=new URLSearchParams(Object.entries(query).flatMap(([k,v])=>typeof v==='string'?[[k,v]]:[]));

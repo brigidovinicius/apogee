@@ -1,3 +1,4 @@
+import { safeJsonLd } from "@/lib/security/json-ld";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
@@ -27,7 +28,7 @@ export default function OutOfOfficePage() {
   const { open, past } = eventTiming();
   return <EditorialPageShell current="out-of-office">
     <main id="experiencia" tabIndex={-1} className={styles.page}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structured) }} />
       <div className={styles.layout}>
         <header className={styles.heading}>
           <h1 lang="en">Out <i>of</i> Office</h1>

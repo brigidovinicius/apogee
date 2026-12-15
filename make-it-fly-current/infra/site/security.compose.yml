@@ -1,0 +1,95 @@
+# Activate together with the matching Caddyfile, migration and collector.
+services:
+  web:
+    env_file:
+      - path: /opt/apogee-site/secrets/security-web.env
+    networks:
+      security_origin: {}
+      security_images: {}
+    depends_on:
+      image-worker:
+        condition: service_healthy
+  image-worker:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+      target: image-worker
+    image: apogee-raster:${APOGEE_RELEASE_SHA:-local}
+    restart: unless-stopped
+    read_only: true
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 48
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [security_images]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:8081/health').then(r=>process.exit(r.status===204?0:1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+  caddy:
+    environment:
+      APOGEE_UPSTREAM: edge:8080
+    networks:
+      security_ingress: {}
+    depends_on:
+      edge:
+        condition: service_healthy
+  edge:
+    image: nginx:stable-alpine
+    profiles: [public]
+    restart: unless-stopped
+    user: "101:101"
+    entrypoint: ["nginx","-g","daemon off;"]
+    volumes:
+      - ./security-nginx.conf:/etc/nginx/nginx.conf:ro
+    tmpfs: ["/tmp:size=128m,mode=1777"]
+    mem_limit: 256m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [security_ingress, security_origin, security_metrics]
+    depends_on:
+      security-forwarder:
+        condition: service_started
+    healthcheck:
+      test: ["CMD","wget","-q","-O","-","http://127.0.0.1:8080/__edge_health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  security-billing:
+    image: apogee-site:${APOGEE_RELEASE_SHA:-local}
+    profiles: [security-billing]
+    command: ["node","scripts/security-billing.mjs"]
+    restart: unless-stopped
+    env_file: [/opt/apogee-site/secrets/security-billing.env]
+    volumes:
+      - ${PGBOUNCER_CA_PATH:-/opt/apogee-membros/certs/server.crt}:/run/apogee/pgbouncer-ca.crt:ro
+    networks: [members_edge, security_egress]
+    read_only: true
+    mem_limit: 160m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  security-forwarder:
+    image: apogee-site:${APOGEE_RELEASE_SHA:-local}
+    profiles: [public]
+    restart: unless-stopped
+    command: ["node","scripts/security-forwarder.mjs"]
+    env_file:
+      - /opt/apogee-site/secrets/security-forwarder.env
+    volumes:
+      - ${PGBOUNCER_CA_PATH:-/opt/apogee-membros/certs/server.crt}:/run/apogee/pgbouncer-ca.crt:ro
+    networks: [security_metrics, members_edge, security_egress, security_origin]
+    read_only: true
+    mem_limit: 160m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+networks:
+  security_images: {internal: true}
+  security_ingress: {internal: true}
+  security_origin: {internal: true}
+  security_metrics: {internal: true}
+  security_egress: {}

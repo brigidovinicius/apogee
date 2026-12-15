@@ -1,0 +1,22 @@
+[Unit]
+Description=Apogee SSH and privileged configuration monitor
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -IB /opt/apogee-security/host.py
+EnvironmentFile=/etc/apogee-security/host.env
+StateDirectory=apogee-host-security
+StateDirectoryMode=0700
+TimeoutStartSec=35
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+PrivateTmp=true
+PrivateDevices=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+UMask=0077
+MemoryMax=100M

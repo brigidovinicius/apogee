@@ -1,6 +1,7 @@
 name: Security hardening
 on:
   pull_request:
+  push:
   workflow_dispatch:
 permissions:
   contents: read
@@ -8,6 +9,25 @@ concurrency:
   group: security-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  security-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - run: go install github.com/zricethezav/gitleaks/v8@v8.30.0
+      - run: python3 -B scripts/security-history.py
+      - run: python3 -B -m unittest discover -s security-monitor
+      - working-directory: make-it-fly-current/infra/site
+        run: |
+          docker compose --profile public --profile security-billing -f docker-compose.yml -f security.compose.yml config --no-env-resolution --quiet
+          docker run --rm --network none --add-host security-forwarder:127.0.0.1 --user 101:101 --read-only --tmpfs /tmp --entrypoint nginx -v "$PWD/security-nginx.conf:/etc/nginx/nginx.conf:ro" nginx:stable-alpine -t
+          docker run --rm --network none -e APOGEE_UPSTREAM=edge:8080 -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.10.2-alpine caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
   validate:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -77,9 +97,23 @@ jobs:
         if: matrix.app == 'radar-academico'
         run: npm run test:runtime-compose
       - run: npm audit --omit=dev --audit-level=low
-      - run: npm run build
+      - name: Build and check public artifacts with a synthetic marker
+        run: |
+          export APOGEE_SECURITY_HMAC="$(openssl rand -hex 32)"
+          npm run build
+          node "$GITHUB_WORKSPACE/make-it-fly-current/scripts/security-artifacts.mjs"
+      - name: Isolated Chromium driver for the synthetic browser check
+        if: matrix.app == 'make-it-fly-current'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/security-browser" --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
+          echo "APOGEE_BROWSER_TEST_MODULE=$RUNNER_TEMP/security-browser/node_modules/playwright-core" >> "$GITHUB_ENV"
       - name: Standalone smoke with synthetic configuration only
         run: node "$GITHUB_WORKSPACE/scripts/security-smoke.mjs" "${{ matrix.app }}"
+      - name: Admin passkey, least-privilege PostgreSQL and synthetic restore
+        if: matrix.app == 'make-it-fly-current'
+        run: |
+          test -n "$APOGEE_BROWSER_TEST_MODULE"
+          PG_BIN="$(pg_config --bindir)" node --test --test-concurrency=1 tests/security-postgres.integration.mjs
       - run: git diff --check
   radar-runtime-postgres:
     needs: validate

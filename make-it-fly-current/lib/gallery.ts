@@ -3,7 +3,7 @@ import { applicationOrigin } from "@/lib/members/mail";
 import { RequestBodyError, readRequestBody, UPLOAD_BODY_TIMEOUT_MS } from "@/lib/request-body";
 
 import { createHmac, randomUUID } from "node:crypto";
-import sharp from "sharp";
+import { convertUpload } from "@/lib/security/image";
 import { adminAuthorized } from "./admin-auth";
 import type { CommunityPhoto } from "./gallery-types";
 import { normalizeInstagram } from "./instagram";
@@ -11,7 +11,7 @@ import { GALLERY_PAGE_SIZE } from "./gallery-pagination";
 import { deleteStoredPhoto, listStoredPhotos, readStoredImage, saveStoredPhoto } from "./gallery-repository";
 
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
-const MAX_PUBLIC_BYTES = 3 * 1024 * 1024;
+
 const MAX_ADMIN_BODY_BYTES = 1024;
 const MAX_PHOTOS = GALLERY_PAGE_SIZE;
 const PHOTO_ID_PATTERN = /^[0-9T-Z-]{19,28}-[a-f0-9-]{36}$/;
@@ -156,20 +156,7 @@ export async function uploadCommunityPhoto(request: Request): Promise<Response> 
     const input = Buffer.from(await file.arrayBuffer());
     let converted: { data: Buffer; info: { width: number; height: number } } | undefined;
     try {
-      for (const dimension of [2400, 1800, 1400, 1100]) {
-        for (const quality of [82, 68, 54]) {
-          const attempt = await sharp(input, { limitInputPixels: 40_000_000, failOn: "error" })
-            .rotate()
-            .resize({ width: dimension, height: dimension, fit: "inside", withoutEnlargement: true })
-            .webp({ quality, effort: 4 })
-            .toBuffer({ resolveWithObject: true });
-          if (attempt.data.byteLength <= MAX_PUBLIC_BYTES) {
-            converted = attempt;
-            break;
-          }
-        }
-        if (converted) break;
-      }
+      converted=await convertUpload(input,file.type,"gallery");
     } catch {
       throw new GalleryError(400, "Não foi possível processar esta imagem. Escolha outro arquivo.");
     }

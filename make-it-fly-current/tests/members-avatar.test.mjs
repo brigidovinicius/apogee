@@ -20,6 +20,7 @@ async function loadSource(path, stubs = {}) {
 }
 
 const avatar = await loadSource("../lib/members/avatar.ts", {
+  "@/lib/security/image": opportunityLoader()("lib/security/image.ts"),
   "server-only": {},
   "./db": {},
   "./mail": { applicationOrigin: () => "https://www.apogee.community" },

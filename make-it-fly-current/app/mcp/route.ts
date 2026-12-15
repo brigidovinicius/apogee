@@ -42,7 +42,7 @@ export async function POST(request: Request) {
       if (error instanceof RequestBodyError) return failure(error.status, error.message, headers);
       return failure(400, "JSON inválido.", headers);
     }
-    const response = await handleMcpMessage(request, identity.userId, body, identity.scopes);
+    const response = await handleMcpMessage(request, identity.userId, body, identity.scopes, identity);
     for (const [key, value] of headers) response.headers.set(key, value);
     return response;
   } catch (error) {

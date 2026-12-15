@@ -1,3 +1,4 @@
+import { safeJsonLd } from "@/lib/security/json-ld";
 import type { Metadata } from "next";
 import { EditorialHome } from "@/components/home/editorial-home";
 
@@ -40,7 +41,7 @@ export default function HomePage() {
   };
 
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }} />
     <EditorialHome />
   </>;
 }

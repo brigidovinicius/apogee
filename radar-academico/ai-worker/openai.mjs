@@ -86,10 +86,14 @@ export function createOpenAIProvider({ apiKey, organizationId, projectId, fetchI
       result.service_tier !== 'default' || !['completed', 'incomplete'].includes(result.status) ||
       !Array.isArray(result.output)) throw failure('usage_unknown');
     const costMicro = responseCost(result.usage, tariff);
-    const text = result.output.filter(item => item.type === 'message' && item.role === 'assistant')
+    // Account for the cost even when the provider returns an unexpected action.
+    const accepted = result.output.every(item => item?.type === 'reasoning' ||
+      (item?.type === 'message' && item.role === 'assistant' && Array.isArray(item.content) &&
+       item.content.every(part => part?.type === 'output_text' && typeof part.text === 'string')));
+    const text = (accepted ? result.output : []).filter(item => item.type === 'message' && item.role === 'assistant')
       .flatMap(item => Array.isArray(item.content) ? item.content : [])
       .filter(item => item.type === 'output_text' && typeof item.text === 'string').map(item => item.text).join('\n');
-    return { costMicro, value: { text, complete: result.status === 'completed', responseId: result.id },
+    return { costMicro, value: { text, complete: accepted && text.length>0 && result.status === 'completed', responseId: result.id },
       receipt: { responseId: result.id, requestId: response.headers.get('x-request-id'),
         inputTokens: result.usage.input_tokens, cachedTokens: result.usage.input_tokens_details.cached_tokens,
         cacheWriteTokens: result.usage.input_tokens_details.cache_write_tokens, outputTokens: result.usage.output_tokens } };

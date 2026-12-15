@@ -3,6 +3,10 @@ import { createServer } from "node:net";
 import { cp, access } from "node:fs/promises";
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { inspectContent } from "../make-it-fly-current/scripts/security-artifacts.mjs";
+import { browserCheck } from "./security-browser.mjs";
+const canaries=Object.fromEntries(["BETTER_AUTH_SECRET","APOGEE_SECURITY_HMAC","APPLICATION_EXPORT_TOKEN","STRIPE_WEBHOOK_SECRET"].map(name=>[name,randomBytes(32).toString("hex")]));
 
 const app = process.argv[2];
 const root = process.cwd();
@@ -20,6 +24,7 @@ const server = spawn(process.execPath, [resolve(standalone, "server.js")], {
   env: { PATH: process.env.PATH, NODE_ENV: "production", HOSTNAME: "127.0.0.1", PORT: String(port), NEXT_TELEMETRY_DISABLED: "1", ADMIN_SESSION_SECRET: "synthetic-smoke-key-only-".repeat(3),
     // Synthetic runtime-only approvals must survive a build without these flags.
     ...(app === "make-it-fly-current" ? {
+      ...canaries,
       MEMBERS_SUPERVISED_REGISTRATION_ENABLED: "true",
       APOGEE_PRIVACY_APPROVED_VERSION: "2026-11-08.1",
       APOGEE_TERMS_APPROVED_VERSION: "2026-11-01.2",
@@ -35,7 +40,7 @@ const get = (path, options = {}) => fetch(url + path, { ...options, redirect: "m
 try {
   let ready = false;
   for (let i = 0; i < 60; i++) {
-    if (server.exitCode !== null) throw new Error(`Standalone exited: ${logs}`);
+    if (server.exitCode !== null) throw new Error("Standalone exited before readiness");
     try { await get("/"); ready = true; break; } catch { await new Promise((done) => setTimeout(done, 500)); }
   }
   assert.ok(ready, "standalone must start");
@@ -70,6 +75,13 @@ try {
         assert.match(footer, /href="\/termos"/, `${path}: terms link uses runtime approval`);
       }
       assert.equal((await get("/oportunidades")).status, 200);
+      for (const path of ["/membros/entrar","/membros/cadastro","/admin/seguranca","/api/internal/legacy-console","/api/internal/config-denied"]) {
+        const response=await get(path);
+        inspectContent(JSON.stringify([...response.headers])+await response.text(),Object.values(canaries));
+        if (path.startsWith("/api/internal/")) assert.equal(response.status,404);
+        if (path.startsWith("/admin/")) assert.ok([302,303,307,308].includes(response.status));
+      }
+      if(process.env.APOGEE_BROWSER_TEST_MODULE) await browserCheck(url,Object.values(canaries));
       const member = await get("/membros/oportunidades");
       assert.ok([302, 303, 307, 308].includes(member.status));
     } else {

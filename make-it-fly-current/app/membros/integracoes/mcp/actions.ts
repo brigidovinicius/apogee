@@ -9,6 +9,8 @@ import { consumeRateLimit } from "@/lib/members/rate-limit";
 import { mcpEnabled } from "@/lib/mcp/config";
 import { verifiedMcpQuery } from "@/lib/mcp/oauth";
 import { revokeMcpConnection } from "@/lib/mcp/connections";
+import { pendingChange } from "@/lib/mcp/confirm";
+import { runAccountTool } from "@/lib/mcp/account";
 
 function assertOrigin(requestHeaders: Headers) {
   if (requestHeaders.get("origin") !== applicationOrigin()) throw new Error("Solicitação inválida.");
@@ -38,4 +40,19 @@ export async function disconnectMcp(form: FormData) {
   if (typeof clientId !== "string") throw new Error("Conexão inválida.");
   await revokeMcpConnection(member.id, clientId);
   redirect("/membros/integracoes/mcp?desconectado=1");
+}
+
+export async function decideMcpChange(form:FormData) {
+  assertOrigin(await headers());
+  if (!mcpEnabled()) notFound();
+  const member=await requireSignedInMember("/membros/integracoes/mcp");
+  const decision=form.get("decision");
+  if (decision!=="apply" && decision!=="cancel") notFound();
+  const change=await pendingChange(member.id,String(form.get("id")),true);
+  if (!change) redirect("/membros/integracoes/mcp?resultado=indisponivel");
+  if (decision==="apply") {
+    try { await runAccountTool(member.id,change.name,change.args); }
+    catch { redirect("/membros/integracoes/mcp?resultado=indisponivel"); }
+  }
+  redirect("/membros/integracoes/mcp?resultado="+(decision==="apply"?"aplicado":"cancelado"));
 }

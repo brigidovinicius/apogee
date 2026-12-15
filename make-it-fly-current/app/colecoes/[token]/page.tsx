@@ -8,7 +8,7 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Coleção de eventos | Apogee',robots:{index:false,follow:false},referrer:'no-referrer'};
 export default async function SharedCollectionPage({params,searchParams}:{params:Promise<{token:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>}) {
  const {token}=await params;const collection=await sharedCollection(token);if(!collection)notFound();
- const items=await collectionPublicItems(collection.id).catch(()=>null);
+ const items=await collectionPublicItems(collection.id,token).catch(()=>null);
  const query=await searchParams;const q=new URLSearchParams(Object.entries(query).flatMap(([k,v])=>typeof v==='string'?[[k,v]]:[]));
  return <main className={styles.page}><Link href="/calendarios">Apogee · Calendários</Link><div className={styles.cover+' '+styles[collection.cover]}/><span className={styles.badge}>Coleção compartilhada por link</span><h1>{collection.name}</h1><p>{collection.description}</p>
  {collectionFollowingEnabled()&&<p><Link href={'/membros/colecoes/seguir/'+token}>Acompanhar coleção</Link></p>}

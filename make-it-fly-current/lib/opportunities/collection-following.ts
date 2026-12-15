@@ -49,8 +49,8 @@ export async function setCollectionDigest(userId:string,id:string,enabled:boolea
  if(enabled&&!collectionDigestsEnabled())throw new CollectionError('Resumos indisponíveis.');
  const follows=enabled?await followedCollections(userId):[];
  const follow=follows.find(f=>f.id===id&&f.available);
- if(enabled&&!follow)throw new CollectionError('Acompanhe uma coleção disponível primeiro.');
- const baseline=enabled?digestBaseline(await collectionPublicItems(id)):{};
+ if(enabled&&!follow?.token)throw new CollectionError('Acompanhe uma coleção disponível primeiro.');
+ const baseline=enabled?digestBaseline(await collectionPublicItems(id,follow!.token!)):{};
  await getSql().begin(async tx=>{
   await lockDigestUser(tx,userId);
   if(enabled){

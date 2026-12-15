@@ -16,6 +16,7 @@ async function load(path, mocks = {}) {
   new Function("require", "module", "exports", output)(specifier => {
     if (specifier === "server-only") return {};
     if (specifier === "@/lib/request-body") return opportunityLoader()("lib/request-body.ts");
+    if (specifier === "@/lib/security/image") return opportunityLoader()("lib/security/image.ts");
     return specifier in mocks ? mocks[specifier] : require(specifier);
   }, loadedModule, loadedModule.exports);
   return loadedModule.exports;

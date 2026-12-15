@@ -5,12 +5,14 @@ import { consumeRateLimit } from "@/lib/members/rate-limit";
 import { BillingError } from "@/lib/billing/config";
 import { communityFailure } from "@/lib/billing/community-http";
 import { annualCheckout } from "@/lib/billing/community-checkout";
+import { fixedCheckout } from "@/lib/security/checkout";
 import { communityReturnPath } from "@/lib/billing/community-navigation";
 
 export async function POST(request:Request) {
   try {
     if(localFunctionalReview()) throw new BillingError(503,"A prévia local não realiza operações de pagamento.");
     if(request.headers.get("origin") !== applicationOrigin() || request.headers.get("sec-fetch-site") === "cross-site") throw new BillingError(403,"Origem não permitida.");
+    if (!await fixedCheckout(request)) return new Response(null,{status:400});
     const member=await getMemberFromHeaders(request.headers);
     if(!member) throw new BillingError(401,"Entre na sua conta para continuar.");
     if(!await consumeRateLimit(`annual-checkout:${member.id}`,10,3600)) throw new BillingError(429,"Aguarde antes de tentar novamente.");

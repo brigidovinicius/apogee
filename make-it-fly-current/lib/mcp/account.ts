@@ -84,7 +84,7 @@ export async function runAccountTool(userId: string, name: AccountToolName, args
     if (!owned) throw new RadarToolError("not_found", "Coleção indisponível.");
     if (name === "get_my_collection") {
       const input = accountToolSchemas.get_my_collection.parse(args);
-      return { collection: collectionData(owned), ...page(await collectionItems(collectionId), input) };
+      return { collection: collectionData(owned), ...page(await collectionItems(collectionId,userId), input) };
     }
     if (name === "update_collection") {
       const input = accountToolSchemas.update_collection.parse(args);

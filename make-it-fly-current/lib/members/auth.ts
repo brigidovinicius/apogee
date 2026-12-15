@@ -4,6 +4,7 @@ import { createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { after } from "next/server";
+import { observe } from "@/lib/security/events";
 import { username } from "better-auth/plugins";
 import { applicationOrigin, sendMemberMail } from "./mail";
 import { getDb } from "./db";
@@ -76,12 +77,25 @@ function createAuth() {
     },
     hooks: {
       before: createAuthMiddleware(async context => {
+        if (context.path === "/sign-up/email" && context.body &&
+          ["role","canManageAdmins","blocked","isAdmin","emailVerified"].some(key=>Object.hasOwn(context.body,key))) {
+          await observe("role_input", { headers: context.headers });
+          throw new APIError("BAD_REQUEST", {message:"Campos inválidos para cadastro."});
+        }
         await enforceMemberAuthAbuse(context);
         await captureMcpConsentSnapshot(context);
       }),
       after: createAuthMiddleware(async (ctx): Promise<void> => {
         // Cobre o formulário (Server Action) e a API. Só o cadastro concluído
         // de quem tem compra paga pendente recebe este envio automático.
+        if (ctx.path === "/sign-in/email" || ctx.path === "/sign-in/username") {
+          const field = ctx.path === "/sign-in/email" ? "email" : "username";
+          const account = ctx.body?.[field];
+          const actor = ctx.context.newSession?.user.id;
+          await observe(actor ? "login_ok" : "login_failed", {
+            actor, headers: ctx.headers, account: typeof account === "string" ? account : undefined,
+          });
+        }
         if (ctx.path !== "/sign-up/email" || !radarBillingEnabled()) return;
         const user = ctx.context.newSession?.user;
         if (!user || user.emailVerified) return;

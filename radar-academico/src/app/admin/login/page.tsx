@@ -1,6 +1,8 @@
 import { login } from "./actions";
+import { redirect } from "next/navigation";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+  if (process.env.NODE_ENV === "production") redirect("https://www.apogee.community/admin/radar");
   const { erro } = await searchParams;
   return (
     <main className="mx-auto flex min-h-screen max-w-md items-center px-6">

@@ -15,7 +15,10 @@ function fixture() {
     "@/lib/members/rate-limit": { consumeRateLimit: async () => state.allowed },
     "@/lib/members/client-ip": { memberClientIp: () => "198.51.100.11" },
     "@/lib/members/mail": { applicationOrigin: () => "https://www.apogee.community" },
-    "./account": { runAccountTool: async (id, tool, args) => { state.calls.push({ id, tool, args }); return { updated: true }; } },
+    "./account": { runAccountTool: async () => { throw Error("Direct change denied"); } },
+    "./confirm": { requestConfirmation: async (id, grant, tool, args) => {
+      state.calls.push({ id, tool, args, client:grant.clientId }); return { status:"confirmation_required" };
+    } },
     "@/lib/mcp/radar": { readRadarTool: async (id, tool, args) => {
       state.calls.push({ id, tool, args }); return { items: [{ id: "radar-synthetic", title: "Oportunidade sintética" }] };
     } },
@@ -74,6 +77,8 @@ test("official MCP client preserves old Radar grants and enforces additional sco
     state.identity.scopes = ["account:read", "collections:write"];
     const written = await client.callTool({ name: "create_collection", arguments: { name: "Minha coleção" } });
     assert.equal(written.isError, undefined); assert.equal(state.calls[1].id, "a");
+    assert.equal(written.structuredContent.status,"confirmation_required");
+    assert.equal(state.calls[1].client,"synthetic-client");
     const radarDenied = await client.callTool({ name: "get_radar_access", arguments: {} });
     assert.equal(radarDenied.isError, true); assert.equal(state.calls.length, 2);
   } finally { await client.close(); }

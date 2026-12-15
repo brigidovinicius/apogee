@@ -9,6 +9,7 @@ const perClient = new WindowLimiter(5, 15 * 60_000);
 const globalLimit = new WindowLimiter(30, 15 * 60_000, 1);
 
 export async function login(formData: FormData) {
+  if (process.env.NODE_ENV === "production") redirect("https://www.apogee.community/admin/radar");
   const ip = trustedClientIp(await headers()) ?? "unknown";
   if (!perClient.take(ip) || !globalLimit.take("admin")) redirect("/admin/login?erro=1");
   const password = String(formData.get("password") ?? "");

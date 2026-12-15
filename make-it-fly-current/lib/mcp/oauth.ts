@@ -41,7 +41,7 @@ export async function authorizeMcpRequest(request: Request) {
   const digest = await provider.hashToken(header.slice(7), "access_token");
   if (!(await mcpTokenFamilyActive(digest, payload.sub, payload.client_id))) return null;
   if (!(await getMcpMember(payload.sub))) return null;
-  return { userId: payload.sub, clientId: payload.client_id, scopes };
+  return { userId: payload.sub, clientId: payload.client_id, scopes, accessDigest:digest };
 }
 
 /** Select and verify exactly the provider-signed fields, not arbitrary page params. */

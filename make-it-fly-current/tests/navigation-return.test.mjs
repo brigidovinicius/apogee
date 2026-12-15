@@ -205,7 +205,8 @@ test("every mobile admin destination closes the persistent details menu and rest
   });
   const { AdminNav } = adminLoad("components/admin/admin-nav.tsx");
   const links = nodes(AdminNav({ compact: true }), (node) => node.type === "Link");
-  assert.equal(links.length, 14);
+  assert.equal(links.length, 15);
+  assert.ok(links.some(link => link.props.href === "/admin/seguranca"));
   assert.ok(links.some(link => link.props.href === "/admin/comportamento"));
   assert.ok(links.some(link => link.props.href === "/admin/ferramentas"));
   assert.ok(links.some(link => link.props.href === "/admin/pesquisas"));

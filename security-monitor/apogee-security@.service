@@ -1,0 +1,28 @@
+[Unit]
+Description=Apogee independent security monitor (%i)
+After=network-online.target
+
+[Service]
+User=apogee-monitor
+Group=apogee-monitor
+StateDirectory=apogee-security
+StateDirectoryMode=0700
+Environment=SECURITY_STORE=/var/lib/apogee-security/events.db
+EnvironmentFile=/etc/apogee-security/%i.env
+ExecStart=/usr/bin/python3 -IB /opt/apogee-security/collector.py %i
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+PrivateTmp=true
+PrivateDevices=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+UMask=0077
+MemoryMax=192M
+
+[Install]
+WantedBy=multi-user.target

@@ -10,6 +10,23 @@ const key = "test-only-session-key-".repeat(3);
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 describe("admin fail closed", () => {
+  it("requires the named Web account in production even with a signed Radar session", async () => {
+    vi.stubEnv("ADMIN_SESSION_SECRET", key);
+    const set = vi.fn();
+    vi.mocked(cookies).mockResolvedValue({ set } as never);
+    expect(await createAdminSession()).toBe(true);
+    const token = set.mock.calls[0][1] as string;
+    expect(verifyAdminToken(token)).toBe(true);
+    vi.mocked(cookies).mockResolvedValue({ get: () => ({ value: token }), set } as never);
+
+    vi.stubEnv("NODE_ENV", "production");
+    expect(await createAdminSession()).toBe(false);
+    expect(set).toHaveBeenCalledTimes(1);
+    expect(await adminAuth.isAdmin()).toBe(false);
+    await expect(adminAuth.requireAdmin()).rejects.toThrow("/admin/login");
+    const { login } = await import("@/app/admin/login/actions");
+    await expect(login(new FormData())).rejects.toThrow("https://www.apogee.community/admin/radar");
+  });
   it("rejects malformed, expired, future, tampered and legacy tokens without throwing", () => {
     vi.stubEnv("ADMIN_SESSION_SECRET", key);
     for (const token of [undefined, "", "NaN.ab", "9999999999999." + "ff".repeat(32), "v1.9999999999999." + "a".repeat(32) + "." + "b".repeat(64)]) expect(verifyAdminToken(token)).toBe(false);

@@ -1,4 +1,5 @@
 import 'server-only';
+import { observe } from "@/lib/security/events";
 import { randomBytes,randomUUID } from 'node:crypto';
 import { notFound } from 'next/navigation';
 import { getSql } from '@/lib/members/db';
@@ -26,6 +27,7 @@ export async function ownedCollection(userId:string,id:string) {
  if(!collectionIdPattern.test(id))return null;
  const [row]=await getSql()`select c.*,(select count(*) from radar_calendar_collection_item i where i.collection_id=c.id)::int as item_count
  from radar_calendar_collection c where c.id=${id} and c.user_id=${userId} and c.archived_at is null`;
+ if(!row) await observe("object_denied",{actor:userId,target:id});
  return row?rowCollection(row):null;
 }
 export async function createCollection(userId:string,input:Parameters<typeof collectionInput>[0]) {
@@ -89,9 +91,12 @@ export async function setCollectionItem(userId:string,id:string,opportunityId:st
   await tx`update radar_calendar_collection set updated_at=now() where id=${id}`;
  });
 }
-export async function collectionItems(id:string) {
+export async function collectionItems(id:string,userId:string) {
  validId(id);
- const rows=await getSql()`select opportunity_id,title from radar_calendar_collection_item where collection_id=${id} order by added_at,opportunity_id`;
+ const rows=await getSql()`select i.opportunity_id,i.title from radar_calendar_collection_item i
+  join radar_calendar_collection c on c.id=i.collection_id join "user" u on u.id=c.user_id
+  where c.id=${id} and c.user_id=${userId} and c.archived_at is null and not u.blocked
+  order by i.added_at,i.opportunity_id`;
  return rows.map(row=>({id:String(row.opportunity_id),title:String(row.title)}));
 }
 export async function shareCollection(userId:string,id:string,enabled:boolean,rotate=false) {
@@ -112,8 +117,14 @@ export async function sharedCollection(token:string) {
  where c.share_token=${token} and c.visibility='unlisted' and c.archived_at is null and u.blocked=false`;
  return row?rowCollection(row):null;
 }
-export async function collectionPublicItems(id:string) {
- const refs=await collectionItems(id),ids=new Set(refs.map(i=>i.id));
+export async function collectionPublicItems(id:string,token:string) {
+ validId(id);
+ if(!collectionSharingEnabled()||!collectionTokenPattern.test(token))return [];
+ const refs=await getSql()`select i.opportunity_id from radar_calendar_collection_item i
+   join radar_calendar_collection c on c.id=i.collection_id join "user" u on u.id=c.user_id
+   where c.id=${id} and c.share_token=${token} and c.visibility='unlisted'
+     and c.archived_at is null and not u.blocked`;
+ const ids=new Set(refs.map(i=>String(i.opportunity_id)));
  const live=await listRadarOpportunities(true);
  return live.filter(i=>ids.has(i.id)).map(opportunityCardData);
 }

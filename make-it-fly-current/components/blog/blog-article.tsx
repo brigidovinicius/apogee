@@ -1,3 +1,4 @@
+import { safeJsonLd } from "@/lib/security/json-ld";
 import { articleContent } from "@/lib/blog/editorial-review";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { BrandMark } from "@/components/ui/brand-mark";
@@ -108,7 +109,7 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
         })}</ul>
       </section> : null}
       <div className={styles.articleEnd}><span><BrandMark /></span><p>Mais ideias para seguir em frente</p><Link href={basePath}>← Voltar ao blog</Link></div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
     </Content>
     {!member && <SiteFooter />}
   </div>;

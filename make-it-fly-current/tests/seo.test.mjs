@@ -19,6 +19,7 @@ async function load(path, mocks = {}) {
   new Function("require", "module", "exports", output)((specifier) => {
     if (specifier === "@/lib/presentation-text.mjs") return { interfaceText };
     if (specifier === "@/components/ui/brand-mark") return opportunityLoader()("components/ui/brand-mark.tsx");
+    if (specifier === "@/lib/security/json-ld") return opportunityLoader()("lib/security/json-ld.ts");
     if (specifier in mocks) return mocks[specifier];
     return require(specifier);
   }, loadedModule, loadedModule.exports);

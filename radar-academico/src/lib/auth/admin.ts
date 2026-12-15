@@ -30,6 +30,7 @@ export async function verifyAdminPassword(password: string) {
 }
 
 export async function createAdminSession() {
+  if (process.env.NODE_ENV === "production") return false;
   const key = secret();
   if (!key) return false;
   const expiresAt = Date.now() + SESSION_MS;
@@ -54,6 +55,8 @@ export function verifyAdminToken(token: string | undefined, now = Date.now()) {
 }
 
 export async function isAdmin() {
+  // Production administration goes through the Web's named account and passkey.
+  if (process.env.NODE_ENV === "production") return false;
   return verifyAdminToken((await cookies()).get(COOKIE_NAME)?.value);
 }
 

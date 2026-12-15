@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminAccessDeniedPage() {
   const member = await requireMember("/admin/acesso-negado");
+  if (member.adminNeedsVerification) redirect("/admin/confirmar");
   if (member.role === "admin") redirect("/admin");
 
   return (

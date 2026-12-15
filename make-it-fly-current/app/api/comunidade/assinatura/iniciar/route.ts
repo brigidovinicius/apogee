@@ -6,6 +6,7 @@ import { consumeRateLimit } from "@/lib/members/rate-limit";
 import { localOfferPreview, localFunctionalReview } from "@/lib/offer-preview";
 import { BillingError } from "@/lib/billing/config";
 import { annualCheckout } from "@/lib/billing/community-checkout";
+import { fixedCheckout } from "@/lib/security/checkout";
 import { guestAnnualCheckout } from "@/lib/billing/community-guest-checkout";
 import { GUEST_CHECKOUT_COOKIE } from "@/lib/billing/community-guest-store";
 import { communityReturnPath } from "@/lib/billing/community-navigation";
@@ -15,6 +16,7 @@ export async function POST(request: Request) {
   try {
     if (localOfferPreview() || localFunctionalReview()) throw new BillingError(503, "A prévia não realiza pagamentos.");
     if (request.headers.get("origin") !== applicationOrigin() || request.headers.get("sec-fetch-site") === "cross-site") return new Response(null, { status: 403 });
+    if (!await fixedCheckout(request)) return new Response(null,{status:400});
     const ip = memberClientIp(request.headers);
     if (!ip || !await consumeRateLimit(`annual-start:${ip}`, 20, 3600)) throw new BillingError(429, "Aguarde antes de tentar novamente.");
     const member = await getMemberFromHeaders(request.headers);
