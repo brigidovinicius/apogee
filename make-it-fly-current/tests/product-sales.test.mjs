@@ -44,11 +44,11 @@ test("a página inclui conteúdo, prévia acessível e contato sem abrir cobran�
   for (const item of product.faq) assert.ok(html.includes(item.question));
   assert.match(html, /href="#oferta"/);
   assert.match(html, /href="mailto:contato@apogee\.community\?subject=[^"]*Sua%20equipe%20de%20funcion%C3%A1rios%20IA/);
-  assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 2);
+  assert.equal((html.match(/R\$\s*137,00/g) ?? []).length, 2);
   assert.match(html, /Quero ser avisado/);
   assert.match(html, /Inscrições fechadas/);
   assert.equal(product.offer.checkout, undefined);
-  assert.equal(product.offer.announcedPriceInCents, 9700);
+  assert.equal(product.offer.announcedPriceInCents, 13700);
   assert.doesNotMatch(html, /Comprar agora|buy\.stripe\.com|checkout\.stripe\.com|href="\/membros\/assinatura/);
 });
 

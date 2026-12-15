@@ -80,10 +80,11 @@ async function prepareAccess(to: string, session: string, account: BuyerAccount)
     steps.push(`Acesse o curso com o e-mail da compra.\n${path.href}`);
     if (account !== "verified") steps.push("Se o link de confirmação expirar, solicite outro na página do curso.");
   }
+  const price = (amount / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }).replace(/\s/g, " ");
   const message = {
     subject: "Compra confirmada · Sua equipe de funcionários IA",
     text: [
-      "Recebemos seu pagamento único de R$ 97,00 pelo curso Sua equipe de funcionários IA, da Apogee.",
+      `Recebemos seu pagamento único de ${price} pelo curso Sua equipe de funcionários IA, da Apogee.`,
       ...steps,
       "Para pedir ajuda, escreva para contato@apogee.community.",
     ].join("\n\n"),

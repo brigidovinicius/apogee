@@ -97,13 +97,13 @@ function fixture(name, userId = null, email = "buyer@example.test", paymentLink 
 }
 function courseFixture(name, email) {
   const session = fixture(name, null, email, true);
-  Object.assign(session, { payment_link: "plink_course", amount_total: 9700, amount_subtotal: 9700,
+  Object.assign(session, { payment_link: "plink_course", amount_total: 13700, amount_subtotal: 13700,
     automatic_tax: { enabled: false } });
   const intent = intents.get(session.payment_intent);
-  Object.assign(intent, { amount: 9700, amount_received: 9700 });
-  Object.assign(intent.latest_charge, { amount_captured: 9700, livemode: false, currency: "brl" });
-  items.set(session.id, [{ quantity: 1, amount_subtotal: 9700, amount_total: 9700,
-    price: { ...price(), id: "price_course", product: "prod_course", unit_amount: 9700 } }]);
+  Object.assign(intent, { amount: 13700, amount_received: 13700 });
+  Object.assign(intent.latest_charge, { amount_captured: 13700, livemode: false, currency: "brl" });
+  items.set(session.id, [{ quantity: 1, amount_subtotal: 13700, amount_total: 13700,
+    price: { ...price(), id: "price_course", product: "prod_course", unit_amount: 13700 } }]);
   return session;
 }
 function courseEvent(session, type) {
@@ -491,9 +491,9 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       const charge = intents.get(session.payment_intent).latest_charge;
       for (const [target, key, value] of [
         [session, "payment_link", "plink_other"], [session, "payment_status", "unpaid"],
-        [session, "currency", "usd"], [session, "amount_total", 9600], [session.automatic_tax, "enabled", true],
+        [session, "currency", "usd"], [session, "amount_total", 9700], [session.automatic_tax, "enabled", true],
         [item.price, "id", "price_other"], [item.price, "product", "prod_other"], [item, "quantity", 2],
-        [item.price, "type", "recurring"], [charge, "captured", false], [charge, "amount_captured", 9600],
+        [item.price, "type", "recurring"], [charge, "captured", false], [charge, "amount_captured", 9700],
       ]) {
         const before = target[key];
         target[key] = value;
@@ -517,7 +517,7 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       assert.equal(mails.length, count + 1);
       const message = mails.at(-1);
       assert.deepEqual(message.to, ["student@example.test"]);
-      assert.match(message.text, /R\$ 97,00/);
+      assert.match(message.text, /R\$ 137,00/);
       assert.ok(message.text.includes(origin + COURSE_PATH));
       assert.ok(message.text.includes(`/membros/cadastro?next=${encodeURIComponent(COURSE_PATH)}`));
       assert.ok(!message.text.includes(session.id));
@@ -546,7 +546,7 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       disputes.set(session.payment_intent, [{ status: "won" }]);
       await deliver(courseEvent(session, "charge.dispute.closed"));
       assert.equal(await courseAccess(owner.id), "granted");
-      charge.amount_refunded = 9700;
+      charge.amount_refunded = 13700;
       await deliver(courseEvent(session, "charge.refunded"));
       await deliver(input);
       assert.equal(await courseAccess(owner.id), "missing");
@@ -611,7 +611,7 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       try { assert.equal((await deliver(input)).status, 503); }
       finally { failMail = false; }
       const sent = mails.length;
-      intents.get(session.payment_intent).latest_charge.amount_refunded = 9700;
+      intents.get(session.payment_intent).latest_charge.amount_refunded = 13700;
       assert.equal((await deliver(courseEvent(session, "charge.refunded"))).status, 200);
       assert.equal((await deliver(input)).status, 200);
       const [row] = await sql`select status, pending_receipt_encrypted, mail_accepted_at

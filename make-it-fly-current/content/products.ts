@@ -57,7 +57,7 @@ export function productTitle({ text, emphasis }: ProductTitle) {
 }
 
 // Keep checkout unset until the lessons and fulfillment have been verified.
-export const AI_TEAM_PRICE_CENTS = 9700;
+export const AI_TEAM_PRICE_CENTS = 13700;
 export const AI_TEAM_SLUG = "sua-equipe-de-funcionarios-ia";
 const aiTeam: Product = {
   slug: AI_TEAM_SLUG,
