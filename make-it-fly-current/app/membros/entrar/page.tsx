@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/members/auth-forms";
+import { COURSE_PATH } from "@/lib/billing/course-store";
 import styles from "@/components/members/members.module.css";
 import { getCurrentMember } from "@/lib/members/dal";
 import { googleOAuthErrorMessage } from "@/lib/members/social-auth";
@@ -19,7 +20,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       <header className={styles.authIntro}>
         <p className={styles.eyebrow}>Área de membros</p>
         <h1 className={styles.title}>Entrar</h1>
-        <p className={styles.lead}>Acesse o fórum, seu perfil e o Radar de oportunidades da comunidade Apogee</p>
+        <p className={styles.lead}>{next === COURSE_PATH
+          ? "Use o e-mail da compra para entrar no curso Sua equipe de funcionários IA."
+          : "Acesse o fórum, seu perfil e o Radar de oportunidades da comunidade Apogee"}</p>
       </header>
       <div className={`${styles.panel} ${styles.authPanel}`}>
         {params.senha === "redefinida" && <p role="status">Senha redefinida. Entre com sua nova senha.</p>}

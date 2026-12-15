@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignUpForm } from "@/components/members/auth-forms";
+import { COURSE_PATH } from "@/lib/billing/course-store";
 import styles from "@/components/members/members.module.css";
 import { getCurrentMember } from "@/lib/members/dal";
 import { googleOAuthErrorMessage } from "@/lib/members/social-auth";
@@ -20,10 +21,12 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
       <header className={styles.authIntro}>
         <p className={styles.eyebrow}>Área de membros</p>
         <h1 className={styles.title}>Criar conta</h1>
-        <p className={styles.lead}>Entre para a comunidade, participe do fórum e acompanhe o Radar de oportunidades</p>
+        <p className={styles.lead}>{next === COURSE_PATH
+          ? "Crie sua conta com o e-mail da compra para acessar o curso Sua equipe de funcionários IA."
+          : "Entre para a comunidade, participe do fórum e acompanhe o Radar de oportunidades"}</p>
       </header>
       <div className={`${styles.panel} ${styles.authPanel}`}>
-        <SignUpForm next={next} googleError={googleOAuthErrorMessage(params.error)} supervised={supervisedRegistrationEnabled()}/>
+        <SignUpForm next={next} googleError={googleOAuthErrorMessage(params.error)} supervised={supervisedRegistrationEnabled()} course={next === COURSE_PATH}/>
       </div>
       <p className={styles.switchAuth}>
         Já tem conta? <Link href={`/membros/entrar?next=${encodeURIComponent(next)}`}>Entrar</Link>

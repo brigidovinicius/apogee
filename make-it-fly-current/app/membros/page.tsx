@@ -1,5 +1,6 @@
 import { MemberOfferOverview } from "@/components/community/member-offer-overview";
 import { communityAccess } from "@/lib/billing/community-store";
+import { courseAccess, COURSE_PATH } from "@/lib/billing/course-store";
 import { radarAccess } from "@/lib/billing/store";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import type { Metadata } from "next";
@@ -24,6 +25,7 @@ export default async function MemberHomePage() {
   const access = await radarAccess(member.id, process.env.STRIPE_MODE !== "test").catch(() => null);
 
   const annual = await communityAccess(member.id, process.env.STRIPE_MODE !== "test").catch(() => null);
+  const course = await courseAccess(member.id).catch(() => null);
 
   return (
     <MemberWorkspace member={member} current="home"><div className={styles.container}>
@@ -37,6 +39,11 @@ export default async function MemberHomePage() {
         <h1 className={styles.title}>Minha comunidade</h1>
       </header>
 
+      {course === "granted" && (
+        <p className={styles.verificationNotice}>
+          Meu curso · <Link href={COURSE_PATH} prefetch={false}>Sua equipe de funcionários IA</Link>
+        </p>
+      )}
       <MemberOfferOverview name={interfaceText(member.name).split(" ")[0]} radarFullAccess={access?.active ?? null} annual={annual?.active ?? false} contentAccess={member.role === "admin" || Boolean(annual?.active)} />
       {!verified ? <p className={styles.verificationNotice}>Verifique sua conta para participar da comunidade. <Link href="/membros/protecao?next=%2Fmembros">Verificar minha conta</Link></p> : null}
       <MemberForumSection><h2 id="member-forum-title">Conversas da comunidade</h2>

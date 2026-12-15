@@ -1659,7 +1659,13 @@ try{
       const article=structuredClone(hybridText);article.title+=' · '+labels[drafts];article.paragraphs[0].text+=' Cenário sintético '+labels[drafts++]+'.';
       return {outcome:'completed',text:JSON.stringify(article),usage:smallHybridUsage};
     };
-    for(let i=0;i<35;i++)await tick({store:new Store(runtime),identity,provider,config:{policy:focus,sources:[],catalog:[]}});
+    // Keep each fresh worker in the explainer window even when CI runs before 10:00 in São Paulo.
+    class HybridWindowStore extends Store {
+      prepareAutomaticResearch(policy,options){
+        return super.prepareAutomaticResearch(policy,{...options,at:hybridAt()});
+      }
+    }
+    for(let i=0;i<35;i++)await tick({store:new HybridWindowStore(runtime),identity,provider,config:{policy:focus,sources:[],catalog:[]}});
     const created=await admin`select c.id,c.artifact,p.title from blog_worker.candidate c join public.blog_post p on p.id=c.post_id where c.explainer_key like 'auto-%'`;
     assert.equal(created.length,10);assert.equal(new Set(created.map(c=>c.title)).size,10);assert.ok(created.every(c=>c.artifact.research.plan.key.startsWith('auto-')));
     assert.equal((await store.productionUsage()).reduce((n,r)=>n+r.day,0),10);

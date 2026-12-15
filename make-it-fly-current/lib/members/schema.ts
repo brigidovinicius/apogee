@@ -311,6 +311,28 @@ export const radarStripeEvent = pgTable("radar_stripe_event", {
   processedAt: timestamp("processed_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const coursePurchase = pgTable("course_purchase", {
+  sessionId: text("session_id").primaryKey(),
+  paymentIntentId: text("payment_intent_id").notNull().unique(),
+  courseSlug: text("course_slug").notNull(),
+  productId: text("product_id").notNull(),
+  priceId: text("price_id").notNull(),
+  amount: integer("amount").notNull(),
+  currency: text("currency").notNull(),
+  livemode: boolean("livemode").notNull(),
+  email: text("email").notNull(),
+  userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+  status: text("status", { enum: ["paid", "refunded", "disputed"] }).notNull(),
+  recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  pendingReceiptEncrypted: text("pending_receipt_encrypted"),
+  mailAcceptedAt: timestamp("mail_accepted_at", { withTimezone: true }),
+}, table => [
+  index("course_purchase_owner_idx").on(table.courseSlug, table.livemode, table.email, table.status),
+  check("course_purchase_status_check", sql`${table.status} in ('paid','refunded','disputed')`),
+  check("course_purchase_amount_check", sql`${table.amount} > 0 and ${table.currency} = 'brl'`),
+]);
+
 // Opt-in exclusivo para novidades dos produtos; não concede conta nem reserva.
 export const storeDropSignup = pgTable("store_drop_signup", {
   id: integer("id").primaryKey().generatedAlwaysAsIdentity(),

@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { CNPQ_AUDITED_CALLS, cnpqCallUrl, cnpqDocumentUrl, normalizeCnpqAuditedCall } from "@/lib/ingestion/normalize-cnpq-audited-calls";
 import { programmeCataloguePageCount, programmeSupplementUrl } from "@/lib/ingestion/programme-catalogue";
 import { publicationIssue } from "@/lib/ingestion/publication";
@@ -55,6 +55,18 @@ it.each(CNPQ_AUDITED_CALLS)("withdraws expiry and explicit closure using Brasíl
   const next=new Date(item.deadlineAt+"T00:00:00-03:00");next.setUTCDate(next.getUTCDate()+1);
   expect(normalizeCnpqAuditedCall(f.html,f.document,f.source,next)[0].opportunityStatus).toBe("closed");
   expect(normalizeCnpqAuditedCall(f.html.replace("</div>","<p>Inscrições encerradas.</p></div>"),f.document,f.source,now)[0].opportunityStatus).toBe("closed");
+});
+
+it("uses the CNPq reference date even when the system clock is past the deadline", () => {
+  const f = fixture(CNPQ_AUDITED_CALLS[0]);
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    vi.setSystemTime(new Date("2027-04-01T12:00:00Z"));
+    expect(normalizeCnpqAuditedCall(f.html, f.document, f.source, now)[0].opportunityStatus).toBe("open");
+    expect(normalizeCnpqAuditedCall(f.html, f.document, f.source)[0].opportunityStatus).toBe("closed");
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("does not treat institutional MAI/DAI as a direct student application", () => {

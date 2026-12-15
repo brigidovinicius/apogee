@@ -9,6 +9,7 @@ import * as forum from "@/lib/members/forum";
 import { consumeRateLimit } from "@/lib/members/rate-limit";
 import { billingConfig, RADAR_ACCESS_PATH, radarBillingEnabled } from "@/lib/billing/config";
 import { radarPurchaseNeedsVerification } from "@/lib/billing/store";
+import { COURSE_PATH } from "@/lib/billing/course-store";
 import { supervisedRegistrationEnabled } from "@/lib/members/protection";
 import {
   POSTS_PER_MINUTE,
@@ -69,17 +70,21 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
 
   if (!(await consumeRateLimit(`signup:${await clientIp()}`, 5, 3600))) return { message: TOO_MANY, values };
 
+  const next = safeNextPath(text(form, "next"));
+  const fromCourse = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
   let needsVerification = false;
   try {
-    const result = await getAuth().api.signUpEmail({ body: {...parsed.data,adultDeclared:supervisedRegistrationEnabled()}, headers: await headers() });
+    const result = await getAuth().api.signUpEmail({ body: {
+      ...parsed.data, adultDeclared: supervisedRegistrationEnabled(),
+      ...(fromCourse ? { callbackURL: COURSE_PATH } : {}),
+    }, headers: await headers() });
     // Mostra a orientação também a quem iniciou o cadastro sem um next do Radar.
     try {
-      needsVerification = radarBillingEnabled() && await radarPurchaseNeedsVerification(result.user.id, billingConfig().livemode);
+      needsVerification = !fromCourse && radarBillingEnabled() && await radarPurchaseNeedsVerification(result.user.id, billingConfig().livemode);
     } catch { /* A conta foi criada; a página do Radar permite verificar/reenviar. */ }
   } catch (error) {
     return { message: authErrorMessage(error, "Não foi possível criar sua conta agora."), values };
   }
-  const next = safeNextPath(text(form, "next"));
   redirect(needsVerification ? `${RADAR_ACCESS_PATH}?next=${encodeURIComponent(next)}` : next, RedirectType.replace);
 }
 

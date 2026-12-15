@@ -25,11 +25,13 @@ Object.assign(process.env, {
   MEMBERS_RESEND_API_KEY: "re_isolated_test_key_no_network", MEMBERS_RESEND_FROM: "contato@apogee.community",
 });
 const mails = [];
+const mailKeys = [];
 let failMail = false;
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (address, options) => {
   assert.equal(address, "https://api.resend.com/emails", "nenhuma rede externa neste teste");
   mails.push(JSON.parse(options.body));
+  mailKeys.push(options.headers["Idempotency-Key"]);
   if (failMail) return Response.json({ error: "synthetic mail failure" }, { status: 503 });
   return Response.json({ id: `test-mail-${mails.length}` });
 };
@@ -92,6 +94,22 @@ function fixture(name, userId = null, email = "buyer@example.test", paymentLink 
     amount: 4900, amount_received: 4900, currency: "brl", latest_charge: { id: `ch_${name}`, paid: true, captured: true, amount_refunded: 0, disputed: false } });
   items.set(session.id, [{ id: `li_${name}`, quantity: 1, amount_subtotal: 4900, amount_total: 4900, price: price() }]);
   return session;
+}
+function courseFixture(name, email) {
+  const session = fixture(name, null, email, true);
+  Object.assign(session, { payment_link: "plink_course", amount_total: 13700, amount_subtotal: 13700,
+    automatic_tax: { enabled: false } });
+  const intent = intents.get(session.payment_intent);
+  Object.assign(intent, { amount: 13700, amount_received: 13700 });
+  Object.assign(intent.latest_charge, { amount_captured: 13700, livemode: false, currency: "brl" });
+  items.set(session.id, [{ quantity: 1, amount_subtotal: 13700, amount_total: 13700,
+    price: { ...price(), id: "price_course", product: "prod_course", unit_amount: 13700 } }]);
+  return session;
+}
+function courseEvent(session, type) {
+  const input = event(session, type);
+  if (input.type.startsWith("checkout.")) input.data.object.payment_link = session.payment_link;
+  return input;
 }
 let db;
 const load = opportunityLoader({
@@ -191,18 +209,19 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       assert.equal((await radarAccess(login.user.id, false)).active, true);
     });
 
+    const actionLoad = opportunityLoader({
+      "@/lib/members/auth": { getAuth: () => auth },
+      "./db": { getDb: () => db, getSql: () => sql },
+      "@/lib/members/db": { getDb: () => db, getSql: () => sql },
+      "@/lib/members/dal": { clientIp: async () => "isolated-action" },
+      "@/lib/members/forum": {},
+      "next/headers": { headers: async () => new Headers({ Origin: origin }) },
+      "next/cache": { revalidatePath() {} },
+      "next/navigation": { RedirectType: { replace: "replace" }, redirect: path => { throw new Error(`REDIRECT:${path}`); } },
+    });
+
     await t.test("Server Action de cadastro também envia e leva o comprador à orientação", async () => {
       await deliver(event(fixture("action_signup", null, "actionbuyer@example.test", true)));
-      const actionLoad = opportunityLoader({
-        "@/lib/members/auth": { getAuth: () => auth },
-        "./db": { getDb: () => db, getSql: () => sql },
-        "@/lib/members/db": { getDb: () => db, getSql: () => sql },
-        "@/lib/members/dal": { clientIp: async () => "isolated-action" },
-        "@/lib/members/forum": {},
-        "next/headers": { headers: async () => new Headers({ Origin: origin }) },
-        "next/cache": { revalidatePath() {} },
-        "next/navigation": { RedirectType: { replace: "replace" }, redirect: path => { throw new Error(`REDIRECT:${path}`); } },
-      });
       const form = new FormData();
       for (const [key, value] of Object.entries({ adultDeclared: "on", name: "Comprador Teste", username: "actionbuyer", email: "actionbuyer@example.test", password: "Synthetic-password-123!", next: "/membros" })) form.set(key, value);
       const before = mails.length;
@@ -448,6 +467,194 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       await sql`drop table radar_free_opportunity`;
       await sql`drop table store_drop_signup`;
       await sql`delete from drizzle.__drizzle_migrations where created_at in (${journal.entries[6].when}, ${journal.entries[7].when})`;
+    });
+    const { courseAccess, COURSE_PATH } = load("lib/billing/course-store.ts");
+    await t.test("curso fechado ignora eventos sem depender da nova tabela", async () => {
+      const count = mails.length;
+      const session = courseFixture("closed", "closed@example.test");
+      assert.equal((await deliver(courseEvent(session))).status, 200);
+      assert.equal(await courseAccess(buyer.id), "inactive");
+      assert.equal(mails.length, count);
+    });
+
+    await sql.unsafe(await readFile(new URL("../drizzle/0023_course_purchase.sql", import.meta.url), "utf8"));
+    Object.assign(process.env, { STRIPE_GROK_PAYMENT_LINK_ID: "plink_course", STRIPE_GROK_PRODUCT_ID: "prod_course",
+      STRIPE_GROK_PRICE_ID: "price_course" });
+
+    await t.test("curso exige assinatura, conta, link, moeda, quantidade, preço, produto e captura corretos", async () => {
+      const count = mails.length;
+      const session = courseFixture("invalid", "invalid@example.test");
+      assert.equal((await deliver(courseEvent(session), "invalid")).status, 400);
+      await deliver({ ...courseEvent(session), account: "acct_other" });
+      await deliver({ ...courseEvent(session), livemode: true });
+      const item = items.get(session.id)[0];
+      const charge = intents.get(session.payment_intent).latest_charge;
+      for (const [target, key, value] of [
+        [session, "payment_link", "plink_other"], [session, "payment_status", "unpaid"],
+        [session, "currency", "usd"], [session, "amount_total", 9700], [session.automatic_tax, "enabled", true],
+        [item.price, "id", "price_other"], [item.price, "product", "prod_other"], [item, "quantity", 2],
+        [item.price, "type", "recurring"], [charge, "captured", false], [charge, "amount_captured", 9700],
+      ]) {
+        const before = target[key];
+        target[key] = value;
+        assert.equal((await deliver(courseEvent(session))).status, 200, key);
+        target[key] = before;
+      }
+      assert.equal((await sql`select * from course_purchase`).length, 0);
+      assert.equal(mails.length, count);
+    });
+
+    await t.test("curso pago antes do cadastro envia um aviso e exige a conta com e-mail confirmado", async () => {
+      const session = courseFixture("async", " Student@example.test ");
+      const count = mails.length;
+      session.payment_status = "unpaid";
+      await deliver(courseEvent(session));
+      assert.equal(mails.length, count);
+      session.payment_status = "paid";
+      const input = courseEvent(session, "checkout.session.async_payment_succeeded");
+      const results = await Promise.all([deliver(input), deliver(input), deliver(courseEvent(session))]);
+      assert.ok(results.every(response => response.status === 200));
+      assert.equal(mails.length, count + 1);
+      const message = mails.at(-1);
+      assert.deepEqual(message.to, ["student@example.test"]);
+      assert.match(message.text, /R\$ 137,00/);
+      assert.ok(message.text.includes(origin + COURSE_PATH));
+      assert.ok(message.text.includes(`/membros/cadastro?next=${encodeURIComponent(COURSE_PATH)}`));
+      assert.ok(!message.text.includes(session.id));
+      assert.equal((await sql`select * from course_purchase where mail_accepted_at is not null`).length, 1);
+      const owner = await signup("student@example.test", "coursebuyer");
+      assert.equal(await courseAccess(owner.id), "verify");
+      assert.equal((await sql`select user_id from course_purchase`)[0].user_id, null);
+      assert.equal(mails.length, count + 2);
+      const confirmation = mails.at(-1);
+      assert.match(confirmation.subject, /Confirme seu e-mail para acessar o curso/);
+      const url = new URL(confirmation.text.match(/http:\/\/localhost:35441\/api\/auth\/verify-email\?\S+/)[0]);
+      assert.equal(url.searchParams.get("callbackURL"), origin + COURSE_PATH);
+      assert.equal((await auth.handler(new Request(url, { headers: { cookie: owner.cookie } }))).status, 302);
+      assert.equal(await courseAccess(owner.id), "granted");
+      assert.equal((await radarAccess(owner.id, false)).active, false);
+      await sql`update "user" set email_verified = true where id = ${other.id}`;
+      assert.equal(await courseAccess(other.id), "missing");
+      await sql`update "user" set blocked = true where id = ${owner.id}`;
+      assert.equal(await courseAccess(owner.id), "missing");
+      await sql`update "user" set blocked = false where id = ${owner.id}`;
+      const charge = intents.get(session.payment_intent).latest_charge;
+      charge.disputed = true;
+      disputes.set(session.payment_intent, [{ status: "under_review" }]);
+      await deliver(courseEvent(session, "charge.dispute.created"));
+      assert.equal(await courseAccess(owner.id), "missing");
+      disputes.set(session.payment_intent, [{ status: "won" }]);
+      await deliver(courseEvent(session, "charge.dispute.closed"));
+      assert.equal(await courseAccess(owner.id), "granted");
+      charge.amount_refunded = 13700;
+      await deliver(courseEvent(session, "charge.refunded"));
+      await deliver(input);
+      assert.equal(await courseAccess(owner.id), "missing");
+      assert.equal(mails.length, count + 2);
+    });
+
+    await t.test("conta já criada recebe confirmação da compra e link de verificação no mesmo e-mail", async () => {
+      const owner = await signup("existingcourse@example.test", "existingcourse");
+      const input = courseEvent(courseFixture("existingcourse", owner.email));
+      const count = mails.length;
+      assert.equal((await deliver(input)).status, 200);
+      assert.equal((await deliver(input)).status, 200);
+      assert.equal(mails.length, count + 1);
+      const message = mails.at(-1);
+      assert.deepEqual(message.to, [owner.email]);
+      assert.match(message.subject, /Compra confirmada/);
+      assert.doesNotMatch(message.text, /membros\/cadastro/);
+      const link = new URL(message.text.match(/http:\/\/localhost:35441\/api\/auth\/verify-email\?\S+/)[0]);
+      assert.equal(link.searchParams.get("callbackURL"), origin + COURSE_PATH);
+      assert.equal(await courseAccess(owner.id), "verify");
+      const result = await auth.handler(new Request(link, { headers: { cookie: owner.cookie } }));
+      assert.equal(result.status, 302);
+      assert.equal(result.headers.get("location"), origin + COURSE_PATH);
+      assert.equal(await courseAccess(owner.id), "granted");
+      assert.equal((await radarAccess(owner.id, false)).active, false);
+    });
+
+    await t.test("resposta perdida do provedor preserva o comprovante mesmo após o aluno validar o link", async () => {
+      const owner = await signup("receiptlost@example.test", "receiptlost");
+      const session = courseFixture("receiptlost", owner.email);
+      const input = courseEvent(session);
+      const receipt = async () => (await sql`select pending_receipt_encrypted, mail_accepted_at
+        from course_purchase where session_id = ${session.id}`)[0];
+      failMail = true;
+      try { assert.equal((await deliver(input)).status, 503); }
+      finally { failMail = false; }
+      const first = mails.at(-1);
+      const key = mailKeys.at(-1);
+      const before = await receipt();
+      assert.ok(before.pending_receipt_encrypted);
+      assert.equal(before.mail_accepted_at, null);
+      assert.doesNotMatch(before.pending_receipt_encrypted, /token=|verify-email|receiptlost|Compra confirmada/);
+      const link = first.text.split("\n").find(line => line.startsWith(origin + "/api/auth/verify-email"));
+      assert.ok(link);
+      assert.equal((await auth.handler(new Request(link, { headers: { cookie: owner.cookie } }))).status, 302);
+      assert.equal(await courseAccess(owner.id), "granted");
+      const count = mails.length;
+      const responses = await Promise.all([deliver(input), deliver(input)]);
+      assert.ok(responses.every(result => result.status === 200));
+      assert.equal(mails.length, count + 1);
+      assert.equal(mailKeys.at(-1), key);
+      assert.deepEqual(mails.at(-1), first);
+      const after = await receipt();
+      assert.ok(after.mail_accepted_at);
+      assert.equal(after.pending_receipt_encrypted, null);
+    });
+
+    await t.test("estorno antes da confirmação do envio cancela o comprovante pendente", async () => {
+      const session = courseFixture("refundpending", "refundpending@example.test");
+      const input = courseEvent(session);
+      failMail = true;
+      try { assert.equal((await deliver(input)).status, 503); }
+      finally { failMail = false; }
+      const sent = mails.length;
+      intents.get(session.payment_intent).latest_charge.amount_refunded = 13700;
+      assert.equal((await deliver(courseEvent(session, "charge.refunded"))).status, 200);
+      assert.equal((await deliver(input)).status, 200);
+      const [row] = await sql`select status, pending_receipt_encrypted, mail_accepted_at
+        from course_purchase where session_id = ${session.id}`;
+      assert.equal(row.status, "refunded");
+      assert.equal(row.pending_receipt_encrypted, null);
+      assert.equal(row.mail_accepted_at, null);
+      assert.equal(mails.length, sent);
+    });
+
+    await t.test("cadastro pelo curso mantém o destino se o aluno também comprou o Radar", async () => {
+      const email = "bothcourses@example.test";
+      await deliver(event(fixture("bothradar", null, email, true)));
+      await deliver(courseEvent(courseFixture("bothcourses", email)));
+      const form = new FormData();
+      for (const [key, value] of Object.entries({ adultDeclared: "on", name: "Pessoa Teste", username: "bothcourses",
+        email, password: "Synthetic-password-123!", next: COURSE_PATH })) form.set(key, value);
+      const before = mails.length;
+      await assert.rejects(actionLoad("app/membros/actions.ts").signUp({}, form), error => error.message === `REDIRECT:${COURSE_PATH}`);
+      assert.equal(mails.length, before + 1);
+      const link = new URL(mails.at(-1).text.match(/http:\/\/localhost:35441\/api\/auth\/verify-email\?\S+/)[0]);
+      assert.equal(link.searchParams.get("callbackURL"), origin + COURSE_PATH);
+      assert.equal((await auth.handler(new Request(link))).status, 302);
+      const [owner] = await sql`select id from "user" where email = ${email}`;
+      assert.equal(await courseAccess(owner.id), "granted");
+      assert.equal((await radarAccess(owner.id, false)).active, true);
+    });
+
+    await t.test("falha no e-mail do curso preserva o direito e permite reentrega com a mesma chave", async () => {
+      const input = courseEvent(courseFixture("sendfail", other.email));
+      failMail = true;
+      try { assert.equal((await deliver(input)).status, 503); }
+      finally { failMail = false; }
+      assert.equal(await courseAccess(other.id), "granted");
+      const key = mailKeys.at(-1);
+      assert.match(key, /^members-course-cs_test_sendfail$/);
+      assert.equal((await deliver(input)).status, 200);
+      assert.equal(mailKeys.at(-1), key);
+      assert.doesNotMatch(mails.at(-1).text, /verify-email|membros\/cadastro/);
+      assert.ok(mails.at(-1).text.includes(origin + COURSE_PATH));
+      const count = mails.length;
+      await deliver(input);
+      assert.equal(mails.length, count);
     });
   } finally {
     globalThis.fetch = originalFetch;
