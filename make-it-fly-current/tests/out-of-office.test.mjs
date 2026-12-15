@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
+
+const folder="lib/eventos/out-of-office/";
+test("Out of Office • official ticket, backup link and São Paulo time boundaries", t => {
+  const load = opportunityLoader({
+    "@/components/site/editorial-page-shell": { EditorialPageShell: ({children}) => children },
+    "next/image": { __esModule: true, default: () => null },
+  });
+  const { SCHEDULE } = load(folder + "event.ts");
+  const route = load("app/eventos/out-of-office/page.tsx");
+  const clock = t.mock.method(Date, "now", () => Date.parse("2026-12-18T12:59:59Z"));
+  const render = () => renderToStaticMarkup(route.default());
+  const page = render();
+  assert.match(page, /<iframe src="https:\/\/luma\.com\/embed\/event\/evt-GkylbW6hhUb6EF1\/simple"/);
+  assert.match(page, /allow="fullscreen; payment"/);
+  assert.match(page, /href="https:\/\/luma\.com\/nxiqtlnj"/);
+  assert.doesNotMatch(page, /<form|<input|pré-inscrição|17\/12|100 vagas|R\$/i);
+  assert.deepEqual(SCHEDULE.map(x => x[0]), ["10h","10h20","11h10","11h40","13h45","16h","16h30"]);
+  assert.match(page, /Pix ou cartão/);
+  assert.match(page, /Grok Bot &amp; Cowork/);
+  assert.match(page, /20% de desconto/);
+  clock.mock.mockImplementation(() => Date.parse("2026-12-18T13:00:00Z"));
+  const underway = render();
+  assert.doesNotMatch(underway, /<iframe|Pix ou cartão/);
+  assert.match(underway, /Vendas do workshop encerradas/);
+  assert.match(underway, /href="#programacao"/);
+  clock.mock.mockImplementation(() => Date.parse("2026-12-19T01:00:00Z"));
+  assert.match(render(), /Evento encerrado/);
+});
+
+test("Out of Office • home preserves Codex and switches the workshop link at the sales deadline", t => {
+  const load = opportunityLoader({
+    "@/lib/deliverables/education-tracks": { educationTracks: { implementacao: {} } },
+    "better-auth/cookies": {}, "next/headers": {},
+    "next/link": { __esModule: true, default: ({href, children}) => createElement("a", { href }, children) },
+    "next/image": { __esModule: true, default: () => null },
+    "@/components/site/site-header": {}, "@/components/site/site-footer": {},
+    "@/components/site/mcp-connect-link": {}, "@/components/site/red-bull-support": {},
+    "@/lib/store/products": {}, "@/lib/members/dal": {},
+    "./collection-carousel": {}, "./creation/creation-scene": {},
+  });
+  const { HomeEvents } = load("components/home/editorial-home.tsx");
+  const clock = t.mock.method(Date, "now", () => Date.parse("2026-12-15T15:00:00Z"));
+  const render = () => renderToStaticMarkup(HomeEvents());
+  assert.match(render(), /href="\/eventos\/out-of-office">Ver programação e ingresso/);
+  assert.match(render(), /href="\/evento-openai">Conhecer o evento/);
+  assert.equal(render().match(/<article/g).length, 2);
+  clock.mock.mockImplementation(() => Date.parse("2026-12-18T13:00:00Z"));
+  assert.doesNotMatch(render(), /e ingresso/);
+  assert.match(render(), /Out of Office/);
+  clock.mock.mockImplementation(() => Date.parse("2026-12-19T01:00:00Z"));
+  assert.doesNotMatch(render(), /Out of Office/);
+  assert.match(render(), /Codex Community/);
+});
+
+test("Out of Office • member listing uses the public ticket and preserves Codex media", async t => {
+  const load = opportunityLoader({
+    "@/components/members/member-page-hero": { MemberPageHero: () => null },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "@/lib/members/dal": { requireSignedInMember: async path => {
+      assert.equal(path, "/membros/eventos");
+      return { id: "test-member" };
+    } },
+  });
+  const route = load("app/membros/eventos/page.tsx");
+  const clock = t.mock.method(Date, "now", () => Date.parse("2026-12-15T15:00:00Z"));
+  const render = async () => renderToStaticMarkup(await route.default());
+  assert.match(await render(), /href="\/eventos\/out-of-office"[^>]*>Ver ingresso/);
+  clock.mock.mockImplementation(() => Date.parse("2026-12-18T13:00:00Z"));
+  assert.match(await render(), /href="\/eventos\/out-of-office"[^>]*>Ver programação/);
+  clock.mock.mockImplementation(() => Date.parse("2026-12-19T01:00:00Z"));
+  const after = await render();
+  assert.doesNotMatch(after, /out-of-office/);
+  assert.match(after, /workshop-codex-community-florianopolis/);
+});

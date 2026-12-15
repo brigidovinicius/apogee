@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { McpConnectionStrip } from "@/components/site/mcp-connect-link";
 import { RedBullSupport } from "@/components/site/red-bull-support";
+import { PATH as eventPath, START, eventTiming } from "@/lib/eventos/out-of-office/event";
 import { products } from "@/lib/store/products";
 import { getCurrentMember } from "@/lib/members/dal";
 import { BenefitsCarousel, CollectionCarousel } from "./collection-carousel";
@@ -48,6 +49,41 @@ const memberBenefitCards = [
     imageAlt: "HostGator. Até 83% de desconto em hospedagem conforme o plano e o ciclo contratados.",
   },
 ];
+
+export function HomeEvents() {
+  const { open, past } = eventTiming();
+  const events = [
+    ...(!past ? [{
+      href: eventPath,
+      label: <time dateTime={START}>18 de dezembro · 10h às 22h</time>,
+      title: "Out of Office",
+      description: "Workshop de agentes de IA, coworking e Sunset Party no Portofino, em Florianópolis.",
+      action: open ? "Ver programação e ingresso" : "Ver programação",
+    }] : []),
+    {
+      href: "/evento-openai",
+      label: "Evento gratuito",
+      title: "Codex Community",
+      description: "Um encontro para colocar a inteligência artificial em prática.",
+      action: "Conhecer o evento",
+    },
+  ];
+  return (
+    <section className={styles.experienceSection} data-home-scene="evento" aria-label="Eventos da Apogee">
+      {events.map(event => (
+        <article key={event.href} className={styles.experience}>
+          <Image className={styles.eventArt} src="/brand/apogee-star.svg" alt="" width={703} height={870} sizes="100px" />
+          <div>
+            <p>{event.label}</p>
+            <h2>{event.title}</h2>
+            <p>{event.description}</p>
+            <Link href={event.href} prefetch={false} aria-label={`${event.action} · ${event.title}`}>{event.action}</Link>
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
 
 export async function EditorialHome() {
   const hasSessionCookie = Boolean(getSessionCookie(await headers()));
@@ -138,15 +174,7 @@ export async function EditorialHome() {
         })}
       </CollectionCarousel>
 
-      <section className={styles.experienceSection} data-home-scene="evento" aria-labelledby="home-experience-title">
-        <div className={styles.experience}>
-          <Image className={styles.eventArt} src="/brand/apogee-star.svg" alt="" width={703} height={870} sizes="100px" />
-          <div><p>Evento gratuito</p><h2 id="home-experience-title">Codex Community</h2>
-            <p>Um encontro para colocar a inteligência artificial em prática.</p>
-            <Link href="/evento-openai" prefetch={false}>Conhecer o evento</Link>
-          </div>
-        </div>
-      </section>
+      <HomeEvents />
     </main>
     <div className={styles.footerScene} data-home-scene="rodape"><SiteFooter /></div>
   </div>;

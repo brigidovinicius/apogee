@@ -1,3 +1,4 @@
+import { PATH as eventPath } from "@/lib/eventos/out-of-office/event";
 import { areaForPath } from "./design-scope.mjs";
 import { AreaIcon } from "./area-icon";
 import Image from "next/image";
@@ -6,7 +7,7 @@ import { SiteMobileNavigation } from "./site-mobile-navigation";
 import { AccountMenu, CommunityEntryLink, MemberBrandLink } from "@/components/members/account-menu";
 import styles from "./site-shell.module.css";
 
-type SiteSection = "home" | "opportunities" | "members" | "blog" | "gallery" | "store" | "community" | "benefits";
+type SiteSection = "home" | "opportunities" | "members" | "blog" | "gallery" | "store" | "community" | "benefits" | "out-of-office";
 type SiteNavItem = { href: string; label: string; section?: SiteSection; area?: string };
 
 type SiteHeaderProps = {
@@ -26,6 +27,7 @@ const navigation: readonly SiteNavItem[] = [
 ];
 
 const explore: readonly SiteNavItem[] = [
+  { href: eventPath, label: "Out of Office", area: "eventos", section: "out-of-office" },
   { href: "/blog", label: "Blog", section: "blog" },
   { href: "/comunidade#participar", label: "Eventos", area: "eventos" },
   { href: "/galeria", label: "Galeria Make It Fly", section: "gallery" },

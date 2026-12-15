@@ -37,7 +37,7 @@ export function SiteFooter({ editorial = false, description = "Comunidade e expe
                 <li><Link href="/blog" prefetch={false}>Blog</Link></li>
                 <li><Link href="/galeria" prefetch={false}>Galeria Make It Fly</Link></li>
                 <li><Link href="/loja" prefetch={false}>Loja</Link></li>
-                <li><Link href="/evento-openai" prefetch={false}>Evento gratuito</Link></li>
+                <li><Link href="/evento-openai" prefetch={false}>Codex Community</Link></li>
               </ul>
             </div>
             <div className={styles.group}>

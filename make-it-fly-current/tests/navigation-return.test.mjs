@@ -180,12 +180,12 @@ test("shared navigation marks only a defined current section and preserves the c
   const tree = SiteHeader({ memberHref });
   const entries = nodes(tree, node => node.type?.name === "CommunityEntryLink");
   assert.deepEqual(entries.map(node => node.props.href), [memberHref]);
-  const exploreDestinations = ["/blog", "/comunidade#participar", "/galeria", "/loja"];
+  const exploreDestinations = ["/eventos/out-of-office", "/blog", "/comunidade#participar", "/galeria", "/loja"];
   const menus = nodes(tree, node => node.type === "MobileNavigation");
   assert.equal(menus.length, 2);
   for (const menu of menus) {
     const entries = nodes(menu, node => node.type === "Link").map(node => node.props.href);
-    assert.deepEqual(entries.slice(-4), exploreDestinations);
+    assert.deepEqual(entries.slice(-exploreDestinations.length), exploreDestinations);
   }
   assert.equal(nodes(tree, node => node.type === "Link" && node.props["aria-current"] === "page").length, 0);
   for (const adaptive of [false, true]) {
