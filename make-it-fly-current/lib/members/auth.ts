@@ -14,6 +14,7 @@ import { enforceMemberAuthAbuse } from "./auth-abuse";
 import { memberIpHeaders } from "./client-ip";
 import { billingConfig, RADAR_ACCESS_PATH, radarBillingEnabled } from "@/lib/billing/config";
 import { radarPurchaseNeedsVerification } from "@/lib/billing/store";
+import { COURSE_PATH, courseNeedsVerification } from "@/lib/billing/course-store";
 import { supervisedRegistrationEnabled } from "./protection";
 import { PASSWORD_RESET_EXPIRES_IN } from "./password-recovery";
 import { oauthProvider } from "@better-auth/oauth-provider";
@@ -70,6 +71,14 @@ function createAuth() {
       sendVerificationEmail: async ({ user, url }) => {
         const target = new URL(url);
         if (target.origin !== applicationOrigin()) throw new Error("Origem inválida.");
+        const callback = target.searchParams.get("callbackURL");
+        if (callback === COURSE_PATH || callback === `${target.origin}${COURSE_PATH}`) {
+          return sendMemberMail({
+            to: user.email,
+            subject: "Confirme seu e-mail para acessar o curso da Apogee",
+            text: `Abra o link abaixo para confirmar seu e-mail e acessar a página do curso “Sua equipe de funcionários IA”.\n\n${target.href}\n\nO link vale por uma hora. Se precisar entrar na Apogee, use o mesmo e-mail da compra. Se não solicitou a confirmação, ignore esta mensagem.`,
+          });
+        }
         await sendMemberMail({ to: user.email, subject: "Confirme seu e-mail na Apogee",
           text: `Confirme o controle do seu e-mail: ${target.href}\n\nSe você já comprou o Radar com este e-mail, confirme para liberar automaticamente seu acesso vitalício. Depois, volte à Apogee para continuar. A verificação não concede papel administrativo.` });
       },
@@ -82,18 +91,19 @@ function createAuth() {
       after: createAuthMiddleware(async (ctx): Promise<void> => {
         // Cobre o formulário (Server Action) e a API. Só o cadastro concluído
         // de quem tem compra paga pendente recebe este envio automático.
-        if (ctx.path !== "/sign-up/email" || !radarBillingEnabled()) return;
+        if (ctx.path !== "/sign-up/email") return;
         const user = ctx.context.newSession?.user;
         if (!user || user.emailVerified) return;
         try {
-          if (!(await radarPurchaseNeedsVerification(user.id, billingConfig().livemode))) return;
+          const radar = radarBillingEnabled() && await radarPurchaseNeedsVerification(user.id, billingConfig().livemode);
+          if (!radar && !(await courseNeedsVerification(user.id))) return;
           await getAuth().api.sendVerificationEmail({ body: {
-            email: user.email, callbackURL: `${applicationOrigin()}${RADAR_ACCESS_PATH}`,
+            email: user.email, callbackURL: `${applicationOrigin()}${radar ? RADAR_ACCESS_PATH : COURSE_PATH}`,
           } });
         } catch {
           // A conta já existe: não informar falha no cadastro nem expor dados.
           // O comprador pode entrar e solicitar o reenvio na página de acesso.
-          console.error("[membros] confirmação automática do Radar indisponível; reenvio disponível");
+          console.error("[membros] confirmação automática indisponível. Reenvio disponível.");
         }
       }),
     },

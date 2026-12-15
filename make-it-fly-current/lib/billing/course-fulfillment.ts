@@ -1,0 +1,83 @@
+import "server-only";
+import type Stripe from "stripe";
+import { AI_TEAM_PRICE_CENTS as amount } from "@/content/products";
+import { applicationOrigin, sendMemberMail } from "@/lib/members/mail";
+import { emailSchema } from "@/lib/members/validation";
+import { COURSE_PATH, courseConfig, notifyCourseBuyer, recordCoursePayment, type CourseConfig } from "./course-store";
+
+function id(value: string | { id: string } | null | undefined) {
+  return typeof value === "string" ? value : value?.id;
+}
+
+async function readPayment(stripe: Stripe, sessionId: string, config: CourseConfig) {
+  const session = await stripe.checkout.sessions.retrieve(sessionId);
+  if (session.id !== sessionId || session.mode !== "payment" || session.status !== "complete" ||
+      session.payment_status !== "paid" || session.livemode !== config.livemode ||
+      id(session.payment_link) !== config.link || session.currency !== "brl" ||
+      session.amount_subtotal !== amount || session.amount_total !== amount ||
+      session.automatic_tax?.enabled || session.total_details?.amount_tax) return null;
+
+  const items = await stripe.checkout.sessions.listLineItems(sessionId, { limit: 2 });
+  const item = items.data[0];
+  if (items.has_more || items.data.length !== 1 || item.quantity !== 1 ||
+      item.amount_subtotal !== amount || item.amount_total !== amount ||
+      item.price?.id !== config.price || id(item.price.product) !== config.product ||
+      item.price.type !== "one_time" || item.price.unit_amount !== amount ||
+      item.price.livemode !== config.livemode || item.price.currency !== "brl") return null;
+
+  const intentId = id(session.payment_intent);
+  if (!intentId) return null;
+  const intent = await stripe.paymentIntents.retrieve(intentId, { expand: ["latest_charge"] });
+  const charge = intent.latest_charge;
+  if (intent.id !== intentId || intent.status !== "succeeded" || intent.amount_received !== amount ||
+      intent.livemode !== config.livemode || intent.currency !== "brl" || intent.amount !== amount ||
+      !charge || typeof charge === "string" || !charge.paid || !charge.captured ||
+      charge.amount_captured !== amount || charge.livemode !== config.livemode || charge.currency !== "brl") return null;
+
+  const email = emailSchema.parse(session.customer_details?.email);
+  let status: "paid" | "refunded" | "disputed" = "paid";
+  if (charge.refunded || charge.amount_refunded >= amount) {
+    status = "refunded";
+  } else if (charge.disputed) {
+    const disputes = await stripe.disputes.list({ payment_intent: intentId, limit: 100 });
+    if (disputes.has_more || !disputes.data.length || disputes.data.some(d => d.status !== "won")) status = "disputed";
+  }
+  return { intent: intentId, email, status };
+}
+
+async function sendAccess(to: string, session: string) {
+  const origin = applicationOrigin();
+  const path = new URL(COURSE_PATH, origin);
+  const signup = new URL("/membros/cadastro", origin);
+  signup.searchParams.set("next", COURSE_PATH);
+  await sendMemberMail({
+    to, key: `course-${session}`, subject: "Compra confirmada · Sua equipe de funcionários IA",
+    text: [
+      "Recebemos seu pagamento único de R$ 97,00 pelo curso Sua equipe de funcionários IA, da Apogee.",
+      `Para validar a compra e acessar o curso, entre com o e-mail usado no pagamento.\n${path.href}`,
+      `Se ainda não tem conta, crie uma com este mesmo e-mail.\n${signup.href}`,
+      "Ao criar sua conta, confirme o e-mail pelo link que enviaremos. Se precisar de outro link, solicite a confirmação na página do curso.",
+      "Você também pode voltar ao curso pela área de membros. Para pedir ajuda, escreva para contato@apogee.community.",
+    ].join("\n\n"),
+  });
+}
+
+export async function fulfillCourseEvent(stripe: Stripe, event: Stripe.Event) {
+  const config = courseConfig();
+  if (!config || event.account || event.livemode !== config.livemode) return;
+  let sessionId: string;
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
+    const session = event.data.object;
+    if (id(session.payment_link) !== config.link) return;
+    sessionId = session.id;
+  } else if (event.type === "charge.refunded" || event.type === "charge.dispute.created" ||
+      event.type === "charge.dispute.closed") {
+    const intent = id(event.data.object.payment_intent);
+    if (!intent) return;
+    const result = await stripe.checkout.sessions.list({ payment_intent: intent, limit: 2 });
+    if (result.has_more || result.data.length !== 1 || id(result.data[0].payment_link) !== config.link) return;
+    sessionId = result.data[0].id;
+  } else return;
+  const notify = await recordCoursePayment(sessionId, config, () => readPayment(stripe, sessionId, config));
+  if (notify) await notifyCourseBuyer(sessionId, email => sendAccess(email, sessionId));
+}

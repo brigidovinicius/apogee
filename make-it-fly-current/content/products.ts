@@ -58,8 +58,9 @@ export function productTitle({ text, emphasis }: ProductTitle) {
 
 // Keep checkout unset until the lessons and fulfillment have been verified.
 export const AI_TEAM_PRICE_CENTS = 9700;
+export const AI_TEAM_SLUG = "sua-equipe-de-funcionarios-ia";
 const aiTeam: Product = {
-  slug: "sua-equipe-de-funcionarios-ia",
+  slug: AI_TEAM_SLUG,
   title: { text: "Sua equipe de", emphasis: "funcionários IA" },
   category: "Curso online",
   subject: "Grok Bot",
@@ -101,7 +102,7 @@ const aiTeam: Product = {
     { icon: "monitor", label: "Formato", value: "100% online" },
     { icon: "layers", label: "Conteúdo", value: "4 módulos" },
     { icon: "level", label: "Nível", value: "Iniciante" },
-    { icon: "payment", label: "Pagamento", value: "Pagamento único" },
+    { icon: "payment", label: "Compra única", value: (AI_TEAM_PRICE_CENTS / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) },
   ],
   about: {
     label: "Sobre o curso",

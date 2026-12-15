@@ -25,7 +25,26 @@ Em `demo.team`, descreva as três funções. Cada bot tem nome (`name`), saudaç
 
 O campo `offer.announcedPriceInCents` permite comunicar o preço com as vendas fechadas. Sem `offer.checkout`, o botão de interesse prepara uma mensagem no aplicativo de e-mail do visitante para `contato@apogee.community`. O visitante decide se vai enviá-la. A página não guarda contatos.
 
-Para vender, informe em `offer.checkout` o valor inteiro em centavos no campo `priceInCents` e o link HTTPS de pagamento único no campo `url`. Confira se o valor, o produto e as condições de entrega correspondem ao checkout. A página encaminha o comprador ao provedor. A confirmação do pagamento e a entrega do produto dependem da operação configurada com o provedor. Não há alteração na assinatura da comunidade nem nos direitos do Radar.
+Para outros produtos, `offer.checkout` recebe o preço em centavos em `priceInCents` e o endereço HTTPS de pagamento único em `url`. Cada produto precisa de seu próprio processo de entrega. A integração abaixo atende somente ao curso de Grok Bot.
+
+## Curso de Grok Bot
+
+A página pública é `https://www.apogee.community/produtos/sua-equipe-de-funcionarios-ia`. A área do aluno fica em `/membros/cursos/sua-equipe-de-funcionarios-ia`. Sem `STRIPE_GROK_PAYMENT_LINK_ID`, a área protegida fica indisponível e a integração ignora eventos sem consultar a tabela nova. Isso permite publicar a página de interesse separadamente.
+
+### Preparação para a abertura
+
+1. Manter a oferta sem checkout e sem link de pagamento ativo até a entrega das aulas. Antes de abrir, incluir o material na área protegida e verificar o direito de acesso no servidor a cada aula e arquivo. Guardar material pago fora de `public/`.
+2. Conferir o catálogo Stripe da Apogee antes de cadastrar o produto para evitar duplicatas. Usar “Sua equipe de funcionários IA”, preço único de 9700 centavos em BRL, sem Stripe Tax. O cadastro do produto por si só não abre as vendas.
+3. Com autorização para o banco de destino, conferir o histórico Drizzle até `0022` e aplicar a migração aditiva `0023_course_purchase.sql` pelo fluxo de migrações. O deploy da página não executa migrações.
+4. Testar primeiro em ambiente isolado. Configurar `STRIPE_GROK_PRODUCT_ID`, `STRIPE_GROK_PRICE_ID` e `STRIPE_GROK_PAYMENT_LINK_ID` no mesmo modo da chave Stripe. O link deve vender uma unidade pelo valor exato em reais, sem conversão, descontos ou imposto automático. Conferir `BETTER_AUTH_URL` e o envio transacional de membros pelo Resend.
+5. Conferir a assinatura do webhook em `https://www.apogee.community/api/stripe/webhook` e os eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created` e `charge.dispute.closed`. Validar uma compra de teste, entrega do e-mail, cadastro, verificação e acesso às aulas.
+6. Quando a venda for liberada, associar o endereço do Payment Link testado ao campo `offer.checkout.url` e usar `AI_TEAM_PRICE_CENTS` em `priceInCents`. Para pausar vendas futuras, desativar o link na Stripe e remover o checkout da ficha. Manter os identificadores e o webhook para atender compradores e processar estornos.
+
+### Pagamento e acesso
+
+A Stripe confirma o pagamento por webhook assinado. O servidor consulta a sessão, o item e a captura na Stripe antes de registrar a compra. O e-mail de confirmação contém os caminhos de entrada e cadastro, sem identificar a sessão Stripe na URL. O vínculo exige uma conta sem bloqueio com o mesmo e-mail verificado. O aluno encontra o curso na área de membros sem adquirir direitos do Radar ou da Comunidade.
+
+Uma falha de e-mail preserva a compra e devolve erro à Stripe para permitir nova tentativa com a mesma chave de idempotência. `mail_accepted_at` registra a aceitação pelo provedor. Acompanhar falhas de entrega no Resend e webhooks pendentes na Stripe. O estorno integral ou uma disputa em aberto suspende o acesso. Uma disputa ganha pela Apogee permite o acesso se o pagamento continuar válido.
 
 ## Validação local em 14/12/2026
 
@@ -50,4 +69,8 @@ Não houve publicação, cobrança, envio de e-mail ou alteração de banco de d
 
 ### Preço e aviso de abertura
 
-O teste da oferta agora verifica o valor de R$ 97,00, o botão de aviso por e-mail e a ausência de checkout. Os testes locais descritos acima são anteriores a essa mudança. O ambiente de execução ficou indisponível durante a revisão do preço.
+Sobre a base `7c9e7db`, passaram os 830 testes de `npm test`, `npm run typegen`, `npm run typecheck`, `npm run build` e os sete testes de `node --test tests/product-sales.test.mjs`. O lint manteve apenas o aviso anterior da galeria. Os testes de integração `npm run test:billing` (23) e `npm run test:community-access` (15) usaram PostgreSQL 17 descartável, Stripe simulada e envio de e-mail interceptado.
+
+No servidor local do build, a página respondeu 200, a rota privada redirecionou ao login com destino preservado e o webhook sem assinatura respondeu 400. No Chromium, o preço e o caminho até o e-mail de interesse passaram em seis larguras entre 320 e 1440 pixels. A prévia e as conversas foram conferidas a 320 e 1440 pixels.
+
+Em 14/12/2026 a página pública ainda retornava 404. O alias SSH da VPS estava indisponível e o cadastro na Stripe aguardava permissão de escrita. Não houve mudança de banco em produção, ativação de checkout, cobrança ou e-mail real.

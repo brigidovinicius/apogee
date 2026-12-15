@@ -44,7 +44,7 @@ test("a página inclui conteúdo, prévia acessível e contato sem abrir cobran�
   for (const item of product.faq) assert.ok(html.includes(item.question));
   assert.match(html, /href="#oferta"/);
   assert.match(html, /href="mailto:contato@apogee\.community\?subject=[^"]*Sua%20equipe%20de%20funcion%C3%A1rios%20IA/);
-  assert.match(html, /R\$\s*97,00/);
+  assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 2);
   assert.match(html, /Quero ser avisado/);
   assert.match(html, /Inscrições fechadas/);
   assert.equal(product.offer.checkout, undefined);
@@ -95,4 +95,41 @@ test("o tema claro também funciona sem uma demonstração", () => {
   const html = renderToStaticMarkup(React.createElement(ProductSalesPage, { product: { ...product, demo: undefined } }));
   assert.doesNotMatch(html, /Demonstração dos bots|data-in-demo/);
   assert.match(html, /Referências do conteúdo/);
+});
+
+test("a área do curso exige sessão e só mostra o acesso após confirmação da compra", async () => {
+  const path = `/membros/cursos/${product.slug}`;
+  let state = "inactive";
+  const page = opportunityLoader({
+    "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "@/lib/members/dal": { requireSignedInMember: async next => {
+      assert.equal(next, path);
+      return { id: "student" };
+    } },
+    "@/lib/billing/course-store": {
+      COURSE_PATH: path, COURSE_SLUG: product.slug,
+      courseAccess: async id => {
+        assert.equal(id, "student");
+        if (state === "error") throw new Error("private detail");
+        return state;
+      },
+    },
+  })("app/membros/cursos/[slug]/page.tsx").default;
+  const render = async (slug = product.slug) => renderToStaticMarkup(await page({
+    ...route(slug), searchParams: Promise.resolve({ success: "true", session_id: "cs_fake" }),
+  }));
+  await assert.rejects(render(), /NOT_FOUND/);
+  for (const [value, expected] of [
+    ["verify", "Enviar link de confirmação"], ["missing", "Não encontramos uma compra ativa"],
+    ["error", "Não foi possível consultar seu acesso"],
+  ]) {
+    state = value;
+    const html = await render();
+    assert.ok(html.includes(expected));
+    assert.doesNotMatch(html, /Seu acesso está liberado|private detail|cs_fake/);
+  }
+  state = "granted";
+  await assert.rejects(render("outro-curso"), /NOT_FOUND/);
+  assert.match(await render(), /Seu acesso está liberado/);
 });

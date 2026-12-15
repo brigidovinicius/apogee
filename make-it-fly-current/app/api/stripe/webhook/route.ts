@@ -1,5 +1,6 @@
 import { communityProcessingRequired } from "@/lib/billing/community-config";
 import { fulfillCommunityEvent } from "@/lib/billing/community-fulfillment";
+import { fulfillCourseEvent } from "@/lib/billing/course-fulfillment";
 import { radarBillingEnabled } from "@/lib/billing/config";
 import { BillingError, webhookSecret } from "@/lib/billing/config";
 import { fulfillRadarEvent } from "@/lib/billing/fulfillment";
@@ -21,6 +22,7 @@ export async function POST(request: Request) {
     catch { throw new BillingError(400, "Assinatura inválida."); }
     if(communityProcessingRequired()) await fulfillCommunityEvent(event);
     if(radarBillingEnabled()) await fulfillRadarEvent(event);
+    await fulfillCourseEvent(stripe, event);
     return billingResponse({ received: true });
   } catch (error) { return billingFailure(error); }
 }

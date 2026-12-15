@@ -25,11 +25,13 @@ Object.assign(process.env, {
   MEMBERS_RESEND_API_KEY: "re_isolated_test_key_no_network", MEMBERS_RESEND_FROM: "contato@apogee.community",
 });
 const mails = [];
+const mailKeys = [];
 let failMail = false;
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (address, options) => {
   assert.equal(address, "https://api.resend.com/emails", "nenhuma rede externa neste teste");
   mails.push(JSON.parse(options.body));
+  mailKeys.push(options.headers["Idempotency-Key"]);
   if (failMail) return Response.json({ error: "synthetic mail failure" }, { status: 503 });
   return Response.json({ id: `test-mail-${mails.length}` });
 };
@@ -92,6 +94,22 @@ function fixture(name, userId = null, email = "buyer@example.test", paymentLink 
     amount: 4900, amount_received: 4900, currency: "brl", latest_charge: { id: `ch_${name}`, paid: true, captured: true, amount_refunded: 0, disputed: false } });
   items.set(session.id, [{ id: `li_${name}`, quantity: 1, amount_subtotal: 4900, amount_total: 4900, price: price() }]);
   return session;
+}
+function courseFixture(name, email) {
+  const session = fixture(name, null, email, true);
+  Object.assign(session, { payment_link: "plink_course", amount_total: 9700, amount_subtotal: 9700,
+    automatic_tax: { enabled: false } });
+  const intent = intents.get(session.payment_intent);
+  Object.assign(intent, { amount: 9700, amount_received: 9700 });
+  Object.assign(intent.latest_charge, { amount_captured: 9700, livemode: false, currency: "brl" });
+  items.set(session.id, [{ quantity: 1, amount_subtotal: 9700, amount_total: 9700,
+    price: { ...price(), id: "price_course", product: "prod_course", unit_amount: 9700 } }]);
+  return session;
+}
+function courseEvent(session, type) {
+  const input = event(session, type);
+  if (input.type.startsWith("checkout.")) input.data.object.payment_link = session.payment_link;
+  return input;
 }
 let db;
 const load = opportunityLoader({
@@ -448,6 +466,105 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       await sql`drop table radar_free_opportunity`;
       await sql`drop table store_drop_signup`;
       await sql`delete from drizzle.__drizzle_migrations where created_at in (${journal.entries[6].when}, ${journal.entries[7].when})`;
+    });
+    const { courseAccess, COURSE_PATH } = load("lib/billing/course-store.ts");
+    await t.test("curso fechado ignora eventos sem depender da nova tabela", async () => {
+      const count = mails.length;
+      const session = courseFixture("closed", "closed@example.test");
+      assert.equal((await deliver(courseEvent(session))).status, 200);
+      assert.equal(await courseAccess(buyer.id), "inactive");
+      assert.equal(mails.length, count);
+    });
+
+    await sql.unsafe(await readFile(new URL("../drizzle/0023_course_purchase.sql", import.meta.url), "utf8"));
+    Object.assign(process.env, { STRIPE_GROK_PAYMENT_LINK_ID: "plink_course", STRIPE_GROK_PRODUCT_ID: "prod_course",
+      STRIPE_GROK_PRICE_ID: "price_course" });
+
+    await t.test("curso exige assinatura, conta, link, moeda, quantidade, preço, produto e captura corretos", async () => {
+      const count = mails.length;
+      const session = courseFixture("invalid", "invalid@example.test");
+      assert.equal((await deliver(courseEvent(session), "invalid")).status, 400);
+      await deliver({ ...courseEvent(session), account: "acct_other" });
+      await deliver({ ...courseEvent(session), livemode: true });
+      const item = items.get(session.id)[0];
+      const charge = intents.get(session.payment_intent).latest_charge;
+      for (const [target, key, value] of [
+        [session, "payment_link", "plink_other"], [session, "payment_status", "unpaid"],
+        [session, "currency", "usd"], [session, "amount_total", 9600], [session.automatic_tax, "enabled", true],
+        [item.price, "id", "price_other"], [item.price, "product", "prod_other"], [item, "quantity", 2],
+        [item.price, "type", "recurring"], [charge, "captured", false], [charge, "amount_captured", 9600],
+      ]) {
+        const before = target[key];
+        target[key] = value;
+        assert.equal((await deliver(courseEvent(session))).status, 200, key);
+        target[key] = before;
+      }
+      assert.equal((await sql`select * from course_purchase`).length, 0);
+      assert.equal(mails.length, count);
+    });
+
+    await t.test("curso pago antes do cadastro envia um aviso e exige a conta com e-mail confirmado", async () => {
+      const session = courseFixture("async", " Student@example.test ");
+      const count = mails.length;
+      session.payment_status = "unpaid";
+      await deliver(courseEvent(session));
+      assert.equal(mails.length, count);
+      session.payment_status = "paid";
+      const input = courseEvent(session, "checkout.session.async_payment_succeeded");
+      const results = await Promise.all([deliver(input), deliver(input), deliver(courseEvent(session))]);
+      assert.ok(results.every(response => response.status === 200));
+      assert.equal(mails.length, count + 1);
+      const message = mails.at(-1);
+      assert.deepEqual(message.to, ["student@example.test"]);
+      assert.match(message.text, /R\$ 97,00/);
+      assert.ok(message.text.includes(origin + COURSE_PATH));
+      assert.ok(message.text.includes(`/membros/cadastro?next=${encodeURIComponent(COURSE_PATH)}`));
+      assert.ok(!message.text.includes(session.id));
+      assert.equal((await sql`select * from course_purchase where mail_accepted_at is not null`).length, 1);
+      const owner = await signup("student@example.test", "coursebuyer");
+      assert.equal(await courseAccess(owner.id), "verify");
+      assert.equal((await sql`select user_id from course_purchase`)[0].user_id, null);
+      assert.equal(mails.length, count + 2);
+      const confirmation = mails.at(-1);
+      assert.match(confirmation.subject, /Confirme seu e-mail para acessar o curso/);
+      const url = new URL(confirmation.text.match(/http:\/\/localhost:35441\/api\/auth\/verify-email\?\S+/)[0]);
+      assert.equal(url.searchParams.get("callbackURL"), origin + COURSE_PATH);
+      assert.equal((await auth.handler(new Request(url, { headers: { cookie: owner.cookie } }))).status, 302);
+      assert.equal(await courseAccess(owner.id), "granted");
+      assert.equal((await radarAccess(owner.id, false)).active, false);
+      await sql`update "user" set email_verified = true where id = ${other.id}`;
+      assert.equal(await courseAccess(other.id), "missing");
+      await sql`update "user" set blocked = true where id = ${owner.id}`;
+      assert.equal(await courseAccess(owner.id), "missing");
+      await sql`update "user" set blocked = false where id = ${owner.id}`;
+      const charge = intents.get(session.payment_intent).latest_charge;
+      charge.disputed = true;
+      disputes.set(session.payment_intent, [{ status: "under_review" }]);
+      await deliver(courseEvent(session, "charge.dispute.created"));
+      assert.equal(await courseAccess(owner.id), "missing");
+      disputes.set(session.payment_intent, [{ status: "won" }]);
+      await deliver(courseEvent(session, "charge.dispute.closed"));
+      assert.equal(await courseAccess(owner.id), "granted");
+      charge.amount_refunded = 9700;
+      await deliver(courseEvent(session, "charge.refunded"));
+      await deliver(input);
+      assert.equal(await courseAccess(owner.id), "missing");
+      assert.equal(mails.length, count + 2);
+    });
+
+    await t.test("falha no e-mail do curso preserva o direito e permite reentrega com a mesma chave", async () => {
+      const input = courseEvent(courseFixture("sendfail", other.email));
+      failMail = true;
+      try { assert.equal((await deliver(input)).status, 503); }
+      finally { failMail = false; }
+      assert.equal(await courseAccess(other.id), "granted");
+      const key = mailKeys.at(-1);
+      assert.match(key, /^members-course-cs_test_sendfail$/);
+      assert.equal((await deliver(input)).status, 200);
+      assert.equal(mailKeys.at(-1), key);
+      const count = mails.length;
+      await deliver(input);
+      assert.equal(mails.length, count);
     });
   } finally {
     globalThis.fetch = originalFetch;
