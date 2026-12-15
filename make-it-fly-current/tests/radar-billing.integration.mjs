@@ -574,6 +574,54 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       assert.equal((await radarAccess(owner.id, false)).active, false);
     });
 
+    await t.test("resposta perdida do provedor preserva o comprovante mesmo após o aluno validar o link", async () => {
+      const owner = await signup("receiptlost@example.test", "receiptlost");
+      const session = courseFixture("receiptlost", owner.email);
+      const input = courseEvent(session);
+      const receipt = async () => (await sql`select pending_receipt_encrypted, mail_accepted_at
+        from course_purchase where session_id = ${session.id}`)[0];
+      failMail = true;
+      try { assert.equal((await deliver(input)).status, 503); }
+      finally { failMail = false; }
+      const first = mails.at(-1);
+      const key = mailKeys.at(-1);
+      const before = await receipt();
+      assert.ok(before.pending_receipt_encrypted);
+      assert.equal(before.mail_accepted_at, null);
+      assert.doesNotMatch(before.pending_receipt_encrypted, /token=|verify-email|receiptlost|Compra confirmada/);
+      const link = first.text.split("\n").find(line => line.startsWith(origin + "/api/auth/verify-email"));
+      assert.ok(link);
+      assert.equal((await auth.handler(new Request(link, { headers: { cookie: owner.cookie } }))).status, 302);
+      assert.equal(await courseAccess(owner.id), "granted");
+      const count = mails.length;
+      const responses = await Promise.all([deliver(input), deliver(input)]);
+      assert.ok(responses.every(result => result.status === 200));
+      assert.equal(mails.length, count + 1);
+      assert.equal(mailKeys.at(-1), key);
+      assert.deepEqual(mails.at(-1), first);
+      const after = await receipt();
+      assert.ok(after.mail_accepted_at);
+      assert.equal(after.pending_receipt_encrypted, null);
+    });
+
+    await t.test("estorno antes da confirmação do envio cancela o comprovante pendente", async () => {
+      const session = courseFixture("refundpending", "refundpending@example.test");
+      const input = courseEvent(session);
+      failMail = true;
+      try { assert.equal((await deliver(input)).status, 503); }
+      finally { failMail = false; }
+      const sent = mails.length;
+      intents.get(session.payment_intent).latest_charge.amount_refunded = 9700;
+      assert.equal((await deliver(courseEvent(session, "charge.refunded"))).status, 200);
+      assert.equal((await deliver(input)).status, 200);
+      const [row] = await sql`select status, pending_receipt_encrypted, mail_accepted_at
+        from course_purchase where session_id = ${session.id}`;
+      assert.equal(row.status, "refunded");
+      assert.equal(row.pending_receipt_encrypted, null);
+      assert.equal(row.mail_accepted_at, null);
+      assert.equal(mails.length, sent);
+    });
+
     await t.test("cadastro pelo curso mantém o destino se o aluno também comprou o Radar", async () => {
       const email = "bothcourses@example.test";
       await deliver(event(fixture("bothradar", null, email, true)));

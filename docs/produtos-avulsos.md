@@ -51,7 +51,9 @@ O comprovante segue para o endereço da compra e orienta o aluno conforme a situ
 - **Conta já verificada.** O comprovante leva à página do curso, com retorno ao mesmo destino depois do login.
 - **Conta bloqueada.** O comprovante orienta o comprador a falar com o suporte e não contém link de liberação.
 
-Uma falha de e-mail preserva a compra e devolve erro à Stripe para permitir nova tentativa com a mesma chave de idempotência. `mail_accepted_at` registra a aceitação pelo provedor. Acompanhar falhas de entrega no Resend e webhooks pendentes na Stripe. O estorno integral ou uma disputa em aberto suspende o acesso. Uma disputa ganha pela Apogee permite o acesso se o pagamento continuar válido.
+Uma falha de e-mail preserva a compra e devolve erro à Stripe para permitir nova tentativa com a mesma chave de idempotência. A aplicação guarda o comprovante criptografado em `pending_receipt_encrypted` antes do primeiro envio. Se a resposta do Resend se perder, a próxima tentativa usa o mesmo conteúdo e o mesmo link, inclusive se o aluno já tiver confirmado a conta. O prazo do link original permanece o mesmo. A área do curso permite solicitar nova verificação.
+
+O campo `mail_accepted_at` registra a aceitação pelo provedor. A aplicação apaga a cópia pendente quando o Resend confirma o recebimento ou a Stripe informa um estorno integral. Acompanhar falhas de entrega no Resend e webhooks pendentes na Stripe. Verificar envios pendentes antes de trocar o segredo do Better Auth, usado para proteger o conteúdo. O estorno integral ou uma disputa em aberto suspende o acesso. Uma disputa ganha pela Apogee permite o acesso se o pagamento continuar válido.
 
 ## Validação local em 14/12/2026
 
@@ -87,3 +89,9 @@ Em 14/12/2026 a página pública ainda retornava 404. O alias SSH da VPS estava 
 Sobre `05f95a5`, passaram `npm test` (830), `npm run test:billing` (25), `npm run typecheck`, `npm run build` e ESLint nos arquivos alterados. A conta da Apogee já tem o endpoint do webhook ativo com os cinco eventos necessários. A consulta à configuração não comprova a entrega em produção.
 
 No Chromium, três execuções do build local usaram um banco descartável com as migrações até `0023`, webhook assinado com chave sintética, respostas simuladas da Stripe e interceptação local do Resend. Para uma conta nova e duas existentes, com e sem verificação anterior, duas entregas do mesmo evento geraram uma única compra e um comprovante. O teste percorreu os links recebidos, a autenticação e o acesso pelo painel, inclusive depois de recarregar a página. Em todos os casos, o usuário manteve o papel de membro e não recebeu assinatura ou compra do Radar. A área protegida aguarda as aulas.
+
+## Validação de reenvio em 15/12/2026
+
+Comprovamos em ambiente isolado a repetição da entrega depois de uma resposta perdida do provedor. A primeira tentativa gravou a compra. A segunda usou a mesma chave e o mesmo conteúdo, preservando o link original. O teste também cobriu o estorno antes da confirmação do envio. Passaram os 27 testes de cobrança, a checagem de tipos, o lint dos arquivos alterados, o build e a verificação das rotas públicas no pacote standalone.
+
+Em Chromium, as três jornadas usaram dados sintéticos, PostgreSQL descartável, Stripe simulada e e-mail interceptado, com os processadores do curso, do Radar e da Comunidade habilitados simultaneamente. O cadastro novo e as duas contas existentes, com e sem verificação prévia, receberam acesso só ao curso. O novo campo de comprovante pendente faz parte da migração 0023 desta branch. Caso uma base de testes já tenha a versão anterior, conferir a coluna antes de ativar a integração. A migração não foi aplicada em produção.

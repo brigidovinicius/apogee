@@ -325,6 +325,7 @@ export const coursePurchase = pgTable("course_purchase", {
   status: text("status", { enum: ["paid", "refunded", "disputed"] }).notNull(),
   recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  pendingReceiptEncrypted: text("pending_receipt_encrypted"),
   mailAcceptedAt: timestamp("mail_accepted_at", { withTimezone: true }),
 }, table => [
   index("course_purchase_owner_idx").on(table.courseSlug, table.livemode, table.email, table.status),

@@ -42,7 +42,9 @@ export async function recordCoursePayment(
       (session_id, payment_intent_id, course_slug, product_id, price_id, amount, currency, livemode, email, status)
       values (${session}, ${payment.intent}, ${COURSE_SLUG}, ${config.product}, ${config.price},
         ${AI_TEAM_PRICE_CENTS}, 'brl', ${config.livemode}, ${payment.email}, ${payment.status})
-      on conflict (session_id) do update set status = excluded.status, updated_at = now()
+      on conflict (session_id) do update set status = excluded.status, updated_at = now(),
+        pending_receipt_encrypted = case when excluded.status = 'refunded' then null
+          else course_purchase.pending_receipt_encrypted end
       where course_purchase.payment_intent_id = excluded.payment_intent_id
         and course_purchase.course_slug = excluded.course_slug and course_purchase.livemode = excluded.livemode
         and course_purchase.email = excluded.email
@@ -56,16 +58,35 @@ export async function recordCoursePayment(
 // roll back paid access. A non-2xx webhook response lets Stripe retry.
 export type BuyerAccount = "new" | "verify" | "verified" | "blocked";
 
-export async function notifyCourseBuyer(session: string, send: (email: string, account: BuyerAccount) => Promise<void>) {
-  await getSql().begin(async tx => {
+export async function notifyCourseBuyer(
+  session: string,
+  prepare: (email: string, account: BuyerAccount) => Promise<string>,
+  send: (email: string, encrypted: string) => Promise<void>,
+) {
+  // Commit the exact message before contacting Resend. A retry must not mint
+  // a different verification token under the same idempotency key.
+  const pending = await getSql().begin(async tx => {
     await tx`select set_config('lock_timeout', '5s', true)`;
-    const [purchase] = await tx`select email from course_purchase where session_id = ${session}
+    const [purchase] = await tx`select email, pending_receipt_encrypted from course_purchase where session_id = ${session}
       and status = 'paid' and mail_accepted_at is null for update`;
-    if (!purchase) return;
+    if (!purchase) return false;
+    if (purchase.pending_receipt_encrypted) return true;
     const [account] = await tx`select email_verified, blocked from "user" where email = ${purchase.email}`;
     const state = !account ? "new" : account.blocked ? "blocked" : account.email_verified ? "verified" : "verify";
-    await send(purchase.email, state);
-    await tx`update course_purchase set mail_accepted_at = now() where session_id = ${session}`;
+    const encrypted = await prepare(purchase.email, state);
+    await tx`update course_purchase set pending_receipt_encrypted = ${encrypted} where session_id = ${session}`;
+    return true;
+  });
+  if (!pending) return;
+  await getSql().begin(async tx => {
+    await tx`select set_config('lock_timeout', '5s', true)`;
+    const [purchase] = await tx`select email, pending_receipt_encrypted from course_purchase
+      where session_id = ${session} and status = 'paid' and mail_accepted_at is null
+        and pending_receipt_encrypted is not null for update`;
+    if (!purchase) return;
+    await send(purchase.email, purchase.pending_receipt_encrypted);
+    await tx`update course_purchase set mail_accepted_at = now(), pending_receipt_encrypted = null
+      where session_id = ${session}`;
   });
 }
 

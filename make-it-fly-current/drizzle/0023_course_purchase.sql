@@ -12,6 +12,7 @@ CREATE TABLE "course_purchase" (
   "status" text NOT NULL,
   "recorded_at" timestamptz DEFAULT now() NOT NULL,
   "updated_at" timestamptz DEFAULT now() NOT NULL,
+  "pending_receipt_encrypted" text,
   "mail_accepted_at" timestamptz,
   CONSTRAINT "course_purchase_status_check" CHECK ("status" IN ('paid','refunded','disputed')),
   CONSTRAINT "course_purchase_amount_check" CHECK ("amount" > 0 AND "currency" = 'brl')

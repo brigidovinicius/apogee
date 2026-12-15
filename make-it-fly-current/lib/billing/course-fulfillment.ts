@@ -1,5 +1,7 @@
 import "server-only";
+import { createHmac } from "node:crypto";
 import { createEmailVerificationToken } from "better-auth/api";
+import { symmetricDecrypt, symmetricEncrypt } from "better-auth/crypto";
 import type Stripe from "stripe";
 import { AI_TEAM_PRICE_CENTS as amount } from "@/content/products";
 import { getAuth } from "@/lib/members/auth";
@@ -47,7 +49,12 @@ async function readPayment(stripe: Stripe, sessionId: string, config: CourseConf
   return { intent: intentId, email, status };
 }
 
-async function sendAccess(to: string, session: string, account: BuyerAccount) {
+async function receiptKey(session: string, email: string) {
+  const { secret } = await getAuth().$context;
+  return createHmac("sha256", secret).update(JSON.stringify(["course-receipt-v1", session, email])).digest("hex");
+}
+
+async function prepareAccess(to: string, session: string, account: BuyerAccount) {
   const origin = applicationOrigin();
   const path = new URL(COURSE_PATH, origin);
   const steps: string[] = [];
@@ -73,14 +80,21 @@ async function sendAccess(to: string, session: string, account: BuyerAccount) {
     steps.push(`Acesse o curso com o e-mail da compra.\n${path.href}`);
     if (account !== "verified") steps.push("Se o link de confirmação expirar, solicite outro na página do curso.");
   }
-  await sendMemberMail({
-    to, key: `course-${session}`, subject: "Compra confirmada · Sua equipe de funcionários IA",
+  const message = {
+    subject: "Compra confirmada · Sua equipe de funcionários IA",
     text: [
       "Recebemos seu pagamento único de R$ 97,00 pelo curso Sua equipe de funcionários IA, da Apogee.",
       ...steps,
       "Para pedir ajuda, escreva para contato@apogee.community.",
     ].join("\n\n"),
-  });
+  };
+  return symmetricEncrypt({ key: await receiptKey(session, to), data: JSON.stringify(message) });
+}
+
+async function sendAccess(to: string, session: string, encrypted: string) {
+  const data = await symmetricDecrypt({ key: await receiptKey(session, to), data: encrypted });
+  const { subject, text } = JSON.parse(data);
+  await sendMemberMail({ to, key: `course-${session}`, subject, text });
 }
 
 export async function fulfillCourseEvent(stripe: Stripe, event: Stripe.Event) {
@@ -100,5 +114,9 @@ export async function fulfillCourseEvent(stripe: Stripe, event: Stripe.Event) {
     sessionId = result.data[0].id;
   } else return;
   const notify = await recordCoursePayment(sessionId, config, () => readPayment(stripe, sessionId, config));
-  if (notify) await notifyCourseBuyer(sessionId, (email, account) => sendAccess(email, sessionId, account));
+  if (notify) await notifyCourseBuyer(
+    sessionId,
+    (email, account) => prepareAccess(email, sessionId, account),
+    (email, encrypted) => sendAccess(email, sessionId, encrypted),
+  );
 }
