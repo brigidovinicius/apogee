@@ -34,6 +34,7 @@ test("a página inclui conteúdo, prévia acessível e contato sem abrir cobran�
   const html = renderToStaticMarkup(await ProductPage(route("sua-equipe-de-funcionarios-ia")));
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
   assert.match(html, /<main[^>]+id="experiencia"/);
+  assert.doesNotMatch(html, /x\.ai\/bot\/|Big Boss/);
   assert.match(html, /aria-haspopup="dialog"/);
   assert.match(html, /<dialog[^>]+aria-labelledby=/);
   for (const [, id] of html.matchAll(/(?:href="#|aria-labelledby=")([^"]+)"/g)) {
@@ -121,12 +122,13 @@ test("o tema claro também funciona sem uma demonstração", () => {
 test("a área do curso exige sessão e só mostra o acesso após confirmação da compra", async () => {
   const path = `/membros/cursos/${product.slug}`;
   let state = "inactive";
+  let role = "member";
   const page = opportunityLoader({
     "next/navigation": { notFound: () => { throw new Error("NOT_FOUND"); } },
     "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
     "@/lib/members/dal": { requireSignedInMember: async next => {
       assert.equal(next, path);
-      return { id: "student" };
+      return { id: "student", role };
     } },
     "@/lib/billing/course-store": {
       COURSE_PATH: path, COURSE_SLUG: product.slug,
@@ -148,11 +150,23 @@ test("a área do curso exige sessão e só mostra o acesso após confirmação d
     state = value;
     const html = await render();
     assert.ok(html.includes(expected));
-    assert.doesNotMatch(html, /Seu acesso está liberado|private detail|cs_fake/);
+    assert.doesNotMatch(html, /Seu acesso está liberado|private detail|cs_fake|x\.ai\/bot\/|Big Boss/);
   }
   state = "granted";
   await assert.rejects(render("outro-curso"), /NOT_FOUND/);
-  assert.match(await render(), /Seu acesso está liberado/);
+  const paid = await render();
+  assert.match(paid, /Seu acesso está liberado/);
+  const link = paid.match(/<a [^>]*href="https:\/\/x\.ai\/bot\/[A-Za-z0-9_-]+"[^>]*>/)?.[0];
+  assert.ok(link);
+  assert.match(link, /target="_blank"/);
+  assert.match(link, /rel="noopener noreferrer"/);
+  state = "missing";
+  assert.doesNotMatch(await render(), /Big Boss|x\.ai\/bot\//);
+  role = "admin";
+  state = "inactive";
+  const preview = await render();
+  assert.match(preview, /Prévia do administrador/);
+  assert.ok(preview.includes(link));
 });
 
 test("o perfil do Radar não interrompe o curso e continua obrigatório para as demais áreas", async () => {

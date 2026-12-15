@@ -1,3 +1,5 @@
+import "server-only";
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,6 +13,7 @@ import { CoursePlayer } from "./player";
 import { library } from "@/lib/courses/library";
 import { CourseVerification } from "./course-verification";
 
+const setupBot = "https://x.ai/bot/3PfrUkn-FSAQHLWGd2S5X";
 const files = `/api/members/courses/${COURSE_SLUG}`;
 const title = "Sua equipe de funcionários IA";
 export const metadata: Metadata = { title };
@@ -42,6 +45,17 @@ export default async function CoursePage({ params, searchParams }: Props) {
           {access === "granted" ? (
             <>
               <h2 className={styles.panelTitle}>{admin ? "Prévia do administrador" : "Seu acesso está liberado"}</h2>
+              <div className={lesson.setup}>
+                <div>
+                  <h3>Configure sua equipe</h3>
+                  <p>Conte sua rotina ao Big Boss, o bot do Método Rosa, e escolha a primeira tarefa para delegar.</p>
+                </div>
+                <a data-ap-button={lessons?.length ? "secondary" : "primary"} href={setupBot}
+                  target="_blank" rel="noopener noreferrer">
+                  Abrir Big Boss <ArrowUpRight size={16} aria-hidden="true" />
+                  <span className="sr-only">em nova aba</span>
+                </a>
+              </div>
               {!lessons ? <p>Não foi possível carregar as aulas. Atualize a página ou fale com o suporte.</p> :
                 lessons.length ? <CoursePlayer lessons={lessons} base={files} admin={admin} /> :
                 localCourseLesson() ? (
