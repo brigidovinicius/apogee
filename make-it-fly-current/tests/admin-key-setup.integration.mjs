@@ -70,6 +70,13 @@ test("isolated administrative key setup preserves existing access", async t => {
     values ('m',repeat('a',64),now()+interval '10 minutes')`;
   await owner`update "user" set blocked=true where id='m'`;
   assert.equal((await owner`select count(*)::int n from apogee_security.enrollment`)[0].n,0);
+  await owner`insert into "user"(id,email,name,role,email_verified) values
+    ('seed1','seed1@example.test','Primeiro','admin',true),('seed2','seed2@example.test','Segundo','admin',true)`;
+  await maintenance.unsafe(source("sql/admin-key-recovery.sql"));
+  await forbidden(owner`select active from apogee_security.key_recovery`);
+  await forbidden(owner`update apogee_security.key_recovery set active='{}'`);
+  await forbidden(owner`delete from apogee_security.recovery_event`);
+  assert.equal((await owner`select count(*)::int n from apogee_security.recovery_status where remaining=0`)[0].n,2);
   if (process.env.APOGEE_BROWSER_TEST_MODULE) {
     await cp("public", ".next/standalone/public", { recursive:true });
     await cp(".next/static", ".next/standalone/.next/static", { recursive:true });
@@ -80,6 +87,7 @@ test("isolated administrative key setup preserves existing access", async t => {
   await admin`create database key_restore owner apogee_app`;
   run("pg_restore", "--exit-on-error", "--dbname=key_restore", join(dir,"example.dump"));
   const restored = connect("apogee_app","key_restore");
+  await forbidden(restored`select staged from apogee_security.key_recovery`);
   await forbidden(restored`delete from apogee_security.key_audit`);
   assert.equal((await restored`select count(*)::int n from apogee_security.admin_key where revoked_at is null`)[0].n,0);
 });

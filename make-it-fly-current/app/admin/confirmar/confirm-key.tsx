@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { startAuthentication, startRegistration } from "@simplewebauthn/browser";
 import { adminStyles as styles } from "@/components/admin/admin-ui";
+import { Recovery } from "./recovery";
 import ui from "./confirm-key.module.css";
 
 async function submit(data:unknown) {
@@ -14,7 +15,9 @@ async function submit(data:unknown) {
   return res.json();
 }
 
-export function ConfirmKey({username,saved,tested}:{username:string;saved:number;tested:number}) {
+export function ConfirmKey({username,saved,tested,remaining,pending}:{
+  username:string;saved:number;tested:number;remaining:number|null;pending:boolean;
+}) {
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
   const [chosen,setChosen] = useState<string>();
@@ -36,7 +39,7 @@ export function ConfirmKey({username,saved,tested}:{username:string;saved:number
       if (status==="verified") {
         setConfirmed(true);
         setChosen(undefined);
-        setMessage("Chave testada com sucesso. Você já pode voltar ao painel.");
+        setMessage("Chave testada com sucesso. Você já pode configurar a recuperação.");
       } else if (status==="registered") {
         setCount(n=>n+1);
         setChosen(response.id);
@@ -65,6 +68,8 @@ export function ConfirmKey({username,saved,tested}:{username:string;saved:number
     {count>0 && !formOpen && <button type="button" disabled={busy} data-ap-button="primary" onClick={()=>confirm()}>Testar chave</button>}
     {count>0 && count<6 && !chosen && <button type="button" disabled={busy} data-ap-button="secondary"
       onClick={()=>{setFormOpen(!formOpen);setMessage("");}}>{formOpen?"Cancelar":"Cadastrar outra chave"}</button>}
+    {confirmed && !formOpen && !chosen && remaining!==null &&
+      <Recovery username={username} remaining={remaining} pending={pending} />}
     <a href="/admin" className={ui.back}>Voltar ao painel</a>
   </div>;
 }
