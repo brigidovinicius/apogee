@@ -83,7 +83,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     const { name, username, email, password } = parsed.data;
     const body = { name, username, email, password, ...(fromCourse ? { callbackURL: COURSE_PATH } : {}) };
     const result = await getAuth().api.signUpEmail({ body, headers: await headers() });
-    needsRadarProfile = radarProfileRequiredFor(result.user.createdAt);
+    needsRadarProfile = !fromCourse && radarProfileRequiredFor(result.user.createdAt);
     // Mostra a orientação também a quem iniciou o cadastro sem um next do Radar.
     try {
       needsVerification = !fromCourse && radarBillingEnabled() && await radarPurchaseNeedsVerification(result.user.id, billingConfig().livemode);
@@ -119,7 +119,8 @@ export async function completeUsername(_: FormState, form: FormData): Promise<Fo
   }
 
   revalidatePath("/membros", "layout");
-  redirect(member.radarProfileRequired && next !== "/membros/ativar-assinatura" ? radarSetupPath(next) : next);
+  const fromCourse = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
+  redirect(member.radarProfileRequired && !fromCourse && next !== "/membros/ativar-assinatura" ? radarSetupPath(next) : next);
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {

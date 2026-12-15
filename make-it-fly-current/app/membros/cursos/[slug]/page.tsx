@@ -5,8 +5,11 @@ import { MemberWorkspace } from "@/components/members/member-workspace";
 import styles from "@/components/members/members.module.css";
 import { courseAccess, COURSE_PATH, COURSE_SLUG } from "@/lib/billing/course-store";
 import { requireSignedInMember } from "@/lib/members/dal";
+import { localCourseLesson } from "@/lib/billing/course-material";
+import lesson from "./course.module.css";
 import { CourseVerification } from "./course-verification";
 
+const files = `/api/members/courses/${COURSE_SLUG}`;
 const title = "Sua equipe de funcionários IA";
 export const metadata: Metadata = { title };
 export const dynamic = "force-dynamic";
@@ -18,22 +21,32 @@ type Props = {
 
 export default async function CoursePage({ params, searchParams }: Props) {
   if ((await params).slug !== COURSE_SLUG) notFound();
-  const member = await requireSignedInMember(COURSE_PATH);
+  const member = await requireSignedInMember(COURSE_PATH, { allowRadarSetup: true });
   const access = await courseAccess(member.id).catch(() => "unavailable" as const);
   if (access === "inactive") notFound();
 
   return (
-    <MemberWorkspace member={member}>
+    <MemberWorkspace member={member} showProfilePrompt={false}>
       <div className={styles.container}>
         <header>
-          <p className={styles.eyebrow}>Curso avulso · Grok Bot</p>
+          <p className={lesson.details}>Curso avulso · Grok Bot</p>
           <h1 className={styles.title}>{title}</h1>
         </header>
         <section className={`${styles.panel} ${styles.authPanel}`}>
           {access === "granted" ? (
             <>
               <h2 className={styles.panelTitle}>Seu acesso está liberado</h2>
-              <p>As aulas estão em preparação. Quando estiverem disponíveis, você poderá acessá-las nesta página.</p>
+              {localCourseLesson() ? (
+                <div className={lesson.lesson}>
+                  <h3>Aula de teste · Organize a caixa de entrada</h3>
+                  <p>Use a planilha fictícia para separar os pedidos que precisam de resposta hoje.</p>
+                  <video controls muted playsInline preload="metadata" aria-label="Vídeo de teste sem áudio" src={`${files}/aula.mp4`} />
+                  <div className={lesson.files}>
+                    <a href={`${files}/roteiro.txt`} data-ap-button="secondary" download>Baixar roteiro</a>
+                    <a href={`${files}/exercicio.csv`} data-ap-button="secondary" download>Baixar planilha</a>
+                  </div>
+                </div>
+              ) : <p>As aulas estão em preparação. Quando estiverem disponíveis, você poderá acessá-las nesta página.</p>}
             </>
           ) : access === "verify" ? (
             <>
@@ -55,7 +68,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
             </>
           )}
         </section>
-        <p className={styles.switchAuth}>Precisa de ajuda? <Link href="/membros/suporte">Fale com o suporte da Apogee</Link></p>
+        <p className={lesson.support}>Precisa de ajuda? <Link href="/membros/suporte">Fale com o suporte da Apogee</Link></p>
       </div>
     </MemberWorkspace>
   );

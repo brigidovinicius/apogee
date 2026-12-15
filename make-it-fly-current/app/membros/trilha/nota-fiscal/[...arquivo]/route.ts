@@ -1,3 +1,4 @@
+import { privateMediaResponse } from "@/lib/deliverables/private-media";
 import { createHash } from "node:crypto";
 import { extname } from "node:path";
 import { invoiceAsset } from "@/lib/deliverables/invoice-package";
@@ -22,14 +23,6 @@ const types = new Map(Object.entries({
   ".csv": "text/csv; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
 }));
-
-function videoRange(value: string, size: number) {
-  const parts = /^bytes=(\d*)-(\d*)$/i.exec(value);
-  if (!parts || (!parts[1] && !parts[2])) return null;
-  const start = parts[1] ? Number(parts[1]) : Math.max(0, size - Number(parts[2]));
-  const end = parts[1] && parts[2] ? Math.min(size - 1, Number(parts[2])) : size - 1;
-  return start <= end ? { start, end } : null;
-}
 
 async function serve(request: Request, context: Context) {
   const { member, access } = await deliverableMember(educationTracks.implementacao.href);
@@ -60,24 +53,7 @@ async function serve(request: Request, context: Context) {
   headers.set("Content-Type", type);
   if (key.startsWith("materiais/")) headers.set("Content-Disposition", "attachment");
 
-  let status = 200;
-  if (ext === ".mp4") {
-    headers.set("Accept-Ranges", "bytes");
-    const range = request.headers.get("range");
-    if (range !== null) {
-      const size = content.length;
-      const bounds = videoRange(range, size);
-      if (!bounds) {
-        headers.set("Content-Range", "bytes */" + size);
-        return new Response(null, { status: 416, headers });
-      }
-      status = 206;
-      headers.set("Content-Range", "bytes " + bounds.start + "-" + bounds.end + "/" + size);
-      content = content.subarray(bounds.start, bounds.end + 1);
-    }
-  }
-  headers.set("Content-Length", String(content.length));
-  return new Response(request.method === "HEAD" ? null : new Uint8Array(content), { status, headers });
+  return privateMediaResponse(request, headers, content, ext === ".mp4");
 }
 
 export { serve as GET, serve as HEAD };

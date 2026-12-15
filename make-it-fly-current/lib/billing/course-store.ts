@@ -110,9 +110,11 @@ export async function courseAccess(userId: string): Promise<Access> {
   const config = courseConfig();
   if (!config) return "inactive";
   return getSql().begin(async (tx): Promise<Access> => {
-    const [account] = await tx`select email_verified, lower(trim(email)) as email from "user"
+    const [account] = await tx`select role, email_verified, lower(trim(email)) as email from "user"
       where id = ${userId} and blocked = false for share`;
     if (!account) return "missing";
+    // Admin review must never claim an unassigned purchase.
+    if (account.role === "admin") return "granted";
     // Do not reveal whether an address has a purchase before verification.
     if (!account.email_verified) return "verify";
     await tx`update course_purchase set user_id = ${userId}, updated_at = now()

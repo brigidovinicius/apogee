@@ -1,0 +1,32 @@
+.details,
+.support {
+  color: var(--ap-muted);
+  line-height: 1.55;
+}
+
+.details { margin-block: 0 .65rem; }
+.support { margin-block: 1.5rem 0; }
+.support a {
+  color: var(--ap-text);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.lesson h3 {
+  font-weight: 600;
+  font-size: 1.15rem;
+  margin-block-end: .5rem;
+}
+
+.lesson video {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  margin-block: 1rem;
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}

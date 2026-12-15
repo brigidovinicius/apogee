@@ -10,3 +10,4 @@ npm-debug.log*
 infra/site/.env
 infra/site/.env.*
 /invoice-lesson/
+/course-fixture/

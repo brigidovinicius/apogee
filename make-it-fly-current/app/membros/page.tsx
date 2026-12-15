@@ -1,5 +1,7 @@
 import { educationTracks } from "@/lib/deliverables/education-tracks";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { needsRadarSetup, radarSetupPath } from "@/lib/members/radar-onboarding";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { MemberPageHero } from "@/components/members/member-page-hero";
@@ -18,7 +20,22 @@ import styles from "./member-home.module.css";
 export const metadata: Metadata = { title: "Sua comunidade | Apogee" };
 
 export default async function MemberHomePage() {
-  const member = await requireSignedInMember("/membros");
+  const member = await requireSignedInMember("/membros", { allowRadarSetup: true });
+  // A buyer can return to the course before completing the Radar questionnaire.
+  // Keep all other features behind their existing onboarding and access checks.
+  if (member.radarProfileRequired && await needsRadarSetup(member)) {
+    const setup = radarSetupPath("/membros");
+    if (await courseAccess(member.id).catch(() => null) !== "granted") redirect(setup);
+    return <MemberWorkspace member={member} current="home" showProfilePrompt={false}>
+      <div className={styles.dashboard}>
+        <MemberPageHero area="home" title="Minha comunidade"
+          summary="Seu curso está disponível. Para usar o Radar, complete seu perfil.">
+          <Link href={COURSE_PATH} prefetch={false} data-ap-button="primary">Meu curso · Sua equipe de funcionários IA</Link>
+          <Link href={setup} data-ap-button="secondary">Completar perfil do Radar</Link>
+        </MemberPageHero>
+      </div>
+    </MemberWorkspace>;
+  }
   const livemode = process.env.STRIPE_MODE !== "test";
   const [radar, resources, learning, editorial, course] = await Promise.all([
     radarAccess(member.id, livemode).catch(() => null),
@@ -36,7 +53,7 @@ export default async function MemberHomePage() {
   const accessLabel = annual?.active ? "Assinatura anual ativa." : radar?.active ? "Radar completo ativo." :
     annual && radar ? "Conta gratuita. 10 consultas mensais no Radar e 10 em Benefícios." : null;
 
-  return <MemberWorkspace member={member} current="home">
+  return <MemberWorkspace member={member} current="home" showProfilePrompt={course !== "granted"}>
     <div className={styles.dashboard}>
       <MemberPageHero area="home" title="Minha comunidade"
         summary="Encontre sua próxima oportunidade, avance no seu projeto e aproveite os recursos da Apogee.">
