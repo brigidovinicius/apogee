@@ -64,8 +64,13 @@ try {
     assert.ok(asset, "page includes a JavaScript asset");
     assert.equal((await get(asset[1])).status, 200);
     if (app === "make-it-fly-current") {
-      for (const [path, body] of [["/", html], ["/home-robonauta", await (await get("/home-robonauta")).text()]]) {
-        const footer = body.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? "";
+      for (const path of ["/", "/home-robonauta", "/produtos/sua-equipe-de-funcionarios-ia"]) {
+        const page = path === "/" ? home : await get(path);
+        assert.equal(page.status, 200, path);
+        const body = path === "/" ? html : await page.text();
+        // The editorial home also has a quotation footer before the site navigation.
+        const footer = body.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g)
+          ?.find((section) => section.includes("<nav ")) ?? "";
         assert.match(footer, /href="\/privacidade"/, `${path}: privacy link uses runtime approval`);
         assert.match(footer, /href="\/termos"/, `${path}: terms link uses runtime approval`);
       }
