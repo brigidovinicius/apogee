@@ -21,15 +21,30 @@ export function memberMailAvailable(): boolean {
     process.env.MEMBERS_RESEND_FROM === "contato@apogee.community";
 }
 
+// This opt-in restricts the entire local test process, including auth messages.
+function sandboxMail(message: { to: string; subject: string; text: string }) {
+  const recipient = process.env.MEMBERS_SANDBOX_RECIPIENT;
+  if (recipient === undefined) return message;
+  if (process.env.STRIPE_MODE !== "test" || process.env.APOGEE_LOCAL_PREVIEW !== "1" ||
+      applicationOrigin() !== "http://127.0.0.1:4381" || !recipient || recipient !== message.to) {
+    throw new Error("Envio fora do ambiente ou destinatário de teste.");
+  }
+  return {
+    subject: `[TESTE · sem cobrança real] ${message.subject}`,
+    text: `Teste da Apogee sem cobrança real. Estes links funcionam somente no ambiente local de validação.\n\n${message.text}`,
+  };
+}
+
 // Mesmo provedor e contrato de envio do Radar; texto puro, sem nomes interpretados.
 // provider_accepted significa submissão confirmada, nunca entrega à caixa.
 export async function sendMemberMail(message: { to: string; subject: string; text: string; key?: string }): Promise<void> {
   if (!memberMailAvailable()) throw new Error("Envio de e-mail indisponível.");
+  const { subject, text } = sandboxMail(message);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST", redirect: "error", cache: "no-store",
     headers: { Authorization: `Bearer ${process.env.MEMBERS_RESEND_API_KEY}`, "Content-Type": "application/json",
       "Idempotency-Key": `members-${message.key ?? randomUUID()}` },
-    body: JSON.stringify({ from: `Apogee <${process.env.MEMBERS_RESEND_FROM}>`, to: [message.to], subject: message.subject, text: message.text }),
+    body: JSON.stringify({ from: `Apogee <${process.env.MEMBERS_RESEND_FROM}>`, to: [message.to], subject, text }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error("Envio não confirmado pelo provedor.");
@@ -40,7 +55,7 @@ export async function sendMemberMail(message: { to: string; subject: string; tex
 }
 
 export async function sendMemberMailBatch(messages: { to: string; subject: string; text: string }[], key: string): Promise<void> {
-  if (!memberMailAvailable() || messages.length < 1 || messages.length > 100) throw new Error("Envio de e-mail indisponível.");
+  if (process.env.MEMBERS_SANDBOX_RECIPIENT !== undefined || !memberMailAvailable() || messages.length < 1 || messages.length > 100) throw new Error("Envio de e-mail indisponível.");
   const response = await fetch("https://api.resend.com/emails/batch", {
     method: "POST", redirect: "error", cache: "no-store",
     headers: { Authorization: `Bearer ${process.env.MEMBERS_RESEND_API_KEY}`, "Content-Type": "application/json",

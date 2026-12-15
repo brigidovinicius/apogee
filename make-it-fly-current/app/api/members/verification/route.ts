@@ -17,10 +17,10 @@ export async function POST(request: Request) {
     const input = z.strictObject({ next: z.string().max(512) }).parse(await invitationBody(request));
     const [account] = await getDb().select().from(user).where(eq(user.id, id));
     if (!account || account.blocked) throw new InvitationError(403, "Conta indisponível.");
-    if (account.emailVerified) return invitationResponse({ message: "Seu e-mail já está verificado. Volte ao convite." });
+    if (account.emailVerified) return invitationResponse({ message: "Seu e-mail já está verificado." });
     if (!(await consumeRateLimit(`invitation:verification:${id}`, 5, 3600))) throw new InvitationError(429, "Aguarde antes de solicitar outro e-mail.");
     await getAuth().api.sendVerificationEmail({ headers: request.headers,
       body: { email: account.email, callbackURL: new URL(safeNextPath(input.next), applicationOrigin()).href } });
-    return invitationResponse({ message: "Verificação enviada ao provedor. Confira sua caixa de e-mail e volte ao convite." });
+    return invitationResponse({ message: "Confira sua caixa de entrada para confirmar o e-mail." });
   } catch (error) { return invitationFailure(error); }
 }
