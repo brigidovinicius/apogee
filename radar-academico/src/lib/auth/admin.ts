@@ -38,7 +38,7 @@ export async function createAdminSession() {
   const signature = crypto.createHmac("sha256", key).update(payload).digest("hex");
   const store = await cookies();
   store.set(COOKIE_NAME, `${payload}.${signature}`, {
-    httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: SESSION_MS / 1000,
+    httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV !== "development", path: "/", maxAge: SESSION_MS / 1000,
   });
   return true;
 }

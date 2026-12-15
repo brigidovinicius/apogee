@@ -15,6 +15,7 @@ describe("admin fail closed", () => {
     const set = vi.fn();
     vi.mocked(cookies).mockResolvedValue({ set } as never);
     expect(await createAdminSession()).toBe(true);
+    expect(set.mock.calls[0][2]).toMatchObject({ secure: true, httpOnly: true, sameSite: "strict" });
     const token = set.mock.calls[0][1] as string;
     expect(verifyAdminToken(token)).toBe(true);
     vi.mocked(cookies).mockResolvedValue({ get: () => ({ value: token }), set } as never);

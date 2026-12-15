@@ -62,6 +62,10 @@ try {
     const admin = await get("/admin/fontes", { headers: { Cookie: "radar_admin=NaN.zz" } });
     assert.equal(admin.status, 307);
     assert.equal(admin.headers.get("location"), "/admin/login");
+    const login = await get("/admin/login");
+    assert.equal(login.status, 307);
+    assert.equal(login.headers.get("location"), "https://www.apogee.community/admin/radar");
+    assert.equal(login.headers.has("set-cookie"), false);
   } else {
     assert.equal(home.status, 200);
     const html = await home.text();
