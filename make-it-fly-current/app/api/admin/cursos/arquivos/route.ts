@@ -1,5 +1,5 @@
 import { ZodError } from "zod";
-import { requireAdmin } from "@/lib/members/dal";
+import { getMemberFromHeaders } from "@/lib/members/dal";
 import { readRequestBody, RequestBodyError, UPLOAD_BODY_TIMEOUT_MS } from "@/lib/request-body";
 import { LibraryError, manage, savePart } from "@/lib/courses/library";
 import { partSize } from "@/lib/courses/catalog";
@@ -17,7 +17,10 @@ export async function POST(request: Request) {
   if ((!local && host !== "www.apogee.community") || request.headers.get("origin") !== origin) {
     return reply(403,{error:"Origem inválida."});
   }
-  const admin = await requireAdmin("/admin/cursos");
+  // Uploads are API requests. Never redirect a POST body to the login or profile form.
+  const admin = await getMemberFromHeaders(request.headers);
+  if (!admin) return reply(401,{error:"Entre novamente para continuar."});
+  if (admin.role !== "admin") return reply(403,{error:"Somente administradores podem enviar aulas."});
   try {
     const type = request.headers.get("content-type")?.split(";")[0];
     if (type === "application/json") {

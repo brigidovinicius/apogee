@@ -25,7 +25,6 @@ async function setup(t) {
     "@/lib/billing/course-store":{COURSE_SLUG:"course",courseAccess:async()=>actor.access},
     "@/lib/members/dal":{
       getMemberFromHeaders:async()=>actor.member,
-      requireAdmin:async()=>{if(actor.member?.role!=="admin") throw Error("denied"); return actor.member;},
     },
   };
   const load = opportunityLoader(mocks);
@@ -115,15 +114,15 @@ test("rejeita partes trocadas, tipo falso, arquivos incompletos, colisões e ref
 
 test("upload só por administrador da origem esperada e com limite por parte",async t=>{
   const {load,actor,partSize}=await setup(t);
-  const {POST}=load("app/admin/cursos/arquivos/route.ts");
+  const {POST}=load("app/api/admin/cursos/arquivos/route.ts");
   const origin="https://www.apogee.community";
-  const send=(from=origin,over=false)=>POST(new Request(origin+"/admin/cursos/arquivos?part=0",{
+  const send=(from=origin,over=false)=>POST(new Request(origin+"/api/admin/cursos/arquivos?part=0",{
     method:"POST",headers:{origin:from,host:"www.apogee.community","content-type":over?"application/octet-stream":"application/json",
       ...(over?{"content-length":String(partSize+1)}:{})},body:JSON.stringify({op:"start",name:"x.mp4",ext:"mp4",size:64})}));
   assert.equal((await send("https://example.test")).status,403);
-  await assert.rejects(send(),/denied/);
+  assert.equal((await send()).status,401);
   actor.member={role:"member"};
-  await assert.rejects(send(),/denied/);
+  assert.equal((await send()).status,403);
   actor.member={role:"admin",id:"a"};
   assert.equal((await send(origin,true)).status,413);
   assert.equal((await send()).status,200);

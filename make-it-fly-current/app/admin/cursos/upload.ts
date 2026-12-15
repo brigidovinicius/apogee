@@ -1,6 +1,6 @@
 import { maxBytes, partSize, type Extension } from "@/lib/courses/catalog";
 
-const endpoint = "/admin/cursos/arquivos";
+const endpoint = "/api/admin/cursos/arquivos";
 export async function send(value: object, part?: { body: Blob; sha: string; path: string }) {
   const response = await fetch(endpoint + (part?.path ?? ""),{
     method:"POST", redirect:"error", credentials:"same-origin",
