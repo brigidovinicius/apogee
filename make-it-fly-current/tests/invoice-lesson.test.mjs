@@ -129,3 +129,27 @@ test("admin upload rejects a different ZIP before writing or replacing any file"
   assert.equal(response.status, 303);
   assert.equal(response.headers.get("location"), "/admin/trilha?pacote=invalido#nota-fiscal");
 });
+
+test("o endereço da nota fiscal só encaminha para aula publicada com acesso vigente", async () => {
+  let allowed = false, published = false, checks = 0;
+  const handlers = opportunityLoader({
+    "@/lib/deliverables/store": { deliverableMember: async () => ({ access: { allowed } }) },
+    [bundle]: { invoicePublished: async () => { checks++; return published; } },
+  })("app/membros/trilha/nota-fiscal/route.ts");
+  for (const method of ["GET", "HEAD"]) {
+    allowed = false;
+    const before = checks;
+    const denied = await handlers[method]();
+    assert.equal(denied.status, 403);
+    assert.equal(denied.headers.get("location"), null);
+    assert.equal(checks, before);
+    allowed = true;
+    published = false;
+    assert.equal((await handlers[method]()).status, 404);
+    published = true;
+    const response = await handlers[method]();
+    assert.equal(response.status, 307);
+    assert.match(response.headers.get("cache-control"), /private, no-store/);
+    assert.equal(response.headers.get("location"), "/membros/trilha/nota-fiscal/aula");
+  }
+});
