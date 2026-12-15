@@ -79,7 +79,7 @@ export function normalizeCnpqAuditedCall(html: string, supplement: string, sourc
   // PDF deadline requires reconciliation, rather than silently choosing one.
   if (!document.includes(`${window[4]}/${window[5]}/${window[6]}`)) throw new Error("Conflito de prazo entre página e edital CNPq");
   const today = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(now);
-  const terminal = confirmedTerminalStatus(text);
+  const terminal = confirmedTerminalStatus(text, "", now);
   const status = terminal ?? (end < today ? "closed" : start > today ? "upcoming" : "open");
   const url = cnpqCallUrl(call);
   const proof = {source_url:url,excerpt:window[0]};
