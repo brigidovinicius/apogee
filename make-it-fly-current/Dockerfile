@@ -37,6 +37,7 @@ COPY --from=builder --chown=nextjs:nextjs /app/scripts/members-avatar-migrate.mj
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/members-invitations-migrate.mjs ./scripts/members-invitations-migrate.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/radar-billing-migrate.mjs ./scripts/radar-billing-migrate.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/radar-free-opportunity-migrate.mjs ./scripts/radar-free-opportunity-migrate.mjs
+COPY --from=builder --chown=nextjs:nextjs /app/scripts/course-purchase-migrate.mjs ./scripts/course-purchase-migrate.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/community-access-migrate.mjs ./scripts/community-access-migrate.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/community-guest-checkout-migrate.mjs ./scripts/community-guest-checkout-migrate.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/sql/community-guest-checkout.sql ./sql/community-guest-checkout.sql
