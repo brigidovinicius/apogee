@@ -95,8 +95,11 @@ function createAuth() {
         const user = ctx.context.newSession?.user;
         if (!user || user.emailVerified) return;
         try {
-          const radar = radarBillingEnabled() && await radarPurchaseNeedsVerification(user.id, billingConfig().livemode);
-          if (!radar && !(await courseNeedsVerification(user.id))) return;
+          const fromCourse = ctx.body?.callbackURL === COURSE_PATH;
+          const course = await courseNeedsVerification(user.id);
+          const radar = !(fromCourse && course) && radarBillingEnabled() &&
+            await radarPurchaseNeedsVerification(user.id, billingConfig().livemode);
+          if (!course && !radar) return;
           await getAuth().api.sendVerificationEmail({ body: {
             email: user.email, callbackURL: `${applicationOrigin()}${radar ? RADAR_ACCESS_PATH : COURSE_PATH}`,
           } });

@@ -1,9 +1,11 @@
 import "server-only";
+import { createEmailVerificationToken } from "better-auth/api";
 import type Stripe from "stripe";
 import { AI_TEAM_PRICE_CENTS as amount } from "@/content/products";
+import { getAuth } from "@/lib/members/auth";
 import { applicationOrigin, sendMemberMail } from "@/lib/members/mail";
 import { emailSchema } from "@/lib/members/validation";
-import { COURSE_PATH, courseConfig, notifyCourseBuyer, recordCoursePayment, type CourseConfig } from "./course-store";
+import { COURSE_PATH, courseConfig, notifyCourseBuyer, recordCoursePayment, type BuyerAccount, type CourseConfig } from "./course-store";
 
 function id(value: string | { id: string } | null | undefined) {
   return typeof value === "string" ? value : value?.id;
@@ -45,19 +47,38 @@ async function readPayment(stripe: Stripe, sessionId: string, config: CourseConf
   return { intent: intentId, email, status };
 }
 
-async function sendAccess(to: string, session: string) {
+async function sendAccess(to: string, session: string, account: BuyerAccount) {
   const origin = applicationOrigin();
   const path = new URL(COURSE_PATH, origin);
-  const signup = new URL("/membros/cadastro", origin);
-  signup.searchParams.set("next", COURSE_PATH);
+  const steps: string[] = [];
+  if (account === "new") {
+    const signup = new URL("/membros/cadastro", origin);
+    signup.searchParams.set("next", COURSE_PATH);
+    steps.push(`Crie sua conta com o mesmo e-mail usado na compra. Em seguida, abra o link de confirmação que enviaremos.\n${signup.href}`);
+  } else if (account === "verify") {
+    // Use the same token, lifetime and endpoint as the member verification flow.
+    // Neither the token nor the purchase reference is stored in the course URL.
+    const auth = await getAuth().$context;
+    const verification = new URL("/api/auth/verify-email", origin);
+    verification.searchParams.set("token", await createEmailVerificationToken(
+      auth.secret, to, undefined, auth.options.emailVerification?.expiresIn,
+    ));
+    verification.searchParams.set("callbackURL", path.href);
+    steps.push(`Confirme o e-mail da sua conta para acessar o curso. O link vale por uma hora.\n${verification.href}`,
+      "Se você não reconhece essa conta, não confirme o e-mail. Entre em contato com o suporte da Apogee.");
+  }
+  if (account === "blocked") {
+    steps.push("Não foi possível liberar o curso nesta conta. Fale com o suporte da Apogee antes de tentar novamente.");
+  } else {
+    steps.push(`Acesse o curso com o e-mail da compra.\n${path.href}`);
+    if (account !== "verified") steps.push("Se o link de confirmação expirar, solicite outro na página do curso.");
+  }
   await sendMemberMail({
     to, key: `course-${session}`, subject: "Compra confirmada · Sua equipe de funcionários IA",
     text: [
       "Recebemos seu pagamento único de R$ 97,00 pelo curso Sua equipe de funcionários IA, da Apogee.",
-      `Para validar a compra e acessar o curso, entre com o e-mail usado no pagamento.\n${path.href}`,
-      `Se ainda não tem conta, crie uma com este mesmo e-mail.\n${signup.href}`,
-      "Ao criar sua conta, confirme o e-mail pelo link que enviaremos. Se precisar de outro link, solicite a confirmação na página do curso.",
-      "Você também pode voltar ao curso pela área de membros. Para pedir ajuda, escreva para contato@apogee.community.",
+      ...steps,
+      "Para pedir ajuda, escreva para contato@apogee.community.",
     ].join("\n\n"),
   });
 }
@@ -79,5 +100,5 @@ export async function fulfillCourseEvent(stripe: Stripe, event: Stripe.Event) {
     sessionId = result.data[0].id;
   } else return;
   const notify = await recordCoursePayment(sessionId, config, () => readPayment(stripe, sessionId, config));
-  if (notify) await notifyCourseBuyer(sessionId, email => sendAccess(email, sessionId));
+  if (notify) await notifyCourseBuyer(sessionId, (email, account) => sendAccess(email, sessionId, account));
 }

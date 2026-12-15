@@ -54,13 +54,17 @@ export async function recordCoursePayment(
 
 // Run only after the purchase has committed. A provider outage must not
 // roll back paid access. A non-2xx webhook response lets Stripe retry.
-export async function notifyCourseBuyer(session: string, send: (email: string) => Promise<void>) {
+export type BuyerAccount = "new" | "verify" | "verified" | "blocked";
+
+export async function notifyCourseBuyer(session: string, send: (email: string, account: BuyerAccount) => Promise<void>) {
   await getSql().begin(async tx => {
     await tx`select set_config('lock_timeout', '5s', true)`;
     const [purchase] = await tx`select email from course_purchase where session_id = ${session}
       and status = 'paid' and mail_accepted_at is null for update`;
     if (!purchase) return;
-    await send(purchase.email);
+    const [account] = await tx`select email_verified, blocked from "user" where email = ${purchase.email}`;
+    const state = !account ? "new" : account.blocked ? "blocked" : account.email_verified ? "verified" : "verify";
+    await send(purchase.email, state);
     await tx`update course_purchase set mail_accepted_at = now() where session_id = ${session}`;
   });
 }

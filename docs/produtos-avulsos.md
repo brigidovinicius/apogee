@@ -42,7 +42,14 @@ A página pública é `https://www.apogee.community/produtos/sua-equipe-de-funci
 
 ### Pagamento e acesso
 
-A Stripe confirma o pagamento por webhook assinado. O servidor consulta a sessão, o item e a captura na Stripe antes de registrar a compra. O e-mail de confirmação contém os caminhos de entrada e cadastro, sem identificar a sessão Stripe na URL. O vínculo exige uma conta sem bloqueio com o mesmo e-mail verificado. O aluno encontra o curso na área de membros sem adquirir direitos do Radar ou da Comunidade.
+A Stripe confirma o pagamento por webhook assinado. O servidor consulta a sessão, o item e a captura na Stripe antes de registrar a compra. O vínculo exige uma conta sem bloqueio com o mesmo e-mail verificado. O aluno encontra o curso na área de membros sem adquirir direitos do Radar ou da Comunidade.
+
+O comprovante segue para o endereço da compra e orienta o aluno conforme a situação da conta. As URLs públicas de acesso não contêm identificadores da Stripe.
+
+- **Conta nova.** O link de cadastro preserva o destino do curso. Ao criar a conta com senha, o aluno recebe o e-mail de verificação e volta ao curso ao confirmar.
+- **Conta sem verificação.** O próprio comprovante inclui o link de verificação do Better Auth, válido por uma hora, e o link permanente do curso. Depois da confirmação, o login continua obrigatório. É possível solicitar outro link na página do curso.
+- **Conta já verificada.** O comprovante leva à página do curso, com retorno ao mesmo destino depois do login.
+- **Conta bloqueada.** O comprovante orienta o comprador a falar com o suporte e não contém link de liberação.
 
 Uma falha de e-mail preserva a compra e devolve erro à Stripe para permitir nova tentativa com a mesma chave de idempotência. `mail_accepted_at` registra a aceitação pelo provedor. Acompanhar falhas de entrega no Resend e webhooks pendentes na Stripe. O estorno integral ou uma disputa em aberto suspende o acesso. Uma disputa ganha pela Apogee permite o acesso se o pagamento continuar válido.
 
@@ -74,3 +81,9 @@ Sobre a base `7c9e7db`, passaram os 830 testes de `npm test`, `npm run typegen`,
 No servidor local do build, a página respondeu 200, a rota privada redirecionou ao login com destino preservado e o webhook sem assinatura respondeu 400. No Chromium, o preço e o caminho até o e-mail de interesse passaram em seis larguras entre 320 e 1440 pixels. A prévia e as conversas foram conferidas a 320 e 1440 pixels.
 
 Em 14/12/2026 a página pública ainda retornava 404. O alias SSH da VPS estava indisponível e o cadastro na Stripe aguardava permissão de escrita. Não houve mudança de banco em produção, ativação de checkout, cobrança ou e-mail real.
+
+### Validação da entrega automática
+
+Sobre `05f95a5`, passaram `npm test` (830), `npm run test:billing` (25), `npm run typecheck`, `npm run build` e ESLint nos arquivos alterados. A conta da Apogee já tem o endpoint do webhook ativo com os cinco eventos necessários. A consulta à configuração não comprova a entrega em produção.
+
+No Chromium, três execuções do build local usaram um banco descartável com as migrações até `0023`, webhook assinado com chave sintética, respostas simuladas da Stripe e interceptação local do Resend. Para uma conta nova e duas existentes, com e sem verificação anterior, duas entregas do mesmo evento geraram uma única compra e um comprovante. O teste percorreu os links recebidos, a autenticação e o acesso pelo painel, inclusive depois de recarregar a página. Em todos os casos, o usuário manteve o papel de membro e não recebeu assinatura ou compra do Radar. A área protegida aguarda as aulas.

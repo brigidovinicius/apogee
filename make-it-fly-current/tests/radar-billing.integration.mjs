@@ -209,18 +209,19 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       assert.equal((await radarAccess(login.user.id, false)).active, true);
     });
 
+    const actionLoad = opportunityLoader({
+      "@/lib/members/auth": { getAuth: () => auth },
+      "./db": { getDb: () => db, getSql: () => sql },
+      "@/lib/members/db": { getDb: () => db, getSql: () => sql },
+      "@/lib/members/dal": { clientIp: async () => "isolated-action" },
+      "@/lib/members/forum": {},
+      "next/headers": { headers: async () => new Headers({ Origin: origin }) },
+      "next/cache": { revalidatePath() {} },
+      "next/navigation": { RedirectType: { replace: "replace" }, redirect: path => { throw new Error(`REDIRECT:${path}`); } },
+    });
+
     await t.test("Server Action de cadastro também envia e leva o comprador à orientação", async () => {
       await deliver(event(fixture("action_signup", null, "actionbuyer@example.test", true)));
-      const actionLoad = opportunityLoader({
-        "@/lib/members/auth": { getAuth: () => auth },
-        "./db": { getDb: () => db, getSql: () => sql },
-        "@/lib/members/db": { getDb: () => db, getSql: () => sql },
-        "@/lib/members/dal": { clientIp: async () => "isolated-action" },
-        "@/lib/members/forum": {},
-        "next/headers": { headers: async () => new Headers({ Origin: origin }) },
-        "next/cache": { revalidatePath() {} },
-        "next/navigation": { RedirectType: { replace: "replace" }, redirect: path => { throw new Error(`REDIRECT:${path}`); } },
-      });
       const form = new FormData();
       for (const [key, value] of Object.entries({ adultDeclared: "on", name: "Comprador Teste", username: "actionbuyer", email: "actionbuyer@example.test", password: "Synthetic-password-123!", next: "/membros" })) form.set(key, value);
       const before = mails.length;
@@ -552,6 +553,45 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       assert.equal(mails.length, count + 2);
     });
 
+    await t.test("conta já criada recebe confirmação da compra e link de verificação no mesmo e-mail", async () => {
+      const owner = await signup("existingcourse@example.test", "existingcourse");
+      const input = courseEvent(courseFixture("existingcourse", owner.email));
+      const count = mails.length;
+      assert.equal((await deliver(input)).status, 200);
+      assert.equal((await deliver(input)).status, 200);
+      assert.equal(mails.length, count + 1);
+      const message = mails.at(-1);
+      assert.deepEqual(message.to, [owner.email]);
+      assert.match(message.subject, /Compra confirmada/);
+      assert.doesNotMatch(message.text, /membros\/cadastro/);
+      const link = new URL(message.text.match(/http:\/\/localhost:35441\/api\/auth\/verify-email\?\S+/)[0]);
+      assert.equal(link.searchParams.get("callbackURL"), origin + COURSE_PATH);
+      assert.equal(await courseAccess(owner.id), "verify");
+      const result = await auth.handler(new Request(link, { headers: { cookie: owner.cookie } }));
+      assert.equal(result.status, 302);
+      assert.equal(result.headers.get("location"), origin + COURSE_PATH);
+      assert.equal(await courseAccess(owner.id), "granted");
+      assert.equal((await radarAccess(owner.id, false)).active, false);
+    });
+
+    await t.test("cadastro pelo curso mantém o destino se o aluno também comprou o Radar", async () => {
+      const email = "bothcourses@example.test";
+      await deliver(event(fixture("bothradar", null, email, true)));
+      await deliver(courseEvent(courseFixture("bothcourses", email)));
+      const form = new FormData();
+      for (const [key, value] of Object.entries({ adultDeclared: "on", name: "Pessoa Teste", username: "bothcourses",
+        email, password: "Synthetic-password-123!", next: COURSE_PATH })) form.set(key, value);
+      const before = mails.length;
+      await assert.rejects(actionLoad("app/membros/actions.ts").signUp({}, form), error => error.message === `REDIRECT:${COURSE_PATH}`);
+      assert.equal(mails.length, before + 1);
+      const link = new URL(mails.at(-1).text.match(/http:\/\/localhost:35441\/api\/auth\/verify-email\?\S+/)[0]);
+      assert.equal(link.searchParams.get("callbackURL"), origin + COURSE_PATH);
+      assert.equal((await auth.handler(new Request(link))).status, 302);
+      const [owner] = await sql`select id from "user" where email = ${email}`;
+      assert.equal(await courseAccess(owner.id), "granted");
+      assert.equal((await radarAccess(owner.id, false)).active, true);
+    });
+
     await t.test("falha no e-mail do curso preserva o direito e permite reentrega com a mesma chave", async () => {
       const input = courseEvent(courseFixture("sendfail", other.email));
       failMail = true;
@@ -562,6 +602,8 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       assert.match(key, /^members-course-cs_test_sendfail$/);
       assert.equal((await deliver(input)).status, 200);
       assert.equal(mailKeys.at(-1), key);
+      assert.doesNotMatch(mails.at(-1).text, /verify-email|membros\/cadastro/);
+      assert.ok(mails.at(-1).text.includes(origin + COURSE_PATH));
       const count = mails.length;
       await deliver(input);
       assert.equal(mails.length, count);
