@@ -62,7 +62,7 @@ class Confirmation(unittest.TestCase):
                     self.assertIsNone(db.execute("select ack from incident").fetchone()[0])
                     headers["Origin"]=os.environ["SECURITY_ACK_ORIGIN"]
                     if os.environ.get("APOGEE_BROWSER_TEST_MODULE"):
-                        subprocess.run(["node",str(Path(__file__).with_name("confirmation-browser.cjs"))],
+                        subprocess.run(["node",str(Path(__file__).with_name("confirmation-browser.mjs"))],
                             input=json.dumps({"port":server.server_port,"token":sent[0]}),
                             text=True,check=True,timeout=45)
                         self.assertIsNotNone(db.execute("select ack from incident").fetchone()[0])

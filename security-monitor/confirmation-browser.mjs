@@ -1,7 +1,8 @@
 // Browser requests to the reserved fixture origin only reach the local collector.
-const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
-const { chromium } = require(process.env.APOGEE_BROWSER_TEST_MODULE);
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)(process.env.APOGEE_BROWSER_TEST_MODULE);
 
 async function run() {
   const { port, token } = JSON.parse(readFileSync(0, "utf8"));
