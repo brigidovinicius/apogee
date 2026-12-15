@@ -2,7 +2,7 @@
 
 A página de exemplo fica em `/produtos/sua-equipe-de-funcionarios-ia` no projeto `make-it-fly-current`. O título foi definido pelo responsável. O curso custa R$ 137,00 em pagamento único, sem Stripe Tax. As inscrições ficam fechadas até o envio das aulas e a validação do acesso.
 
-O curso independente da Apogee usa o [Grok Bot](https://grok.com/product/bot), da [SpaceX Super Intelligence](https://spacexsi.com/). O projeto propõe criar três assistentes para pesquisar a [cápsula Dragon da SpaceX](https://www.spacex.com/vehicles/dragon), escrever um boletim e responder aos leitores. Antes de abrir as vendas, confira os requisitos de acesso no [guia oficial](https://docs.grok.com/grok-bot/get-started).
+O curso independente da Apogee usa o [Grok Bot](https://grok.com/product/bot), da [SpaceX Super Intelligence](https://spacexsi.com/). O programa da Rosa prevê 19 aulas em três módulos, cerca de 2h23, dez casos de uso e um plano de sete dias. A prévia ensina a testar a triagem de e-mails. As demonstrações ilustram patrocínios, conteúdo e e-mail. A assinatura do Grok é separada. Ao revisar a oferta, confirme o [plano de entrada com Grok Bot](https://docs.grok.com/x-subscription/grok-bot) e o [preço mensal oficial](https://docs.grok.com/x-subscription/pricing). Antes de abrir as vendas, confira os requisitos de acesso no [guia oficial](https://docs.grok.com/grok-bot/get-started).
 
 ## Como preparar outra página
 

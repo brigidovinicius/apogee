@@ -39,7 +39,7 @@ function BotCard({ bot, index, onSelect }: { bot: Props["team"][number]; index: 
       ) : (
         <span className={styles.service}>
           <span className={styles.paper}>
-            <small><MessageSquareText size={15} aria-hidden="true" /> Pergunta do leitor</small>
+            <small><MessageSquareText size={15} aria-hidden="true" /> Caixa de entrada</small>
             <span>{bot.headline}</span>
             <span className={styles.answer}><Check size={16} aria-hidden="true" />{bot.detail}</span>
           </span>
@@ -92,7 +92,7 @@ export function BotDemo({ team, references }: Props) {
             ))}
           </div>
           {!!references?.length && (
-            <nav className={styles.links} aria-label="Materiais do projeto">
+            <nav className={styles.links} aria-label="Referências do curso">
               <p>Referências</p>
               {references.map(({ label, url }) => (
                 <a key={url} href={url} target="_blank" rel="noreferrer">

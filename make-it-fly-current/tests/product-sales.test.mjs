@@ -52,27 +52,48 @@ test("a página inclui conteúdo, prévia acessível e contato sem abrir cobran�
   assert.doesNotMatch(html, /Comprar agora|buy\.stripe\.com|checkout\.stripe\.com|href="\/membros\/assinatura/);
 });
 
-test("o curso apresenta o Grok Bot, o exercício sobre a Dragon e as fontes oficiais", async () => {
+test("o curso da Rosa apresenta três módulos e exemplos de tarefas no Grok Bot", async () => {
   const html = renderToStaticMarkup(await ProductPage(route(product.slug)));
   assert.doesNotMatch(html, /dragon-orbita|anel de luz azul|<main\b[^]*?<img\b[^]*?<\/main>/);
   assert.ok(html.includes(product.about.text));
-  assert.match(html.replace(/<[^>]*>/g, ""), /Grok Bot, da SpaceX Super Intelligence/);
+  assert.match(html, /Curso online com a Rosa/);
+  assert.match(html, /SpaceX Super Intelligence/);
+  assert.equal(product.contents.length, 3);
+  assert.match(html, /3 módulos/);
+  assert.match(html, /19 aulas/);
+  assert.match(html, /2h23/);
+  assert.match(html, /10 casos práticos/);
+  assert.match(html, /plano de 7 dias/);
+  assert.match(html, /Prompt da Apogee/);
+  assert.doesNotMatch(html, /Dragon|boletim|4 módulos|Quatro módulos|Pergunta do leitor/i);
   assert.match(html, /Demonstração dos bots/);
   assert.match(html, /Conversa de exemplo/);
   assert.match(html, /Conheça a equipe/);
   assert.equal((html.match(/aria-label="Ver conversa de /g) ?? []).length, 3);
   for (const bot of product.demo.team) assert.ok(html.includes(bot.name));
   assert.ok(html.includes(product.demo.team[0].request));
-  assert.match(html, /A Dragon em três passos/);
+  assert.deepEqual(product.demo.team.map(bot => bot.name), ["Patrocínios", "Conteúdo", "E-mail"]);
+  assert.match(html, /Seu primeiro bot de e-mail/);
   assert.match(html, /Copiar exemplo/);
   assert.match(html, /Referências do conteúdo/);
   for (const url of [
     "https://grok.com/product/bot", "https://docs.grok.com/grok-bot/get-started",
-    "https://spacexsi.com/", "https://www.spacex.com/vehicles/dragon", "https://grok.com/product/grok",
+    "https://spacexsi.com/", "https://docs.grok.com/grok-bot/routine-triggers", "https://docs.grok.com/build/overview",
   ]) {
     assert.ok(html.includes(`href="${url}"`), url);
   }
   assert.doesNotMatch(html, /Grok Boot|oficina de fotografia/);
+});
+
+test("a FAQ separa a assinatura mensal do Grok do preço único do curso", async () => {
+  const html = renderToStaticMarkup(await ProductPage(route(product.slug)));
+  const faq = html.split('id="duvidas"')[1];
+  assert.match(faq, /Além do curso, pago mais alguma coisa\?/);
+  assert.match(faq, /Premium.*US\$ 30 por mês/);
+  assert.match(faq, /cota semanal.*Grok Bot, Grok e Grok Build/);
+  assert.match(faq, /Super ou o Ultra/);
+  assert.match(faq, /href="https:\/\/grok\.com\/pricing"/);
+  assert.doesNotMatch(html.split('id="duvidas"')[0], /US\$ 30/);
 });
 
 test("outro produto sem prévia exibe o preço em reais e o link de compra configurado", () => {

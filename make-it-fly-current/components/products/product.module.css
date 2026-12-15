@@ -214,6 +214,14 @@
 .accordion summary svg { flex-shrink: 0; margin-left: auto; transition: transform .2s; }
 .accordion [open] summary svg { transform: rotate(45deg); }
 .accordion :is(p, ul) { margin: -.25rem 1.75rem 1.5rem 0; }
+.accordion p a {
+  display: block;
+  width: fit-content;
+  margin-top: .5rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 .accordion ul { list-style: disc; padding-left: 3.25rem; }
 .accordion li + li { margin-top: .375rem; }
 

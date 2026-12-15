@@ -41,7 +41,7 @@ export type Product = {
   references?: { label: string; url: `https://${string}` }[];
   contentsTitle: ProductTitle;
   contents: { title: string; items: string[] }[];
-  faq: { question: string; answer: string }[];
+  faq: { question: string; answer: string; link?: { label: string; url: `https://${string}` } }[];
   offer: {
     includes: string[];
     interestTitle: string;
@@ -62,100 +62,119 @@ export const AI_TEAM_SLUG = "sua-equipe-de-funcionarios-ia";
 const aiTeam: Product = {
   slug: AI_TEAM_SLUG,
   title: { text: "Sua equipe de", emphasis: "funcionários IA" },
-  category: "Curso online",
+  category: "Curso online com a Rosa",
   subject: "Grok Bot",
   theme: "bot",
-  description: "Crie três assistentes no Grok Bot, da SpaceX Super Intelligence, para pesquisar, escrever e atender seus clientes.",
+  description: "Aprenda a delegar tarefas ao Grok Bot, da triagem de e-mails à busca de patrocínios. Você decide o que cada bot pode fazer sozinho.",
   action: "Quero ser avisado",
   demo: {
     team: [
       {
-        name: "Pesquisa",
-        summary: "Consulta as fontes da SpaceX e reúne os fatos que vão entrar no boletim.",
-        headline: "O que a Dragon leva?",
-        detail: "Pessoas e cargas",
-        greeting: "Vou reunir as informações para o boletim da SpaceX. O que você quer saber sobre a Dragon?",
-        request: "O que a Dragon leva para a Estação Espacial Internacional?",
-        reply: "A SpaceX usa versões da Dragon para levar astronautas ou cargas à estação. A cápsula também pode trazer experimentos científicos de volta à Terra.",
+        name: "Patrocínios",
+        summary: "Pesquisa possíveis parceiros e prepara a primeira abordagem.",
+        headline: "Quem pode apoiar o evento?",
+        detail: "3 empresas para avaliar",
+        greeting: "Que tipo de parceiro você procura?",
+        request: "Na minha lista, encontre empresas que já apoiaram eventos de tecnologia em Florianópolis. Prepare uma abordagem e aguarde minha aprovação.",
+        reply: "Encontrei três empresas com esse perfil. Separei os eventos que cada uma apoiou e escrevi uma mensagem para você revisar.",
       },
       {
-        name: "Redação",
-        summary: "Transforma a pesquisa em um texto curto e pede sua aprovação.",
-        headline: "Boletim da SpaceX",
-        detail: "Uma viagem de ida e volta ao espaço",
-        greeting: "Recebi a pesquisa sobre a Dragon. Qual é o público do boletim?",
-        request: "Escreva para quem está acompanhando a SpaceX pela primeira vez.",
-        reply: "Uma viagem de ida e volta ao espaço. A Dragon leva astronautas ou suprimentos até a estação espacial. Na viagem de volta, pode trazer experimentos para os cientistas analisarem na Terra.",
+        name: "Conteúdo",
+        summary: "Transforma uma ideia em roteiro e legenda no tom da sua marca.",
+        headline: "Post para o próximo encontro",
+        detail: "Que tarefa você delegaria a um bot?",
+        greeting: "O que vamos divulgar hoje?",
+        request: "Escreva uma legenda curta para o encontro de IA da Apogee. Abra com uma pergunta e deixe o texto em rascunho.",
+        reply: "Que tarefa você delegaria a um bot? Traga um exemplo da sua rotina para o próximo encontro da Apogee. Vamos testar juntos.",
       },
       {
-        name: "Atendimento",
-        summary: "Usa a edição aprovada para responder às dúvidas dos leitores.",
-        headline: "Toda Dragon leva astronautas?",
-        detail: "Há uma versão só para cargas.",
-        greeting: "O boletim está pronto. Qual dúvida dos leitores vamos responder?",
-        request: "Um leitor perguntou se toda Dragon leva astronautas.",
-        reply: "Nem toda Dragon leva astronautas. A SpaceX também usa uma versão de carga para transportar suprimentos e experimentos científicos. Quer que eu inclua essa resposta no boletim?",
+        name: "E-mail",
+        summary: "Prioriza mensagens e deixa as respostas em rascunho.",
+        headline: "O que preciso responder hoje?",
+        detail: "A proposta vence às 17h.",
+        greeting: "Como você quer organizar sua caixa de entrada?",
+        request: "Separe os e-mails não lidos por urgência. Rascunhe respostas para os que têm prazo hoje e aguarde minha aprovação.",
+        reply: "A proposta de patrocínio vence hoje às 17h. Deixei a resposta em rascunho. Os outros dois e-mails são informes e não pedem resposta.",
       },
     ],
   },
   facts: [
-    { icon: "monitor", label: "Formato", value: "100% online" },
-    { icon: "layers", label: "Conteúdo", value: "4 módulos" },
-    { icon: "level", label: "Nível", value: "Iniciante" },
+    { icon: "layers", label: "Programa", value: "3 módulos" },
+    { icon: "book", label: "Conteúdo", value: "19 aulas" },
+    { icon: "clock", label: "Duração prevista", value: "2h23" },
     { icon: "payment", label: "Compra única", value: (AI_TEAM_PRICE_CENTS / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) },
   ],
   about: {
     label: "Sobre o curso",
-    title: { text: "Uma missão.", emphasis: "Três assistentes." },
-    text: "No Grok Bot, você vai criar uma equipe para produzir um boletim sobre a cápsula Dragon da SpaceX. Um bot pesquisa nas fontes oficiais, outro escreve e o terceiro prepara respostas para os leitores. Você revisa a edição e adapta a rotina ao seu negócio.",
+    title: { text: "Um bot para", emphasis: "cada função" },
+    text: "Cole o prompt da Apogee no Grok Bot e conte sua rotina por áudio. Ele sugere uma equipe de até três bots. Você escolhe as funções, conecta os aplicativos e define quais ações exigem sua aprovação.",
   },
   sample: {
-    title: "A Dragon em três passos",
+    title: "Seu primeiro bot de e-mail",
     steps: [
       {
-        title: "Pesquisa",
-        text: "Crie um bot de pesquisa no Grok Bot. Dê a ele uma fonte e diga como apresentar os fatos para a equipe.",
-        example: "Consulte https://www.spacex.com/vehicles/dragon e liste três fatos sobre a cápsula Dragon. Inclua o trecho que sustenta cada fato. Se não conseguir acessar a página, me avise.",
+        title: "Defina a função",
+        text: "Comece com uma tarefa que você repete todos os dias.",
+        example: "Organize meus e-mails por prioridade. Separe o que é urgente, o que precisa de resposta e o que é só para leitura. Não envie nada.",
       },
       {
-        title: "Redação",
-        text: "Depois de conferir os trechos, passe a pesquisa ao bot de redação. Defina o leitor e o tamanho do boletim.",
-        example: "Use os três fatos que aprovei para explicar a função da Dragon a quem acompanha a SpaceX pela primeira vez. Escreva um título e até 80 palavras. Cite a fonte.",
+        title: "Teste com um exemplo",
+        text: "Experimente com mensagens fictícias antes de conectar o Gmail.",
+        example: "Recebi uma proposta que vence hoje às 17h, um convite sem prazo e uma newsletter. O que devo responder primeiro? Explique por quê.",
       },
       {
-        title: "Atendimento",
-        text: "Entregue a edição revisada ao terceiro bot e teste o que acontece quando alguém pergunta algo que o boletim não explica.",
-        example: "Prepare respostas curtas para três dúvidas de leitores sobre a Dragon. Use apenas o boletim aprovado. Marque o que precisa de confirmação e aguarde minha revisão antes de enviar.",
+        title: "Revise antes de enviar",
+        text: "Peça um rascunho e confira se o bot respeita os limites.",
+        example: "Escreva uma resposta curta pedindo mais um dia para avaliar a proposta. Não aceite condições nem envie a mensagem. Mostre o rascunho para eu revisar.",
       },
     ],
   },
   references: [
     { label: "Grok Bot", url: "https://grok.com/product/bot" },
     { label: "Primeiros passos", url: "https://docs.grok.com/grok-bot/get-started" },
+    { label: "Rotinas e gatilhos", url: "https://docs.grok.com/grok-bot/routine-triggers" },
+    { label: "Grok Build", url: "https://docs.grok.com/build/overview" },
     { label: "SpaceX Super Intelligence", url: "https://spacexsi.com/" },
-    { label: "Dragon da SpaceX", url: "https://www.spacex.com/vehicles/dragon" },
-    { label: "Grok", url: "https://grok.com/product/grok" },
   ],
   contentsTitle: { text: "O que você vai", emphasis: "aprender" },
   contents: [
-    { title: "Configuração do Grok Bot", items: ["Configurar o aplicativo e criar um bot com nome e função", "Definir o que ele deve lembrar e quais ações exigem sua aprovação"] },
-    { title: "Pesquisa com fontes da SpaceX", items: ["Orientar o bot a pesquisar a cápsula Dragon no site da SpaceX", "Conferir cada afirmação com a fonte e identificar informações ausentes"] },
-    { title: "Da pesquisa ao atendimento", items: ["Passar a pesquisa aprovada para o bot de redação", "Usar o boletim para preparar respostas às dúvidas dos leitores"] },
-    { title: "Habilidades e rotinas no Grok Bot", items: ["Salvar as instruções testadas como uma habilidade reutilizável", "Agendar uma rotina semanal e revisar o resultado antes da publicação"] },
+    {
+      title: "Seu primeiro bot",
+      items: [
+        "Instalar o Grok Bot e testar a triagem de e-mails em uma aula de 10 minutos.",
+        "Escolher o que delegar a cada bot e quando usar o chat ou o Grok Build.",
+      ],
+    },
+    {
+      title: "Aplicativos, rotinas e aprovações",
+      items: [
+        "Conectar aplicativos e definir o que cada bot pode acessar e fazer.",
+        "Salvar uma tarefa como habilidade e iniciar uma rotina quando chegar um e-mail com uma palavra-chave.",
+      ],
+    },
+    {
+      title: "10 casos de uso",
+      items: [
+        "Adaptar exemplos de captação de patrocínios, redes sociais, agenda e monitoramento de ofertas.",
+        "Coordenar os bots e montar um plano de 7 dias para colocar sua equipe em ação.",
+      ],
+    },
   ],
   faq: [
-    { question: "Preciso saber programar?", answer: "Você pode começar sem experiência em programação. Os exercícios usam instruções em linguagem natural no aplicativo Grok Bot." },
-    { question: "O curso é da Apogee ou da SpaceX?", answer: "A Apogee criou este curso de forma independente. O Grok Bot é a ferramenta da SpaceX Super Intelligence usada nas aulas. A cápsula Dragon é o tema do projeto prático." },
-    { question: "O acesso ao Grok Bot está incluído?", answer: "Não. Para fazer os exercícios, você precisa do aplicativo e de uma conta com um plano que dê acesso ao Grok Bot. Confira os planos compatíveis no guia Primeiros passos antes da compra." },
-    { question: "Preciso assinar a Comunidade Apogee?", answer: "Não. A compra do curso é avulsa e independente da assinatura da comunidade." },
-    { question: "Como vou acessar as aulas?", answer: "Quando as inscrições abrirem, você poderá comprar o curso nesta página. Após a confirmação do pagamento, a Apogee enviará um link para validar seu acesso. Entre ou crie sua conta com o mesmo e-mail usado na compra." },
-    { question: "Posso usar a equipe em outro projeto?", answer: "Sim. Você pode trocar o tema e as fontes para criar um boletim do seu setor ou preparar respostas sobre seus produtos. Você decide o que aprovar antes de enviar." },
+    {
+      question: "Além do curso, pago mais alguma coisa?",
+      answer: "A assinatura do Grok é à parte. Para começar, indicamos o Premium (The X Subscription) por US$ 30 por mês, antes de impostos. A cota semanal é compartilhada entre Grok Bot, Grok e Grok Build. Se precisar de mais, você pode mudar para o Super ou o Ultra.",
+      link: { label: "Ver planos e preços oficiais", url: "https://grok.com/pricing" },
+    },
+    { question: "Preciso saber programar?", answer: "Não. Você orienta os bots por texto ou áudio. A Rosa também mostra quando vale usar o Grok Build para criar uma página ou um aplicativo." },
+    { question: "Preciso assinar a Comunidade Apogee?", answer: "Não. Você compra o curso uma única vez e acessa as aulas pela sua conta da Apogee." },
+    { question: "Como vou acessar as aulas?", answer: "Após a confirmação do pagamento, você receberá um link por e-mail. Entre ou crie sua conta na Apogee com o mesmo e-mail da compra." },
   ],
   offer: {
     announcedPriceInCents: AI_TEAM_PRICE_CENTS,
     interestTitle: "Inscrições fechadas",
-    interestText: "Pagamento único, sem assinatura. Para receber um aviso quando as inscrições abrirem, envie o e-mail que preparamos para você.",
-    includes: ["Quatro módulos práticos sobre o Grok Bot", "Instruções para três bots especializados", "Projeto de boletim com fontes da SpaceX"],
+    interestText: "Pagamento único pelo curso. Para receber o aviso de abertura, envie o e-mail que preparamos para você.",
+    includes: ["19 aulas de 5 a 10 minutos", "Prompt da Apogee para configurar sua equipe", "10 casos práticos e um plano de 7 dias"],
   },
 };
 

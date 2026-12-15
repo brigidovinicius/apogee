@@ -160,10 +160,13 @@ export function ProductSalesPage({ product }: { product: Product }) {
         <section id="duvidas" className={`${styles.wrap} ${styles.split}`} aria-labelledby="faq-title">
           <h2 id="faq-title">Dúvidas <em>frequentes</em></h2>
           <div className={styles.accordion}>
-            {product.faq.map(({ question, answer }) => (
+            {product.faq.map(({ question, answer, link }) => (
               <details key={question}>
                 <summary>{question}<Plus size={21} aria-hidden="true" /></summary>
-                <p>{answer}</p>
+                <p>
+                  {answer}
+                  {link && <> <a href={link.url} target="_blank" rel="noreferrer">{link.label}</a></>}
+                </p>
               </details>
             ))}
           </div>
