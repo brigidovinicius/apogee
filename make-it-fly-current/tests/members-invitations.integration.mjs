@@ -54,7 +54,7 @@ async function authCall(path, input, cookie) {
   return auth.handler(new Request(`${process.env.BETTER_AUTH_URL}/api/auth/${path}`, { method: "POST", headers: headers(cookie), body: JSON.stringify(input) }));
 }
 async function signup(email, username, name = "Ana M.") {
-  const response = await authCall("sign-up/email", { email, username, name, password: "Test-local-12345!", role: "admin", isAdmin: true, emailVerified: true, canManageAdmins: true, blocked: false });
+  const response = await authCall("sign-up/email", { email, username, name, password: "Test-local-12345!" });
   assert.equal(response.status, 200, await response.clone().text());
   const payload = await response.json();
   return { id: payload.user.id, cookie: response.headers.get("set-cookie").split(";")[0] };
@@ -108,7 +108,12 @@ test("convites com Better Auth real e PostgreSQL: persistência, permissões, ve
       const overview = await adminLoad("lib/admin/data.ts").getAdminOverview();
       assert.equal(overview.accounts, 5); assert.equal(overview.newAccounts30Days, 5); assert.equal(overview.admins, 2);
     });
-    await t.test("cadastro público ignora autopromoção e verificação do navegador", async () => {
+    await t.test("cadastro público recusa autopromoção e verificação do navegador", async () => {
+      const rejected = await authCall("sign-up/email", { email: "rejected@example.test", username: "rejected", name: "Ana M.",
+        password: "Test-local-12345!", role: "admin", isAdmin: true, emailVerified: true, canManageAdmins: true, blocked: false });
+      assert.equal(rejected.status, 400);
+      assert.equal(rejected.headers.has("set-cookie"), false);
+      assert.equal((await sql`select id from "user" where email='rejected@example.test'`).length, 0);
       const row = await account(member.id);
       assert.equal(row.adult_declared, false);
       assert.equal(row.role, "member"); assert.equal(row.email_verified, false); assert.equal(row.can_manage_admins, false);

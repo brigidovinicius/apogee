@@ -113,7 +113,7 @@ let eventCounter = 0;
 const headers = cookie => ({ Origin: origin, "Content-Type": "application/json", "x-apogee-client-ip": "127.0.0.1", ...(cookie ? { cookie } : {}) });
 async function signup(email, username) {
   const response = await auth.handler(new Request(`${origin}/api/auth/sign-up/email`, { method: "POST", headers: headers(),
-    body: JSON.stringify({ adultDeclared: true, email, username, name: "Pessoa Teste", password: "Synthetic-password-123!", role: "admin", emailVerified: true }) }));
+    body: JSON.stringify({ adultDeclared: true, email, username, name: "Pessoa Teste", password: "Synthetic-password-123!" }) }));
   assert.equal(response.status, 200, await response.clone().text());
   const { user } = await response.json();
   return { id: user.id, email, cookie: response.headers.get("set-cookie").split(";")[0] };
@@ -150,6 +150,16 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
     await sql.unsafe(await readFile(new URL("../drizzle/0010_supervised_registration.sql", import.meta.url), "utf8"));
     await sql.unsafe(await readFile(new URL("../drizzle/0017_community_annual.sql", import.meta.url), "utf8"));
     auth = load("lib/members/auth.ts").getAuth();
+    await t.test("cadastro adulterado não cria conta nem libera uma compra", async () => {
+      const rejected = await auth.handler(new Request(`${origin}/api/auth/sign-up/email`, { method: "POST", headers: headers(),
+        body: JSON.stringify({ adultDeclared: true, email: "buyer@example.test", username: "buyer", name: "Pessoa Teste",
+          password: "Synthetic-password-123!", role: "admin", emailVerified: true }) }));
+      assert.equal(rejected.status, 400);
+      assert.equal(rejected.headers.has("set-cookie"), false);
+      assert.equal((await sql`select id from "user" where email = 'buyer@example.test'`).length, 0);
+      assert.equal(requests.length, 0);
+      assert.equal(mails.length, 0);
+    });
     const buyer = await signup("buyer@example.test", "buyer");
     const other = await signup("other@example.test", "other");
     assert.equal(mails.length, 0, "cadastro sem compra não dispara envio automático");
