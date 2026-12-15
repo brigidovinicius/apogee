@@ -9,8 +9,9 @@
 .layout h2 { font-size: 1.22rem; font-weight: 600; }
 .layout h3 { margin-block: 1.75rem .5rem; font-size: 1rem; }
 .layout p { color: var(--ap-muted); font-size: .93rem; line-height: 1.5; margin-block: .35rem; }
+.list p { color: var(--apogee-content-muted); }
 .row, .actions, .option { display: flex; align-items: center; gap: .75rem; }
-.row { justify-content: space-between; border-block-end: 1px solid var(--ap-line); padding-block: .9rem; }
+.row { justify-content: space-between; border-block-end: 1px solid var(--apogee-border-subtle); padding-block: .9rem; }
 .row > div { min-width: 0; }
 .actions { flex-wrap: wrap; }
 .form { padding: clamp(1rem, 2.5vw, 1.65rem); min-width: 0; }
