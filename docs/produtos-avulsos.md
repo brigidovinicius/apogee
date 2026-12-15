@@ -29,9 +29,11 @@ Para outros produtos, `offer.checkout` recebe o preço em centavos em `priceInCe
 
 ## Curso de Grok Bot
 
+Consulte o [guia de envio, armazenamento privado, migração e recuperação](curso-avulso-operacao.md). O painel administrativo permite preparar e revisar os arquivos com o checkout desligado. O comprador depende da integração configurada e da comprovação do direito.
+
 Consulte a [validação isolada de compra, e-mail, acesso e reembolso](curso-avulso-sandbox-20261215.md) de 15/12/2026. O pacote fictício só funciona no ensaio local. As inscrições continuam fechadas.
 
-A página pública é `https://www.apogee.community/produtos/sua-equipe-de-funcionarios-ia`. A área do aluno fica em `/membros/cursos/sua-equipe-de-funcionarios-ia`. Sem `STRIPE_GROK_PAYMENT_LINK_ID`, a área protegida fica indisponível e a integração ignora eventos sem consultar a tabela nova. Isso permite publicar a página de interesse separadamente.
+A página pública é `https://www.apogee.community/produtos/sua-equipe-de-funcionarios-ia`. A área do aluno fica em `/membros/cursos/sua-equipe-de-funcionarios-ia`. Sem `STRIPE_GROK_PAYMENT_LINK_ID`, a área do curso fica indisponível para alunos e a integração ignora eventos sem consultar a tabela nova. Isso permite publicar a página de interesse separadamente.
 
 ### Preparação para a abertura
 
