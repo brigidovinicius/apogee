@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/members/auth-forms";
+import { COURSE_PATH } from "@/lib/billing/course-store";
 import styles from "@/components/members/members.module.css";
 import { getCurrentMember } from "@/lib/members/dal";
 import { googleOAuthErrorMessage } from "@/lib/members/social-auth";
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Entrar" };
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; senha?: string }> }) {
   const params = await searchParams;
   const next = safeNextPath(params.next);
+  const course = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
   const annual = isAnnualPurchasePath(next);
   const activation = next.split(/[?#]/, 1)[0] === "/membros/ativar-assinatura";
   if (await getCurrentMember()) redirect(next);
@@ -22,6 +24,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       <header className={styles.authIntro}>
         <p className={styles.eyebrow}>{annual ? "Comunidade Apogee · Plano anual" : "Área de membros"}</p>
         <h1 className={styles.title}>{activation ? "Entre para ativar a assinatura" : annual ? "Entre para continuar a assinatura" : "Entrar"}</h1>
+        {course && <p className={styles.lead}>Use o e-mail da compra para entrar no curso Sua equipe de funcionários IA.</p>}
         {annual && <p className={styles.lead}>{activation
           ? "Use o mesmo e-mail informado no checkout. Sua compra será vinculada após a confirmação desse e-mail."
           : "R$ 1.438,80 por ano, com renovação automática. Revise o total antes de pagar."}</p>}

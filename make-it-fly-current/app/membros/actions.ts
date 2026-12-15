@@ -11,6 +11,7 @@ import { consumeRateLimit } from "@/lib/members/rate-limit";
 import { billingConfig, RADAR_ACCESS_PATH, radarBillingEnabled } from "@/lib/billing/config";
 import { isAnnualPurchasePath } from "@/lib/billing/community-navigation";
 import { radarPurchaseNeedsVerification } from "@/lib/billing/store";
+import { COURSE_PATH } from "@/lib/billing/course-store";
 import {
   POSTS_PER_MINUTE,
   type FieldErrors,
@@ -74,21 +75,22 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
 
   if (!(await consumeRateLimit(`signup:${await clientIp()}`, 5, 3600))) return { message: TOO_MANY, values };
 
+  const next = safeNextPath(text(form, "next"));
+  const fromCourse = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
   let needsVerification = false;
   let needsRadarProfile = false;
   try {
     const { name, username, email, password } = parsed.data;
-    const body = { name, username, email, password };
+    const body = { name, username, email, password, ...(fromCourse ? { callbackURL: COURSE_PATH } : {}) };
     const result = await getAuth().api.signUpEmail({ body, headers: await headers() });
     needsRadarProfile = radarProfileRequiredFor(result.user.createdAt);
     // Mostra a orientação também a quem iniciou o cadastro sem um next do Radar.
     try {
-      needsVerification = radarBillingEnabled() && await radarPurchaseNeedsVerification(result.user.id, billingConfig().livemode);
+      needsVerification = !fromCourse && radarBillingEnabled() && await radarPurchaseNeedsVerification(result.user.id, billingConfig().livemode);
     } catch { /* A conta foi criada; a página do Radar permite verificar/reenviar. */ }
   } catch (error) {
     return { message: authErrorMessage(error, "Não foi possível criar sua conta agora."), values };
   }
-  const next = safeNextPath(text(form, "next"));
   const destination = needsVerification && !isAnnualPurchasePath(next) ? `${RADAR_ACCESS_PATH}?next=${encodeURIComponent(next)}` : next;
   redirect(needsRadarProfile && next !== "/membros/ativar-assinatura" ? radarSetupPath(destination) : destination, RedirectType.replace);
 }

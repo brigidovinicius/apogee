@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignUpForm } from "@/components/members/auth-forms";
+import { COURSE_PATH } from "@/lib/billing/course-store";
 import styles from "@/components/members/members.module.css";
 import { getCurrentMember } from "@/lib/members/dal";
 import { googleOAuthErrorMessage } from "@/lib/members/social-auth";
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Criar conta" };
 export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   const params = await searchParams;
   const next = safeNextPath(params.next);
+  const course = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
   const annual = isAnnualPurchasePath(next);
   const activation = next.split(/[?#]/, 1)[0] === "/membros/ativar-assinatura";
   if (await getCurrentMember()) redirect(next);
@@ -21,10 +23,10 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
     <div className={`${styles.narrow} ${styles.signup}`}>
       <header className={styles.authIntro}>
         <h1 className={styles.title}>{activation ? "Crie sua conta para ativar a assinatura" : annual ? "Crie sua conta para continuar a assinatura" : "Crie sua conta gratuita"}</h1>
-        <p className={styles.lead}>{activation ? "Use o mesmo e-mail informado no checkout. Sua compra será vinculada após a confirmação desse e-mail." : annual ? "R$ 1.438,80 por ano, com renovação automática. Revise o total antes de pagar." : "Sem cartão. Até 10 consultas por mês no Radar e 10 em Benefícios."}</p>
+        <p className={styles.lead}>{course ? "Crie sua conta com o e-mail da compra para acessar o curso Sua equipe de funcionários IA." : activation ? "Use o mesmo e-mail informado no checkout. Sua compra será vinculada após a confirmação desse e-mail." : annual ? "R$ 1.438,80 por ano, com renovação automática. Revise o total antes de pagar." : "Sem cartão. Até 10 consultas por mês no Radar e 10 em Benefícios."}</p>
       </header>
       <div className={`${styles.panel} ${styles.authPanel}`}>
-        <SignUpForm next={next} googleError={googleOAuthErrorMessage(params.error)}/>
+        <SignUpForm next={next} course={course} googleError={googleOAuthErrorMessage(params.error)}/>
       </div>
       <p className={styles.switchAuth}>
         Já tem conta? <Link href={`/membros/entrar?next=${encodeURIComponent(next)}`}>Entrar</Link>

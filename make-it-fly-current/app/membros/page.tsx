@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { CommunityResourceCards } from "@/components/community/community-resource-cards";
+import { courseAccess, COURSE_PATH } from "@/lib/billing/course-store";
 import { radarAccess } from "@/lib/billing/store";
 import { firstDeployActivity } from "@/lib/deliverables/first-deploy-activity";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
@@ -19,11 +20,12 @@ export const metadata: Metadata = { title: "Sua comunidade | Apogee" };
 export default async function MemberHomePage() {
   const member = await requireSignedInMember("/membros");
   const livemode = process.env.STRIPE_MODE !== "test";
-  const [radar, resources, learning, editorial] = await Promise.all([
+  const [radar, resources, learning, editorial, course] = await Promise.all([
     radarAccess(member.id, livemode).catch(() => null),
     memberResourceAvailability(member.id, member.role),
     firstDeployActivity("/membros").catch(() => null),
     editorialAccess(member).catch(() => null),
+    courseAccess(member.id).catch(() => null),
   ]);
 
   const showCalendar = radar?.active && personalCalendarEnabled();
@@ -39,6 +41,7 @@ export default async function MemberHomePage() {
       <MemberPageHero area="home" title="Minha comunidade"
         summary="Encontre sua próxima oportunidade, avance no seu projeto e aproveite os recursos da Apogee.">
         <Link href="/membros/oportunidades" data-ap-button="primary">Explorar o Radar <ArrowRight size={16} aria-hidden="true" /></Link>
+        {course === "granted" && <Link href={COURSE_PATH} prefetch={false} data-ap-button="secondary">Meu curso · Sua equipe de funcionários IA</Link>}
         {editorial?.ready && (editorial.admin || editorial.roles.length > 0) ?
           <Link href={editorialPath} data-ap-button="secondary">Área editorial</Link> : null}
       </MemberPageHero>

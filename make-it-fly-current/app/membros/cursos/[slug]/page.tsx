@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { MemberWorkspace } from "@/components/members/member-workspace";
+import styles from "@/components/members/members.module.css";
+import { courseAccess, COURSE_PATH, COURSE_SLUG } from "@/lib/billing/course-store";
+import { requireSignedInMember } from "@/lib/members/dal";
+import { CourseVerification } from "./course-verification";
+
+const title = "Sua equipe de funcionários IA";
+export const metadata: Metadata = { title };
+export const dynamic = "force-dynamic";
+
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ error?: string | string[] }>;
+};
+
+export default async function CoursePage({ params, searchParams }: Props) {
+  if ((await params).slug !== COURSE_SLUG) notFound();
+  const member = await requireSignedInMember(COURSE_PATH);
+  const access = await courseAccess(member.id).catch(() => "unavailable" as const);
+  if (access === "inactive") notFound();
+
+  return (
+    <MemberWorkspace member={member}>
+      <div className={styles.container}>
+        <header>
+          <p className={styles.eyebrow}>Curso avulso · Grok Bot</p>
+          <h1 className={styles.title}>{title}</h1>
+        </header>
+        <section className={`${styles.panel} ${styles.authPanel}`}>
+          {access === "granted" ? (
+            <>
+              <h2 className={styles.panelTitle}>Seu acesso está liberado</h2>
+              <p>As aulas estão em preparação. Quando estiverem disponíveis, você poderá acessá-las nesta página.</p>
+            </>
+          ) : access === "verify" ? (
+            <>
+              <h2 className={styles.panelTitle}>Confirme seu e-mail</h2>
+              <p>{(await searchParams).error
+                ? "O link de confirmação é inválido ou expirou. Peça um novo e-mail para continuar."
+                : "Para consultar seu acesso, confirme o e-mail desta conta pelo link da Apogee. Se já comprou o curso, use o mesmo e-mail do pagamento."}</p>
+              <CourseVerification next={COURSE_PATH} />
+            </>
+          ) : (
+            <>
+              <h2 className={styles.panelTitle}>{access === "missing"
+                ? "Não encontramos uma compra ativa nesta conta"
+                : "Não foi possível consultar seu acesso"}</h2>
+              <p>{access === "missing"
+                ? "Entre com o mesmo e-mail que usou no pagamento. Se acabou de comprar, aguarde a confirmação e verifique de novo."
+                : "Tente novamente em alguns instantes. Se já pagou, não repita a compra."}</p>
+              <a href={COURSE_PATH}>Verificar meu acesso</a>
+            </>
+          )}
+        </section>
+        <p className={styles.switchAuth}>Precisa de ajuda? <Link href="/membros/suporte">Fale com o suporte da Apogee</Link></p>
+      </div>
+    </MemberWorkspace>
+  );
+}
