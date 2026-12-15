@@ -1,6 +1,6 @@
 # Aulas privadas e preparação da compra avulsa
 
-A oferta continua com inscrições fechadas. O envio das aulas independe da migração do banco e da configuração de pagamento. O painel e o volume precisam estar na revisão ativa para receber os vídeos.
+A oferta continua com inscrições fechadas. O envio das aulas independe da migração do banco e da configuração de pagamento. O painel e o volume já foram publicados em 15/12/2026. As aulas finais ainda estão em preparação.
 
 ## Enviar as aulas
 
@@ -22,6 +22,8 @@ Os arquivos são divididos em partes imutáveis. O SHA-256 de cada parte é vali
 As revisões anteriores, partes incompletas e arquivos substituídos ficam fora do catálogo ativo e ocupam disco. A identificação de envio vence em 24 horas. Não há exclusão automática. Monitore capacidade e faça qualquer limpeza apenas com inventário, backup e autorização. Para backup, suspenda novos envios no período de cópia e preserve o volume inteiro, incluindo o subdiretório `catalog`. Guarde cópia privada e cifrada fora da VPS. Teste a restauração em volume separado antes da abertura. Uma reversão de código deve preservar o volume e os arquivos, sem expô-los por um servidor estático.
 
 ## Migração de compra
+
+A 0033 foi aplicada na VPS em 15/12/2026 após backup, restauração e ensaio. Consulte o [registro da operação](apogee-routine-vps-deploy.md). Para conferir a instalação a partir do host, use `docker exec -e DATABASE_SSL_MODE=require apogee-site-web-1 node scripts/course-purchase-migrate.mjs --check`. Com `pending=false` e `changed=false`, a etapa está concluída. As instruções de aplicação abaixo servem para bases que ainda apresentem a pendência.
 
 O SQL `0033_course_purchase.sql` cria só a tabela de compras e o índice. Ele e `0032_member_activity.sql` continuam avulsos. O script não adiciona registros retroativos ao journal, não aplica outras migrações e não interfere na eventual `0034_member_notifications.sql`. As aulas ficam fora do banco. Não executar `db:migrate` genérico para implantar esta alteração.
 

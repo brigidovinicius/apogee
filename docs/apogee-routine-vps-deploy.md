@@ -955,3 +955,14 @@ A verificação da publicação terminou às 15h55min01s de Brasília. O web mud
 ### Reversão
 
 Com autorização e sob os mesmos locks, confirmar que o web ainda executa `d634dd30abf7a46af25af400ef4b8d3afce3f734`. Conferir o checkout limpo `/opt/apogee-site/releases/integracao-cef32ccee0` e a imagem `sha256:1a0cbabc80c58b479f2e0e64810b27349d38583205f9a979ba0fa4d8e3b850d2`. Usar a revisão anterior com os mesmos arquivos de ambiente e de Compose e repetir a ativação somente do web, sem build. Preservar o volume mesmo sem montá-lo na versão anterior. Revalidar saúde, sessões, notificações, oferta fechada, trilhas e Nota Fiscal. A reversão remove o painel da navegação. Qualquer operação de dados exige avaliação separada.
+
+## 15/12/2026 · Migração 0033 de compras com a biblioteca já publicada
+
+Às 16h05 de Brasília, sob autorização específica e com os dois locks de publicação do site, aplicamos apenas a 0033 no banco de membros. O web estava em `d634dd30abf7a46af25af400ef4b8d3afce3f734`. Conferimos o checkout, imagem, verificador, saúde e identidades dos contêineres antes e após a operação. Nenhum serviço precisou ser recriado.
+
+1. Conferimos os 32 registros do histórico, a 0032, os dados de notificações da 0034 e a ausência de compras. Para o verificador do web foi necessário declarar `DATABASE_SSL_MODE=require` somente nos processos de conferência e aplicação. A conexão do web ao PgBouncer confirmou certificado com a CA configurada e TLS 1.3. Essa verificação cobre esse trecho da conexão.
+2. O novo backup privado em `/opt/apogee-backups/curso-0033-20261215T190428Z-iTixl0` passou pela validação de SHA-256 e restauração em PostgreSQL 17 temporário isolado, sem rede externa. No ensaio verificamos a estrutura, repetição sem alteração, preservação das notificações e histórico. Conferimos a soma do backup novamente antes da aplicação.
+3. `node scripts/course-purchase-migrate.mjs --check` informou pendência antes da operação. Executamos `node scripts/course-purchase-migrate.mjs --apply --backup-verified` uma vez em produção. A nova conferência retornou `{"pending":false,"changed":false}`. Foram de 89 para 90 tabelas públicas. Permaneceram os 32 registros do histórico, as 22 preferências com e-mail desligado e as três notificações. A nova tabela estava vazia.
+4. A página pública continuou com inscrições fechadas. A biblioteca ainda aguarda as aulas. O produto selecionado na Stripe estava inativo e nenhum dos dois links de pagamento ativos incluía esse produto. A consulta foi somente leitura. Não houve compra, mensagem de teste, mudança de oferta ou alteração de ambiente persistente.
+
+Em caso de reversão do web, conservar a tabela e o índice da 0033, os dados da 0034 e o volume privado. O backup é anterior à migração. Antes de qualquer recuperação de banco, obter autorização específica e preservar alterações mais recentes. A [lista de verificação do curso](curso-avulso-operacao.md) continua válida antes de abrir vendas.
