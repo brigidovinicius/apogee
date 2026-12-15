@@ -19,6 +19,7 @@ async function load(path, mocks = {}) {
   new Function("require", "module", "exports", output)((specifier) => {
     if (specifier === "@/lib/presentation-text.mjs") return { interfaceText };
     if (specifier === "@/components/ui/brand-mark") return opportunityLoader()("components/ui/brand-mark.tsx");
+    if (specifier === "@/lib/security/json-ld") return opportunityLoader()("lib/security/json-ld.ts");
     if (specifier in mocks) return mocks[specifier];
     return require(specifier);
   }, loadedModule, loadedModule.exports);
@@ -139,4 +140,12 @@ test("API responses are noindex while robots and sitemap remain crawlable", asyn
   assert.equal(robots.sitemap, "https://www.apogee.community/sitemap.xml");
   assert.deepEqual(sitemap.map(entry => new URL(entry.url).pathname), ["/", "/oportunidades", "/galeria", "/loja", "/comunidade", "/evento-openai", "/eventos/out-of-office", "/blog", "/calendarios/olimpiadas-cientificas", "/calendarios/vestibulares", "/calendarios/eventos", "/calendarios/hackathons", "/calendarios", "/blog/ideias-apogee"]);
   assert.equal(sitemap.at(-1).lastModified, publishedAt);
+});
+
+test("JSON-LD round-trips as data and cannot close its element",()=>{
+  const {safeJsonLd}=opportunityLoader()("lib/security/json-ld.ts");
+  const input={title:"Arquivo </script> & Texto > Á"};
+  const text=safeJsonLd(input);
+  assert.doesNotMatch(text,/[<>&]/);
+  assert.deepEqual(JSON.parse(text),input);
 });

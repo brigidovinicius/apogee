@@ -57,7 +57,9 @@ test("the preview refuses non-isolated database, origin and catalogue targets", 
 
 test("the local proxy overwrites forged client identity while retaining session cookies", () => {
   const input = { cookie: "better-auth.session_token=synthetic", "x-apogee-client-ip": "203.0.113.1", "x-forwarded-for": "203.0.113.2", "x-forwarded-host": "evil.example", forwarded: "for=203.0.113.3" };
+  input["x-proxy-forwarded-for"] = "203.0.113.4";
   const headers = previewHeaders(input);
+  assert.equal(headers["x-proxy-forwarded-for"], undefined);
   assert.equal(headers.cookie, input.cookie);
   assert.equal(headers["x-apogee-client-ip"], "127.0.0.1");
   assert.equal(headers["x-forwarded-for"], undefined);

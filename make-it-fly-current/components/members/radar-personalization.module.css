@@ -3,6 +3,29 @@
   gap: 1.5rem;
 }
 
+/* Initial setup has no MemberWorkspace, so give it the same theme surface. */
+:global(html [data-apogee-design] main[data-ap-member-content]):has(.page[data-profile-setup]) {
+  color: var(--ap-text);
+  background: var(--ap-canvas);
+}
+
+.page[data-profile-setup] {
+  max-inline-size: 54rem;
+  color: var(--ap-text);
+}
+
+.page[data-profile-setup] h1 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.setupHint {
+  margin: .85rem 0 0;
+  color: var(--ap-text);
+  font-weight: 600;
+}
+
 .tabs {
   flex-wrap: wrap;
 }
@@ -57,6 +80,7 @@
   padding: clamp(1rem, 3vw, 1.4rem) clamp(0.9rem, 3vw, 1.4rem);
   border: 1px solid var(--ap-line);
   border-radius: var(--apogee-control-radius);
+  color: var(--ap-text);
   background: var(--ap-surface);
 }
 
@@ -156,6 +180,16 @@
 .fields label, .mail {
   display: grid;
   gap: 0.35rem;
+}
+
+.languageFields {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  min-width: 0;
+}
+
+.languageFields label, .languageFields select {
+  min-width: 0;
+  width: 100%;
 }
 
 .form :is(input:not([type="checkbox"]), select) {

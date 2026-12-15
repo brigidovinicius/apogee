@@ -7,9 +7,9 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 function fixture() {
   const state = { enabled: true, allowed: true, identity: { userId: "a", clientId: "synthetic-client", scopes: ["radar:read"] }, calls: [] };
   const load = opportunityLoader({
-    "@/lib/mcp/config": { mcpEnabled: () => state.enabled, mcpResource: () => "https://www.apogee.community/mcp", MCP_SCOPE: "radar:read",
-      MCP_DEFAULT_SCOPES: ["radar:read", "account:read", "offline_access"], mcpMetadataUrl: () => "https://www.apogee.community/.well-known/oauth-protected-resource/mcp",
-      MCP_SCOPES: ["radar:read", "account:read", "calendar:write", "collections:write"], mcpIssuer: () => "https://www.apogee.community/api/auth" },
+    "@/lib/mcp/config": { ...opportunityLoader({
+      "@/lib/members/mail": { applicationOrigin: () => "https://www.apogee.community" },
+    })("lib/mcp/config.ts"), mcpEnabled: () => state.enabled },
     "@/lib/mcp/oauth": { authorizeMcpRequest: async req => req.headers.get("authorization") === "Bearer synthetic"
       ? state.identity : null },
     "@/lib/members/rate-limit": { consumeRateLimit: async () => state.allowed },
@@ -33,7 +33,7 @@ test("MCP requires Bearer authentication rather than a member cookie", async () 
   assert.equal(response.status, 401); assert.match(response.headers.get("www-authenticate"), /oauth-protected-resource/);
   assert.match(response.headers.get("www-authenticate"), /radar:read/);
   assert.match(response.headers.get("www-authenticate"), /account:read/);
-  assert.doesNotMatch(response.headers.get("www-authenticate"), /:write/);
+  assert.doesNotMatch(response.headers.get("www-authenticate"), /:write|interests:read/);
   assert.equal(response.headers.get("cache-control"), "no-store");
 });
 test("MCP disabled flag returns 404 without authenticating or loading a catalogue", async () => {
@@ -53,7 +53,12 @@ test("official MCP client preserves old Radar grants and enforces additional sco
   try {
     await client.connect(transport);
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 12);
+    assert.equal(tools.length, 13);
+    const tags = tools.find(t => t.name === "get_my_interests");
+    assert.deepEqual(tags._meta.securitySchemes[0].scopes, ["interests:read"]);
+    assert.equal(tags.annotations.readOnlyHint, true);
+    assert.deepEqual(tags.inputSchema.properties, {});
+    assert.equal(tags.inputSchema.additionalProperties, false);
     assert.ok(tools.filter(t => ["get_opportunity", "get_radar_access", "list_calendar_entries", "search_opportunities"].includes(t.name))
       .every(t => t.annotations.readOnlyHint === true && t.annotations.destructiveHint === false));
     const create = tools.find(t => t.name === "create_collection");
@@ -76,6 +81,15 @@ test("official MCP client preserves old Radar grants and enforces additional sco
     assert.equal(written.isError, undefined); assert.equal(state.calls[1].id, "a");
     const radarDenied = await client.callTool({ name: "get_radar_access", arguments: {} });
     assert.equal(radarDenied.isError, true); assert.equal(state.calls.length, 2);
+    const missing = await client.callTool({ name: "get_my_interests", arguments: {} });
+    assert.equal(missing.structuredContent.error, "insufficient_scope");
+    assert.match(missing._meta["mcp/www_authenticate"][0], /interests:read/);
+    state.identity.scopes = ["interests:read"];
+    assert.equal((await client.callTool({ name: "get_my_interests", arguments: { userId: "b" } })).isError, true);
+    assert.equal((await client.callTool({ name: "get_account_profile", arguments: {} })).isError, true);
+    assert.equal(state.calls.length, 2);
+    assert.equal((await client.callTool({ name: "get_my_interests", arguments: {} })).isError, undefined);
+    assert.deepEqual(state.calls[2], { id: "a", tool: "get_my_interests", args: {} });
   } finally { await client.close(); }
 });
 test("MCP rejects oversized bodies, foreign origins and account quota exhaustion", async () => {
@@ -91,5 +105,6 @@ test("MCP metadata advertises refresh access without wildcard credential CORS", 
   assert.equal(response.status, 204); assert.equal(response.headers.get("access-control-allow-credentials"), null);
   assert.match(response.headers.get("access-control-expose-headers"), /WWW-Authenticate/i);
   const advertised = await metadata().GET().json();
+  assert.ok(advertised.scopes_supported.includes("interests:read"));
   assert.ok(advertised.scopes_supported.includes("offline_access"), "connection builders must discover refresh access before tool discovery");
 });

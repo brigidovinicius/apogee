@@ -72,9 +72,10 @@ test("production SQL counts members once, separates activity, checks live grants
     insert into radar_saved_opportunity values ('one','radar-a','{"title":"Sample"}',null),('two','radar-b','{}',now());
     insert into radar_calendar_collection values ('a','one',null),('b','one',null),('c','two',now());
     insert into radar_calendar_collection_item values ('a','radar-a','Sample'),('b','radar-a','Sample'),('c','radar-b','Old');`);
-  await db.exec(`update radar_preference set settings=settings || '{"cityName":"not-in-scope"}'::jsonb`);
+  await db.exec(`update radar_preference set settings=settings || '{"cityName":"not-in-scope","languages":{"en":"B2"}}'::jsonb`);
   const profile=(await privateProfile("one")).settings;
   assert.equal(profile.stage,"graduate");
+  assert.deepEqual(profile.languages,{en:"B2"});
   assert.ok(!("cityName" in profile));
   assert.deepEqual((await privateProfile("two")).settings,{});
   assert.equal((await privateRadar("one")).items.length,1);

@@ -9,7 +9,7 @@ O envio não aprova uma pessoa nem libera ingresso. Todos recebem o mesmo recibo
 - Site: `https://www.apogee.community`
 - Formulário: `https://www.apogee.community/makeitfly/participar`
 - Supabase: projeto exclusivo `oqvartwafnclxuqpkltp`, plano Free.
-- Hospedagem planejada: container Next.js atrás de Caddy na VPS; a Vercel fica apenas como legado/rollback até a migração ser validada.
+- O site roda em contêiner Next.js atrás do Caddy na VPS. Para publicar ou reverter uma versão, siga o [guia de operação da Apogee](../../docs/apogee-routine-vps-deploy.md).
 - Variáveis privadas: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `APPLICATION_SIGNING_SECRET` e `APPLICATION_ORIGIN`.
 - `APPLICATION_ORIGIN` deve ser exatamente `https://www.apogee.community` em produção.
 - `SYMPLA_CHECKOUT_URL` não é usada.

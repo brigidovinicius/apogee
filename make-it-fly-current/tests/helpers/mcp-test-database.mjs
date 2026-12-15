@@ -18,7 +18,7 @@ export async function mcpTestDatabase({ accountTables = false } = {}) {
   for (const file of ["0017_community_annual.sql","0018_radar_event_queries.sql","0024_monthly_detail_unlock.sql"]) {
     await pg.exec(await readFile(new URL(`../../drizzle/${file}`, import.meta.url), "utf8"));
   }
-  if (accountTables) for (const file of ["0008_radar_calendar.sql", "0014_calendar_collections.sql"]) {
+  if (accountTables) for (const file of ["0008_radar_calendar.sql", "0014_calendar_collections.sql", "0031_radar_preferences.sql"]) {
     await pg.exec(await readFile(new URL(`../../drizzle/${file}`, import.meta.url), "utf8"));
   }
   const load = opportunityLoader();

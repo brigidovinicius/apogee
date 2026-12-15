@@ -2,36 +2,23 @@
 
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import type { StudentOpportunity } from "@/lib/opportunities/types";
-import { selectHomeOpportunities, type HomeOpportunityCategory } from "@/lib/home-opportunities";
+import { homeRadarCategories, useHomeRadar } from "./use-home-radar";
 import styles from "./editorial-home.module.css";
 import { opportunityDetailPath } from "@/lib/opportunities/detail-path";
 import { OpportunityDates } from "@/components/opportunities/opportunity-dates";
 
-const categories: ReadonlyArray<{ id: HomeOpportunityCategory; label: string; href: string }> = [
-  { id: "all", label: "Em destaque", href: "/oportunidades" },
-  { id: "competicoes", label: "Competições e hackathons", href: "/oportunidades?categoria=competicoes" },
-  { id: "eventos", label: "Eventos e comunidades", href: "/oportunidades?categoria=eventos" },
-];
-
 export function HomeRadarList({ opportunities, capturedAt }: { opportunities: StudentOpportunity[]; capturedAt: string }) {
-  const [category, setCategory] = useState<HomeOpportunityCategory>("all");
-  const [now, setNow] = useState(() => new Date(capturedAt));
-  useEffect(() => {
-    const refresh = () => setNow(new Date());
-    const timer = window.setInterval(refresh, 30_000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
-  }, []);
-  const items = selectHomeOpportunities(opportunities, now, category, 4);
+  const { category, setCategory, visible: items, refreshTime } = useHomeRadar(opportunities, capturedAt, 4);
 
   return <div>
     <nav className={styles.radarCategories} aria-label="Prévia por categoria">
-      {categories.map((item) => <Link prefetch={false} key={item.id} href={item.href} aria-current={category === item.id ? "true" : undefined}
+      {homeRadarCategories.map((item) => <Link prefetch={false} key={item.id} href={item.href} aria-current={category === item.id ? "true" : undefined}
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault(); setCategory(item.id); setNow(new Date());
+          event.preventDefault();
+          setCategory(item.id);
+          refreshTime();
         }}>{item.label}</Link>)}
     </nav>
     <div aria-live="polite" aria-atomic="true">

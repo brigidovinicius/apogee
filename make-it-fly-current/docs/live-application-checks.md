@@ -8,7 +8,7 @@ O script `scripts/verify-live-applications.mjs` **não faz parte de `npm test`**
 - Servidor de teste iniciado com as variáveis corretas. Para `http://127.0.0.1:3017`, usar `npm run dev -- --hostname 127.0.0.1 --port 3017`: o backend rejeita HTTP local em modo produção (`next start`).
 - Confirmar que **o servidor testado também aponta para esse projeto**. A API não divulga sua identidade de banco; o script só consegue confirmar a correspondência ao conferir as linhas gravadas.
 - Autorizar quatro registros sintéticos retidos, identificados por `TESTE INTERNO`, e-mails `@example.com` e telefones fictícios `+1 202 555 0101` a `0104`.
-- Usar somente localhost ou a cópia isolada `netlify.app`. O script recusa o domínio de produção Vercel e outros destinos. Nenhuma alteração de hospedagem é executada.
+- Usar somente localhost ou a cópia isolada `netlify.app`. O script recusa o domínio de produção da Apogee e outros destinos. Nenhuma alteração de hospedagem é executada.
 
 ## Executar explicitamente
 

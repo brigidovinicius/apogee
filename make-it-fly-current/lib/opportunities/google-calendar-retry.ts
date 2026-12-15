@@ -1,4 +1,5 @@
 import "server-only";
+import { calendarLimitReader } from "./google-calendar-limits";
 
 export function retryAfterMilliseconds(value: string | null, now = Date.now()) {
   if (!value) return 0;
@@ -7,17 +8,21 @@ export function retryAfterMilliseconds(value: string | null, now = Date.now()) {
   // Reject unrepresentable dates instead of overflowing the scheduling column.
   return Number.isFinite(delay) && delay>0 && now+delay<=8.64e15 ? Math.ceil(delay) : 0;
 }
-function integer(name:string,fallback:number,max:number) {
-  const n=Number(process.env[name]??fallback);
-  if(!Number.isInteger(n)||n<1||n>max)throw Error('Invalid Google Calendar retry configuration');
-  return n;
-}
+
+const retryConfigError = "Invalid Google Calendar retry configuration";
+const readLimit = calendarLimitReader(retryConfigError);
+
 export function googleRetryPolicy() {
-  const baseMs=integer('GOOGLE_CALENDAR_RETRY_BASE_SECONDS',60,3600)*1000;
-  const maxMs=integer('GOOGLE_CALENDAR_RETRY_MAX_SECONDS',3600,86400)*1000;
-  if(maxMs<baseMs)throw Error('Invalid Google Calendar retry configuration');
-  return {baseMs,maxMs,maxAttempts:integer('GOOGLE_CALENDAR_RETRY_MAX_ATTEMPTS',8,30)};
+  const baseMs = readLimit("GOOGLE_CALENDAR_RETRY_BASE_SECONDS", { fallback: 60, max: 3600 }) * 1000;
+  const maxMs = readLimit("GOOGLE_CALENDAR_RETRY_MAX_SECONDS", { fallback: 3600, max: 86400 }) * 1000;
+  if (maxMs < baseMs) throw new Error(retryConfigError);
+  return {
+    baseMs,
+    maxMs,
+    maxAttempts: readLimit("GOOGLE_CALENDAR_RETRY_MAX_ATTEMPTS", { fallback: 8, max: 30 }),
+  };
 }
+
 export function googleRetryPlan(error:{code:string;retryAfterMs?:number}, failures:number, random= Math.random) {
   const policy=googleRetryPolicy();
   const attempts=Math.min(1000000,Math.max(0,failures)+1);

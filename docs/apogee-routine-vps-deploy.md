@@ -5,11 +5,11 @@ Este é o procedimento padrão para publicar uma revisão já aprovada da Apogee
 ## Regras
 
 - Só execute este runbook com autorização explícita para o SHA e o deploy.
-- A hospedagem da Apogee é exclusivamente na VPS. O usuário reiterou em 09/10/2026: nunca usar Vercel, inclusive para previews.
+- A hospedagem da Apogee é exclusiva da VPS. Faça prévias locais. Publicar uma prévia na VPS exige autorização explícita.
 - Não use `git pull`, `git reset --hard`, `git clean`, cópia manual de arquivos, nem comandos no checkout de `sistema-de-locacao`.
 - O checkout remoto deve estar limpo antes da troca de revisão. Se não estiver, pare e investigue; não descarte arquivos remotos.
 - Preserve `.env`, certificados, volumes, redes e backups. Nunca passe valores privados na linha de comando, no Git ou nos logs.
-- Uma mudança de código não autoriza migração de banco, DNS, Caddy ou publicação de OAuth para todos os usuários. Cada um continua sendo um gate próprio; Vercel não integra o fluxo permitido.
+- Uma mudança de código não autoriza migração de banco, DNS, Caddy ou publicação de OAuth para todos os usuários. Cada ação exige autorização própria.
 - Para a atualização ordinária do site, reconstrua somente `web` no Compose da Apogee. Não use o profile `public` e não toque nos outros stacks.
 
 ## Troca do contêiner web
@@ -115,7 +115,7 @@ O Google OAuth do ambiente atual possui criação explícita de conta em `/membr
   nessa tentativa.
 - Resultado: somente `apogee-site-web-1` foi recriado. O container terminou
   `healthy`, com label e imagem no SHA publicado; checkout remoto permaneceu
-  limpo. Não houve migração, alteração de DNS, Caddy, Vercel, credenciais,
+  limpo. Não houve migração, alteração de DNS, Caddy, credenciais,
   volumes, redes ou stacks vizinhas.
 - HTTP público: `/` e `/membros/entrar` responderam `200`; `/membros`,
   `/admin`, `/admin/usuarios`, `/admin/curadoria` e `/gerenciar-galeria`
@@ -155,7 +155,7 @@ O Google OAuth do ambiente atual possui criação explícita de conta em `/membr
   `200`; a rota de membros preservou os parâmetros no redirecionamento `307`
   para login. HTML e RSC públicos não continham os campos privados auditados.
 - Escopo preservado: não houve crawl real, autopublicação, migração, alteração
-  de banco, DNS, Caddy, Vercel, credenciais, certificados, volumes, redes,
+  de banco, DNS, Caddy, credenciais, certificados, volumes, redes,
   backups ou serviços vizinhos.
 - Gate pendente: a migração estrutural
   `radar-academico/db/migrations/0002_canonical_location.sql` não foi aplicada
@@ -241,7 +241,7 @@ O Google OAuth do ambiente atual possui criação explícita de conta em `/membr
   ou de vulnerabilidades desconhecidas; não foi aplicado `audit fix`.
 - Autorização positiva de usuário real/OAuth não foi exercitada. Foram usadas
   evidências do CI sintético e rejeições públicas, sem sessão de terceiros.
-- Não houve migração 0002, alteração de roles, credenciais, DNS, Caddy, Vercel,
+- Não houve migração 0002, alteração de roles, credenciais, DNS, Caddy,
   certificados, redes, volumes ou backups. Não houve deploy do serviço Radar,
   ingestão real nem decisão editorial/autopublicação. Esses gates continuam no
   card 2c812 e exigem autorização específica. O código Radar integrado no Git
@@ -312,9 +312,8 @@ com alteração funcional adicional ou ativação do Radar.
 - Captura pública: `apogee-home-publicada-vps.png`, na pasta de visualizações
   deste chat. É evidência visual da home publicada, não benchmark de desempenho.
 - OAuth real, aparelho físico e benchmark de FPS não foram exercitados.
-- Nenhuma alteração em Vercel, Caddy, DNS, banco, migrações ou infraestrutura de
-  outros serviços. A hospedagem permanece exclusivamente na VPS; Vercel está
-  excluído também para previews.
+- Nenhuma alteração em Caddy, DNS, banco, migrações ou infraestrutura de
+  outros serviços. A hospedagem permanece exclusivamente na VPS.
 
 Este registro é documentação posterior à release, acrescentada localmente sem
 nova publicação. O SHA implantado acima identifica a aplicação publicada.
@@ -374,7 +373,7 @@ feita por causa deste registro.
   `sha256:d45e4e0d9f85c4f7429d4882d0884950ff6e02eb8b2adb28d28aa228713f6066`.
   A migração aditiva deve permanecer para preservar futuros dados editoriais;
   não executar `DROP` nem restauração ampla por rollback de código.
-- Não houve alteração em DNS, Caddy, Vercel, segredos, certificados, volumes,
+- Não houve alteração em DNS, Caddy, segredos, certificados, volumes,
   redes ou serviços vizinhos. Este registro documental é posterior à release
   e não muda o SHA implantado.
 
@@ -427,7 +426,7 @@ feita por causa deste registro.
   mostrou 17 alertas na árvore completa; a auditoria de dependências de
   execução exigida pelo CI passou. Não foi aplicado `audit fix` nesta release.
 - Rollback de código: imagem e SHA anterior acima, mantendo a migração
-  aditiva e os backups. Não houve mudança em DNS, Caddy, Vercel, segredos,
+  aditiva e os backups. Não houve mudança em DNS, Caddy, segredos,
   certificados, volumes, redes ou outros stacks. Este registro documental é
   posterior ao deploy e não altera o SHA que está em produção.
 

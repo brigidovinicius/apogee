@@ -1,10 +1,10 @@
-# Make it fly — V2
+# Site da Apogee
 
-Segunda direção visual da landing page do evento Make it fly. Esta cópia é
-independente do projeto original e não contém a pasta `.vercel`, portanto não
-está vinculada ao deploy de produção.
+A aplicação atende [www.apogee.community](https://www.apogee.community/) na VPS da Apogee.
+O Caddy encaminha as requisições para o contêiner Next.js.
+O material do evento Make It Fly permanece arquivado neste projeto.
 
-## Direção
+## Direção visual original do Make It Fly
 
 A V2 preserva a estrutura editorial aprovada e agora aplica a identidade oficial
 da Apogee: Navy `#07182D`, Sky `#B9D3EE`, branco e preto, Instrument Serif nos
@@ -43,14 +43,7 @@ npm run build
 
 ## Produção
 
-Publicada em 12 de setembro de 2026 no projeto Vercel `rosa-maria-livro`. O
-endereço público foi atualizado para:
-
-- https://makeitfly.vercel.app
-
-A URL anterior continua como alias de compatibilidade para não quebrar links já
-compartilhados. A versão anterior do site permanece somente no histórico da
-Vercel para permitir rollback.
-
-> A revisão de identidade e a correção da lua descritas acima estão nesta entrega
-> local e ainda não foram enviadas à produção.
+O [guia de publicação e reversão](../docs/apogee-routine-vps-deploy.md) descreve
+como conferir a revisão Git, a imagem do serviço e a saúde da aplicação.
+Consulte também a [configuração do site na VPS](infra/site/README.md).
+A publicação exige autorização explícita.

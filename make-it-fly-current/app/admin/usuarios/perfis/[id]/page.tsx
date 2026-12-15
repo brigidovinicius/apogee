@@ -8,6 +8,7 @@ import { memberPhotos } from "@/lib/admin/profile-photos";
 import { AvatarInitials } from "@/components/members/avatar-initials";
 import { WORKSHOP } from "@/lib/eventos/catalogo";
 import { RADAR_PROFILES, PROFILE_INTERESTS, WORK_AREAS, RADAR_STAGES } from "@/lib/opportunities/radar-preferences";
+import { languageLabels } from "@/lib/opportunities/language-labels";
 import { verifyCheckin } from "./actions";
 import styles from "../perfis.module.css";
 
@@ -84,7 +85,7 @@ export default async function AccountPage({params,searchParams}:{
     const s=data.settings;
     if (s) body=<div className={styles.cols}>
       <Fields title="Interesses e perfil" values={{"Como se descreve":labels(s.profiles,RADAR_PROFILES),
-        "Interesses":labels(s.interests,PROFILE_INTERESTS),"Biografia":account?.bio}}/>
+        "Interesses":labels(s.interests,PROFILE_INTERESTS),"Idiomas":languageLabels(s.languages).join(", "),"Biografia":account?.bio}}/>
       <Fields title="Trabalho e estudos" values={{"Empresa":s.employer,"Cargo":s.jobTitle,
         "Área de trabalho":s.workArea==="other" && s.workAreaOther ? s.workAreaOther : labels([s.workArea||""],WORK_AREAS),
         "Instituição":s.institution,"Curso":s.course,"Etapa":labels([s.stage||""],RADAR_STAGES)}}/>

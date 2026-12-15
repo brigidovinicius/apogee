@@ -3,7 +3,7 @@ import type { GenericEndpointContext } from "@better-auth/core";
 import { defineRequestState } from "@better-auth/core/context";
 import { getSessionFromCtx } from "better-auth/api";
 import { getSql } from "@/lib/members/db";
-import { MCP_SCOPE, mcpEnabled, mcpResource } from "./config";
+import { MCP_DEFAULT_SCOPES, MCP_SCOPE, mcpEnabled, mcpResource } from "./config";
 
 const consentSnapshot = defineRequestState<{ userId: string; clientId: string; consentIds: string[] } | null>(() => null);
 
@@ -12,6 +12,10 @@ const consentSnapshot = defineRequestState<{ userId: string; clientId: string; c
  */
 export async function captureMcpConsentSnapshot(context: GenericEndpointContext) {
   if (!mcpEnabled() || context.path !== "/oauth2/authorize") return;
+  // Better Auth uses the client's entire capability ceiling on omitted scope.
+  // Restrict that fallback before it signs either GET or POST consent requests.
+  const params = context.method === "POST" ? context.body : context.query;
+  if (params && params.scope === undefined) params.scope = MCP_DEFAULT_SCOPES.join(" ");
   await consentSnapshot.set(null);
   const clientId = context.query?.client_id ?? context.body?.client_id;
   if (typeof clientId !== "string") return;

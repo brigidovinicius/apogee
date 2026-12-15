@@ -4,30 +4,17 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { StudentOpportunity } from "@/lib/opportunities/types";
-import { selectHomeOpportunities, type HomeOpportunityCategory } from "@/lib/home-opportunities";
+import { homeRadarCategories, useHomeRadar } from "./use-home-radar";
 import { publicOpportunityPath } from "@/lib/opportunities/discovery";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { OpportunityDates } from "@/components/opportunities/opportunity-dates";
 import styles from "./journal-home.module.css";
 
-const categories: [HomeOpportunityCategory, string][] = [
-  ["all", "Em destaque"], ["competicoes", "Competições e hackathons"], ["eventos", "Eventos e comunidades"],
-];
-
 export function HomeRadarCarousel({ opportunities, capturedAt }: { opportunities: StudentOpportunity[]; capturedAt: string }) {
-  const [category, setCategory] = useState<HomeOpportunityCategory>("all");
-  const [now, setNow] = useState(() => new Date(capturedAt));
+  const { category, setCategory, visible } = useHomeRadar(opportunities, capturedAt, 6);
   const [edges, setEdges] = useState({ start: true, end: false });
   const track = useRef<HTMLUListElement>(null);
-  const visible = selectHomeOpportunities(opportunities, now, category, 6);
   const itemKey = visible.map(item => item.id).join(",");
-
-  useEffect(() => {
-    const refresh = () => setNow(new Date());
-    const timer = window.setInterval(refresh, 30_000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
-  }, []);
 
   useEffect(() => {
     const element = track.current;
@@ -51,7 +38,7 @@ export function HomeRadarCarousel({ opportunities, capturedAt }: { opportunities
   return <div className={styles.radarCarousel}>
     <div className={styles.radarToolbar}>
       <nav className={styles.radarFilters} aria-label="Categorias de oportunidades">
-        {categories.map(([id, label]) => <button data-ap-chip="" key={id} type="button" aria-pressed={category === id} onClick={() => {
+        {homeRadarCategories.map(({ id, label }) => <button data-ap-chip="" key={id} type="button" aria-pressed={category === id} onClick={() => {
           setCategory(id);
           track.current?.scrollTo({ left: 0, behavior: "instant" });
         }}>{label}</button>)}

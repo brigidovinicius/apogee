@@ -8,7 +8,7 @@ const api = opportunityLoader()("lib/applications.ts");
 const source = await readFile(new URL("../lib/applications.ts", import.meta.url), "utf8");
 
 const NOW = Date.parse("2026-09-12T16:00:00Z");
-const ORIGIN = "https://makeitfly.vercel.app";
+const ORIGIN = "https://apogee.test";
 const env = {
   NODE_ENV: "production",
   APPLICATION_ORIGIN: ORIGIN,
@@ -292,7 +292,7 @@ test("foreign platform and generic forwarding headers cannot rotate rate buckets
     const db = fakeDatabase();
     const keys = [];
     for (const ip of ["1.2.3.4", "5.6.7.8"]) {
-      const response = await api.handleApplicationPost(request(payload(), { "x-vercel-forwarded-for": ip, "x-forwarded-for": ip, "x-nf-client-connection-ip": "192.0.2.1" }), options(db, {
+      const response = await api.handleApplicationPost(request(payload(), { "x-proxy-forwarded-for": ip, "x-forwarded-for": ip, "x-nf-client-connection-ip": "192.0.2.1" }), options(db, {
         env: { ...env, APPLICATION_HOSTING_PROVIDER: hostingProvider }, rateLimiter: (key) => { keys.push(key); return true; },
       }));
       assert.equal(response.status, 201);
@@ -307,7 +307,7 @@ test("Caddy uses its overwritten forwarding header for separate rate buckets", a
   for (const ip of ["1.2.3.4", "5.6.7.8"]) {
     const response = await api.handleApplicationPost(request(payload(), {
       "x-forwarded-for": ip,
-      "x-vercel-forwarded-for": "192.0.2.1",
+      "x-proxy-forwarded-for": "192.0.2.1",
     }), options(db, {
       env: { ...env, APPLICATION_HOSTING_PROVIDER: "caddy" },
       rateLimiter: (key) => { keys.push(key); return true; },

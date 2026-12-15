@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { UNSUBSCRIBE_HEADERS } from "./lib/recommendations/types";
 import { WORKSHOP_MEDIA_PATH, WORKSHOP_REFERENCES_PATH } from "./lib/eventos/catalogo";
 import { FIRST_DEPLOY_GUIDE } from "./lib/deliverables/first-deploy-guide";
 
@@ -7,7 +8,7 @@ const guideRoutes = [FIRST_DEPLOY_GUIDE.href, FIRST_DEPLOY_GUIDE.memberHref];
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Links de convite/verificação contêm segredos transitórios; omitir dos logs dev.
-  logging: { incomingRequests: { ignore: [/\/api\/comunidade\/assinatura\/retorno/, /\/api\/eventos\//, /\/api\/integracoes\/google-agenda\/callback/, /\/meu-calendario\//, /\/colecoes\//, /\/membros\/convite/, /\/membros\/(cadastro|entrar|esqueci-senha|redefinir-senha)/, /\/api\/auth\/(verify-email|reset-password|callback)/, /\/membros\/integracoes\/mcp/, /\/api\/auth\/(?:admin\/)?oauth2\//] } },
+  logging: { incomingRequests: { ignore: [/\/recomendacoes\/cancelar/, /\/api\/comunidade\/assinatura\/retorno/, /\/api\/eventos\//, /\/api\/integracoes\/google-agenda\/callback/, /\/meu-calendario\//, /\/colecoes\//, /\/membros\/convite/, /\/membros\/(cadastro|entrar|esqueci-senha|redefinir-senha)/, /\/api\/auth\/(verify-email|reset-password|callback)/, /\/membros\/integracoes\/mcp/, /\/api\/auth\/(?:admin\/)?oauth2\//] } },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
@@ -17,7 +18,10 @@ const nextConfig: NextConfig = {
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
       ...(process.env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
-    ] }, { source: "/api/:path*", headers: [
+    ] }, {
+      source: "/recomendacoes/cancelar",
+      headers: Object.entries(UNSUBSCRIBE_HEADERS).map(([key, value]) => ({ key, value })),
+    }, { source: "/api/:path*", headers: [
       { key: "X-Robots-Tag", value: "noindex, nofollow" },
     ] }, { source: "/pesquisas/:path*", headers: [
       { key: "X-Robots-Tag", value: "noindex, nofollow" },
@@ -52,6 +56,10 @@ const nextConfig: NextConfig = {
   ]])),
   // The loopback preview runs next start from this checkout, not a container bundle.
   ...(process.env.APOGEE_LOCAL_PREVIEW === "1" ? { output: undefined, devIndicators: false } : {}),
+  ...(process.env.APOGEE_FUNCTIONAL_REVIEW === "1" ? {
+    devIndicators: false,
+    allowedDevOrigins: ["127.0.0.1", ...(process.env.APOGEE_REVIEW_HOST ? [process.env.APOGEE_REVIEW_HOST] : [])],
+  } : {}),
   // Preserve the approved landing's CSS output during promotion to the root.
   experimental: {
     cssChunking: false,
@@ -62,13 +70,10 @@ const nextConfig: NextConfig = {
       preloadEntriesOnStart: false,
     } : {}),
   },
-  // Desliga o double-mount do StrictMode em dev: ele monta/desmonta o Canvas
-  // do react-three-fiber duas vezes, o que perde o contexto WebGL e deixa a
-  // LUA invisivel so no `next dev` (no build de producao isso nao acontece —
-  // por isso ela aparecia na Vercel, mas nao localmente).
+  // Em desenvolvimento, a montagem dupla do Canvas pelo StrictMode
+  // faz a cena da Lua perder o contexto WebGL.
   reactStrictMode: false,
-  // Fixa a raiz do workspace para o Turbopack nao subir ate o diretorio home.
-  // process.cwd() e a raiz do projeto tanto local quanto no build da Vercel.
+  // Limita a raiz do Turbopack ao diretório do projeto.
   turbopack: {
     root: process.cwd(),
   },
@@ -86,12 +91,6 @@ const nextConfig: NextConfig = {
       { source: "/radar", destination: "/oportunidades", permanent: true },
       { source: "/makeitfly/:path*", destination: "/comunidade", permanent: false },
       { source: "/participar", destination: "/comunidade", permanent: false },
-      {
-        source: "/",
-        has: [{ type: "host", value: "makeitfly.vercel.app" }],
-        destination: "/comunidade",
-        permanent: false,
-      },
     ];
   },
 };

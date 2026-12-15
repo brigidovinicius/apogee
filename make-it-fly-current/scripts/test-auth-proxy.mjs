@@ -150,7 +150,7 @@ try {
           const input = path === "sign-in/username" ? { username: `missing${i}`, password: "synthetic-wrong-password" }
             : { email: `missing${i}@example.test`, password: "synthetic-wrong-password", name: "https://invalid.test", username: `missing${i}` };
           const response = await post(proxied, path, input, {
-            "x-apogee-client-ip": fake, "x-vercel-forwarded-for": fake,
+            "x-apogee-client-ip": fake, "x-proxy-forwarded-for": fake,
             "x-forwarded-for": `${fake}, 192.0.2.1`, "x-real-ip": fake, "cf-connecting-ip": fake,
             Forwarded: `for=${fake}`,
           });
@@ -211,7 +211,7 @@ try {
     await t.test("sem IP confiável não autentica nem consome o banco", async () => {
       await clearLimits();
       for (const ip of [null, "bad", "198.51.100.1, 192.0.2.1", "[2001:db8::1]:1234"]) {
-        const headers = { "x-forwarded-for": "198.51.100.1", "x-vercel-forwarded-for": "198.51.100.1" };
+        const headers = { "x-forwarded-for": "198.51.100.1", "x-proxy-forwarded-for": "198.51.100.1" };
         if (ip) headers["x-apogee-client-ip"] = ip;
         assert.equal((await post(direct, "sign-in/email", credentials, headers)).status, 503);
         assert.equal((await fetch(`${direct}/api/auth/get-session`, { headers, signal: AbortSignal.timeout(5000) })).status, 503);

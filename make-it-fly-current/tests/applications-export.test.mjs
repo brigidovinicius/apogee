@@ -7,7 +7,7 @@ const api = opportunityLoader()("lib/application-export.ts");
 const TOKEN = "a".repeat(64);
 const env = {
   NODE_ENV: "production",
-  APPLICATION_ORIGIN: "https://makeitfly.vercel.app",
+  APPLICATION_ORIGIN: "https://apogee.test",
   APPLICATION_SIGNING_SECRET: "test-secret-not-for-production-1234567890",
   APPLICATION_EXPORT_TOKEN: TOKEN,
   SUPABASE_URL: "https://test-project.supabase.co",
@@ -39,13 +39,13 @@ test("export stays private and never queries Supabase with a missing or invalid 
   const fetcher = async () => { calls += 1; return Response.json([row]); };
   for (const authorization of [null, "Bearer short", `Bearer ${"b".repeat(64)}`, `Bearer ${"á".repeat(64)}`]) {
     const headers = authorization === null ? {} : { authorization };
-    const response = await api.handleApplicationsExportGet(new Request("https://makeitfly.vercel.app/api/applications-export", { headers }), { env, fetcher });
+    const response = await api.handleApplicationsExportGet(new Request("https://apogee.test/api/applications-export", { headers }), { env, fetcher });
     assert.equal(response.status, 404);
   }
-  const querySecret = await api.handleApplicationsExportGet(new Request(`https://makeitfly.vercel.app/api/applications-export?token=${TOKEN}`), { env, fetcher });
+  const querySecret = await api.handleApplicationsExportGet(new Request(`https://apogee.test/api/applications-export?token=${TOKEN}`), { env, fetcher });
   assert.equal(querySecret.status, 404);
 
-  const missingConfig = await api.handleApplicationsExportGet(new Request("https://makeitfly.vercel.app/api/applications-export"), {
+  const missingConfig = await api.handleApplicationsExportGet(new Request("https://apogee.test/api/applications-export"), {
     env: { APPLICATION_EXPORT_TOKEN: TOKEN },
     fetcher,
   });
@@ -56,7 +56,7 @@ test("export stays private and never queries Supabase with a missing or invalid 
 test("authorized CSV includes the new profile fields and sanitizes formulas", async () => {
   const calls = [];
   const fetcher = async (url, options) => { calls.push({ url, options }); return Response.json([row]); };
-  const response = await api.handleApplicationsExportGet(new Request("https://makeitfly.vercel.app/api/applications-export", {
+  const response = await api.handleApplicationsExportGet(new Request("https://apogee.test/api/applications-export", {
     headers: { authorization: `Bearer ${TOKEN}` },
   }), { env, fetcher });
   assert.equal(response.status, 200);
@@ -88,7 +88,7 @@ test("database errors and invalid new fields fail closed", async () => {
     async () => Response.json([{ ...row, age: "31" }]),
     async () => Response.json([{ ...row, has_laptop: "Sim" }]),
   ]) {
-    const response = await api.handleApplicationsExportGet(new Request("https://makeitfly.vercel.app/api/applications-export", {
+    const response = await api.handleApplicationsExportGet(new Request("https://apogee.test/api/applications-export", {
       headers: { authorization: `Bearer ${TOKEN}` },
     }), { env, fetcher });
     assert.equal(response.status, 503);

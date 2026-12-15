@@ -31,6 +31,20 @@ test("account tools use real SQL ownership, current access and feature gates wit
       assert.equal(profile.name, "Pessoa A"); assert.ok(!JSON.stringify(profile).includes("private-a"));
       await assert.rejects(run("a", "get_account_profile", { userId: "b" }), error => error.code === "invalid_arguments");
     });
+    await t.test("interests select only known options of the authenticated account", async () => {
+      const apogeeUrl = "https://www.apogee.community/membros/perfil/radar";
+      assert.deepEqual(await run("a", "get_my_interests", {}), { profiles: [], interests: [], apogeeUrl });
+      await database.sql`insert into radar_preference(user_id,settings,email_option,email_enabled_at) values
+        ('a',${JSON.stringify({ profiles: ["builder", "builder", "unknown"], interests: ["ia", "toString", "ia"],
+          course: "private", workAreaOther: "private", employer: "private", cityName: "private" })}::jsonb,'weekly',now()),
+        ('b','{"profiles":["founder"],"interests":["dados"]}','off',null)`;
+      const expected = { profiles: [{ id: "builder", label: "Builder" }],
+        interests: [{ id: "ia", label: "Inteligência artificial" }], apogeeUrl };
+      assert.deepEqual(await run("a", "get_my_interests", {}), expected);
+      assert.deepEqual((await run("b", "get_my_interests", {})).interests, [{ id: "dados", label: "Dados" }]);
+      await assert.rejects(run("a", "get_my_interests", { userId: "b" }), error => error.code === "invalid_arguments");
+      assert.equal(state.reads.length, 0, "private tags require neither Radar access nor quota");
+    });
     await t.test("calendar changes are isolated, idempotent and use live data", async () => {
       await database.sql`insert into radar_saved_opportunity(user_id,opportunity_id,snapshot) values ('b','radar-synthetic',${JSON.stringify({ title: "SECRET_SNAPSHOT_B" })}::jsonb)`;
       const result = await run("a", "set_calendar_opportunity", { opportunityId: item.id, saved: true });
@@ -102,6 +116,7 @@ test("account tools use real SQL ownership, current access and feature gates wit
       await assert.rejects(run("a", "list_my_calendar", {}), error => error.code === "feature_unavailable");
       await database.pg.exec("update \"user\" set blocked=true where id='a'");
       await assert.rejects(run("a", "get_account_profile", {}), error => error.code === "account_unavailable");
+      await assert.rejects(run("a", "get_my_interests", {}), error => error.code === "account_unavailable");
       assert.ok(state.reads.every(call => call.mode === false && call.options.claimPurchases === false));
     });
   } finally { await database.close(); process.env = original; }

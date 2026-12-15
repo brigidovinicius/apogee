@@ -1,4 +1,17 @@
 .menu { position: relative; color: #07182d; font-family: var(--font-inter), sans-serif; }
+.bell[data-ap-button] { position: relative; inline-size: var(--ap-control-height); padding: 0; flex: none; }
+.bell span {
+  position: absolute;
+  inset-block-start: -.35rem;
+  inset-inline-end: -.35rem;
+  min-inline-size: 1.25rem;
+  padding-inline: .28rem;
+  border-radius: 1rem;
+  background: var(--ap-accent);
+  color: var(--ap-surface);
+  font: 650 .75rem/1.25rem var(--ap-font);
+  font-variant-numeric: tabular-nums;
+}
 .menu summary, .signOut { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .65rem .9rem; border: 1px solid currentColor; border-radius: .25rem; font: inherit; font-size: .875rem; font-weight: 550; cursor: pointer; }
 .menu summary { color: #07182d; background: #fff; list-style: none; white-space: nowrap; }
 .menu summary::-webkit-details-marker { display: none; }
@@ -25,6 +38,7 @@
 @media (max-width: 760px) {
   .panel { right: 1.25rem; }
 }
-@media (max-width: 360px) {
+@media (max-width: 24rem) {
+  .bell + .menu .accountLabel { display: none; }
   .menu summary { padding: .65rem; }
 }

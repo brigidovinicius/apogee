@@ -71,6 +71,17 @@ test("real Apogee auth, PostgreSQL, code-family hook and MCP transport work toge
       const exchanged = await call("/oauth2/token", new URLSearchParams({ grant_type: "authorization_code", client_id: client.client_id, redirect_uri: callback, code, code_verifier: verifier, resource }));
       assert.equal(exchanged.status, 200, await exchanged.clone().text()); return exchanged.json();
     }
+    // Dynamic client capabilities include optional tools. Omitting scope must never
+    // add private tags or write access to the signed GET or POST consent request.
+    const base = { response_type: "code", client_id: client.client_id, redirect_uri: callback, resource,
+      code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256" };
+    for (const method of ["GET", "POST"]) {
+      const params = new URLSearchParams(base);
+      const request = method === "GET" ? await call("/oauth2/authorize?" + params, undefined, { Cookie: cookie })
+        : await call("/oauth2/authorize", params, { Cookie: cookie });
+      const target = request.headers.get("location") ?? (await request.json()).url;
+      assert.equal(new URL(target, origin).searchParams.get("scope"), "radar:read account:read offline_access", method);
+    }
     const first = await grant();
     const families = (await database.pg.query("select * from mcp_oauth_family")).rows;
     assert.equal(families.length, 1); assert.equal(families[0].user_id, account.user.id);
@@ -85,7 +96,7 @@ test("real Apogee auth, PostgreSQL, code-family hook and MCP transport work toge
     const mcp = new Client({ name: "synthetic-client", version: "1.0.0" });
     try {
       await mcp.connect(transport);
-      assert.equal((await mcp.listTools()).tools.length, 12);
+      assert.equal((await mcp.listTools()).tools.length, 13);
       const result = await mcp.callTool({ name: "search_opportunities", arguments: { stateCode: "SC" } });
       assert.equal(result.isError, undefined, JSON.stringify(result));
       assert.equal(result.structuredContent.items[0].detailAccess, "locked");
@@ -111,6 +122,7 @@ test("real Apogee auth, PostgreSQL, code-family hook and MCP transport work toge
       }));
       const profile = await accountClient.callTool({ name: "get_account_profile", arguments: {} });
       assert.equal(profile.isError, undefined, JSON.stringify(profile)); assert.equal(profile.structuredContent.username, "pessoa");
+      assert.equal((await accountClient.callTool({ name: "get_my_interests", arguments: {} })).structuredContent.error, "insufficient_scope");
       const created = await accountClient.callTool({ name: "create_collection", arguments: { name: "Via OAuth e SDK" } });
       assert.equal(created.isError, undefined, JSON.stringify(created));
       assert.equal((await database.sql`select user_id from radar_calendar_collection where id=${created.structuredContent.id}`)[0].user_id, account.user.id);
@@ -120,6 +132,23 @@ test("real Apogee auth, PostgreSQL, code-family hook and MCP transport work toge
       const rejected = await accountClient.callTool({ name: "list_my_collections", arguments: {} }).catch(() => null);
       assert.ok(!rejected || rejected.isError, "revoked account token cannot read account data");
     } finally { await accountClient.close(); }
+    const interests = await grant("interests:read");
+    const tagged = new Client({ name: "synthetic-interests-client", version: "1.0.0" });
+    try {
+      await database.sql`insert into radar_preference(user_id,settings)
+        values (${account.user.id},'{"profiles":["student"],"interests":["dados"],"employer":"PRIVATE"}')`;
+      await tagged.connect(new StreamableHTTPClientTransport(new URL(resource), {
+        requestInit: { headers: { Authorization: "Bearer " + interests.access_token } },
+        fetch: (url, init) => { const req = new Request(url, init); return route[req.method](req); },
+      }));
+      const result = await tagged.callTool({ name: "get_my_interests", arguments: {} });
+      assert.deepEqual(result.structuredContent, { profiles: [{ id: "student", label: "Estudante" }],
+        interests: [{ id: "dados", label: "Dados" }], apogeeUrl: origin + "/membros/perfil/radar" });
+      assert.doesNotMatch(JSON.stringify(result), /PRIVATE|email|employer|token/);
+      assert.equal((await tagged.callTool({ name: "get_account_profile", arguments: {} })).structuredContent.error, "insufficient_scope");
+      await load("lib/mcp/connections.ts").revokeMcpConnection(account.user.id, client.client_id);
+      assert.equal(await authorize(bearer(interests.access_token)), null);
+    } finally { await tagged.close(); }
   } finally {
     await database.close(); process.env = original; delete globalThis.__apogeeMembersAuth;
   }

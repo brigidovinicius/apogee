@@ -65,6 +65,7 @@ export const radarPreference = pgTable("radar_preference", {
   settings: jsonb("settings").$type<RadarPreferences>().notNull(),
   emailOption: text("email_option").$type<RadarEmail>().notNull().default("off"),
   emailEnabledAt: timestamp("email_enabled_at", { withTimezone: true }),
+  inboxCheckedAt: timestamp("inbox_checked_at", { withTimezone: true }),
   mailCheckedAt: timestamp("mail_checked_at", { withTimezone: true }),
 });
 

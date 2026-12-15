@@ -35,6 +35,7 @@ export function Recommendations({ items, saveState }: { items: Recommendation[];
     submitting.current = false;
     const origin = focusedSubmitter.current;
     focusedSubmitter.current = null;
+    if (result.kind === "dismissed") window.dispatchEvent(new Event("apogee:notifications"));
     if (result.kind === "dismissed" && origin &&
       (document.activeElement === origin || document.activeElement === document.body)) {
       (emptyHeading.current ?? feedback.current)?.focus();

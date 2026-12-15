@@ -29,7 +29,10 @@ export function previewCommand(mode) {
 
 export function previewHeaders(input) {
   const headers = { ...input };
-  for (const key of ["forwarded", "x-forwarded-for", "x-real-ip", "cf-connecting-ip", "x-vercel-forwarded-for", "connection"]) delete headers[key];
+  for (const key of Object.keys(headers)) {
+    const name = key.toLowerCase();
+    if (name.endsWith("-forwarded-for") || ["forwarded", "x-real-ip", "cf-connecting-ip", "connection"].includes(name)) delete headers[key];
+  }
   // A loopback-only boundary overwrites client identity before the private backend.
   headers["x-apogee-client-ip"] = "127.0.0.1";
   headers.host = "127.0.0.1:4381";

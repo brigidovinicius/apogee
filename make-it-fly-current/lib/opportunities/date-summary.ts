@@ -1,11 +1,10 @@
+import { isOpportunityDate } from "./dates";
 import type { StudentOpportunity } from "./types";
 
 type DateField = { label: string; text: string; dateTime: string | null; hasTime: boolean };
 
 function confirmedDate(value: string | null | undefined) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)) return null;
-  const day = new Date(`${value.slice(0, 10)}T12:00:00Z`);
-  if (!Number.isFinite(Date.parse(value)) || !Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== value.slice(0, 10)) return null;
+  if (!isOpportunityDate(value)) return null;
   const hasTime = value.length > 10;
   const text = new Intl.DateTimeFormat("pt-BR", {
     day: "numeric", month: "long", year: "numeric",

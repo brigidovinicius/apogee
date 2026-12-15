@@ -11,7 +11,6 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 function setup(t, provider = "caddy") {
   process.env.NODE_ENV = "production";
   process.env.APPLICATION_HOSTING_PROVIDER = provider;
-  delete process.env.VERCEL;
   const lines = [];
   t.mock.method(console, "warn", (...args) => { lines.push(args); });
   const load = opportunityLoader({
@@ -82,16 +81,16 @@ test("diagnostic labels cannot inject arbitrary provider, path, query, headers o
   assert.ok(!lines[0][0].includes(marker));
 });
 
-test("unexpected methods and Vercel fallback produce only allowlisted diagnostic labels", async t => {
+test("unexpected methods and an unset provider produce only allowlisted diagnostic labels", async t => {
   const { route, lines } = setup(t, "");
-  process.env.VERCEL = "1";
+  delete process.env.APPLICATION_HOSTING_PROVIDER;
   const response = await route.GET(new Request(`${origin}/api/auth/constructor?token=synthetic-private`, {
     method: "SYNTHETICPRIVATE", headers: { "x-apogee-client-ip": "198.51.100.8" },
   }));
   assert.equal(response.status, 503);
   const event = JSON.parse(lines[0][0]);
-  assert.equal(event.provider, "vercel");
-  assert.equal(event.reason, "missing");
+  assert.equal(event.provider, "unknown");
+  assert.equal(event.reason, "unsupported_provider");
   assert.equal(event.method, "other");
   assert.equal(event.endpoint, "other");
   assert.equal(event.alternateIpHeadersPresent, true);
@@ -99,12 +98,10 @@ test("unexpected methods and Vercel fallback produce only allowlisted diagnostic
   assert.ok(!lines[0][0].includes("198.51.100.8"));
 });
 
-test("valid Caddy and Vercel IPs keep the auth redirect and generate no rejection log", async t => {
+test("valid Caddy IPv4 and IPv6 addresses keep the auth redirect and generate no rejection log", async t => {
   const { route, lines } = setup(t);
-  for (const [provider, header, ip] of [["caddy", "x-apogee-client-ip", "198.51.100.2"],
-    ["caddy", "x-apogee-client-ip", "2001:db8::2"], ["vercel", "x-vercel-forwarded-for", "198.51.100.3"]]) {
-    process.env.APPLICATION_HOSTING_PROVIDER = provider;
-    const response = await route.GET(new Request(`${origin}/api/auth/verify-email?token=synthetic`, { headers: { [header]: ip } }));
+  for (const ip of ["198.51.100.2", "2001:db8::2"]) {
+    const response = await route.GET(new Request(`${origin}/api/auth/verify-email?token=synthetic`, { headers: { "x-apogee-client-ip": ip } }));
     assert.equal(response.status, 302);
     assert.equal(response.headers.get("location"), `${origin}/membros/radar/acesso`);
     assert.equal(response.headers.get("x-apogee-error-id"), null);

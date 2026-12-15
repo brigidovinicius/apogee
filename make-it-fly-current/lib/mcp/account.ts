@@ -4,6 +4,8 @@ import { getMcpMember } from "./identity";
 import { RadarToolError } from "./radar";
 import { accountToolSchemas, type AccountToolName } from "./account-schemas";
 import { applicationOrigin } from "@/lib/members/mail";
+import { getSql } from "@/lib/members/db";
+import { profileTags, PROFILE_PREFERENCES, type RadarPreferences } from "@/lib/opportunities/radar-preferences";
 import { isGeneratedGoogleUsername } from "@/lib/members/validation";
 import { getOwnProfile } from "@/lib/members/forum";
 import { radarAccess } from "@/lib/billing/store";
@@ -40,6 +42,13 @@ export async function runAccountTool(userId: string, name: AccountToolName, args
     const profile = await getOwnProfile(userId);
     if (!profile) throw new RadarToolError("account_unavailable", "Conta indisponível.");
     return { name: profile.name, username: profile.username, bio: profile.bio, apogeeUrl: url(`/membros/perfil/${member.username}`) };
+  }
+  if (name === "get_my_interests") {
+    // Never load free text, location, mail preferences or unsubscribe capabilities into MCP.
+    const [tags] = await getSql()<Pick<RadarPreferences, "profiles" | "interests">[]>`
+      select settings->'profiles' as profiles, settings->'interests' as interests
+      from radar_preference where user_id=${member.id}`;
+    return { ...profileTags(tags), apogeeUrl: url(PROFILE_PREFERENCES) };
   }
   if (!personalCalendarEnabled() || (name !== "list_my_calendar" && name !== "set_calendar_opportunity" && !collectionsEnabled())) {
     throw new RadarToolError("feature_unavailable", "Esta funcionalidade está indisponível na Apogee.");

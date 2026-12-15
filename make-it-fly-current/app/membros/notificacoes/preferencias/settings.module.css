@@ -1,0 +1,28 @@
+.page {
+  max-inline-size: 45rem;
+  margin-inline: auto;
+  color: var(--ap-text);
+  font: .9375rem/1.55 var(--ap-font);
+}
+.page a { color: var(--ap-accent); text-decoration: underline; text-underline-offset: .2em; }
+.page h1 { margin: 1rem 0 .75rem; }
+.page p { max-inline-size: 68ch; margin: 0; color: var(--ap-muted); }
+.choices { padding: 0; border: 0; min-inline-size: 0; margin: 2rem 0 1.25rem; }
+.choices legend { font-weight: 600; font-size: 1.125rem; padding: 0; }
+.row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(4rem,18%) minmax(3.5rem,18%);
+  gap: .25rem;
+  padding-block: .375rem;
+  align-items: center;
+  border-block-end: 1px solid var(--ap-line);
+}
+.row:first-of-type { padding-block: .875rem; color: var(--ap-muted); font-size: .8125rem; }
+.row span:not(:first-child) { text-align: center; }
+.row label { display: grid; place-items: center; min-block-size: var(--ap-control-height); cursor: pointer; }
+.row input { cursor: pointer; width: 1.25rem; height: 1.25rem; accent-color: var(--ap-accent); }
+.row input:disabled { cursor: not-allowed; }
+.row input:focus-visible { outline: var(--ap-focus-width) solid var(--ap-focus); outline-offset: var(--ap-focus-offset); }
+.notes { display: grid; gap: .5rem; font-size: .875rem; }
+.actions { margin-block-start: 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.actions [role="alert"] { color: var(--ap-destructive); }

@@ -29,8 +29,5 @@ A produção existente foi preservada nesta rodada.
   idênticos aos arquivos aprovados do projeto original;
 - wordmark Make It Fly, estrela-pulsar e logo Apogee vieram dos arquivos de
   identidade fornecidos nesta revisão;
-- a entrega local continua sem `.vercel`;
-- o endereço de produção existente continua sendo
-  https://makeitfly.vercel.app;
 - esta revisão ainda não foi publicada, por decisão de manter a produção intacta
   até uma solicitação explícita de deploy.

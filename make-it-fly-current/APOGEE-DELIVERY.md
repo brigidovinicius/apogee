@@ -46,14 +46,12 @@ Data: 12 de setembro de 2026. **Sem deploy. Prévia pronta para revisão, com as
 
 A abertura com Lua foi substituída localmente por uma Terra 3D cuja câmera se afasta por uma curva discreta, com desaceleração no final. O conteúdo real do evento foi preservado. Conforme a solicitação adicional, topo e rodapé usam a ilustração da lata com o texto **“Energizados por Red Bull”**, sem a logo isolada nesses locais.
 
-Prévia compilada: [localhost:3017](http://127.0.0.1:3017/). A versão pública [makeitfly.vercel.app](https://makeitfly.vercel.app) não recebeu esta implementação.
+Prévia compilada: [localhost:3017](http://127.0.0.1:3017/). Esta implementação ficou restrita à prévia local.
 
 ## Base e preservação da publicação
 
 A base foi recuperada dos arquivos do deployment publicado, não das experiências de Terra anteriormente rejeitadas:
 
-- Deployment: `dpl_7zYo7vXKvP8fo9J7Ei2q2PQnGMUu`.
-- URL imutável: [deployment publicado](https://rosa-maria-livro-ld5j3ewtq-brigidovinicius-projects.vercel.app).
 - Manifesto de origem: `../production-source-manifest.json`, recuperado em `2026-09-12T13:35:21.667Z`.
 - 46 arquivos de origem verificados por SHA-1; 42 puderam ser reaproveitados por igualdade de hash e 4 foram recuperados do deployment.
 - Base de comparação local: `../baseline/`. Implementação nova: esta pasta `site/`.

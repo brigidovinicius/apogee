@@ -27,18 +27,16 @@ const clients: Client[] = ["Codex", "Claude"];
 
 export function McpConnectionStrip({ className }: { className: string }) {
   const enabled = useContext(McpEnabledContext);
-  const [copied, setCopied] = useState<Client | null>(null);
-  const [manual, setManual] = useState<Client | null>(null);
+  const [feedback, setFeedback] = useState<{ client: Client; copied: boolean } | null>(null);
   if (!enabled) return null;
 
   async function copyPrompt(client: Client) {
-    setManual(null);
-    setCopied(null);
+    setFeedback(null);
     try {
       await navigator.clipboard.writeText(prompts[client]);
-      setCopied(client);
+      setFeedback({ client, copied: true });
     } catch {
-      setManual(client);
+      setFeedback({ client, copied: false });
     }
   }
 
@@ -51,14 +49,19 @@ export function McpConnectionStrip({ className }: { className: string }) {
             title={`Copiar o prompt para usar no ${client}`}>
             <Image src={`/design-system/icons/${client === "Codex" ? "chatgpt" : "claude"}.webp`}
               width={22} height={22} alt="" />
-            {copied === client ? "Prompt copiado" : `Usar no ${client}`}
+            {`Usar no ${client}`}
           </button>
         ))}
       </div>
-      <span className="sr-only" role="status">{copied && `Prompt do ${copied} copiado. Cole na sua IA.`}</span>
-      {manual && <label>Copie o prompt e cole no {manual}.
-        <textarea readOnly value={prompts[manual]} onFocus={event => event.currentTarget.select()} />
-      </label>}
+      <span id="integracoes-ia-retorno" role="status">
+        {feedback && (feedback.copied
+          ? `Prompt copiado. Cole no ${feedback.client}.`
+          : `Copie o prompt e cole no ${feedback.client}.`)}
+      </span>
+      {feedback && !feedback.copied && (
+        <textarea aria-labelledby="integracoes-ia-retorno" readOnly value={prompts[feedback.client]}
+          onFocus={event => event.currentTarget.select()} />
+      )}
     </section>
   );
 }

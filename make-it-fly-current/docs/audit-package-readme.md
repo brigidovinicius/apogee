@@ -16,6 +16,6 @@ O servidor foi iniciado localmente nesta sessão. Ele precisa permanecer em exec
 npm run dev -- -p 3001 --hostname 127.0.0.1
 ```
 
-Versão declarada do Next.js: `16.3.4`. Confira também `package.json` para React, Three.js e demais dependências. Não foram incluídos `.env`, credenciais, configurações da Vercel, banco de dados nem arquivos enviados por usuários.
+Versão declarada do Next.js: `16.3.4`. Confira também `package.json` para React, Three.js e demais dependências. Não foram incluídos `.env`, credenciais, configurações privadas de hospedagem, banco de dados nem arquivos enviados por usuários.
 
 Não publique versões ou altere o código durante essa auditoria. O objetivo é entregar achados verificáveis com arquivo, linha, causa, impacto e proposta de correção.

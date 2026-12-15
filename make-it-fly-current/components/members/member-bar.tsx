@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Bell } from "lucide-react";
 import { AreaIcon } from "@/components/site/area-icon";
 import { AdminModeSwitcher } from "@/components/admin/admin-mode-switcher";
 import type { CurrentMember } from "@/lib/members/dal";
@@ -12,7 +13,7 @@ import { educationTracks, type EducationTrack } from "@/lib/deliverables/educati
 import { EVENTS_PATH } from "@/lib/eventos/catalogo";
 import styles from "./member-navigation.module.css";
 
-export type MemberSection = "home" | "forum" | "perfil" | "radar" | "calendario" | "colecoes" | "protecao" | "ferramentas" | "beneficios" | "trilha" | EducationTrack | "assinatura" | "suporte" | "blog" | "integracoes" | "eventos";
+export type MemberSection = "home" | "forum" | "perfil" | "radar" | "calendario" | "colecoes" | "protecao" | "ferramentas" | "beneficios" | "trilha" | EducationTrack | "assinatura" | "suporte" | "blog" | "integracoes" | "eventos" | "notificacoes";
 export type MemberBarProps = { member: CurrentMember; current?: MemberSection };
 
 export async function MemberBar({ member, current }: MemberBarProps) {
@@ -23,6 +24,7 @@ export async function MemberBar({ member, current }: MemberBarProps) {
   ]);
   const links = [
     { key: "home", href: "/membros", label: "Minha comunidade" },
+    { key: "notificacoes", href: "/membros/notificacoes", label: "Notificações" },
     { key: "radar", href: "/membros/oportunidades", label: "Radar" },
     { key: "beneficios", href: "/membros/beneficios", label: "Benefícios" },
     { key: "eventos", href: EVENTS_PATH, label: "Eventos" },
@@ -40,7 +42,10 @@ export async function MemberBar({ member, current }: MemberBarProps) {
   return <MemberNavigation>
     {member.role === "admin" ? <AdminModeSwitcher mode="user" compact /> : null}
     <nav aria-label="Navegação da área de membros" className={styles.links}>
-      {links.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false} aria-current={current === key ? "page" : undefined}><AreaIcon area={key} /><span>{label}</span></Link>)}
+      {links.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false} aria-current={current === key ? "page" : undefined}>
+        {key === "notificacoes" ? <Bell size={20} className={styles.bell} aria-hidden="true" /> : <AreaIcon area={key} />}
+        <span>{label}</span>
+      </Link>)}
     </nav>
     <nav aria-labelledby="member-resource-nav" className={styles.resources}>
       <p className={styles.resourceLabel} id="member-resource-nav">Recursos</p>

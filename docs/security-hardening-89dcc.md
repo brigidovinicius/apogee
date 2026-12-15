@@ -85,5 +85,5 @@ para o SHA final. O primeiro run é
 https://github.com/brigidovinicius/apogee/actions/runs/37875797329.
 
 O PR e seus checks remotos são a evidência final de publicação do código. Não
-houve deploy, migração, crawl real, mudança DNS/Caddy/Vercel nem release público.
+houve deploy, migração, crawl real, mudança DNS/Caddy nem release público.
 Manter card em Review e worktree/branch intactos até revisão humana do PR.

@@ -34,7 +34,6 @@ www.apogee.community {
     # Caddy é a única borda. Não confiar em IPs enviados pelo cliente ou outro CDN.
     header_up X-Apogee-Client-IP {remote_host}
     header_up X-Forwarded-For {remote_host}
-    header_up -X-Vercel-Forwarded-For
     header_up -X-Real-IP
     header_up -CF-Connecting-IP
     header_up -Forwarded

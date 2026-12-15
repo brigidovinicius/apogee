@@ -12,7 +12,6 @@ process.env.BETTER_AUTH_SECRET = "synthetic-security-secret-at-least-32-characte
 
 function optionsFor(provider) {
   process.env.APPLICATION_HOSTING_PROVIDER = provider;
-  delete process.env.VERCEL;
   delete globalThis.__apogeeMembersAuth;
   let options;
   const counts = new Map();
@@ -35,16 +34,21 @@ function optionsFor(provider) {
 test("Caddy login cannot change its Better Auth rate-limit identity through provider headers", () => {
   const { options } = optionsFor("caddy");
   for (const forged of ["203.0.113.1", "203.0.113.2", "203.0.113.3"]) {
-    const headers = new Headers({ "x-apogee-client-ip": "198.51.100.200", "x-vercel-forwarded-for": forged,
+    const headers = new Headers({ "x-apogee-client-ip": "198.51.100.200", "x-proxy-forwarded-for": forged,
       "x-forwarded-for": forged, "x-real-ip": forged, "cf-connecting-ip": forged });
     assert.equal(getIP(headers, options), "198.51.100.200");
   }
 });
 
-test("Vercel accepts only its own platform header and never falls back to X-Forwarded-For", () => {
-  const { options } = optionsFor("vercel");
-  assert.equal(getIP(new Headers({ "x-vercel-forwarded-for": "198.51.100.201", "x-forwarded-for": "203.0.113.1" }), options), "198.51.100.201");
-  assert.equal(getIP(new Headers({ "x-forwarded-for": "203.0.113.1" }), options), null);
+test("Better Auth never infers client identity from an unconfigured proxy", () => {
+  for (const provider of ["", "unsupported"]) {
+    const { options } = optionsFor(provider);
+    const headers = new Headers({
+      "x-apogee-client-ip": "198.51.100.201", "x-forwarded-for": "203.0.113.1", "x-proxy-forwarded-for": "203.0.113.2",
+    });
+    assert.deepEqual(options.advanced.ipAddress.ipAddressHeaders, []);
+    assert.equal(getIP(headers, options), null);
+  }
 });
 
 test("direct GET/POST auth fails closed when trusted client IP is missing, malformed or ambiguous", async () => {
@@ -57,7 +61,7 @@ test("direct GET/POST auth fails closed when trusted client IP is missing, malfo
   const route = load("app/api/auth/[...all]/route.ts");
   for (const method of ["GET", "POST"]) {
     for (const ip of [null, "invalid", "198.51.100.2, 203.0.113.1", "198.51.100.2:1234"]) {
-      const headers = new Headers({ "x-vercel-forwarded-for": "203.0.113.1", "x-forwarded-for": "203.0.113.1" });
+      const headers = new Headers({ "x-proxy-forwarded-for": "203.0.113.1", "x-forwarded-for": "203.0.113.1" });
       if (ip) headers.set("x-apogee-client-ip", ip);
       const response = await route[method](new Request("https://www.apogee.community/api/auth/sign-in/email", { method, headers }));
       assert.equal(response.status, 503);

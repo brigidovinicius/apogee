@@ -1,6 +1,6 @@
 import "server-only";
 import type { OAuthOptions } from "@better-auth/oauth-provider";
-import { MCP_SCOPES, mcpResource } from "./config";
+import { MCP_REGISTRATION_DEFAULT_SCOPES, MCP_SCOPES, mcpResource } from "./config";
 
 export function mcpOAuthOptions(): OAuthOptions<string[]> {
   return {
@@ -19,7 +19,8 @@ export function mcpOAuthOptions(): OAuthOptions<string[]> {
     clientRegistrationRequirePKCE: true,
     // Client capabilities are a ceiling, not a user grant. The initial HTTP
     // challenge requests reads only; writes always need signed user consent.
-    clientRegistrationDefaultScopes: [...MCP_SCOPES, "offline_access"],
+    // Interests require a separate scope in the authorization request.
+    clientRegistrationDefaultScopes: [...MCP_REGISTRATION_DEFAULT_SCOPES, "offline_access"],
     clientRegistrationAllowedScopes: [...MCP_SCOPES, "offline_access"],
     clientRegistrationDefaultResources: [mcpResource()],
     clientRegistrationAllowedResources: [mcpResource()],

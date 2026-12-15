@@ -4,7 +4,7 @@ import { RadarPreferencesForm } from "@/components/members/radar-preferences-for
 import personal from "@/components/members/radar-personalization.module.css";
 import styles from "@/components/members/members.module.css";
 import { requireSignedInMember } from "@/lib/members/dal";
-import { radarPreferenceMailSecret } from "@/lib/opportunities/radar-preference-mail-config";
+import { NOTIFICATION_SETTINGS } from "@/lib/recommendations/types";
 import { getRadarPreference } from "@/lib/opportunities/radar-preference-store";
 import { EMPTY_RADAR_PREFERENCES, RADAR_FOR_YOU, RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
 
@@ -18,12 +18,11 @@ export default async function RadarPreferencesPage() {
       <header className={styles.pageHead}>
         <div>
           <h1 className={styles.title}>Preferências de oportunidades</h1>
-          <p className={styles.lead}>Ajuste os tipos de oportunidade, a modalidade e os avisos por e-mail.</p>
+          <p className={styles.lead}>Ajuste os tipos de oportunidade, a modalidade e a localização. Para escolher os avisos por e-mail, abra as <Link href={NOTIFICATION_SETTINGS}>preferências de notificações</Link>.</p>
         </div>
         <Link href={RADAR_FOR_YOU} data-ap-button="secondary">Voltar ao Radar</Link>
       </header>
-      <RadarPreferencesForm settings={preference?.settings ?? EMPTY_RADAR_PREFERENCES}
-        email={preference?.emailOption ?? "off"} canEnableEmail={Boolean(radarPreferenceMailSecret())} />
+      <RadarPreferencesForm settings={preference?.settings ?? EMPTY_RADAR_PREFERENCES} />
     </div>
   </MemberWorkspace>;
 }

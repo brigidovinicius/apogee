@@ -15,8 +15,7 @@ abaixo separa esta release das experiências anteriores.
 - A experiência aprovada está na raiz `/`, com `index, follow` e canonical
   `https://www.apogee.community/`. `/home-robonauta` permanece como rota de
   comparação com `noindex, nofollow`; isso não é controle de acesso.
-- Hospedagem exclusivamente na VPS. O usuário reiterou que Vercel nunca deve
-  ser usado, inclusive para previews.
+- Hospedagem exclusivamente na VPS, inclusive para prévias hospedadas.
 - Este documento foi atualizado e versionado localmente **após** a publicação.
   O commit documental posterior não foi implantado na VPS.
 
@@ -119,7 +118,7 @@ Upload, autenticação, consentimento e backend não foram alterados nesta revis
 Os comandos operacionais e as evidências estão registrados em
 [`apogee-routine-vps-deploy.md`](../../docs/apogee-routine-vps-deploy.md), no
 registro da release Robonauta. Não houve alterações em Caddy, DNS, banco,
-migrações ou infraestrutura de outros serviços, nem uso de Vercel.
+migrações ou infraestrutura de outros serviços.
 
 ### Limites atuais
 

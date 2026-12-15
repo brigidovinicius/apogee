@@ -16,7 +16,7 @@ function loadHelpers({ search = "", referrer = "", initialStorage = null, storag
     setItem(_key, value) { if (storageDisabled) throw new Error("Storage unavailable"); stored = value; },
   };
   new Function("exports", "window", "document", "sessionStorage", outputText)(exports,
-    { location: { search, origin: "https://makeitfly.vercel.app" } }, { referrer }, storage);
+    { location: { search, origin: "https://apogee.test" } }, { referrer }, storage);
   return { ...exports, getStored: () => stored };
 }
 
@@ -70,7 +70,7 @@ test("landing attribution survives navigation without any contact data storage",
   const landing = loadHelpers({ search: "?utm_source=instagram&email=private@example.com", referrer: "https://example.com/path?secret=123" });
   landing.rememberAttribution();
   assert.doesNotMatch(landing.getStored(), /private|secret|email|phone|name/);
-  const form = loadHelpers({ initialStorage: landing.getStored(), referrer: "https://makeitfly.vercel.app/" });
+  const form = loadHelpers({ initialStorage: landing.getStored(), referrer: "https://apogee.test/" });
   assert.deepEqual(form.readAttribution(), { utmSource: "instagram", referrer: "https://example.com" });
 });
 

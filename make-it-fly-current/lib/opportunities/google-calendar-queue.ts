@@ -1,6 +1,7 @@
 import "server-only";
 import { getSql } from "@/lib/members/db";
 import { googleCalendarConfig } from "./google-calendar-config";
+import { calendarLimitReader } from "./google-calendar-limits";
 import {googleCapacitySnapshot,googleMetricsPolicy} from "./google-calendar-capacity";
 import {pruneGoogleCalendarMetrics} from "./google-calendar-metrics";
 
@@ -9,15 +10,16 @@ export async function recordGoogleWorkerHeartbeat(state:'running'|'ok'|'failed')
   await getSql()`update radar_google_calendar_queue_state set worker_seen_at=clock_timestamp(),worker_state=${state} where singleton=true`;
 }
 
-function integer(name: string, fallback: number, max: number) {
-  const value=Number(process.env[name] ?? fallback);
-  if(!Number.isInteger(value) || value<1 || value>max) throw Error("Invalid Google Calendar queue configuration");
-  return value;
-}
+const readLimit = calendarLimitReader("Invalid Google Calendar queue configuration");
+
 export function googleQueuePolicy() {
-  return {batchSize:integer("GOOGLE_CALENDAR_SYNC_BATCH_SIZE",3,20),budgetMs:integer("GOOGLE_CALENDAR_SYNC_BUDGET_SECONDS",90,120)*1000,
-    maxLagSeconds:integer("GOOGLE_CALENDAR_SYNC_MAX_LAG_SECONDS",900,86400)};
+  return {
+    batchSize: readLimit("GOOGLE_CALENDAR_SYNC_BATCH_SIZE", { fallback: 3, max: 20 }),
+    budgetMs: readLimit("GOOGLE_CALENDAR_SYNC_BUDGET_SECONDS", { fallback: 90, max: 120 }) * 1000,
+    maxLagSeconds: readLimit("GOOGLE_CALENDAR_SYNC_MAX_LAG_SECONDS", { fallback: 900, max: 86400 }),
+  };
 }
+
 export async function googleQueueStatus() {
   const configured=!!googleCalendarConfig();
   if(!configured)return {configured:false,connected:0,due:0,ready:0,oldestDueAt:null,lagSeconds:0,errors:0,reconnect:0,quota:0,paused:0,retrying:0,cooldownUntil:null,workerHeartbeatAt:null,workerHealthy:false,capacity:null};

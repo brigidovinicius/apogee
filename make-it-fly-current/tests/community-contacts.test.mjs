@@ -114,5 +114,7 @@ test("administrative list checks authorization before touching contacts", async 
 test("Make It Fly redirects are temporary so its archived implementation can be restored", async () => {
   const config = opportunityLoader()("next.config.ts").default;
   const redirects = await config.redirects();
+  assert.equal(redirects.some(row => row.source === "/"), false);
+  assert.deepEqual(redirects.find(row => row.source === "/participar"), { source: "/participar", destination: "/comunidade", permanent: false });
   assert.deepEqual(redirects.find(row => row.source === "/makeitfly/:path*"), { source: "/makeitfly/:path*", destination: "/comunidade", permanent: false });
 });

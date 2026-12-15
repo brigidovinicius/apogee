@@ -1096,8 +1096,12 @@
 
 /* Same local families as the home; disclosure bounds keep catalogue cards compact. */
 .page, .board { font-family: var(--font-inter), sans-serif; }
-.searchBar { margin: 1.5rem 0; }
+.searchBar { container-type: inline-size; margin: 1.5rem 0; }
 .searchBar form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+@container (max-width: 15rem) {
+  .searchBar form { grid-template-columns: minmax(0, 1fr); }
+  .searchBar input[type="search"] { padding-inline-end: .7rem; }
+}
 .searchBar label { grid-column: 1 / -1; }
 .coursePreview, .summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.6; font-size: .88rem; }
 .coursePreview { margin: 1rem 0 0; color: var(--radar-card-muted); }
@@ -1158,15 +1162,15 @@
 }
 
 /* The catalogue starts with its task, below a compact brand introduction. */
-:global([data-apogee-design]) .catalogueHero { padding-block: clamp(1.75rem, 4vw, 3.75rem); }
+:global([data-apogee-design]) .catalogueHero { padding-block: clamp(1.25rem, 2.5vw, 2rem); }
 :global([data-apogee-design]) .catalogueHero h1 {
   max-width: none;
   font-size: clamp(2.25rem, 5vw, 4.5rem);
   line-height: 1.05;
   letter-spacing: -.045em;
 }
-.catalogueHero .lead { margin-block-start: .65rem; }
-.board[data-public-catalogue] { padding-block-start: clamp(1.5rem, 3vw, 2.5rem); }
+.catalogueHero .lead { max-width: 65ch; margin-block-start: .65rem; }
+.board[data-public-catalogue] { padding-block-start: clamp(1.25rem, 2vw, 1.75rem); }
 .board[data-public-catalogue] .boardHeading {
   align-items: baseline;
   flex-wrap: wrap;
@@ -1178,8 +1182,7 @@
   letter-spacing: -.035em;
 }
 .board[data-public-catalogue] .count { color: var(--apogee-sky); margin: 0; }
-.board[data-public-catalogue] .searchBar { margin-block: .8rem 1.25rem; }
-.board[data-public-catalogue] .categoryNavigation { margin-block-start: 1rem; }
+.board[data-public-catalogue] .details:empty { display: none; }
 
 /* Detail content stays fully readable; catalogue truncation never hides requirements. */
 .detailedCard { margin-top: 1.5rem; }
@@ -1206,6 +1209,7 @@
   font-size: .82rem;
 }
 :global([data-ap-interface]) .board[data-ap-radar-board] .searchBar input {
+  font-size: 1rem;
   border-radius: var(--ap-control-radius);
   background-color: var(--ap-surface);
   color: var(--ap-text);
@@ -1232,6 +1236,7 @@
   font-weight: 600;
 }
 :global([data-ap-interface]) .board[data-ap-radar-board] .cardMain { margin-block-start: clamp(1.25rem, 2.3vw, 2rem); }
+:global([data-ap-interface]) .board[data-public-catalogue] .cardMain { margin-block-start: 1rem; }
 :global([data-ap-interface]) .board[data-ap-radar-board] .launchWindow {
   padding: .8rem .85rem;
   background: var(--ap-section);
@@ -1295,8 +1300,16 @@
 }
 .memberBoard .boardHeading { gap: .35rem 1rem; }
 .memberBoard .boardHeading h2 { font-size: clamp(1.45rem, 2.8vw, 2rem); }
-.memberBoard .searchBar { margin-block: .85rem .5rem; }
-.memberBoard .filterToolbar { margin: 0; padding: .65rem 0; gap: .6rem 1rem; border-block: 0; }
+.board:is([data-public-catalogue], .memberBoard) .searchBar { margin-block: .85rem .5rem; }
+.board:is([data-public-catalogue], .memberBoard) .filterToolbar { margin: 0; padding: .65rem 0; gap: .6rem 1rem; border-block: 0; }
+.board[data-public-catalogue] .filterToolbar > a {
+  display: inline-flex;
+  min-height: var(--ap-control-height);
+  align-items: center;
+}
+.board[data-public-catalogue] :is(.searchBar button, .categoryNavigation button, .filterSummary) {
+  font-size: .875rem;
+}
 .memberBoard .filterSummary { color: var(--ap-muted); }
 .memberBoard .locationRanking { color: var(--ap-muted); margin: .5rem 0 1rem; }
 .quickFilters { border-block: 1px solid var(--ap-line); }
@@ -1311,9 +1324,10 @@
 .quickFilters > summary:focus-visible { outline-color: var(--ap-focus); }
 .quickFilters .categoryNavigation { margin-top: .25rem; }
 .quickFilters .jobShortcuts { margin: .15rem 0 .85rem; }
+.quickFilters button { max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
-  .memberBoard .filterToolbar { flex-flow: row wrap; align-items: center; justify-content: start; }
-  .memberBoard .filterTrigger { width: auto; }
-  .memberBoard .filterSummary { flex: 1 1 100%; margin: 0; }
+  .board:is([data-public-catalogue], .memberBoard) .filterToolbar { flex-flow: row wrap; align-items: center; justify-content: start; }
+  .board:is([data-public-catalogue], .memberBoard) .filterTrigger { width: auto; }
+  .board:is([data-public-catalogue], .memberBoard) .filterSummary { flex: 1 1 100%; margin: 0; }
   .quickFilters .categoryNavigation { display: flex; }
 }

@@ -310,7 +310,7 @@ Antes de pedir autorização de deploy, executar e registrar:
    rollback disponível antes de trocar a revisão. Não usar `git pull`,
    `git reset --hard` nem `git clean`.
 5. Reconstruir somente o serviço web Apogee necessário e validar saúde e rotas
-   públicas; não alterar banco, DNS, proxy, certificados, Vercel ou credenciais
+   públicas; não alterar banco, DNS, proxy, certificados ou credenciais
    como parte desta etapa.
 
 Em caso de rollback autorizado:
@@ -327,7 +327,7 @@ Em caso de rollback autorizado:
 **Não pronto para solicitar autorização de deploy.** O artefato está
 consolidado e os gates focados/local smoke passaram, mas a suíte completa tem
 18 falhas e o build ainda falha no prerender de rotas preexistentes. Nenhum
-push, deploy, VPS, DNS, Vercel, credencial ou alteração pública foi realizado.
+push, deploy, VPS, DNS, credencial ou alteração pública foi realizado.
 
 ## Correção dos bloqueios técnicos de integração — 2026-10-08
 

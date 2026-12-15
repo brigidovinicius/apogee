@@ -65,8 +65,9 @@ async function fixture() {
 
 test("MCP OAuth client ceiling supports explicit account upgrades without machine grants", async () => {
   const { options } = await fixture();
-  assert.deepEqual(options.scopes, ["radar:read", "account:read", "calendar:write", "collections:write", "offline_access"]);
-  assert.deepEqual(options.clientRegistrationDefaultScopes, options.scopes);
+  assert.deepEqual(options.clientRegistrationDefaultScopes, ["radar:read", "account:read", "calendar:write", "collections:write", "offline_access"]);
+  assert.deepEqual(options.scopes, ["radar:read", "account:read", "calendar:write", "collections:write", "interests:read", "offline_access"]);
+  assert.deepEqual(options.clientRegistrationAllowedScopes, options.scopes);
   assert.deepEqual(options.grantTypes, ["authorization_code", "refresh_token"]);
   assert.deepEqual(options.clientRegistrationDefaultResources, [resource]);
   assert.equal(options.disableJwtPlugin, true); assert.equal(options.storeTokens, "hashed");
@@ -152,4 +153,22 @@ test("MCP consent refuses an altered signed redirect or scope", async () => {
   const signed = new URL(target, origin).searchParams; signed.set("redirect_uri", "https://evil.example/callback");
   const approved = await f.call("/oauth2/consent", { accept: true, oauth_query: signed.toString() }, { Cookie: f.cookie });
   assert.ok(approved.status >= 400); assert.equal(f.store.oauthAccessToken.length, 0);
+});
+
+test("interests require new consent and never transfer to a previous token or refresh", async () => {
+  const f = await fixture();
+  const request = new URLSearchParams(f.authorizeParams);
+  request.set("scope", "account:read offline_access");
+  const old = await (await f.exchange(await f.consent(request))).json();
+  const expanded = "account:read interests:read offline_access";
+  const refresh = await f.call("/oauth2/token", new URLSearchParams({
+    grant_type: "refresh_token", client_id: f.client.client_id, refresh_token: old.refresh_token, resource, scope: expanded,
+  }));
+  assert.equal(refresh.status, 400);
+  request.set("scope", expanded);
+  const next = await (await f.exchange(await f.consent(request))).json();
+  assert.deepEqual((await f.authorize(f.bearer(old.access_token))).scopes, ["account:read", "offline_access"]);
+  assert.ok((await f.authorize(f.bearer(next.access_token))).scopes.includes("interests:read"));
+  for (const consent of f.store.oauthConsent) consent.scopes = ["account:read", "offline_access"];
+  assert.equal(await f.authorize(f.bearer(next.access_token)), null);
 });
