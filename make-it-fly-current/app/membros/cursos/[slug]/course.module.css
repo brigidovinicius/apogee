@@ -30,3 +30,28 @@
   flex-wrap: wrap;
   gap: .75rem;
 }
+
+.player {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr);
+  gap: 1.5rem;
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.player video { aspect-ratio: 16/9; border-radius: .75rem; background: var(--ap-navy); }
+.program h3 { font-size: 1rem; margin-bottom: .4rem; }
+.program > div + div h3 { margin-top: 1.5rem; }
+.program button {
+  width: 100%;
+  min-height: 44px;
+  padding: .65rem;
+  text-align: start;
+  border-block-end: 1px solid var(--ap-line);
+  color: var(--ap-text);
+  cursor: pointer;
+}
+.program button:hover, .program button[aria-current] { background: var(--ap-section); }
+.program button[aria-current] { font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+.program button:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.files a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 800px) { .player { grid-template-columns: minmax(0,1fr); } }

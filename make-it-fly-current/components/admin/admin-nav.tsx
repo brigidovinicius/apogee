@@ -10,6 +10,7 @@ const liveItems = [
   { href: "/admin/radar", label: "Radar", exact: false },
   { href: "/admin/ferramentas", label: "Caixa de ferramentas", exact: false },
   { href: "/admin/beneficios", label: "Benefícios", exact: false },
+  { href: "/admin/cursos", label: "Cursos avulsos", exact: false },
   { href: "/admin/trilha", label: "Trilha", exact: false },
   { href: "/admin/assinaturas", label: "Assinaturas", exact: false },
   { href: "/admin/posts", label: "Blog", exact: false },

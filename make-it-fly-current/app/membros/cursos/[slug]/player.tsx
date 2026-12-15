@@ -1,0 +1,32 @@
+"use client";
+import { useState } from "react";
+import type { Lesson } from "@/lib/courses/catalog";
+import styles from "./course.module.css";
+
+export function CoursePlayer({ lessons, base, admin }: { lessons: Lesson[]; base: string; admin: boolean }) {
+  const [id,select] = useState(lessons[0].id);
+  const lesson = lessons.find(item => item.id === id) ?? lessons[0];
+  return <div className={styles.player}>
+    <div className={styles.lesson}>
+      <p className={styles.details}>Módulo {lesson.module} · Aula {lesson.position}</p>
+      <h3>{lesson.title}</h3>
+      <video key={lesson.video.id} controls playsInline preload="metadata" aria-label={lesson.title}
+        src={base+"/"+lesson.video.id}>
+        {lesson.captions && <track kind="captions" label="Português" srcLang="pt-BR" src={base+"/"+lesson.captions.id} />}
+      </video>
+      {lesson.materials.length > 0 && <div className={styles.files}>
+        {lesson.materials.map(file => <a key={file.id} href={base+"/"+file.id} data-ap-button="secondary" download={file.name}>
+          Baixar {file.name}
+        </a>)}
+      </div>}
+    </div>
+    <nav className={styles.program} aria-label="Programa do curso">
+      {lessons.map((item,i) => <div key={item.id}>
+        {lessons[i-1]?.module !== item.module && <h3>Módulo {item.module}</h3>}
+        <button type="button" aria-current={lesson.id === item.id ? "step" : undefined} onClick={() => select(item.id)}>
+          {item.position}. {item.title}{admin && !item.ready && " · Rascunho"}
+        </button>
+      </div>)}
+    </nav>
+  </div>;
+}

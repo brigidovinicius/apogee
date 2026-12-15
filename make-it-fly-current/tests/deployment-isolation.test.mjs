@@ -207,6 +207,7 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/api/members/courses/[slug]/[asset]/route.ts",
     "app/membros/assinatura/page.tsx",
     "app/membros/ferramentas/page.tsx",
+    "app/admin/cursos/page.tsx", "app/admin/cursos/arquivos/route.ts",
     "app/admin/trilha/nota-fiscal/route.ts",
     "app/membros/trilha/nota-fiscal/route.ts",
     "app/membros/trilha/nota-fiscal/[...arquivo]/route.ts",

@@ -7,6 +7,8 @@ import { courseAccess, COURSE_PATH, COURSE_SLUG } from "@/lib/billing/course-sto
 import { requireSignedInMember } from "@/lib/members/dal";
 import { localCourseLesson } from "@/lib/billing/course-material";
 import lesson from "./course.module.css";
+import { CoursePlayer } from "./player";
+import { library } from "@/lib/courses/library";
 import { CourseVerification } from "./course-verification";
 
 const files = `/api/members/courses/${COURSE_SLUG}`;
@@ -22,8 +24,12 @@ type Props = {
 export default async function CoursePage({ params, searchParams }: Props) {
   if ((await params).slug !== COURSE_SLUG) notFound();
   const member = await requireSignedInMember(COURSE_PATH, { allowRadarSetup: true });
-  const access = await courseAccess(member.id).catch(() => "unavailable" as const);
+  const admin = member.role === "admin";
+  const access = admin ? "granted" : await courseAccess(member.id).catch(() => "unavailable" as const);
   if (access === "inactive") notFound();
+  const lessons = access === "granted"
+    ? await library().then(data => data.lessons.filter(item => admin || item.ready)).catch(() => null)
+    : [];
 
   return (
     <MemberWorkspace member={member} showProfilePrompt={false}>
@@ -35,8 +41,10 @@ export default async function CoursePage({ params, searchParams }: Props) {
         <section className={`${styles.panel} ${styles.authPanel}`}>
           {access === "granted" ? (
             <>
-              <h2 className={styles.panelTitle}>Seu acesso está liberado</h2>
-              {localCourseLesson() ? (
+              <h2 className={styles.panelTitle}>{admin ? "Prévia do administrador" : "Seu acesso está liberado"}</h2>
+              {!lessons ? <p>Não foi possível carregar as aulas. Atualize a página ou fale com o suporte.</p> :
+                lessons.length ? <CoursePlayer lessons={lessons} base={files} admin={admin} /> :
+                localCourseLesson() ? (
                 <div className={lesson.lesson}>
                   <h3>Aula de teste · Organize a caixa de entrada</h3>
                   <p>Use a planilha fictícia para separar os pedidos que precisam de resposta hoje.</p>
