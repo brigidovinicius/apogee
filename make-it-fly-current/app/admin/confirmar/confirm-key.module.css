@@ -1,0 +1,23 @@
+.card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.form {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+.form label,
+.form input {
+  min-width: 0;
+  width: 100%;
+}
+.status:empty { display: none; }
+.card .status { color: inherit; font-weight: 600; }
+.back {
+  color: inherit;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  line-height: 2.75rem;
+}
