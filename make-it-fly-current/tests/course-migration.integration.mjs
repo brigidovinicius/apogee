@@ -24,6 +24,15 @@ test("0033 em PostgreSQL descartável, falha fechada, repetição e restauraçã
   }
   await assert.rejects(migrate(true),/0032/);
   await sql.unsafe(await read("0032_member_activity.sql"));
+  // The deployed notification schema predates the course migration.
+  await sql.begin(async tx => { await tx.unsafe(await read("0034_member_notifications.sql")); });
+  await sql`insert into "user"(id,name,email,email_verified,username,adult_declared,role)
+    values ('member_qa','Conta Fictícia','qa@example.test',true,'member_qa',true,'member')`;
+  await sql`insert into radar_preference(user_id,settings) values ('member_qa','{}')`;
+  await sql`insert into member_notification(user_id,source,item_id) values ('member_qa','tool','qa')`;
+  const notifications = async () => (await sql`select md5(row(p,n)::text) as digest from radar_preference p
+    join member_notification n using (user_id) where p.user_id='member_qa'`)[0].digest;
+  const before = await notifications();
   await sql`update drizzle.__drizzle_migrations set hash='drift' where id=1`;
   await assert.rejects(migrate(true),/Histórico/);
   const [first] = JSON.parse(await read("meta/_journal.json")).entries;
@@ -46,6 +55,7 @@ test("0033 em PostgreSQL descartável, falha fechada, repetição e restauraçã
   assert.deepEqual(await migrate(),{pending:false,changed:false});
   assert.deepEqual(await migrate(true),{pending:false,changed:false});
   assert.equal((await sql`select * from course_purchase`).length,1);
+  assert.equal(await notifications(),before);
   assert.equal((await sql`select * from drizzle.__drizzle_migrations`).length,32);
   await sql`alter table course_purchase drop constraint course_purchase_status_check`;
   await assert.rejects(migrate(true),/Restrições/);
@@ -53,6 +63,6 @@ test("0033 em PostgreSQL descartável, falha fechada, repetição e restauraçã
   const target = new URL(url); target.pathname="/restored";
   execFileSync(join(bin,"pg_restore"),["--exit-on-error","--single-transaction","--dbname",target.href,dump]);
   const verify=execFileSync(join(bin,"psql"),["-XAt","--dbname",target.href,"-c",
-    "select count(*), to_regclass('public.course_purchase') is null from drizzle.__drizzle_migrations"],{encoding:"utf8"});
-  assert.equal(verify.trim(),"32|t");
+    "select count(*), to_regclass('public.course_purchase') is null, (select count(*) from member_notification) from drizzle.__drizzle_migrations"],{encoding:"utf8"});
+  assert.equal(verify.trim(),"32|t|1");
 });
