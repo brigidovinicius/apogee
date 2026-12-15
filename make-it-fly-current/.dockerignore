@@ -11,3 +11,4 @@ infra/site/.env
 infra/site/.env.*
 /invoice-lesson/
 /course-fixture/
+/course-library/

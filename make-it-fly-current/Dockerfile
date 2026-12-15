@@ -69,6 +69,7 @@ COPY --from=builder --chown=nextjs:nextjs /app/drizzle ./drizzle
 COPY --from=dependencies --chown=nextjs:nextjs /app/node_modules/postgres ./node_modules/postgres
 RUN mkdir -p /app/worker-state && chown nextjs:nextjs /app/worker-state
 RUN mkdir -p /app/invoice-lesson && chown nextjs:nextjs /app/invoice-lesson && chmod 700 /app/invoice-lesson
+RUN mkdir -p /app/course-library && chown nextjs:nextjs /app/course-library && chmod 700 /app/course-library
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]

@@ -1,4 +1,4 @@
-function videoRange(value: string, size: number) {
+export function videoRange(value: string, size: number) {
   const parts = /^bytes=(\d*)-(\d*)$/i.exec(value);
   if (!parts || (!parts[1] && !parts[2])) return null;
   const start = parts[1] ? Number(parts[1]) : Math.max(0, size - Number(parts[2]));

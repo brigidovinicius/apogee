@@ -1,4 +1,5 @@
 import { COURSE_SLUG, courseAccess } from "@/lib/billing/course-store";
+import { storedMedia } from "@/lib/courses/stream";
 import { courseMaterial } from "@/lib/billing/course-material";
 import { privateMediaResponse } from "@/lib/deliverables/private-media";
 import { getMemberFromHeaders } from "@/lib/members/dal";
@@ -21,7 +22,9 @@ async function serve(request: Request, context: Context) {
   if (slug !== COURSE_SLUG) return deny(404);
   const member = await getMemberFromHeaders(request.headers);
   if (!member) return deny(401);
-  if (await courseAccess(member.id) !== "granted") return deny(403);
+  const admin = member.role === "admin";
+  if (!admin && await courseAccess(member.id) !== "granted") return deny(403);
+  if (/^[0-9a-f-]{36}$/.test(asset)) return storedMedia(request,headers,asset,admin);
   const material = await courseMaterial(asset);
   if (!material) return deny(404);
   const video = material.type === "video/mp4";
