@@ -966,3 +966,48 @@ Com autorização e sob os mesmos locks, confirmar que o web ainda executa `d634
 4. A página pública continuou com inscrições fechadas. A biblioteca ainda aguarda as aulas. O produto selecionado na Stripe estava inativo e nenhum dos dois links de pagamento ativos incluía esse produto. A consulta foi somente leitura. Não houve compra, mensagem de teste, mudança de oferta ou alteração de ambiente persistente.
 
 Em caso de reversão do web, conservar a tabela e o índice da 0033, os dados da 0034 e o volume privado. O backup é anterior à migração. Antes de qualquer recuperação de banco, obter autorização específica e preservar alterações mais recentes. A [lista de verificação do curso](curso-avulso-operacao.md) continua válida antes de abrir vendas.
+
+## 15/12/2026 · Cadastro e teste das chaves administrativas
+
+O escopo autorizado permite cadastrar e testar chaves sem alterar o requisito atual de login. O teste de chave não emite sessão, não concede função administrativa e não habilita o pacote de monitoramento. A página é `/admin/confirmar` e a API é `/api/membros/seguranca`. As duas exigem sessão ativa de administrador elegível.
+
+### Banco e chave de assinatura
+
+- Sob os dois locks de publicação, verificamos a revisão `d634dd30abf7a46af25af400ef4b8d3afce3f734`, a saúde do web e PostgreSQL, o papel de aplicação, a ausência dos novos objetos e a existência de duas contas administrativas ativas e verificadas. O backup privado `/opt/apogee-backups/chaves-admin-20261215T200132Z-bGozQS` passou por `sha256sum -c SHA256SUMS`, conferência do índice e restauração com `pg_restore --single-transaction --exit-on-error` em um PostgreSQL 17 com armazenamento temporário e sem rede.
+- Na restauração, aplicamos `make-it-fly-current/sql/admin-key-setup.sql`, ensaiamos a autorização do operador, a gravação e revogação de uma chave fictícia com a mudança de acesso e revertemos os dados de teste. A conferência de permissões e contagens e a segunda leitura da soma antecederam a instalação real às 17h02 de Brasília.
+- A migração é de uso único. Criou um papel proprietário sem login, o esquema privado, quatro tabelas, permissões e um gatilho para mudanças relevantes em conta administrativa. Preservou os 32 registros de migração, as 90 tabelas públicas, os membros, compras, preferências e notificações. O usuário web não pode emitir aprovações no banco. O segredo HMAC de 32 bytes foi gerado na própria VPS por fonte criptográfica em arquivo novo com proprietário root e modo 0600, separado dos arquivos de ambiente já em uso. Nenhum valor deve ser exibido em logs.
+- O backup anterior não contém chaves futuras. Confirmar que os backups posteriores incluem o esquema privado e que a recuperação recria o papel `apogee_key_owner` sem login antes de restaurar as permissões. Manter a chave de assinatura em cofre privado no plano de recuperação. Nunca restaurar uma cópia antiga por cima de inscrições, compras ou mudanças de acesso mais recentes.
+
+### Ensaios locais
+
+Pela fila global, o build Webpack, ESLint e a verificação visual passaram. O verificador registrou cinco achados existentes, nenhum novo. Com `PG_BIN`, `APOGEE_BROWSER_TEST_MODULE` e as dependências da revisão, `node --test --test-concurrency=1 tests/admin-key-setup.integration.mjs` validou as 35 migrações da aplicação, o cadastro com dois administradores e dois autenticadores virtuais distintos, código incorreto e já usado, a confirmação de cada chave, a revogação e a restauração. Conferimos em Chrome acesso a aulas e notificações antes e depois, teclado a 390 px e tela a 1440 px. Houve 32 aprovações adicionais na seleção de isolamento, autenticação, navegação, biblioteca e notificações. O teste não usou contas reais.
+
+### Operação assistida
+
+1. O responsável presente confere a identidade do titular e o identificador da conta na página. No Mac autorizado para SSH, executar `scripts/Apogee-autorizar-chave.command` no Terminal. O teste `--testar` é local. A compilação dos diálogos e a consulta das duas opções foram verificadas sem emissão real.
+2. Selecionar a conta correta. A ferramenta gera um código aleatório para dez minutos e só envia o resumo criptográfico ao banco por SSH. A aprovação substitui uma autorização anterior dessa conta. O titular recebe o código em particular e usa **Cadastrar chave** e **Testar chave** no próprio dispositivo. Se a autorização for consumida e o cadastro for interrompido, repetir com nova autorização.
+3. Repetir na segunda conta. Conferir as três contagens abaixo em transação de leitura. Uma mesma conta com várias chaves conta uma única vez.
+
+```sql
+begin read only;
+select count(distinct u.id) as administradores,
+       count(distinct k.member_id) as com_chave,
+       count(distinct k.member_id) filter (where k.tested_at is not null) as com_teste
+from public."user" u
+left join apogee_security.admin_key k on k.member_id=u.id and k.revoked_at is null
+where u.role='admin' and u.email_verified and not u.blocked;
+commit;
+```
+
+4. Para exigir chaves, revisar o acesso de reserva e a recuperação de cada titular. Conciliar a propriedade do esquema privado, os gatilhos, as aprovações, o registro dos testes e os papéis antes da migração ampla. Não executar o pacote anterior inteiro sobre este esquema. Uma versão que exija WebAuthn deve requerer prova nova, individual e vinculada à sessão. A data de teste de uma chave não comprova a identidade na sessão atual.
+
+### Publicação, conferência e reversão
+
+Às 17h14min23s de Brasília, a etapa de publicação do web passou de `d634dd30abf7a46af25af400ef4b8d3afce3f734` para `32366a69bcf6968c5e7699117951548e6640e11b`, árvore `503961483c1e0ffe51dcca61a120f10ea8ea2e3c`, imagem `sha256:cb090e116506f9860e7244f417d4f0dc8789af325b9f2b0723ef5b480d73d496`. A autorização se limitou a essa revisão, ao cadastro de chaves no banco e à geração do segredo de assinatura. Não houve push para o GitHub, troca de DNS ou recarga do Caddy.
+
+- Executamos `Apogee-chaves-32366a6.sh --verificar` e depois `--publicar`. O envio por Git à referência `refs/apogee-releases/chaves-32366a69bcf6968c5e7699117951548e6640e11b` na VPS preservou a revisão anterior. Com os dois locks, preparamos `/opt/apogee-site/releases/chaves-32366a69bc` e validamos os dois arquivos do Compose, inclusive a sobreposição de fotos. O único acréscimo na configuração efetiva do web foi a variável privada de assinatura.
+- Após `docker compose build web`, 22 verificações em contêiner isolado sem rede precederam a ativação por `docker compose up -d --no-deps --no-build --pull never --force-recreate --wait --wait-timeout 150 web`. A instalação completa relatou 16 alertas de dependências, sendo 13 moderados e três altos. Na mesma revisão, a verificação local `npm audit --omit=dev --ignore-scripts --json` indicou zero alertas de produção. Manter os avisos das ferramentas de desenvolvimento para revisão própria.
+- O web ficou saudável, com zero reinícios após a troca. As 24 sondagens de `/membros/entrar` entre 17h11 e 17h14 retornaram HTTP 200. Uma levou 6,71 s na troca. Isso não mede todas as requisições de usuários. A área de chaves redirecionou o visitante para a entrada com retorno preservado e a API recusou o POST anônimo com 403. Conferimos notificações, cursos, Radar de membros, trilhas e as inscrições fechadas. Permaneceram as montagens, redes, conteúdo verificado da aula de Nota Fiscal e as identidades e imagens dos outros 25 contêineres.
+- Em consulta de leitura pelo próprio web, a conta da aplicação pôde consultar os dois administradores e tinha permissão de registrar chaves e eventos, sem permissão para emitir autorizações. Às 17h14min47s, nenhuma das duas contas possuía chave ou código ativo. Os testes reais de cadastro e uso dependem dos titulares. O acesso continua como antes.
+
+Para uma reversão autorizada, confirmar se a revisão ativa ainda é `32366a6`. Conferir o checkout anterior limpo em `/opt/apogee-site/releases/biblioteca-d634dd30ab` e a imagem `sha256:d83014ff372c862c365d0aeb081433eaafdfd2bf07033e9d4a79c50a5738bb15`. Sob os dois locks e com o mesmo conjunto de arquivos de Compose, restaurar somente o web da revisão anterior, sem recompilar. Preservar o esquema privado com os registros de chaves, o arquivo de assinatura e os volumes. Suspender novas emissões enquanto a tela estiver indisponível. Conferir login, painel, notificações, cursos e saúde dos componentes.
