@@ -525,6 +525,10 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       assert.ok(message.text.includes(`/membros/cadastro?next=${encodeURIComponent(COURSE_PATH)}`));
       assert.ok(!message.text.includes(session.id));
       assert.equal((await sql`select * from course_purchase where mail_accepted_at is not null`).length, 1);
+      await sql`update "user" set role = 'admin' where id = ${other.id}`;
+      assert.equal(await courseAccess(other.id), "granted");
+      assert.equal((await sql`select user_id from course_purchase`)[0].user_id, null);
+      await sql`update "user" set role = 'member' where id = ${other.id}`;
       const owner = await signup("student@example.test", "coursebuyer");
       assert.equal(await courseAccess(owner.id), "verify");
       assert.equal((await sql`select user_id from course_purchase`)[0].user_id, null);
@@ -634,7 +638,14 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       for (const [key, value] of Object.entries({ adultDeclared: "on", name: "Pessoa Teste", username: "bothcourses",
         email, confirmEmail: email, password: "Synthetic-password-123!", next: COURSE_PATH })) form.set(key, value);
       const before = mails.length;
-      await assert.rejects(actionLoad("app/membros/actions.ts").signUp({}, form), error => error.message === `REDIRECT:${COURSE_PATH}`);
+      const cutoff = process.env.APOGEE_RADAR_PROFILE_REQUIRED_FROM;
+      process.env.APOGEE_RADAR_PROFILE_REQUIRED_FROM = "2026-01-01T00:00:00Z";
+      try {
+        await assert.rejects(actionLoad("app/membros/actions.ts").signUp({}, form), error => error.message === `REDIRECT:${COURSE_PATH}`);
+      } finally {
+        if (cutoff === undefined) delete process.env.APOGEE_RADAR_PROFILE_REQUIRED_FROM;
+        else process.env.APOGEE_RADAR_PROFILE_REQUIRED_FROM = cutoff;
+      }
       assert.equal(mails.length, before + 1);
       const link = new URL(mails.at(-1).text.match(/http:\/\/localhost:35441\/api\/auth\/verify-email\?\S+/)[0]);
       assert.equal(link.searchParams.get("callbackURL"), origin + COURSE_PATH);

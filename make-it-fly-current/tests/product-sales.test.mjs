@@ -154,3 +154,38 @@ test("a área do curso exige sessão e só mostra o acesso após confirmação d
   await assert.rejects(render("outro-curso"), /NOT_FOUND/);
   assert.match(await render(), /Seu acesso está liberado/);
 });
+
+test("o perfil do Radar não interrompe o curso e continua obrigatório para as demais áreas", async () => {
+  const path = `/membros/cursos/${product.slug}`;
+  let access = "granted";
+  const member = { id: "student", radarProfileRequired: true, profileBioMissing: true };
+  const load = opportunityLoader({
+    "next/navigation": { redirect: path => { throw new Error(path); } },
+    "@/lib/members/dal": { requireSignedInMember: async (next, options) => {
+      assert.ok([path, "/membros"].includes(next));
+      assert.equal(options.allowRadarSetup, true);
+      return member;
+    } },
+    "@/lib/members/radar-onboarding": {
+      needsRadarSetup: async () => true, radarSetupPath: () => "/membros/perfil/radar",
+    },
+    "@/lib/billing/course-store": {
+      COURSE_PATH: path, COURSE_SLUG: product.slug, courseAccess: async () => access,
+    },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "@/components/members/member-page-hero": { MemberPageHero: ({ children }) => children },
+  });
+  const home = load("app/membros/page.tsx").default;
+  const open = load("app/membros/cursos/[slug]/page.tsx").default;
+  const page = await open({ ...route(product.slug), searchParams: Promise.resolve({}) });
+  assert.equal(page.props.showProfilePrompt, false);
+  const dashboard = await home();
+  assert.equal(dashboard.props.showProfilePrompt, false);
+  const html = renderToStaticMarkup(dashboard);
+  assert.ok(html.includes(path));
+  assert.match(html, /Completar perfil do Radar/);
+  assert.doesNotMatch(html, /href="\/membros\/oportunidades"/);
+  for (access of ["missing", "inactive", "verify"]) {
+    await assert.rejects(home(), { message: "/membros/perfil/radar" });
+  }
+});
