@@ -101,9 +101,8 @@ export async function communityPhotoImage(filename: string): Promise<Response> {
 
 const attempts = new Map<string, { count: number; expires: number }>();
 function allowUpload(request: Request, signingSecret: string): boolean {
-  const provider = process.env.APPLICATION_HOSTING_PROVIDER || (process.env.VERCEL === "1" ? "vercel" : "unknown");
-  const header = provider === "vercel" ? "x-vercel-forwarded-for" : provider === "caddy" ? "x-forwarded-for" : null;
-  const source = header ? request.headers.get(header) : "local";
+  const source = process.env.APPLICATION_HOSTING_PROVIDER === "caddy"
+    ? request.headers.get("x-forwarded-for") : "local";
   const ip = (source || "unknown").split(",")[0].trim().slice(0, 200);
   const key = createHmac("sha256", signingSecret).update(`gallery:${ip}`).digest("hex");
   const now = Date.now();

@@ -163,7 +163,7 @@ test("member navigation makes Events and entitled Radar resources directly reach
     const [nav] = nodes(tree, node => node.props?.["aria-label"] === "Navegação da área de membros");
     return nodes(nav, node => node.type === "Link").map(node => node.props);
   };
-  assert.deepEqual((await links()).map(link => link.href), ["/membros", "/membros/oportunidades", "/membros/beneficios", "/membros/eventos"]);
+  assert.deepEqual((await links()).map(link => link.href), ["/membros", "/membros/notificacoes", "/membros/oportunidades", "/membros/beneficios", "/membros/eventos"]);
   radarActive = true;
   const direct = await links();
   assert.deepEqual(direct.slice(-2).map(link => link.href), ["/membros/meu-calendario", "/membros/colecoes"]);

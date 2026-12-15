@@ -33,19 +33,20 @@ const serverSnapshot = () => null;
 export function OpportunityCountdown({ opportunity }: { opportunity: StudentOpportunity }) {
   const now = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
   const countdown = opportunityCountdown(opportunity, now);
+  // The date summary already names missing dates and ongoing registrations.
+  if (!countdown.target) return null;
   return <div className={styles.countdown} data-tone={countdown.tone ?? undefined}>
-
     <div>
       <span>{countdown.label}</span>
       <strong role="timer" aria-live="off" aria-label={`${countdown.label}: ${countdown.value}`}>
         {countdown.value}
       </strong>
-      {countdown.target ? <time dateTime={countdown.target}>
+      <time dateTime={countdown.target}>
         {new Intl.DateTimeFormat("pt-BR", {
           day: "2-digit", month: "2-digit", year: "numeric", timeZone: countdown.target.length === 10 ? "UTC" : "America/Sao_Paulo",
           ...(countdown.target.length > 10 ? { hour: "2-digit", minute: "2-digit" } : {}),
         }).format(new Date(countdown.target))}{countdown.target.length > 10 ? " (Brasília)" : ""}
-      </time> : null}
+      </time>
     </div>
   </div>;
 }

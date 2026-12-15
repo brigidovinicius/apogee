@@ -23,7 +23,7 @@ Autorização explícita em 13/11/2026: publicar a versão, ativar MCP e botão 
 - Migração executada com `docker run --rm --network apogee_membros_edge --env-file <env-existente> --volume <CA-pública>:<destino>:ro --read-only --tmpfs /tmp --memory=256m --cpus=0.5 apogee-site:636fd7913aaf3b41a06c6effdbc77cecac7d5c8b node scripts/mcp-oauth-migrate.mjs --apply`. Dry-run anterior apontou exatamente oito tabelas pendentes; aplicação retornou `changed:true`; conferência seguinte retornou `changed:false,pending:false`. O papel foi `apogee_app`, preservando ownership e privilégios existentes.
 - Backup completo também lido com `pg_restore -f /dev/null`, sem restauração ou envio dos dados para outra máquina. O arquivo e seu checksum foram preservados.
 - Flag `APOGEE_MCP_ENABLED=true` gravada atomicamente no `.env` do site, preservando os demais valores e modo 0600. Backup protegido anterior em `/opt/apogee-site/deploy-backups/site-env-pre-mcp-20261113T141340Z`.
-- Somente `apogee-site/web` foi recriado com a imagem já construída e validada, via `docker compose ... up -d --no-deps --force-recreate web`. Checkout limpo e conferência de SHA/imagem anterior foram exigidos antes de cada troca. Sem profile `public`, DNS, Caddy, Vercel, migrações adicionais ou alterações nos demais stacks.
+- Somente `apogee-site/web` foi recriado com a imagem já construída e validada, via `docker compose ... up -d --no-deps --force-recreate web`. Checkout limpo e conferência de SHA/imagem anterior foram exigidos antes de cada troca. Sem profile `public`, DNS, Caddy, migrações adicionais ou alterações nos demais stacks.
 
 ## Ajuste descoberto no fluxo real
 

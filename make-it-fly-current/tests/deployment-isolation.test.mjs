@@ -11,7 +11,6 @@ const source = (path) => readFile(new URL(path, root), "utf8");
 const sha1 = (bytes) => createHash("sha1").update(bytes).digest("hex");
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-// Legacy backup pinned to recovered deployment dpl_7zYo7vXKvP8fo9J7Ei2q2PQnGMUu.
 // These checks are self-contained: no external baseline directory is needed.
 // SHA-1 is used only to compare against the original recovery manifest.
 async function assertUnchanged(path, expected, normalize = (bytes) => bytes) {
@@ -142,7 +141,8 @@ test("approved fonts, public assets, icon and shared legacy dependencies retain 
   await Promise.all(Object.entries(original).map(([path, hash]) => assertUnchanged(path, hash)));
   assert.equal(existsSync(new URL("app/favicon.ico", root)), false);
   assert.equal(existsSync(new URL("app/icon.svg", root)), false);
-  assert.equal(existsSync(new URL("public/vercel.svg", root)), false);
+  const publicIcons = (await readdir(new URL("public/", root))).filter(name => name.endsWith(".svg")).sort();
+  assert.deepEqual(publicIcons, ["file.svg", "globe.svg", "next.svg", "window.svg"]);
 });
 
 test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surfaces are routable", async () => {
@@ -180,6 +180,8 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/api/gallery/admin/route.ts", "app/api/gallery/route.ts", "app/api/journey/route.ts", "app/api/loja/novidades/route.ts",
     "app/api/integracoes/google-agenda/callback/route.ts", "app/api/internal/beneficios/hostgator/route.ts", "app/api/internal/google-agenda/sync/route.ts",
     "app/api/internal/radar/preference-mail/route.ts",
+    "app/api/membros/notificacoes/route.ts", "app/recomendacoes/cancelar/route.ts",
+    "app/membros/notificacoes/page.tsx", "app/membros/notificacoes/preferencias/page.tsx",
     "app/api/marcas/route.ts", "app/api/members/invitations/route.ts", "app/api/members/verification/route.ts",
     "app/api/membros/avatar/[id]/route.ts", "app/api/membros/avatar/route.ts", "app/api/radar/alerts/route.ts",
     "app/api/radar/amplitude/route.ts",

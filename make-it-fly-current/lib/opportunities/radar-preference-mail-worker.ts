@@ -3,15 +3,18 @@ import { createHash } from "node:crypto";
 import type { TransactionSql } from "postgres";
 import { getSql } from "@/lib/members/db";
 import { applicationOrigin, sendMemberMail } from "@/lib/members/mail";
-import { matchRadarProfile } from "./profile-match";
+import type { Source } from "@/lib/recommendations/types";
+import { memberCandidates } from "@/lib/recommendations/candidates";
+import { unsubscribeUrl } from "@/lib/recommendations/mail-unsubscribe";
 import { listRadarOpportunities } from "./radar-client";
-import { planRadarDigest, radarMatchesForMail } from "./radar-preference-digest";
+import { candidatesForMail, digestStillValid, planRecommendationDigest } from "./radar-preference-digest";
 import type { RadarEmail, RadarPreferences } from "./radar-preferences";
 
 type Recipient = {
   user_id: string;
   email_option: RadarEmail;
-  email_enabled_at: Date;
+  email_enabled_at: Date | string;
+  email_sources: Source[];
   settings: RadarPreferences;
 };
 
@@ -20,8 +23,7 @@ type Delivery = {
   opportunity_ids: string[];
   subject: string;
   body: string;
-  sent_at: Date | null;
-  created_at: Date;
+  sent_at: string | null;
 };
 
 const retryHours = 18;
@@ -53,23 +55,40 @@ export async function runRadarPreferenceMail() {
         )
       )
     )`;
-  const recipients = await sql<{ user_id: string }[]>`
-    select p.user_id from radar_preference p join "user" u on u.id=p.user_id
+  const recipients = await sql<Pick<Recipient, "user_id" | "email_sources">[]>`
+    select p.user_id, p.email_sources from radar_preference p join "user" u on u.id=p.user_id
     where ${due} order by p.mail_checked_at nulls first, p.user_id limit ${batchSize}
   `;
   if (!recipients.length) return empty;
-  const catalogue = await listRadarOpportunities();
+  const catalogue = recipients.some(user => user.email_sources.includes("radar"))
+    ? await listRadarOpportunities().catch(() => null)
+    : [];
+  async function eligibleItems(tx: TransactionSql, recipient: Recipient, date: Date) {
+    if (!catalogue && recipient.email_sources.includes("radar")) throw new Error("Catálogo do Radar indisponível.");
+    const candidates = await memberCandidates(tx, recipient.user_id, recipient.settings, catalogue ?? [], date, recipient.email_sources);
+    return candidatesForMail(candidates, date, recipient.email_enabled_at, recipient.email_sources);
+  }
+
   let accepted = 0;
   let failed = 0;
   for (const { user_id: userId } of recipients) {
     try {
       const key = await sql.begin(async tx => {
         const [recipient] = await tx<Recipient[]>`
-          select p.user_id, p.email_option, p.email_enabled_at, p.settings
+          select p.user_id, p.email_option, p.email_sources, p.email_enabled_at, p.settings
           from radar_preference p join "user" u on u.id=p.user_id
           where p.user_id=${userId} and ${due} for update of p skip locked
         `;
         if (!recipient) return null;
+        if (!catalogue && recipient.email_sources.includes("radar")) {
+          // Retry after an hour without keeping other subscribers behind the same first batch.
+          await tx`update radar_preference set mail_checked_at=case when exists (
+            select 1 from radar_preference_delivery where user_id=${userId} and sent_at is null and body <> ''
+              and created_at >= now() - ${retryHours} * interval '1 hour'
+          ) then now() else now() - interval '22 hours' end where user_id=${userId}`;
+          failed++;
+          return null;
+        }
         await tx`update radar_preference_delivery set subject='', body='' where user_id=${userId} and sent_at is null
           and body <> '' and created_at < now() - ${retryHours} * interval '1 hour'`;
         const history = await tx<Delivery[]>`
@@ -82,12 +101,8 @@ export async function runRadarPreferenceMail() {
           await tx`update radar_preference set mail_checked_at=now() where user_id=${userId}`;
           return retry.delivery_key;
         }
-        const hidden = await tx<{ opportunity_id: string }[]>`
-          select opportunity_id from radar_recommendation_dismissal where user_id=${userId}
-        `;
-        const matches = radarMatchesForMail(matchRadarProfile(catalogue, recipient.settings,
-          new Set(hidden.map(item => item.opportunity_id)), now), now, recipient.email_enabled_at);
-        const plan = planRadarDigest(matches, recipient.email_option, now, {
+        const matches = await eligibleItems(tx, recipient, now);
+        const plan = planRecommendationDigest(matches, recipient.email_option, now, {
           keys: new Set(history.map(item => item.delivery_key)),
           opportunityIds: new Set(history.flatMap(item => item.opportunity_ids)),
         }, origin);
@@ -102,29 +117,29 @@ export async function runRadarPreferenceMail() {
       const sent = await sql.begin(async tx => {
         // Serialize with opt-out and settings updates. Retries keep the same
         // payload and provider key, including after an ambiguous response.
-        const [current] = await tx<(Recipient & Delivery & { email: string })[]>`
-          select u.email, p.email_option, p.email_enabled_at, p.settings, d.*
+        const [current] = await tx<(Recipient & Delivery & { email: string; unsubscribe_token: string })[]>`
+          select u.email, p.email_option, p.email_sources, p.unsubscribe_token, p.email_enabled_at, p.settings, d.*
           from radar_preference p join "user" u on u.id=p.user_id
           join radar_preference_delivery d on d.user_id=p.user_id
           where p.user_id=${userId} and d.delivery_key=${key} and d.body <> '' and d.sent_at is null
           and d.created_at >= now() - ${retryHours} * interval '1 hour'
           and p.email_option <> 'off' and not u.blocked and u.email_verified
-          for update of p, d skip locked
+          for update of p, d, u skip locked
         `;
         if (!current) return false;
-        const hidden = await tx<{ opportunity_id: string }[]>`
-          select opportunity_id from radar_recommendation_dismissal where user_id=${userId}
-        `;
         const currentTime = new Date();
-        const matches = radarMatchesForMail(matchRadarProfile(catalogue, current.settings,
-          new Set(hidden.map(item => item.opportunity_id)), currentTime), currentTime, current.email_enabled_at);
-        const eligible = new Set(matches.map(item => item.opportunity.id));
-        if (!current.opportunity_ids.every(id => eligible.has(id))) {
+        const eligible = await eligibleItems(tx, current, currentTime);
+        if (!digestStillValid(current, eligible, current.email_option, currentTime, origin)) {
           await tx`update radar_preference_delivery set subject='', body='' where user_id=${userId} and delivery_key=${key}`;
           return false;
         }
         const idempotencyKey = createHash("sha256").update(`radar-profile:${userId}:${key}`).digest("hex");
-        await sendMemberMail({ to: current.email, subject: current.subject, text: current.body, key: idempotencyKey });
+        // Keep the bearer link out of stored messages and logs, even for pending retries.
+        const cancel = unsubscribeUrl(origin, current.unsubscribe_token);
+        await sendMemberMail({
+          to: current.email, subject: current.subject, key: idempotencyKey, unsubscribe: cancel,
+          text: current.body + "\n\nCancelar e-mails de recomendações: " + cancel,
+        });
         await tx`update radar_preference_delivery set sent_at=now(), subject='', body=''
           where user_id=${userId} and delivery_key=${key}`;
         return true;

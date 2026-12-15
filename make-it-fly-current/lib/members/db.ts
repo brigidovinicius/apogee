@@ -11,8 +11,8 @@ type Cached = { client: postgres.Sql; db: MembersDb };
 
 const globalForDb = globalThis as typeof globalThis & { __apogeeMembersDb?: Cached };
 
-// Conexão preguiçosa: o build na Vercel não precisa do banco, e cada instância
-// serverless reutiliza um único cliente. PgBouncer em modo transaction exige
+// A conexão é aberta no primeiro uso e reutilizada pelo processo Node.
+// O build dispensa o banco. PgBouncer em modo transaction exige
 // prepare:false. Com DATABASE_CA_CERT ou DATABASE_CA_CERT_FILE o certificado
 // do servidor é validado.
 export function getDb(): MembersDb {

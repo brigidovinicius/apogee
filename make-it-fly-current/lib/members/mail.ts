@@ -37,14 +37,20 @@ function sandboxMail(message: { to: string; subject: string; text: string }) {
 
 // Mesmo provedor e contrato de envio do Radar; texto puro, sem nomes interpretados.
 // provider_accepted significa submissão confirmada, nunca entrega à caixa.
-export async function sendMemberMail(message: { to: string; subject: string; text: string; key?: string }): Promise<void> {
+export async function sendMemberMail(message: { to: string; subject: string; text: string; key?: string; unsubscribe?: string }): Promise<void> {
   if (!memberMailAvailable()) throw new Error("Envio de e-mail indisponível.");
   const { subject, text } = sandboxMail(message);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST", redirect: "error", cache: "no-store",
     headers: { Authorization: `Bearer ${process.env.MEMBERS_RESEND_API_KEY}`, "Content-Type": "application/json",
       "Idempotency-Key": `members-${message.key ?? randomUUID()}` },
-    body: JSON.stringify({ from: `Apogee <${process.env.MEMBERS_RESEND_FROM}>`, to: [message.to], subject, text }),
+    body: JSON.stringify({
+      from: `Apogee <${process.env.MEMBERS_RESEND_FROM}>`, to: [message.to], subject, text,
+      ...(message.unsubscribe && { headers: {
+        "List-Unsubscribe": `<${message.unsubscribe}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      } }),
+    }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error("Envio não confirmado pelo provedor.");

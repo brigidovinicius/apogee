@@ -3,28 +3,24 @@ import { cache } from "react";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/lib/members/db";
 import { radarPreference, radarPreferenceDelivery, radarRecommendationDismissal } from "@/lib/members/schema";
-import { EMPTY_RADAR_PREFERENCES, type RadarEmail, type RadarPreferences } from "./radar-preferences";
+import { EMPTY_RADAR_PREFERENCES, type RadarPreferences } from "./radar-preferences";
 
 export const getRadarPreference = cache(async (userId: string) => {
   const [preference] = await getDb().select().from(radarPreference).where(eq(radarPreference.userId, userId));
   return preference;
 });
 
-export async function saveRadarPreference(userId: string, settings: Partial<RadarPreferences>, email?: RadarEmail) {
+export async function saveRadarPreference(userId: string, settings: Partial<RadarPreferences>) {
   await getDb().transaction(async tx => {
     await tx.insert(radarPreference)
       .values({
-        userId, settings: { ...EMPTY_RADAR_PREFERENCES, ...settings }, emailOption: email ?? "off",
-        emailEnabledAt: !email || email === "off" ? null : new Date(),
+        userId, settings: { ...EMPTY_RADAR_PREFERENCES, ...settings },
       })
       .onConflictDoUpdate({
         target: radarPreference.userId,
         set: {
+          inboxCheckedAt: null,
           settings: sql`${radarPreference.settings} || ${JSON.stringify(settings)}::jsonb`,
-          ...(email === undefined ? {} : {
-            emailOption: email,
-            emailEnabledAt: email === "off" ? null : sql`coalesce(${radarPreference.emailEnabledAt}, now())`,
-          }),
         },
       });
     await tx.update(radarPreferenceDelivery).set({ subject: "", body: "" }).where(and(
@@ -40,8 +36,11 @@ export async function dismissedRadarOpportunities(userId: string) {
 }
 
 export async function dismissRadarOpportunity(userId: string, id: string) {
-  await getDb().insert(radarRecommendationDismissal)
-    .select(getDb().select({ userId: radarPreference.userId, opportunityId: sql<string>`${id}`.as("opportunity_id") })
-      .from(radarPreference).where(eq(radarPreference.userId, userId)))
-    .onConflictDoNothing();
+  await getDb().transaction(async tx => {
+    await tx.update(radarPreference).set({ inboxCheckedAt: null }).where(eq(radarPreference.userId, userId));
+    await tx.insert(radarRecommendationDismissal)
+      .select(tx.select({ userId: radarPreference.userId, opportunityId: sql<string>`${id}`.as("opportunity_id") })
+        .from(radarPreference).where(eq(radarPreference.userId, userId)))
+      .onConflictDoNothing();
+  });
 }

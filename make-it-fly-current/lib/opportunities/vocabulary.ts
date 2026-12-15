@@ -1,4 +1,12 @@
 // Shared labels for filters, calendars and text search.
+export const STAGE_LABELS = {
+  registration: "Inscrições",
+  exam: "Provas",
+  result: "Resultados",
+  enrollment: "Matrículas",
+  event: "Realização",
+} as const;
+
 export const OPPORTUNITY_CATEGORIES = [
   { id: "formacao", label: "Formação e aprendizagem" },
   { id: "bolsas", label: "Bolsas e apoios financeiros" },

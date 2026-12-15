@@ -50,6 +50,36 @@ export const RADAR_STAGES = {
   postgraduate: "Pós-graduação",
 } as const;
 
+export const RADAR_LANGUAGES = {
+  pt: "Português",
+  en: "Inglês",
+  es: "Espanhol",
+  de: "Alemão",
+  ar: "Árabe",
+  zh: "Chinês (mandarim)",
+  ko: "Coreano",
+  fr: "Francês",
+  hi: "Hindi",
+  it: "Italiano",
+  ja: "Japonês",
+  libras: "Libras",
+  nl: "Neerlandês (holandês)",
+  pl: "Polonês",
+  ru: "Russo",
+  sv: "Sueco",
+  tr: "Turco",
+} as const;
+
+export const LANGUAGE_LEVELS = {
+  A1: "A1 · Iniciante",
+  A2: "A2 · Básico",
+  B1: "B1 · Intermediário",
+  B2: "B2 · Intermediário avançado",
+  C1: "C1 · Avançado",
+  C2: "C2 · Proficiente",
+  native: "Nativo",
+} as const;
+
 export const RADAR_FORMATS = {
   any: "Qualquer modalidade",
   online: "Somente online",
@@ -68,6 +98,7 @@ export type RadarPreferences = {
   profiles: (keyof typeof RADAR_PROFILES)[];
   course: string;
   stage: keyof typeof RADAR_STAGES | "";
+  languages?: Partial<Record<keyof typeof RADAR_LANGUAGES, keyof typeof LANGUAGE_LEVELS>>;
   interests: (keyof typeof PROFILE_INTERESTS)[];
   workArea?: keyof typeof WORK_AREAS | "";
   workAreaOther?: string;
@@ -106,8 +137,24 @@ function textField(data: FormData, name: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-type ProfileAnswers = Pick<RadarPreferences, "profiles" | "interests" | "course" | "stage" | "workArea" | "workAreaOther" | "employer" | "jobTitle" | "institution">;
+type ProfileAnswers = Pick<RadarPreferences, "profiles" | "interests" | "course" | "stage" | "languages" | "workArea" | "workAreaOther" | "employer" | "jobTitle" | "institution">;
 type RadarFilters = Pick<RadarPreferences, "categories" | "format" | "stateCode" | "cityName">;
+
+function parseLanguages(data: FormData): RadarPreferences["languages"] | null {
+  // An older form must not overwrite saved levels. An explicit empty map clears them.
+  if (!data.has("languagesPresent")) return undefined;
+  if (data.get("languagesPresent") !== "1" || data.getAll("languagesPresent").length !== 1) return null;
+  const languages: NonNullable<RadarPreferences["languages"]> = {};
+  for (const [name, level] of data) {
+    if (!name.startsWith("language-")) continue;
+    const code = name.slice("language-".length);
+    if (!Object.hasOwn(RADAR_LANGUAGES, code) || data.getAll(name).length !== 1) return null;
+    if (level === "") continue;
+    if (typeof level !== "string" || !Object.hasOwn(LANGUAGE_LEVELS, level)) return null;
+    languages[code as keyof typeof RADAR_LANGUAGES] = level as keyof typeof LANGUAGE_LEVELS;
+  }
+  return languages;
+}
 
 export function parseMemberProfileAnswers(data: FormData): { settings: ProfileAnswers } | { error: string } {
   const profiles = selectValues(data.getAll("profiles"), Object.keys(RADAR_PROFILES) as RadarPreferences["profiles"]);
@@ -125,10 +172,15 @@ export function parseMemberProfileAnswers(data: FormData): { settings: ProfileAn
   if ([employer, jobTitle, institution].some(value => value.length > 100 || /[\p{Cc}]/u.test(value))) {
     return { error: "Confira a empresa, o cargo e a instituição de ensino. Use até 100 caracteres por campo." };
   }
-  return { settings: { profiles, interests, course, stage, workArea, workAreaOther, employer, jobTitle, institution } };
+  const languages = parseLanguages(data);
+  if (languages === null) return { error: "Confira os idiomas e escolha um nível válido para cada um." };
+  return { settings: {
+    profiles, interests, course, stage, workArea, workAreaOther, employer, jobTitle, institution,
+    ...(languages !== undefined && { languages }),
+  } };
 }
 
-export function parseRadarPreferences(data: FormData): { settings: RadarFilters; email: RadarEmail } | { error: string } {
+export function parseRadarPreferences(data: FormData): { settings: RadarFilters } | { error: string } {
   const city = textField(data, "city");
   if (city.length > 80 || /[\p{Cc}]/u.test(city)) return { error: "Confira o nome da cidade." } as const;
   const state = selectValues([textField(data, "state")], BRAZILIAN_STATE_CODES)[0] ?? null;
@@ -137,6 +189,17 @@ export function parseRadarPreferences(data: FormData): { settings: RadarFilters;
   const { location } = normalizeBrazilianLocation({ stateCode: state, cityName: city });
   if (city && !location.cityName) return { error: "Confira o nome da cidade." };
   const categories = selectValues(data.getAll("categories"), OPPORTUNITY_CATEGORIES.map(category => category.id));
-  const email = selectValues([textField(data, "email")], Object.keys(RADAR_EMAIL_OPTIONS) as RadarEmail[])[0] ?? "off";
-  return { settings: { categories, format, ...location }, email };
+  return { settings: { categories, format, ...location } };
+}
+
+// Use the same allowlist for the member's inbox and the scoped, read-only connector.
+export function profileTags(settings?: Pick<RadarPreferences, "profiles" | "interests"> | null) {
+  const tags = (ids: unknown, labels: Record<string, string>) => {
+    const selected = new Set(Array.isArray(ids) ? ids : []);
+    return Object.entries(labels).filter(([id]) => selected.has(id)).map(([id, label]) => ({ id, label }));
+  };
+  return {
+    profiles: tags(settings?.profiles, RADAR_PROFILES),
+    interests: tags(settings?.interests, PROFILE_INTERESTS),
+  };
 }

@@ -14,7 +14,7 @@ function config() {
   const origin = new URL(process.env.MAKEITFLY_TEST_ORIGIN || "about:blank");
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(origin.hostname);
   const isolatedCopy = origin.protocol === "https:" && origin.hostname.endsWith(".netlify.app");
-  check((local && ["http:", "https:"].includes(origin.protocol)) || isolatedCopy, "Bloqueado: use localhost ou uma cópia isolada netlify.app, nunca a produção Vercel.");
+  check((local && ["http:", "https:"].includes(origin.protocol)) || isolatedCopy, "Bloqueado: use localhost ou uma cópia isolada netlify.app, nunca a produção.");
   check(!origin.username && !origin.password && !origin.search && !origin.hash && origin.pathname === "/", "Bloqueado: a origem de teste deve conter apenas protocolo, host e porta.");
   check(process.env.APPLICATION_ORIGIN === origin.origin, "Bloqueado: APPLICATION_ORIGIN deve ser idêntica a MAKEITFLY_TEST_ORIGIN, sem barra final.");
   const privateKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";

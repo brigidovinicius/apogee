@@ -87,6 +87,23 @@ test("PostgreSQL upload saves processed WebP and credits atomically, with no Sup
     const page = await (await gallery.listCommunityPhotos()).json(); assert.deepEqual(page, { photos: [photo], nextOffset: null });
   } finally { globalThis.fetch = previous; }
 });
+test("only the configured proxy can separate gallery upload quotas by IP", async () => {
+  for (const provider of ["caddy", "unsupported"]) {
+    const { gallery, calls } = await fixture();
+    process.env.APPLICATION_HOSTING_PROVIDER = provider;
+    const attempt = async (ip, other) => {
+      const request = new Request(origin + "/api/gallery", {
+        method: "POST", body: new FormData(), headers: { origin, "x-forwarded-for": ip, "x-proxy-forwarded-for": other },
+      });
+      return (await gallery.uploadCommunityPhoto(request)).status;
+    };
+    // Empty forms reach validation but never write an image.
+    for (let i = 1; i <= 10; i++) assert.equal(await attempt("192.0.2.1", "198.51.100." + i), 400);
+    assert.equal(await attempt("192.0.2.1", "198.51.100.11"), 429);
+    assert.equal(await attempt("192.0.2.2", "198.51.100.11"), provider === "caddy" ? 400 : 429);
+    assert.equal(calls.length, 0);
+  }
+});
 test("anonymous publication discards entered identity from both saved and public data", async () => {
   const { gallery, calls } = await fixture();
   const response = await gallery.uploadCommunityPhoto(await uploadRequest({ anonymous: true })); assert.equal(response.status, 201);

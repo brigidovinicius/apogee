@@ -16,7 +16,7 @@ O evento JSON `member_auth_trust_rejected` usa somente campos permitidos:
 | `version` | Versão do esquema, inicialmente 1 |
 | `timestamp` | Horário UTC gerado no servidor |
 | `id` | UUID aleatório gerado no servidor, sem reutilizar IDs recebidos |
-| `provider` | `caddy`, `vercel` ou `unknown` |
+| `provider` | `caddy` ou `unknown` |
 | `reason` | `missing`, `empty`, `ambiguous`, `zone_id`, `invalid` ou `unsupported_provider` |
 | `method` | `GET`, `POST` ou `other` |
 | `endpoint` | `verify_email`, `get_session`, `sign_in_email`, `sign_in_username`, `sign_up_email` ou `other` |
@@ -75,7 +75,7 @@ substituída por um destino local de resposta para verificar o encaminhamento.
 
 - Teste inicial falhou por ausência do evento, antes da implementação.
 - Novos testes cobrem privacidade, correlação, razões de recusa, rótulos
-  permitidos, provedor desconhecido/Vercel, IPv4/IPv6 válidos sem logs,
+  permitidos, provedor desconhecido ou ausente, IPv4/IPv6 válidos sem logs,
   orçamento/reabertura da janela e falha do transporte de logs.
 - A primeira suíte completa encontrou 43 falhas de dependências antigas em
   `node_modules` (brace-expansion, braces, SDK MCP e proxy-addr).

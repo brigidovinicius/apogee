@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import type { StudentOpportunity } from "@/lib/opportunities/types";
-import { selectHomeOpportunities, type HomeOpportunityCategory } from "@/lib/home-opportunities";
+import { homeRadarCategories, useHomeRadar } from "../use-home-radar";
 import { opportunityDetailPath } from "@/lib/opportunities/detail-path";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { OpportunityBenefits } from "@/components/opportunities/opportunity-financials";
@@ -11,21 +10,9 @@ import { OpportunityDates } from "@/components/opportunities/opportunity-dates";
 import { OpportunitySearchSuggestions } from "@/components/opportunities/search-suggestions";
 import defaultStyles from "./earth-radar.module.css";
 
-const categories: [HomeOpportunityCategory, string][] = [
-  ["all", "Em destaque"], ["competicoes", "Competições e hackathons"], ["eventos", "Eventos e comunidades"],
-];
-
 export function EarthRadarList({ opportunities, capturedAt, classNames }: { opportunities: StudentOpportunity[]; capturedAt: string; classNames?: Record<string, string> }) {
   const styles = classNames ?? defaultStyles;
-  const [category, setCategory] = useState<HomeOpportunityCategory>("all");
-  const [now, setNow] = useState(() => new Date(capturedAt));
-  useEffect(() => {
-    const refresh = () => setNow(new Date());
-    const timer = window.setInterval(refresh, 30_000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
-  }, []);
-  const visible = selectHomeOpportunities(opportunities, now, category, 6);
+  const { category, setCategory, visible } = useHomeRadar(opportunities, capturedAt, 6);
 
   return <div className={styles["radar-product"]}>
     <div className={styles["radar-main"]}>
@@ -39,7 +26,7 @@ export function EarthRadarList({ opportunities, capturedAt, classNames }: { oppo
         <p id="home-radar-search-hint" className={styles["demo-note"]}>Busque em todo o Radar. Abaixo, explore alguns destaques.</p>
       </div>
       <nav className={styles["quick-filters"]} aria-label="Categorias de oportunidades">
-        {categories.map(([id, label]) => <button key={id} type="button" aria-pressed={category === id} className={`${styles["quick-filter"]} ${category === id ? styles.active : ""}`} onClick={() => setCategory(id)}>{label}</button>)}
+        {homeRadarCategories.map(({ id, label }) => <button key={id} type="button" aria-pressed={category === id} className={`${styles["quick-filter"]} ${category === id ? styles.active : ""}`} onClick={() => setCategory(id)}>{label}</button>)}
       </nav>
       <p className={styles["result-count"]} role="status">{visible.length} {visible.length === 1 ? "oportunidade em destaque" : "oportunidades em destaque"}</p>
       <div className={styles["list-head"]} aria-hidden="true"><span>Oportunidade</span><span>Datas e local</span><span /></div>

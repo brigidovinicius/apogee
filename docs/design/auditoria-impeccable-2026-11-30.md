@@ -102,7 +102,7 @@ P0, P1 e P2 indicam a fase do produto no briefing. A severidade indica o efeito 
 - **Home** · Mostrar quem se beneficia, qual é o primeiro passo gratuito e que utilidade pode experimentar. Concentrar o topo em conta gratuita como CTA principal para visitantes e em descoberta de recursos como ação secundária. Posicionar a evidência do Radar em seguida. Eventos, Benefícios, Caixa e integrações recebem exemplos de uso ou prova verificável perto de seus destinos.
 - **Comunidade e oferta** · Tornar a comparação fácil de achar no mobile. Mostrar entregáveis e condições reais da assinatura ainda na fase de decisão. Distinguir percurso de quem já tem conta e de quem está começando, usando URLs e condições existentes.
 - **Plataforma** · Controles previsíveis, hierarquia de busca antes da densidade dos resultados e sinais claros de seleção, foco, vazio e recuperação. Integrar assinaturas visuais apenas onde ajudam a pessoa a localizar o recurso.
-- **Referências conceituais** · Linear e Raycast para legibilidade de ferramentas e navegação. Vercel para hierarquia de interface. Stripe e OpenAI para explicar capacidades e condições da oferta. Apple e SpaceX para enquadrar poucos elementos de marca com precisão. Aplicar os princípios à gramática visual da Apogee.
+- **Referências conceituais** · Linear e Raycast para legibilidade de ferramentas e navegação. Stripe e OpenAI para explicar capacidades e condições da oferta. Apple e SpaceX para enquadrar poucos elementos de marca com precisão. Aplicar os princípios à gramática visual da Apogee.
 
 ## Plano por etapas e superfícies impactadas
 

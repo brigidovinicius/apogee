@@ -21,7 +21,7 @@ test("MCP entry remains public in the member proxy while consent and connections
 
 test("MCP login only renders a sign-in form for a verified OAuth request", async () => {
   const load = opportunityLoader({
-    "@/lib/mcp/config": { mcpEnabled: () => true, MCP_SCOPES: ["radar:read", "account:read", "calendar:write", "collections:write"], MCP_SCOPE_LABELS: { "radar:read": "Leitura do Radar" } },
+    "@/lib/mcp/config": { ...opportunityLoader()("lib/mcp/config.ts"), mcpEnabled: () => true },
     "@/lib/mcp/oauth": { verifiedMcpQuery: async params => params.get("sig") === "valid" ? params.toString() : null },
     "@/components/members/mcp-login": { McpLogin: () => React.createElement("form", { "data-mcp-login": true }) },
   });
@@ -34,9 +34,9 @@ test("MCP login only renders a sign-in form for a verified OAuth request", async
 
 test("MCP consent preserves the signed request through profile completion and displays callback host", async () => {
   const paths = [];
-  const query = "client_id=synthetic&scope=radar%3Aread+offline_access&redirect_uri=https%3A%2F%2Fclient.example.test%2Fcallback&sig=valid";
+  let query = "client_id=synthetic&scope=radar%3Aread+offline_access&redirect_uri=https%3A%2F%2Fclient.example.test%2Fcallback&sig=valid";
   const load = opportunityLoader({
-    "@/lib/mcp/config": { mcpEnabled: () => true, MCP_SCOPES: ["radar:read", "account:read", "calendar:write", "collections:write"], MCP_SCOPE_LABELS: { "radar:read": "Leitura do Radar" } },
+    "@/lib/mcp/config": { ...opportunityLoader()("lib/mcp/config.ts"), mcpEnabled: () => true },
     "@/lib/mcp/oauth": { verifiedMcpQuery: async () => query },
     "@/lib/members/dal": { requireSignedInMember: async path => { paths.push(path); return { id: "a", username: "pessoa" }; } },
     "@/lib/members/auth": { getAuth: () => ({ api: { getOAuthClientPublic: async () => ({ client_name: "<script>" }) } }) },
@@ -48,5 +48,11 @@ test("MCP consent preserves the signed request through profile completion and di
   assert.equal(paths[0], "/membros/integracoes/mcp/autorizar?" + query);
   assert.match(html, /client\.example\.test/); assert.match(html, /Autorizar &lt;script&gt;\?/);
   assert.doesNotMatch(html, /<h1[^>]*>Autorizar <script>/);
+  assert.doesNotMatch(html, /perfis e assuntos/);
+  query = query.replace("radar%3Aread", "interests%3Aread");
+  const interests = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
+  assert.match(interests, /perfis e assuntos que você marcou/);
+  assert.match(interests, /respostas em texto livre e preferências de e-mail permanecem privadas/);
+  assert.doesNotMatch(interests, /calendário pessoal e coleções/);
   assert.match(html, /name="oauth_query"/); assert.match(html, /<button[^>]*value="allow"[^>]*>/);
 });

@@ -86,7 +86,7 @@ test("one client cannot exhaust the global budget by rotating recipients or forg
   for (let i = 0; i < 10; i++) assert.equal((await f.post(valid({ email: `person${i}@example.test` }))).status, 200);
   for (let i = 10; i < 110; i++) {
     assert.equal((await f.post(valid({ email: `person${i}@example.test` }), {
-      "x-forwarded-for": `203.0.113.${i}`, "x-vercel-forwarded-for": `203.0.113.${i}`, "x-real-ip": `203.0.113.${i}`,
+      "x-forwarded-for": `203.0.113.${i}`, "x-proxy-forwarded-for": `203.0.113.${i}`, "x-real-ip": `203.0.113.${i}`,
     })).status, 429);
   }
   assert.equal(f.counts.get("radar-alerts:subscribe"), 10); assert.equal(f.forwarded.length, 10);
@@ -117,15 +117,15 @@ test("untrusted or invalid IP context fails closed before touching quotas", asyn
   for (const ip of ["", "invalid", "198.51.100.2, 198.51.100.3", "[2001:db8::1]", "198.51.100.2:1234"]) {
     assert.equal((await f.post(valid(), { "x-apogee-client-ip": ip, "x-forwarded-for": "198.51.100.20" })).status, 503);
   }
-  process.env.APPLICATION_HOSTING_PROVIDER = "unknown"; delete process.env.VERCEL;
+  process.env.APPLICATION_HOSTING_PROVIDER = "unknown";
   assert.equal((await f.post(valid())).status, 503);
   assert.equal(f.budgets.length, 0); assert.equal(f.forwarded.length, 0);
 });
-test("Vercel uses its own trusted header and IPv6 clients remain independent", async t => {
-  const f = fixture(t); process.env.APPLICATION_HOSTING_PROVIDER = "vercel";
-  for (let i = 0; i < 10; i++) assert.equal((await f.post(valid({ email: `first${i}@example.test` }), { "x-vercel-forwarded-for": "2001:db8::1" })).status, 200);
-  assert.equal((await f.post(valid({ email: "blocked@example.test" }), { "x-vercel-forwarded-for": "2001:db8::1", "x-apogee-client-ip": "198.51.100.99" })).status, 429);
-  assert.equal((await f.post(valid({ email: "independent@example.test" }), { "x-vercel-forwarded-for": "2001:db8::2" })).status, 200);
+test("Caddy supplies the trusted IP and IPv6 clients remain independent", async t => {
+  const f = fixture(t);
+  for (let i = 0; i < 10; i++) assert.equal((await f.post(valid({ email: `first${i}@example.test` }), { "x-apogee-client-ip": "2001:db8::1" })).status, 200);
+  assert.equal((await f.post(valid({ email: "blocked@example.test" }), { "x-apogee-client-ip": "2001:db8::1", "x-forwarded-for": "198.51.100.99" })).status, 429);
+  assert.equal((await f.post(valid({ email: "independent@example.test" }), { "x-apogee-client-ip": "2001:db8::2" })).status, 200);
 });
 test("missing or short HMAC configuration fails before persisting identifiable keys", async t => {
   const f = fixture(t);

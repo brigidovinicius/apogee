@@ -72,7 +72,7 @@ As primeiras tentativas de criar o PostgreSQL falharam por falta de espaço no M
 ## Limites e publicação
 
 - Validar UUID não comprova que uma oportunidade existe, esteja publicada ou aceite alertas. A disponibilidade e a autorização continuam sendo verificadas pelo Radar. Uma tentativa bem formada para um ID indisponível pode consumir a cota de encaminhamento do site; o SEC-04 corrigido trata entradas malformadas e o esgotamento por um único IP/destinatário.
-- A identificação por IP depende da borda sobrescrever o cabeçalho e do backend permanecer privado. Reutilizamos `memberClientIp`: Caddy aceita somente `x-apogee-client-ip`; Vercel, somente `x-vercel-forwarded-for`. Publicação deve incluir/conferir as proteções de borda do SEC-02. Sem contexto confiável em produção, novas assinaturas falham fechadas.
+- A identificação por IP depende da borda sobrescrever o cabeçalho e do backend permanecer privado. A função `memberClientIp` aceita somente `x-apogee-client-ip` com Caddy configurado. Publicação deve incluir/conferir as proteções de borda do SEC-02. Sem contexto confiável em produção, novas assinaturas falham fechadas.
 - Usuários sob o mesmo NAT compartilham 10 tentativas/hora. Os limites podem afetar uso legítimo concentrado. Ataques distribuídos e rotação de endereços continuam limitados pelo orçamento global; não foi demonstrada imunidade a negação de serviço.
 - A cota existente da tabela `rate_limit` é compartilhada entre processos. Seus limites de armazenamento e a limpeza de chaves não foram redesenhados nesta tarefa.
 - O upstream foi simulado na integração; emissão real de e-mail, registros de assinantes, TLS da borda, quotas do provedor e estado da produção não foram testados. A integração não confirma recebimento de e-mail.

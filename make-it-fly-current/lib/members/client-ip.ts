@@ -2,10 +2,7 @@ import "server-only";
 import { isIP } from "node:net";
 
 export function memberIpHeaders(): string[] {
-  const provider = process.env.APPLICATION_HOSTING_PROVIDER || (process.env.VERCEL === "1" ? "vercel" : "unknown");
-  if (provider === "caddy") return ["x-apogee-client-ip"];
-  if (provider === "vercel") return ["x-vercel-forwarded-for"];
-  return [];
+  return process.env.APPLICATION_HOSTING_PROVIDER === "caddy" ? ["x-apogee-client-ip"] : [];
 }
 
 // O cabeçalho só é confiável quando a borda o sobrescreve e o backend é privado.

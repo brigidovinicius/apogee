@@ -10,7 +10,7 @@ MVP para reunir oportunidades públicas provenientes exclusivamente de fontes of
 - Cheerio, RSS Parser, robots-parser e PDF.js
 - Vitest
 
-Não há dependência paga de Vercel, Supabase ou serviços de scraping.
+Não há dependência paga de Supabase ou serviços de scraping.
 
 ## Segurança editorial
 

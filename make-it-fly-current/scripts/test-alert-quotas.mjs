@@ -107,7 +107,7 @@ try {
   assert.equal(replies.filter(r => r.status === 200).length, 10); assert.equal(replies.filter(r => r.status === 429).length, 2);
   assert.equal(forwarded.length, 10); assert.equal(await globalCount(), 10);
   await stopApp(); await startApp();
-  assert.equal((await post(valid({ email: "after-restart@example.test" }), "198.51.100.10", { "x-forwarded-for": "203.0.113.1", "x-vercel-forwarded-for": "203.0.113.2" })).status, 429);
+  assert.equal((await post(valid({ email: "after-restart@example.test" }), "198.51.100.10", { "x-forwarded-for": "203.0.113.1", "x-proxy-forwarded-for": "203.0.113.2" })).status, 429);
   assert.equal(await globalCount(), 10);
   assert.equal((await post(valid({ email: "independent@example.test" }), "198.51.100.11")).status, 200);
   console.log("PASS: concurrent same-IP requests admit only 10; restart and forged provider headers cannot reset the limit");

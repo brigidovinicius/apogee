@@ -76,7 +76,7 @@ class Backend(BaseHTTPRequestHandler):
             "trustedPeerValid": valid,
             "forwardedMatchesPeer": self.headers.get("X-Forwarded-For") == trusted,
             "alternateHeadersRemoved": all(self.headers.get(name) is None for name in (
-                "X-Real-IP", "X-Vercel-Forwarded-For", "CF-Connecting-IP", "Forwarded")),
+                "X-Real-IP", "CF-Connecting-IP", "Forwarded")),
         }).encode()
         self.send_response(200 if valid else 503)
         self.send_header("Content-Length", str(len(body)))
@@ -145,7 +145,6 @@ async def probe(port, cert):
             (b"x-forwarded-for", b"198.51.100.10"),
             (b"x-real-ip", b"198.51.100.10"),
             (b"cf-connecting-ip", b"198.51.100.10"),
-            (b"x-vercel-forwarded-for", b"198.51.100.10"),
             (b"forwarded", b"for=198.51.100.10"),
             (b"early-data", b"1"),
         ]))

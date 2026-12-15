@@ -6,6 +6,7 @@ import styles from "@/components/members/members.module.css";
 import { requireSignedInMember } from "@/lib/members/dal";
 import { radarSetupDestination } from "@/lib/members/radar-onboarding";
 import { EMPTY_RADAR_PREFERENCES, missingRadarProfileFields, PROFILE_PREFERENCES } from "@/lib/opportunities/radar-preferences";
+import { NOTIFICATION_SETTINGS } from "@/lib/recommendations/types";
 import { getRadarPreference } from "@/lib/opportunities/radar-preference-store";
 
 export const metadata = { title: "Perfil e interesses", robots: { index: false, follow: false } };
@@ -16,12 +17,17 @@ export default async function ProfileInterestsPage({ searchParams }: { searchPar
   const onboarding = member.radarProfileRequired && Boolean(missingRadarProfileFields(preference?.settings));
   const next = onboarding ? radarSetupDestination((await searchParams).next) : undefined;
   const content = (
-    <div className={`${styles.container} ${personal.page}`}>
+    <div className={`${styles.container} ${personal.page}`} data-ap-member-area={onboarding ? "" : undefined}
+      data-profile-setup={onboarding ? "" : undefined}>
       <header className={styles.pageHead}>
         <div>
           <h1 className={styles.title}>{onboarding ? "Complete seu perfil para começar" : "Perfil e interesses"}</h1>
-          <p className={styles.lead}>Suas respostas ajudam a personalizar o Radar. Você pode editá-las depois. Elas ficam disponíveis para os gestores verificados da Apogee e não aparecem no seu perfil público.</p>
-          {onboarding && <p className={styles.hint}>Para continuar, escolha pelo menos um perfil e um interesse.</p>}
+          <p className={styles.lead}>
+            Usamos suas respostas para recomendar oportunidades, ferramentas e benefícios. O Radar considera os idiomas que você informar.{" "}
+            Suas respostas ficam fora do perfil público e podem ser consultadas por gestores verificados da Apogee.
+            {!onboarding && <> Escolha onde receber avisos nas <Link href={NOTIFICATION_SETTINGS} prefetch={false}>preferências de notificações</Link>.</>}
+          </p>
+          {onboarding && <p className={personal.setupHint}>Para continuar, escolha pelo menos um perfil e um interesse.</p>}
         </div>
         {!onboarding && <Link href={`/membros/perfil/${encodeURIComponent(member.username)}`} data-ap-button="secondary">Voltar ao meu perfil</Link>}
       </header>

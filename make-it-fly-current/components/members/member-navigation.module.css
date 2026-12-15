@@ -16,6 +16,7 @@
   scrollbar-width: thin;
 }
 .links { display: grid; gap: .18rem; }
+.bell { flex: none; inline-size: 1.9rem; }
 .links a {
   display: flex;
   align-items: center;

@@ -55,7 +55,7 @@ test("revoked OAuth families reject in-flight code or refresh inserts even after
     "better-auth/api": { getSessionFromCtx: async context => ({ user: { id: context.query.member } }) },
     "./config": { mcpEnabled: () => true, mcpResource: () => resource, MCP_SCOPE: "radar:read" } });
   const { captureMcpConsentSnapshot, registerMcpAuthorizationCode, mcpTokenFamilyActive } = load("lib/mcp/families.ts");
-  const capture = member => captureMcpConsentSnapshot({ path: "/oauth2/authorize", query: { client_id: "client", member } });
+  const capture = member => captureMcpConsentSnapshot({ path: "/oauth2/authorize", query: { client_id: "client", member, scope: "radar:read" } });
   const { revokeMcpConnection } = load("lib/mcp/connections.ts");
   const code = (id, userId = "a") => ({ identifier: id, value: JSON.stringify({ type: "authorization_code", resource: [resource], userId, query: { client_id: "client", scope: "radar:read" } }) });
   const insert = (id, family, userId = "a") => pg.query(`insert into mcp_oauth_access_token(id,token,client_id,user_id,authorization_code_id,scopes,created_at,expires_at)

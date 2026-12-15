@@ -9,7 +9,7 @@ const endpoints: Record<string, string> = {
   "/api/auth/sign-in/username": "sign_in_username",
   "/api/auth/sign-up/email": "sign_up_email",
 };
-const ipHeaders = ["x-apogee-client-ip", "x-vercel-forwarded-for", "x-forwarded-for", "x-real-ip", "cf-connecting-ip", "forwarded"];
+const ipHeaders = ["x-apogee-client-ip", "x-forwarded-for", "x-real-ip", "cf-connecting-ip", "forwarded"];
 const windowMs = 60_000;
 const maxLogsPerWindow = 20;
 let windowStartedAt = 0;
@@ -32,8 +32,7 @@ export function reportAuthTrustRejection(request: Request): string | null {
     attempts++;
     const trustedHeader = memberIpHeaders()[0];
     const value = trustedHeader ? request.headers.get(trustedHeader) : null;
-    const provider = trustedHeader === "x-apogee-client-ip" ? "caddy"
-      : trustedHeader === "x-vercel-forwarded-for" ? "vercel" : "unknown";
+    const provider = trustedHeader === "x-apogee-client-ip" ? "caddy" : "unknown";
     const reason = !trustedHeader ? "unsupported_provider" : value === null ? "missing"
       : value === "" ? "empty" : value.includes(",") ? "ambiguous"
         : value.includes("%") ? "zone_id" : "invalid";

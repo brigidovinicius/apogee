@@ -1,14 +1,17 @@
 import "server-only";
 import {getSql} from "@/lib/members/db";
+import { calendarLimitReader } from "./google-calendar-limits";
+
+const readLimit = calendarLimitReader("Invalid calendar metrics configuration");
 
 export function googleMetricsPolicy() {
-  const read=(name:string,fallback:number,min:number,max:number)=>{
-    const value=Number(process.env[name]??fallback);
-    if(!Number.isInteger(value)||value<min||value>max)throw Error('Invalid calendar metrics configuration');return value;
+  return {
+    windowMinutes: readLimit("GOOGLE_CALENDAR_METRICS_WINDOW_MINUTES", { fallback: 15, max: 1440 }),
+    minimumSamples: readLimit("GOOGLE_CALENDAR_METRICS_MIN_SAMPLES", { fallback: 20, min: 5, max: 1000 }),
+    workerMaxAgeSeconds: readLimit("GOOGLE_CALENDAR_WORKER_MAX_AGE_SECONDS", { fallback: 240, min: 180, max: 3600 }),
   };
-  return {windowMinutes:read('GOOGLE_CALENDAR_METRICS_WINDOW_MINUTES',15,1,1440),minimumSamples:read('GOOGLE_CALENDAR_METRICS_MIN_SAMPLES',20,5,1000),
-    workerMaxAgeSeconds:read('GOOGLE_CALENDAR_WORKER_MAX_AGE_SECONDS',240,180,3600)};
 }
+
 export async function googleCapacitySnapshot(queue:{ready:number;errors:number;reconnect:number;paused:number;cooldownUntil:string|null},batchSize:number) {
   const policy=googleMetricsPolicy();
   const [row]=await getSql()`select count(*)::int as attempts,

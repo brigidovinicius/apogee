@@ -91,8 +91,8 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.match(freeCard, /Grátis.*Criar conta gratuita/);
   assert.match(freeCard, /Sem cartão.*10 oportunidades.*10 ofertas.*Fórum/);
   assert.doesNotMatch(freeCard, /deploy|Trilha|Caixa de Ferramentas/i);
-  assert.match(annualCard, /data-annual-stage="annual_price".*R\$ 119,90 <small>equivalente mensal<\/small>/);
-  assert.match(annualCard, /R\$ 1\.438,80.*renovação automática.*Assinar plano anual/);
+  assert.match(annualCard, /data-annual-stage="annual_price".*R\$ 1\.438,80 <small>por ano<\/small>/);
+  assert.match(annualCard, /Cobrança única anual com renovação automática.*Equivale a R\$ 119,90 por mês.*Assinar plano anual/);
   assert.doesNotMatch(annualCard, /Guia do primeiro deploy/i);
   assert.match(annualCard, /<li>Experiências no mundo real<\/li>/);
   for (const benefit of ["Trilhas de Aprendizagem e Implementação", "Caixa de Ferramentas ilimitada", "Radar ilimitado", "Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta"]) {
@@ -113,7 +113,7 @@ test("the public annual card opens the guest checkout when enabled", () => {
     const card = html.match(/<article id="plano-anual".*?<\/article>/)?.[0] ?? "";
     assert.match(card, /action="\/api\/comunidade\/assinatura\/iniciar\?next=%2Fmembros%2Fbeneficios" method="post"/);
     assert.doesNotMatch(card, /href="\/membros\/assinatura/);
-    assert.match(card, /R\$ 119,90 <small>equivalente mensal<\/small>/);
+    assert.match(card, /R\$ 1\.438,80 <small>por ano<\/small>.*Equivale a R\$ 119,90 por mês/);
     assert.doesNotMatch(render({ preview: true }, true), /action="\/api\/comunidade\/assinatura/);
     assert.doesNotMatch(render({}, false), /action="\/api\/comunidade\/assinatura/);
   } finally {

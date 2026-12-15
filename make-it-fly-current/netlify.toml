@@ -6,7 +6,7 @@
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
 
-# Isolated test copy only. The existing Vercel site must remain untouched.
+# Isolated test copy only. Production runs separately on the Apogee VPS.
 # Netlify auto-detects Next.js and supplies its maintained OpenNext adapter.
 # The API routes require Node.js; do not use output = "export".
 # Configure server-only secrets in the provider dashboard, never in this file.

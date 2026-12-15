@@ -6,7 +6,7 @@ autorizada conjunta da imagem e do Caddyfile, seguida de verificação na borda 
 
 ## Causa e escopo
 
-Na base `e4e365a`, o auth priorizava `x-vercel-forwarded-for` em qualquer hospedagem.
+Na base `e4e365a`, a autenticação priorizava um cabeçalho de IP de outra plataforma.
 O Caddy preservava esse cabeçalho fornecido pelo cliente. Rotacioná-lo mudava a chave
 do limite por IP. A cota adicional por e-mail existia apenas na server action;
 chamadas HTTP diretas a `/api/auth/sign-in/*` não passavam por ela.
@@ -19,8 +19,8 @@ bootstrap administrativo (SEC-06), receptor Sheets (SEC-01), leitores de corpo
 
 | Arquivo em make-it-fly-current | Correção |
 |---|---|
-| `infra/site/Caddyfile` | Sobrescreve X-Apogee-Client-IP e X-Forwarded-For com o peer TCP; remove X-Vercel-Forwarded-For, X-Real-IP, CF-Connecting-IP e Forwarded |
-| `lib/members/client-ip.ts` | Caddy aceita apenas X-Apogee-Client-IP; Vercel aceita apenas o cabeçalho da plataforma; nenhuma cadeia/fallback; valida IPv4/IPv6 |
+| `infra/site/Caddyfile` | Sobrescreve X-Apogee-Client-IP e X-Forwarded-For com o peer TCP; remove X-Real-IP, CF-Connecting-IP e Forwarded |
+| `lib/members/client-ip.ts` | Aceita somente X-Apogee-Client-IP com Caddy configurado e valida um único IPv4 ou IPv6 |
 | `lib/members/auth.ts` | Usa a lista de cabeçalhos correspondente à hospedagem e instala o hook comum de proteção |
 | `lib/members/auth-abuse.ts` | Exige IP válido em login/cadastro; aplica 8 tentativas por identificador/método em 600 segundos, incluindo auth.api |
 | `app/api/auth/[...all]/route.ts` | Em produção, GET/POST sem IP confiável falham com 503 antes de inicializar auth/banco |
@@ -58,7 +58,7 @@ não apenas contra a documentação da versão mais recente.
 
 - Base: 309 testes passaram antes da mudança.
 - Regressão antes da correção: quatro falhas esperadas; IP forjado aceito,
-  fallback Vercel indevido, requisição sem IP aceita e ausência de hook por conta.
+  uso indevido de cabeçalho alternativo, requisição sem IP aceita e ausência de hook por conta.
 - Suíte completa: 314 testes passaram.
 - Revisão do novo hook: um teste adicional falhou antes do ajuste; identificadores
   vazios, de tipo errado ou acima de 320 caracteres agora são rejeitados com 400,
@@ -85,7 +85,7 @@ zero symlinks externos. Caddy 2.10.2 nativo foi obtido da release oficial e seu
 arquivo conferido pelo SHA-512 oficial. Não houve instalação global nem Docker.
 PostgreSQL local: 16.14. CI remoto com PostgreSQL 17 está preparado, ainda não
 executado. O teste HTTP usa loopback sem TLS; não certifica TLS, DNS, OAuth Google,
-infraestrutura compartilhada ou comportamento na VPS/Vercel reais.
+infraestrutura compartilhada ou comportamento na VPS de produção.
 
 Comandos locais, sempre sequenciais e pela fila global:
 

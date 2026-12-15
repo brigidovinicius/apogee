@@ -1,0 +1,28 @@
+import Link from "next/link";
+import { MemberWorkspace } from "@/components/members/member-workspace";
+import { requireSignedInMember } from "@/lib/members/dal";
+import { radarPreferenceMailSecret } from "@/lib/opportunities/radar-preference-mail-config";
+import { PROFILE_PREFERENCES, RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
+import { notificationSettings } from "@/lib/recommendations/settings";
+import { NOTIFICATIONS, NOTIFICATION_SETTINGS } from "@/lib/recommendations/types";
+import { SettingsForm } from "./settings-form";
+import styles from "./settings.module.css";
+
+export const metadata = { title: "Preferências de notificações", robots: { index: false, follow: false } };
+
+export default async function NotificationPreferencesPage() {
+  const member = await requireSignedInMember(NOTIFICATION_SETTINGS);
+  const settings = await notificationSettings(member.id).catch(() => null);
+  return <MemberWorkspace member={member} current="notificacoes" showProfilePrompt={false}>
+    <section className={styles.page}>
+      <Link href={NOTIFICATIONS} prefetch={false}>Voltar às notificações</Link>
+      <h1 data-ap-title="">Preferências de notificações</h1>
+      <p>Escolha onde receber recomendações com base no seu <Link href={PROFILE_PREFERENCES}>perfil e interesses</Link>.
+        Para ajustar modalidade, localização ou tipo de oportunidade, use as <Link href={RADAR_PREFERENCES}>preferências do Radar</Link>.</p>
+      <p>O histórico mostra até 30 dias de recomendações. Guardamos referências aos itens e suas escolhas de leitura
+        e descarte para evitar repetições. Você pode desativar os avisos aqui. Os e-mails dependem da sua escolha à parte.</p>
+      {settings ? <SettingsForm value={settings} mailAvailable={Boolean(radarPreferenceMailSecret())} />
+        : <p role="alert">Não foi possível carregar suas escolhas. <a href={NOTIFICATION_SETTINGS}>Tentar novamente</a></p>}
+    </section>
+  </MemberWorkspace>;
+}

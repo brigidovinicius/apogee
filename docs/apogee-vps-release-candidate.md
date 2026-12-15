@@ -221,7 +221,7 @@ docker inspect apogee-membros-pgbouncer-1 --format '{{json .HostConfig.PortBindi
 ss -tlnp
 ```
 
-Seed/admin, Caddy, firewall, DNS, Vercel e publicação continuam fora desta sequência. Cada um exige um gate próprio; não há comandos para esses passos neste candidato.
+Seed/admin, Caddy, firewall, DNS e publicação continuam fora desta sequência. Cada um exige um gate próprio; não há comandos para esses passos neste candidato.
 
 ## Critérios de aceite antes da publicação
 

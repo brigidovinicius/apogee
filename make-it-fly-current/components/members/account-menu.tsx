@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useRef, type ReactNode } from "re
 import { usePathname, useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
 import { signOut } from "@/app/membros/actions";
+import { NotificationBell } from "./notification-bell";
 import styles from "./account-menu.module.css";
 
 export type AccountIdentity = { name: string; username: string; role: "member" | "admin" };
@@ -73,14 +74,14 @@ export function AccountMenu({ fallback }: { fallback: ReactNode }) {
     if (pathname === "/membros/entrar" || pathname === "/membros/cadastro") return null;
     return fallback;
   }
-  return <details className={styles.menu} data-account-menu ref={details} onKeyDown={event => {
+  const menu = <details className={styles.menu} data-account-menu ref={details} onKeyDown={event => {
     if (event.key === "Escape" && details.current?.open) {
       event.preventDefault();
       details.current.open = false;
       details.current.querySelector("summary")?.focus();
     }
   }}>
-    <summary data-ap-button="secondary"><AreaIcon area="perfil" /><span>Minha conta</span><ChevronDown className={styles.chevron} size={14} aria-hidden="true" /></summary>
+    <summary data-ap-button="secondary" aria-label="Minha conta"><AreaIcon area="perfil" /><span className={styles.accountLabel}>Minha conta</span><ChevronDown className={styles.chevron} size={14} aria-hidden="true" /></summary>
     <div className={styles.panel}>
       <p className={styles.identity}>{account.name}<span>@{account.username}</span></p>
       <nav aria-label="Minha conta">
@@ -93,4 +94,8 @@ export function AccountMenu({ fallback }: { fallback: ReactNode }) {
       <form action={signOut}><SignOutButton /></form>
     </div>
   </details>;
+  return <>
+    {pathname.startsWith("/membros") && <NotificationBell key={account.username} pathname={pathname} />}
+    {menu}
+  </>;
 }

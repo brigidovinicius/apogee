@@ -39,6 +39,25 @@ test("highlights rotate across Brazilian days, remain stable within a day and pr
 });
 const html = (catalogue, publicCatalogue = false) => renderToStaticMarkup(React.createElement(OpportunitiesBoard, { opportunities: catalogue.opportunities, catalogue, editorialFeed: true, publicCatalogue })).replace(/<!--.*?-->/g, "");
 
+test("public quick filters retain the selection and counts inside a native disclosure", () => {
+  const markup = html(page("categoria=eventos&modalidade=Programa"), true);
+  const disclosure = markup.match(/<details[^>]*><summary>Categorias e tipos[\s\S]*?<\/details>/)?.[0];
+  assert.ok(disclosure);
+  assert.match(disclosure, /<summary>Categorias e tipos · Eventos e comunidades · Programa<\/summary>/);
+  assert.match(disclosure, /aria-pressed="true"[^>]*>Eventos e comunidades <span>\(2\)<\/span>/);
+  assert.match(disclosure, /Empregos remotos para o Brasil/);
+  assert.match(markup, /<\/details>.*aria-controls="opportunity-filter-panel"/s);
+});
+
+test("the Radar names missing dates once and reserves countdowns for confirmed dates", () => {
+  const missing = html(page("", [item("Evento sem data")]), true);
+  assert.match(missing, /<dt>Data do evento<\/dt><dd>Data não informada<\/dd>/);
+  assert.match(missing, /<dt>Inscrições até<\/dt><dd><time dateTime="2026-10-30"/);
+  assert.doesNotMatch(missing, /role="timer"|Data de início não informada/);
+  const confirmed = html(page("", [item("Evento confirmado", { eventStartsAt: "2026-11-07" })]), true);
+  assert.match(confirmed, /role="timer"[^>]*aria-label="Início do evento:/);
+});
+
 test("A/C: default, Todas, search, geography and education never opt into vestibular; removing it restores feed", () => {
   for (const params of ["", "categoria=Todas", "busca=Quimica", "uf=SC&cidade=Gaspar", "formacao=Ensino+médio", "modalidade=Curso", "categoria=formacao"]) {
     const result = page(params);
