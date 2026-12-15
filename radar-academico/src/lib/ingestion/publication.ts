@@ -80,7 +80,7 @@ export function detectOpportunityStatus(text: string, now = new Date()): Opportu
 }
 
 /** Explicit notices about the opportunity, excluding cancellation/refund policies. */
-export function confirmedTerminalStatus(text: string, title = ""): OpportunityCandidate["opportunityStatus"] | null {
+export function confirmedTerminalStatus(text: string, title = "", now?: Date): OpportunityCandidate["opportunityStatus"] | null {
   text = text.replace(/\b(?:em caso de|se houver|eventual|possível|política de)\s+cancelamento[^.!?\n]*/gi, "");
   const subject = "(?:curso|turma|oferta|evento|encontro|palestra|seminário|hackathon|summit|inscriç(?:ão|ões)|edital|chamada)";
   const verbs = "(?:\\s+(?:foi|está|estão|foram|temporariamente|definitivamente)){0,3}\\s+";
@@ -89,6 +89,6 @@ export function confirmedTerminalStatus(text: string, title = ""): OpportunityCa
     /cancelamento (?:do|da|deste|desta) (?:curso|turma|oferta|evento|encontro|palestra|seminário|hackathon)/i.test(text) ||
     name && new RegExp(`cancelamento (?:do|da) ${name}(?:\\s|[.,]|$)`, "i").test(text)) return "cancelled";
   if (new RegExp(`${subject}${verbs}(?:suspens[oa]s?|suspendid[oa]s?)`, "i").test(text)) return "suspended";
-  if (detectOpportunityStatus(text) === "closed" || /inscriç(?:ão|ões)\s+esgotadas|vagas\s+esgotadas/i.test(text)) return "closed";
+  if (detectOpportunityStatus(text, now) === "closed" || /inscriç(?:ão|ões)\s+esgotadas|vagas\s+esgotadas/i.test(text)) return "closed";
   return null;
 }
