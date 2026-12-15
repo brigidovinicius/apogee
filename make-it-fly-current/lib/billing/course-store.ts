@@ -42,11 +42,15 @@ export async function recordCoursePayment(
       (session_id, payment_intent_id, course_slug, product_id, price_id, amount, currency, livemode, email, status)
       values (${session}, ${payment.intent}, ${COURSE_SLUG}, ${config.product}, ${config.price},
         ${AI_TEAM_PRICE_CENTS}, 'brl', ${config.livemode}, ${payment.email}, ${payment.status})
-      on conflict (session_id) do update set status = excluded.status, updated_at = now(),
+      on conflict (session_id) do update set
+        status = case when course_purchase.status = 'refunded' then 'refunded' else excluded.status end,
+        updated_at = now(),
         pending_receipt_encrypted = case when excluded.status = 'refunded' then null
           else course_purchase.pending_receipt_encrypted end
       where course_purchase.payment_intent_id = excluded.payment_intent_id
         and course_purchase.course_slug = excluded.course_slug and course_purchase.livemode = excluded.livemode
+        and course_purchase.product_id = excluded.product_id and course_purchase.price_id = excluded.price_id
+        and course_purchase.amount = excluded.amount and course_purchase.currency = excluded.currency
         and course_purchase.email = excluded.email
       returning status, mail_accepted_at`;
     if (!saved) throw new Error("Vínculo de compra divergente.");

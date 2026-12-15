@@ -19,7 +19,8 @@ async function readPayment(stripe: Stripe, sessionId: string, config: CourseConf
       session.payment_status !== "paid" || session.livemode !== config.livemode ||
       id(session.payment_link) !== config.link || session.currency !== "brl" ||
       session.amount_subtotal !== amount || session.amount_total !== amount ||
-      session.automatic_tax?.enabled || session.total_details?.amount_tax) return null;
+      session.automatic_tax?.enabled !== false || session.total_details?.amount_tax ||
+      session.total_details?.amount_shipping || session.total_details?.amount_discount) return null;
 
   const items = await stripe.checkout.sessions.listLineItems(sessionId, { limit: 2 });
   const item = items.data[0];
@@ -36,6 +37,7 @@ async function readPayment(stripe: Stripe, sessionId: string, config: CourseConf
   if (intent.id !== intentId || intent.status !== "succeeded" || intent.amount_received !== amount ||
       intent.livemode !== config.livemode || intent.currency !== "brl" || intent.amount !== amount ||
       !charge || typeof charge === "string" || !charge.paid || !charge.captured ||
+      id(charge.payment_intent) !== intentId || charge.amount !== amount ||
       charge.amount_captured !== amount || charge.livemode !== config.livemode || charge.currency !== "brl") return null;
 
   const email = emailSchema.parse(session.customer_details?.email);

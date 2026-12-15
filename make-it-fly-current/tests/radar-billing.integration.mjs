@@ -101,7 +101,7 @@ function courseFixture(name, email) {
     automatic_tax: { enabled: false } });
   const intent = intents.get(session.payment_intent);
   Object.assign(intent, { amount: 13700, amount_received: 13700 });
-  Object.assign(intent.latest_charge, { amount_captured: 13700, livemode: false, currency: "brl" });
+  Object.assign(intent.latest_charge, { payment_intent: intent.id, amount: 13700, amount_captured: 13700, livemode: false, currency: "brl" });
   items.set(session.id, [{ quantity: 1, amount_subtotal: 13700, amount_total: 13700,
     price: { ...price(), id: "price_course", product: "prod_course", unit_amount: 13700 } }]);
   return session;
@@ -493,6 +493,8 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       for (const [target, key, value] of [
         [session, "payment_link", "plink_other"], [session, "payment_status", "unpaid"],
         [session, "currency", "usd"], [session, "amount_total", 9700], [session.automatic_tax, "enabled", true],
+        [session, "total_details", { amount_discount: 100, amount_shipping: 100 }],
+        [session, "automatic_tax", null], [charge, "amount", 9700], [charge, "payment_intent", "pi_other"],
         [item.price, "id", "price_other"], [item.price, "product", "prod_other"], [item, "quantity", 2],
         [item.price, "type", "recurring"], [charge, "captured", false], [charge, "amount_captured", 9700],
       ]) {
@@ -549,6 +551,7 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       assert.equal(await courseAccess(owner.id), "granted");
       charge.amount_refunded = 13700;
       await deliver(courseEvent(session, "charge.refunded"));
+      charge.amount_refunded = 0; // A stale paid snapshot must not restore a full refund.
       await deliver(input);
       assert.equal(await courseAccess(owner.id), "missing");
       assert.equal(mails.length, count + 2);
