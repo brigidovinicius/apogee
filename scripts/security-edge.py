@@ -269,7 +269,7 @@ class CollectorEdge(unittest.TestCase):
                     self.assertEqual(status, 200)
                     self.assertIn(b"Confirmar recebimento", page)
                     self.assertEqual(headers["Cache-Control"], "no-store")
-                    self.assertEqual(headers["Referrer-Policy"], "no-referrer")
+                    self.assertEqual(headers["Referrer-Policy"], "same-origin")
                     row = db.execute("select * from incident where rule='trap_hit'").fetchone()
                     self.assertIsNone(row["ack"])
                     form = "token=" + collector.ack_token(row)

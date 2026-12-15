@@ -294,7 +294,8 @@ class Receiver(BaseHTTPRequestHandler):
         self.send_header("Content-Security-Policy",f"default-src 'none'; script-src 'nonce-{nonce}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
         self.send_header("Content-Type","text/html; charset=utf-8")
         self.send_header("Cache-Control","no-store")
-        self.send_header("Referrer-Policy","no-referrer")
+        # Keep Origin on a same-site form POST. The fragment never crosses the network.
+        self.send_header("Referrer-Policy","same-origin")
         self.send_header("X-Robots-Tag","noindex")
         self.send_header("Content-Length",str(len(body)))
         self.end_headers()

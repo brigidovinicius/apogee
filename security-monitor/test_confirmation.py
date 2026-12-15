@@ -4,6 +4,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import threading
 import time
@@ -35,6 +36,8 @@ class Confirmation(unittest.TestCase):
                     try:
                         conn.request(method,path,data,headers or {})
                         response=conn.getresponse()
+                        if method=="GET":
+                            self.assertEqual(response.getheader("Referrer-Policy"),"same-origin")
                         return response.status,response.read().decode()
                     finally:
                         conn.close()
@@ -54,9 +57,17 @@ class Confirmation(unittest.TestCase):
                     form="token="+sent[0]
                     headers={"Origin":"https://wrong.example.org","Content-Type":"application/x-www-form-urlencoded"}
                     self.assertEqual(request("POST","/confirmar",form,headers)[0],400)
+                    headers["Origin"]="null"
+                    self.assertEqual(request("POST","/confirmar",form,headers)[0],400)
                     self.assertIsNone(db.execute("select ack from incident").fetchone()[0])
                     headers["Origin"]=os.environ["SECURITY_ACK_ORIGIN"]
-                    self.assertIn("Recebimento confirmado",request("POST","/confirmar",form,headers)[1])
+                    if os.environ.get("APOGEE_BROWSER_TEST_MODULE"):
+                        subprocess.run(["node",str(Path(__file__).with_name("confirmation-browser.cjs"))],
+                            input=json.dumps({"port":server.server_port,"token":sent[0]}),
+                            text=True,check=True,timeout=45)
+                        self.assertIsNotNone(db.execute("select ack from incident").fetchone()[0])
+                    else:
+                        self.assertIn("Recebimento confirmado",request("POST","/confirmar",form,headers)[1])
                     self.assertIn("já utilizado",request("POST","/confirmar",form,headers)[1])
                     db.execute("update pulse set seen=?",(now+601,))
                     collector.tick(db,now+601,lambda *_:self.fail("Reserva acionada após confirmação"))

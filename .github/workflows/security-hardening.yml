@@ -113,6 +113,11 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/security-browser" --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
           echo "APOGEE_BROWSER_TEST_MODULE=$RUNNER_TEMP/security-browser/node_modules/playwright-core" >> "$GITHUB_ENV"
+      - name: Confirm a synthetic security alert with an explicit browser click
+        if: matrix.app == 'make-it-fly-current'
+        run: |
+          test -n "$APOGEE_BROWSER_TEST_MODULE"
+          python3 -B -m unittest discover -s ../security-monitor -p test_confirmation.py
       - name: Standalone smoke with synthetic configuration only
         run: node "$GITHUB_WORKSPACE/scripts/security-smoke.mjs" "${{ matrix.app }}"
       - name: Admin passkey, least-privilege PostgreSQL and synthetic restore
