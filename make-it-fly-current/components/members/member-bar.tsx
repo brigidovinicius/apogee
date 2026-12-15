@@ -8,11 +8,11 @@ import { MemberNavigation } from "./member-navigation";
 import { memberResourceAvailability } from "@/lib/members/resource-availability";
 import { radarAccess } from "@/lib/billing/store";
 import { mcpEnabled } from "@/lib/mcp/config";
-import { educationTracks } from "@/lib/deliverables/education-tracks";
+import { educationTracks, type EducationTrack } from "@/lib/deliverables/education-tracks";
 import { EVENTS_PATH } from "@/lib/eventos/catalogo";
 import styles from "./member-navigation.module.css";
 
-export type MemberSection = "home" | "forum" | "perfil" | "radar" | "calendario" | "colecoes" | "protecao" | "ferramentas" | "beneficios" | "trilha" | "implementacao" | "assinatura" | "suporte" | "blog" | "integracoes" | "eventos";
+export type MemberSection = "home" | "forum" | "perfil" | "radar" | "calendario" | "colecoes" | "protecao" | "ferramentas" | "beneficios" | "trilha" | EducationTrack | "assinatura" | "suporte" | "blog" | "integracoes" | "eventos";
 export type MemberBarProps = { member: CurrentMember; current?: MemberSection };
 
 export async function MemberBar({ member, current }: MemberBarProps) {
@@ -31,7 +31,7 @@ export async function MemberBar({ member, current }: MemberBarProps) {
   ];
   const more = [
     ...(resources.ferramentas ? [{ key: "ferramentas", href: "/membros/ferramentas", label: "Caixa de Ferramentas" }] : []),
-    { key: "trilha", href: "/membros/trilha", label: "Educação" },
+    { key: "aprendizagem", href: educationTracks.aprendizagem.href, label: educationTracks.aprendizagem.name },
     { key: "implementacao", href: educationTracks.implementacao.href, label: educationTracks.implementacao.name },
     { key: "blog", href: "/membros/blog", label: "Blog" },
     { key: "forum", href: "/membros/forum", label: "Fórum" },

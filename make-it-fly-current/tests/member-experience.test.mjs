@@ -50,7 +50,9 @@ test("education links to two independent pages and learning never fetches the im
     "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
   });
   const directory = renderToStaticMarkup(await load("app/membros/trilha/page.tsx").default());
-  const html = renderToStaticMarkup(await load("app/membros/trilha/aprendizagem/page.tsx").default());
+  const learningView = await load("app/membros/trilha/aprendizagem/page.tsx").default();
+  assert.equal(learningView.props.current, "aprendizagem");
+  const html = renderToStaticMarkup(learningView);
   assert.deepEqual(paths, [education, learning]);
   assert.ok(directory.includes('href="' + learning + '"'));
   assert.ok(directory.includes('href="' + implementation + '"'));
@@ -211,6 +213,7 @@ test("the track and direct guide URL check annual rights before fetching activit
   signedIn = true;
   for (const [page, path] of pages) {
     const view = await page();
+    if (path === learning) assert.equal(view.props.current, "aprendizagem");
     if (path === implementation || path === guide) assert.equal(view.props.current, "implementacao");
     const html = renderToStaticMarkup(view);
     assert.match(html, /data-locked-preview="trilha"/);
