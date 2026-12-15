@@ -25,7 +25,13 @@ jobs:
       - run: python3 -B -m unittest discover -s security-monitor
       - working-directory: make-it-fly-current/infra/site
         run: |
-          docker compose --profile public --profile security-billing -f docker-compose.yml -f security.compose.yml config --no-env-resolution --quiet
+          fixture="$(mktemp -d)"
+          export APOGEE_SECURITY_ENV_DIR="$fixture"
+          export APOGEE_SITE_ENV_FILE="$fixture/site.env"
+          export APOGEE_TRILHA_ENV_FILE="$fixture/trilha.env"
+          export APOGEE_BLOG_OPENAI_ENV_FILE="$fixture/blog.env"
+          touch "$fixture"/{site,trilha,blog,security-web,security-billing,security-forwarder}.env
+          docker compose --env-file "$APOGEE_SITE_ENV_FILE" --profile public --profile security-billing -f docker-compose.yml -f security.compose.yml config --quiet
           docker run --rm --network none --add-host security-forwarder:127.0.0.1 --user 101:101 --read-only --tmpfs /tmp --entrypoint nginx -v "$PWD/security-nginx.conf:/etc/nginx/nginx.conf:ro" nginx:stable-alpine -t
           docker run --rm --network none -e APOGEE_UPSTREAM=edge:8080 -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.10.2-alpine caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
   validate:

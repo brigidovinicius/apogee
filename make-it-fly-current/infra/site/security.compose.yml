@@ -2,7 +2,7 @@
 services:
   web:
     env_file:
-      - path: /opt/apogee-site/secrets/security-web.env
+      - path: ${APOGEE_SECURITY_ENV_DIR:-/opt/apogee-site/secrets}/security-web.env
     networks:
       security_origin: {}
       security_images: {}
@@ -64,7 +64,8 @@ services:
     profiles: [security-billing]
     command: ["node","scripts/security-billing.mjs"]
     restart: unless-stopped
-    env_file: [/opt/apogee-site/secrets/security-billing.env]
+    env_file:
+      - path: ${APOGEE_SECURITY_ENV_DIR:-/opt/apogee-site/secrets}/security-billing.env
     volumes:
       - ${PGBOUNCER_CA_PATH:-/opt/apogee-membros/certs/server.crt}:/run/apogee/pgbouncer-ca.crt:ro
     networks: [members_edge, security_egress]
@@ -78,7 +79,7 @@ services:
     restart: unless-stopped
     command: ["node","scripts/security-forwarder.mjs"]
     env_file:
-      - /opt/apogee-site/secrets/security-forwarder.env
+      - path: ${APOGEE_SECURITY_ENV_DIR:-/opt/apogee-site/secrets}/security-forwarder.env
     volumes:
       - ${PGBOUNCER_CA_PATH:-/opt/apogee-membros/certs/server.crt}:/run/apogee/pgbouncer-ca.crt:ro
     networks: [security_metrics, members_edge, security_egress, security_origin]
