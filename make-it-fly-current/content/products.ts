@@ -1,3 +1,5 @@
+import type { GROK_MODULES, GROK_QUESTIONS } from "@/lib/behavior-contract";
+
 export type ProductTitle = { text: string; emphasis?: string };
 
 type SampleStep = { title: string; text: string; example: string };
@@ -41,8 +43,8 @@ export type Product = {
   };
   references?: { label: string; url: `https://${string}` }[];
   contentsTitle: ProductTitle;
-  contents: { title: string; items: string[] }[];
-  faq: { question: string; answer: string; link?: { label: string; url: `https://${string}` } }[];
+  contents: { insight?: typeof GROK_MODULES[number]; title: string; items: string[] }[];
+  faq: { insight?: typeof GROK_QUESTIONS[number]; question: string; answer: string; link?: { label: string; url: `https://${string}` } }[];
   offer: {
     includes: string[];
     interestTitle: string;
@@ -118,21 +120,21 @@ const aiTeam: Product = {
   contentsTitle: { text: "O que você vai", emphasis: "aprender" },
   contents: [
     {
-      title: "O que é um agente?",
+      insight: "module_agents", title: "O que é um agente?",
       items: [
         "Compare uma conversa com a IA e uma tarefa que o agente pode repetir por você.",
         "Simule uma equipe e decida quais ações precisam da sua aprovação.",
       ],
     },
     {
-      title: "Como montar e operar o Grok Bot",
+      insight: "module_setup", title: "Como montar e operar o Grok Bot",
       items: [
         "Configure seu primeiro agente com um pedido em texto ou áudio. Teste a triagem de mensagens antes de conectar sua caixa de entrada.",
         "Explore 40 práticas, do básico ao avançado, para conectar aplicativos, criar rotinas e coordenar agentes.",
       ],
     },
     {
-      title: "Quais agentes criar?",
+      insight: "module_examples", title: "Quais agentes criar?",
       items: [
         "Escolha entre 27 exemplos em seis áreas, de pesquisa e viagens à criação de conteúdo.",
         "Copie o roteiro de uma tarefa, teste com dados fictícios e adapte as instruções à sua rotina.",
@@ -140,16 +142,16 @@ const aiTeam: Product = {
     },
   ],
   faq: [
-    { question: "O que recebo ao comprar?", answer: "Você recebe o treinamento em texto, com exercícios interativos, simulações e instruções para copiar e adaptar. Você mesmo configura os agentes na sua conta do Grok. A compra não inclui um serviço de implantação." },
+    { insight: "faq_delivery", question: "O que recebo ao comprar?", answer: "Você recebe o treinamento em texto, com exercícios interativos, simulações e instruções para copiar e adaptar. Você mesmo configura os agentes na sua conta do Grok. A compra não inclui um serviço de implantação." },
     {
-      question: "Além do curso, pago mais alguma coisa?",
+      insight: "faq_cost", question: "Além do curso, pago mais alguma coisa?",
       answer: "Você pode ler os módulos e praticar com as simulações da Apogee sem contratar o Grok. Para usar os agentes no Grok Bot, confira os recursos disponíveis no seu plano. Qualquer assinatura do Grok é paga à parte.",
       link: { label: "Consultar os planos do Grok", url: "https://grok.com/pricing" },
     },
-    { question: "O treinamento tem videoaulas?", answer: "O treinamento disponível hoje é em texto, com simulações e exercícios interativos. Você pode fazer os três módulos sem assistir a vídeos." },
-    { question: "Preciso saber programar?", answer: "Não. Você começa com instruções em português, testa com exemplos e ajusta o pedido até obter o resultado que espera." },
-    { question: "Já assino a Comunidade Apogee. Preciso comprar?", answer: "Não. O Capítulo 2 já faz parte da assinatura anual ativa. Se você usa a conta gratuita, a compra avulsa libera apenas os três módulos desse capítulo e mantém seus recursos gratuitos." },
-    { question: "Como vou acessar o treinamento?", answer: "Após a confirmação do pagamento, abra o link enviado por e-mail. Entre ou crie uma conta gratuita na Apogee com o mesmo endereço da compra. Confirme o e-mail, se necessário, e selecione “Começar curso”. Para retomar, abra “Meu curso” na área de membros." },
+    { insight: "faq_video", question: "O treinamento tem videoaulas?", answer: "O treinamento disponível hoje é em texto, com simulações e exercícios interativos. Você pode fazer os três módulos sem assistir a vídeos." },
+    { insight: "faq_coding", question: "Preciso saber programar?", answer: "Não. Você começa com instruções em português, testa com exemplos e ajusta o pedido até obter o resultado que espera." },
+    { insight: "faq_membership", question: "Já assino a Comunidade Apogee. Preciso comprar?", answer: "Não. O Capítulo 2 já faz parte da assinatura anual ativa. Se você usa a conta gratuita, a compra avulsa libera apenas os três módulos desse capítulo e mantém seus recursos gratuitos." },
+    { insight: "faq_access", question: "Como vou acessar o treinamento?", answer: "Após a confirmação do pagamento, abra o link enviado por e-mail. Entre ou crie uma conta gratuita na Apogee com o mesmo endereço da compra. Confirme o e-mail, se necessário, e selecione “Começar curso”. Para retomar, abra “Meu curso” na área de membros." },
   ],
   offer: {
     announcedPriceInCents: AI_TEAM_PRICE_CENTS,

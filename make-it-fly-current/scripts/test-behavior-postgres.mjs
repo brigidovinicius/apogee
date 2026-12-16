@@ -75,11 +75,32 @@ try {
     assert.equal(report.insights.totals.views, 28);
     assert.equal(report.rows.some(row => row.total === "99"), false);
     console.log("PASS authorized daily snapshot, closed-week comparison and future-date exclusion");
-    for (const migration of ["annual-funnel", "blog-radar", "store-drop", "calendar", "calendar"]) {
+    for (const migration of ["annual-funnel", "blog-radar", "store-drop", "calendar", "calendar", "grok-offer", "grok-offer"]) {
       const migrationConnection = await sql.reserve();
       try { await migrationConnection.unsafe(readFileSync(new URL(`../sql/behavior-${migration}.sql`, import.meta.url), "utf8")); }
       finally { migrationConnection.release(); }
     }
+    const { BEHAVIOR_TARGETS, validBehaviorEvent } = load("lib/behavior-contract.ts");
+    let tested = 0;
+    for (const [event, targets] of Object.entries(BEHAVIOR_TARGETS)) {
+      for (const target of targets) {
+        const sample = { page: "grok_offer", event, target, device: "mobile" };
+        if (validBehaviorEvent(sample)) {
+          await storeBehavior([{ ...sample, count: 1 }]);
+          tested++;
+        } else {
+          await assert.rejects(storeBehavior([{ ...sample, count: 1 }]), error => error.code === "23514");
+        }
+      }
+    }
+    const [course] = await sql`select sum(count)::int as total from apogee_behavior_daily where page='grok_offer'`;
+    assert.equal(course.total, tested);
+    assert.ok(tested >= 50);
+    for (const invalid of [
+      { page: "grok_offer", event: "grok_view", target: "user@example.test" },
+      { page: "home", event: "grok_click", target: "buy_card" },
+    ]) await assert.rejects(storeBehavior([{ ...count, ...invalid }]), error => error.code === "23514");
+    console.log("PASS Grok Bot constraints applied twice, all", tested, "valid dimensions and rejected cross-page events");
     const { recordEmailSignup } = load("lib/behavior.ts");
     await recordEmailSignup(new Headers({dnt: "1"}), "mobile");
     await recordEmailSignup(new Headers({"sec-gpc": "1"}), "mobile");

@@ -473,6 +473,17 @@
 .bot .terms { color: var(--muted); font-size: .925rem; }
 .bot .terms a, .bot .purchase small a { text-decoration: underline; text-underline-offset: .18em; color: var(--ink); }
 .bot .pitch .actions { max-width: 100%; }
+.measurement { min-width: 0; width: 100%; }
+.measurement:empty { display: none; }
+.measurement > :is(aside, button, span) {
+  margin: 0; max-width: 100%; background: transparent; color: var(--ink);
+  border-color: var(--line); font-size: .875rem; text-align: left;
+}
+.measurement > aside p { color: var(--muted); }
+.measurement > aside button { color: var(--ink); background: transparent; border-color: var(--muted); }
+.measurement > button { padding-inline: 0; color: var(--muted); border: 0; text-decoration: underline; text-underline-offset: .2em; }
+.measurement button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.measurement button:hover { text-decoration: underline; }
 .bot .actions .preview { min-height: var(--ap-control-height-large, 3rem); border-radius: var(--ap-radius-control, .8125rem); }
 .bot .header .headerAction[data-ap-button],
 .bot .decision .actions .primary[data-ap-button],

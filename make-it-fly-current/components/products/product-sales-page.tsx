@@ -5,6 +5,7 @@ import {
   CreditCard, Layers, MonitorPlay, Plus,
 } from "lucide-react";
 import { AI_TEAM_SLUG, productTitle, type Product, type ProductTitle } from "@/content/products";
+import { BehaviorPreferences } from "@/components/analytics/BehaviorTracker";
 import Pricing from "@/components/ui/pricing-7";
 import { ProductSample, ProductFooter } from "./product-interactions";
 import { BotDemo } from "./bot-demo";
@@ -59,7 +60,7 @@ function Offer({ product }: { product: Product }) {
         </div>
         <div className={styles.purchase}>
           {amount !== undefined && (
-            <p className={styles.price}>
+            <p className={styles.price} data-grok-price={product.slug === AI_TEAM_SLUG || undefined}>
               {money(amount)}
             </p>
           )}
@@ -109,7 +110,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
             <Image src={product.cover} fill alt="" sizes="100vw" unoptimized fetchPriority="high" loading="eager" />
           </div>}
           <div className={styles.wrap}>
-            <div className={styles.pitch}>
+            <div className={styles.pitch} data-grok-intro={isCourse || undefined}>
               <h1 id="product-name"><Title {...title} /></h1>
               {product.category && <p><strong>{product.category}</strong>{" "}{product.description}</p>}
               <div className={styles.decision}>
@@ -122,8 +123,10 @@ export function ProductSalesPage({ product }: { product: Product }) {
                 </div>
                 {isCourse && <p className={styles.terms}>
                   Assinatura do Grok à parte. Já é assinante anual da Apogee?{" "}
-                  <a href="/membros/trilha/implementacao?capitulo=2">Acesse o curso incluído no seu plano.</a>
+                  <a href="/membros/trilha/implementacao?capitulo=2" data-grok-subscriber>Acesse o curso incluído no seu plano.</a>
                 </p>}
+                {isCourse && process.env.APOGEE_BEHAVIOR_ENABLED === "true" && process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true" &&
+                  <div data-measurement-choice className={styles.measurement}><BehaviorPreferences course /></div>}
               </div>
             </div>
             {demo && <BotDemo team={demo.team} references={product.references} />}
@@ -166,8 +169,8 @@ export function ProductSalesPage({ product }: { product: Product }) {
             )}
           </div>
           <div className={styles.accordion}>
-            {product.contents.map(({ title, items }, index) => (
-              <details key={title}>
+            {product.contents.map(({ title, items, insight }, index) => (
+              <details key={title} data-grok-open={insight}>
                 <summary><span>{String(index + 1).padStart(2, "0")}</span>{title}<Plus size={21} aria-hidden="true" /></summary>
                 <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
               </details>
@@ -180,8 +183,8 @@ export function ProductSalesPage({ product }: { product: Product }) {
         <section id="duvidas" className={`${styles.wrap} ${styles.split}`} aria-labelledby="faq-title">
           <h2 id="faq-title">Dúvidas <em>frequentes</em></h2>
           <div className={styles.accordion}>
-            {product.faq.map(({ question, answer, link }) => (
-              <details key={question}>
+            {product.faq.map(({ question, answer, link, insight }) => (
+              <details key={question} data-grok-open={insight}>
                 <summary>{question}<Plus size={21} aria-hidden="true" /></summary>
                 <p>
                   {answer}

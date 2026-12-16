@@ -73,7 +73,11 @@ export async function handleBehaviorPost(request: Request, options: Options = {}
     if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return Response.json({ error: "Formato inválido." }, { status: 415, headers });
     const parsed: unknown = JSON.parse((await readRequestBody(request, 8192)).toString("utf8"));
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || Object.keys(parsed).length !== 1 || !("events" in parsed) || !Array.isArray(parsed.events) || parsed.events.length < 1 || parsed.events.length > 20 || !parsed.events.every(validBehaviorEvent)) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });
-    await (options.store ?? storeBehavior)(aggregateBehavior(parsed.events));
+    // A delayed batch from an older tab must respect a runtime shutdown.
+    const events: BehaviorEvent[] = process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true"
+      ? parsed.events : parsed.events.filter(event => event.page !== "grok_offer");
+    if (!events.length) return new Response(null, { status: 204, headers });
+    await (options.store ?? storeBehavior)(aggregateBehavior(events));
     return Response.json({ received: true }, { status: 202, headers });
   } catch (error) {
     const status = error instanceof RequestBodyError ? error.status : error instanceof SyntaxError ? 400 : 503;

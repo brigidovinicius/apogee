@@ -1,0 +1,38 @@
+# Medição da página do Grok Bot
+
+O painel fica em `/admin/comportamento#grok-bot`. Ele usa as contagens diárias do site e a autorização de administrador. A oferta medida é exclusivamente `/produtos/sua-equipe-de-funcionarios-ia`. A medição não entra na sala, na conta do aluno nem no pagamento da Stripe.
+
+## Como ler os dados
+
+- Selecione celular ou computador e os últimos 7 ou 30 dias. O dia atual é parcial no horário de Brasília. O dispositivo é a faixa de largura no início da medição, até 800 px para celular. O painel inclui apenas as visualizações com permissão. A mesma pessoa pode carregar a página mais de uma vez.
+- Compare o alcance do card de preço com a taxa do botão do card. Se poucas visualizações chegam ao card e a taxa de clique ali é alta, experimente aproximar os itens incluídos da abertura. Se o card aparece muito e recebe poucos cliques, verifique quais dúvidas são mais consultadas antes de mudar a oferta.
+- O mapa divide a página em oito seções. A intensidade indica a proporção das visualizações com cada evento. Alcance significa que metade de uma referência curta ficou na tela. As referências são o título da página, a chamada da equipe, o seletor de bot, os títulos de apresentação e conteúdo, o preço no card, o título das dúvidas e o rodapé. Alcance não garante leitura.
+- A coluna Ações considera links, botões e resumos expansíveis. Fora mostra cliques em conteúdo sem controle, ignorando seleções de texto. Uma mesma visualização pode aparecer nas duas colunas. Se um trecho receber muitos toques fora dos controles, verifique se o visual sugere uma interação que não existe.
+- A taxa de cada posição divide as visualizações com um clique ali pelas exibições do próprio botão. Exibição significa metade do botão visível ou ativação direta. O total de intenção de compra usa uma contagem separada de qualquer botão acionado. Não some os três cliques para calcular a taxa da página. O link de assinante é medido à parte.
+- Aberturas de cada módulo e dúvida, marcos de rolagem e de tempo com a página visível em foco contam uma vez por visualização medida. Os marcos são cumulativos. A indicação de indisponibilidade significa que a página veio sem o link de pagamento. Verifique o catálogo se isso acontecer com as vendas abertas.
+- Um traço representa denominador ausente ou contadores inconsistentes, por exemplo ao cruzar meia-noite ou perder um envio. Um clique mostra intenção. Consulte a Stripe para confirmar pagamentos. Não há ligação individual entre navegação e compra.
+
+## Limites e ativação
+
+A escolha opcional de medição do site é compartilhada e pode ser alterada sob o botão da oferta. Recusa, retirada, Do Not Track e Global Privacy Control impedem novos envios. A retirada esvazia a fila local. Um envio já iniciado pode terminar. As mensagens para `/api/behavior` levam somente quatro categorias fixas por evento, sem cookies, Referer, URL, campanha, coordenadas, texto, imagens, identidade de conta ou ID de sessão. Não há gravações de tela ou SDK de terceiros. Aplicam-se o limite temporário em memória e a retenção de 90 dias do agregador existente, que remove dias antigos em operações de escrita.
+
+A entrega é local. Para ativar em produção, revisar a escolha e o aviso de privacidade, conferir a migração e a revisão de implantação e obter as autorizações de banco, publicação e início de coleta. Não modificar o checkout, os webhooks ou as chaves da Stripe.
+
+1. Conferir backup e esquema de `public.apogee_behavior_daily`, inclusive as restrições anteriores e o papel privado. Após autorização, aplicar somente `make-it-fly-current/sql/behavior-grok-offer.sql`. O SQL preserva as regras de outras páginas e as contagens. Não reexecutar migrações antigas sobre a base existente.
+2. Publicar a revisão autorizada conforme o runbook da VPS. A coleta exige `APOGEE_BEHAVIOR_ENABLED=true` e `APOGEE_GROK_BEHAVIOR_ENABLED=true`. O segundo controle começa desligado. Não habilitar a medição global se ela estiver desligada sem conferir o escopo.
+3. Confirmar o funcionamento dos botões sem escolha, a recusa, o acesso administrativo e o estado sem dados. Só conferir um envio em produção se houver autorização para essa contagem. Para interromper a medição desta página, desligar apenas `APOGEE_GROK_BEHAVIOR_ENABLED` e atualizar o serviço web. Não apagar os totais ou desativar outras áreas.
+
+## Validação local
+
+Em `make-it-fly-current`, usar a fila de tarefas do projeto em série, com PostgreSQL local, Chrome e o módulo do Playwright disponível.
+
+- `node --test --test-concurrency=1 tests/behavior.test.mjs tests/behavior-insights.test.mjs tests/product-sales.test.mjs`
+- `node scripts/test-behavior-postgres.mjs` cria um banco temporário por socket local e verifica a migração duas vezes, as restrições, os totais, concorrência e retenção.
+- `APOGEE_LOCAL_PREVIEW=1 NEXT_TELEMETRY_DISABLED=1 npm run build`
+- `node scripts/test-grok-behavior-browser.mjs` usa `127.0.0.1:4381`, PostgreSQL temporário e catálogo fictício. O script aceita o caminho para o Playwright em `BEHAVIOR_PLAYWRIGHT_MODULE`. As capturas geradas em `outputs/behavior-validation/` contêm dados sintéticos.
+
+## Registro de validação de 16/12/2026
+
+O build do Next e a conferência de tipos passaram. Os 43 testes focados, o ESLint dos arquivos alterados, a checagem de design sem novos achados e os oito grupos de verificações em PostgreSQL local passaram. Os testes de restrições cobriram as 50 combinações aceitas para a oferta e a rejeição de valores de outras páginas.
+
+No Chrome, as seleções e os toques simulados foram conferidos nas contagens do PostgreSQL e na visão administrativa. Para os cliques de saída foram verificadas as linhas no banco, pois a mudança de página pode impedir o navegador de expor a resposta de envio. A conferência incluiu recusa, retirada com fila pendente, DNT e GPC, visibilidade da demonstração em tela estreita, três posições de compra, link do assinante, sem identificação no corpo, ausência de cookies e Referer nos envios, filtros e proteção da administração. O painel foi examinado em cinco larguras entre 320 e 1440 px. Os números das capturas são exemplos, sem uso de visitantes ou cartões reais. Sem publicação, migração em produção ou ativação.

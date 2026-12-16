@@ -9,6 +9,48 @@ const load = opportunityLoader({ "./members/db": { getSql() { throw Error("No re
 const contract = load("lib/behavior-contract.ts");
 const api = load("lib/behavior.ts");
 const origin = "https://app.example.test";
+test("only the exact public offer and its fixed dimensions can be measured", () => {
+  const path = "/produtos/sua-equipe-de-funcionarios-ia";
+  assert.equal(contract.behaviorPage(path), null);
+  assert.equal(contract.behaviorPage(path + "/", true), "grok_offer");
+  for (const other of [path + "/token", path + "?email=x", "/membros/cursos/sua-equipe-de-funcionarios-ia", "/produtos/outro"]) {
+    assert.equal(contract.behaviorPage(other, true), null);
+  }
+  const offer = load("content/products.ts").findProduct(path.split("/").pop());
+  assert.deepEqual(offer.contents.map(m => m.insight), contract.GROK_MODULES);
+  assert.deepEqual(offer.faq.map(q => q.insight), contract.GROK_QUESTIONS);
+  for (const [event, targets] of Object.entries(contract.BEHAVIOR_TARGETS)) {
+    if (!event.startsWith("grok_")) continue;
+    for (const target of targets) {
+      assert.equal(contract.validBehaviorEvent(item({ event, target, page: "home" })), false);
+    }
+  }
+});
+
+test("course collection gate, opt-out, closed targets and mixed batches", async t => {
+  const previous = process.env.APOGEE_GROK_BEHAVIOR_ENABLED;
+  t.after(() => {
+    if (previous === undefined) delete process.env.APOGEE_GROK_BEHAVIOR_ENABLED;
+    else process.env.APOGEE_GROK_BEHAVIOR_ENABLED = previous;
+  });
+  const sample = item({ page: "grok_offer", event: "grok_click", target: "buy_hero" });
+  const writes = [];
+  const post = (events, headers) => api.handleBehaviorPost(request(events, headers), options({ store: async counts => writes.push(...counts) }));
+  delete process.env.APOGEE_GROK_BEHAVIOR_ENABLED;
+  assert.equal((await post([sample])).status, 204);
+  assert.equal((await post([sample, item()])).status, 202);
+  assert.deepEqual(writes.splice(0), [{ ...item(), count: 1 }]);
+  process.env.APOGEE_GROK_BEHAVIOR_ENABLED = "true";
+  for (const headers of [{ dnt: "1" }, { "sec-gpc": "1" }]) assert.equal((await post([sample], headers)).status, 204);
+  for (const change of [{ target: "https://example.test" }, { url: "/" }, { x: 12 }, { user: "x" },
+    { event: "action", target: "checkout_start" }, { event: "navigation", target: "home" }]) {
+    assert.equal((await post([sample, { ...sample, ...change }])).status, 400);
+  }
+  assert.equal(writes.length, 0);
+  assert.equal((await post([sample, sample])).status, 202);
+  assert.deepEqual(writes, [{ ...sample, count: 2 }]);
+});
+
 const item = (changes = {}) => ({ page: "radar_list", event: "page_view", target: "view", device: "desktop", ...changes });
 const request = (events = [item()], headers = {}) => new Request(`${origin}/api/behavior`, { method: "POST", headers: { Origin: origin, "Content-Type": "application/json", "X-Apogee-Measurement": "allow-v1", ...headers }, body: typeof events === "string" ? events : JSON.stringify({ events }) });
 const options = changes => ({ enabled: true, origin, rateLimit: () => true, store: async () => { throw Error("Unexpected write"); }, ...changes });
@@ -21,7 +63,7 @@ test("every vocabulary entry has a valid closed event and arbitrary values never
   for (const [event, targets] of Object.entries(contract.BEHAVIOR_TARGETS)) for (const target of targets) {
     const annualPages = { signup_started: "signup", guide_sample: "annual_offer", plans_view: "annual_offer", annual_price: "annual_offer", annual_choose: "annual_offer", account_ready: "annual_summary", confirmed_return: "annual_summary" };
     const page = annualPages[target] ?? (target.startsWith("event_") ? "event_page" : undefined) ?? ((event === "form_progress" || target === "application_open") ? "makeitfly_application" : event === "section_view" || target === "application_start" ? "makeitfly" : target === "store_interest" ? "store" : "radar_list");
-    const measuredPage = event.startsWith("blog_radar_") ? "blog_article" : page;
+    const measuredPage = event.startsWith("grok_") ? "grok_offer" : event.startsWith("blog_radar_") ? "blog_article" : page;
     assert.equal(contract.validBehaviorEvent(item({ page: measuredPage, event, target })), true, `${event}/${target}`);
   }
   for (const target of ["annual_choose", "confirmed_return", "account_ready", "annual_price"]) {

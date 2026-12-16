@@ -9,6 +9,40 @@ const { buildBehaviorInsights, shiftBehaviorDay } = load("lib/admin/behavior-ins
 const row = (day, total, changes = {}) => ({ day, total: String(total), page: "radar_list", event: "page_view", target: "view", device: "desktop", ...changes });
 const today = "2026-11-08";
 
+const { buildGrokReport, fraction } = load("lib/admin/grok-insights.ts");
+test("Grok Bot counts stay separate by device, section, event and period", () => {
+  const sample = (offset, total, changes = {}) =>
+    row(shiftBehaviorDay(today, offset), total, { page: "grok_offer", ...changes });
+  const data = buildGrokReport(today, [
+    sample(0, 5), sample(-6, 2, {device:"mobile"}), sample(-7, 3), sample(-29, 1),
+    sample(-30, 100), sample(1, 100), sample(0, 100, {page:"home"}),
+    sample(0, 3, {event:"grok_view",target:"buy_card"}),
+    sample(0, 1, {event:"grok_click",target:"buy_card"}),
+  ]);
+  assert.equal(data[7].all["page_view/view"],7);
+  assert.equal(data[30].all["page_view/view"],11);
+  assert.equal(data[30].desktop["page_view/view"],9);
+  assert.equal(data[7].mobile["page_view/view"],2);
+  assert.equal(data[7].desktop["grok_view/buy_card"],3);
+  assert.equal(data[7].desktop["grok_click/buy_card"],1);
+  assert.equal(fraction(5,0),null);
+  assert.equal(fraction(3,2),null);
+  assert.equal(fraction(0,2),0);
+  assert.equal(fraction(1,4),0.25);
+});
+test("Grok panel uses page-level clicks for the headline, and no fabricated rates", () => {
+  const { GrokInsights } = load("components/admin/grok-insights.tsx");
+  const render = records => renderToStaticMarkup(createElement(GrokInsights, { periods: buildGrokReport(today,records) }));
+  assert.match(render([]),/Ainda não há visualizações/);
+  const html = render([row(today,10,{page:"grok_offer"}), ...["buy_header","buy_hero","buy_any"].map(target =>
+    row(today,1,{page:"grok_offer",event:"grok_click",target}))]);
+  assert.match(html,/10%/);
+  assert.match(html,/Mapa de atenção por seção/);
+  assert.match(html,/Desempenho dos botões de compra/);
+  assert.match(html,/—/);
+  assert.doesNotMatch(html,/Infinity|NaN|20%/);
+});
+
 test("daily calendar has thirty dates and weeks contain seven closed days across month boundaries", () => {
   const { insights } = buildBehaviorInsights(today, "2026-10-01", []);
   assert.equal(insights.daily.length, 30);

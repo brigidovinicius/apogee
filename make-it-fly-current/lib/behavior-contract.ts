@@ -1,6 +1,13 @@
 // Closed vocabulary: no URLs, free text, account or session IDs.
 export const BEHAVIOR_PAGES = ["home", "radar_list", "radar_detail", "radar_saved", "radar_calendar", "radar_access", "calendars", "calendar_detail", "collections", "collection_detail", "competitions", "blog_list", "blog_article", "store", "gallery", "makeitfly", "makeitfly_application", "login", "signup", "password_recovery", "community", "privacy", "terms", "annual_offer", "annual_summary", "event_page", "member_benefits", "member_toolbox", "member_learning"] as const;
-export type BehaviorPage = typeof BEHAVIOR_PAGES[number];
+export type BehaviorPage = typeof BEHAVIOR_PAGES[number] | "grok_offer";
+export const GROK_OFFER_PATH = "/produtos/sua-equipe-de-funcionarios-ia";
+export const GROK_ZONES = ["hero", "team", "demo", "about", "contents", "offer", "faq", "footer"] as const;
+export const GROK_CTA = ["buy_header", "buy_hero", "buy_card"] as const;
+export const GROK_MODULES = ["module_agents", "module_setup", "module_examples"] as const;
+export const GROK_QUESTIONS = ["faq_delivery", "faq_cost", "faq_video", "faq_coding", "faq_membership", "faq_access"] as const;
+export const GROK_INTERACTIONS = ["buy_any", "subscriber", ...GROK_MODULES, ...GROK_QUESTIONS] as const;
+
 export const BLOG_RADAR_ARTICLES = [
   { key: "cloud_models", label: "IaaS, PaaS e SaaS", path: "/blog/como-se-diferenciam-os-modelos-de-computacao-em-nuvem-iaas-paas-e-6a925d772d69a0d0054887b3" },
   { key: "competitor_research", label: "Pesquisa de concorrentes", path: "/blog/apogee-be2499dd4578ae0f1f55b86e" },
@@ -11,6 +18,9 @@ export function blogRadarArticle(pathname: string) {
   return BLOG_RADAR_ARTICLES.find(article => article.path === path)?.key ?? null;
 }
 export const BEHAVIOR_TARGETS = {
+  grok_view: [...GROK_ZONES, ...GROK_CTA, "unavailable"],
+  grok_click: [...GROK_ZONES, ...GROK_CTA, ...GROK_INTERACTIONS],
+  grok_static: GROK_ZONES,
   page_view: ["view"], navigation: BEHAVIOR_PAGES,
   blog_radar_view: blogRadarTargets, blog_radar_click: blogRadarTargets,
   scroll_depth: ["25", "50", "75", "100"], engaged_time: ["15s", "30s", "60s"],
@@ -33,12 +43,13 @@ const routes: Record<string, BehaviorPage> = {
   "/login": "login", "/membros/entrar": "login", "/membros/cadastro": "signup",
   "/membros/esqueci-senha": "password_recovery", "/membros": "community", "/privacidade": "privacy", "/termos": "terms",
 };
-export function behaviorPage(pathname: string): BehaviorPage | null {
+export function behaviorPage(pathname: string, grokEnabled = false): BehaviorPage | null {
   // Only pathname. Never measure callbacks, reset links, profiles, invitations,
   // admin, forum content, shared bearer links or unknown paths.
   const path = pathname.replace(/\/$/, "") || "/";
   if (/^\/membros\/meu-calendario\/salvar\/radar-[A-Za-z0-9_-]{1,194}$/.test(path)) return "radar_calendar";
   if (path === "/guias/prototipo-hackathon-ia" || path === "/guias/testar-agente-ia") return "blog_article";
+  if (grokEnabled && path === GROK_OFFER_PATH) return "grok_offer";
   if (path === "/oportunidades/avisos") return null;
   if (Object.hasOwn(routes, path)) return routes[path];
   if (/^\/oportunidades\/[^/?#]+$/.test(path) || /^\/membros\/oportunidades\/[^/?#]+$/.test(path)) return "radar_detail";
@@ -51,8 +62,12 @@ export function validBehaviorEvent(value: unknown): value is BehaviorEvent {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const item = value as Record<string, unknown>;
   if (Object.keys(item).length !== 4 || Object.keys(item).some(key => !["page", "event", "target", "device"].includes(key))) return false;
-  if (!(BEHAVIOR_PAGES as readonly unknown[]).includes(item.page) || typeof item.event !== "string" || !Object.hasOwn(BEHAVIOR_TARGETS, item.event)) return false;
+  if ((item.page !== "grok_offer" && !(BEHAVIOR_PAGES as readonly unknown[]).includes(item.page)) || typeof item.event !== "string" || !Object.hasOwn(BEHAVIOR_TARGETS, item.event)) return false;
   if (typeof item.target !== "string" || !(BEHAVIOR_TARGETS[item.event as BehaviorEventName] as readonly string[]).includes(item.target) || item.device !== "mobile" && item.device !== "desktop") return false;
+  if (item.page === "grok_offer") {
+    return ["page_view", "scroll_depth", "engaged_time", "grok_view", "grok_click", "grok_static"].includes(item.event);
+  }
+  if (item.event.startsWith("grok_")) return false;
   if ((item.event === "blog_radar_view" || item.event === "blog_radar_click") && item.page !== "blog_article") return false;
   if (item.event === "form_progress" && item.page !== "makeitfly_application") return false;
   if (item.event === "section_view") {

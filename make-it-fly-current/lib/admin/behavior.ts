@@ -1,9 +1,10 @@
 import "server-only";
+import { buildGrokReport, type GrokReport } from "./grok-insights";
 import { requireAdmin } from "./access";
 import { getSql } from "@/lib/members/db";
 import { buildBehaviorInsights, type BehaviorDailyRow, type BehaviorInsights, type BehaviorSummaryRow } from "./behavior-insights";
 export type { BehaviorSummaryRow } from "./behavior-insights";
-type Overview = { state: "disabled" | "unavailable"; rows: BehaviorSummaryRow[] } | { state: "ready"; rows: BehaviorSummaryRow[]; insights: BehaviorInsights };
+type Overview = { state: "disabled" | "unavailable"; rows: BehaviorSummaryRow[] } | { state: "ready"; rows: BehaviorSummaryRow[]; insights: BehaviorInsights; grok: GrokReport | null };
 type Snapshot = { today: string; first_day: string | null; records: BehaviorDailyRow[] };
 export async function getBehaviorOverview(): Promise<Overview> {
   await requireAdmin("/admin/comportamento");
@@ -18,6 +19,9 @@ export async function getBehaviorOverview(): Promise<Overview> {
         from apogee_behavior_daily where day between reference.today - 29 and reference.today), '[]'::jsonb) as records
       from reference`;
     if (!snapshot) throw new Error("Aggregate snapshot unavailable");
-    return { state: "ready", ...buildBehaviorInsights(snapshot.today, snapshot.first_day, snapshot.records) };
+    const overview = buildBehaviorInsights(snapshot.today, snapshot.first_day, snapshot.records);
+    const grok = process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true"
+      ? buildGrokReport(snapshot.today, snapshot.records) : null;
+    return { state: "ready", ...overview, grok };
   } catch { return { state: "unavailable", rows: [] }; }
 }

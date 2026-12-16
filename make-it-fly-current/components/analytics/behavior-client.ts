@@ -48,9 +48,9 @@ export function setBehaviorChoice(value: "allow" | "deny") {
   if (value === "deny") clearBehaviorQueue();
   window.dispatchEvent(new Event(BEHAVIOR_CHOICE_EVENT));
 }
-export function trackBehavior(event: BehaviorEventName, target: string, page = typeof window === "undefined" ? null : behaviorPage(window.location.pathname)) {
+export function trackBehavior(event: BehaviorEventName, target: string, page = typeof window === "undefined" ? null : behaviorPage(window.location.pathname), device?: BehaviorEvent["device"]) {
   if (!behaviorAllowed() || !page) return;
-  const item = { page, event, target, device: behaviorDevice() };
+  const item = { page, event, target, device: device ?? behaviorDevice() };
   if (!validBehaviorEvent(item) || queue.length >= 40) return;
   queue.push(item);
   if (queue.length >= 20) void flushBehavior();

@@ -2,18 +2,16 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { behaviorPage, blogRadarArticle } from "@/lib/behavior-contract";
-import { configureBehavior, flushBehavior, getBehaviorSnapshot, setBehaviorChoice, subscribeBehavior, trackBehavior } from "./behavior-client";
+import { observeGrokOffer } from "./grok-behavior";
+import { behaviorDevice, configureBehavior, flushBehavior, getBehaviorSnapshot, setBehaviorChoice, subscribeBehavior, trackBehavior } from "./behavior-client";
 import styles from "./behavior.module.css";
 
-export function BehaviorTracker() {
+export function BehaviorTracker({ grokEnabled = false }: { grokEnabled?: boolean }) {
   const pathname = usePathname();
   const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
   const allowed = snapshot === "allow";
   const ready = snapshot !== "pending";
-  const choice = snapshot === "allow" || snapshot === "deny" ? snapshot : null;
-  const refused = snapshot === "refused";
-  const [editing, setEditing] = useState(false);
-  const page = behaviorPage(pathname);
+  const page = behaviorPage(pathname, grokEnabled);
   useEffect(() => {
     configureBehavior(true);
     return () => configureBehavior(false);
@@ -22,7 +20,9 @@ export function BehaviorTracker() {
   useEffect(() => {
     if (!page || !ready || !allowed) return;
     // One page view per navigation/effective consent change; no pre-consent events.
-    trackBehavior("page_view", "view", page);
+    const device = page === "grok_offer" ? behaviorDevice() : undefined;
+    trackBehavior("page_view", "view", page, device);
+    const stopOffer = device && observeGrokOffer(device);
     const article = blogRadarArticle(pathname);
     if (article) trackBehavior("blog_radar_view", article, page);
     let clickedRadar = false;
@@ -37,13 +37,13 @@ export function BehaviorTracker() {
       if (document.visibilityState !== "visible" || !document.hasFocus()) return;
       const previous = visibleSeconds;
       visibleSeconds += elapsed;
-      for (const milestone of [15, 30, 60]) if (previous < milestone && visibleSeconds >= milestone) trackBehavior("engaged_time", `${milestone}s`, page);
+      for (const milestone of [15, 30, 60]) if (previous < milestone && visibleSeconds >= milestone) trackBehavior("engaged_time", `${milestone}s`, page, device);
     }, 1000);
     const scroll = () => {
       const height = document.documentElement.scrollHeight - window.innerHeight;
       if (height <= 0) return;
       const depth = window.scrollY / height * 100;
-      for (const milestone of [25, 50, 75, 100]) if (depth >= milestone - 0.5 && !depths.has(milestone)) { depths.add(milestone); trackBehavior("scroll_depth", String(milestone), page); }
+      for (const milestone of [25, 50, 75, 100]) if (depth >= milestone - 0.5 && !depths.has(milestone)) { depths.add(milestone); trackBehavior("scroll_depth", String(milestone), page, device); }
     };
     const click = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
@@ -97,6 +97,7 @@ export function BehaviorTracker() {
     window.addEventListener("pagehide", hide); document.addEventListener("visibilitychange", visibility);
     scroll();
     return () => {
+      stopOffer?.();
       window.clearInterval(tick); observer?.disconnect(); updates?.disconnect();
       window.removeEventListener("scroll", scroll); document.removeEventListener("click", click); document.removeEventListener("submit", submit, true);
       if (article) document.removeEventListener("auxclick", auxClick);
@@ -105,13 +106,24 @@ export function BehaviorTracker() {
     };
   }, [pathname, page, ready, allowed]);
 
-  if (!ready || !page) return null;
+  return page && page !== "grok_offer" ? <BehaviorPreferences /> : null;
+}
+
+// The offer places the same preference in the reading flow, below the purchase button.
+export function BehaviorPreferences({ course = false }: { course?: boolean }) {
+  const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
+  const choice = snapshot === "allow" || snapshot === "deny" ? snapshot : null;
+  const refused = snapshot === "refused";
+  const [editing, setEditing] = useState(false);
+  if (snapshot === "pending") return null;
   const choose = (value: "allow" | "deny") => { setBehaviorChoice(value); setEditing(false); };
   if (refused) return <span className={styles.status}>Medição de uso desativada pelo navegador</span>;
   if (choice && !editing) return <button type="button" className={styles.settings} onClick={() => setEditing(true)}>Preferências de medição</button>;
   return <aside className={styles.panel} aria-label="Preferências de medição de uso">
     <strong>Podemos medir o uso do site?</strong>
-    <p>Contamos páginas, cliques e etapas para melhorar a experiência. Sem identificar você nem registrar o que digita. Sua escolha pode ser alterada aqui.</p>
+    <p>{course
+      ? "A Apogee soma visualizações, cliques, rolagem e tempo de leitura. Não gravamos sua tela nem o que você digita. Você pode mudar de ideia aqui."
+      : "Contamos páginas, cliques e etapas para melhorar a experiência. Sem identificar você nem registrar o que digita. Sua escolha pode ser alterada aqui."}</p>
     <div><button type="button" onClick={() => choose("deny")}>Recusar</button><button type="button" onClick={() => choose("allow")}>Permitir medição</button></div>
   </aside>;
 }

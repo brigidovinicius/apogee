@@ -25,7 +25,7 @@ export default function Pricing({ label, title, features, price, children }: Pri
               <p>Pagamento único pela Stripe, sem renovação automática.</p>
             </div>
             <div>
-              <p className={styles.price}>{price}</p>
+              <p className={styles.price} data-grok-price>{price}</p>
               <p>Pix ou cartão</p>
             </div>
             {children}
