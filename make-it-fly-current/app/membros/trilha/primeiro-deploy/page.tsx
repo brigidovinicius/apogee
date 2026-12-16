@@ -1,4 +1,4 @@
-import { educationTracks } from "@/lib/deliverables/education-tracks";
+import { implementationChapterHref } from "@/lib/deliverables/education-tracks";
 import { notFound } from "next/navigation";
 import { FirstDeployMaterial } from "@/components/community/first-deploy/material";
 import { LockedMemberArea } from "@/components/members/locked-member-area";
@@ -21,7 +21,7 @@ export default async function MemberFirstDeployPage() {
   if (!activity) notFound();
 
   return <MemberWorkspace member={member} current="implementacao">
-    <FirstDeployMaterial backHref={`${educationTracks.implementacao.href}#atividade-${activity.id}`} showCompletionLink>
+    <FirstDeployMaterial backHref={`${implementationChapterHref(1)}#atividade-${activity.id}`} showCompletionLink>
       <p>Depois dos três módulos, confira se a primeira tarefa funciona no endereço publicado como você definiu no PRD e marque a atividade como concluída.</p>
       <FirstDeployProgress completed={activity.completed} />
     </FirstDeployMaterial>

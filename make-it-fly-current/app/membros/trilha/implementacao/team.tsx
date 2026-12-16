@@ -3,7 +3,7 @@ import "server-only";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { AI_TEAM_SLUG } from "@/content/products";
 import type { Lesson } from "@/lib/courses/catalog";
-import { educationTracks } from "@/lib/deliverables/education-tracks";
+import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
 import { CoursePlayer } from "../../cursos/[slug]/player";
 import { Completion, CopyPrompt, PracticePicker, ReviewChecklist } from "./actions";
 import { Simulation } from "./simulation";
@@ -14,7 +14,7 @@ import { boss, contextLinks, managers, milestones, modules, resources, studies, 
 import styles from "./team.module.css";
 
 const path = educationTracks.implementacao.href;
-const chapter = path + "#capitulo-2";
+const chapter = implementationChapterHref(2);
 const href = (id: string) => path + "?modulo=" + id + "#modulo";
 
 function References({ title, links }: { title: string; links: string[][] }) {
@@ -173,7 +173,7 @@ export function TeamCourse({ index, memberId, videos }: { index: number; memberI
   const labels = ["Visão geral", "Configuração", "Agentes"];
   return <article className={styles.course} id="modulo" tabIndex={-1}>
     <div className={styles.top}>
-      <a href={chapter} className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Trilha</a>
+      <a href={chapter} className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Capítulo 2</a>
       <nav className={styles.directory} aria-label="Módulos do curso">
         {modules.map((item, i) => <a key={item.id} href={href(item.id)} aria-current={index === i ? "page" : undefined}>
           {labels[i]}<Completion storageKey={progress(item.id)} badge />

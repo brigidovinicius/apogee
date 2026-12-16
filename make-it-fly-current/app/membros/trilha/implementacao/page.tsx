@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
 import { LockedMemberArea } from "@/components/members/locked-member-area";
 import { MemberWorkspace } from "@/components/members/member-workspace";
-import { educationTracks } from "@/lib/deliverables/education-tracks";
+import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
 import { firstDeployActivity } from "@/lib/deliverables/first-deploy-activity";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
 import { invoicePublished } from "@/lib/deliverables/invoice-package";
@@ -12,6 +12,7 @@ import { library } from "@/lib/courses/library";
 import { inTeamTrack } from "@/lib/courses/catalog";
 import { TeamCourse } from "./team";
 import { modules } from "./program";
+import { LegacyTrackLink } from "../legacy-track-link";
 import { TrackHeader } from "../track-header";
 import styles from "../tracks.module.css";
 
@@ -45,9 +46,8 @@ const guideModules = [
 ];
 
 type AdditionalChapter = {
-  number: number;
+  number: 2 | 3;
   title: string;
-  shortTitle: string;
   modules: { id: string; title?: string }[];
 };
 
@@ -55,13 +55,11 @@ const additionalChapters: AdditionalChapter[] = [
   {
     number: 2,
     title: "Crie sua equipe de funcionários IA",
-    shortTitle: "Equipe",
     modules,
   },
   {
     number: 3,
     title: "Gerar NF com IA",
-    shortTitle: "Nota fiscal",
     modules: [{ id: "nota-fiscal", title: "Nota fiscal de serviço" }],
   },
 ];
@@ -106,68 +104,83 @@ function ModuleList({ chapter, items, completed = false }: {
   );
 }
 
-function Chapters({ activity, hasInvoice }: {
-  activity: Awaited<ReturnType<typeof firstDeployActivity>>["activity"];
-  hasInvoice: boolean;
-}) {
+type Activity = Awaited<ReturnType<typeof firstDeployActivity>>["activity"];
+
+const project = { number: 1, title: FIRST_DEPLOY_GUIDE.chapterTitle } as const;
+const chapters = [project, ...additionalChapters];
+
+function ChapterIndex({ activity }: { activity: Activity }) {
+  return (
+    <nav className={styles.chapters} aria-label="Capítulos da trilha">
+      <LegacyTrackLink implementation />
+      {chapters.map(chapter => (
+        <Link key={chapter.number} href={implementationChapterHref(chapter.number)} prefetch={false}>
+          <h2><span>Capítulo {chapter.number}</span> {chapter.title}</h2>
+          {chapter.number === 1 && activity?.completed && (
+            <span className={styles.completed}><CircleCheck size={18} aria-hidden="true" /> Atividade concluída</span>
+          )}
+          <ArrowRight size={22} aria-hidden="true" />
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function ProjectChapter({ activity }: { activity: Activity }) {
   const useGuideTitle = activity && [
     FIRST_DEPLOY_GUIDE.activityTitle,
     "3. Confira e decida o próximo passo",
   ].includes(activity.name);
 
   return (
-    <>
-      <nav className={styles.chapters} aria-label="Capítulos da trilha">
-        <a href="#capitulo-1"><span className="sr-only">Capítulo </span>1 · Projeto</a>
-        {additionalChapters.map(chapter => (
-          <a key={chapter.number} href={`#capitulo-${chapter.number}`}>
-            <span className="sr-only">Capítulo </span>{chapter.number} · {chapter.shortTitle}
-          </a>
-        ))}
-      </nav>
-      <article className={styles.chapter} id="capitulo-1">
-        <h2 id={activity ? `atividade-${activity.id}` : undefined}>Capítulo 1 · {FIRST_DEPLOY_GUIDE.chapterTitle}</h2>
-        {activity ? <>
-          <p>{useGuideTitle ? FIRST_DEPLOY_GUIDE.title : activity.name}</p>
-          {activity.completed && <p className={styles.completed}><CircleCheck size={18} aria-hidden="true" /> Atividade concluída.</p>}
-          <ModuleList chapter={1} items={guideModules} completed={activity.completed} />
-        </> : <p>Nenhuma atividade disponível neste capítulo.</p>}
-      </article>
-      {additionalChapters.map(chapter => (
-        <article key={chapter.number} className={styles.chapter} id={`capitulo-${chapter.number}`}>
-          <h2>Capítulo {chapter.number} · {chapter.title}</h2>
-          <ModuleList chapter={chapter.number} items={chapter.modules.map((item): ModuleRow => {
-            if (item.id === "nota-fiscal" && hasInvoice) {
-              return {
-                title: item.title,
-                description: "Assista à aula ou siga o guia escrito. Consulte os recursos enquanto realiza a tarefa.",
-                href: invoiceHref,
-                action: "Acessar aula",
-                target: "_top",
-              };
-            }
-            return {
-              title: item.title,
-              description: modules.find(module => module.id === item.id)?.description ?? "Conteúdo pendente",
-              href: `${track.href}?modulo=${item.id}#modulo`,
-              action: "Abrir módulo",
-            };
-          })} />
-        </article>
-      ))}
-    </>
+    <article className={styles.chapter} id="capitulo-1">
+      <h2 id={activity ? `atividade-${activity.id}` : undefined}>Capítulo 1 · {project.title}</h2>
+      {activity ? <>
+        <p>{useGuideTitle ? FIRST_DEPLOY_GUIDE.title : activity.name}</p>
+        {activity.completed && <p className={styles.completed}><CircleCheck size={18} aria-hidden="true" /> Atividade concluída.</p>}
+        <ModuleList chapter={1} items={guideModules} completed={activity.completed} />
+      </> : <p>Nenhuma atividade disponível neste capítulo.</p>}
+    </article>
   );
 }
 
-type PageProps = { searchParams: Promise<{ modulo?: string | string[] }> };
+function ChapterModules({ chapter, hasInvoice }: { chapter: AdditionalChapter; hasInvoice: boolean }) {
+  const items = chapter.modules.map((item): ModuleRow => {
+    if (item.id === "nota-fiscal" && hasInvoice) {
+      return {
+        title: item.title,
+        description: "Assista à aula ou siga o guia escrito. Consulte os recursos enquanto realiza a tarefa.",
+        href: invoiceHref,
+        action: "Acessar aula",
+        target: "_top",
+      };
+    }
+    return {
+      title: item.title,
+      description: modules.find(module => module.id === item.id)?.description ?? "Conteúdo pendente",
+      href: `${track.href}?modulo=${item.id}#modulo`,
+      action: "Abrir módulo",
+    };
+  });
+
+  return (
+    <article className={styles.chapter} id={`capitulo-${chapter.number}`}>
+      <h2>Capítulo {chapter.number} · {chapter.title}</h2>
+      <ModuleList chapter={chapter.number} items={items} />
+    </article>
+  );
+}
+
+type PageProps = { searchParams: Promise<{ capitulo?: string | string[]; modulo?: string | string[] }> };
 
 export default async function ImplementationPage({ searchParams }: PageProps) {
   const { member, access, activity } = await firstDeployActivity(track.href);
-  const { modulo: id } = await searchParams;
+  const { capitulo, modulo: id } = await searchParams;
+  const selected = id === undefined ? chapters.find(c => String(c.number) === capitulo) : undefined;
   const chapter = additionalChapters.find(chapter => chapter.modules.some(item => item.id === id));
   const index = chapter?.modules.findIndex(item => item.id === id) ?? -1;
   const item = chapter?.modules[index];
-  const hasInvoice = access.allowed && (!item || item.id === "nota-fiscal") && await invoicePublished();
+  const hasInvoice = access.allowed && (selected?.number === 3 || item?.id === "nota-fiscal") && await invoicePublished();
   if (item?.id === "nota-fiscal" && hasInvoice) redirect(invoiceHref);
 
   const teamIndex = access.allowed ? modules.findIndex(module => module.id === id) : -1;
@@ -178,7 +191,7 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
 
   return (
     <MemberWorkspace member={member} current="implementacao">
-      <TrackHeader track="implementacao" />
+      <TrackHeader track="implementacao" backToChapters={access.allowed && !!selected} />
       {!access.allowed ? <LockedMemberArea kind="trilha" next={track.href} /> : teamIndex >= 0 ? (
         <TeamCourse index={teamIndex} memberId={member.id} videos={videos} />
       ) : chapter && item ? (
@@ -187,12 +200,13 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
           <h3>{item.title ?? `Módulo ${index + 1}`}</h3>
           <p className={styles.availability}>Conteúdo pendente</p>
           <p>O material deste módulo aparecerá aqui assim que for publicado.</p>
-          {/* Native navigation prevents the router from appending a second fragment to a bookmarked chapter. */}
-          <a href={`${track.href}#capitulo-${chapter.number}`} data-ap-button="secondary">
+          <a href={implementationChapterHref(chapter.number)} data-ap-button="secondary">
             <ArrowLeft size={17} aria-hidden="true" /> Voltar ao capítulo {chapter.number}
           </a>
         </article>
-      ) : <Chapters activity={activity} hasInvoice={hasInvoice} />}
+      ) : selected && selected.number !== 1 ? (
+        <ChapterModules chapter={selected} hasInvoice={hasInvoice} />
+      ) : selected ? <ProjectChapter activity={activity} /> : <ChapterIndex activity={activity} />}
     </MemberWorkspace>
   );
 }

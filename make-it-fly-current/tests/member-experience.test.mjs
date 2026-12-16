@@ -28,13 +28,19 @@ test("every exclusive preview is inert, decorative and contains no real action o
 const education = "/membros/trilha";
 const learning = education + "/aprendizagem";
 const implementation = education + "/implementacao";
-const implementationProps = modulo => ({ searchParams: Promise.resolve({ modulo }) });
+const implementationProps = (modulo, capitulo) => ({ searchParams: Promise.resolve({ modulo, capitulo }) });
 
 test("saved education fragments point only to their canonical track", () => {
   const { legacyTrackDestination } = opportunityLoader()("lib/deliverables/education-tracks.ts");
   assert.equal(legacyTrackDestination("#aprendizagem"), learning);
   assert.equal(legacyTrackDestination("#implementacao"), implementation);
-  assert.equal(legacyTrackDestination("#atividade-conferir-resultado"), implementation + "#atividade-conferir-resultado");
+  assert.equal(legacyTrackDestination("#atividade-conferir-resultado"), implementation + "?capitulo=1#atividade-conferir-resultado");
+  for (const number of [1, 2, 3]) {
+    assert.equal(legacyTrackDestination("#capitulo-" + number, true), implementation + "?capitulo=" + number);
+  }
+  for (const hash of ["#capitulo-4", "#capitulo-1?modulo=x", "#aprendizagem", "#implementacao", "#modulo"]) {
+    assert.equal(legacyTrackDestination(hash, true), null);
+  }
   for (const hash of ["", "#experiencia", "#atividade-", "#atividade-../guia", "#atividade-a?token=private", "#https://example.org"]) {
     assert.equal(legacyTrackDestination(hash), null);
   }
@@ -64,7 +70,7 @@ test("education links to two independent pages and learning never fetches the im
   assert.doesNotMatch(html, /implementa|primeiro-deploy|Infraestrutura web|PRD|Capítulo|Atividade concluída/i);
 });
 
-test("only the implementation page renders published modules and chapter progress", async () => {
+test("implementation lists only chapters, each chapter opens its own modules and retains progress", async () => {
   let activity;
   const ImplementationPage = opportunityLoader({ ...uiMocks,
     "next/link": { __esModule: true, default: props => {
@@ -80,7 +86,8 @@ test("only the implementation page renders published modules and chapter progres
       return children;
     } },
   })("app/membros/trilha/implementacao/page.tsx").default;
-  const html = renderToStaticMarkup(await ImplementationPage(implementationProps()));
+  const chapterView = async number => renderToStaticMarkup(await ImplementationPage(implementationProps(undefined, number)));
+  const html = await chapterView("1");
   assert.match(html, /Nenhuma atividade disponível/);
   assert.doesNotMatch(html, /primeiro-deploy|Atividade concluída|Caixa de PRD|Conhecer a assinatura anual/);
   activity = { id: "ab4bc7a8-e19f-45bf-9848-bdf3b909cf09", name: "3. Confira e decida o próximo passo", completed: true };
@@ -88,17 +95,32 @@ test("only the implementation page renders published modules and chapter progres
   assert.match(published, /<h1[^>]*>Trilha de Implementação<\/h1>/);
   assert.match(published, /data-ap-art="implementacao"/);
   assert.doesNotMatch(published, /Aprendizagem|aulas publicadas|Confira e decida o próximo passo|Conhecer a assinatura anual/i);
-  const chapters = [...published.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]);
-  assert.equal(chapters.length, 3);
-  const [project, team, invoice] = chapters;
+  assert.match(published, /aria-label="Capítulos da trilha"/);
+  assert.match(published, /Atividade concluída/);
+  assert.doesNotMatch(published, /<article|<ol|Módulo|Conteúdo pendente|primeiro-deploy|nota-fiscal|equipe-1|Revisar o guia|Do primeiro prompt/);
+  const titles = ["Iniciar Projeto com IA", "Crie sua equipe de funcionários IA", "Gerar NF com IA"];
+  const views = [];
+  for (const [i, title] of titles.entries()) {
+    const number = String(i + 1);
+    assert.ok(published.includes('href="' + implementation + '?capitulo=' + number + '"'));
+    assert.ok(published.includes("Capítulo " + number + "</span> " + title));
+    const body = await chapterView(number);
+    assert.equal((body.match(/<article/g) ?? []).length, 1);
+    assert.equal((body.match(/<ol/g) ?? []).length, 1);
+    assert.ok(body.includes('id="capitulo-' + number + '"'));
+    assert.ok(body.includes('aria-label="Módulos do capítulo ' + number + '"'));
+    assert.ok(body.includes('href="' + implementation + '"'));
+    assert.match(body, /Todos os capítulos/);
+    assert.doesNotMatch(body, /Capítulos da trilha/);
+    views.push(body);
+  }
+  for (const value of ["", "0", "4", "01", ["1", "2"]]) {
+    assert.equal(await chapterView(value), published);
+  }
+  const [project, team, invoice] = views;
   assert.match(project, /<h2[^>]*>Capítulo 1 · Iniciar Projeto com IA<\/h2>/);
   assert.match(team, /<h2>Capítulo 2 · Crie sua equipe de funcionários IA<\/h2>/);
   assert.match(invoice, /<h2>Capítulo 3 · Gerar NF com IA<\/h2>/);
-  assert.doesNotMatch(published, /Capítulos ainda não publicados/);
-  for (const number of [1, 2, 3]) {
-    assert.ok(published.includes(`href="#capitulo-${number}"`));
-    assert.ok(published.includes(`id="capitulo-${number}"`));
-  }
   assert.doesNotMatch(team + invoice, /primeiro-deploy|Atividade concluída|Revisar o guia|<form|<button/);
   for (const [chapter, body, ids] of [[2, team, ["equipe-1", "equipe-2", "equipe-3"]], [3, invoice, ["nota-fiscal"]]]) {
     const items = [...body.matchAll(/<li>(.*?)<\/li>/g)].map(match => match[1]);
@@ -115,11 +137,11 @@ test("only the implementation page renders published modules and chapter progres
         assert.match(moduleView, /Concluir módulo/);
         assert.match(moduleView, /Copiar prompt/);
         assert.doesNotMatch(moduleView, /Conteúdo pendente|<iframe|<video|primeiro-deploy/);
-        assert.ok(moduleView.includes(`href="${implementation}#capitulo-2"`));
+        assert.ok(moduleView.includes(`href="${implementation}?capitulo=2"`));
         continue;
       }
       assert.ok(moduleView.includes(`<h3>${title}</h3>`));
-      assert.ok(moduleView.includes(`href="${implementation}#capitulo-${chapter}"`));
+      assert.ok(moduleView.includes(`href="${implementation}?capitulo=${chapter}"`));
       assert.match(moduleView, /Conteúdo pendente/);
       assert.doesNotMatch(moduleView, /primeiro-deploy|Atividade concluída|<button|<form|<iframe|Abrir módulo|Aprendizagem/);
     }
@@ -135,12 +157,12 @@ test("only the implementation page renders published modules and chapter progres
     const target = education + "/primeiro-deploy" + ["", "#infraestrutura", "#valide-entrega"][index];
     assert.deepEqual([...row.matchAll(/href="([^"]+)"/g)].map(link => link[1]), [target]);
   }
-  assert.ok(published.includes('id="atividade-' + activity.id + '"'));
+  assert.ok(project.includes('id="atividade-' + activity.id + '"'));
   assert.match(project, /Do primeiro prompt ao primeiro deploy/);
   assert.match(project, /Atividade concluída/);
   assert.match(project, /Revisar o guia/);
   activity = { ...activity, name: "Outro título editorial", completed: false };
-  const revised = renderToStaticMarkup(await ImplementationPage(implementationProps()));
+  const revised = await chapterView("1");
   assert.match(revised, /Outro título editorial/);
   assert.match(revised, /Criar meu PRD/);
   assert.doesNotMatch(revised, /Atividade concluída|Revisar o guia/);
@@ -159,15 +181,19 @@ test("only the approved invoice changes chapter 3 and its saved module URL", asy
   });
   const page = load("app/membros/trilha/implementacao/page.tsx").default;
   const view = async id => renderToStaticMarkup(await page(implementationProps(id)));
-  const before = await view();
+  const chapterView = async number => renderToStaticMarkup(await page(implementationProps(undefined, number)));
+  const index = await view();
+  await chapterView("1");
+  await chapterView("2");
+  assert.equal(reads, 0);
+  const before = await chapterView("3");
   assert.ok(!before.includes(href));
   published = true;
-  const after = await view();
-  const chapters = html => html.split('<article class="chapter" id="capitulo-3">');
-  assert.equal(chapters(before)[0], chapters(after)[0]);
-  assert.ok(chapters(after)[1].includes('href="' + href + '" target="_top"'));
-  assert.match(chapters(after)[1], /Acessar aula/);
-  assert.doesNotMatch(chapters(after)[1], /Conteúdo pendente|Abrir módulo/);
+  assert.equal(await view(), index);
+  const after = await chapterView("3");
+  assert.ok(after.includes('href="' + href + '" target="_top"'));
+  assert.match(after, /Acessar aula/);
+  assert.doesNotMatch(after, /Conteúdo pendente|Abrir módulo/);
   await assert.rejects(view("nota-fiscal"), { message: "REDIRECT " + href });
   const currentReads = reads;
   for (const team of ["equipe-1", "equipe-2", "equipe-3"]) {
@@ -181,10 +207,15 @@ test("only the approved invoice changes chapter 3 and its saved module URL", asy
     assert.match(html, /data-locked-preview="trilha"/);
     assert.doesNotMatch(html, /nota-fiscal|Acessar aula|PRIVATE_ACTIVITY|Grok Bot|Copiar prompt|Big Boss|Anthropic/);
   }
+  for (const number of ["1", "2", "3"]) {
+    const locked = await chapterView(number);
+    assert.match(locked, /data-locked-preview="trilha"/);
+    assert.doesNotMatch(locked, /PRIVATE_ACTIVITY|Acessar aula|Capítulo [123]|Abrir módulo|Copiar prompt/);
+  }
   assert.equal(reads, currentReads);
   allowed = true;
   published = false;
-  assert.equal(await view(), before);
+  assert.equal(await chapterView("3"), before);
   assert.match(await view("nota-fiscal"), /Conteúdo pendente/);
 });
 
@@ -215,7 +246,7 @@ test("the track and direct guide URL check annual rights before fetching activit
   const directory = load("app/membros/trilha/page.tsx").default;
   const learningPage = load("app/membros/trilha/aprendizagem/page.tsx").default;
   const ImplementationPage = load("app/membros/trilha/implementacao/page.tsx").default;
-  const trackPage = () => ImplementationPage(implementationProps());
+  const trackPage = () => ImplementationPage(implementationProps(undefined, "1"));
   const guidePage = load("app/membros/trilha/primeiro-deploy/page.tsx").default;
   const pending = () => ImplementationPage(implementationProps("nota-fiscal"));
   const pages = [[directory, education], [learningPage, learning], [trackPage, implementation], [pending, implementation], [guidePage, guide]];
