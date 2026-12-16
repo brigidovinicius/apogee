@@ -26,6 +26,7 @@ export function GrokInsights({ periods }: { periods: GrokReport }) {
   const views = data["page_view/view"] ?? 0;
   const clicks = (target: string) => data["grok_click/" + target] ?? 0;
   const seen = (target: string) => data["grok_view/" + target] ?? 0;
+  const positions = GROK_CTA.filter(key => key === "buy_card" || seen(key) || clicks(key));
   const ranked = (keys: readonly string[]) => <ul className={styles.ranking}>
     {[...keys].sort((a,b) => clicks(b) - clicks(a)).map(key => <li key={key}>
       <span>{grokLabels[key]}</span><strong>{number.format(clicks(key))}</strong>
@@ -35,7 +36,7 @@ export function GrokInsights({ periods }: { periods: GrokReport }) {
     <div className={shared.surface}>
       <div className={shared.heading}>
         <div><h2 id="grok-title">Treinamento Grok Bot</h2>
-          <p>Página de vendas · Hoje entra na contagem até o momento da consulta.</p>
+          <p>Somente a página de vendas do Grok Bot. O dia de hoje inclui dados até o momento da consulta.</p>
         </div>
       </div>
       <div className={styles.filters}>
@@ -73,11 +74,12 @@ export function GrokInsights({ periods }: { periods: GrokReport }) {
             <p className={shared.note}>“Ações” indica uso de links, botões ou listas. “Fora” indica toques em áreas sem ação. Verifique se algum elemento parece clicável.</p>
           </div>
           <div>
-            <h3>Botões de compra</h3>
-            <p className={shared.note}>Compare os cliques com as exibições de cada botão. Uma mesma página pode exibir os três.</p>
+            <h3>Botão de compra</h3>
+            <p className={shared.note}>O botão fica no card de preço, no fim da página.
+              {positions.length > 1 && " Topo e abertura aparecem apenas no histórico da versão anterior."}</p>
             <table className={styles.map} aria-label="Desempenho dos botões de compra">
               <thead><tr><th scope="col">Posição</th><th scope="col">Exibições</th><th scope="col">Cliques</th><th scope="col">Taxa</th></tr></thead>
-              <tbody>{GROK_CTA.map(key => <tr key={key}>
+              <tbody>{positions.map(key => <tr key={key}>
                 <th scope="row">{grokLabels[key]}</th><td>{number.format(seen(key))}</td>
                 <td>{number.format(clicks(key))}</td><HeatCell count={clicks(key)} base={seen(key)} />
               </tr>)}</tbody>

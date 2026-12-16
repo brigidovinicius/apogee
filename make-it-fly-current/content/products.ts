@@ -26,7 +26,7 @@ export type Product = {
   action: string;
   checkoutLabel?: string;
   facts: {
-    icon: "layers" | "level" | "monitor" | "payment" | "book" | "clock";
+    icon: "layers" | "level" | "monitor" | "payment" | "book" | "clock" | "text";
     label: string;
     value: string;
   }[];
@@ -103,7 +103,7 @@ const aiTeam: Product = {
     { icon: "layers", label: "Programa", value: "3 módulos" },
     { icon: "book", label: "Exercícios", value: "40 práticas" },
     { icon: "level", label: "Exemplos", value: "27 agentes" },
-    { icon: "payment", label: "Compra única", value: (AI_TEAM_PRICE_CENTS / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) },
+    { icon: "text", label: "Formato", value: "Em texto" },
   ],
   about: {
     label: "Sobre o curso",

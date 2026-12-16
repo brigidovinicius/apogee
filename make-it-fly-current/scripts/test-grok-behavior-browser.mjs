@@ -165,14 +165,24 @@ try {
   await p.context().addCookies([{ name: "synthetic", value: "private", url: site }]);
   await loadPage(p);
   const buy = p.locator("a[data-ap-button=checkout]");
-  assert.equal(await buy.count(), 3);
+  assert.equal(await buy.count(), 1);
+  assert.equal(await p.locator("main > section:last-child#oferta a[data-ap-button=checkout]").count(), 1);
+  assert.equal(await p.locator("#duvidas + #oferta [data-grok-price]").count(), 1);
+  assert.equal(await buy.getAttribute("href"), link);
+  assert.equal((await p.locator("body").innerText()).match(/R\$\s*97,00/g)?.length, 1);
   await p.getByRole("button", { name: "Recusar" }).waitFor();
   for (const width of [320,390,768,1440]) {
     await p.setViewportSize({ width, height: 844 });
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const [b, c] = await Promise.all([buy.nth(1).boundingBox(), p.locator("[data-measurement-choice]").boundingBox()]);
-    assert(b.height >= 44 && b.y + b.height < c.y);
-    if (width === 390 || width === 1440) await p.screenshot({ path: path.join(output,"consent-" + width + ".png") });
+    await p.emulateMedia({ colorScheme: width === 320 || width === 768 ? "dark" : "light" });
+    const [b, c, faq] = await Promise.all([buy.boundingBox(), p.locator("[data-measurement-choice]").boundingBox(), p.locator("#duvidas").boundingBox()]);
+    assert(b.height >= 44 && b.y > faq.y + faq.height && c.y < faq.y);
+    assert(b.x >= 0 && b.x + b.width <= width + 1);
+    if (width === 390 || width === 1440) {
+      await p.screenshot({ path: path.join(output,"consent-" + width + ".png") });
+      await p.locator("#oferta").screenshot({ path: path.join(output,"offer-" + width + ".png"), animations: "disabled" });
+      await p.evaluate(() => scrollTo({top:0, behavior:"instant"}));
+    }
   }
   await press(p,"Recusar");
   await p.locator("#conteudo summary").first().click();
@@ -182,11 +192,11 @@ try {
   await press(p,pref);
   await press(p,"Permitir medição");
   await p.evaluate(() => scrollTo({top:0, behavior:"instant"}));
-  await until(() => count("grok_view","buy_header") > 0, "First permitted batch");
+  await until(() => count("grok_view","hero") > 0, "First permitted batch");
   assert.equal(count("page_view","view"),1);
   assert.equal(count("grok_click","module_agents"),0);
-  assert.equal(count("grok_view","buy_header"),1);
-  assert.equal(count("grok_view","buy_hero"),1);
+  assert.equal(count("grok_view","buy_header"),0);
+  assert.equal(count("grok_view","buy_hero"),0);
   await p.locator("h1").click();
   await p.locator("#equipe button").first().click();
   await p.locator("#equipe button[aria-pressed]").nth(1).click();
@@ -202,9 +212,9 @@ try {
   await wait(200);
   await p.locator("[data-grok-price]").scrollIntoViewIfNeeded();
   await wait(180);
-  await buy.last().scrollIntoViewIfNeeded();
+  await buy.scrollIntoViewIfNeeded();
   await wait(160);
-  await buy.last().click();
+  await buy.click();
   await p.waitForURL(link);
   // After a redirect Chrome may hide a keepalive response. Verify the committed row.
   await until(async () => {
@@ -257,6 +267,8 @@ try {
   const panel = admin.locator("#grok-bot");
   await panel.waitFor();
   assert.equal(await panel.locator("dd").first().innerText(),"2");
+  assert.equal(await panel.locator("table[aria-label='Desempenho dos botões de compra'] tbody tr").count(), 1);
+  assert.equal(await admin.getByText("Visualizações do site", { exact: true }).count(), 1);
   await press(panel,"Celular");
   assert.equal(await panel.locator("dd").first().innerText(),"1");
   assert.equal(await panel.locator("dd").last().innerText(),"100%");
@@ -267,27 +279,29 @@ try {
   await other.setViewportSize({width:1440,height:890});
   await loadPage(other);
   await press(other,"Permitir medição");
-  for (const [i, key] of ["buy_header","buy_hero"].entries()) {
-    if (i > 0) await loadPage(other);
-    await other.locator("a[data-ap-button=checkout]").nth(i).click();
-    await other.waitForURL(link);
-    await until(async () => {
-      const [row] = await sql`select count from apogee_behavior_daily where page='grok_offer' and target=${key} and event='grok_click' and device='desktop'`;
-      return count("grok_click",key) === 1 && Number(row?.count) === 1;
-    }, key);
-    assert.equal(count("grok_click",key),1);
-  }
-  assert.equal(count("grok_click","buy_any"),3);
-  assert.equal(history.length,3);
+  const finalButton = other.locator("a[data-ap-button=checkout]");
+  assert.equal(await finalButton.count(), 1);
+  await other.locator("#duvidas summary").last().focus();
+  await other.keyboard.press("Tab");
+  assert(await finalButton.evaluate(el => document.activeElement === el && getComputedStyle(el).outlineStyle !== "none"));
+  await other.keyboard.press("Enter");
+  await other.waitForURL(link);
+  await until(async () => {
+    const [row] = await sql`select count from apogee_behavior_daily where page='grok_offer' and target='buy_card' and event='grok_click' and device='desktop'`;
+    return count("grok_click","buy_card") === 2 && Number(row?.count) === 1;
+  }, "Desktop card checkout");
+  assert(!events().some(e => ["buy_header", "buy_hero"].includes(e.target)));
+  assert.equal(count("grok_click","buy_any"),2);
+  assert.equal(history.length,2);
   assert(sent.every(request => !request.headers.cookie && !request.headers.referer));
   await loadPage(other);
   await other.locator("[data-grok-subscriber]").click();
   await until(() => count("grok_click","subscriber") > 0, "Annual access");
   assert.equal(count("grok_click","subscriber"),1);
-  assert.equal(count("grok_click","buy_any"),3);
+  assert.equal(count("grok_click","buy_any"),2);
   await other.context().close();
   const afterCheckout = sent.length;
-  console.log("PASS all checkout positions and separate subscriber link");
+  console.log("PASS final checkout only, desktop keyboard, no retired events and separate subscriber link");
   // Replace only this temporary database with a deterministic example for visual review.
   await sql`delete from apogee_behavior_daily`;
   await admin.reload({ waitUntil:"networkidle" });

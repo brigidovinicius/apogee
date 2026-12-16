@@ -39,6 +39,10 @@ test("Grok panel uses page-level clicks for the headline, and no fabricated rate
   assert.match(html,/10%/);
   assert.match(html,/Mapa de atenção por seção/);
   assert.match(html,/Desempenho dos botões de compra/);
+  assert.match(html,/histórico da versão anterior/);
+  const current = render([row(today,5,{page:"grok_offer"}), row(today,2200,{page:"home"})]);
+  assert.match(current, /<dd>5<\/dd>/);
+  assert.doesNotMatch(current, /2[.]?200|versão anterior|>Topo</);
   assert.match(html,/—/);
   assert.doesNotMatch(html,/Infinity|NaN|20%/);
 });

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown, ArrowUpRight, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock,
-  CreditCard, Layers, MonitorPlay, Plus,
+  CreditCard, FileText, Layers, MonitorPlay, Plus,
 } from "lucide-react";
 import { AI_TEAM_SLUG, productTitle, type Product, type ProductTitle } from "@/content/products";
 import { BehaviorPreferences } from "@/components/analytics/BehaviorTracker";
@@ -13,7 +13,7 @@ import styles from "./product.module.css";
 
 const icons = {
   monitor: MonitorPlay, layers: Layers, level: ChartNoAxesColumnIncreasing,
-  payment: CreditCard, book: BookOpen, clock: Clock,
+  payment: CreditCard, book: BookOpen, clock: Clock, text: FileText,
 };
 
 function Title({ text, emphasis }: ProductTitle) {
@@ -36,6 +36,15 @@ function PurchaseLink({ product, compact = false }: { product: Product; compact?
   );
 }
 
+function CourseAccess() {
+  return (
+    <p className={styles.terms}>
+      Já é assinante anual da Apogee?{" "}
+      <a href="/membros/trilha/implementacao?capitulo=2" data-grok-subscriber>Acesse o curso incluído no seu plano.</a>
+    </p>
+  );
+}
+
 function Offer({ product }: { product: Product }) {
   const { checkout, includes, announcedPriceInCents } = product.offer;
   const amount = checkout?.priceInCents ?? announcedPriceInCents;
@@ -45,6 +54,7 @@ function Offer({ product }: { product: Product }) {
       <Pricing label={product.subject} title={<Title {...product.title} />}
         features={includes} price={money(checkout.priceInCents)}>
         <PurchaseLink product={product} />
+        <CourseAccess />
       </Pricing>
     );
   }
@@ -71,6 +81,7 @@ function Offer({ product }: { product: Product }) {
             <p><strong>{product.offer.interestTitle}</strong></p>
             <p>{product.offer.interestText}</p>
             <small><a href={`mailto:${email}`}>{email}</a></small>
+            {product.slug === AI_TEAM_SLUG && <CourseAccess />}
           </>}
         </div>
       </div>
@@ -83,7 +94,6 @@ export function ProductSalesPage({ product }: { product: Product }) {
   const botTheme = product.theme === "bot";
   const demo = botTheme && product.demo?.team.length ? product.demo : null;
   const isCourse = product.slug === AI_TEAM_SLUG;
-  const price = product.offer.checkout?.priceInCents ?? product.offer.announcedPriceInCents;
   const aboutCopy = (
     <div>
       <p className={styles.copy}>{about.text}</p>
@@ -102,7 +112,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
           <a href="#conteudo">Conteúdo</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
-        <PurchaseLink product={product} compact />
+        {!isCourse && <PurchaseLink product={product} compact />}
       </header>
       <main id="experiencia" tabIndex={-1}>
         <section className={styles.hero} aria-labelledby="product-name">
@@ -114,17 +124,14 @@ export function ProductSalesPage({ product }: { product: Product }) {
               <h1 id="product-name"><Title {...title} /></h1>
               {product.category && <p><strong>{product.category}</strong>{" "}{product.description}</p>}
               <div className={styles.decision}>
-                {isCourse && price !== undefined && (
-                  <p><strong>{money(price)} em pagamento único</strong> <span>3 módulos em texto com exercícios interativos</span></p>
+                {isCourse ? (
+                  <p><strong>Treinamento Grok Bot</strong><span>3 módulos em texto com exercícios interativos</span></p>
+                ) : (
+                  <div className={styles.actions}>
+                    <PurchaseLink product={product} />
+                    {sample && <ProductSample key={product.slug} sample={sample} name={productTitle(title)} />}
+                  </div>
                 )}
-                <div className={styles.actions}>
-                  <PurchaseLink product={product} />
-                  {sample && <ProductSample key={product.slug} sample={sample} name={productTitle(title)} />}
-                </div>
-                {isCourse && <p className={styles.terms}>
-                  Assinatura do Grok à parte. Já é assinante anual da Apogee?{" "}
-                  <a href="/membros/trilha/implementacao?capitulo=2" data-grok-subscriber>Acesse o curso incluído no seu plano.</a>
-                </p>}
                 {isCourse && process.env.APOGEE_BEHAVIOR_ENABLED === "true" && process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true" &&
                   <div data-measurement-choice className={styles.measurement}><BehaviorPreferences course /></div>}
               </div>
@@ -178,7 +185,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
           </div>
         </section>
 
-        <Offer product={product} />
+        {!isCourse && <Offer product={product} />}
 
         <section id="duvidas" className={`${styles.wrap} ${styles.split}`} aria-labelledby="faq-title">
           <h2 id="faq-title">Dúvidas <em>frequentes</em></h2>
@@ -194,6 +201,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
             ))}
           </div>
         </section>
+        {isCourse && <Offer product={product} />}
       </main>
       <ProductFooter stripeCheckout={isCourse && Boolean(product.offer.checkout)} />
     </div>

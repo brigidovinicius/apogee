@@ -43,7 +43,7 @@ export default async function BehaviorPage({ searchParams }: {
     </section>
     {overview.state !== "ready" ? <p role="status">{overview.state === "disabled" ? "Medição de uso desativada neste ambiente." : "Não foi possível consultar as contagens agora."}</p> : <>
       <section className={styles.metrics} aria-label="Uso agregado">
-        <MetricCard label="Visualizações" value={number.format(overview.insights.totals.views)} detail="Páginas medidas" />
+        <MetricCard label="Visualizações do site" value={number.format(overview.insights.totals.views)} detail="Todas as páginas medidas nos últimos 30 dias" />
         <MetricCard label="Navegações" value={number.format(overview.insights.totals.navigation)} detail="Cliques para outras páginas" />
         <MetricCard label="Ações iniciadas" value={number.format(overview.insights.totals.actions)} detail="Intenção; não comprova conclusão ou pagamento" />
         <MetricCard label="Uso dos filtros" value={number.format(overview.insights.totals.filters)} detail="Sem termos buscados ou valores dos filtros" />

@@ -43,9 +43,10 @@ test("a página fechada mantém conteúdo e contato sem prévia nem selo de paga
   assert.equal((html.match(/<summary\b/g) ?? []).length, product.contents.length + product.faq.length);
   for (const item of product.contents) assert.ok(html.includes(item.title));
   for (const item of product.faq) assert.ok(html.includes(item.question));
-  assert.match(html, /href="#oferta"/);
+  assert.doesNotMatch(html, /href="#oferta"/);
+  assert.ok(html.indexOf('id="duvidas"') < html.indexOf('id="oferta"'));
   assert.match(html, /href="mailto:contato@apogee\.community"/);
-  assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 3);
+  assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 1);
   assert.match(html, /Compra indisponível no momento/);
   assert.doesNotMatch(html, /Quero ser avisado|Avise-me|Adquirir Treinamento|Inscrições fechadas/);
   assert.equal(product.offer.checkout, undefined);
@@ -257,13 +258,17 @@ function checkoutFixture(t, live = false) {
 }
 
 for (const live of [false, true]) {
-  test("três links de compra levam ao mesmo checkout sem etapa intermediária · " + (live ? "produção simulada" : "teste"), async t => {
+  test("apenas o card final mostra preço e leva diretamente ao checkout · " + (live ? "produção simulada" : "teste"), async t => {
     const state = checkoutFixture(t, live);
     const [html] = await Promise.all([state.render(), state.render()]);
     assert.equal(state.reads, 1);
-    assert.equal(html.split('href="' + state.link.url + '"').length - 1, 3);
-    assert.equal(html.split("Adquirir treinamento Grok Bot").length - 1, 2);
-    assert.equal(html.split('data-ap-button="checkout"').length - 1, 3);
+    assert.equal(html.split('href="' + state.link.url + '"').length - 1, 1);
+    assert.equal(html.split("Adquirir treinamento Grok Bot").length - 1, 1);
+    assert.equal(html.split('data-ap-button="checkout"').length - 1, 1);
+    const intro = html.split('id="oferta"')[0];
+    assert.match(intro, /id="duvidas"/);
+    assert.doesNotMatch(intro, /R\$|data-ap-button="checkout"|Adquirir treinamento|Ver oferta|data-grok-subscriber/);
+    assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 1);
     const card = html.split('id="oferta"')[1].split("</section>")[0];
     assert.match(card, /Pagamento único pela Stripe, sem renovação automática/);
     assert.match(card, /Acesso ao treinamento/);

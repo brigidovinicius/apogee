@@ -2,7 +2,7 @@
 export const BEHAVIOR_PAGES = ["home", "radar_list", "radar_detail", "radar_saved", "radar_calendar", "radar_access", "calendars", "calendar_detail", "collections", "collection_detail", "competitions", "blog_list", "blog_article", "store", "gallery", "makeitfly", "makeitfly_application", "login", "signup", "password_recovery", "community", "privacy", "terms", "annual_offer", "annual_summary", "event_page", "member_benefits", "member_toolbox", "member_learning"] as const;
 export type BehaviorPage = typeof BEHAVIOR_PAGES[number] | "grok_offer";
 export const GROK_OFFER_PATH = "/produtos/sua-equipe-de-funcionarios-ia";
-export const GROK_ZONES = ["hero", "team", "demo", "about", "contents", "offer", "faq", "footer"] as const;
+export const GROK_ZONES = ["hero", "team", "demo", "about", "contents", "faq", "offer", "footer"] as const;
 export const GROK_CTA = ["buy_header", "buy_hero", "buy_card"] as const;
 export const GROK_MODULES = ["module_agents", "module_setup", "module_examples"] as const;
 export const GROK_QUESTIONS = ["faq_delivery", "faq_cost", "faq_video", "faq_coding", "faq_membership", "faq_access"] as const;
