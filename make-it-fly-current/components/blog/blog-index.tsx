@@ -1,3 +1,4 @@
+import { guides } from "@/lib/blog/guides";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import Link from "next/link";
@@ -52,6 +53,9 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
     <Content id={member ? undefined : "experiencia"} tabIndex={-1} className={styles.main}>
       {member ? <MemberPageHero area="blog" title="Blog" summary="Ciência, tecnologia e empreendedorismo." /> :
         <section className={styles.hero}><h1>Blog</h1><p>Ciência, tecnologia e empreendedorismo.</p></section>}
+      {!member && !category && page === 1 && <nav className={styles.categories} aria-label="Guias práticos">
+        {guides.map(guide => <Link key={guide.slug} href={"/guias/" + guide.slug}>{guide.title}</Link>)}
+      </nav>}
       <nav className={styles.categories} aria-label="Temas do blog">
         <Link href={basePath} aria-current={!category ? "page" : undefined}>Todos os temas</Link>
         {BLOG_CATEGORIES.map((item) => <Link key={item.value} href={`${basePath}?tema=${item.value}`} aria-current={category === item.value ? "page" : undefined}>{item.label}</Link>)}

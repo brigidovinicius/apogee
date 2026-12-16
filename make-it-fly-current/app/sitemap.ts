@@ -1,3 +1,4 @@
+import { guides } from "@/lib/blog/guides";
 import { listRadarOpportunities } from "@/lib/opportunities/radar-client";
 import { CALENDARS, publicOpportunityPath } from "@/lib/opportunities/discovery";
 import type { MetadataRoute } from "next";
@@ -16,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...["/", "/oportunidades", "/galeria", "/loja", "/comunidade", "/evento-openai", "/eventos/out-of-office", "/blog"].map(
       (path) => ({ url: new URL(path, origin).toString() }),
     ),
+    ...guides.map(({slug}) => ({url: new URL("/guias/" + slug, origin).toString()})),
     ...CALENDARS.map(c=>({url:new URL(`/calendarios/${c.slug}`,origin).toString()})),
     {url:new URL("/calendarios",origin).toString()},
     ...(privacyPolicyReady()&&process.env.APOGEE_LOCAL_PREVIEW!=='1'?[{url:new URL('/privacidade',origin).toString()}]:[]),

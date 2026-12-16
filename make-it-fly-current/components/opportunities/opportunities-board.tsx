@@ -18,6 +18,7 @@ import { OpportunityAlert } from "./opportunity-alert";
 import { ShareButton } from "@/components/site/share-button";
 import { LiveCatalogueRefresh } from "./live-refresh";
 import Link from "next/link";
+import { opportunityIntro } from "@/lib/opportunities/editorial";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -503,7 +504,7 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
     <article data-ap-card="" id={anchorId} tabIndex={anchorId ? -1 : undefined} aria-labelledby={titleId} className={`${styles.card} ${detailed ? styles.detailedCard : ""}`}>
       <div className={styles.cardTopline}>
         <span className={styles.kind}>{OPPORTUNITY_CATEGORIES.find(category => category.id === primaryOpportunityCategory(opportunity))?.label ?? opportunity.kind}{opportunity.opportunityStatus === "upcoming" ? " · Em breve" : ""}</span>
-        <span>{opportunity.kind === "Emprego" ? "Emprego" : opportunity.level}</span>
+        <span>{opportunity.kind === "Emprego" ? "Emprego" : opportunityIntro(opportunity)?.audience ?? opportunity.level}</span>
       </div>
       <div className={styles.cardMain}>
         <p className={styles.organization} title={interfaceText(opportunity.organization)}>{interfaceText(opportunity.organization)}</p>

@@ -167,6 +167,7 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/membros/editorial/page.tsx", "app/membros/editorial/[area]/page.tsx",
     "app/membros/editorial/[area]/[id]/page.tsx", "app/membros/editorial/acessos/page.tsx",
     "app/membros/editorial/[area]/sugestoes/page.tsx", "app/membros/editorial/[area]/sugestoes/[id]/page.tsx",
+    "app/guias/layout.tsx", "app/guias/[slug]/page.tsx",
     "app/calendarios/[slug]/page.tsx", "app/calendarios/page.tsx", "app/competicoes/page.tsx", "app/membros/meu-calendario/page.tsx", "app/membros/meu-calendario/salvar/[id]/page.tsx", "app/oportunidades/[slug]/page.tsx", "app/privacidade/page.tsx", "app/termos/page.tsx", "app/membros/protecao/page.tsx",
     "app/eventos/out-of-office/page.tsx",
     "app/admin/confirmar/page.tsx", "app/api/membros/seguranca/route.ts",
@@ -249,7 +250,7 @@ test("public home and Make It Fly remain indexable while the Robonauta preview s
   assert.equal(new URL(homeMetadata.alternates?.canonical, rootMetadata.metadataBase).href,
     "https://www.apogee.community/");
   assert.deepEqual(homeMetadata.robots ?? rootMetadata.robots, { index: true, follow: true });
-  assert.equal(homeMetadata.title ?? rootMetadata.title, "Apogee | Comunidade, ideias e experiências");
+  assert.equal(homeMetadata.title ?? rootMetadata.title, "Apogee | Comunidade para criar projetos com IA");
   assert.ok(homeMetadata.description?.length > 40);
   assert.equal(homeMetadata.openGraph.description, homeMetadata.description);
   assert.equal(homeMetadata.twitter.description, homeMetadata.description);
