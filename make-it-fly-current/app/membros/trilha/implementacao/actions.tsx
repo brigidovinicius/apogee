@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Check, Copy } from "lucide-react";
+import { Copy } from "lucide-react";
+import { useTeamSession } from "@/app/membros/trilha/implementacao/progress";
+import type { Exercises } from "@/lib/deliverables/team-progress";
 import styles from "./team.module.css";
 
 export function CopyPrompt({ text }: { text: string }) {
@@ -31,50 +33,37 @@ function subscribe(refresh: () => void) {
   };
 }
 
-export function Completion({ storageKey, badge = false }: { storageKey: string; badge?: boolean }) {
-  const [error, setError] = useState(false);
-  const done = useSyncExternalStore(subscribe, () => {
-    try { return localStorage.getItem(storageKey) === "done"; }
-    catch { return false; }
-  }, () => false);
-  function toggle() {
-    try {
-      if (done) localStorage.removeItem(storageKey);
-      else localStorage.setItem(storageKey, "done");
-      window.dispatchEvent(new Event("apogee-learning"));
-      setError(false);
-    } catch { setError(true); }
-  }
-  if (badge) return done ? <span className={styles.done}><Check size={17} aria-hidden="true" /><span>Concluído</span></span> : null;
-  return <div>
-    <button type="button" data-ap-button={done ? "secondary" : "primary"} onClick={toggle}>
-      {done ? "Desfazer conclusão" : "Concluir módulo"}
-    </button>
-    <p role="status">{error ? "O navegador bloqueou o registro. Você pode continuar estudando." :
-      done ? "Módulo concluído neste navegador." : "O progresso fica salvo neste navegador."}</p>
-  </div>;
-}
-
 // Use a stable server snapshot and keep the exercise usable with storage disabled.
 export function useCourseValue(key: string, fallback = "") {
+  const session = useTeamSession();
+  const field = (["demo", "review", "review:practice", "catalogue:area", "catalogue:selected"] as const)
+    .find(suffix => key.endsWith(":" + suffix));
   const [local, setLocal] = useState<string>();
   const saved = useSyncExternalStore(subscribe, () => {
     try { return localStorage.getItem(key) ?? fallback; }
     catch { return fallback; }
   }, () => fallback);
   function update(value: string) {
+    if (session && field) {
+      const exercises: Exercises = { [field]: value };
+      const reached = field === "demo" ? (value.includes(":") ? 25 : 12)
+        : field === "review" ? 15 + value.length * 6
+        : field === "review:practice" ? 50 : field === "catalogue:selected" ? 40 : 10;
+      session.change({ exercises, reached });
+      return;
+    }
     try {
       localStorage.setItem(key, value);
       window.dispatchEvent(new Event("apogee-learning"));
     } catch { setLocal(value); }
   }
-  return [local ?? saved, update] as const;
+  return [(field && session?.current.exercises[field]) ?? local ?? saved, update] as const;
 }
 
 export function ReviewChecklist({ storageKey }: { storageKey: string }) {
   const [done, save] = useCourseValue(storageKey);
   const checklist = ["O orçamento aparece primeiro.", "A mudança de sala entrou no resumo.", "O bot não enviou mensagens nem mudou a agenda."];
-  return <fieldset className={styles.checks}>
+  return <fieldset className={styles.checks} data-reading="15">
     <legend>Confira a resposta <span role="status">{done.length} de 3</span></legend>
     {checklist.map((label, i) => {
       const id = String(i);

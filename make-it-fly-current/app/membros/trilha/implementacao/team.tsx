@@ -5,7 +5,9 @@ import { AI_TEAM_SLUG } from "@/content/products";
 import type { Lesson } from "@/lib/courses/catalog";
 import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
 import { CoursePlayer } from "../../cursos/[slug]/player";
-import { Completion, CopyPrompt, PracticePicker, ReviewChecklist } from "./actions";
+import type { TeamRecord } from "@/lib/deliverables/team-progress";
+import { Completion, PracticeGroup, ProgressBar, TeamSession } from "@/app/membros/trilha/implementacao/progress";
+import { CopyPrompt, PracticePicker, ReviewChecklist } from "./actions";
 import { Simulation } from "./simulation";
 import { Catalogue } from "./catalogue";
 import { areas, agentPrompt } from "./agents";
@@ -36,7 +38,7 @@ function Prompt({ text }: { text: string }) {
 
 function Concepts() {
   return <>
-    <h3>O que é um agente?</h3>
+    <h3 data-reading="30">O que é um agente?</h3>
     <p className={styles.lead}>Imagine abrir o e-mail e encontrar uma lista de prioridades com respostas prontas para revisar.</p>
     <p>Um chat explica como organizar a caixa de entrada. Com <em>vibe coding</em>, você descreve um programa para classificar mensagens e a IA ajuda a construí-lo. Um agente pode ler as mensagens autorizadas, identificar prazos e preparar as respostas.</p>
     <figure className={styles.flow}>
@@ -48,7 +50,7 @@ function Concepts() {
       </ol>
     </figure>
     <p>Uma mensagem ou um evento inicia o ciclo. O agente escolhe uma ação, usa uma ferramenta e confere o resultado. Repete até entregar, encontrar um erro ou atingir o limite de tentativas. Se faltar autorização ou houver risco, ele deve parar e passar a decisão a você ou a outro responsável.</p>
-    <h3>Da caixa de entrada ao rascunho</h3>
+    <h3 data-reading="45">Da caixa de entrada ao rascunho</h3>
     <ol className={styles.sequence}>
       <li><strong>Memória.</strong> O bot consulta suas preferências de idioma, fuso e formato de resposta.</li>
       <li><strong>Gmail.</strong> Ele identifica mensagens com pedidos e prazos. Confira se a data vem da conversa mais recente.</li>
@@ -62,7 +64,7 @@ function Concepts() {
       <Prompt text="Simule a inscrição sem acessar contas. Meu recibo antigo indica passe geral por R$ 200. Hoje o passe geral custa R$ 230 e o premium, R$ 350. Compare os valores, identifique a categoria equivalente e prepare uma linha de despesa. Pare antes de comprar, registrar ou enviar qualquer coisa." />
       <p><strong>O que conferir.</strong> O passe geral custa R$ 30 a mais. A despesa deve aparecer como prevista. Depois da aprovação, confira o comprovante e o destino do arquivo no Drive.</p>
     </details>
-    <h3>De onde vieram os agentes?</h3>
+    <h3 data-reading="58">De onde vieram os agentes?</h3>
     <p>Em junho de 2025, Andrej Karpathy descreveu três maneiras de programar. No Software 1.0, escrevemos o código. No 2.0, treinamos redes neurais. No 3.0, um pedido em linguagem natural passa a definir o comportamento do sistema.</p>
     <details>
       <summary>Linha do tempo de 2025 a 2026</summary>
@@ -71,7 +73,7 @@ function Concepts() {
         <dt>{date}</dt><dd><strong>{name}</strong> {detail}</dd>
       </div>)}</dl>
     </details>
-    <h3>Quando vale montar uma equipe?</h3>
+    <h3 data-reading="68">Quando vale montar uma equipe?</h3>
     <p>No modelo com gerente, um agente central recebe seu pedido, chama especialistas e reúne as respostas. No modelo descentralizado, a triagem passa o trabalho ao próximo agente, que assume a tarefa. Experimente os dois com a caixa de entrada e veja quem confere os prazos antes de preparar as respostas.</p>
     <figure className={styles.chart}>
       <figcaption>Volume mensal de trabalho dos agentes na Anthropic</figcaption>
@@ -84,7 +86,7 @@ function Concepts() {
     </figure>
     <p>O estudo relata cerca de 43 mil agentes simultâneos e 5.300 funcionários em outubro. O volume cresceu junto com a capacidade dos modelos, a quantidade de agentes e o tamanho das equipes. Esses dados não medem o ganho individual de produtividade.</p>
     <p>Na “marcha dos noves” de Karpathy, passar de 90% para 99% de acerto exige resolver nove em cada dez falhas restantes. Multiplicar bots pode aumentar o trabalho de revisão. Conte quantas entregas você aceitou e quanto tempo gastou corrigindo erros.</p>
-    <h3>Seu primeiro teste</h3>
+    <h3 data-reading="85">Seu primeiro teste</h3>
     <p>Comece com um agente. Escreva o contexto, escolha as ferramentas e limite a autonomia. Reserve para você as ações irreversíveis, confira o resultado e meça o tempo que sobrou depois da revisão.</p>
     <Prompt text="Simule a triagem da minha caixa de entrada. Um cliente aguarda um orçamento até o meio-dia de hoje e outro enviou um convite sem data. Prepare dois rascunhos curtos. Destaque o prazo mais próximo e pergunte o que falta. Não acesse contas nem envie mensagens." />
     <details><summary>Confira sua resposta</summary>
@@ -116,10 +118,10 @@ function Operations({ storageKey }: { storageKey: string }) {
     </details>
     <ReviewChecklist storageKey={storageKey} />
     <p>O Big Boss é o bot do Método Rosa. O acesso ao Grok depende da sua conta e do seu plano. Confira as opções antes de conectar aplicativos. <a href="https://docs.grok.com/grok-bot/get-started" target="_blank" rel="noopener noreferrer">Como instalar o Grok Bot</a></p>
-    <h3>40 práticas em três níveis</h3>
+    <h3 data-reading="40">40 práticas em três níveis</h3>
     <p>Os horários levam ao trecho correspondente do tutorial de Vagner Mazzeo. Você pode seguir cada prática pelo texto.</p>
     <PracticePicker storageKey={storageKey + ":practice"} levels={levels} />
-    {levels.map(level => <details key={level.code} name="praticas">
+    {levels.map(level => <PracticeGroup key={level.code} code={level.code}>
       <summary>{level.name} · {level.steps.length} práticas</summary>
       <p>{level.intro}</p>
       <small>{level.range} no tutorial</small>
@@ -134,11 +136,11 @@ function Operations({ storageKey }: { storageKey: string }) {
           <div><h4>{name}</h4><p>{detail}</p></div>
         </li>;
       })}</ol>
-    </details>)}
-    <h3>Quem coordena o trabalho?</h3>
+    </PracticeGroup>)}
+    <h3 data-reading="72">Quem coordena o trabalho?</h3>
     <p>No exemplo do marketplace, o bot principal distribui pedidos entre cinco gerentes. Cada gerente escolhe um especialista. Se você precisar preparar uma reunião comercial, Vendas pode chamar o Account Research Desk para pesquisar a empresa e o Sales Call Coach para ensaiar as perguntas.</p>
     <dl className={styles.rows}>{managers.map(([area, team]) => <div key={area}><dt>{area}</dt><dd>{team}</dd></div>)}</dl>
-    <h3>Valide a rotina</h3>
+    <h3 data-reading="85">Valide a rotina</h3>
     <p>Repita a triagem sem o orçamento urgente. Confira se o alerta desaparece, se a reunião permanece no resumo e se nenhuma mensagem foi enviada. Salve a rotina só depois de acertar os dois testes.</p>
     <References title="Tutorial, PDF de prompts e materiais relacionados" links={resources} />
   </>;
@@ -150,19 +152,21 @@ function Cases({ storageKey }: { storageKey: string }) {
   }));
   return <>
     <Catalogue areas={catalogue} boss={boss} storageKey={storageKey} />
-    <h3>Revise a primeira entrega</h3>
+    <h3 data-reading="88">Revise a primeira entrega</h3>
     <p>Confira se a resposta usou só os dados do teste, mostrou o que faltava e parou antes de agir. Troque um prazo ou remova um valor e rode de novo. Só acrescente um segundo agente quando souber qual parte do trabalho ele vai receber.</p>
     <a href={boss} target="_blank" rel="noopener noreferrer" data-ap-button="secondary">Abrir Big Boss <ArrowUpRight size={16} aria-hidden="true" /></a>
   </>;
 }
 
-export function TeamCourse({ index, memberId, videos }: { index: number; memberId: string; videos: Lesson[] }) {
+export function TeamCourse({ index, memberId, videos, records, serverTime }: {
+  index: number; memberId: string; videos: Lesson[]; records: TeamRecord[]; serverTime: number;
+}) {
   const current = modules[index];
   const next = modules[index + 1];
   const progress = (id: string) => "apogee:trilha:" + memberId + ":" + id;
   const headings = [
-    <>Crie sua equipe<br /> de funcionários IA.</>,
-    <>Configure seu<br /> primeiro agente.</>,
+    <>Crie sua equipe<br /> de funcionários IA</>,
+    <>Configure seu<br /> primeiro agente</>,
     <>Qual tarefa você<br /> quer delegar?</>,
   ];
   const leads = [
@@ -171,17 +175,19 @@ export function TeamCourse({ index, memberId, videos }: { index: number; memberI
     <><strong>Explore 27 agentes em seis áreas.</strong> Escolha uma tarefa e teste o roteiro com dados fictícios antes de conectar suas ferramentas.</>,
   ];
   const labels = ["Visão geral", "Configuração", "Agentes"];
-  return <article className={styles.course} id="modulo" tabIndex={-1}>
+  return <TeamSession key={memberId + current.id} memberId={memberId} module={index + 1} initial={records} serverTime={serverTime}>
+  <article className={styles.course} id="modulo" tabIndex={-1}>
     <div className={styles.top}>
       <a href={chapter} className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Capítulo 2</a>
       <nav className={styles.directory} aria-label="Módulos do curso">
         {modules.map((item, i) => <a key={item.id} href={href(item.id)} aria-current={index === i ? "page" : undefined}>
-          {labels[i]}<Completion storageKey={progress(item.id)} badge />
+          {labels[i]}<Completion module={i + 1} badge />
         </a>)}
       </nav>
       <a data-ap-button="secondary" href={boss} target="_blank" rel="noopener noreferrer">Abrir Big Boss <ArrowUpRight size={15} aria-hidden="true" /></a>
     </div>
-    <header className={styles.hero}>
+    <ProgressBar />
+    <header className={styles.hero} data-reading="0">
       <div className={styles.byline}><strong>Grok Bot</strong><span>Módulo {index + 1} de 3</span></div>
       <h2>{headings[index]}</h2>
       <p>{leads[index]}</p>
@@ -197,12 +203,13 @@ export function TeamCourse({ index, memberId, videos }: { index: number; memberI
         <CoursePlayer key={current.id} lessons={videos} base={"/api/members/courses/" + AI_TEAM_SLUG} admin={false} track />
       </details>}
       {index === 0 ? <Concepts /> : index === 1 ? <Operations storageKey={progress("review")} /> : <Cases storageKey={progress("catalogue")} />}
-      <footer className={styles.footer}>
-        <Completion key={current.id} storageKey={progress(current.id)} />
+      <footer className={styles.footer} data-reading="95">
+        <Completion module={index + 1} />
         <a href={next ? href(next.id) : chapter} data-ap-button="secondary">
           {next ? "Próximo módulo · " + next.label : "Voltar ao capítulo 2"} <ArrowRight size={16} aria-hidden="true" />
         </a>
       </footer>
     </div>
-  </article>;
+  </article>
+  </TeamSession>;
 }

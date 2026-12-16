@@ -10,6 +10,9 @@ import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
 import { invoicePublished } from "@/lib/deliverables/invoice-package";
 import { library } from "@/lib/courses/library";
 import { inTeamTrack } from "@/lib/courses/catalog";
+import { readTeamProgress } from "@/lib/deliverables/team-progress-store";
+import type { TeamRecord } from "@/lib/deliverables/team-progress";
+import { CourseEntry } from "@/app/membros/trilha/implementacao/progress";
 import { TeamCourse } from "./team";
 import { modules } from "./program";
 import { LegacyTrackLink } from "../legacy-track-link";
@@ -144,7 +147,9 @@ function ProjectChapter({ activity }: { activity: Activity }) {
   );
 }
 
-function ChapterModules({ chapter, hasInvoice }: { chapter: AdditionalChapter; hasInvoice: boolean }) {
+function ChapterModules({ chapter, hasInvoice, records }: {
+  chapter: AdditionalChapter; hasInvoice: boolean; records: TeamRecord[];
+}) {
   const items = chapter.modules.map((item): ModuleRow => {
     if (item.id === "nota-fiscal" && hasInvoice) {
       return {
@@ -166,16 +171,31 @@ function ChapterModules({ chapter, hasInvoice }: { chapter: AdditionalChapter; h
   return (
     <article className={styles.chapter} id={`capitulo-${chapter.number}`}>
       <h2>Capítulo {chapter.number} · {chapter.title}</h2>
+      {chapter.number === 2 && <CourseEntry records={records} path={track.href} />}
       <ModuleList chapter={chapter.number} items={items} />
     </article>
   );
+}
+
+async function courseSnapshot(memberId: string) {
+  try {
+    const records = await readTeamProgress(memberId);
+    return { records, serverTime: Date.now() };
+  } catch {
+    // Keep the lessons available without replacing an unread bookmark.
+    return { records: [], serverTime: 0 };
+  }
 }
 
 type PageProps = { searchParams: Promise<{ capitulo?: string | string[]; modulo?: string | string[] }> };
 
 export default async function ImplementationPage({ searchParams }: PageProps) {
   const { member, access, activity } = await firstDeployActivity(track.href);
-  const { capitulo, modulo: id } = await searchParams;
+  const { capitulo, modulo } = await searchParams;
+  const inCourse = (modulo === undefined && capitulo === "2") || modulo === "equipe" || modules.some(item => item.id === modulo);
+  const { records, serverTime } = access.allowed && inCourse
+    ? await courseSnapshot(member.id) : { records: [], serverTime: 0 };
+  const id = modulo === "equipe" ? "equipe-" + (records[0]?.module ?? 1) : modulo;
   const selected = id === undefined ? chapters.find(c => String(c.number) === capitulo) : undefined;
   const chapter = additionalChapters.find(chapter => chapter.modules.some(item => item.id === id));
   const index = chapter?.modules.findIndex(item => item.id === id) ?? -1;
@@ -193,7 +213,7 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
     <MemberWorkspace member={member} current="implementacao">
       <TrackHeader track="implementacao" backToChapters={access.allowed && !!selected} />
       {!access.allowed ? <LockedMemberArea kind="trilha" next={track.href} /> : teamIndex >= 0 ? (
-        <TeamCourse index={teamIndex} memberId={member.id} videos={videos} />
+        <TeamCourse serverTime={serverTime} records={records} index={teamIndex} memberId={member.id} videos={videos} />
       ) : chapter && item ? (
         <article className={styles.empty} id="modulo" tabIndex={-1}>
           <h2>Capítulo {chapter.number} · {chapter.title}</h2>
@@ -205,7 +225,7 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
           </a>
         </article>
       ) : selected && selected.number !== 1 ? (
-        <ChapterModules chapter={selected} hasInvoice={hasInvoice} />
+        <ChapterModules records={records} chapter={selected} hasInvoice={hasInvoice} />
       ) : selected ? <ProjectChapter activity={activity} /> : <ChapterIndex activity={activity} />}
     </MemberWorkspace>
   );

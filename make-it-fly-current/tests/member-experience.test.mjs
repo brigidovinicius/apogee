@@ -7,6 +7,7 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 const Link = ({ children, prefetch, ...props }) => { void prefetch; return React.createElement("a", props, children); };
 const member = { id: "synthetic-member", name: "Pessoa Revisora", username: "revisora", role: "member", image: null };
 const uiMocks = {
+  "@/lib/deliverables/team-progress-store": { readTeamProgress: async () => [] },
   "@/lib/courses/library": { library: async () => ({ lessons: [] }) },
   "next/link": { __esModule: true, default: Link },
   "@/components/members/member-bar": { MemberBar: () => null },
@@ -120,6 +121,9 @@ test("implementation lists only chapters, each chapter opens its own modules and
   const [project, team, invoice] = views;
   assert.match(project, /<h2[^>]*>Capítulo 1 · Iniciar Projeto com IA<\/h2>/);
   assert.match(team, /<h2>Capítulo 2 · Crie sua equipe de funcionários IA<\/h2>/);
+  assert.match(team, /Começar curso/);
+  assert.match(team, /modulo=equipe#modulo/);
+  assert.match(team, /aria-label="Progresso do curso"/);
   assert.match(invoice, /<h2>Capítulo 3 · Gerar NF com IA<\/h2>/);
   assert.doesNotMatch(team + invoice, /primeiro-deploy|Atividade concluída|Revisar o guia|<form|<button/);
   for (const [chapter, body, ids] of [[2, team, ["equipe-1", "equipe-2", "equipe-3"]], [3, invoice, ["nota-fiscal"]]]) {
@@ -448,6 +452,12 @@ test("Grok Bot covers the full written program independently of access to video"
   assert.match(second, /Praticar aqui/);
   assert.equal(second.match(/type="checkbox"/g).length, 3);
   const third = await view(3);
+  const titles = [first, second, third].map(html => html.match(/<h2>(.*?)<\/h2>/)?.[1].replace(/<br\s*\/?>\s*/g, " "));
+  assert.deepEqual(titles, [
+    "Crie sua equipe de funcionários IA",
+    "Configure seu primeiro agente",
+    "Qual tarefa você quer delegar?",
+  ]);
   assert.equal(third.match(/<section id="area-/g).length, 6);
   assert.match(third, /aria-label="Buscar agentes"/);
   assert.match(third, /aria-label="Filtrar por área"/);
@@ -461,4 +471,35 @@ test("Grok Bot covers the full written program independently of access to video"
   assert.match(video, /Exemplo autorizado/);
   assert.match(video, /Concluir módulo/);
   assert.doesNotMatch(video, /PRIVATE_/);
+});
+
+test("Equipe IA resumes only the signed-in member's course and respects direct links", async () => {
+  let allowed = true, reads = 0;
+  const load = opportunityLoader({ ...uiMocks,
+    "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async () => ({ member, access: { allowed } }) },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "@/lib/deliverables/team-progress-store": { readTeamProgress: async id => {
+      assert.equal(id, member.id);
+      reads++;
+      return [
+        { module: 2, position: 410, reached: 50, completed: false, exercises: { review: "02", "review:practice": "B3" } },
+        { module: 1, position: 0, reached: 90, completed: true, exercises: {} },
+      ];
+    } },
+  });
+  const page = load("app/membros/trilha/implementacao/page.tsx").default;
+  const view = async id => renderToStaticMarkup(await page(implementationProps(id)));
+  assert.doesNotMatch(await view(), /Continuar no módulo|Progresso do curso/);
+  assert.match(renderToStaticMarkup(await page(implementationProps(undefined, "2"))), /Continuar no módulo 2/);
+  const resumed = await view("equipe");
+  assert.match(resumed, /Configure seu/);
+  assert.match(resumed, /50% do curso/);
+  assert.match(resumed, /2 de 3/);
+  assert.match(resumed, /value="B3" selected/);
+  assert.match(await view("equipe-3"), /Qual tarefa você/);
+  assert.match(await view("equipe-1"), /Desfazer conclusão/);
+  assert.equal(reads, 4);
+  allowed = false;
+  assert.doesNotMatch(await view("equipe"), /Continuar no módulo|Configure seu|Progresso do curso/);
+  assert.equal(reads, 4);
 });
