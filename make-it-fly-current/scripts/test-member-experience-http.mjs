@@ -45,12 +45,16 @@ async function page(path, expected, status = 200) {
   return html;
 }
 const implementationPath = "/membros/trilha/implementacao";
+const projectPath = implementationPath + "?capitulo=1";
 const learningPath = "/membros/trilha/aprendizagem";
 const firstDeployPath = "/membros/trilha/primeiro-deploy";
 async function trackActivity() {
   const learning = clean(await page(learningPath, /Ainda não há aulas publicadas/));
   assert.doesNotMatch(learning, /primeiro-deploy|Caixa de PRD|Infraestrutura web|Trilha de Implementação/);
-  const html = clean(await page(implementationPath, /Do primeiro prompt ao primeiro deploy/));
+  const index = clean(await page(implementationPath, /Capítulos da trilha/));
+  for (const n of [1, 2, 3]) assert.ok(index.includes(implementationPath + "?capitulo=" + n));
+  assert.doesNotMatch(index, /Módulos do capítulo|Abrir módulo|Criar meu PRD|Acessar aula/);
+  const html = clean(await page(projectPath, /Do primeiro prompt ao primeiro deploy/));
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy"/);
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy#infraestrutura"/);
   assert.match(html, /href="\/membros\/trilha\/primeiro-deploy#valide-entrega"/);
@@ -189,7 +193,7 @@ try {
   await page(implementationPath, /Atividade concluída/);
   const completed = await page(firstDeployPath, /Reabrir atividade/);
   await submit(firstDeployPath, completed, form => form.includes("Reabrir atividade"));
-  assert.doesNotMatch(clean(await page(implementationPath, /Do primeiro prompt ao primeiro deploy/)), /Atividade concluída/);
+  assert.doesNotMatch(clean(await page(projectPath, /Do primeiro prompt ao primeiro deploy/)), /Atividade concluída/);
   await page("/membros/beneficios", /Nenhum benefício confirmado/);
   await page("/membros/meu-calendario", /Minhas oportunidades salvas/);
   const collections = await page("/membros/colecoes", /Criar coleção privada/);

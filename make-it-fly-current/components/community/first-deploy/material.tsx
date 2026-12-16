@@ -10,7 +10,7 @@ export async function FirstDeployMaterial({ backHref, children, showCompletionLi
   return <div className={styles.guide}>
     <h1 className="sr-only">{FIRST_DEPLOY_GUIDE.title}</h1>
     <div className={styles.guideNavigation}>
-      <a className={styles.back} href={backHref}>{showCompletionLink ? "Voltar à Trilha de Implementação" : "Voltar à atividade"}</a>
+      <a className={styles.back} href={backHref}>{showCompletionLink ? "Voltar ao capítulo 1" : "Voltar à atividade"}</a>
       {showCompletionLink && <a className={styles.back} href="#conclusao-da-atividade">Conclusão da atividade</a>}
     </div>
     <div className={styles.frame} data-ap-card="" data-guide-version={snapshot?.version}>

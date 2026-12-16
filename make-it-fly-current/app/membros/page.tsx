@@ -1,4 +1,4 @@
-import { educationTracks } from "@/lib/deliverables/education-tracks";
+import { implementationChapterHref } from "@/lib/deliverables/education-tracks";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { needsRadarSetup, radarSetupPath } from "@/lib/members/radar-onboarding";
@@ -81,7 +81,7 @@ export default async function MemberHomePage() {
                 resources.ferramentas ? "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver." :
                 "Busque vagas, eventos e programas e confira os prazos de inscrição."}</p>
             </div>
-            <Link href={activity ? `${educationTracks.implementacao.href}#atividade-${activity.id}` : resources.ferramentas ? "/membros/ferramentas" : "/membros/oportunidades"} data-ap-button="secondary">
+            <Link href={activity ? `${implementationChapterHref(1)}#atividade-${activity.id}` : resources.ferramentas ? "/membros/ferramentas" : "/membros/oportunidades"} data-ap-button="secondary">
               {activity ? "Ver capítulo" : resources.ferramentas ? "Abrir ferramentas" : "Abrir o Radar"}
             </Link>
           </div>
