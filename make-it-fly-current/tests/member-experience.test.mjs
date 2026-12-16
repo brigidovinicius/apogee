@@ -399,6 +399,13 @@ test("Grok Bot covers the full written program independently of access to video"
   allowed = true;
   const first = await view(1);
   for (const label of ["Auto Review", "195×", "OpenClaw", "Gemini", "Software 3.0"]) assert.ok(first.includes(label));
+  assert.doesNotMatch(first.split("O que é um agente?")[0], /congresso|passe geral|ingresso|saturn-v/i);
+  assert.match(first, /<details><summary>Outro exemplo · inscrição em um congresso<\/summary>/);
+  assert.doesNotMatch(first, /saturn-v|Congresso Espacial/);
+  assert.match(first, /id="simulacao"/);
+  assert.match(first, /Preparar rascunho/);
+  assert.match(first, /Abrir Big Boss/);
+  assert.equal(first.match(/aria-pressed="/g).length, 6);
   assert.equal(first.match(/<dt>/g).length, 13);
   assert.equal(first.match(/<small>[^<]+Leitura principal/g).length, 2);
   assert.equal(first.match(/<li><a href="https:/g).length, 18);
@@ -407,8 +414,12 @@ test("Grok Bot covers the full written program independently of access to video"
   assert.deepEqual(codes, [["B",17],["I",15],["A",8]].flatMap(([letter,n]) => Array.from({length:n},(_,i)=>letter+(i+1))));
   assert.equal(second.match(/9PEVcRB-D54\?t=/g).length, 39);
   assert.equal(second.match(/<dt>/g).length, 5);
+  assert.match(second, /Praticar aqui/);
+  assert.equal(second.match(/type="checkbox"/g).length, 3);
   const third = await view(3);
   assert.equal(third.match(/<section id="area-/g).length, 6);
+  assert.match(third, /aria-label="Buscar agentes"/);
+  assert.match(third, /aria-label="Filtrar por área"/);
   assert.equal(third.match(/Copiar prompt/g).length, 27);
   assert.equal(third.match(/minha aprovação específica/g).length, 27);
   assert.doesNotMatch(first + second + third, /<video|private library error|Conteúdo pendente|cursor\.com|em breve/i);

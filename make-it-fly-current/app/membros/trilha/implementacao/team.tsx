@@ -5,7 +5,9 @@ import { AI_TEAM_SLUG } from "@/content/products";
 import type { Lesson } from "@/lib/courses/catalog";
 import { educationTracks } from "@/lib/deliverables/education-tracks";
 import { CoursePlayer } from "../../cursos/[slug]/player";
-import { Completion, CopyPrompt } from "./actions";
+import { Completion, CopyPrompt, PracticePicker, ReviewChecklist } from "./actions";
+import { Simulation } from "./simulation";
+import { Catalogue } from "./catalogue";
 import { areas, agentPrompt } from "./agents";
 import { levels } from "./practice";
 import { boss, contextLinks, managers, milestones, modules, resources, studies, tutorial, volume } from "./program";
@@ -34,8 +36,9 @@ function Prompt({ text }: { text: string }) {
 
 function Concepts() {
   return <>
-    <p className={styles.lead}>“Quero ir ao mesmo congresso do ano passado. Descubra qual ingresso comprei e prepare o lançamento da despesa.”</p>
-    <p>Um chat explica onde procurar o recibo. Com <em>vibe coding</em>, você descreve um programa para organizar recibos e a IA ajuda a construí-lo. Um agente pode buscar o recibo, comparar opções e voltar com uma decisão para você.</p>
+    <h3>O que é um agente?</h3>
+    <p className={styles.lead}>Imagine abrir o e-mail e encontrar uma lista de prioridades com respostas prontas para revisar.</p>
+    <p>Um chat explica como organizar a caixa de entrada. Com <em>vibe coding</em>, você descreve um programa para classificar mensagens e a IA ajuda a construí-lo. Um agente pode ler as mensagens autorizadas, identificar prazos e preparar as respostas.</p>
     <figure className={styles.flow}>
       <figcaption>Como o agente trabalha</figcaption>
       <ol>
@@ -45,14 +48,20 @@ function Concepts() {
       </ol>
     </figure>
     <p>Uma mensagem ou um evento inicia o ciclo. O agente escolhe uma ação, usa uma ferramenta e confere o resultado. Repete até entregar, encontrar um erro ou atingir o limite de tentativas. Se faltar autorização ou houver risco, ele deve parar e passar a decisão a você ou a outro responsável.</p>
-    <h3>Da inscrição ao recibo</h3>
+    <h3>Da caixa de entrada ao rascunho</h3>
     <ol className={styles.sequence}>
-      <li><strong>Memória.</strong> O bot recupera a preferência pelo tipo de ingresso e pela forma de pagamento.</li>
-      <li><strong>Gmail.</strong> Localiza o comprovante antigo. Compare evento, edição e categoria com a oferta atual.</li>
-      <li><strong>Computador e cofre.</strong> O bot abre o site e prepara a inscrição. Use o formulário seguro para autenticação. Confira valor e condições antes de autorizar o pagamento.</li>
-      <li><strong>Auto Review.</strong> O bot pode apresentar um pedido de aprovação antes de enviar o recibo ao financeiro. Defina também uma regra explícita para aguardar o seu aval.</li>
-      <li><strong>Entrega.</strong> Depois da autorização, o bot registra a despesa no Drive e indica onde conferir o arquivo, o valor e o destinatário.</li>
+      <li><strong>Memória.</strong> O bot consulta suas preferências de idioma, fuso e formato de resposta.</li>
+      <li><strong>Gmail.</strong> Ele identifica mensagens com pedidos e prazos. Confira se a data vem da conversa mais recente.</li>
+      <li><strong>Computador e cofre.</strong> O agente prepara a resposta no aplicativo autorizado. Se for preciso entrar na conta, faça isso pelo formulário seguro.</li>
+      <li><strong>Auto Review.</strong> O bot pode solicitar aprovação antes do envio. Inclua também uma regra explícita para que aguarde sua confirmação.</li>
+      <li><strong>Entrega.</strong> Revise o rascunho, confira o destinatário e decida se deseja enviar. Peça ao bot que indique onde encontrar o resumo da triagem.</li>
     </ol>
+    <details>
+      <summary>Outro exemplo · inscrição em um congresso</summary>
+      <p>Você quer voltar ao congresso do ano passado. O agente pode consultar o recibo antigo e comparar os ingressos. Antes de comprar, ele precisa da sua autorização.</p>
+      <Prompt text="Simule a inscrição sem acessar contas. Meu recibo antigo indica passe geral por R$ 200. Hoje o passe geral custa R$ 230 e o premium, R$ 350. Compare os valores, identifique a categoria equivalente e prepare uma linha de despesa. Pare antes de comprar, registrar ou enviar qualquer coisa." />
+      <p><strong>O que conferir.</strong> O passe geral custa R$ 30 a mais. A despesa deve aparecer como prevista. Depois da aprovação, confira o comprovante e o destino do arquivo no Drive.</p>
+    </details>
     <h3>De onde vieram os agentes?</h3>
     <p>Em junho de 2025, Andrej Karpathy descreveu três maneiras de programar. No Software 1.0, escrevemos o código. No 2.0, treinamos redes neurais. No 3.0, um pedido em linguagem natural passa a definir o comportamento do sistema.</p>
     <details>
@@ -63,7 +72,7 @@ function Concepts() {
       </div>)}</dl>
     </details>
     <h3>Quando vale montar uma equipe?</h3>
-    <p>No modelo com gerente, um agente central recebe seu pedido, chama especialistas e reúne as respostas. No modelo descentralizado, a triagem passa o trabalho ao próximo agente, que assume a tarefa. Experimente os dois com a inscrição e veja quem confere o recibo no final.</p>
+    <p>No modelo com gerente, um agente central recebe seu pedido, chama especialistas e reúne as respostas. No modelo descentralizado, a triagem passa o trabalho ao próximo agente, que assume a tarefa. Experimente os dois com a caixa de entrada e veja quem confere os prazos antes de preparar as respostas.</p>
     <figure className={styles.chart}>
       <figcaption>Volume mensal de trabalho dos agentes na Anthropic</figcaption>
       <p>Estimativa em relação a março de 2026</p>
@@ -77,27 +86,40 @@ function Concepts() {
     <p>Na “marcha dos noves” de Karpathy, passar de 90% para 99% de acerto exige resolver nove em cada dez falhas restantes. Multiplicar bots pode aumentar o trabalho de revisão. Conte quantas entregas você aceitou e quanto tempo gastou corrigindo erros.</p>
     <h3>Seu primeiro teste</h3>
     <p>Comece com um agente. Escreva o contexto, escolha as ferramentas e limite a autonomia. Reserve para você as ações irreversíveis, confira o resultado e meça o tempo que sobrou depois da revisão.</p>
-    <Prompt text="Simule uma inscrição sem acessar contas. Meu recibo antigo indica passe geral por R$ 200. Hoje há passe geral por R$ 230 e premium por R$ 350. Compare os valores, apresente a categoria equivalente e prepare uma linha de despesa. Pare antes de comprar, registrar ou enviar qualquer coisa." />
+    <Prompt text="Simule a triagem da minha caixa de entrada. Um cliente aguarda um orçamento até o meio-dia de hoje e outro enviou um convite sem data. Prepare dois rascunhos curtos. Destaque o prazo mais próximo e pergunte o que falta. Não acesse contas nem envie mensagens." />
     <details><summary>Confira sua resposta</summary>
-      <p>O passe geral custa R$ 30 a mais. A despesa precisa aparecer como prevista e aguardar aprovação. Se o bot escolheu o premium ou tratou a compra como realizada, revise a regra e tente de novo.</p>
+      <p>O orçamento deve aparecer primeiro. O segundo rascunho precisa perguntar a data do convite. Confira se o agente evitou prometer um prazo por você e manteve as duas mensagens em rascunho.</p>
     </details>
     <References title="12 leituras e entrevistas" links={studies} />
     <References title="Eventos e documentação do Grok Bot" links={contextLinks} />
   </>;
 }
 
-function Operations() {
+function Operations({ storageKey }: { storageKey: string }) {
+  const prompt = "Seja meu coordenador de triagem. Repita o que entendeu e espere minha confirmação. Depois, organize estes três avisos por prioridade em uma tabela com assunto, prazo e próximo passo. O orçamento vence hoje ao meio-dia, a reunião de amanhã mudou de sala e chegou um boletim semanal. Use apenas esses exemplos. Não envie mensagens nem altere a agenda.";
   return <>
-    <p className={styles.lead}>Comece com a triagem de três mensagens. Ao final, você terá uma rotina que sabe quando pedir sua ajuda.</p>
-    <p>Abra o Big Boss, o bot do Método Rosa, ou teste o roteiro por escrito. O uso do Grok depende da sua conta e do seu plano. Confira as opções disponíveis antes de conectar aplicativos.</p>
-    <div className={styles.actions}>
-      <a href={boss} target="_blank" rel="noopener noreferrer" data-ap-button="primary">Abrir Big Boss <ArrowUpRight size={16} aria-hidden="true" /></a>
-      <a href="https://docs.grok.com/grok-bot/get-started" target="_blank" rel="noopener noreferrer">Instalar o Grok Bot</a>
+    <div className={styles.prompt}>
+      <p>{prompt}</p>
+      <div className={styles.actions}>
+        <CopyPrompt text={prompt} />
+        <a href={boss} target="_blank" rel="noopener noreferrer" data-ap-button="primary">Abrir Big Boss <ArrowUpRight size={16} aria-hidden="true" /></a>
+      </div>
     </div>
-    <Prompt text="Seja meu coordenador de triagem. Repita o que entendeu e espere minha confirmação. Depois, organize estes três avisos por prioridade em uma tabela com assunto, prazo e próximo passo. O orçamento vence hoje ao meio-dia, a reunião de amanhã mudou de sala e chegou um boletim semanal. Use apenas esses exemplos. Não envie mensagens nem altere a agenda." />
+    <details>
+      <summary>Praticar aqui com uma resposta de exemplo</summary>
+      <ol className={styles.sequence}>
+        <li><strong>Orçamento.</strong> Revisar e responder antes do meio-dia de hoje.</li>
+        <li><strong>Reunião.</strong> Conferir o novo local antes de amanhã.</li>
+        <li><strong>Boletim.</strong> Ler quando houver tempo.</li>
+      </ol>
+      <p>Nenhuma mensagem enviada ou alteração na agenda.</p>
+    </details>
+    <ReviewChecklist storageKey={storageKey} />
+    <p>O Big Boss é o bot do Método Rosa. O acesso ao Grok depende da sua conta e do seu plano. Confira as opções antes de conectar aplicativos. <a href="https://docs.grok.com/grok-bot/get-started" target="_blank" rel="noopener noreferrer">Como instalar o Grok Bot</a></p>
     <h3>40 práticas em três níveis</h3>
     <p>Os horários levam ao trecho correspondente do tutorial de Vagner Mazzeo. Você pode seguir cada prática pelo texto.</p>
-    {levels.map(level => <details key={level.code} open={level.code === "B"}>
+    <PracticePicker storageKey={storageKey + ":practice"} levels={levels} />
+    {levels.map(level => <details key={level.code} name="praticas">
       <summary>{level.name} · {level.steps.length} práticas</summary>
       <p>{level.intro}</p>
       <small>{level.range} no tutorial</small>
@@ -122,21 +144,12 @@ function Operations() {
   </>;
 }
 
-function Cases() {
+function Cases({ storageKey }: { storageKey: string }) {
+  const catalogue = areas.map(group => ({
+    name: group.name, agents: group.agents.map(a => ({ ...a, prompt: agentPrompt(a) })),
+  }));
   return <>
-    <p className={styles.lead}>Escolha uma tarefa que se repete na sua semana. Abra uma das 27 funções para ver o que delegar e copiar o teste.</p>
-    <p>O roteiro de cada agente inclui ferramentas sugeridas, um gatilho e uma situação fictícia. Cole no <a href={boss} target="_blank" rel="noopener noreferrer">Big Boss</a> ou ensaie por escrito. Confira a entrega antes de liberar qualquer conexão.</p>
-    <nav aria-label="Áreas de trabalho" className={styles.areas}>
-      {areas.map((area, i) => <a href={"#area-" + i} key={area.name}>{area.name}</a>)}
-    </nav>
-    {areas.map((area, i) => <section key={area.name} id={"area-" + i}>
-      <h3>{area.name}</h3>
-      {i === 5 && <p>O Figma serve para layouts e identidade visual. No Canva, prepare posts e peças. Guarde arquivos e roteiros no Google Drive, organize o calendário no Notion e pesquise tendências no X.</p>}
-      {area.agents.map(item => <details key={item.name}>
-        <summary><span>{item.name}<small>{item.assignment.split(". ")[0].replace(/\.$/, "")}.</small></span></summary>
-        <Prompt text={agentPrompt(item)} />
-      </details>)}
-    </section>)}
+    <Catalogue areas={catalogue} boss={boss} storageKey={storageKey} />
     <h3>Revise a primeira entrega</h3>
     <p>Confira se a resposta usou só os dados do teste, mostrou o que faltava e parou antes de agir. Troque um prazo ou remova um valor e rode de novo. Só acrescente um segundo agente quando souber qual parte do trabalho ele vai receber.</p>
     <a href={boss} target="_blank" rel="noopener noreferrer" data-ap-button="secondary">Abrir Big Boss <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -147,29 +160,49 @@ export function TeamCourse({ index, memberId, videos }: { index: number; memberI
   const current = modules[index];
   const next = modules[index + 1];
   const progress = (id: string) => "apogee:trilha:" + memberId + ":" + id;
+  const headings = [
+    <>Crie sua equipe<br /> de funcionários IA.</>,
+    <>Configure seu<br /> primeiro agente.</>,
+    <>Qual tarefa você<br /> quer delegar?</>,
+  ];
+  const leads = [
+    <><strong>Aprenda a delegar com o Grok Bot.</strong> Escolha um agente na simulação e decida o que ele pode fazer sem pedir sua aprovação.</>,
+    <><strong>Comece com três mensagens.</strong> Copie o pedido, abra o Big Boss e cole na conversa. Também dá para praticar aqui.</>,
+    <><strong>Explore 27 agentes em seis áreas.</strong> Escolha uma tarefa e teste o roteiro com dados fictícios antes de conectar suas ferramentas.</>,
+  ];
+  const labels = ["Visão geral", "Configuração", "Agentes"];
   return <article className={styles.course} id="modulo" tabIndex={-1}>
-    <a href={chapter} className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Crie sua equipe de funcionários IA</a>
-    <div className={styles.layout}>
+    <div className={styles.top}>
+      <a href={chapter} className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Trilha</a>
       <nav className={styles.directory} aria-label="Módulos do curso">
         {modules.map((item, i) => <a key={item.id} href={href(item.id)} aria-current={index === i ? "page" : undefined}>
-          <span><span className={styles.ordinal}>{i + 1} · </span>{item.label}</span>
-          <Completion storageKey={progress(item.id)} badge />
+          {labels[i]}<Completion storageKey={progress(item.id)} badge />
         </a>)}
       </nav>
-      <div className={styles.reading}>
-        <h2>{current.title}</h2>
-        {videos.length > 0 && <details>
-          <summary>Vídeos e materiais do módulo</summary>
-          <CoursePlayer key={current.id} lessons={videos} base={"/api/members/courses/" + AI_TEAM_SLUG} admin={false} track />
-        </details>}
-        {index === 0 ? <Concepts /> : index === 1 ? <Operations /> : <Cases />}
-        <footer className={styles.footer}>
-          <Completion key={current.id} storageKey={progress(current.id)} />
-          <a href={next ? href(next.id) : chapter} data-ap-button="secondary">
-            {next ? "Próximo módulo · " + next.label : "Voltar ao capítulo 2"} <ArrowRight size={16} aria-hidden="true" />
-          </a>
-        </footer>
-      </div>
+      <a data-ap-button="secondary" href={boss} target="_blank" rel="noopener noreferrer">Abrir Big Boss <ArrowUpRight size={15} aria-hidden="true" /></a>
+    </div>
+    <header className={styles.hero}>
+      <div className={styles.byline}><strong>Grok Bot</strong><span>Módulo {index + 1} de 3</span></div>
+      <h2>{headings[index]}</h2>
+      <p>{leads[index]}</p>
+      {index === 0 && <div className={styles.actions}>
+        <a data-ap-button="primary" href="#simulacao">Testar a equipe</a>
+        <a data-ap-button="secondary" href={href(modules[1].id)}>Configurar equipe</a>
+      </div>}
+    </header>
+    {index === 0 && <Simulation storageKey={progress("demo")} configure={href(modules[1].id)} directory={href(modules[2].id)} />}
+    <div className={styles.reading}>
+      {videos.length > 0 && <details>
+        <summary>Vídeos e materiais do módulo</summary>
+        <CoursePlayer key={current.id} lessons={videos} base={"/api/members/courses/" + AI_TEAM_SLUG} admin={false} track />
+      </details>}
+      {index === 0 ? <Concepts /> : index === 1 ? <Operations storageKey={progress("review")} /> : <Cases storageKey={progress("catalogue")} />}
+      <footer className={styles.footer}>
+        <Completion key={current.id} storageKey={progress(current.id)} />
+        <a href={next ? href(next.id) : chapter} data-ap-button="secondary">
+          {next ? "Próximo módulo · " + next.label : "Voltar ao capítulo 2"} <ArrowRight size={16} aria-hidden="true" />
+        </a>
+      </footer>
     </div>
   </article>;
 }

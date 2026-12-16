@@ -3,7 +3,7 @@ import "server-only";
 export const modules = [
   {
     id: "equipe-1", title: "O que é um agente?", label: "Conceitos",
-    description: "Acompanhe uma inscrição em um congresso para entender o que delegar e quando intervir.",
+    description: "Teste uma equipe de IA e decida quais tarefas delegar e quando pedir uma revisão.",
   },
   {
     id: "equipe-2", title: "Como montar e operar o Grok Bot", label: "Grok Bot",
