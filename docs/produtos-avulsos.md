@@ -121,4 +121,4 @@ Os comandos do aplicativo foram executados em série pela fila global do Mac, co
 3. Abrir a tela de entrada, criar a conta e confirmar o e-mail. A sala liberou os três módulos e permitiu continuar no segundo em outra sessão. Outra conta gratuita permaneceu bloqueada, e uma assinatura anual de controle conservou seus direitos.
 4. Estornar integralmente as compras fictícias. Verificar tanto a confirmação final do estorno na Stripe quanto o bloqueio da leitura e do envio de progresso na sessão aberta. Aguardar a conclusão do estorno Pix quando o primeiro retorno for pendente. Desativar os links usados no teste.
 
-O envio a uma caixa postal externa e o funcionamento do link em modo real continuam pendentes de validação. A ativação exige aprovação para a configuração na Stripe e na VPS e para a publicação da versão revisada.
+A validação externa e a ativação foram concluídas no mesmo dia. Veja o [registro de publicação e abertura](apogee-routine-vps-deploy.md).
