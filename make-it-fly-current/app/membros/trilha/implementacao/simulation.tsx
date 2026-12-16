@@ -100,7 +100,7 @@ export function Simulation({ storageKey, configure, directory }: {
     save(active + ":" + choice);
     requestAnimationFrame(() => feedback.current?.scrollIntoView({ block: "nearest" }));
   }
-  return <section id="simulacao" className={styles.window} aria-label="Simulação de uma equipe de IA" tabIndex={-1}>
+  return <section id="simulacao" data-reading="10" className={styles.window} aria-label="Simulação de uma equipe de IA" tabIndex={-1}>
     <div className={styles.rail}>
       <div className={styles.tools}>
         <span aria-hidden="true"><i /><i /><i /></span>

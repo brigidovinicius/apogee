@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { before, after, test } from "node:test";
+import { readFile } from "node:fs/promises";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { nativeCommunityDatabase } from "./helpers/community-native-db.mjs";
+import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
+import { migrateCommunityAccess } from "../scripts/community-access-migrate.mjs";
+
+const origin = "https://members.example.test";
+let db, sql, session, post, read, limited = false;
+before(async () => {
+  process.env.STRIPE_MODE = "test";
+  db = await nativeCommunityDatabase();
+  sql = db.sql;
+  await migrateCommunityAccess(sql, { apply: true, expectedRole: "apogee_local" });
+  const migration = await readFile(new URL("../drizzle/0035_member_team_progress.sql", import.meta.url), "utf8");
+  await sql.begin(tx => tx.unsafe(migration));
+  for (const id of ["admin", "paid", "blocked", "free"]) {
+    await sql`insert into "user"(id,name,email,email_verified,role,adult_declared,blocked)
+      values(${id},'Pessoa Sintética',${id+"@example.test"},true,${id === "admin" ? "admin" : "member"},true,${id === "blocked"})`;
+  }
+  await sql`insert into community_subscription(id,user_id,customer_id,livemode,status,cancel_at_period_end)
+    values('sub_Progress','paid','cus_Progress',false,'active',false)`;
+  await sql`insert into community_invoice(id,subscription_id,amount,currency,period_start,period_end,status)
+    values('in_Progress','sub_Progress',143880,'brl',now()-interval '1 day',now()+interval '1 year'-interval '1 day','paid')`;
+  // Match the site client, including Drizzle’s transparent JSON serializers.
+  drizzle(sql);
+  const load = opportunityLoader({
+    "@/lib/members/db": { getSql: () => sql },
+    "@/lib/members/mail": { applicationOrigin: () => origin },
+    "@/lib/members/rate-limit": { consumeRateLimit: async () => !limited },
+    "@/lib/members/dal": { getMemberFromHeaders: async () => session ? { id: session } : null },
+  });
+  post = load("app/api/membros/trilha/equipe/route.ts").POST;
+  read = load("lib/deliverables/team-progress-store.ts").readTeamProgress;
+});
+after(async () => { await db?.close(); });
+
+async function send(data = {}, headers = {}) {
+  const response = await post(new Request(origin + "/api/membros/trilha/equipe", {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Apogee-Member": session, origin, ...headers },
+    body: JSON.stringify({ module: 1, reached: 25, position: 120, touched: 1, exercises: {}, ...data }),
+  }));
+  assert.match(response.headers.get("Cache-Control"), /no-store/);
+  return response.status;
+}
+
+test("rejects signed-out, locked, blocked, stale tabs, cross-site, malformed and unbounded writes", async () => {
+  assert.equal(await send(), 401);
+  for (session of ["free", "blocked"]) assert.equal(await send(), 403);
+  session = "paid";
+  assert.equal(await send({}, { origin: "https://outside.test" }), 403);
+  assert.equal(await send({}, { "X-Apogee-Member": "admin" }), 403);
+  for (const bad of [{ user_id: "admin" }, { module: 4 }, { position: -1 }, { reached: 100 }, { touched: Date.now()+120000 },
+    { exercises: { search: "private" } }, { exercises: { review: "1" } }, { module: 2, exercises: { "review:practice": "I16" } },
+    { module: 3, exercises: { "catalogue:selected": "arbitrary" } }]) assert.equal(await send(bad), 400);
+  assert.equal(await send({ junk: "0".repeat(3000) }), 413);
+  limited = true;
+  assert.equal(await send(), 429);
+  limited = false;
+  assert.equal((await read(session)).length, 0);
+});
+
+test("persists across sessions, merges exercises, preserves high water and rejects stale bookmarks", async () => {
+  session = "paid";
+  assert.equal(await send({ exercises: { demo: "1:ready" }, completed: true }), 204);
+  assert.equal(await send({ module: 2, position: 410, reached: 50, touched: 4, exercises: { review: "02", "review:practice": "A8" } }), 204);
+  assert.equal(await send({ module: 2, position: 40, touched: 8, exercises: { review: "012" } }), 204);
+  assert.equal(await send({ module: 2, position: 75, touched: 6, completed: true }), 204);
+  session = "admin";
+  assert.equal(await send({ module: 3, exercises: { "catalogue:selected": "Gmail" } }), 204);
+  assert.equal((await read(session)).length, 1);
+  session = "paid";
+  assert.deepEqual([...(await read(session))], [
+    { module: 2, position: 40, reached: 50, completed: false, exercises: { review: "012", "review:practice": "A8" } },
+    { module: 1, position: 120, reached: 25, completed: true, exercises: { demo: "1:ready" } },
+  ]);
+  assert.equal(await send({ completed: false, touched: 10 }), 204);
+  assert.equal((await read(session))[0].completed, false);
+  await sql`update community_invoice set status='refunded' where id='in_Progress'`;
+  assert.equal(await send({ touched: 11, completed: true }), 403);
+  assert.equal((await read(session))[0].completed, false);
+});

@@ -24,7 +24,7 @@ export function Catalogue({ areas, storageKey, boss }: { areas: Area[]; storageK
   })).filter(group => group.agents.length);
   const count = groups.reduce((n, group) => n + group.agents.length, 0);
   return <>
-    <div className={styles.search}>
+    <div className={styles.search} data-reading="10">
       <label><Search size={18} aria-hidden="true" />
         <input type="search" aria-label="Buscar agentes" value={search} onChange={e => setSearch(e.target.value)}
           placeholder="Buscar tarefa ou ferramenta" />
@@ -38,7 +38,7 @@ export function Catalogue({ areas, storageKey, boss }: { areas: Area[]; storageK
       <small role="status">{count === 0 ? "Nenhum agente encontrado. Tente outro termo." : count === 1 ? "1 agente" : count + " agentes"}</small>
       {(search || area) && <button type="button" data-ap-button="secondary" onClick={() => { setSearch(""); setArea(""); }}>Limpar filtros</button>}
     </div>
-    {groups.map(group => <section key={group.name} id={"area-" + group.index}>
+    {groups.map(group => <section key={group.name} id={"area-" + group.index} data-reading={15 + 12 * group.index}>
       <h3 className={styles.areaTitle}><Avatar index={group.index} />{group.name}</h3>
       {group.index === 5 && <p>O Figma serve para layouts e identidade visual. No Canva, prepare posts e peças. Guarde arquivos e roteiros no Google Drive, organize o calendário no Notion e pesquise tendências no X.</p>}
       {group.agents.map(item => <details key={item.name} open={selected === item.name}>

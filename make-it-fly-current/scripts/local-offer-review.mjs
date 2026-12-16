@@ -36,6 +36,10 @@ try {
   await migrateMemberDeliverables(db.sql,{apply:true,expectedRole:'apogee_local'});
   await migrateMemberBenefits(db.sql,{apply:true,expectedRole:'apogee_local'});
   await migrateMonthlyDetails(db.sql, { apply: true, expectedRole: 'apogee_local' });
+  if (!(await db.sql`select to_regclass('public.member_team_progress') as relation`)[0].relation) {
+    const progress = await readFile(new URL('../drizzle/0035_member_team_progress.sql', import.meta.url), 'utf8');
+    await db.sql.begin(tx => tx.unsafe(progress));
+  }
   if(!db.resumed) {
   const password=await hashPassword('RevisaoLocal2026!');
   for(const username of ['revisaopendente','revisaolivre','revisaonove','revisaolimite','revisaoherdado','revisaolegado','revisaoanual','revisaocancelada','revisaoadmin','revisaoexpirado','revisaoreembolso']) {
