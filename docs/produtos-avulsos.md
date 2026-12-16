@@ -1,8 +1,8 @@
 # Páginas de produtos avulsos da Apogee
 
-A página de exemplo fica em `/produtos/sua-equipe-de-funcionarios-ia` no projeto `make-it-fly-current`. O título foi definido pelo responsável. O curso custa R$ 97,00 em pagamento único, sem Stripe Tax. As inscrições ficam fechadas até o envio das aulas e a validação do acesso.
+A página de exemplo fica em `/produtos/sua-equipe-de-funcionarios-ia` no projeto `make-it-fly-current`. O título foi definido pelo responsável. O curso custa R$ 97,00 em pagamento único, sem Stripe Tax. As inscrições permanecem fechadas até uma autorização comercial própria.
 
-O curso independente da Apogee usa o [Grok Bot](https://grok.com/product/bot), da [SpaceX Super Intelligence](https://spacexsi.com/). O programa da Rosa prevê 19 aulas em três módulos, cerca de 2h23, dez casos de uso e um plano de sete dias. A prévia ensina a testar a triagem de e-mails. As demonstrações ilustram patrocínios, conteúdo e e-mail. A assinatura do Grok é separada. Ao revisar a oferta, confirme o [plano de entrada com Grok Bot](https://docs.grok.com/x-subscription/grok-bot) e o [preço mensal oficial](https://docs.grok.com/x-subscription/pricing). Antes de abrir as vendas, confira os requisitos de acesso no [guia oficial](https://docs.grok.com/grok-bot/get-started).
+O curso independente da Apogee usa o [Grok Bot](https://grok.com/product/bot), da [SpaceX Super Intelligence](https://spacexsi.com/). A oferta de teste inclui três módulos escritos do Capítulo 2, 40 práticas, simulações e 27 agentes. O roteiro de 19 vídeos não é uma entrega disponível. A prévia ensina a testar a triagem de e-mails. As demonstrações ilustram patrocínios, conteúdo e e-mail. A assinatura do Grok é separada. Ao revisar a oferta, confirme o [plano de entrada com Grok Bot](https://docs.grok.com/x-subscription/grok-bot) e o [preço mensal oficial](https://docs.grok.com/x-subscription/pricing). Antes de abrir as vendas, confira os requisitos de acesso no [guia oficial](https://docs.grok.com/grok-bot/get-started).
 
 ## Como preparar outra página
 
@@ -37,16 +37,16 @@ A página pública é `https://www.apogee.community/produtos/sua-equipe-de-funci
 
 ### Preparação para a abertura
 
-1. Manter a oferta sem checkout e sem link de pagamento ativo até a entrega das aulas. Antes de abrir, incluir o material na área protegida e verificar o direito de acesso no servidor a cada aula e arquivo. Guardar material pago fora de `public/`.
+1. Manter a oferta pública sem checkout até aprovar o escopo do conteúdo e validar a compra. Antes de abrir, incluir o material na área protegida e verificar o direito de acesso no servidor a cada aula e arquivo. Guardar material pago fora de `public/`.
 2. Conferir o catálogo Stripe da Apogee antes de cadastrar o produto para evitar duplicatas. Usar “Sua equipe de funcionários IA”, preço único de 9700 centavos em BRL, sem Stripe Tax. O cadastro do produto por si só não abre as vendas.
 3. Com autorização para o banco de destino, reconciliar o histórico Drizzle até `0031` e o SQL avulso `0032_member_activity.sql` com a base de destino. A migração do curso da PR #239 foi reservada como `0033_course_purchase.sql` nesta versão, fora do journal, pois o número 0023 já está em uso. Validar sua aplicação separadamente antes de abrir as vendas. O deploy da página não executa migrações.
 4. Testar primeiro em ambiente isolado. Configurar `STRIPE_GROK_PRODUCT_ID`, `STRIPE_GROK_PRICE_ID` e `STRIPE_GROK_PAYMENT_LINK_ID` no mesmo modo da chave Stripe. O link deve vender uma unidade pelo valor exato em reais, sem conversão, descontos ou imposto automático. Conferir `BETTER_AUTH_URL` e o envio transacional de membros pelo Resend.
 5. Conferir a assinatura do webhook em `https://www.apogee.community/api/stripe/webhook` e os eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created` e `charge.dispute.closed`. Validar uma compra de teste, entrega do e-mail, cadastro, verificação e acesso às aulas.
-6. Quando a venda for liberada, associar o endereço do Payment Link testado ao campo `offer.checkout.url` e usar `AI_TEAM_PRICE_CENTS` em `priceInCents`. Para pausar vendas futuras, desativar o link na Stripe e remover o checkout da ficha. Manter os identificadores e o webhook para atender compradores e processar estornos.
+6. A oferta do curso busca o link pelo ID e confere na Stripe a quantidade, o preço, o produto, o ambiente, o redirecionamento para a sala e a disponibilidade do envio transacional. No modo real, o produto precisa de `metadata.course_slug=sua-equipe-de-funcionarios-ia`. Somente com autorização de abertura usar `STRIPE_GROK_SALES_ENABLED=true` e o link do ambiente correspondente. Para pausar vendas futuras, desligar a variável e desativar o link na Stripe. Manter os identificadores e o webhook para atender compradores e processar estornos.
 
 ### Pagamento e acesso
 
-A Stripe confirma o pagamento por webhook assinado. O servidor consulta a sessão, o item e a captura na Stripe antes de registrar a compra. O vínculo exige uma conta sem bloqueio com o mesmo e-mail verificado. O aluno encontra o curso na área de membros sem adquirir direitos do Radar ou da Comunidade.
+A Stripe confirma o pagamento por webhook assinado. O servidor consulta a sessão, o item e a captura na Stripe antes de registrar a compra. O vínculo exige uma conta sem bloqueio com o mesmo e-mail verificado. O aluno encontra “Meu curso” na página inicial da comunidade e mantém as funcionalidades gratuitas. A compra libera somente os três módulos do Capítulo 2 e seus materiais. Quem já tem uma assinatura ativa conserva os direitos desse plano.
 
 O comprovante segue para o endereço da compra e orienta o aluno conforme a situação da conta. As URLs públicas de acesso não contêm identificadores da Stripe.
 
@@ -58,6 +58,15 @@ O comprovante segue para o endereço da compra e orienta o aluno conforme a situ
 Uma falha de e-mail preserva a compra e devolve erro à Stripe para permitir nova tentativa com a mesma chave de idempotência. A aplicação guarda o comprovante criptografado em `pending_receipt_encrypted` antes do primeiro envio. Se a resposta do Resend se perder, a próxima tentativa usa o mesmo conteúdo e o mesmo link, inclusive se o aluno já tiver confirmado a conta. O prazo do link original permanece o mesmo. A área do curso permite solicitar nova verificação.
 
 O campo `mail_accepted_at` registra a aceitação pelo provedor. A aplicação apaga a cópia pendente quando o Resend confirma o recebimento ou a Stripe informa um estorno integral. Acompanhar falhas de entrega no Resend e webhooks pendentes na Stripe. Verificar envios pendentes antes de trocar o segredo do Better Auth, usado para proteger o conteúdo. O estorno integral ou uma disputa em aberto suspende o acesso. Uma disputa ganha pela Apogee permite o acesso se o pagamento continuar válido.
+
+## Compra avulsa de R$ 97 em 16/12/2026
+
+O ensaio usou o checkout hospedado da Stripe em modo de teste, um PostgreSQL isolado e uma conta fictícia. A aplicação recebeu a confirmação assinada e processou a repetição do evento sem duplicar a compra ou a mensagem de acesso. Os e-mails foram capturados antes do envio externo. A entrega na caixa de entrada ainda precisa ser conferida.
+
+- Com o cartão recusado ou o Pix pendente, a sala continuou bloqueada. Após a aprovação por cartão ou Pix, o navegador voltou ao login do curso. O ensaio de Pix já incluía o botão de download do Grok Bot no módulo 1.
+- O cadastro com o e-mail da compra exigiu confirmação. Depois da confirmação, “Começar curso” abriu o módulo 1 sem exigir o questionário do Radar. Uma segunda sessão retomou o módulo 2.
+- A conta ficou sem assinatura, com 10 consultas mensais no Radar e outras 10 em Benefícios. Os demais capítulos, a Trilha de Aprendizagem, a aula de Nota Fiscal, o guia de projeto e a Caixa de Ferramentas permaneceram restritos. Outra conta gratuita não obteve o curso.
+- O reembolso integral bloqueou a sala, o módulo aberto diretamente e novas gravações de progresso na mesma sessão. Os links temporários de teste foram desativados.
 
 ## Validação local em 14/12/2026
 

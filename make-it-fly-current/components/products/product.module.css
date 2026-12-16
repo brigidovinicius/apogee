@@ -426,7 +426,7 @@
 .bot .hero { background: inherit; color: inherit; padding-top: 0; }
 .bot .pitch {
   display: grid;
-  grid-template-columns: 63% 32%;
+  grid-template-columns: 54% 42%;
   align-items: start;
   justify-content: space-between;
   min-height: auto;
@@ -445,7 +445,7 @@
 }
 .bot .kicker strong { font-size: .9rem; font-weight: 630; color: var(--ink); text-transform: uppercase; }
 .bot .kicker span { background: #dededa; height: 1.2rem; }
-.bot :is(h1, h2, h3) { font-family: var(--apogee-font-heading); font-weight: 510; letter-spacing: -.058em; }
+.bot :is(h1, h2, h3) { font-family: var(--apogee-font-heading); font-weight: 510; letter-spacing: -.04em; }
 .bot em { font-style: normal; color: inherit; padding: 0; }
 .bot .pitch h1 {
   max-width: none;
@@ -462,7 +462,29 @@
   line-height: 1.6;
   margin-top: .25rem;
 }
-.bot .pitch > p strong { font-weight: 530; color: var(--ink); }
+.bot .pitch > p strong { display: block; margin-bottom: .45rem; font-weight: 600; color: var(--ink); }
+.bot .pitch > p { max-width: 38ch; }
+.bot .decision { grid-column: 1 / -1; display: grid; justify-items: start; gap: 1rem; min-width: 0; }
+.bot .decision p { line-height: 1.55; text-wrap: pretty; }
+.bot .decision strong { font-weight: 640; }
+.bot .decision p span { margin-inline-start: .875rem; color: var(--muted); }
+.bot .terms { color: var(--muted); font-size: .925rem; }
+.bot .terms a, .bot .purchase small a { text-decoration: underline; text-underline-offset: .18em; color: var(--ink); }
+.bot .pitch .actions { max-width: 100%; }
+.bot .actions .preview { min-height: var(--ap-control-height-large, 3rem); border-radius: var(--ap-radius-control, .8125rem); }
+.bot .header .headerAction[data-ap-button],
+.bot .decision .actions .primary[data-ap-button],
+.bot .offer .purchase .primary[data-ap-button] {
+  inline-size: fit-content;
+  text-align: center;
+  text-wrap: balance;
+  color-scheme: light;
+}
+.bot .header .headerAction[data-ap-button] { min-block-size: 2.75rem; padding-block: .625rem; }
+.bot .purchase .primary svg { display: none; }
+.bot .offer .purchase .primary[data-ap-button] { inline-size: 100%; }
+.bot .pitch .primary:focus-visible, .bot .purchase .primary:focus-visible { outline-color: var(--ink) !important; }
+.bot .offer h2, .bot .about h2 { margin-top: 0; }
 .bot .actions { gap: .55rem; margin: 0; }
 .bot .facts { border: none; padding-block: clamp(2.25rem, 4.5vw, 4rem); }
 .bot .facts > div { border-color: var(--line); }
@@ -491,7 +513,7 @@
   .bot .pitch { padding-block: 5vh 7vh; row-gap: 1.6rem; }
 }
 @media (max-width: 960px) {
-  .bot .pitch { grid-template-columns: 58% 38%; }
+  .bot .pitch { grid-template-columns: 52% 44%; }
   .bot .pitch > p { margin-top: 0; }
 }
 @media (max-width: 760px) {
@@ -507,4 +529,19 @@
 @media (max-width: 355px) {
   .bot .wrap { width: calc(100% - 2rem); }
   .bot .actions :is(.primary, .preview) { padding-inline: .7rem; }
+}
+
+
+@media (max-width: 520px) {
+  .bot .decision .actions { width: 100%; }
+  .bot .decision .actions .primary[data-ap-button], .bot .decision .actions .preview { inline-size: 100%; }
+  .bot .decision p strong { display: block; }
+  .bot .decision p span { margin: 0; }
+  .bot .decision .actions .primary[data-ap-button], .bot .offer .purchase .primary[data-ap-button] {
+    font-size: .9375rem;
+    padding-inline: .75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot :is(a, button, svg) { transition: none; }
 }

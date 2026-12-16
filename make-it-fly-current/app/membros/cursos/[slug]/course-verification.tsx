@@ -30,10 +30,10 @@ export function CourseVerification({ next }: { next: string }) {
   return (
     <>
       <div className={styles.actions}>
-        <button className={styles.primary} type="button" disabled={pending} onClick={resend}>
-          {pending ? "Enviando…" : "Enviar link de confirmação"}
+        <a href={next} data-ap-button="primary">Verificar meu acesso</a>
+        <button data-ap-button="secondary" type="button" disabled={pending} onClick={resend}>
+          {pending ? "Enviando…" : "Reenviar link de confirmação"}
         </button>
-        <a href={next}>Verificar meu acesso</a>
       </div>
       <p role="status">{message}</p>
     </>

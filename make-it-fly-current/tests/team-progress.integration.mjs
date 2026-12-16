@@ -91,7 +91,7 @@ test("a compra avulsa salva apenas depois do vínculo e deixa de gravar após es
   session = "free";
   assert.equal(await send(), 403);
   assert.equal(await claim(session), "granted");
-  for (const module of [1, 2, 3]) assert.equal(await send({ module }), 204);
+  for (const moduleNumber of [1, 2, 3]) assert.equal(await send({ module: moduleNumber }), 204);
   assert.equal((await read(session)).length, 3);
   await sql`update "user" set email_verified = false where id = 'free'`;
   assert.equal(await send({ touched: 2 }), 403);

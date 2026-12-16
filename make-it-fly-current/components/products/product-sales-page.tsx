@@ -2,9 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowDown, ArrowUpRight, BookOpen, ChartNoAxesColumnIncreasing, Check, Clock,
-  CreditCard, Layers, Mail, MonitorPlay, Plus,
+  CreditCard, Layers, MonitorPlay, Plus,
 } from "lucide-react";
-import { BrandMark } from "@/components/ui/brand-mark";
 import { AI_TEAM_SLUG, productTitle, type Product, type ProductTitle } from "@/content/products";
 import { ProductSample, ProductFooter } from "./product-interactions";
 import { BotDemo } from "./bot-demo";
@@ -19,18 +18,30 @@ function Title({ text, emphasis }: ProductTitle) {
   return <>{text}{emphasis && <> <em>{emphasis}</em></>}</>;
 }
 
+function money(cents: number) {
+  return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function PurchaseLink({ product, compact = false }: { product: Product; compact?: boolean }) {
+  const { checkout } = product.offer;
+  const style = compact ? styles.headerAction : styles.primary;
+  if (!checkout) return <a href="#oferta" className={style}>{product.action}</a>;
+  return (
+    <a href={checkout.url} className={style} data-ap-button="checkout" referrerPolicy="no-referrer">
+      {compact ? "Comprar" : product.checkoutLabel ?? "Comprar agora"}
+      <ArrowUpRight size={18} aria-hidden="true" />
+    </a>
+  );
+}
+
 function Offer({ product }: { product: Product }) {
   const { checkout, includes, announcedPriceInCents } = product.offer;
   const amount = checkout?.priceInCents ?? announcedPriceInCents;
-  const name = productTitle(product.title);
   const email = "contato@apogee.community";
-  const subject = encodeURIComponent(`Tenho interesse em ${name}`);
-  const body = encodeURIComponent(`Olá, Apogee! Tenho interesse em “${name}”. Podem me avisar por e-mail quando as inscrições abrirem?`);
   return (
     <section id="oferta" className={styles.offer} aria-labelledby="offer-title">
       <div className={`${styles.wrap} ${styles.split}`}>
         <div>
-          <p className={styles.kicker}><BrandMark /> Compra avulsa</p>
           <h2 id="offer-title"><Title {...product.title} /></h2>
           <ul>
             {includes.map(item => <li key={item}><Check size={18} aria-hidden="true" />{item}</li>)}
@@ -39,20 +50,21 @@ function Offer({ product }: { product: Product }) {
         <div className={styles.purchase}>
           {amount !== undefined && (
             <p className={styles.price}>
-              {(amount / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              {money(amount)}
             </p>
           )}
           {checkout ? <>
-            <p>Pagamento único, sem assinatura.</p>
-            {product.slug === AI_TEAM_SLUG && <p>Use o e-mail da sua conta Apogee ou crie uma conta gratuita após a compra. Você terá acesso ao Capítulo 2 e aos recursos gratuitos da comunidade.</p>}
-            <a className={styles.primary} href={checkout.url}>Comprar agora <ArrowUpRight aria-hidden="true" /></a>
+            <p><strong>Pagamento único pelo Stripe.</strong> Sem renovação automática.</p>
+            {product.slug === AI_TEAM_SLUG && <>
+              <p>Use o e-mail da sua conta Apogee no pagamento. Se ainda não tem conta, crie uma gratuitamente com esse mesmo e-mail após a compra.</p>
+              <p>Assim que o pagamento for confirmado, você receberá o link de acesso por e-mail.</p>
+            </>}
+            <PurchaseLink product={product} />
+            {product.slug === AI_TEAM_SLUG && <small>A assinatura do Grok é paga à parte.</small>}
           </> : <>
             <p><strong>{product.offer.interestTitle}</strong></p>
             <p>{product.offer.interestText}</p>
-            <a className={styles.primary} href={`mailto:${email}?subject=${subject}&body=${body}`}>
-              <Mail size={19} aria-hidden="true" /> {product.action}
-            </a>
-            <small>{email}</small>
+            <small><a href={`mailto:${email}`}>{email}</a></small>
           </>}
         </div>
       </div>
@@ -64,7 +76,8 @@ export function ProductSalesPage({ product }: { product: Product }) {
   const { title, about, sample } = product;
   const botTheme = product.theme === "bot";
   const demo = botTheme && product.demo?.team.length ? product.demo : null;
-  const comma = product.description.indexOf(",");
+  const isCourse = product.slug === AI_TEAM_SLUG;
+  const price = product.offer.checkout?.priceInCents ?? product.offer.announcedPriceInCents;
   const aboutCopy = (
     <div>
       <p className={styles.copy}>{about.text}</p>
@@ -83,9 +96,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
           <a href="#conteudo">Conteúdo</a>
           <a href="#duvidas">Dúvidas</a>
         </nav>
-        <a href="#oferta" className={styles.headerAction}>
-          {product.offer.checkout ? "Comprar agora" : "Avise-me"} <ArrowUpRight size={18} aria-hidden="true" />
-        </a>
+        <PurchaseLink product={product} compact />
       </header>
       <main id="experiencia" tabIndex={-1}>
         <section className={styles.hero} aria-labelledby="product-name">
@@ -94,16 +105,20 @@ export function ProductSalesPage({ product }: { product: Product }) {
           </div>}
           <div className={styles.wrap}>
             <div className={styles.pitch}>
-              <div className={styles.kicker}>
-                {botTheme ? <><strong>{product.subject}</strong><span />{product.category}</> : <><BrandMark />{product.category}<span />{product.subject}</>}
-              </div>
               <h1 id="product-name"><Title {...title} /></h1>
-              <p>{botTheme && comma > 0
-                ? <><strong>{product.description.slice(0, comma + 1)}</strong>{product.description.slice(comma + 1)}</>
-                : product.description}</p>
-              <div className={styles.actions}>
-                <a href="#oferta" className={styles.primary}>{product.offer.checkout ? "Comprar agora" : product.action}<ArrowUpRight size={21} aria-hidden="true" /></a>
-                {sample && <ProductSample key={product.slug} sample={sample} name={productTitle(title)} />}
+              <p><strong>{product.category}</strong>{" "}{product.description}</p>
+              <div className={styles.decision}>
+                {isCourse && price !== undefined && (
+                  <p><strong>{money(price)} em pagamento único</strong> <span>3 módulos em texto com exercícios interativos</span></p>
+                )}
+                <div className={styles.actions}>
+                  <PurchaseLink product={product} />
+                  {sample && <ProductSample key={product.slug} sample={sample} name={productTitle(title)} />}
+                </div>
+                {isCourse && <p className={styles.terms}>
+                  Assinatura do Grok à parte. Já é assinante anual da Apogee?{" "}
+                  <a href="/membros/trilha/implementacao?capitulo=2">Acesse o curso incluído no seu plano.</a>
+                </p>}
               </div>
             </div>
             {demo && <BotDemo team={demo.team} references={product.references} />}
@@ -121,7 +136,6 @@ export function ProductSalesPage({ product }: { product: Product }) {
 
         <section id="sobre" className={`${styles.wrap} ${styles.split} ${styles.about}`} aria-labelledby="about-title">
           <div>
-            <p className={styles.kicker}><BrandMark /> {about.label}</p>
             <h2 id="about-title"><Title {...about.title} /></h2>
             {about.illustration && aboutCopy}
           </div>

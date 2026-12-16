@@ -1,10 +1,10 @@
 # Crie sua equipe de funcionários IA
 
-Base local `51f7b69`, com a biblioteca da versão `7669504`. A revisão atual da VPS precisa ser confirmada antes de qualquer publicação. Este trabalho não abre matrículas, não altera a oferta avulsa e não precisa de migração.
+A trilha usa a biblioteca de aulas e o progresso por conta. A compra avulsa exige as tabelas de compras e de progresso (migrações 0033 e 0035). A publicação do código mantém as vendas fechadas enquanto a configuração comercial estiver desligada.
 
 ## O que o aluno encontra
 
-No [capítulo 2 da Trilha de Implementação](/membros/trilha/implementacao#capitulo-2), cada endereço antigo abre seu conteúdo em texto. O membro com assinatura anual ativa e o administrador seguem a autorização da trilha. A compra avulsa continua em sua própria sala. A leitura, as práticas e a conclusão funcionam sem gravações, sem um plano do Grok e sem carregar conteúdo do Cursor. O uso das ferramentas externas depende do provedor e das permissões do aluno.
+No [capítulo 2 da Trilha de Implementação](/membros/trilha/implementacao#capitulo-2), cada endereço antigo abre seu conteúdo em texto. O membro com assinatura anual ativa e o administrador seguem a autorização da trilha. Na versão de teste da compra avulsa, a sala abre os três módulos do capítulo 2 e os arquivos marcados como prontos para o comprador. “Começar curso” leva à primeira leitura e “Meu curso” volta à sala. O índice de Educação e o de Implementação abrem diretamente o capítulo para esses compradores. Os demais capítulos e recursos anuais conservam as próprias regras de acesso. A leitura, as práticas e a conclusão funcionam sem gravações, sem um plano do Grok e sem carregar conteúdo do Cursor. O uso das ferramentas externas depende do provedor e das permissões do aluno.
 
 | Endereço após `/membros/trilha/implementacao` | Conteúdo |
 | --- | --- |
@@ -12,7 +12,7 @@ No [capítulo 2 da Trilha de Implementação](/membros/trilha/implementacao#capi
 | `?modulo=equipe-2#modulo` | 17 práticas básicas, 15 intermediárias e 8 avançadas. Os 39 horários abrem o tutorial de referência no trecho indicado. B2 não tem minuto na fonte. Cinco gerentes e seus especialistas, cinco links de apoio e acesso ao Big Boss. |
 | `?modulo=equipe-3#modulo` | 27 agentes distribuídos em seis áreas e cinco conectores para criação de conteúdo. Cada função inclui uma simulação com dados fictícios, ferramentas, frequência ou evento, entrega e limites. |
 
-A marca de conclusão por conta e módulo fica no navegador. A troca de aparelho ou a limpeza do armazenamento local não a preserva. Somente o estado concluído é gravado. O curso não envia prompts ao Grok nem aciona serviços de terceiros. A pessoa escolhe o que copiar e quando abrir os links.
+O servidor registra a posição de leitura, o avanço e a conclusão por conta e módulo em `member_team_progress` após a migração 0035. O direito é conferido em cada nova gravação. Uma compra avulsa estornada deixa de autorizar a leitura e a gravação, sem apagar o progresso. O curso não envia prompts ao Grok nem aciona serviços de terceiros. A pessoa escolhe o que copiar e quando abrir os links.
 
 ## Origem editorial
 
