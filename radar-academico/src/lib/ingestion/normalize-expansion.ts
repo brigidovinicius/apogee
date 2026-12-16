@@ -65,7 +65,9 @@ export function normalizeExpansion(html: string, source: OfficialSource, now = n
   }));
   return call.items.map(item => {
     if (item.checks.some(check => !clean(text).includes(clean(check)))) throw Error("Evidência, público ou prazo da edição mudou");
-    if (item.application && !links.has(item.application)) throw Error("Rota de inscrição não confirmada");
+    // The organizer removes forms for expired modalities from the shared page.
+    const expiredOceanForm = source.id === "exp-oceano-2026" && item.deadline && item.deadline < today(now);
+    if (item.application && !expiredOceanForm && !links.has(item.application)) throw Error("Rota de inscrição não confirmada");
     const current = (!item.opens || item.opens <= today(now)) && (!item.deadline || item.deadline >= today(now));
     const singleStatus = call.items.length === 1 ? confirmedTerminalStatus(text, item.title) : null;
     const noticeAt = text.search(/cancelad|revogad|suspens|encerrad|esgotad/i);

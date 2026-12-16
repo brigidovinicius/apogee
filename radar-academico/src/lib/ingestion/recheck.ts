@@ -15,6 +15,7 @@ import { PDSE_SOURCE_ID, capesPdseTerminalEvidence } from "./normalize-capes-pds
 import { ingestionFailureReason } from "./failure-reason";
 import { sourceCheckHours } from "./source-check-policy";
 import { fapespPostingId } from "./fapesp-source";
+import { seletaEdition } from "./seleta-source";
 import { isDiscoveredPageSource } from "./discovered-page";
 import { prepareDiscoveredPage } from "./international-discovered-page";
 import { AMAZON_INTERNSHIPS_SOURCE_ID, normalizeAmazonInternship } from "./amazon-internships";
@@ -105,7 +106,11 @@ export async function recheckKnownOpportunities(source: OfficialSource, limit: n
         });
         pagesChecked += 1;
         const text = response ? await readText(response.body, response.contentType) : "";
-        terminalStatus = source.id === EVG_SOURCE_ID || editorial ? null : confirmedTerminalStatus(text, String(row.title));
+        // Seleta has several price windows. Only the dedicated normalizer
+        // can infer closure from dates. Still honor explicit terminal notices.
+        const statusText = isDiscoveredPageSource(source) && seletaEdition(source.baseUrl)
+          ? text.replace(/\d{2}\/\d{2}\/\d{4}/gu, " ") : text;
+        terminalStatus = source.id === EVG_SOURCE_ID || editorial ? null : confirmedTerminalStatus(statusText, String(row.title));
         if (terminalStatus) {
           const start = Math.max(0, text.search(/inscriç(?:ão|ões)|prazo/i));
           statusEvidence = text.slice(start, start + 1000);

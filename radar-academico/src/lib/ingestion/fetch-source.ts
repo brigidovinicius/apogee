@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { seletaCanonicalRedirect } from "./seleta-source";
 import robotsParser from "robots-parser";
 import type { OfficialSource } from "./types";
 import { isOfficialSourceUrl } from "./validate-url";
@@ -57,7 +58,9 @@ export async function fetchOfficialResource(initialUrl: string, source: Official
   const visited = new Set<string>();
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects += 1) {
     if (jobBoard(source.id) && url !== jobFeedUrl(source.id) && !jobPostingUrl(source.id, url)) throw new Error("URL fora do quadro de vagas auditado");
-    if (!isOfficialSourceUrl(url, [source])) throw new Error("URL fora do registro oficial");
+    const seletaAlias = redirects === 1 && initialUrl === source.baseUrl && source.id.startsWith("auto-page-") &&
+      seletaCanonicalRedirect(source.baseUrl, url);
+    if (!isOfficialSourceUrl(url, [seletaAlias ? { ...source, baseUrl: url } : source])) throw new Error("URL fora do registro oficial");
     if (visited.has(url)) throw new Error("Ciclo de redirecionamento");
     visited.add(url);
     const parsed = new URL(url);

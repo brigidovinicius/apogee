@@ -27,7 +27,7 @@ it("keeps restricted/future school windows and ocean modalities separate, withou
  expect(publicationIssue(general, source, now)).toBe("status_unconfirmed");
  expect(normalizeExpansion(htmlFor(source.id), source, new Date("2026-11-21T12:00:00Z")).map(c => c.opportunityStatus)).toEqual(["closed","open"]);
  const ocean = sources.find(s => s.id === "exp-oceano-2026")!;
- expect(normalizeExpansion(htmlFor(ocean.id), ocean, now).map(c => [c.deadlineAt,c.applicantType])).toEqual([["2026-11-20","professor"],["2026-12-10","mixed"]]);
+ expect(normalizeExpansion(htmlFor(ocean.id), ocean, now).map(c => [c.deadlineAt,c.applicantType])).toEqual([["2026-11-20","professor"],["2027-02-19","mixed"]]);
 });
 it("does not mistake an RSVP, a learning day or service credits for competition entry or cash", () => {
  const hack = sources.find(s=>s.id === "exp-luma-hackbr-2026")!, shiva = sources.find(s=>s.id === "exp-luma-shiva-2026")!;

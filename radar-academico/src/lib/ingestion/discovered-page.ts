@@ -5,6 +5,7 @@ import { normalizeLuma } from "./normalize-expansion";
 import type { OfficialSource, OpportunityCandidate } from "./types";
 import { brazilianStateCode } from "@/lib/location";
 import { normalizePublicEvent } from "./public-event";
+import { normalizeSeleta } from "./normalize-seleta";
 import { detectDeadline } from './detect-deadline';
 import { classifyApplicationRoute } from './classify-application-route';
 import { confirmedTerminalStatus, deadlineIsCurrent } from './publication';
@@ -116,6 +117,8 @@ export function singleOpportunityArticle(html: string) {
 
 /** A detail page must identify one opportunity; navigation and mixed listings fail closed. */
 export function normalizeDiscoveredPage(html: string, source: OfficialSource): OpportunityCandidate | null {
+  const seleta = normalizeSeleta(html, source);
+  if (seleta !== undefined) return seleta;
   const weMakeDevs = normalizeWeMakeDevsHackathon(html, source);
   if (weMakeDevs !== undefined) return weMakeDevs;
   const events = structuredEvents(html);
