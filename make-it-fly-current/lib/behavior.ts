@@ -22,7 +22,8 @@ function consume(request: Request) {
   return true;
 }
 type DropSignupCompletion = { page: "store"; event: "drop_signup_completed"; target: "waitlist"; device: BehaviorEvent["device"] };
-export type BehaviorCount = (BehaviorEvent | DropSignupCompletion) & { count: number };
+type EmailSignupCompletion = { page: "signup"; event: "action"; target: "signup_confirmed"; device: BehaviorEvent["device"] };
+export type BehaviorCount = (BehaviorEvent | DropSignupCompletion | EmailSignupCompletion) & { count: number };
 export function aggregateBehavior(events: BehaviorEvent[]): BehaviorCount[] {
   const counts = new Map<string, BehaviorCount>();
   for (const event of events) {
@@ -41,6 +42,14 @@ export async function storeBehavior(counts: BehaviorCount[]) {
       values ((now() at time zone 'America/Sao_Paulo')::date, ${item.page}, ${item.event}, ${item.target}, ${item.device}, ${item.count})
       on conflict (day, page, event, target, device) do update set count = apogee_behavior_daily.count + excluded.count`;
   });
+}
+// Server-only completion. A public event batch cannot claim an account was created.
+export async function recordEmailSignup(requestHeaders: Headers, device: FormDataEntryValue | null) {
+  if (process.env.APOGEE_BEHAVIOR_ENABLED !== "true" || (device !== "mobile" && device !== "desktop")) return;
+  if (requestHeaders.get("dnt") === "1" || requestHeaders.get("sec-gpc") === "1") return;
+  try {
+    await storeBehavior([{page: "signup", event: "action", target: "signup_confirmed", device, count: 1}]);
+  } catch { /* Measurement must never block account creation or redirect. */ }
 }
 export async function recordDropSignupBehavior(requestHeaders: Headers) {
   if (process.env.APOGEE_BEHAVIOR_ENABLED !== "true" || requestHeaders.get("x-apogee-measurement") !== "allow-v1") return;

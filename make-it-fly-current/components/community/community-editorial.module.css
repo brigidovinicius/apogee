@@ -250,6 +250,7 @@
   line-height: 1.55;
 }
 
+.sample { padding-block: .75rem; margin-block: 1rem; border-block: 1px solid var(--ap-line); }
 .guide .guideAccess {
   color: var(--ap-text);
   font-size: .95rem;

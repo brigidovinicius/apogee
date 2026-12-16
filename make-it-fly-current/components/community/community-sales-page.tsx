@@ -24,6 +24,11 @@ function GuideHighlight({ subscribed }: { subscribed: boolean }) {
       <div>
         <h3 id="guide-title">Crie sua equipe de funcionários IA.</h3>
         <p>Na Trilha de Implementação, teste uma equipe de agentes, configure o Grok Bot e escolha quais tarefas delegar.</p>
+        <div className={styles.sample} data-annual-stage="guide_sample">
+          <p><strong>Experimente com um edital fictício.</strong> A taxa aumenta em 9 de março. As inscrições terminam em 22 de março. Qual data você salvaria?</p>
+          <p><strong>Resposta do agente.</strong> “Salvar 22 de março para a inscrição. Lembrar em 8 de março se quiser pagar a taxa menor. O edital não informa o horário.”</p>
+          <p>Confira cada data no texto antes de delegar o envio. <Link href="/guias/testar-agente-ia">Ver o teste completo</Link></p>
+        </div>
         {!subscribed && <p className={styles.guideAccess}>Os três módulos de Equipe IA estão incluídos no plano anual.</p>}
         <Link href={subscribed ? educationTracks.implementacao.href : "#plano-anual"} prefetch={false}>
           {subscribed ? "Abrir a Trilha de Implementação" : "Conhecer o plano anual"}
@@ -78,7 +83,7 @@ export function CommunitySalesPage({
 
           <section id="planos" tabIndex={-1} className={`${styles.section} ${styles.plansSection}`} aria-labelledby="plans-title">
             <div className={styles.wrap}>
-              <h2 id="plans-title">Escolha seu acesso</h2>
+              <h2 id="plans-title" data-annual-stage="plans_view">Escolha seu acesso</h2>
               {checkoutStatus === "limited" && <p role="alert" className={styles.note}>Aguarde alguns minutos antes de tentar abrir o checkout novamente.</p>}
               {checkoutStatus === "unavailable" && <p role="alert" className={styles.note}>O checkout não pôde ser aberto agora. Tente novamente em instantes.</p>}
               {checkoutStatus === "cancelled" && <p role="status" className={styles.note}>Você saiu do checkout. Pode retomar a assinatura quando quiser.</p>}
@@ -93,7 +98,7 @@ export function CommunitySalesPage({
             </div>
             <div>
               <ul className={styles.eventLinks}>
-                <li><Link href="/evento-openai#workshop-florianopolis" prefetch={false}>Ver workshop em Florianópolis</Link></li>
+                <li><Link href="/evento-openai#workshop-florianopolis" prefetch={false}>Conhecer o workshop de Florianópolis</Link></li>
                 {!preview && <li><a href={WORKSHOP_MEDIA_PATH}>{signedIn ? "Ver fotos e vídeos do workshop" : "Entrar para ver fotos e vídeos do workshop"}</a></li>}
                 <li><Link href="/galeria" prefetch={false}>Ver fotos do Make It Fly</Link></li>
               </ul>

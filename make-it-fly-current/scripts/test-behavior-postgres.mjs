@@ -75,6 +75,24 @@ try {
     assert.equal(report.insights.totals.views, 28);
     assert.equal(report.rows.some(row => row.total === "99"), false);
     console.log("PASS authorized daily snapshot, closed-week comparison and future-date exclusion");
+    for (const migration of ["annual-funnel", "blog-radar", "store-drop", "calendar", "calendar"]) {
+      const migrationConnection = await sql.reserve();
+      try { await migrationConnection.unsafe(readFileSync(new URL(`../sql/behavior-${migration}.sql`, import.meta.url), "utf8")); }
+      finally { migrationConnection.release(); }
+    }
+    const { recordEmailSignup } = load("lib/behavior.ts");
+    await recordEmailSignup(new Headers({dnt: "1"}), "mobile");
+    await recordEmailSignup(new Headers({"sec-gpc": "1"}), "mobile");
+    await recordEmailSignup(new Headers(), null);
+    await recordEmailSignup(new Headers(), "mobile");
+    for (const [page, event, target] of [
+      ["signup", "action", "signup_started"], ["radar_calendar", "action", "save_confirmed"],
+      ["annual_offer", "section_view", "guide_sample"], ["annual_offer", "section_view", "plans_view"]
+    ]) await storeBehavior([{page, event, target, device: "mobile", count: 1}]);
+    const [signup] = await sql`select sum(count)::int as total from apogee_behavior_daily where target='signup_confirmed'`;
+    assert.equal(signup.total, 1);
+    await assert.rejects(storeBehavior([{...count, event: "action", target: "signup_confirmed"}]), error => error.code === "23514");
+    console.log("PASS calendar migration twice, closed dimensions, consent and one email confirmation");
   } finally {
     if (previousFlag === undefined) delete process.env.APOGEE_BEHAVIOR_ENABLED;
     else process.env.APOGEE_BEHAVIOR_ENABLED = previousFlag;

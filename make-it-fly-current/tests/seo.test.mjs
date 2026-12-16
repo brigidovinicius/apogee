@@ -130,6 +130,7 @@ test("API responses are noindex while robots and sitemap remain crawlable", asyn
   const robots = (await load("app/robots.ts")).default();
   const publishedAt = new Date("2026-10-11T12:00:00.000Z");
   const sitemap = await (await load("app/sitemap.ts", {
+    "@/lib/blog/guides": opportunityLoader()("lib/blog/guides.ts"),
     "@/lib/privacy-policy": {privacyPolicyReady:()=>false},
     "@/lib/terms-of-use": {termsOfUseReady:()=>false},
     "@/lib/opportunities/radar-client": { listRadarOpportunities: async()=>[] },
@@ -138,7 +139,7 @@ test("API responses are noindex while robots and sitemap remain crawlable", asyn
   })).default();
   assert.equal(robots.rules.allow, "/");
   assert.equal(robots.sitemap, "https://www.apogee.community/sitemap.xml");
-  assert.deepEqual(sitemap.map(entry => new URL(entry.url).pathname), ["/", "/oportunidades", "/galeria", "/loja", "/comunidade", "/evento-openai", "/eventos/out-of-office", "/blog", "/calendarios/olimpiadas-cientificas", "/calendarios/vestibulares", "/calendarios/eventos", "/calendarios/hackathons", "/calendarios", "/blog/ideias-apogee"]);
+  assert.deepEqual(sitemap.map(entry => new URL(entry.url).pathname), ["/", "/oportunidades", "/galeria", "/loja", "/comunidade", "/evento-openai", "/eventos/out-of-office", "/blog", "/guias/prototipo-hackathon-ia", "/guias/testar-agente-ia", "/calendarios/olimpiadas-cientificas", "/calendarios/vestibulares", "/calendarios/eventos", "/calendarios/hackathons", "/calendarios", "/blog/ideias-apogee"]);
   assert.equal(sitemap.at(-1).lastModified, publishedAt);
 });
 

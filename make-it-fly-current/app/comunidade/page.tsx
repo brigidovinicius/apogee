@@ -9,20 +9,20 @@ import { getCurrentMember } from "@/lib/members/dal";
 import { publishedResourceAvailability } from "@/lib/members/resource-availability";
 import { communityAccess } from "@/lib/billing/community-store";
 
-const description = "Compare a conta gratuita e a assinatura anual da Comunidade Apogee. Conheça o Radar, a Caixa de Ferramentas e os benefícios disponíveis.";
+const description = "Veja um projeto por dentro, compare a conta gratuita e o plano anual e escolha por onde começar na Apogee.";
 
 export const metadata: Metadata = {
-  title: "Comunidade Apogee",
+  title: "Comunidade Apogee | Trilhas de IA, ferramentas e encontros",
   description,
   robots: { index: true, follow: true },
   alternates: { canonical: "https://www.apogee.community/comunidade" },
   openGraph: {
-    title: "Comunidade Apogee",
+    title: "Comunidade Apogee | Trilhas de IA, ferramentas e encontros",
     description,
     locale: "pt_BR",
     type: "website",
   },
-  twitter: { card: "summary", title: "Comunidade Apogee", description },
+  twitter: { card: "summary", title: "Comunidade Apogee | Trilhas de IA, ferramentas e encontros", description },
 };
 
 export default async function CommunityPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

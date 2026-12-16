@@ -1,5 +1,6 @@
 "use client";
 
+import { behaviorAllowed, behaviorDevice, trackBehavior } from "@/components/analytics/behavior-client";
 import { createAuthClient } from "better-auth/client";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { signIn, signUp, type FormState } from "@/app/membros/actions";
@@ -118,7 +119,17 @@ export function SignInForm({ next, googleError }: { next: string; googleError?: 
 }
 
 export function SignUpForm({ next, googleError, course = false }: { next: string; googleError?: string; course?: boolean }) {
-  const [state, action, pending] = useActionState(signUp, initial);
+  const started = useRef(false);
+  function startSignup() {
+    if (started.current || !behaviorAllowed()) return;
+    started.current = true;
+    trackBehavior("action", "signup_started", "signup");
+  }
+  const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
+    startSignup();
+    if (behaviorAllowed()) form.set("measurementDevice", behaviorDevice());
+    return signUp(previous, form);
+  }, initial);
   const formRef = useFormErrorFocus(state);
   return (
     <div className={styles.form}>
@@ -127,7 +138,7 @@ export function SignUpForm({ next, googleError, course = false }: { next: string
         <p className={styles.hint}>Você escolhe seu nome de usuário na próxima etapa.</p>
       </div>
       <AuthDivider>ou use seu e-mail</AuthDivider>
-      <form ref={formRef} className={styles.form} action={action} noValidate>
+      <form ref={formRef} onInput={startSignup} className={styles.form} action={action} noValidate>
         <input type="hidden" name="next" value={next} />
         <FormMessage message={state.message} />
         <Field name="name" label="Nome" error={state.errors?.name}>

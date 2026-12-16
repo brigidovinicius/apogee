@@ -1,3 +1,6 @@
+import { CalendarSaveProvider } from "@/components/opportunities/save-opportunity";
+import { calendarSaveState } from "@/lib/opportunities/personal-calendar";
+import { opportunityIntro } from "@/lib/opportunities/editorial";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { listRadarOpportunities } from "@/lib/opportunities/radar-client";
@@ -20,11 +23,13 @@ const find = cache(async(slug:string)=>{
 type Props={params:Promise<{slug:string}>; searchParams: Promise<Record<string, string | string[] | undefined>>};
 export async function generateMetadata({params}:Props) {
   const item=await find((await params).slug);
-  return {title:`${displayOpportunityTitle(item.title)} | Apogee`,description:`Confira a oportunidade de ${item.organization} no Radar Apogee.`,alternates:{canonical:publicOpportunityPath(item)}};
+  const intro = opportunityIntro(item);
+  return {title:intro?.title ?? `${displayOpportunityTitle(item.title)} | Apogee`,description:intro?.description ?? `Confira a oportunidade de ${item.organization} no Radar Apogee.`,alternates:{canonical:publicOpportunityPath(item)}};
 }
 export default async function PreviewPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const item = await find(slug);
+  const intro = opportunityIntro(item);
   const canonical = publicOpportunityPath(item);
   const filters = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams)) {
@@ -33,6 +38,9 @@ export default async function PreviewPage({ params, searchParams }: Props) {
   const query = radarCatalogueDetailQuery(filters);
   if (canonical !== `/oportunidades/${slug}`) permanentRedirect(canonical + query);
   const detailPath = opportunityDetailPath(item.id, new URLSearchParams(query));
+  const saveState = intro && item.deadline
+    ? await calendarSaveState([item.id], detailPath)
+    : {kind:"disabled" as const};
 
   return <div className={styles.page}>
     <SiteHeader current="opportunities" adaptive tone="light" memberHref={`/membros/entrar?next=${encodeURIComponent(detailPath)}`} />
@@ -40,10 +48,13 @@ export default async function PreviewPage({ params, searchParams }: Props) {
       <div className={`${styles.hero} ${styles.previewHero}`}>
         <a href={radarCatalogueReturnPath("/oportunidades", filters)}>← Voltar ao Radar</a>
         <h1>{displayOpportunityTitle(item.title)}</h1>
+        {intro && <p>{intro.description}</p>}
         <p>Entre na Apogee para consultar requisitos e o link oficial.</p>
       </div>
       <RadarAmplitude key={item.id} view="radar_detail_viewed" />
-      <OpportunityCard opportunity={item} detailHref={detailPath} detailLabel="Consultar na minha conta" showTitle={false} />
+      <CalendarSaveProvider key={JSON.stringify([item.id, saveState])} state={saveState} returnTo={detailPath}>
+        <OpportunityCard opportunity={item} detailHref={detailPath} detailLabel="Consultar na minha conta" showTitle={false} />
+      </CalendarSaveProvider>
     </main>
     <SiteFooter />
   </div>;
