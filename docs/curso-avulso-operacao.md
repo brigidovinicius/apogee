@@ -38,4 +38,4 @@ O SQL `0033_course_purchase.sql` cria só a tabela de compras e o índice. Ele e
 - Conferir a quantidade de aulas, a ordem e todos os arquivos contra o programa aprovado. A oferta de referência prevê 19 aulas em três módulos.
 - Confirmar backup e recuperação, catálogo exclusivo, acesso como aluno sem administração e bloqueio de rascunhos, produtos alheios e compras estornadas. Evitar publicar duas implementações concorrentes de sala ou alterar direitos de assinatura durante a integração.
 - Repetir o percurso de pagamento, e-mail e devolução em sandbox com a versão final das aulas. Consultar o [ensaio anterior](curso-avulso-sandbox-20261215.md).
-- Configurar o pagamento de R$ 137,00, o webhook e a oferta comercial conforme [produtos avulsos](produtos-avulsos.md) somente após a autorização de abertura. Conferir monitoramento de envios, eventos repetidos e estornos.
+- Configurar o pagamento de R$ 97,00, o webhook e a oferta comercial conforme [produtos avulsos](produtos-avulsos.md) somente após a autorização de abertura. Conferir monitoramento de envios, eventos repetidos e estornos.

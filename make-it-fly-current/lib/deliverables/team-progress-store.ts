@@ -1,5 +1,6 @@
 import "server-only";
 import { getSql } from "@/lib/members/db";
+import { ownsCourse } from "@/lib/billing/course-store";
 import { communityAccess } from "@/lib/billing/community-store";
 import type { TeamRecord, TeamUpdate } from "./team-progress";
 
@@ -16,7 +17,8 @@ export async function saveTeamProgress(memberId: string, update: TeamUpdate) {
   return getSql().begin(async tx => {
     const [account] = await tx`select role from "user" where id = ${memberId} and blocked = false for share`;
     if (!account || (account.role !== "admin" &&
-      !(await communityAccess(memberId, process.env.STRIPE_MODE !== "test", tx)).active)) return false;
+      !(await communityAccess(memberId, process.env.STRIPE_MODE !== "test", tx)).active &&
+      !await ownsCourse(memberId, tx))) return false;
     const { module, position, reached, completed, exercises, touched } = update;
     // Only explicit toggles change completion. A late keepalive must not rewind the bookmark.
     await tx`

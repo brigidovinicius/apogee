@@ -7,7 +7,7 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 import { migrateCommunityAccess } from "../scripts/community-access-migrate.mjs";
 
 const origin = "https://members.example.test";
-let db, sql, session, post, read, limited = false;
+let db, sql, session, post, read, claim, limited = false;
 before(async () => {
   process.env.STRIPE_MODE = "test";
   db = await nativeCommunityDatabase();
@@ -32,6 +32,7 @@ before(async () => {
     "@/lib/members/dal": { getMemberFromHeaders: async () => session ? { id: session } : null },
   });
   post = load("app/api/membros/trilha/equipe/route.ts").POST;
+  claim = load("lib/billing/course-store.ts").courseAccess;
   read = load("lib/deliverables/team-progress-store.ts").readTeamProgress;
 });
 after(async () => { await db?.close(); });
@@ -80,4 +81,23 @@ test("persists across sessions, merges exercises, preserves high water and rejec
   await sql`update community_invoice set status='refunded' where id='in_Progress'`;
   assert.equal(await send({ touched: 11, completed: true }), 403);
   assert.equal((await read(session))[0].completed, false);
+});
+
+test("a compra avulsa salva apenas depois do vínculo e deixa de gravar após estorno na mesma sessão", async () => {
+  await sql.unsafe(await readFile(new URL("../drizzle/0033_course_purchase.sql", import.meta.url), "utf8"));
+  Object.assign(process.env, { STRIPE_GROK_PRODUCT_ID: "prod_local", STRIPE_GROK_PRICE_ID: "price_local", STRIPE_GROK_PAYMENT_LINK_ID: "plink_local" });
+  await sql`insert into course_purchase(session_id,payment_intent_id,course_slug,product_id,price_id,amount,currency,livemode,email,status)
+    values ('session','payment','sua-equipe-de-funcionarios-ia','prod_local','price_local',9700,'brl',false,'free@example.test','paid')`;
+  session = "free";
+  assert.equal(await send(), 403);
+  assert.equal(await claim(session), "granted");
+  for (const module of [1, 2, 3]) assert.equal(await send({ module }), 204);
+  assert.equal((await read(session)).length, 3);
+  await sql`update "user" set email_verified = false where id = 'free'`;
+  assert.equal(await send({ touched: 2 }), 403);
+  await sql`update "user" set email_verified = true where id = 'free'`;
+  await sql`update course_purchase set status = 'refunded'`;
+  assert.equal(await send({ touched: 3, completed: true }), 403);
+  assert.equal(await claim(session), "missing");
+  assert.ok((await read(session)).every(row => !row.completed));
 });

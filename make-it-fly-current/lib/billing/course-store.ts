@@ -1,4 +1,5 @@
 import "server-only";
+import type postgres from "postgres";
 import { AI_TEAM_PRICE_CENTS, AI_TEAM_SLUG } from "@/content/products";
 import { getSql } from "@/lib/members/db";
 import { BillingError } from "./config";
@@ -120,9 +121,18 @@ export async function courseAccess(userId: string): Promise<Access> {
     await tx`update course_purchase set user_id = ${userId}, updated_at = now()
       where course_slug = ${COURSE_SLUG} and email = ${account.email} and user_id is null
         and livemode = ${config.livemode} and status = 'paid'`;
-    const result = await tx`select 1 from course_purchase where course_slug = ${COURSE_SLUG}
-      and livemode = ${config.livemode} and user_id = ${userId} and email = ${account.email}
-      and status = 'paid' limit 1`;
-    return result.length ? "granted" : "missing";
+    return await ownsCourse(userId, tx) ? "granted" : "missing";
   });
+}
+
+// Never claim a payment from a background bookmark request. Lock the existing
+// entitlement until this transaction finishes so a concurrent refund wins.
+export async function ownsCourse(userId: string, tx: postgres.TransactionSql) {
+  const config = courseConfig();
+  if (!config) return false;
+  const rows = await tx`select 1 from course_purchase p join "user" u on u.id = p.user_id
+    where p.user_id = ${userId} and p.course_slug = ${COURSE_SLUG} and p.livemode = ${config.livemode}
+      and p.email = lower(trim(u.email)) and p.status = 'paid' and u.email_verified and not u.blocked
+    limit 1 for share of p`;
+  return rows.length > 0;
 }

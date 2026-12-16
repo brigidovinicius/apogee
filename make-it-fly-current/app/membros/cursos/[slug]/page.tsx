@@ -11,11 +11,13 @@ import { localCourseLesson } from "@/lib/billing/course-material";
 import lesson from "./course.module.css";
 import { CoursePlayer } from "./player";
 import { library } from "@/lib/courses/library";
+import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
+import { readTeamProgress } from "@/lib/deliverables/team-progress-store";
 import { CourseVerification } from "./course-verification";
 
 const setupBot = "https://x.ai/bot/3PfrUkn-FSAQHLWGd2S5X";
 const files = `/api/members/courses/${COURSE_SLUG}`;
-const title = "Sua equipe de funcionários IA";
+const title = "Crie sua equipe de funcionários IA";
 export const metadata: Metadata = { title };
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const admin = member.role === "admin";
   const access = admin ? "granted" : await courseAccess(member.id).catch(() => "unavailable" as const);
   if (access === "inactive") notFound();
+  const resume = access === "granted" && !admin
+    ? await readTeamProgress(member.id).then(rows => rows[0]).catch(() => null) : null;
   const lessons = access === "granted"
     ? await library().then(data => data.lessons.filter(item => admin || item.ready)).catch(() => null)
     : [];
@@ -47,16 +51,27 @@ export default async function CoursePage({ params, searchParams }: Props) {
               <h2 className={styles.panelTitle}>{admin ? "Prévia do administrador" : "Seu acesso está liberado"}</h2>
               <div className={lesson.setup}>
                 <div>
+                  <p>Capítulo 2 · Três módulos com leituras e exercícios. Seu progresso fica salvo na sua conta.</p>
+                </div>
+                <div className={lesson.files}>
+                  <a href={educationTracks.implementacao.href + "?modulo=equipe" + (resume ? "" : "#modulo")} data-ap-button="primary">
+                    {resume ? "Continuar no módulo " + resume.module : "Começar curso"}
+                  </a>
+                  <Link href={implementationChapterHref(2)} prefetch={false} data-ap-button="secondary">Ver os 3 módulos</Link>
+                </div>
+              </div>
+              <div className={lesson.setup}>
+                <div>
                   <h3>Configure sua equipe</h3>
                   <p>Conte sua rotina ao Big Boss, o bot do Método Rosa, e escolha a primeira tarefa para delegar.</p>
                 </div>
-                <a data-ap-button={lessons?.length ? "secondary" : "primary"} href={setupBot}
+                <a data-ap-button="secondary" href={setupBot}
                   target="_blank" rel="noopener noreferrer">
                   Abrir Big Boss <ArrowUpRight size={16} aria-hidden="true" />
                   <span className="sr-only">em nova aba</span>
                 </a>
               </div>
-              {!lessons ? <p>Não foi possível carregar as aulas. Atualize a página ou fale com o suporte.</p> :
+              {!lessons ? <p>Os vídeos estão indisponíveis no momento. Você pode continuar com a leitura e os exercícios.</p> :
                 lessons.length ? <CoursePlayer lessons={lessons} base={files} admin={admin} /> :
                 localCourseLesson() ? (
                 <div className={lesson.lesson}>
@@ -68,14 +83,14 @@ export default async function CoursePage({ params, searchParams }: Props) {
                     <a href={`${files}/exercicio.csv`} data-ap-button="secondary" download>Baixar planilha</a>
                   </div>
                 </div>
-              ) : <p>As aulas estão em preparação. Quando estiverem disponíveis, você poderá acessá-las nesta página.</p>}
+              ) : null}
             </>
           ) : access === "verify" ? (
             <>
               <h2 className={styles.panelTitle}>Confirme seu e-mail</h2>
               <p>{(await searchParams).error
                 ? "O link de confirmação é inválido ou expirou. Peça um novo e-mail para continuar."
-                : "Para consultar seu acesso, confirme o e-mail desta conta pelo link da Apogee. Se já comprou o curso, use o mesmo e-mail do pagamento."}</p>
+                : "Abra o e-mail da Apogee e clique no link de confirmação para liberar o curso. Confira também a pasta de spam. Se já confirmou em outra aba, selecione “Verificar meu acesso”."}</p>
               <CourseVerification next={COURSE_PATH} />
             </>
           ) : (

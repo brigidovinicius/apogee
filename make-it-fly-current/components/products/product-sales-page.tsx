@@ -5,7 +5,7 @@ import {
   CreditCard, Layers, Mail, MonitorPlay, Plus,
 } from "lucide-react";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { productTitle, type Product, type ProductTitle } from "@/content/products";
+import { AI_TEAM_SLUG, productTitle, type Product, type ProductTitle } from "@/content/products";
 import { ProductSample, ProductFooter } from "./product-interactions";
 import { BotDemo } from "./bot-demo";
 import styles from "./product.module.css";
@@ -44,6 +44,7 @@ function Offer({ product }: { product: Product }) {
           )}
           {checkout ? <>
             <p>Pagamento único, sem assinatura.</p>
+            {product.slug === AI_TEAM_SLUG && <p>Use o e-mail da sua conta Apogee ou crie uma conta gratuita após a compra. Você terá acesso ao Capítulo 2 e aos recursos gratuitos da comunidade.</p>}
             <a className={styles.primary} href={checkout.url}>Comprar agora <ArrowUpRight aria-hidden="true" /></a>
           </> : <>
             <p><strong>{product.offer.interestTitle}</strong></p>

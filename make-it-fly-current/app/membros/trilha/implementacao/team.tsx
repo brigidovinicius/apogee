@@ -158,7 +158,8 @@ function Cases({ storageKey }: { storageKey: string }) {
   </>;
 }
 
-export function TeamCourse({ index, memberId, videos, records, serverTime }: {
+export function TeamCourse({ index, memberId, videos, records, serverTime, buyer = false }: {
+  buyer?: boolean;
   index: number; memberId: string; videos: Lesson[]; records: TeamRecord[]; serverTime: number;
 }) {
   const current = modules[index];
@@ -200,7 +201,7 @@ export function TeamCourse({ index, memberId, videos, records, serverTime }: {
     <div className={styles.reading}>
       {videos.length > 0 && <details>
         <summary>Vídeos e materiais do módulo</summary>
-        <CoursePlayer key={current.id} lessons={videos} base={"/api/members/courses/" + AI_TEAM_SLUG} admin={false} track />
+        <CoursePlayer key={current.id} lessons={videos} base={"/api/members/courses/" + AI_TEAM_SLUG} admin={false} track={!buyer} />
       </details>}
       {index === 0 ? <Concepts /> : index === 1 ? <Operations storageKey={progress("review")} /> : <Cases storageKey={progress("catalogue")} />}
       <footer className={styles.footer} data-reading="95">

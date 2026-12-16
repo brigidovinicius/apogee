@@ -4,7 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { MemberFeaturePreview } from "@/components/members/member-feature-preview";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { AreaIcon } from "@/components/site/area-icon";
-import { educationTracks } from "@/lib/deliverables/education-tracks";
+import { redirect } from "next/navigation";
+import { standaloneTeamBuyer } from "@/lib/deliverables/team-buyer";
+import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
 import { deliverableMember } from "@/lib/deliverables/store";
 import { LegacyTrackLink } from "./legacy-track-link";
 import styles from "./tracks.module.css";
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function EducationPage() {
+  if (await standaloneTeamBuyer("/membros/trilha")) redirect(implementationChapterHref(2));
   const { member, access } = await deliverableMember("/membros/trilha");
   return <>
     <LegacyTrackLink />

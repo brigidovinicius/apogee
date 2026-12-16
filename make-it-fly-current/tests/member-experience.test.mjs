@@ -598,3 +598,50 @@ test("an unavailable progress store does not turn an existing course into a new 
     if (chapter) assert.match(body, /Abrir módulo/);
   }
 });
+
+test("a compra de Equipe IA abre só o capítulo 2 e usa os arquivos do comprador", async t => {
+  const old = process.env.STRIPE_GROK_PAYMENT_LINK_ID;
+  t.after(() => {
+    if (old === undefined) delete process.env.STRIPE_GROK_PAYMENT_LINK_ID;
+    else process.env.STRIPE_GROK_PAYMENT_LINK_ID = old;
+  });
+  process.env.STRIPE_GROK_PAYMENT_LINK_ID = "plink_local";
+  let state = "granted";
+  const recording = { id: "one", ready: true, module: 2, position: 1, title: "Exemplo do curso",
+    video: { id: "movie" }, captions: { id: "caption" }, materials: [{ id: "attachment", name: "guia.txt" }] };
+  const load = opportunityLoader({
+    ...uiMocks,
+    "next/navigation": { redirect: href => { throw Error("REDIRECT " + href); } },
+    "@/lib/members/dal": { requireSignedInMember: async (next, options) => {
+      assert.equal(options.allowRadarSetup, true);
+      return member;
+    } },
+    "@/lib/billing/course-store": { COURSE_PATH: "/membros/cursos/equipe", courseAccess: async () => state },
+    "@/lib/billing/community-store": { communityAccess: async () => ({ active: false }) },
+    "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async () => ({ member, access: { allowed: false } }) },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "@/lib/courses/library": { library: async () => ({ lessons: [recording,
+      { ...recording, id: "two", title: "PRIVATE_DRAFT", ready: false }] }) },
+  });
+  const page = load("app/membros/trilha/implementacao/page.tsx").default;
+  const view = async (...args) => renderToStaticMarkup(await page(implementationProps(...args)));
+  await assert.rejects(view(), { message: "REDIRECT " + implementation + "?capitulo=2" });
+  await assert.rejects(load("app/membros/trilha/page.tsx").default(), { message: "REDIRECT " + implementation + "?capitulo=2" });
+  const chapter = await view(undefined, "2");
+  assert.match(chapter, /Começar curso/);
+  assert.doesNotMatch(chapter, /capitulo=[13]|Todos os capítulos|Prévia administrativa/);
+  for (const id of ["equipe", "equipe-1", "equipe-2", "equipe-3"]) {
+    const html = await view(id);
+    assert.match(html, /Abrir Big Boss/);
+    assert.doesNotMatch(html, /PRIVATE_DRAFT|trilha=1/);
+    if (id === "equipe-2") assert.match(html, /Exemplo do curso/);
+    else assert.doesNotMatch(html, /Exemplo do curso/);
+  }
+  for (const args of [[undefined, "1"], [undefined, "3"], ["nota-fiscal"], ["equipe-4"], [["equipe-1", "equipe-2"]]]) {
+    assert.match(await view(...args), /data-locked-preview="trilha"/);
+  }
+  for (state of ["verify", "missing", "inactive"]) {
+    assert.doesNotMatch(await view("equipe-2"), /Abrir Big Boss|Exemplo do curso|Praticar aqui/);
+    assert.match(await view(undefined, "2"), /data-locked-preview="trilha"/);
+  }
+});

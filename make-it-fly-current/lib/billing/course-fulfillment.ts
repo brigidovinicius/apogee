@@ -88,6 +88,7 @@ async function prepareAccess(to: string, session: string, account: BuyerAccount)
     text: [
       `Recebemos seu pagamento único de ${price} pelo curso Sua equipe de funcionários IA, da Apogee.`,
       ...steps,
+      ...(account === "blocked" ? [] : ["Na página do curso, selecione “Começar curso” para abrir o primeiro módulo do Capítulo 2. Para voltar, use “Meu curso” na página inicial da comunidade. Sua compra mantém os recursos gratuitos da Apogee e não gera assinatura."]),
       "Para pedir ajuda, escreva para contato@apogee.community.",
     ].join("\n\n"),
   };

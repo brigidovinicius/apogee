@@ -23,19 +23,22 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     <div className={styles.narrow}>
       <header className={styles.authIntro}>
         <p className={styles.eyebrow}>{annual ? "Comunidade Apogee · Plano anual" : "Área de membros"}</p>
-        <h1 className={styles.title}>{activation ? "Entre para ativar a assinatura" : annual ? "Entre para continuar a assinatura" : "Entrar"}</h1>
-        {course && <p className={styles.lead}>Use o e-mail da compra para entrar no curso Sua equipe de funcionários IA.</p>}
+        <h1 className={styles.title}>{course ? "Acesse seu curso" : activation ? "Entre para ativar a assinatura" : annual ? "Entre para continuar a assinatura" : "Entrar"}</h1>
+        {course && <p className={styles.lead}>Use o e-mail da compra de “Crie sua equipe de funcionários IA”.</p>}
         {annual && <p className={styles.lead}>{activation
           ? "Use o mesmo e-mail informado no checkout. Sua compra será vinculada após a confirmação desse e-mail."
           : "R$ 1.438,80 por ano, com renovação automática. Revise o total antes de pagar."}</p>}
       </header>
       <div className={`${styles.panel} ${styles.authPanel}`}>
         {params.senha === "redefinida" && <p role="status">Senha redefinida. Entre com sua nova senha.</p>}
+        {course && <p className={styles.switchAuth}>
+          Primeira vez na Apogee? <Link data-ap-button="secondary" href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>Criar conta gratuita</Link>
+        </p>}
         <SignInForm next={next} googleError={googleOAuthErrorMessage(params.error)} />
       </div>
-      <p className={styles.switchAuth}>
+      {!course && <p className={styles.switchAuth}>
         Ainda não tem conta? <Link href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>Criar conta</Link>
-      </p>
+      </p>}
       <p className={styles.switchAuth}><Link href="/membros/suporte">Preciso de ajuda para entrar</Link></p>
     </div>
   );

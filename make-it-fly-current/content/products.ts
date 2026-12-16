@@ -57,7 +57,7 @@ export function productTitle({ text, emphasis }: ProductTitle) {
 }
 
 // Keep checkout unset until the lessons and fulfillment have been verified.
-export const AI_TEAM_PRICE_CENTS = 13700;
+export const AI_TEAM_PRICE_CENTS = 9700;
 export const AI_TEAM_SLUG = "sua-equipe-de-funcionarios-ia";
 const aiTeam: Product = {
   slug: AI_TEAM_SLUG,
@@ -100,8 +100,8 @@ const aiTeam: Product = {
   },
   facts: [
     { icon: "layers", label: "Programa", value: "3 módulos" },
-    { icon: "book", label: "Conteúdo", value: "19 aulas" },
-    { icon: "clock", label: "Duração prevista", value: "2h23" },
+    { icon: "book", label: "Formato", value: "Texto e prática" },
+    { icon: "clock", label: "Exercícios", value: "40 práticas" },
     { icon: "payment", label: "Compra única", value: (AI_TEAM_PRICE_CENTS / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) },
   ],
   about: {
@@ -141,7 +141,7 @@ const aiTeam: Product = {
     {
       title: "Seu primeiro bot",
       items: [
-        "Instalar o Grok Bot e testar a triagem de e-mails em uma aula de 10 minutos.",
+        "Teste uma equipe simulada e decida quando um agente precisa da sua aprovação.",
         "Escolher o que delegar a cada bot e quando usar o chat ou o Grok Build.",
       ],
     },
@@ -153,10 +153,10 @@ const aiTeam: Product = {
       ],
     },
     {
-      title: "10 casos de uso",
+      title: "27 exemplos de agentes",
       items: [
         "Adaptar exemplos de captação de patrocínios, redes sociais, agenda e monitoramento de ofertas.",
-        "Coordenar os bots e montar um plano de 7 dias para colocar sua equipe em ação.",
+        "Escolher uma função e adaptar o roteiro de trabalho à sua rotina.",
       ],
     },
   ],
@@ -166,15 +166,16 @@ const aiTeam: Product = {
       answer: "A assinatura do Grok é à parte. Para começar, indicamos o Premium (The X Subscription) por US$ 30 por mês, antes de impostos. A cota semanal é compartilhada entre Grok Bot, Grok e Grok Build. Se precisar de mais, você pode mudar para o Super ou o Ultra.",
       link: { label: "Ver planos e preços oficiais", url: "https://grok.com/pricing" },
     },
+    { question: "O curso inclui videoaulas?", answer: "O conteúdo disponível é escrito, com exercícios e simulações. As videoaulas estão em preparação." },
     { question: "Preciso saber programar?", answer: "Não. Você orienta os bots por texto ou áudio. A Rosa também mostra quando vale usar o Grok Build para criar uma página ou um aplicativo." },
-    { question: "Preciso assinar a Comunidade Apogee?", answer: "Não. Você compra o curso uma única vez e acessa as aulas pela sua conta da Apogee." },
-    { question: "Como vou acessar as aulas?", answer: "Após a confirmação do pagamento, você receberá um link por e-mail. Entre ou crie sua conta na Apogee com o mesmo e-mail da compra." },
+    { question: "Preciso assinar a Comunidade Apogee?", answer: "Não. O pagamento único libera os três módulos do Capítulo 2 e mantém os recursos gratuitos da comunidade. As outras áreas pagas exigem assinatura." },
+    { question: "Como vou acessar as aulas?", answer: "Abra o link que enviaremos após o pagamento. Entre ou crie uma conta gratuita com o e-mail da compra e confirme esse endereço. Selecione “Começar curso”. Para voltar, abra “Meu curso” na página inicial da comunidade." },
   ],
   offer: {
     announcedPriceInCents: AI_TEAM_PRICE_CENTS,
     interestTitle: "Inscrições fechadas",
     interestText: "Pagamento único pelo curso. Para receber o aviso de abertura, envie o e-mail que preparamos para você.",
-    includes: ["19 aulas de 5 a 10 minutos", "Prompt da Apogee para configurar sua equipe", "10 casos práticos e um plano de 7 dias"],
+    includes: ["3 módulos escritos com exercícios e simulações", "Prompt da Apogee para configurar sua equipe", "27 exemplos de agentes em seis áreas"],
   },
 };
 

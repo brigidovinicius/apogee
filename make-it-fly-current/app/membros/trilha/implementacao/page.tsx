@@ -6,6 +6,8 @@ import { LockedMemberArea } from "@/components/members/locked-member-area";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
 import { canOpenChapter, chapterReleased } from "@/lib/deliverables/implementation-access";
+import { standaloneTeamBuyer } from "@/lib/deliverables/team-buyer";
+import { COURSE_PATH } from "@/lib/billing/course-store";
 import { firstDeployActivity } from "@/lib/deliverables/first-deploy-activity";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
 import { invoicePublished } from "@/lib/deliverables/invoice-package";
@@ -240,14 +242,21 @@ async function courseSnapshot(memberId: string) {
 type PageProps = { searchParams: Promise<{ capitulo?: string | string[]; modulo?: string | string[] }> };
 
 export default async function ImplementationPage({ searchParams }: PageProps) {
-  const { member, access, activity } = await firstDeployActivity(track.href);
   const { capitulo, modulo } = await searchParams;
   const selected = modulo === undefined ? chapters.find(c => String(c.number) === capitulo) : undefined;
   const chapter = additionalChapters.find(c => modulo === "equipe" ? c.number === 2 : c.modules.some(item => item.id === modulo));
   const requested = chapter ?? selected;
+  const directory = modulo === undefined && capitulo === undefined;
+  const next = chapter ? track.href + "?modulo=" + modulo : selected ? implementationChapterHref(selected.number) : track.href;
+  const buyer = directory || requested?.number === 2 ? await standaloneTeamBuyer(next) : null;
+  if (buyer && directory) redirect(implementationChapterHref(2));
+  const { member, access, activity } = buyer
+    ? { member: buyer, access: { allowed: false }, activity: null }
+    : await firstDeployActivity(track.href);
+  const allowed = access.allowed || (!!buyer && requested?.number === 2);
   const unavailable = requested && !canOpenChapter(requested.number, member.role);
   const showCourse = !requested || requested.number === 2;
-  const { records, serverTime } = access.allowed && !unavailable && showCourse
+  const { records, serverTime } = allowed && !unavailable && showCourse
     ? await courseSnapshot(member.id) : { records: [], serverTime: 0 };
   const id = modulo === "equipe" ? "equipe-" + (records[0]?.module ?? 1) : modulo;
   const index = chapter?.modules.findIndex(item => item.id === id) ?? -1;
@@ -255,23 +264,30 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
   const hasInvoice = access.allowed && !unavailable && requested?.number === 3 && await invoicePublished();
   if (item?.id === "nota-fiscal" && hasInvoice) redirect(invoiceHref);
 
-  const teamIndex = access.allowed && !unavailable && chapter?.number === 2 ? index : -1;
+  const teamIndex = allowed && !unavailable && chapter?.number === 2 ? index : -1;
   // Optional recordings must never gate the written course.
   const videos = teamIndex < 0 ? [] : await library()
-    .then(({ lessons }) => lessons.filter(l => inTeamTrack(l) && l.module === teamIndex + 1))
+    .then(({ lessons }) => lessons.filter(l => (buyer ? l.ready : inTeamTrack(l)) && l.module === teamIndex + 1))
     .catch(() => []);
 
   return (
-    <MemberWorkspace member={member} current="implementacao">
-      <TrackHeader track="implementacao" backToChapters={access.allowed && !!(selected || unavailable)} />
-      {!access.allowed ? <LockedMemberArea kind="trilha" next={track.href} /> : unavailable ? (
+    <MemberWorkspace member={member} current="implementacao" showProfilePrompt={!buyer}>
+      {buyer ? (
+        <header className={styles.banner} data-member-hero="implementacao">
+          <div>
+            <Link href={COURSE_PATH} prefetch={false}><ArrowLeft size={16} aria-hidden="true" /> Meu curso</Link>
+            <h1 data-ap-title="">Equipe IA</h1>
+          </div>
+        </header>
+      ) : <TrackHeader track="implementacao" backToChapters={access.allowed && !!(selected || unavailable)} />}
+      {!allowed ? <LockedMemberArea kind="trilha" next={track.href} /> : unavailable ? (
         <article className={styles.empty}>
           <h2>Capítulo {requested.number} · {requested.title}</h2>
           <p>Este capítulo está em preparação. Você já pode acessar os três módulos de Equipe IA.</p>
           <Link href={implementationChapterHref(2)} data-ap-button="primary">Abrir Equipe IA</Link>
         </article>
       ) : teamIndex >= 0 ? (
-        <TeamCourse serverTime={serverTime} records={records} index={teamIndex} memberId={member.id} videos={videos} />
+        <TeamCourse buyer={!!buyer} serverTime={serverTime} records={records} index={teamIndex} memberId={member.id} videos={videos} />
       ) : chapter && item ? (
         <article className={styles.empty} id="modulo" tabIndex={-1}>
           <h2>Capítulo {chapter.number} · {chapter.title}</h2>

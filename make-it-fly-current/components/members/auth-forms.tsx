@@ -130,7 +130,6 @@ export function SignUpForm({ next, googleError, course = false }: { next: string
       <form ref={formRef} className={styles.form} action={action} noValidate>
         <input type="hidden" name="next" value={next} />
         <FormMessage message={state.message} />
-        {course && <p className={styles.hint}>Depois do cadastro com senha, abra o link que enviaremos por e-mail para confirmar a conta e voltar ao curso.</p>}
         <Field name="name" label="Nome" error={state.errors?.name}>
           {(props) => <NameInput {...props} defaultValue={state.values?.name} />}
         </Field>
@@ -174,7 +173,7 @@ export function SignUpForm({ next, googleError, course = false }: { next: string
             {pending ? "Criando conta…" : "Criar conta"} <span aria-hidden>→</span>
           </button>
         </div>
-        <details className={styles.hint}><summary>Já comprei o Radar anteriormente</summary><p>Use o mesmo e-mail da compra. Ao criar a conta com e-mail e senha, enviaremos a confirmação automaticamente. Confirme esse e-mail para liberar seu acesso vitalício.</p></details>
+        {!course && <details className={styles.hint}><summary>Já comprei o Radar anteriormente</summary><p>Use o mesmo e-mail da compra. Ao criar a conta com e-mail e senha, enviaremos a confirmação automaticamente. Confirme esse e-mail para liberar seu acesso vitalício.</p></details>}
       </form>
     </div>
   );

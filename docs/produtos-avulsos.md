@@ -1,6 +1,6 @@
 # Páginas de produtos avulsos da Apogee
 
-A página de exemplo fica em `/produtos/sua-equipe-de-funcionarios-ia` no projeto `make-it-fly-current`. O título foi definido pelo responsável. O curso custa R$ 137,00 em pagamento único, sem Stripe Tax. As inscrições ficam fechadas até o envio das aulas e a validação do acesso.
+A página de exemplo fica em `/produtos/sua-equipe-de-funcionarios-ia` no projeto `make-it-fly-current`. O título foi definido pelo responsável. O curso custa R$ 97,00 em pagamento único, sem Stripe Tax. As inscrições ficam fechadas até o envio das aulas e a validação do acesso.
 
 O curso independente da Apogee usa o [Grok Bot](https://grok.com/product/bot), da [SpaceX Super Intelligence](https://spacexsi.com/). O programa da Rosa prevê 19 aulas em três módulos, cerca de 2h23, dez casos de uso e um plano de sete dias. A prévia ensina a testar a triagem de e-mails. As demonstrações ilustram patrocínios, conteúdo e e-mail. A assinatura do Grok é separada. Ao revisar a oferta, confirme o [plano de entrada com Grok Bot](https://docs.grok.com/x-subscription/grok-bot) e o [preço mensal oficial](https://docs.grok.com/x-subscription/pricing). Antes de abrir as vendas, confira os requisitos de acesso no [guia oficial](https://docs.grok.com/grok-bot/get-started).
 
@@ -38,7 +38,7 @@ A página pública é `https://www.apogee.community/produtos/sua-equipe-de-funci
 ### Preparação para a abertura
 
 1. Manter a oferta sem checkout e sem link de pagamento ativo até a entrega das aulas. Antes de abrir, incluir o material na área protegida e verificar o direito de acesso no servidor a cada aula e arquivo. Guardar material pago fora de `public/`.
-2. Conferir o catálogo Stripe da Apogee antes de cadastrar o produto para evitar duplicatas. Usar “Sua equipe de funcionários IA”, preço único de 13700 centavos em BRL, sem Stripe Tax. O cadastro do produto por si só não abre as vendas.
+2. Conferir o catálogo Stripe da Apogee antes de cadastrar o produto para evitar duplicatas. Usar “Sua equipe de funcionários IA”, preço único de 9700 centavos em BRL, sem Stripe Tax. O cadastro do produto por si só não abre as vendas.
 3. Com autorização para o banco de destino, reconciliar o histórico Drizzle até `0031` e o SQL avulso `0032_member_activity.sql` com a base de destino. A migração do curso da PR #239 foi reservada como `0033_course_purchase.sql` nesta versão, fora do journal, pois o número 0023 já está em uso. Validar sua aplicação separadamente antes de abrir as vendas. O deploy da página não executa migrações.
 4. Testar primeiro em ambiente isolado. Configurar `STRIPE_GROK_PRODUCT_ID`, `STRIPE_GROK_PRICE_ID` e `STRIPE_GROK_PAYMENT_LINK_ID` no mesmo modo da chave Stripe. O link deve vender uma unidade pelo valor exato em reais, sem conversão, descontos ou imposto automático. Conferir `BETTER_AUTH_URL` e o envio transacional de membros pelo Resend.
 5. Conferir a assinatura do webhook em `https://www.apogee.community/api/stripe/webhook` e os eventos `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`, `charge.dispute.created` e `charge.dispute.closed`. Validar uma compra de teste, entrega do e-mail, cadastro, verificação e acesso às aulas.

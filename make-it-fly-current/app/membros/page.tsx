@@ -29,7 +29,7 @@ export default async function MemberHomePage() {
       <div className={styles.dashboard}>
         <MemberPageHero area="home" title="Minha comunidade"
           summary="Seu curso está disponível. Para usar o Radar, complete seu perfil.">
-          <Link href={COURSE_PATH} prefetch={false} data-ap-button="primary">Meu curso · Sua equipe de funcionários IA</Link>
+          <Link href={COURSE_PATH} prefetch={false} data-ap-button="primary">Meu curso · Crie sua equipe de funcionários IA</Link>
           <Link href={setup} data-ap-button="secondary">Completar perfil do Radar</Link>
         </MemberPageHero>
       </div>
@@ -48,7 +48,7 @@ export default async function MemberHomePage() {
   const saved = showCalendar ? await savedOpportunities(member.id).catch(() => null) : null;
   const savedCount = saved?.filter(item => !item.removedAt).length;
   const annual = learning?.access;
-  const showTeam = annual?.allowed;
+  const showTeam = annual?.allowed || course === "granted";
   const accessLabel = annual?.active ? "Assinatura anual ativa." : radar?.active ? "Radar completo ativo." :
     annual && radar ? "Conta gratuita. 10 consultas mensais no Radar e 10 em Benefícios." : null;
 
@@ -56,8 +56,8 @@ export default async function MemberHomePage() {
     <div className={styles.dashboard}>
       <MemberPageHero area="home" title="Minha comunidade"
         summary="Encontre sua próxima oportunidade, avance no seu projeto e aproveite os recursos da Apogee.">
-        <Link href="/membros/oportunidades" data-ap-button="primary">Explorar o Radar <ArrowRight size={16} aria-hidden="true" /></Link>
-        {course === "granted" && <Link href={COURSE_PATH} prefetch={false} data-ap-button="secondary">Meu curso · Sua equipe de funcionários IA</Link>}
+        {course === "granted" && <Link href={COURSE_PATH} prefetch={false} data-ap-button="primary">Meu curso · Crie sua equipe de funcionários IA</Link>}
+        <Link href="/membros/oportunidades" data-ap-button={course === "granted" ? "secondary" : "primary"}>Explorar o Radar <ArrowRight size={16} aria-hidden="true" /></Link>
         {editorial?.ready && (editorial.admin || editorial.roles.length > 0) ?
           <Link href={editorialPath} data-ap-button="secondary">Área editorial</Link> : null}
       </MemberPageHero>
@@ -87,6 +87,7 @@ export default async function MemberHomePage() {
         {!showCalendar && <section aria-labelledby="member-access-title">
           <h2 id="member-access-title">Meu acesso</h2>
           <div className={styles.side} data-ap-card="">
+            {course === "granted" && <p>Curso avulso · Equipe IA</p>}
             {accessLabel && <p>{accessLabel}</p>}
             <Link href="/membros/assinatura" data-ap-button="secondary">Ver meu acesso</Link>
           </div>

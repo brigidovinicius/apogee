@@ -45,11 +45,11 @@ test("a página inclui conteúdo, prévia acessível e contato sem abrir cobran�
   for (const item of product.faq) assert.ok(html.includes(item.question));
   assert.match(html, /href="#oferta"/);
   assert.match(html, /href="mailto:contato@apogee\.community\?subject=[^"]*Sua%20equipe%20de%20funcion%C3%A1rios%20IA/);
-  assert.equal((html.match(/R\$\s*137,00/g) ?? []).length, 2);
+  assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 2);
   assert.match(html, /Quero ser avisado/);
   assert.match(html, /Inscrições fechadas/);
   assert.equal(product.offer.checkout, undefined);
-  assert.equal(product.offer.announcedPriceInCents, 13700);
+  assert.equal(product.offer.announcedPriceInCents, 9700);
   assert.doesNotMatch(html, /Comprar agora|buy\.stripe\.com|checkout\.stripe\.com|href="\/membros\/assinatura/);
 });
 
@@ -61,10 +61,11 @@ test("o curso da Rosa apresenta três módulos e exemplos de tarefas no Grok Bot
   assert.match(html, /SpaceX Super Intelligence/);
   assert.equal(product.contents.length, 3);
   assert.match(html, /3 módulos/);
-  assert.match(html, /19 aulas/);
-  assert.match(html, /2h23/);
-  assert.match(html, /10 casos práticos/);
-  assert.match(html, /plano de 7 dias/);
+  assert.match(html, /Texto e prática/);
+  assert.match(html, /40 práticas/);
+  assert.match(html, /27 exemplos de agentes/);
+  assert.match(html, /videoaulas estão em preparação/);
+  assert.doesNotMatch(html, /19 aulas|2h23/);
   assert.match(html, /Prompt da Apogee/);
   assert.doesNotMatch(html, /Dragon|boletim|4 módulos|Quatro módulos|Pergunta do leitor/i);
   assert.match(html, /Demonstração dos bots/);
@@ -156,6 +157,10 @@ test("a área do curso exige sessão e só mostra o acesso após confirmação d
   await assert.rejects(render("outro-curso"), /NOT_FOUND/);
   const paid = await render();
   assert.match(paid, /Seu acesso está liberado/);
+  assert.match(paid, /modulo=equipe#modulo/);
+  assert.match(paid, /Começar curso/);
+  assert.match(paid, /capitulo=2/);
+  assert.doesNotMatch(paid, /As aulas estão em preparação/);
   const link = paid.match(/<a [^>]*href="https:\/\/x\.ai\/bot\/[A-Za-z0-9_-]+"[^>]*>/)?.[0];
   assert.ok(link);
   assert.match(link, /target="_blank"/);
@@ -201,5 +206,21 @@ test("o perfil do Radar não interrompe o curso e continua obrigatório para as 
   assert.doesNotMatch(html, /href="\/membros\/oportunidades"/);
   for (access of ["missing", "inactive", "verify"]) {
     await assert.rejects(home(), { message: "/membros/perfil/radar" });
+  }
+});
+
+test("o link de teste de R$ 97 só aparece na prévia local e no modo de teste", async t => {
+  const prev = { ...process.env };
+  t.after(() => { process.env = prev; });
+  const render = async () => renderToStaticMarkup(await ProductPage(route(product.slug)));
+  Object.assign(process.env, { STRIPE_GROK_TEST_CHECKOUT_URL: "https://buy.stripe.com/test_local", STRIPE_MODE: "test",
+    STRIPE_GROK_PAYMENT_LINK_ID: "plink_local", APOGEE_LOCAL_PREVIEW: "1" });
+  assert.match(await render(), /href="https:\/\/buy\.stripe\.com\/test_local"/);
+  for (const [key,value] of [["STRIPE_MODE","live"], ["APOGEE_LOCAL_PREVIEW","0"], ["STRIPE_GROK_PAYMENT_LINK_ID",""],
+    ["STRIPE_GROK_TEST_CHECKOUT_URL","https://buy.stripe.com/live"], ["STRIPE_GROK_TEST_CHECKOUT_URL","https://buy.stripe.com/test_x?url=other"]]) {
+    const old = process.env[key];
+    process.env[key] = value;
+    assert.doesNotMatch(await render(), /Comprar agora|buy\.stripe\.com/);
+    process.env[key] = old;
   }
 });
