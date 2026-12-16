@@ -7,6 +7,7 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 const Link = ({ children, prefetch, ...props }) => { void prefetch; return React.createElement("a", props, children); };
 const member = { id: "synthetic-member", name: "Pessoa Revisora", username: "revisora", role: "member", image: null };
 const uiMocks = {
+  "@/lib/courses/library": { library: async () => ({ lessons: [] }) },
   "next/link": { __esModule: true, default: Link },
   "@/components/members/member-bar": { MemberBar: () => null },
   "@/lib/deliverables/invoice-package": { invoicePublished: async () => false },
@@ -91,7 +92,7 @@ test("only the implementation page renders published modules and chapter progres
   assert.equal(chapters.length, 3);
   const [project, team, invoice] = chapters;
   assert.match(project, /<h2[^>]*>Capítulo 1 · Iniciar Projeto com IA<\/h2>/);
-  assert.match(team, /<h2>Capítulo 2 · Crie sua equipe de funcionários<\/h2>/);
+  assert.match(team, /<h2>Capítulo 2 · Crie sua equipe de funcionários IA<\/h2>/);
   assert.match(invoice, /<h2>Capítulo 3 · Gerar NF com IA<\/h2>/);
   assert.doesNotMatch(published, /Capítulos ainda não publicados/);
   for (const number of [1, 2, 3]) {
@@ -105,9 +106,18 @@ test("only the implementation page renders published modules and chapter progres
     for (const [i, id] of ids.entries()) {
       const title = chapter === 2 ? "Módulo " + (i + 1) : "Nota fiscal de serviço";
       assert.ok(items[i].includes(title));
-      assert.match(items[i], /Conteúdo pendente/);
+      if (chapter === 2) assert.doesNotMatch(items[i], /Conteúdo pendente/);
+      else assert.match(items[i], /Conteúdo pendente/);
       assert.deepEqual([...items[i].matchAll(/href="([^"]+)"/g)].map(match => match[1]), [implementation + "?modulo=" + id + "#modulo"]);
       const moduleView = renderToStaticMarkup(await ImplementationPage(implementationProps(id)));
+      if (chapter === 2) {
+        assert.match(moduleView, /aria-current="page"/);
+        assert.match(moduleView, /Concluir módulo/);
+        assert.match(moduleView, /Copiar prompt/);
+        assert.doesNotMatch(moduleView, /Conteúdo pendente|<iframe|<video|primeiro-deploy/);
+        assert.ok(moduleView.includes(`href="${implementation}#capitulo-2"`));
+        continue;
+      }
       assert.ok(moduleView.includes(`<h3>${title}</h3>`));
       assert.ok(moduleView.includes(`href="${implementation}#capitulo-${chapter}"`));
       assert.match(moduleView, /Conteúdo pendente/);
@@ -162,14 +172,14 @@ test("only the approved invoice changes chapter 3 and its saved module URL", asy
   const currentReads = reads;
   for (const team of ["equipe-1", "equipe-2", "equipe-3"]) {
     const html = await view(team);
-    assert.match(html, /Conteúdo pendente/);
-    assert.doesNotMatch(html, /nota-fiscal|Acessar aula/);
+    assert.doesNotMatch(html, /Conteúdo pendente|nota-fiscal|Acessar aula/);
+    assert.match(html, /Concluir módulo/);
   }
   allowed = false;
-  for (const id of [undefined, "nota-fiscal"]) {
+  for (const id of [undefined, "nota-fiscal", "equipe-1", "equipe-2", "equipe-3"]) {
     const html = await view(id);
     assert.match(html, /data-locked-preview="trilha"/);
-    assert.doesNotMatch(html, /nota-fiscal|Acessar aula|PRIVATE_ACTIVITY/);
+    assert.doesNotMatch(html, /nota-fiscal|Acessar aula|PRIVATE_ACTIVITY|Grok Bot|Copiar prompt|Big Boss|Anthropic/);
   }
   assert.equal(reads, currentReads);
   allowed = true;
@@ -366,4 +376,47 @@ test("the account menu exposes logout and never offers administration to ordinar
   assert.match(html, /Voltar ao site/);
   assert.doesNotMatch(html, /href="\/admin"|email|synthetic-member/);
   assert.match(render({ ...member, role: "admin" }), /href="\/admin"/);
+});
+
+test("Grok Bot covers the full written program independently of access to video", async () => {
+  let allowed = false, reads = 0, offline = true;
+  const recording = { id: "one", ready: true, module: 2, track: true, position: 1, title: "Exemplo autorizado",
+    video: { id: "movie" }, captions: { id: "caption" }, materials: [{ id: "attachment", name: "guia.txt" }] };
+  const load = opportunityLoader({ ...uiMocks,
+    "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async () => ({ member, access: { allowed } }) },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "@/lib/courses/library": { library: async () => {
+      reads++;
+      if (offline) throw Error("private library error");
+      return { lessons: [recording, { ...recording, id: "two", title: "PRIVATE_DRAFT", ready: false },
+        { ...recording, id: "three", title: "PRIVATE_BUYER", track: undefined }] };
+    } },
+  });
+  const page = load("app/membros/trilha/implementacao/page.tsx").default;
+  const view = async index => renderToStaticMarkup(await page(implementationProps("equipe-" + index)));
+  for (const i of [1,2,3]) assert.doesNotMatch(await view(i), /Grok Bot|Copiar prompt|PRIVATE_/);
+  assert.equal(reads, 0);
+  allowed = true;
+  const first = await view(1);
+  for (const label of ["Auto Review", "195×", "OpenClaw", "Gemini", "Software 3.0"]) assert.ok(first.includes(label));
+  assert.equal(first.match(/<dt>/g).length, 13);
+  assert.equal(first.match(/<small>[^<]+Leitura principal/g).length, 2);
+  assert.equal(first.match(/<li><a href="https:/g).length, 18);
+  const second = await view(2);
+  const codes = [...second.matchAll(/<strong>([BIA]\d+)<\/strong>/g)].map(m => m[1]);
+  assert.deepEqual(codes, [["B",17],["I",15],["A",8]].flatMap(([letter,n]) => Array.from({length:n},(_,i)=>letter+(i+1))));
+  assert.equal(second.match(/9PEVcRB-D54\?t=/g).length, 39);
+  assert.equal(second.match(/<dt>/g).length, 5);
+  const third = await view(3);
+  assert.equal(third.match(/<section id="area-/g).length, 6);
+  assert.equal(third.match(/Copiar prompt/g).length, 27);
+  assert.equal(third.match(/minha aprovação específica/g).length, 27);
+  assert.doesNotMatch(first + second + third, /<video|private library error|Conteúdo pendente|cursor\.com|em breve/i);
+  offline = false;
+  assert.doesNotMatch(await view(1), /<video|Exemplo autorizado/);
+  const video = await view(2);
+  for (const id of ["movie", "attachment", "caption"]) assert.ok(video.includes("/" + id + "?trilha=1"));
+  assert.match(video, /Exemplo autorizado/);
+  assert.match(video, /Concluir módulo/);
+  assert.doesNotMatch(video, /PRIVATE_/);
 });

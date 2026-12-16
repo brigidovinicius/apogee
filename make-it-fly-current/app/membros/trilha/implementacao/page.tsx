@@ -8,6 +8,10 @@ import { educationTracks } from "@/lib/deliverables/education-tracks";
 import { firstDeployActivity } from "@/lib/deliverables/first-deploy-activity";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
 import { invoicePublished } from "@/lib/deliverables/invoice-package";
+import { library } from "@/lib/courses/library";
+import { inTeamTrack } from "@/lib/courses/catalog";
+import { TeamCourse } from "./team";
+import { modules } from "./program";
 import { TrackHeader } from "../track-header";
 import styles from "../tracks.module.css";
 
@@ -50,13 +54,9 @@ type AdditionalChapter = {
 const additionalChapters: AdditionalChapter[] = [
   {
     number: 2,
-    title: "Crie sua equipe de funcionários",
+    title: "Crie sua equipe de funcionários IA",
     shortTitle: "Equipe",
-    modules: [
-      { id: "equipe-1" },
-      { id: "equipe-2" },
-      { id: "equipe-3" },
-    ],
+    modules,
   },
   {
     number: 3,
@@ -148,7 +148,7 @@ function Chapters({ activity, hasInvoice }: {
             }
             return {
               title: item.title,
-              description: "Conteúdo pendente",
+              description: modules.find(module => module.id === item.id)?.description ?? "Conteúdo pendente",
               href: `${track.href}?modulo=${item.id}#modulo`,
               action: "Abrir módulo",
             };
@@ -170,10 +170,18 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
   const hasInvoice = access.allowed && (!item || item.id === "nota-fiscal") && await invoicePublished();
   if (item?.id === "nota-fiscal" && hasInvoice) redirect(invoiceHref);
 
+  const teamIndex = access.allowed ? modules.findIndex(module => module.id === id) : -1;
+  // Optional recordings must never gate the written course.
+  const videos = teamIndex < 0 ? [] : await library()
+    .then(({ lessons }) => lessons.filter(l => inTeamTrack(l) && l.module === teamIndex + 1))
+    .catch(() => []);
+
   return (
     <MemberWorkspace member={member} current="implementacao">
       <TrackHeader track="implementacao" />
-      {!access.allowed ? <LockedMemberArea kind="trilha" next={track.href} /> : chapter && item ? (
+      {!access.allowed ? <LockedMemberArea kind="trilha" next={track.href} /> : teamIndex >= 0 ? (
+        <TeamCourse index={teamIndex} memberId={member.id} videos={videos} />
+      ) : chapter && item ? (
         <article className={styles.empty} id="modulo" tabIndex={-1}>
           <h2>Capítulo {chapter.number} · {chapter.title}</h2>
           <h3>{item.title ?? `Módulo ${index + 1}`}</h3>

@@ -14,7 +14,7 @@ const name = z.string().trim().min(1).max(150).regex(/^[^/\\\p{C}]+$/u);
 const info = z.object({
   ext: z.enum(["mp4","vtt","txt","csv","pdf"]), name, size, id: uid,
 }).refine(f => f.size <= maxBytes[f.ext] && f.name.toLowerCase().endsWith("." + f.ext));
-const slot = z.object({ module: size.max(99), position: size.max(999), title: name, ready: z.boolean() });
+const slot = z.object({ module: size.max(99), position: size.max(999), title: name, ready: z.boolean(), track: z.boolean().optional() });
 const material = (file: Media) => ["pdf","csv","txt"].includes(file.ext);
 const lesson = slot.extend({
   id: uid, video: info.refine(f => f.ext === "mp4"), captions: info.refine(f => f.ext === "vtt").optional(),
@@ -163,6 +163,9 @@ export async function manage(owner: string, input: unknown) {
   } else {
     if (current.lessons.some(l => l.id !== data.id && l.module === data.module && l.position === data.position)) {
       throw new LibraryError(409,"Esse número de aula já existe no módulo. Escolha outro.");
+    }
+    if (data.track && data.module > 3) {
+      throw new LibraryError(422, "Selecione um módulo de 1 a 3 para incluir a aula na trilha.");
     }
     const old = previous ? lessonFiles(previous) : [];
     const resolve = (id: string) => old.find(f => f.id === id) ?? complete(owner,id);

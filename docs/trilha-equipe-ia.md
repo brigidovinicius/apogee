@@ -1,0 +1,59 @@
+# Crie sua equipe de funcionários IA
+
+Base local `51f7b69`, com a biblioteca da versão `7669504`. A revisão atual da VPS precisa ser confirmada antes de qualquer publicação. Este trabalho não abre matrículas, não altera a oferta avulsa e não precisa de migração.
+
+## O que o aluno encontra
+
+No [capítulo 2 da Trilha de Implementação](/membros/trilha/implementacao#capitulo-2), cada endereço antigo abre seu conteúdo em texto. O membro com assinatura anual ativa e o administrador seguem a autorização da trilha. A compra avulsa continua em sua própria sala. A leitura, as práticas e a conclusão funcionam sem gravações, sem um plano do Grok e sem carregar conteúdo do Cursor. O uso das ferramentas externas depende do provedor e das permissões do aluno.
+
+| Endereço após `/membros/trilha/implementacao` | Conteúdo |
+| --- | --- |
+| `?modulo=equipe-1#modulo` | Chat, criação de software, agentes, componentes, ciclo, congresso, 13 marcos históricos, dois modelos de equipe, oito meses de dados, limites, sete recomendações e 18 referências. |
+| `?modulo=equipe-2#modulo` | 17 práticas básicas, 15 intermediárias e 8 avançadas. Os 39 horários abrem o tutorial de referência no trecho indicado. B2 não tem minuto na fonte. Cinco gerentes e seus especialistas, cinco links de apoio e acesso ao Big Boss. |
+| `?modulo=equipe-3#modulo` | 27 agentes distribuídos em seis áreas e cinco conectores para criação de conteúdo. Cada função inclui uma simulação com dados fictícios, ferramentas, frequência ou evento, entrega e limites. |
+
+A marca de conclusão por conta e módulo fica no navegador. A troca de aparelho ou a limpeza do armazenamento local não a preserva. Somente o estado concluído é gravado. O curso não envia prompts ao Grok nem aciona serviços de terceiros. A pessoa escolhe o que copiar e quando abrir os links.
+
+## Origem editorial
+
+A [visão geral enviada em 16/12/2026](https://curso-grok-bot-visao-geral-para-o-vini-xevt.pages.grok.bot/) orientou a adaptação. Os exercícios, os dados de teste e os prompts foram escritos para a trilha. O texto não depende de transcrições. A visão geral registra a aprovação visual do primeiro módulo pela Rosa às 04h50. Os três cadernos complementares levam ao login do Cursor, portanto textos exclusivos desses cadernos não foram conferidos. Os links ficam aqui para a revisão editorial.
+
+- [Módulo 1 · A era dos agentes](https://cursor.com/canvas/store-a2eea0fe-7181-4cb6-b508-f622220eedfc/b5345d0e-6b6f-4c99-8e91-c4e67e151bed)
+- [Módulo 2 · Grok Bot do básico ao avançado](https://cursor.com/canvas/store-a2eea0fe-7181-4cb6-b508-f622220eedfc/b46df002-ca94-410d-90ae-5f5242774163)
+- [Módulo 3 · Casos de uso](https://cursor.com/canvas/store-a2eea0fe-7181-4cb6-b508-f622220eedfc/69e97369-5ffc-42df-988f-ea3637b40cfc)
+
+## Quando chegarem os vídeos
+
+Em `/admin/cursos`, siga o [procedimento da biblioteca privada](curso-avulso-operacao.md). Selecione o módulo 1, 2 ou 3, a posição e o título. Envie o MP4, a legenda WebVTT e os materiais da aula. Para revisão, desmarque **Aula pronta para compradores** e use a prévia administrativa. Confira áudio, legenda, reprodução, avanço e anexos.
+
+Depois da aprovação da Rosa, **Incluir também na Trilha de Implementação** permite que a aula pronta apareça no módulo escolhido. Uma aula pronta fica disponível aos compradores elegíveis. A opção adicional inclui também os assinantes anuais na trilha. Aulas antigas sem essa opção continuam exclusivas da sala avulsa. A autorização é validada novamente para cada arquivo e intervalo de vídeo. Para retirar só da trilha, desmarque a opção adicional. Para voltar a rascunho, desmarque a opção de aula pronta. Nenhuma retirada apaga a aula escrita ou altera o progresso.
+
+### Roteiro de produção
+
+O registro da Rosa às 06h36 de Brasília em 16/12 informa que o padrão foi revisto às 05h45, as quatro skills foram criadas às 05h48 e o agente de edição confirmou o padrão. Naquele registro o material bruto ainda não tinha chegado e nenhuma aula estava editada. O material já virá com a fala cortada. Preserve os cortes. A referência fixa de Tay Dantas foi substituída.
+
+| Momento | Montagem |
+| --- | --- |
+| Abertura ou mudança de assunto | Entrada em corte seco com Rosa ocupando a tela inteira. |
+| Conceito | Rosa à esquerda em recorte quadrado de cantos bem arredondados. À direita, fundo escuro, tópico e número quando aplicável. Destacar uma frase curta ou um dado. |
+| Sequência, linha do tempo ou gráfico | Informação à esquerda sobre grade clara e fina. Rosa à direita em recorte vertical arredondado. Destacar os termos centrais com letras grandes. |
+| Demonstração | Tela gravada com cantos arredondados e Rosa em miniatura no canto inferior esquerdo. Aproximar apenas o trecho mencionado. |
+
+A skill de montagem coordena as três especialidades abaixo. As referências principais são [Vagner Mazzeo](https://youtu.be/9PEVcRB-D54) e [Rafa Voss](https://youtu.be/aAEe9Ua8oyc). [Charlie Chang](https://youtu.be/q1IwR88mhaA), base inicial indicada por Rosa, e [Deborah Folloni](https://youtu.be/WM4GLz1fiJ8), referência da linha do tempo, ficam para consulta.
+
+1. **Gráficos.** Sincronizar cada elemento com a fala. Usar entradas curtas em deslocamento ou escala como nas demonstrações de Vagner. Seguir Rafa nas frases reveladas palavra por palavra, traçados de setas, linhas tracejadas e marcas de verificação sucessivas.
+2. **Destaque de tela.** Aproximar suavemente o menu ou botão citado e depois voltar ao enquadramento aberto. Usar cursor ou destaque breve quando necessário.
+3. **Transições.** Trocar a composição em corte seco no ponto indicado pela fala. Reservar o desfoque para a passagem entre câmera e gráfico. Evitar giros e efeitos longos.
+
+Usar Tinta, Cobalto, Creme, Céu, Sky e Areia da Apogee. Limitar o amarelo a 3%. Aplicar Inter e reservar Pinyon Script para uma palavra. Manter as fotografias sem filtro ou degradê. Os destaques gráficos usam frases breves. A legenda de acessibilidade segue no arquivo separado.
+
+## Validação local em 16/12/2026
+
+A leitura usa a hierarquia, a tipografia e os temas da área de membros. O índice acompanha a página em telas largas e se move para antes do texto em telas estreitas. Os tópicos, fontes e roteiros podem ser expandidos pelo teclado. A seção de mídia só aparece se houver uma aula pronta selecionada para o módulo.
+
+- A comparação com a visão geral localizou os 28 endereços citados no conjunto de aulas e notas de produção. Também conferimos os 27 nomes de agentes e a sequência dos 40 registros de tempo, incluindo a ausência do horário B2. Não verificamos acesso individual a todos os sites de terceiros.
+- `npm test` na fila do Mac concluiu 1.039 testes sem falhas nem itens ignorados. Após o ajuste de leitura em telas estreitas e dos textos dos agentes, repetimos os 29 testes de `member-experience`, `course-library`, `course-material` e `product-sales` com `node --test --test-concurrency=1` na fila. Todos passaram.
+- `npm run typecheck`, `npm run lint --` nos arquivos alterados e `APOGEE_LOCAL_PREVIEW=1 NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=2304 npm run build` concluídos. A compilação gerou as 66 páginas estáticas e preservou a rota dinâmica da trilha.
+- `python3 -B scripts/check-design.py` na raiz registrou cinco achados conhecidos, nenhum novo e nenhum erro de tokens. `git diff --check` sem irregularidades.
+- Prévia isolada dos componentes do capítulo com dados fictícios, sem servidor. Testamos no Chrome em 320, 390, 768, 1024 e 1440 px nos dois temas e com movimento reduzido. Conferimos teclado, expansão, navegação, copiar com área de transferência simulada, persistência após recarga, desfazer conclusão e falhas de cópia e de armazenamento.
+- Nos testes, a leitura continua quando a biblioteca está vazia ou indisponível. Validamos sessão, acesso, revogação, rascunhos, vídeo com Range, legenda e material com arquivos de teste. Não usamos contas reais, arquivos finais da Rosa, compras, envio de mensagens nem publicação. Este registro não certifica a reprodução das gravações futuras ou o ambiente de produção.

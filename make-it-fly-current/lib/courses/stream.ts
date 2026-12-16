@@ -1,5 +1,5 @@
 import "server-only";
-import { lessonFiles, partSize } from "./catalog";
+import { inTeamTrack, lessonFiles, partSize } from "./catalog";
 import { library, readPart } from "./library";
 import { videoRange } from "@/lib/deliverables/private-media";
 
@@ -8,9 +8,10 @@ const types = {
   txt: "text/plain; charset=utf-8", csv: "text/csv; charset=utf-8",
 };
 
-export async function storedMedia(request: Request, headers: Headers, asset: string, admin: boolean) {
+export async function storedMedia(request: Request, headers: Headers, asset: string, audience: "admin" | "buyer" | "track") {
   const { lessons } = await library();
-  const file = lessons.filter(l => admin || l.ready).flatMap(lessonFiles).find(f => f.id === asset);
+  const visible = lessons.filter(l => audience === "track" ? inTeamTrack(l) : audience === "admin" || l.ready);
+  const file = visible.flatMap(lessonFiles).find(f => f.id === asset);
   if (!file) return new Response(null,{status:404,headers});
   headers.set("Content-Type",types[file.ext]);
   const movie = file.ext === "mp4";

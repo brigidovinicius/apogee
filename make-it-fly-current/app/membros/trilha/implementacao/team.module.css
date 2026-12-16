@@ -1,0 +1,147 @@
+.course {
+  container-type: inline-size;
+  margin-block: 1.35rem;
+  font-family: var(--ap-font);
+  color: var(--ap-text);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  scroll-margin-block-start: 6rem;
+}
+.course :is(h2, h3, h4, p, figure, ol, ul, dl, dd) { margin: 0; }
+.course :is(ol, ul) { list-style: none; padding: 0; }
+.course :is(h2, h3, h4, figcaption, summary) {
+  font-weight: 620;
+  line-height: 1.3;
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+.course h2 { font-size: 2rem; letter-spacing: -.032em; }
+.course h3 { font-size: 1.38rem; margin-block-start: 2.25rem; }
+.course h4, .course figcaption { font-size: 1.09rem; }
+.course :is(a, button, summary):focus-visible {
+  outline: var(--ap-focus-width) solid var(--ap-focus);
+  outline-offset: var(--ap-focus-offset);
+}
+.course a:not([data-ap-button]) { color: var(--ap-accent); text-decoration: underline; text-underline-offset: .2em; }
+.course a:hover { text-decoration-thickness: 2px; }
+.course .back, .done, .areas a, .actions, .footer {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  flex-wrap: wrap;
+}
+.course .back { display: inline-flex; min-height: var(--ap-control-height); font-size: .92rem; font-weight: 560; flex-wrap: nowrap; }
+.course svg { flex-shrink: 0; vertical-align: middle; }
+.layout {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 72ch);
+  align-items: start;
+  gap: 2.5rem;
+  margin-block-start: 1.35rem;
+}
+.directory { display: grid; position: sticky; top: 7rem; }
+.course .directory a {
+  min-height: var(--ap-control-height);
+  padding: .8rem .85rem;
+  border-radius: var(--ap-control-radius);
+  text-decoration: none;
+  font-weight: 570;
+}
+.directory a:hover { background-color: var(--ap-frost); }
+.course .directory a[aria-current] { background-color: var(--ap-section); color: var(--ap-text); font-weight: 660; }
+.done { gap: .25rem; font-size: .83rem; font-weight: 500; }
+.reading > :is(p, details, figure, dl, .actions, .prompt, .areas), .reading section p, .course .sequence { margin-block-start: 1rem; }
+.reading .lead { color: var(--ap-accent); font-size: 1.22rem; line-height: 1.5; }
+.reading small, .footer p, .actions span { display: block; color: var(--ap-muted); font-size: .9rem; }
+.reading details { border-block-end: 1px solid var(--ap-line); padding-block: .15rem; }
+.reading details + details { margin-block-start: 0; }
+.reading summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  padding-block: .85rem;
+  min-height: var(--ap-control-height);
+  color: var(--ap-accent);
+}
+.reading summary small { margin-block-start: .35rem; font-weight: 420; line-height: 1.5; letter-spacing: normal; text-wrap: initial; }
+.reading summary::-webkit-details-marker { display: none; }
+.reading summary::after {
+  content: "";
+  inline-size: .56rem;
+  block-size: .56rem;
+  border-inline-end: 2px solid;
+  border-block-end: 2px solid;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  margin-inline-end: .55rem;
+}
+.reading details[open] > summary::after { transform: rotate(225deg); }
+.reading summary:hover { text-decoration: underline; text-underline-offset: .25em; }
+.reading details > :last-child:not(summary) { margin-block-end: 1.1rem; }
+.course .flow, .chart, .prompt {
+  border-radius: var(--ap-card-radius);
+  padding: 1.35rem 1.5rem;
+  background: var(--ap-section);
+}
+.course .flow { background: var(--ap-navy); color: var(--ap-on-navy); margin-block: 1.65rem; }
+.course .flow ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; margin-block-start: 1rem; }
+.flow li { font-size: .94rem; line-height: 1.5; }
+.flow strong { display: block; color: var(--ap-brand-sky); font-size: 1.02rem; margin-block-end: .4rem; }
+.course .sequence { list-style: decimal; padding-inline-start: 1.3rem; }
+.sequence li { padding-inline-start: .3rem; margin-block-end: .65rem; }
+.sequence li::marker { color: var(--ap-accent); font-weight: 620; }
+.steps li, .rows > div {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: .9rem;
+  padding-block: 1.15rem;
+  border-block-start: 1px solid var(--ap-line);
+}
+.rows > div { grid-template-columns: 7.5rem minmax(0, 1fr); }
+.rows dt, .steps li > div:first-child { color: var(--ap-accent); font-weight: 580; font-variant-numeric: tabular-nums; }
+.steps a { display: flex; align-items: center; min-height: var(--ap-control-height); font-size: .93rem; }
+.reading .steps, .reading .rows { margin-block-start: 1.2rem; }
+.steps li p { margin-block-start: .4rem; }
+.links li { padding-block: .65rem; }
+.chart p { font-size: .92rem; color: var(--ap-muted); }
+.chart ol {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: .4rem;
+  text-align: center;
+  font-size: .87rem;
+  margin-block: 1rem;
+}
+.chart li { display: grid; grid-template-rows: 1.6rem 7rem 1.6rem; align-items: end; }
+.chart li span:first-child { grid-row: 3; }
+.chart span[aria-hidden] { grid-row: 2; min-height: 2px; background: var(--ap-accent); }
+.chart strong { grid-row: 1; font-variant-numeric: tabular-nums; }
+.reading .prompt p { margin: 0 0 1rem; white-space: pre-line; user-select: text; }
+.areas { display: flex; flex-wrap: wrap; column-gap: 1.15rem; font-size: .95rem; }
+.areas a { min-height: var(--ap-control-height); }
+.reading section { scroll-margin-block-start: 7rem; }
+.footer { justify-content: space-between; align-items: start; margin-block-start: 2rem; gap: 1rem; }
+.footer p { margin-block-start: .4rem; }
+.footer [data-ap-button] { white-space: normal; }
+@container (max-width: 58rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-block-start: .55rem; }
+  .directory { display: flex; flex-wrap: wrap; gap: .25rem; position: static; }
+  .course .directory a { font-size: .9rem; padding: .65rem; }
+  .reading { max-inline-size: 72ch; }
+}
+@container (max-width: 36rem) {
+  .course h2 { font-size: 1.6rem; }
+  .reading .lead { font-size: 1.1rem; }
+  .course .flow ol { grid-template-columns: 1fr; gap: 1rem; }
+  .course .flow, .chart, .prompt { padding: 1.1rem; }
+  .course .chart ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chart li { grid-template-rows: 1.6rem 4rem 1.6rem; }
+  .rows > div { grid-template-columns: 1fr; gap: .2rem; }
+  .steps li { grid-template-columns: 3rem minmax(0, 1fr); gap: .7rem; }
+  .course .directory a { flex: 1 1 5rem; padding-inline: .25rem; text-align: center; font-size: .85rem; }
+  .directory .ordinal { display: none; }
+  .done { font-size: .78rem; justify-content: center; }
+  .done svg { display: none; }
+}

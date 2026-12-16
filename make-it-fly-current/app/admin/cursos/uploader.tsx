@@ -64,7 +64,7 @@ function Editor({initial}: {initial: Library}) {
         form.has("captions") ? editing?.captions?.id : undefined;
       for (const file of attachments) keep.push(await upload(file,progress));
       await send({op:"save",revision:initial.revision,id:editing?.id,title:form.get("title"),
-        module:Number(form.get("module")),position:Number(form.get("position")),ready:form.has("ready"),
+        module:Number(form.get("module")),position:Number(form.get("position")),ready:form.has("ready"),track:form.has("track"),
         video,captions,materials:keep});
     });
   }
@@ -78,7 +78,7 @@ function Editor({initial}: {initial: Library}) {
         {initial.lessons[i-1]?.module !== item.module && <h3>Módulo {item.module}</h3>}
         <div className={styles.row}>
           <div><strong>{item.position}. {item.title}</strong>
-            <p>{item.ready ? "Pronta" : "Rascunho"} · {item.captions ? "Com legenda" : "Sem legenda"} · {item.materials.length} {item.materials.length === 1 ? "material" : "materiais"}</p>
+            <p>{item.ready ? (item.track ? "Pronta · Também na trilha" : "Pronta") : "Rascunho"} · {item.captions ? "Com legenda" : "Sem legenda"} · {item.materials.length} {item.materials.length === 1 ? "material" : "materiais"}</p>
           </div>
           <button type="button" disabled={busy} onClick={() => select(item)} aria-label={"Editar "+item.title} data-ap-button="secondary">Editar</button>
         </div>
@@ -103,6 +103,8 @@ function Editor({initial}: {initial: Library}) {
           <input type="checkbox" name="keep" value={f.id} defaultChecked /> Manter {f.name}</label>)}
         <label className={styles.option}><input type="checkbox" name="ready" defaultChecked={editing?.ready ?? true} /> Aula pronta para compradores</label>
         <p>Desmarque para salvar como rascunho. Só administradores veem o rascunho.</p>
+        <label className={styles.option}><input type="checkbox" name="track" defaultChecked={editing?.track ?? false} /> Incluir também na Trilha de Implementação</label>
+        <p>Quando a aula estiver pronta, os assinantes anuais poderão acessar o vídeo, as legendas e os arquivos no módulo correspondente (1 a 3).</p>
         <div className={styles.actions}>
           <button data-ap-button="primary" type="submit">{busy ? "Salvando…" : "Salvar aula"}</button>
           {editing && <button type="button" data-ap-button="secondary" onClick={() => select()}>Cancelar</button>}

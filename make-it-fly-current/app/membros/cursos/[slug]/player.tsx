@@ -3,7 +3,8 @@ import { useState } from "react";
 import type { Lesson } from "@/lib/courses/catalog";
 import styles from "./course.module.css";
 
-export function CoursePlayer({ lessons, base, admin }: { lessons: Lesson[]; base: string; admin: boolean }) {
+export function CoursePlayer({ lessons, base, admin, track = false }: { lessons: Lesson[]; base: string; admin: boolean; track?: boolean }) {
+  const asset = (key: string) => base + "/" + key + (track ? "?trilha=1" : "");
   const [id,select] = useState(lessons[0].id);
   const lesson = lessons.find(item => item.id === id) ?? lessons[0];
   return <div className={styles.player}>
@@ -11,11 +12,11 @@ export function CoursePlayer({ lessons, base, admin }: { lessons: Lesson[]; base
       <p className={styles.details}>Módulo {lesson.module} · Aula {lesson.position}</p>
       <h3>{lesson.title}</h3>
       <video key={lesson.video.id} controls playsInline preload="metadata" aria-label={lesson.title}
-        src={base+"/"+lesson.video.id}>
-        {lesson.captions && <track kind="captions" label="Português" srcLang="pt-BR" src={base+"/"+lesson.captions.id} />}
+        src={asset(lesson.video.id)}>
+        {lesson.captions && <track kind="captions" label="Português" srcLang="pt-BR" src={asset(lesson.captions.id)} />}
       </video>
       {lesson.materials.length > 0 && <div className={styles.files}>
-        {lesson.materials.map(file => <a key={file.id} href={base+"/"+file.id} data-ap-button="secondary" download={file.name}>
+        {lesson.materials.map(file => <a key={file.id} href={asset(file.id)} data-ap-button="secondary" download={file.name}>
           Baixar {file.name}
         </a>)}
       </div>}

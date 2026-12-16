@@ -1,4 +1,5 @@
 import { COURSE_SLUG, courseAccess } from "@/lib/billing/course-store";
+import { communityAccess } from "@/lib/billing/community-store";
 import { storedMedia } from "@/lib/courses/stream";
 import { courseMaterial } from "@/lib/billing/course-material";
 import { privateMediaResponse } from "@/lib/deliverables/private-media";
@@ -23,8 +24,14 @@ async function serve(request: Request, context: Context) {
   const member = await getMemberFromHeaders(request.headers);
   if (!member) return deny(401);
   const admin = member.role === "admin";
+  const stored = /^[0-9a-f-]{36}$/.test(asset);
+  if (new URL(request.url).searchParams.get("trilha") === "1") {
+    if (!stored) return deny(404);
+    if (!admin && !(await communityAccess(member.id, process.env.STRIPE_MODE !== "test")).active) return deny(403);
+    return storedMedia(request, headers, asset, "track");
+  }
   if (!admin && await courseAccess(member.id) !== "granted") return deny(403);
-  if (/^[0-9a-f-]{36}$/.test(asset)) return storedMedia(request,headers,asset,admin);
+  if (stored) return storedMedia(request, headers, asset, admin ? "admin" : "buyer");
   const material = await courseMaterial(asset);
   if (!material) return deny(404);
   const video = material.type === "video/mp4";

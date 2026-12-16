@@ -23,6 +23,7 @@ async function setup(t) {
     "node:fs/promises": { ...await import("node:fs/promises"), statfs:async()=>({bavail:10e6,bsize:4096}) },
     "@/content/products": { AI_TEAM_SLUG:"course" },
     "@/lib/billing/course-store":{COURSE_SLUG:"course",courseAccess:async()=>actor.access},
+    "@/lib/billing/community-store": {communityAccess:async()=>({active:actor.annual})},
     "@/lib/members/dal":{
       getMemberFromHeaders:async()=>actor.member,
     },
@@ -31,8 +32,8 @@ async function setup(t) {
   const store = load("lib/courses/library.ts");
   const {partSize} = load("lib/courses/catalog.ts");
   const route = load("app/api/members/courses/[slug]/[asset]/route.ts");
-  const read = (asset,range,method="GET",slug="course") => route[method](
-    new Request("https://example.test",{method,headers:range?{range}:{}}), {params:Promise.resolve({slug,asset})});
+  const read = (asset,range,method="GET",slug="course",track=false) => route[method](
+    new Request("https://example.test"+(track ? "?trilha=1" : ""),{method,headers:range?{range}:{}}), {params:Promise.resolve({slug,asset})});
   const start = async (ext,data) => (await store.manage("a",{op:"start",ext,size:data.length,name:"Aula 01."+ext})).id;
   const write = async (ext,data) => {
     const id = await start(ext,data);
@@ -135,4 +136,36 @@ test("volume dedicado fica fora da imagem, do Git e dos outros serviços",async(
   assert.equal(compose.split("course_library:/app/course-library").length,2);
   assert.match(compose.split("  benefit-monitor:")[0],/course_library:\/app\/course-library/);
   assert.match(await read("Dockerfile"),/chmod 700 \/app\/course-library/);
+});
+
+test("a trilha só entrega mídias prontas selecionadas, mesmo sem compra avulsa", async t => {
+  const {actor,read,store,write,movie,save} = await setup(t);
+  const video = await write("mp4", movie);
+  const captions = await write("vtt", Buffer.from("WEBVTT\n\n"));
+  const guide = await write("txt", Buffer.from("Guia de teste"));
+  const track = (key, method = "GET") => read(key, null, method, "course", true);
+  const input = {video, captions, materials:[guide]};
+  await save(input);
+  const {id} = (await store.library()).lessons[0];
+  assert.equal((await track(video)).status, 401);
+  actor.member = {id:"annual",role:"member"};
+  actor.annual = true;
+  assert.equal((await track(video)).status, 404);
+  assert.equal((await track("aula.mp4")).status, 404);
+  await assert.rejects(save({...input,id,track:true,module:4,revision:1}), /1 a 3/);
+  await save({...input,id,track:true,revision:1});
+  for (const key of [video, captions, guide]) {
+    assert.equal((await track(key, "HEAD")).status, 200);
+    assert.equal((await read(key)).status, 403);
+  }
+  assert.equal((await read(video,"bytes=0-9","GET","course",true)).status,206);
+  actor.annual = false;
+  actor.access = "granted";
+  assert.equal((await track(video)).status,403);
+  assert.equal((await read(video)).status,200);
+  actor.member.role = "admin";
+  assert.equal((await track(video)).status,200);
+  await store.manage("a",{op:"hide",revision:2,id});
+  assert.equal((await track(video)).status,404);
+  assert.equal((await read(video)).status,200);
 });
