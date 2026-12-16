@@ -13,10 +13,11 @@ const { ProductSalesPage } = load("components/products/product-sales-page.tsx");
 const route = slug => ({ params: Promise.resolve({ slug }) });
 const product = findProduct("sua-equipe-de-funcionarios-ia");
 
-test("a rota usa a ficha do produto e mantém a prévia fora dos buscadores", async () => {
+test("a rota usa a ficha do produto e mantém a oferta fora dos buscadores", async () => {
   const metadata = await generateMetadata(route("sua-equipe-de-funcionarios-ia"));
   assert.equal(metadata.title, "Sua equipe de funcionários IA | Apogee");
   assert.equal(metadata.description, product.description);
+  assert.doesNotMatch(JSON.stringify(metadata), /Treinamento online com a Rosa|Configure o Grok Bot para priorizar/);
   assert.equal(metadata.alternates.canonical, "/produtos/sua-equipe-de-funcionarios-ia");
   assert.deepEqual(metadata.robots, { index: false, follow: false });
   assert.deepEqual(metadata.openGraph.images, []);
@@ -30,13 +31,12 @@ test("um slug desconhecido retorna 404 na página e nos metadados", async () => 
   await assert.rejects(generateMetadata(missing), /NOT_FOUND/);
 });
 
-test("a página inclui conteúdo, prévia acessível e contato sem abrir cobrança", async () => {
+test("a página fechada mantém conteúdo e contato sem prévia nem selo de pagamento", async () => {
   const html = renderToStaticMarkup(await ProductPage(route("sua-equipe-de-funcionarios-ia")));
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
   assert.match(html, /<main[^>]+id="experiencia"/);
   assert.doesNotMatch(html, /x\.ai\/bot\/|Big Boss/);
-  assert.match(html, /aria-haspopup="dialog"/);
-  assert.match(html, /<dialog[^>]+aria-labelledby=/);
+  assert.doesNotMatch(html, /Ver prévia|aria-haspopup="dialog"|<dialog|Compra segura|Pagamento via Stripe/);
   for (const [, id] of html.matchAll(/(?:href="#|aria-labelledby=")([^"]+)"/g)) {
     assert.ok(html.includes(`id="${id}"`), id);
   }
@@ -57,7 +57,7 @@ test("o curso da Rosa apresenta três módulos e exemplos de tarefas no Grok Bot
   const html = renderToStaticMarkup(await ProductPage(route(product.slug)));
   assert.doesNotMatch(html, /dragon-orbita|anel de luz azul|<main\b[^]*?<img\b[^]*?<\/main>/);
   assert.ok(html.includes(product.about.text));
-  assert.match(html, /Treinamento online com a Rosa/);
+  assert.doesNotMatch(html, /Treinamento online com a Rosa|Configure o Grok Bot para priorizar/);
   assert.match(html, /SpaceX Super Intelligence/);
   assert.equal(product.contents.length, 3);
   assert.match(html, /3 módulos/);
@@ -80,8 +80,7 @@ test("o curso da Rosa apresenta três módulos e exemplos de tarefas no Grok Bot
   for (const bot of product.demo.team) assert.ok(html.includes(bot.name));
   assert.ok(html.includes(product.demo.team[0].request));
   assert.deepEqual(product.demo.team.map(bot => bot.name), ["Patrocínios", "Conteúdo", "E-mail"]);
-  assert.match(html, /Seu primeiro bot de e-mail/);
-  assert.match(html, /Copiar exemplo/);
+  assert.doesNotMatch(html, /Seu primeiro bot de e-mail|Copiar exemplo/);
   assert.match(html, /Referências do conteúdo/);
   for (const url of [
     "https://grok.com/product/bot", "https://docs.grok.com/grok-bot/get-started",
@@ -117,6 +116,7 @@ test("outro produto sem prévia exibe o preço em reais e o link de compra confi
   assert.match(html, /alt="Imagem de apoio"/);
   assert.match(html, /R\$\s*123,45/);
   assert.ok(html.includes(`href="${checkout.url}"`));
+  assert.doesNotMatch(html, /Compra segura|Pagamento via Stripe/);
   assert.doesNotMatch(html, /<dialog|Ver prévia|mailto:|Inscrições em breve|Referências do conteúdo|https:\/\/spacexsi\.com|Demonstração dos bots/);
 });
 
@@ -264,7 +264,17 @@ for (const live of [false, true]) {
     assert.equal(html.split('href="' + state.link.url + '"').length - 1, 3);
     assert.equal(html.split("Adquirir treinamento Grok Bot").length - 1, 2);
     assert.equal(html.split('data-ap-button="checkout"').length - 1, 3);
-    assert.match(html, /Pagamento único pelo Stripe/);
+    const card = html.split('id="oferta"')[1].split("</section>")[0];
+    assert.match(card, /Pagamento único pela Stripe, sem renovação automática/);
+    assert.match(card, /Acesso ao treinamento/);
+    assert.match(card, /Pix ou cartão/);
+    assert.match(card, /R\$\s*97,00/);
+    assert.doesNotMatch(card, /mês|Start free trial|Starter|Growth|Scale/);
+    assert.equal((card.match(/data-ap-button="checkout"/g) ?? []).length, 1);
+    for (const feature of product.offer.includes) assert.ok(card.includes(feature));
+    assert.doesNotMatch(html, /Treinamento online com a Rosa|Configure o Grok Bot para priorizar|Ver prévia|<dialog/);
+    assert.match(html, /<footer\b[^]*?<strong>Compra segura<\/strong><span>Pagamento via Stripe<\/span>[^]*?<\/footer>/);
+    assert.equal((html.match(/Compra segura/g) ?? []).length, 1);
     assert.match(html, /mesmo e-mail após a compra/);
     assert.doesNotMatch(html, /Quero ser avisado|Avise-me|href="#oferta"|mailto:|Inscrições fechadas|Compra indisponível|whsec_|plink_/);
     process.env.STRIPE_GROK_SALES_ENABLED = "false";

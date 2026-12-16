@@ -5,6 +5,7 @@ import {
   CreditCard, Layers, MonitorPlay, Plus,
 } from "lucide-react";
 import { AI_TEAM_SLUG, productTitle, type Product, type ProductTitle } from "@/content/products";
+import Pricing from "@/components/ui/pricing-7";
 import { ProductSample, ProductFooter } from "./product-interactions";
 import { BotDemo } from "./bot-demo";
 import styles from "./product.module.css";
@@ -38,6 +39,15 @@ function Offer({ product }: { product: Product }) {
   const { checkout, includes, announcedPriceInCents } = product.offer;
   const amount = checkout?.priceInCents ?? announcedPriceInCents;
   const email = "contato@apogee.community";
+  if (product.slug === AI_TEAM_SLUG && checkout) {
+    return (
+      <Pricing label={product.subject} title={<Title {...product.title} />}
+        features={includes} price={money(checkout.priceInCents)}>
+        <PurchaseLink product={product} />
+      </Pricing>
+    );
+  }
+
   return (
     <section id="oferta" className={styles.offer} aria-labelledby="offer-title">
       <div className={`${styles.wrap} ${styles.split}`}>
@@ -54,13 +64,8 @@ function Offer({ product }: { product: Product }) {
             </p>
           )}
           {checkout ? <>
-            <p><strong>Pagamento único pelo Stripe.</strong> Sem renovação automática.</p>
-            {product.slug === AI_TEAM_SLUG && <>
-              <p>Use o e-mail da sua conta Apogee no pagamento. Se ainda não tem conta, crie uma gratuitamente com esse mesmo e-mail após a compra.</p>
-              <p>Assim que o pagamento for confirmado, você receberá o link de acesso por e-mail.</p>
-            </>}
+            <p><strong>Pagamento único.</strong> Sem renovação automática.</p>
             <PurchaseLink product={product} />
-            {product.slug === AI_TEAM_SLUG && <small>A assinatura do Grok é paga à parte.</small>}
           </> : <>
             <p><strong>{product.offer.interestTitle}</strong></p>
             <p>{product.offer.interestText}</p>
@@ -85,7 +90,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
     </div>
   );
   return (
-    <div className={botTheme ? `${styles.page} ${styles.bot}` : styles.page}>
+    <div data-course-offer={isCourse || undefined} className={botTheme ? `${styles.page} ${styles.bot}` : styles.page}>
       <header className={`${styles.header} ${styles.wrap}`}>
         <Link className={styles.logo} href="/" prefetch={false} aria-label="Apogee - início">
           <Image src="/brand/apogee-logo-white.svg" alt="" width={130} height={80} loading="eager" />
@@ -106,7 +111,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
           <div className={styles.wrap}>
             <div className={styles.pitch}>
               <h1 id="product-name"><Title {...title} /></h1>
-              <p><strong>{product.category}</strong>{" "}{product.description}</p>
+              {product.category && <p><strong>{product.category}</strong>{" "}{product.description}</p>}
               <div className={styles.decision}>
                 {isCourse && price !== undefined && (
                   <p><strong>{money(price)} em pagamento único</strong> <span>3 módulos em texto com exercícios interativos</span></p>
@@ -187,7 +192,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
           </div>
         </section>
       </main>
-      <ProductFooter />
+      <ProductFooter stripeCheckout={isCourse && Boolean(product.offer.checkout)} />
     </div>
   );
 }

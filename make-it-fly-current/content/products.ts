@@ -5,7 +5,7 @@ type SampleStep = { title: string; text: string; example: string };
 export type Product = {
   slug: string;
   title: ProductTitle;
-  category: string;
+  category?: string;
   subject: string;
   theme?: "bot";
   demo?: {
@@ -61,10 +61,9 @@ export const AI_TEAM_SLUG = "sua-equipe-de-funcionarios-ia";
 const aiTeam: Product = {
   slug: AI_TEAM_SLUG,
   title: { text: "Sua equipe de", emphasis: "funcionários IA" },
-  category: "Treinamento online com a Rosa",
   subject: "Grok Bot",
   theme: "bot",
-  description: "Configure o Grok Bot para priorizar mensagens, apontar conflitos na agenda e preparar respostas para sua revisão.",
+  description: "Treinamento Grok Bot da Apogee com 3 módulos em texto, 40 práticas e 27 exemplos de agentes de IA.",
   action: "Ver oferta",
   checkoutLabel: "Adquirir treinamento Grok Bot",
   demo: {
@@ -108,26 +107,6 @@ const aiTeam: Product = {
     label: "Sobre o curso",
     title: { text: "O que precisa", emphasis: "da sua atenção?" },
     text: "Um orçamento vence ao meio-dia, uma reunião mudou de sala e chegou uma newsletter. Por onde começar? No treinamento, você ensina um agente a separar os prazos dos informes e a preparar uma resposta. Depois, muda um prazo e testa de novo para conferir se ele entendeu a regra.",
-  },
-  sample: {
-    title: "Seu primeiro bot de e-mail",
-    steps: [
-      {
-        title: "Defina a função",
-        text: "Comece com uma tarefa que você repete todos os dias.",
-        example: "Organize meus e-mails por prioridade. Separe o que é urgente, o que precisa de resposta e o que é só para leitura. Não envie nada.",
-      },
-      {
-        title: "Teste com um exemplo",
-        text: "Experimente com mensagens fictícias antes de conectar o Gmail.",
-        example: "Recebi uma proposta que vence hoje às 17h, um convite sem prazo e uma newsletter. O que devo responder primeiro? Explique por quê.",
-      },
-      {
-        title: "Revise antes de enviar",
-        text: "Peça um rascunho e confira se o bot respeita os limites.",
-        example: "Escreva uma resposta curta pedindo mais um dia para avaliar a proposta. Não aceite condições nem envie a mensagem. Mostre o rascunho para eu revisar.",
-      },
-    ],
   },
   references: [
     { label: "Grok Bot", url: "https://grok.com/product/bot" },

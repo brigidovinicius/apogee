@@ -464,10 +464,12 @@
 }
 .bot .pitch > p strong { display: block; margin-bottom: .45rem; font-weight: 600; color: var(--ink); }
 .bot .pitch > p { max-width: 38ch; }
-.bot .decision { grid-column: 1 / -1; display: grid; justify-items: start; gap: 1rem; min-width: 0; }
+.bot .decision { display: grid; justify-items: start; gap: 1rem; min-width: 0; }
 .bot .decision p { line-height: 1.55; text-wrap: pretty; }
 .bot .decision strong { font-weight: 640; }
-.bot .decision p span { margin-inline-start: .875rem; color: var(--muted); }
+.bot .decision p span { display: block; color: var(--muted); }
+.bot .decision p strong { font-size: clamp(1.125rem, 1.5vw, 1.375rem); letter-spacing: -.025em; }
+.bot .pitch > p + .decision { grid-column: 1 / -1; }
 .bot .terms { color: var(--muted); font-size: .925rem; }
 .bot .terms a, .bot .purchase small a { text-decoration: underline; text-underline-offset: .18em; color: var(--ink); }
 .bot .pitch .actions { max-width: 100%; }
@@ -481,6 +483,30 @@
   color-scheme: light;
 }
 .bot .header .headerAction[data-ap-button] { min-block-size: 2.75rem; padding-block: .625rem; }
+.bot[data-course-offer] [data-ap-button=checkout] {
+  --ap-checkout-fill: #39ed82;
+  --ap-checkout-hover: #29df74;
+  --ap-checkout-pressed: #1acd66;
+  --ap-checkout-ink: #062c1b;
+  --ap-checkout-edge: #22c96b;
+  --ap-checkout-shadow: inset 0 1px 0 #ffffff85, 0 2px 0 #109250, 0 5px 12px #1786441c;
+}
+.bot[data-course-offer] :is(.decision, [id=oferta]) .primary[data-ap-button] svg {
+  display: block;
+  flex-shrink: 0;
+}
+.bot[data-course-offer] [id=oferta] .primary[data-ap-button] {
+  inline-size: 100%;
+  padding-inline: .65rem;
+  gap: .4rem;
+  font-size: .9375rem;
+  text-wrap: balance;
+}
+.bot[data-course-offer] [id=oferta] .primary:focus-visible { outline-color: var(--ink) !important; }
+@media (max-width: 365px) {
+  .bot[data-course-offer] [id=oferta] .primary[data-ap-button] svg { display: none; }
+  .bot[data-course-offer] [id=oferta] .primary[data-ap-button] { font-size: .875rem; }
+}
 .bot .purchase .primary svg { display: none; }
 .bot .offer .purchase .primary[data-ap-button] { inline-size: 100%; }
 .bot .pitch .primary:focus-visible, .bot .purchase .primary:focus-visible { outline-color: var(--ink) !important; }
@@ -500,6 +526,20 @@
 .bot .purchase { background: white; border-color: var(--line); border-radius: 1.5rem; }
 .bot .purchase :is(h3, .price) { font-size: clamp(2rem, 3.2vw, 3rem); }
 .bot .footer { border-top: 1px solid var(--line); background: inherit; }
+.bot .footer .wrap { flex-wrap: wrap; gap: 1.25rem; }
+.securePurchase {
+  display: inline-flex;
+  align-items: center;
+  gap: .625rem;
+  padding: .625rem .875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--ap-control-radius);
+  color: var(--ink);
+  line-height: 1.35;
+}
+.securePurchase svg { color: #145845; }
+.securePurchase strong { display: block; font-size: .9375rem; font-weight: 620; }
+.securePurchase span { display: block; font-size: .8125rem; color: var(--muted); }
 .bot .dialog { background: white; color: var(--ink); }
 .bot .dialog::backdrop { background: #10100e40; backdrop-filter: blur(5px); }
 .bot .dialog h2 { font-size: clamp(2rem, 4vw, 2.8rem); }
@@ -535,8 +575,6 @@
 @media (max-width: 520px) {
   .bot .decision .actions { width: 100%; }
   .bot .decision .actions .primary[data-ap-button], .bot .decision .actions .preview { inline-size: 100%; }
-  .bot .decision p strong { display: block; }
-  .bot .decision p span { margin: 0; }
   .bot .decision .actions .primary[data-ap-button], .bot .offer .purchase .primary[data-ap-button] {
     font-size: .9375rem;
     padding-inline: .75rem;
