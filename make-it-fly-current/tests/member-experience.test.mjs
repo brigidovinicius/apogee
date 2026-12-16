@@ -281,6 +281,7 @@ test("the track and direct guide URL check annual rights before fetching activit
   const view = async (id, chapter) => renderToStaticMarkup(await ImplementationPage(implementationProps(id, chapter)));
   const index = await view();
   assert.equal(index.match(/Em breve/g)?.length, 2);
+  assert.doesNotMatch(index, /Continuar de onde parou|modulo=equipe/);
   assert.ok(index.includes('href="' + implementation + '?capitulo=2"'));
   assert.doesNotMatch(index, /capitulo=[13]|Prévia administrativa|Atividade concluída|Módulo|PRIVATE_/);
   for (const [id, chapter] of [[undefined, "1"], [undefined, "3"], ["nota-fiscal"], ["nota-fiscal", "2"]]) {
@@ -541,8 +542,17 @@ test("Equipe IA resumes only the signed-in member's course and respects direct l
   assert.doesNotMatch(index, /Continuar no módulo|B3|equipe-1|equipe-2|equipe-3|<ol/);
   assert.deepEqual(progressValues(index), [["Progresso do curso", 50]]);
   assert.match(index, /1 de 3 módulos concluídos/);
+  const resumeHref = implementation + "?modulo=equipe";
+  const links = [...index.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/g)];
+  assert.deepEqual(links.map(link => link[1]), [education, implementation + "?capitulo=2", resumeHref]);
+  assert.doesNotMatch(links[1][2], /Continuar de onde parou|<a /);
+  assert.match(links[2][0], /data-ap-button="primary"/);
+  assert.match(links[2][2], /Continuar de onde parou/);
+  assert.equal(index.match(/Continuar de onde parou/g)?.length, 1);
   const chapter = await viewChapter("2");
   assert.match(chapter, /Continuar no módulo 2/);
+  assert.ok(chapter.includes('href="' + resumeHref + '"'));
+  assert.doesNotMatch(chapter, /Continuar de onde parou/);
   assert.equal(chapter.match(/Rever módulo/g)?.length, 1);
   assert.equal(chapter.match(/Abrir módulo/g)?.length, 2);
   assert.deepEqual(progressValues(chapter), [
@@ -569,7 +579,7 @@ test("Equipe IA resumes only the signed-in member's course and respects direct l
   assert.equal(reads, 5);
   allowed = false;
   for (const html of [await view(), await viewChapter("2"), await view("equipe")]) {
-    assert.doesNotMatch(html, /Continuar no módulo|Configure seu|<progress|% do curso|B3/);
+    assert.doesNotMatch(html, /Continuar de onde parou|modulo=equipe|Continuar no módulo|Configure seu|<progress|% do curso|B3/);
   }
   assert.equal(reads, 5);
 });
@@ -584,7 +594,7 @@ test("an unavailable progress store does not turn an existing course into a new 
   for (const chapter of [undefined, "2"]) {
     const body = renderToStaticMarkup(await page(implementationProps(undefined, chapter)));
     assert.match(body, /Progresso indisponível no momento/);
-    assert.doesNotMatch(body, /<progress|0% do curso|Começar curso|private DB error/);
+    assert.doesNotMatch(body, /<progress|0% do curso|Começar curso|Continuar de onde parou|private DB error/);
     if (chapter) assert.match(body, /Abrir módulo/);
   }
 });

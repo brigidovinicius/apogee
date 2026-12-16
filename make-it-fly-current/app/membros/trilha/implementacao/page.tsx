@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ArrowRight, CircleCheck, LockKeyhole } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, LockKeyhole, Play } from "lucide-react";
 import { LockedMemberArea } from "@/components/members/locked-member-area";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
@@ -117,6 +117,9 @@ type Activity = Awaited<ReturnType<typeof firstDeployActivity>>["activity"];
 
 const project = { number: 1, title: FIRST_DEPLOY_GUIDE.chapterTitle } as const;
 const chapters = [project, ...additionalChapters];
+// Resolve the latest bookmark on the server, even if the index is still open on another device.
+// A fragment can scroll back to the heading after TeamSession restores the reading position.
+const resumeHref = track.href + "?modulo=equipe";
 
 type CourseProgress = { records: TeamRecord[] | null };
 
@@ -130,7 +133,7 @@ function CourseSummary({ records, showAction = false }: CourseProgress & { showA
     (value === 100 ? "Rever" : "Continuar") + " no módulo " + resume.module;
   return <div className={teamStyles.entry}>
     {meter}
-    <a href={track.href + "?modulo=equipe#modulo"} data-ap-button="primary">
+    <a href={resume ? resumeHref : resumeHref + "#modulo"} data-ap-button="primary">
       {label} <ArrowRight size={16} aria-hidden="true" />
     </a>
   </div>;
@@ -151,8 +154,8 @@ function ChapterIndex({ activity, role, records }: CourseProgress & { activity: 
             </div>
           );
         }
-        return (
-          <Link key={number} href={implementationChapterHref(number)} prefetch={false}>
+        const chapterLink = (
+          <Link key={number} className={styles.chapterLink} href={implementationChapterHref(number)} prefetch={false}>
             {heading}
             {number === 2 && <CourseSummary records={records} />}
             {!chapterReleased(number) && <span className={styles.preview}>Prévia administrativa · Em breve para assinantes</span>}
@@ -161,6 +164,15 @@ function ChapterIndex({ activity, role, records }: CourseProgress & { activity: 
             )}
             <ArrowRight size={22} aria-hidden="true" />
           </Link>
+        );
+        if (number !== 2 || !records?.length) return chapterLink;
+        return (
+          <div key={number} className={styles.resumable}>
+            {chapterLink}
+            <a className={styles.resume} href={resumeHref} data-ap-button="primary">
+              <Play size={16} aria-hidden="true" /> Continuar de onde parou
+            </a>
+          </div>
         );
       })}
     </nav>
