@@ -1,3 +1,4 @@
+import { canOpenChapter } from "@/lib/deliverables/implementation-access";
 import { privateMediaResponse } from "@/lib/deliverables/private-media";
 import { createHash } from "node:crypto";
 import { extname } from "node:path";
@@ -34,7 +35,7 @@ async function serve(request: Request, context: Context) {
     "Referrer-Policy": "no-referrer",
     "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'",
   });
-  if (!access.allowed) return new Response(null, { status: 403, headers });
+  if (!access.allowed || !canOpenChapter(3, member.role)) return new Response(null, { status: 403, headers });
 
   const segments = (await context.params).arquivo;
   const key = segments.join("/");

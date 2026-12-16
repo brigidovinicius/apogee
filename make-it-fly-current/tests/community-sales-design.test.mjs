@@ -81,7 +81,7 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.match(directory, /curadoria de repositórios e skills que dão superpoderes à sua IA/);
   assert.match(directory, /Descubra eventos, competições, bolsas e vagas que têm a ver com você/);
   assert.match(directory, /Encontre benefícios que fazem sentido para você/);
-  assert.match(directory, /id="trilha".*Do primeiro prompt ao projeto no ar/);
+  assert.match(directory, /id="trilha".*Crie sua equipe de funcionários IA/);
   assert.doesNotMatch(hero, /Assinar plano anual/);
   assert.equal((active.match(/data-behavior-action="annual_choose"/g) ?? []).length, 1);
   assert.match(active, /Assinar plano anual/);
@@ -132,11 +132,12 @@ test("benefits availability reflects the real catalogue without promising eligib
   assert.match(render({ hasBenefits: true }), /resgate-os conforme as condições de cada oferta/);
 });
 
-test("the deploy guide points visitors and free accounts to the annual plan", () => {
+test("the annual plan advertises the available team course", () => {
   for (const signedIn of [false, true]) {
     const page = render({ signedIn });
     assert.match(page, /href="#plano-anual">Conhecer o plano anual/);
-    assert.match(page, /Guia exclusivo para membros do plano anual/);
+    assert.match(page, /Os três módulos de Equipe IA estão incluídos no plano anual/);
+    assert.doesNotMatch(page, /Guia exclusivo|Do primeiro prompt ao projeto no ar/);
     assert.doesNotMatch(page, /href="\/membros\/trilha(?:\/implementacao)?"|home-trilha\.webp/);
   }
   const subscriber = render({ signedIn: true, subscribed: true });

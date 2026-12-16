@@ -70,7 +70,7 @@ test("education links to two independent pages and learning never fetches the im
   assert.doesNotMatch(html, /implementa|primeiro-deploy|Infraestrutura web|PRD|Capítulo|Atividade concluída/i);
 });
 
-test("implementation lists only chapters, each chapter opens its own modules and retains progress", async () => {
+test("admin preview opens all chapters from the index and retains progress", async () => {
   let activity;
   const ImplementationPage = opportunityLoader({ ...uiMocks,
     "next/link": { __esModule: true, default: props => {
@@ -79,7 +79,7 @@ test("implementation lists only chapters, each chapter opens its own modules and
     } },
     "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async path => {
       assert.equal(path, implementation);
-      return { member, access: { allowed: true }, activity };
+      return { member: { ...member, role: "admin" }, access: { allowed: true }, activity };
     } },
     "@/components/members/member-workspace": { MemberWorkspace: ({ current, children }) => {
       assert.equal(current, "implementacao");
@@ -97,6 +97,7 @@ test("implementation lists only chapters, each chapter opens its own modules and
   assert.doesNotMatch(published, /Aprendizagem|aulas publicadas|Confira e decida o próximo passo|Conhecer a assinatura anual/i);
   assert.match(published, /aria-label="Capítulos da trilha"/);
   assert.match(published, /Atividade concluída/);
+  assert.equal(published.match(/Prévia administrativa/g)?.length, 2);
   assert.doesNotMatch(published, /<article|<ol|Módulo|Conteúdo pendente|primeiro-deploy|nota-fiscal|equipe-1|Revisar o guia|Do primeiro prompt/);
   const titles = ["Iniciar Projeto com IA", "Crie sua equipe de funcionários IA", "Gerar NF com IA"];
   const views = [];
@@ -168,13 +169,13 @@ test("implementation lists only chapters, each chapter opens its own modules and
   assert.doesNotMatch(revised, /Atividade concluída|Revisar o guia/);
 });
 
-test("only the approved invoice changes chapter 3 and its saved module URL", async () => {
+test("admin preview checks for a published invoice before opening or redirecting", async () => {
   let published = false, allowed = true, reads = 0;
   const href = education + "/nota-fiscal/aula";
   const load = opportunityLoader({ ...uiMocks,
     "next/navigation": { redirect: target => { throw Error("REDIRECT " + target); } },
     "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async () => ({
-      member, access: { allowed }, activity: { name: "PRIVATE_ACTIVITY", completed: true },
+      member: { ...member, role: "admin" }, access: { allowed }, activity: { name: "PRIVATE_ACTIVITY", completed: true },
     }) },
     "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
     "@/lib/deliverables/invoice-package": { invoicePublished: async () => { reads++; return published; } },
@@ -224,6 +225,11 @@ test("the track and direct guide URL check annual rights before fetching activit
   let current = member;
   const guide = "/membros/trilha/primeiro-deploy";
   const load = opportunityLoader({ ...uiMocks,
+    "next/navigation": { redirect: target => { throw Error("REDIRECT " + target); } },
+    "@/lib/deliverables/invoice-package": { invoicePublished: async () => {
+      assert.equal(current.role, "admin", "Only reviewers can check for the private package");
+      return false;
+    } },
     "@/lib/members/dal": { requireSignedInMember: async next => {
       if (!signedIn) throw Error("LOGIN " + next);
       return current;
@@ -268,22 +274,37 @@ test("the track and direct guide URL check annual rights before fetching activit
   paid = true;
   for (const page of [directory, learningPage]) assert.doesNotMatch(renderToStaticMarkup(await page()), /PRIVATE_|data-locked-preview/);
   assert.equal(reads, 0);
-  assert.match(renderToStaticMarkup(await trackPage()), /PRIVATE_ACTIVITY/);
-  const guideView = await guidePage();
-  assert.equal(guideView.props.current, "implementacao");
-  assert.match(renderToStaticMarkup(guideView), /PRIVATE_GUIDE/);
-  assert.equal(renders, 1);
+  const view = async (id, chapter) => renderToStaticMarkup(await ImplementationPage(implementationProps(id, chapter)));
+  const index = await view();
+  assert.equal(index.match(/Em breve/g)?.length, 2);
+  assert.ok(index.includes('href="' + implementation + '?capitulo=2"'));
+  assert.doesNotMatch(index, /capitulo=[13]|Prévia administrativa|Atividade concluída|Módulo|PRIVATE_/);
+  for (const [id, chapter] of [[undefined, "1"], [undefined, "3"], ["nota-fiscal"], ["nota-fiscal", "2"]]) {
+    const html = await view(id, chapter);
+    assert.match(html, /Este capítulo está em preparação/);
+    assert.ok(html.includes('href="' + implementation + '?capitulo=2"'));
+    assert.doesNotMatch(html, /PRIVATE_|<iframe|<form|Acessar aula|primeiro-deploy|nota-fiscal|Copiar prompt/);
+  }
+  await assert.rejects(guidePage(), { message: "REDIRECT " + implementation + "?capitulo=1" });
+  const team = await view(undefined, "2");
+  for (const moduleId of ["equipe-1", "equipe-2", "equipe-3"]) {
+    assert.ok(team.includes('href="' + implementation + '?modulo=' + moduleId + '#modulo"'));
+    const html = await view(moduleId);
+    assert.match(html, /Copiar prompt/);
+    assert.match(html, /Concluir módulo/);
+    assert.doesNotMatch(html, /PRIVATE_|data-locked-preview|prévia administrativa/i);
+  }
   paid = false;
   assert.match(renderToStaticMarkup(await guidePage()), /data-locked-preview="trilha"/);
-  assert.equal(reads, 2);
-  assert.equal(renders, 1);
+  assert.equal(reads, 0);
+  assert.equal(renders, 0);
   for (const id of ["admin", "admin2"]) {
     current = { ...member, role: "admin", id };
     assert.match(renderToStaticMarkup(await trackPage()), /PRIVATE_ACTIVITY/);
     assert.match(renderToStaticMarkup(await pending()), /Nota fiscal de serviço/);
     assert.match(renderToStaticMarkup(await guidePage()), /PRIVATE_GUIDE/);
   }
-  assert.equal(renders, 3);
+  assert.equal(renders, 2);
 });
 
 test("free accounts see separate track cards on the home and the forum on its own page", async () => {

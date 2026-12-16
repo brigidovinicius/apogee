@@ -2,7 +2,7 @@ export const educationTracks = {
   implementacao: {
     artwork: "implementacao",
     name: "Trilha de Implementação",
-    text: "Planeje, teste e publique seu projeto com IA.",
+    text: "Aprenda a montar e coordenar sua equipe de agentes de IA.",
     href: "/membros/trilha/implementacao",
     action: "Ver implementação",
   },

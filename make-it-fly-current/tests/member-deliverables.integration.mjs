@@ -103,7 +103,7 @@ test("learning content stays accessible only through administrative curatorship"
   assert.match(activities.find(activity => activity.id === activityId)?.instructions, /PRIVATE_INSTRUCTIONS/);
   assert.equal((await sql`select count(*)::int as n from member_learning_progress`)[0].n, 0);
 });
-test("tracks, guide and progress require current annual access or an active admin, even for an old form", async () => {
+test("closing the project chapter protects progress even from old forms while keeping admin previews", async () => {
   const { firstDeployActivity, saveFirstDeployProgress } = load("lib/deliverables/first-deploy-activity.ts");
   const { FIRST_DEPLOY_GUIDE, firstDeployActivityIds } = load("lib/deliverables/first-deploy-guide.ts");
   const read = () => firstDeployActivity(FIRST_DEPLOY_GUIDE.memberHref);
@@ -115,15 +115,17 @@ test("tracks, guide and progress require current annual access or an active admi
   await sql`insert into member_learning_activity(id,module_id,name,instructions,status,reviewed_by)
     values(${id},${moduleId},'PRIVATE_GUIDE','PRIVATE_PROMPT','published','admin')`;
   for (actor of [null, "blocked", "blocked-admin"]) await assert.rejects(read(), /AUTH/);
-  for (actor of ["free0", "legacy", "expired", "refunded", "revoked-admin"]) {
-    assert.equal((await read()).activity, null, actor);
+  for (actor of ["free0", "legacy", "expired", "refunded", "revoked-admin", "paid", "cancelled"]) {
+    const current = await read();
+    assert.equal(current.access.allowed, ["paid", "cancelled"].includes(actor), actor);
+    assert.equal(current.activity, null, actor);
     assert.equal((await updateFirstDeployProgress({}, form)).saved, undefined, actor);
     assert.equal(await saveFirstDeployProgress(actor, true), false, actor);
     assert.equal(await saveFirstDeployProgress(actor, false), false, actor);
   }
   assert.equal(await saveFirstDeployProgress("blocked", true), false);
   assert.equal(await saveFirstDeployProgress("blocked-admin", true), false);
-  for (actor of ["paid", "cancelled", "admin", "admin2"]) {
+  for (actor of ["admin", "admin2"]) {
     assert.equal((await read()).activity.id, id);
     assert.equal(await saveFirstDeployProgress(actor, true), true);
     assert.equal((await read()).activity.completed, true);
@@ -140,18 +142,17 @@ test("tracks, guide and progress require current annual access or an active admi
   assert.equal((await read()).activity.completed, true);
   assert.equal(await saveFirstDeployProgress(actor, false), true);
   actor = "paid";
-  form.set("completed", "true");
-  assert.equal((await read()).activity.completed, false);
-  assert.equal((await updateFirstDeployProgress({}, form)).saved, true);
-  form.set("completed", "false");
-  await sql`update community_invoice set fraud_review_required=true where id='in_paid'`;
-  assert.equal((await read()).activity, null);
-  assert.equal((await updateFirstDeployProgress({}, form)).saved, undefined);
-  assert.equal(await saveFirstDeployProgress(actor, false), false);
-  await sql`update community_invoice set fraud_review_required=false where id='in_paid'`;
-  assert.equal((await read()).activity.completed, true);
-  assert.equal(await saveFirstDeployProgress(actor, false), true);
-  assert.equal((await sql`select count(*)::int as n from member_learning_progress`)[0].n, 0);
+  await sql`insert into member_learning_progress(user_id, activity_id) values ('paid', ${id})`;
+  const progress = () => sql`select completed_at from member_learning_progress where user_id='paid' and activity_id=${id}`;
+  const before = await progress();
+  assert.equal(before.length, 1);
+  for (const value of [false, true]) {
+    form.set("completed", String(value));
+    assert.equal((await read()).activity, null);
+    assert.equal((await updateFirstDeployProgress({}, form)).saved, undefined);
+    assert.equal(await saveFirstDeployProgress(actor, value), false);
+    assert.deepEqual([...(await progress())], [...before]);
+  }
 });
 test("archived and expired benefits are hidden from otherwise eligible accounts", async () => {
   actor = "admin";

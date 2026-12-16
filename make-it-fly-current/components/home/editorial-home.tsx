@@ -28,10 +28,10 @@ const memberBenefitCards = [
   {
     key: "trilha",
     title: educationTracks.implementacao.name,
-    description: "Guias passo a passo para iniciar projetos e otimizar processos com IA.",
+    description: "Monte sua equipe de agentes e pratique a delegação de tarefas com IA.",
     href: educationTracks.implementacao.href,
-    image: "/media/community/home-trilha.webp",
-    imageAlt: "Do prompt ao primeiro deploy. Defina a primeira entrega, escolha a infraestrutura e teste antes de publicar.",
+    image: "/design-system/recursos/chave-engrenagem.webp",
+    imageAlt: "",
   },
   {
     key: "radar",

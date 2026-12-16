@@ -18,8 +18,10 @@ const previews: Record<LockedAreaKind, { name: string; items: string[] }> = {
 
 function annualNotice(kind: LockedAreaKind, next: string) {
   if (kind !== "trilha") return "Disponível durante a vigência da assinatura anual.";
-  if (next === FIRST_DEPLOY_GUIDE.memberHref) return "O guia do primeiro deploy faz parte da assinatura anual da Apogee.";
-  if (next === "/membros/trilha") return "A assinatura anual inclui as trilhas de Aprendizagem e Implementação, o guia do primeiro deploy e o registro do seu progresso.";
+  if (next === FIRST_DEPLOY_GUIDE.memberHref) return "Este capítulo está em preparação. O plano anual já inclui o capítulo Equipe IA.";
+  if (next === "/membros/trilha" || next === educationTracks.implementacao.href) {
+    return "A assinatura anual inclui os três módulos de Equipe IA na Trilha de Implementação.";
+  }
   return "Esta trilha faz parte da assinatura anual da Apogee.";
 }
 

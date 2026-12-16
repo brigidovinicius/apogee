@@ -9,6 +9,6 @@ export default async function FirstDeployPage() {
   await requireAdmin(FIRST_DEPLOY_GUIDE.href);
 
   return <FirstDeployMaterial backHref="/admin/trilha#atividades">
-    <p>Prévia editorial da atividade. Os membros registram a conclusão pela área de aprendizagem.</p>
+    <p>Prévia editorial da atividade. O capítulo ainda está indisponível para assinantes.</p>
   </FirstDeployMaterial>;
 }

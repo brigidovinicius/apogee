@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, LockKeyhole } from "lucide-react";
 import { LockedMemberArea } from "@/components/members/locked-member-area";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
+import { canOpenChapter, chapterReleased } from "@/lib/deliverables/implementation-access";
 import { firstDeployActivity } from "@/lib/deliverables/first-deploy-activity";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
 import { invoicePublished } from "@/lib/deliverables/invoice-package";
@@ -109,19 +110,32 @@ type Activity = Awaited<ReturnType<typeof firstDeployActivity>>["activity"];
 const project = { number: 1, title: FIRST_DEPLOY_GUIDE.chapterTitle } as const;
 const chapters = [project, ...additionalChapters];
 
-function ChapterIndex({ activity }: { activity: Activity }) {
+function ChapterIndex({ activity, role }: { activity: Activity; role: string }) {
   return (
     <nav className={styles.chapters} aria-label="Capítulos da trilha">
       <LegacyTrackLink implementation />
-      {chapters.map(chapter => (
-        <Link key={chapter.number} href={implementationChapterHref(chapter.number)} prefetch={false}>
-          <h2><span>Capítulo {chapter.number}</span> {chapter.title}</h2>
-          {chapter.number === 1 && activity?.completed && (
-            <span className={styles.completed}><CircleCheck size={18} aria-hidden="true" /> Atividade concluída</span>
-          )}
-          <ArrowRight size={22} aria-hidden="true" />
-        </Link>
-      ))}
+      {chapters.map(chapter => {
+        const { number, title } = chapter;
+        const heading = <h2><span>Capítulo {number}</span> {title}</h2>;
+        if (!canOpenChapter(number, role)) {
+          return (
+            <div key={number} className={styles.upcoming}>
+              {heading}
+              <span className={styles.status}><LockKeyhole size={16} aria-hidden="true" /> Em breve</span>
+            </div>
+          );
+        }
+        return (
+          <Link key={number} href={implementationChapterHref(number)} prefetch={false}>
+            {heading}
+            {!chapterReleased(number) && <span className={styles.preview}>Prévia administrativa · Em breve para assinantes</span>}
+            {number === 1 && activity?.completed && (
+              <span className={styles.completed}><CircleCheck size={18} aria-hidden="true" /> Atividade concluída</span>
+            )}
+            <ArrowRight size={22} aria-hidden="true" />
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -180,10 +194,12 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
   const chapter = additionalChapters.find(chapter => chapter.modules.some(item => item.id === id));
   const index = chapter?.modules.findIndex(item => item.id === id) ?? -1;
   const item = chapter?.modules[index];
-  const hasInvoice = access.allowed && (selected?.number === 3 || item?.id === "nota-fiscal") && await invoicePublished();
+  const requested = chapter ?? selected;
+  const unavailable = requested && !canOpenChapter(requested.number, member.role);
+  const hasInvoice = access.allowed && !unavailable && requested?.number === 3 && await invoicePublished();
   if (item?.id === "nota-fiscal" && hasInvoice) redirect(invoiceHref);
 
-  const teamIndex = access.allowed ? modules.findIndex(module => module.id === id) : -1;
+  const teamIndex = access.allowed && !unavailable ? modules.findIndex(module => module.id === id) : -1;
   // Optional recordings must never gate the written course.
   const videos = teamIndex < 0 ? [] : await library()
     .then(({ lessons }) => lessons.filter(l => inTeamTrack(l) && l.module === teamIndex + 1))
@@ -191,8 +207,14 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
 
   return (
     <MemberWorkspace member={member} current="implementacao">
-      <TrackHeader track="implementacao" backToChapters={access.allowed && !!selected} />
-      {!access.allowed ? <LockedMemberArea kind="trilha" next={track.href} /> : teamIndex >= 0 ? (
+      <TrackHeader track="implementacao" backToChapters={access.allowed && !!(selected || unavailable)} />
+      {!access.allowed ? <LockedMemberArea kind="trilha" next={track.href} /> : unavailable ? (
+        <article className={styles.empty}>
+          <h2>Capítulo {requested.number} · {requested.title}</h2>
+          <p>Este capítulo está em preparação. Você já pode acessar os três módulos de Equipe IA.</p>
+          <Link href={implementationChapterHref(2)} data-ap-button="primary">Abrir Equipe IA</Link>
+        </article>
+      ) : teamIndex >= 0 ? (
         <TeamCourse index={teamIndex} memberId={member.id} videos={videos} />
       ) : chapter && item ? (
         <article className={styles.empty} id="modulo" tabIndex={-1}>
@@ -206,7 +228,7 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
         </article>
       ) : selected && selected.number !== 1 ? (
         <ChapterModules chapter={selected} hasInvoice={hasInvoice} />
-      ) : selected ? <ProjectChapter activity={activity} /> : <ChapterIndex activity={activity} />}
+      ) : selected ? <ProjectChapter activity={activity} /> : <ChapterIndex activity={activity} role={member.role} />}
     </MemberWorkspace>
   );
 }

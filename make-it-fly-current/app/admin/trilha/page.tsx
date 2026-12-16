@@ -13,17 +13,17 @@ export default async function LearningAdmin({ searchParams }: Props) {
   const { tracks, modules, activities } = await adminDeliverables();
   const published = await invoicePublished();
   const { pacote } = await searchParams;
-  return <div className={styles.admin}><AdminPageHeader title="Trilha inicial" description="Gerencie atividades e revise o material da Trilha." />
+  return <div className={styles.admin}><AdminPageHeader title="Trilha inicial" description="Equipe IA está disponível para assinantes. Os capítulos de projeto e nota fiscal estão em prévia administrativa." />
     <h2 id="nota-fiscal">Capítulo 3 · Gerar NF com IA</h2>
     <section className={styles.card} data-ap-card="" aria-labelledby="nota-fiscal">
-      <p role="status">{published ? "Disponível para assinantes anuais e administradores." : "Conteúdo pendente na Trilha de Implementação."}</p>
+      <p role="status">{published ? "Aula disponível somente para revisão administrativa." : "Conteúdo pendente na Trilha de Implementação."}</p>
       {pacote === "invalido" && <p role="alert">O arquivo não corresponde à versão aprovada. Selecione o ZIP original, sem alterações.</p>}
       {pacote === "erro" && <p role="alert">Não foi possível salvar a alteração. Verifique o armazenamento do site e tente novamente.</p>}
       {published ? <>
         <Link href="/membros/trilha/nota-fiscal/aula" prefetch={false} target="_top" data-ap-button="secondary">Ver aula</Link>
         <details>
-          <summary>Retirar a aula da trilha</summary>
-          <p>Para publicar novamente, você precisará do ZIP original. O progresso salvo neste navegador será mantido.</p>
+          <summary>Remover a prévia da aula</summary>
+          <p>Para restaurar a prévia, você precisará do ZIP original. O progresso salvo neste navegador será mantido.</p>
           <form action="/admin/trilha/nota-fiscal" method="post">
             <button type="submit" name="acao" value="ocultar" data-ap-button="secondary">Confirmar e ocultar aula</button>
           </form>
@@ -32,8 +32,8 @@ export default async function LearningAdmin({ searchParams }: Props) {
         <form className={styles.editor} action="/admin/trilha/nota-fiscal" method="post" encType="multipart/form-data">
           <label htmlFor="pacote">Pacote privado da aula (.zip)</label>
           <input id="pacote" name="pacote" type="file" accept=".zip" required />
-          <p>Ao publicar, o vídeo, o guia e os materiais ficam disponíveis na Trilha de Implementação para assinantes anuais e administradores.</p>
-          <button type="submit" name="acao" value="publicar" data-ap-button="primary">Publicar para membros</button>
+          <p>O envio permite que administradores revisem o vídeo, o guia e os materiais. A aula continua indisponível para assinantes.</p>
+          <button type="submit" name="acao" value="publicar" data-ap-button="primary">Salvar prévia administrativa</button>
         </form>
       )}
     </section>

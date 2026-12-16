@@ -1,6 +1,7 @@
 import "server-only";
 import { getSql } from "@/lib/members/db";
 import { communityAccess } from "@/lib/billing/community-store";
+import { canOpenChapter } from "./implementation-access";
 import { deliverableMember } from "./store";
 import { firstDeployActivityIds } from "./first-deploy-guide";
 
@@ -8,7 +9,7 @@ const [editorialId, starterId] = firstDeployActivityIds;
 
 export async function firstDeployActivity(next: string) {
   const { member, access } = await deliverableMember(next);
-  if (!access.allowed) return { member, access, activity: null };
+  if (!access.allowed || !canOpenChapter(1, member.role)) return { member, access, activity: null };
 
   const [activity] = await getSql()<{ id: string; name: string; completed: boolean }[]>`
     select a.id, a.name, (p.completed_at is not null) as completed
@@ -27,8 +28,8 @@ export async function firstDeployActivity(next: string) {
 export async function saveFirstDeployProgress(memberId: string, completed: boolean) {
   return getSql().begin(async tx => {
     const [account] = await tx`select role from "user" where id = ${memberId} and blocked = false for share`;
-    if (!account) return false;
-    // Recheck the current role and paid period even when the form was opened earlier.
+    // A stale form must not write progress after a chapter closes or an admin is demoted.
+    if (!account || !canOpenChapter(1, account.role)) return false;
     if (account.role !== "admin" && !(await communityAccess(memberId, process.env.STRIPE_MODE !== "test", tx)).active) return false;
 
     const [activity] = await tx`
