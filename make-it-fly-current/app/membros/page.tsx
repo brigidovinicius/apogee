@@ -9,8 +9,7 @@ import { MemberWorkspace } from "@/components/members/member-workspace";
 import { CommunityResourceCards } from "@/components/community/community-resource-cards";
 import { courseAccess, COURSE_PATH } from "@/lib/billing/course-store";
 import { radarAccess } from "@/lib/billing/store";
-import { firstDeployActivity } from "@/lib/deliverables/first-deploy-activity";
-import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
+import { deliverableMember } from "@/lib/deliverables/store";
 import { editorialAccess, editorialPath } from "@/lib/editorial/access";
 import { requireSignedInMember } from "@/lib/members/dal";
 import { memberResourceAvailability } from "@/lib/members/resource-availability";
@@ -40,7 +39,7 @@ export default async function MemberHomePage() {
   const [radar, resources, learning, editorial, course] = await Promise.all([
     radarAccess(member.id, livemode).catch(() => null),
     memberResourceAvailability(member.id, member.role),
-    firstDeployActivity("/membros").catch(() => null),
+    deliverableMember("/membros").catch(() => null),
     editorialAccess(member).catch(() => null),
     courseAccess(member.id).catch(() => null),
   ]);
@@ -49,7 +48,7 @@ export default async function MemberHomePage() {
   const saved = showCalendar ? await savedOpportunities(member.id).catch(() => null) : null;
   const savedCount = saved?.filter(item => !item.removedAt).length;
   const annual = learning?.access;
-  const activity = learning?.activity;
+  const showTeam = annual?.allowed;
   const accessLabel = annual?.active ? "Assinatura anual ativa." : radar?.active ? "Radar completo ativo." :
     annual && radar ? "Conta gratuita. 10 consultas mensais no Radar e 10 em Benefícios." : null;
 
@@ -75,14 +74,13 @@ export default async function MemberHomePage() {
           <h2 id="member-next-title">Seu próximo passo</h2>
           <div className={styles.next} data-ap-card="">
             <div>
-              <h3>{activity ? FIRST_DEPLOY_GUIDE.chapterTitle : resources.ferramentas ? "Escolha uma ferramenta" : "Explore o Radar"}</h3>
-              <p>{activity ? activity.completed ? "Atividade concluída. Revise o guia quando quiser." :
-                "Defina a primeira entrega e escolha como publicar seu projeto." :
+              <h3>{showTeam ? "Crie sua equipe de funcionários IA" : resources.ferramentas ? "Escolha uma ferramenta" : "Explore o Radar"}</h3>
+              <p>{showTeam ? "Teste uma equipe de agentes, configure o Grok Bot e escolha quais tarefas delegar." :
                 resources.ferramentas ? "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver." :
                 "Busque vagas, eventos e programas e confira os prazos de inscrição."}</p>
             </div>
-            <Link href={activity ? `${implementationChapterHref(1)}#atividade-${activity.id}` : resources.ferramentas ? "/membros/ferramentas" : "/membros/oportunidades"} data-ap-button="secondary">
-              {activity ? "Ver capítulo" : resources.ferramentas ? "Abrir ferramentas" : "Abrir o Radar"}
+            <Link href={showTeam ? implementationChapterHref(2) : resources.ferramentas ? "/membros/ferramentas" : "/membros/oportunidades"} data-ap-button="secondary">
+              {showTeam ? "Abrir Equipe IA" : resources.ferramentas ? "Abrir ferramentas" : "Abrir o Radar"}
             </Link>
           </div>
         </section>

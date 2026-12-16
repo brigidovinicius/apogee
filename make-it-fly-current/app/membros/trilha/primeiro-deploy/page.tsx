@@ -1,5 +1,6 @@
 import { implementationChapterHref } from "@/lib/deliverables/education-tracks";
-import { notFound } from "next/navigation";
+import { canOpenChapter } from "@/lib/deliverables/implementation-access";
+import { notFound, redirect } from "next/navigation";
 import { FirstDeployMaterial } from "@/components/community/first-deploy/material";
 import { LockedMemberArea } from "@/components/members/locked-member-area";
 import { TrackHeader } from "../track-header";
@@ -18,6 +19,7 @@ export default async function MemberFirstDeployPage() {
       <LockedMemberArea kind="trilha" next={FIRST_DEPLOY_GUIDE.memberHref} />
     </MemberWorkspace>;
   }
+  if (!canOpenChapter(1, member.role)) redirect(implementationChapterHref(1));
   if (!activity) notFound();
 
   return <MemberWorkspace member={member} current="implementacao">

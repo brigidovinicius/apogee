@@ -22,9 +22,9 @@ function GuideHighlight({ subscribed }: { subscribed: boolean }) {
           sizes="(max-width: 639px) 200px, 260px" />
       </div>
       <div>
-        <h3 id="guide-title">Do primeiro prompt ao projeto no ar.</h3>
-        <p>Na Trilha de Implementação, o guia do primeiro deploy mostra como planejar, testar e publicar seu primeiro projeto web com IA.</p>
-        {!subscribed && <p className={styles.guideAccess}>Guia exclusivo para membros do plano anual.</p>}
+        <h3 id="guide-title">Crie sua equipe de funcionários IA.</h3>
+        <p>Na Trilha de Implementação, teste uma equipe de agentes, configure o Grok Bot e escolha quais tarefas delegar.</p>
+        {!subscribed && <p className={styles.guideAccess}>Os três módulos de Equipe IA estão incluídos no plano anual.</p>}
         <Link href={subscribed ? educationTracks.implementacao.href : "#plano-anual"} prefetch={false}>
           {subscribed ? "Abrir a Trilha de Implementação" : "Conhecer o plano anual"}
           <ArrowUpRight size={18} aria-hidden="true" />

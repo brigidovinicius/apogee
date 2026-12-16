@@ -52,6 +52,23 @@ async function trackActivity() {
   const learning = clean(await page(learningPath, /Ainda não há aulas publicadas/));
   assert.doesNotMatch(learning, /primeiro-deploy|Caixa de PRD|Infraestrutura web|Trilha de Implementação/);
   const index = clean(await page(implementationPath, /Capítulos da trilha/));
+  if (profile !== "revisaoadmin") {
+    assert.equal(index.match(/Em breve/g)?.length, 2);
+    assert.doesNotMatch(index, /capitulo=[13]|Módulos do capítulo|Prévia administrativa/);
+    assert.ok(index.includes(implementationPath + "?capitulo=2"));
+    const team = clean(await page(implementationPath + "?capitulo=2", /Módulos do capítulo 2/));
+    for (const n of [1, 2, 3]) assert.ok(team.includes("?modulo=equipe-" + n));
+    for (const query of ["?capitulo=1", "?capitulo=3", "?modulo=nota-fiscal"]) {
+      const closed = await page(implementationPath + query, /Este capítulo está em preparação/);
+      assert.doesNotMatch(closed, /<iframe|Acessar aula|Criar meu PRD|PRIVATE_INSTRUCTIONS/);
+    }
+    const guide = await request(firstDeployPath);
+    assert.ok([200, 307].includes(guide.status));
+    const body = await guide.text();
+    assert.match(guide.headers.get("location") ?? body, /implementacao\?capitulo=1/);
+    assert.doesNotMatch(body, /<iframe|data-guide-version|PRIVATE_INSTRUCTIONS/);
+    return;
+  }
   for (const n of [1, 2, 3]) assert.ok(index.includes(implementationPath + "?capitulo=" + n));
   assert.doesNotMatch(index, /Módulos do capítulo|Abrir módulo|Criar meu PRD|Acessar aula/);
   const html = clean(await page(projectPath, /Do primeiro prompt ao primeiro deploy/));
@@ -186,14 +203,6 @@ try {
   const annualHome = clean(await page("/membros", /href="\/membros\/trilha\/implementacao"/));
   assert.match(annualHome, /href="\/membros\/trilha\/aprendizagem"/);
   await trackActivity();
-  const guide = await page(firstDeployPath, /<iframe[^>]+title="Do primeiro prompt ao primeiro deploy"/);
-  const documentFrame = clean(guide).match(/<iframe\b[^>]+>/)?.[0];
-  assert.match(documentFrame, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
-  await submit(firstDeployPath, guide, form => form.includes("Marcar atividade como concluída"));
-  await page(implementationPath, /Atividade concluída/);
-  const completed = await page(firstDeployPath, /Reabrir atividade/);
-  await submit(firstDeployPath, completed, form => form.includes("Reabrir atividade"));
-  assert.doesNotMatch(clean(await page(projectPath, /Do primeiro prompt ao primeiro deploy/)), /Atividade concluída/);
   await page("/membros/beneficios", /Nenhum benefício confirmado/);
   await page("/membros/meu-calendario", /Minhas oportunidades salvas/);
   const collections = await page("/membros/colecoes", /Criar coleção privada/);
@@ -223,7 +232,14 @@ try {
   await login("revisaoadmin");
   await page("/admin/trilha", /Um primeiro resultado com IA/);
   await trackActivity();
-  await page(firstDeployPath, /<iframe/);
+  const guide = await page(firstDeployPath, /<iframe[^>]+title="Do primeiro prompt ao primeiro deploy"/);
+  const documentFrame = clean(guide).match(/<iframe\b[^>]+>/)?.[0];
+  assert.match(documentFrame, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
+  await submit(firstDeployPath, guide, form => form.includes("Marcar atividade como concluída"));
+  await page(implementationPath, /Atividade concluída/);
+  const completed = await page(firstDeployPath, /Reabrir atividade/);
+  await submit(firstDeployPath, completed, form => form.includes("Reabrir atividade"));
+  assert.doesNotMatch(clean(await page(projectPath, /Do primeiro prompt ao primeiro deploy/)), /Atividade concluída/);
   await login("revisaopendente");
   await page("/membros", /Sua comunidade/);
   report.completed = true;

@@ -9,7 +9,7 @@ const dal = "@/lib/members/dal";
 const bundle = "@/lib/deliverables/invoice-package";
 const context = arquivo => ({ params: Promise.resolve({ arquivo }) });
 
-test("each lesson request checks annual access, even after expiry and for HEAD and ranges", async () => {
+test("invoice lesson and files deny even active subscribers for GET, HEAD and ranges", async () => {
   let reads = 0, signedIn = false, active = false;
   const member = { id: "member", role: "member" };
   const handlers = opportunityLoader({
@@ -36,20 +36,20 @@ test("each lesson request checks annual access, even after expiry and for HEAD a
       signedIn = true;
       assert.equal((await serve()).status, 403);
       assert.equal(reads, before);
-      active = true;
       const expected = path.at(-1).endsWith(".mp4") ? 206 : 200;
+      for (const subscribed of [true, false]) {
+        active = subscribed;
+        const denied = await serve();
+        assert.equal(denied.status, 403);
+        assert.match(denied.headers.get("cache-control"), /private, no-store/);
+        assert.equal(denied.body, null);
+        assert.equal(reads, before);
+      }
+      member.role = "admin";
       const response = await serve();
       assert.equal(response.status, expected);
       if (path[0] === "materiais") assert.equal(response.headers.get("content-disposition"), "attachment");
-      active = false;
-      const denied = await serve();
-      assert.equal(denied.status, 403);
-      assert.match(denied.headers.get("cache-control"), /private, no-store/);
-      assert.equal(denied.body, null);
       assert.equal(reads, before + 1);
-      member.role = "admin";
-      assert.equal((await serve()).status, expected);
-      assert.equal(reads, before + 2);
     }
   }
 });
@@ -61,7 +61,7 @@ test("private lesson supports seeking, isolates browser state and hides unregist
     ["clip.mp4", Buffer.from("0123456789")],
   ]);
   const { GET, HEAD } = opportunityLoader({
-    "@/lib/deliverables/store": { deliverableMember: async () => ({ member: { id }, access: { allowed: true } }) },
+    "@/lib/deliverables/store": { deliverableMember: async () => ({ member: { id, role: "admin" }, access: { allowed: true } }) },
     [bundle]: { invoiceAsset: async key => entries.get(key) },
   })(memberRoute);
   const get = (name, range) => GET(new Request(origin, { headers: range ? { range } : {} }), context([name]));
@@ -130,13 +130,14 @@ test("admin upload rejects a different ZIP before writing or replacing any file"
   assert.equal(response.headers.get("location"), "/admin/trilha?pacote=invalido#nota-fiscal");
 });
 
-test("o endereço da nota fiscal só encaminha para aula publicada com acesso vigente", async () => {
-  let allowed = false, published = false, checks = 0;
+test("a prévia da NF só encaminha administradores para a aula publicada", async () => {
+  let allowed = false, published = false, checks = 0, role;
   const handlers = opportunityLoader({
-    "@/lib/deliverables/store": { deliverableMember: async () => ({ access: { allowed } }) },
+    "@/lib/deliverables/store": { deliverableMember: async () => ({ member: { role }, access: { allowed } }) },
     [bundle]: { invoicePublished: async () => { checks++; return published; } },
   })("app/membros/trilha/nota-fiscal/route.ts");
   for (const method of ["GET", "HEAD"]) {
+    role = "member";
     allowed = false;
     const before = checks;
     const denied = await handlers[method]();
@@ -144,6 +145,10 @@ test("o endereço da nota fiscal só encaminha para aula publicada com acesso vi
     assert.equal(denied.headers.get("location"), null);
     assert.equal(checks, before);
     allowed = true;
+    published = true;
+    assert.equal((await handlers[method]()).status, 403);
+    assert.equal(checks, before);
+    role = "admin";
     published = false;
     assert.equal((await handlers[method]()).status, 404);
     published = true;
