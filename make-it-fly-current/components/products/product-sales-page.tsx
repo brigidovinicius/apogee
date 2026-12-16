@@ -54,10 +54,10 @@ function Offer({ product }: { product: Product }) {
             </p>
           )}
           {checkout ? <>
-            <p><strong>Pagamento único{product.slug === AI_TEAM_SLUG && " pelo Stripe"}.</strong> Sem renovação automática.</p>
+            <p><strong>Pagamento único pelo Stripe.</strong> Sem renovação automática.</p>
             {product.slug === AI_TEAM_SLUG && <>
-              <p>Use o e-mail da sua conta Apogee no pagamento. Se ainda não tem conta, crie uma grátis com esse mesmo e-mail após a compra.</p>
-              <p>Após a confirmação, você recebe por e-mail o link para começar.</p>
+              <p>Use o e-mail da sua conta Apogee no pagamento. Se ainda não tem conta, crie uma gratuitamente com esse mesmo e-mail após a compra.</p>
+              <p>Assim que o pagamento for confirmado, você receberá o link de acesso por e-mail.</p>
             </>}
             <PurchaseLink product={product} />
             {product.slug === AI_TEAM_SLUG && <small>A assinatura do Grok é paga à parte.</small>}
@@ -116,8 +116,8 @@ export function ProductSalesPage({ product }: { product: Product }) {
                   {sample && <ProductSample key={product.slug} sample={sample} name={productTitle(title)} />}
                 </div>
                 {isCourse && <p className={styles.terms}>
-                  Assinatura do Grok à parte. Já tem o plano anual da Apogee?{" "}
-                  <a href="/membros/trilha/implementacao?capitulo=2">Acesse sem pagar de novo.</a>
+                  Assinatura do Grok à parte. Já é assinante anual da Apogee?{" "}
+                  <a href="/membros/trilha/implementacao?capitulo=2">Acesse o curso incluído no seu plano.</a>
                 </p>}
               </div>
             </div>

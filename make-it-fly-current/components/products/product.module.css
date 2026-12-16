@@ -452,12 +452,10 @@
   font-size: clamp(3rem, 5.6vw, 5.1rem);
   line-height: 1.01;
   margin: -.025em 0 0 -.055em;
-  text-wrap: balance;
 }
 .bot .pitch h1 em { display: block; }
 .bot .pitch > p {
   width: auto;
-  max-width: 38ch;
   color: var(--muted);
   font-size: clamp(1rem, 1.52vw, 1.35rem);
   letter-spacing: -.02em;
@@ -465,15 +463,15 @@
   margin-top: .25rem;
 }
 .bot .pitch > p strong { display: block; margin-bottom: .45rem; font-weight: 600; color: var(--ink); }
+.bot .pitch > p { max-width: 38ch; }
 .bot .decision { grid-column: 1 / -1; display: grid; justify-items: start; gap: 1rem; min-width: 0; }
 .bot .decision p { line-height: 1.55; text-wrap: pretty; }
 .bot .decision strong { font-weight: 640; }
-.bot .decision p:first-child { display: flex; flex-wrap: wrap; column-gap: 1rem; }
-.bot .decision p span { color: var(--muted); }
+.bot .decision p span { margin-inline-start: .875rem; color: var(--muted); }
 .bot .terms { color: var(--muted); font-size: .925rem; }
 .bot .terms a, .bot .purchase small a { text-decoration: underline; text-underline-offset: .18em; color: var(--ink); }
-.bot .pitch .actions { max-width: 100%; align-items: stretch; }
-.bot .decision .actions .preview { min-height: var(--ap-control-height-large); border-radius: var(--ap-control-radius); }
+.bot .pitch .actions { max-width: 100%; }
+.bot .actions .preview { min-height: var(--ap-control-height-large, 3rem); border-radius: var(--ap-radius-control, .8125rem); }
 .bot .header .headerAction[data-ap-button],
 .bot .decision .actions .primary[data-ap-button],
 .bot .offer .purchase .primary[data-ap-button] {
@@ -537,6 +535,8 @@
 @media (max-width: 520px) {
   .bot .decision .actions { width: 100%; }
   .bot .decision .actions .primary[data-ap-button], .bot .decision .actions .preview { inline-size: 100%; }
+  .bot .decision p strong { display: block; }
+  .bot .decision p span { margin: 0; }
   .bot .decision .actions .primary[data-ap-button], .bot .offer .purchase .primary[data-ap-button] {
     font-size: .9375rem;
     padding-inline: .75rem;

@@ -66,7 +66,7 @@ const aiTeam: Product = {
   theme: "bot",
   description: "Configure o Grok Bot para priorizar mensagens, apontar conflitos na agenda e preparar respostas para sua revisão.",
   action: "Ver oferta",
-  checkoutLabel: "Adquirir Treinamento Grook bot",
+  checkoutLabel: "Adquirir treinamento Grok Bot",
   demo: {
     team: [
       {

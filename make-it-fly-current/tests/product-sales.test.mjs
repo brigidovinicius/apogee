@@ -262,7 +262,7 @@ for (const live of [false, true]) {
     const [html] = await Promise.all([state.render(), state.render()]);
     assert.equal(state.reads, 1);
     assert.equal(html.split('href="' + state.link.url + '"').length - 1, 3);
-    assert.equal(html.split("Adquirir Treinamento Grook bot").length - 1, 2);
+    assert.equal(html.split("Adquirir treinamento Grok Bot").length - 1, 2);
     assert.equal(html.split('data-ap-button="checkout"').length - 1, 3);
     assert.match(html, /Pagamento único pelo Stripe/);
     assert.match(html, /mesmo e-mail após a compra/);
