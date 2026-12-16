@@ -86,7 +86,9 @@
 }
 .hero p { margin-top: .35rem; font-size: clamp(1.05rem, 1.65cqi, 1.18rem); line-height: 1.55; letter-spacing: -.015em; color: var(--subtle); }
 .hero p strong { font-weight: 500; color: var(--ink); }
-.hero .actions { grid-column: 1/-1; margin-top: .25rem; }
+.setup { grid-column: 1/-1; }
+.setup p { margin: 0; text-wrap: pretty; }
+.setup .actions { margin-block-start: .9rem; }
 .course .window {
   display: grid;
   grid-template-columns: minmax(16.5rem, 24.5%) minmax(0, 1fr);
@@ -298,7 +300,6 @@
   .hero { grid-template-columns: minmax(0,1fr); gap: 1.45rem; }
   .course .hero h2 { font-size: clamp(2rem, 8.2cqi, 3.75rem); }
   .hero p { margin: 0; max-width: 63ch; font-size: 1.1rem; }
-  .hero .actions { margin: 0; }
   .course .window { grid-template-columns: 5.1rem minmax(0, 1fr); }
   .rail { padding: .55rem .38rem; }
   .tools { display: none; }
@@ -317,7 +318,8 @@
   .hero .actions { gap: .5rem; }
   .course .hero h2 { font-size: clamp(1.85rem, 10.75cqi, 3.3rem); }
   .hero p { font-size: 1rem; }
-  .hero .actions a { font-size: .85rem; padding-inline: .8rem; }
+  .hero .actions a { flex-grow: 1; font-size: .85rem; padding-inline: .8rem; }
+  .hero .actions a[data-ap-button=primary] { flex-basis: 100%; }
   .course .window { display: block; border-radius: 1.35rem; }
   .rail { padding: .52rem .35rem; border: none; border-bottom: 1px solid var(--rule); }
   .people { display: grid; gap: .2rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
