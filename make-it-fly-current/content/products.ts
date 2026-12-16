@@ -22,6 +22,7 @@ export type Product = {
   cover?: string;
   description: string;
   action: string;
+  checkoutLabel?: string;
   facts: {
     icon: "layers" | "level" | "monitor" | "payment" | "book" | "clock";
     label: string;
@@ -47,7 +48,6 @@ export type Product = {
     interestTitle: string;
     interestText: string;
     announcedPriceInCents?: number;
-    // Supply the price and a product-specific payment link together when sales open.
     checkout?: { priceInCents: number; url: `https://${string}` };
   };
 };
@@ -56,17 +56,17 @@ export function productTitle({ text, emphasis }: ProductTitle) {
   return emphasis ? `${text} ${emphasis}` : text;
 }
 
-// Keep checkout unset until the lessons and fulfillment have been verified.
 export const AI_TEAM_PRICE_CENTS = 9700;
 export const AI_TEAM_SLUG = "sua-equipe-de-funcionarios-ia";
 const aiTeam: Product = {
   slug: AI_TEAM_SLUG,
   title: { text: "Sua equipe de", emphasis: "funcionários IA" },
-  category: "Curso online com a Rosa",
+  category: "Treinamento online com a Rosa",
   subject: "Grok Bot",
   theme: "bot",
-  description: "Aprenda a delegar tarefas ao Grok Bot, da triagem de e-mails à busca de patrocínios. Você decide o que cada bot pode fazer sozinho.",
-  action: "Quero ser avisado",
+  description: "Configure o Grok Bot para priorizar mensagens, apontar conflitos na agenda e preparar respostas para sua revisão.",
+  action: "Ver oferta",
+  checkoutLabel: "Adquirir Treinamento Grook bot",
   demo: {
     team: [
       {
@@ -100,14 +100,14 @@ const aiTeam: Product = {
   },
   facts: [
     { icon: "layers", label: "Programa", value: "3 módulos" },
-    { icon: "book", label: "Formato", value: "Texto e prática" },
-    { icon: "clock", label: "Exercícios", value: "40 práticas" },
+    { icon: "book", label: "Exercícios", value: "40 práticas" },
+    { icon: "level", label: "Exemplos", value: "27 agentes" },
     { icon: "payment", label: "Compra única", value: (AI_TEAM_PRICE_CENTS / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) },
   ],
   about: {
     label: "Sobre o curso",
-    title: { text: "Um bot para", emphasis: "cada função" },
-    text: "Cole o prompt da Apogee no Grok Bot e conte sua rotina por áudio. Ele sugere uma equipe de até três bots. Você escolhe as funções, conecta os aplicativos e define quais ações exigem sua aprovação.",
+    title: { text: "O que precisa", emphasis: "da sua atenção?" },
+    text: "Um orçamento vence ao meio-dia, uma reunião mudou de sala e chegou uma newsletter. Por onde começar? No treinamento, você ensina um agente a separar os prazos dos informes e a preparar uma resposta. Depois, muda um prazo e testa de novo para conferir se ele entendeu a regra.",
   },
   sample: {
     title: "Seu primeiro bot de e-mail",
@@ -139,43 +139,49 @@ const aiTeam: Product = {
   contentsTitle: { text: "O que você vai", emphasis: "aprender" },
   contents: [
     {
-      title: "Seu primeiro bot",
+      title: "O que é um agente?",
       items: [
-        "Teste uma equipe simulada e decida quando um agente precisa da sua aprovação.",
-        "Escolher o que delegar a cada bot e quando usar o chat ou o Grok Build.",
+        "Compare uma conversa com a IA e uma tarefa que o agente pode repetir por você.",
+        "Simule uma equipe e decida quais ações precisam da sua aprovação.",
       ],
     },
     {
-      title: "Aplicativos, rotinas e aprovações",
+      title: "Como montar e operar o Grok Bot",
       items: [
-        "Conectar aplicativos e definir o que cada bot pode acessar e fazer.",
-        "Salvar uma tarefa como habilidade e iniciar uma rotina quando chegar um e-mail com uma palavra-chave.",
+        "Configure seu primeiro agente com um pedido em texto ou áudio. Teste a triagem de mensagens antes de conectar sua caixa de entrada.",
+        "Explore 40 práticas, do básico ao avançado, para conectar aplicativos, criar rotinas e coordenar agentes.",
       ],
     },
     {
-      title: "27 exemplos de agentes",
+      title: "Quais agentes criar?",
       items: [
-        "Adaptar exemplos de captação de patrocínios, redes sociais, agenda e monitoramento de ofertas.",
-        "Escolher uma função e adaptar o roteiro de trabalho à sua rotina.",
+        "Escolha entre 27 exemplos em seis áreas, de pesquisa e viagens à criação de conteúdo.",
+        "Copie o roteiro de uma tarefa, teste com dados fictícios e adapte as instruções à sua rotina.",
       ],
     },
   ],
   faq: [
+    { question: "O que recebo ao comprar?", answer: "Você recebe o treinamento em texto, com exercícios interativos, simulações e instruções para copiar e adaptar. Você mesmo configura os agentes na sua conta do Grok. A compra não inclui um serviço de implantação." },
     {
       question: "Além do curso, pago mais alguma coisa?",
-      answer: "A assinatura do Grok é à parte. Para começar, indicamos o Premium (The X Subscription) por US$ 30 por mês, antes de impostos. A cota semanal é compartilhada entre Grok Bot, Grok e Grok Build. Se precisar de mais, você pode mudar para o Super ou o Ultra.",
-      link: { label: "Ver planos e preços oficiais", url: "https://grok.com/pricing" },
+      answer: "Você pode ler os módulos e praticar com as simulações da Apogee sem contratar o Grok. Para usar os agentes no Grok Bot, confira os recursos disponíveis no seu plano. Qualquer assinatura do Grok é paga à parte.",
+      link: { label: "Consultar os planos do Grok", url: "https://grok.com/pricing" },
     },
-    { question: "O curso inclui videoaulas?", answer: "O conteúdo disponível é escrito, com exercícios e simulações. As videoaulas estão em preparação." },
-    { question: "Preciso saber programar?", answer: "Não. Você orienta os bots por texto ou áudio. A Rosa também mostra quando vale usar o Grok Build para criar uma página ou um aplicativo." },
-    { question: "Preciso assinar a Comunidade Apogee?", answer: "Não. O pagamento único libera os três módulos do Capítulo 2 e mantém os recursos gratuitos da comunidade. As outras áreas pagas exigem assinatura." },
-    { question: "Como vou acessar as aulas?", answer: "Abra o link que enviaremos após o pagamento. Entre ou crie uma conta gratuita com o e-mail da compra e confirme esse endereço. Selecione “Começar curso”. Para voltar, abra “Meu curso” na página inicial da comunidade." },
+    { question: "O treinamento tem videoaulas?", answer: "O treinamento disponível hoje é em texto, com simulações e exercícios interativos. Você pode fazer os três módulos sem assistir a vídeos." },
+    { question: "Preciso saber programar?", answer: "Não. Você começa com instruções em português, testa com exemplos e ajusta o pedido até obter o resultado que espera." },
+    { question: "Já assino a Comunidade Apogee. Preciso comprar?", answer: "Não. O Capítulo 2 já faz parte da assinatura anual ativa. Se você usa a conta gratuita, a compra avulsa libera apenas os três módulos desse capítulo e mantém seus recursos gratuitos." },
+    { question: "Como vou acessar o treinamento?", answer: "Após a confirmação do pagamento, abra o link enviado por e-mail. Entre ou crie uma conta gratuita na Apogee com o mesmo endereço da compra. Confirme o e-mail, se necessário, e selecione “Começar curso”. Para retomar, abra “Meu curso” na área de membros." },
   ],
   offer: {
     announcedPriceInCents: AI_TEAM_PRICE_CENTS,
-    interestTitle: "Inscrições fechadas",
-    interestText: "Pagamento único pelo curso. Para receber o aviso de abertura, envie o e-mail que preparamos para você.",
-    includes: ["3 módulos escritos com exercícios e simulações", "Prompt da Apogee para configurar sua equipe", "27 exemplos de agentes em seis áreas"],
+    interestTitle: "Compra indisponível no momento",
+    interestText: "Tente novamente mais tarde. Se já pagou, consulte o e-mail da compra ou fale com a Apogee.",
+    includes: [
+      "3 módulos em texto no Capítulo 2 da Trilha de Implementação",
+      "40 práticas para configurar e testar sua equipe",
+      "Roteiros de 27 agentes para copiar e adaptar",
+      "Simulações interativas e progresso salvo na sua conta",
+    ],
   },
 };
 

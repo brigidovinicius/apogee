@@ -44,10 +44,10 @@ test("a página inclui conteúdo, prévia acessível e contato sem abrir cobran�
   for (const item of product.contents) assert.ok(html.includes(item.title));
   for (const item of product.faq) assert.ok(html.includes(item.question));
   assert.match(html, /href="#oferta"/);
-  assert.match(html, /href="mailto:contato@apogee\.community\?subject=[^"]*Sua%20equipe%20de%20funcion%C3%A1rios%20IA/);
-  assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 2);
-  assert.match(html, /Quero ser avisado/);
-  assert.match(html, /Inscrições fechadas/);
+  assert.match(html, /href="mailto:contato@apogee\.community"/);
+  assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 3);
+  assert.match(html, /Compra indisponível no momento/);
+  assert.doesNotMatch(html, /Quero ser avisado|Avise-me|Adquirir Treinamento|Inscrições fechadas/);
   assert.equal(product.offer.checkout, undefined);
   assert.equal(product.offer.announcedPriceInCents, 9700);
   assert.doesNotMatch(html, /Comprar agora|buy\.stripe\.com|checkout\.stripe\.com|href="\/membros\/assinatura/);
@@ -57,16 +57,21 @@ test("o curso da Rosa apresenta três módulos e exemplos de tarefas no Grok Bot
   const html = renderToStaticMarkup(await ProductPage(route(product.slug)));
   assert.doesNotMatch(html, /dragon-orbita|anel de luz azul|<main\b[^]*?<img\b[^]*?<\/main>/);
   assert.ok(html.includes(product.about.text));
-  assert.match(html, /Curso online com a Rosa/);
+  assert.match(html, /Treinamento online com a Rosa/);
   assert.match(html, /SpaceX Super Intelligence/);
   assert.equal(product.contents.length, 3);
   assert.match(html, /3 módulos/);
-  assert.match(html, /Texto e prática/);
-  assert.match(html, /40 práticas/);
-  assert.match(html, /27 exemplos de agentes/);
-  assert.match(html, /videoaulas estão em preparação/);
-  assert.doesNotMatch(html, /19 aulas|2h23/);
-  assert.match(html, /Prompt da Apogee/);
+  const base = "app/membros/trilha/implementacao/";
+  const { modules } = load(base + "program.ts");
+  const { levels } = load(base + "practice.ts");
+  const { areas } = load(base + "agents.ts");
+  assert.deepEqual(product.contents.map(m => m.title), modules.map(m => m.title));
+  assert.ok(html.includes(levels.flatMap(l => l.steps).length + " práticas"));
+  assert.ok(html.includes(areas.flatMap(a => a.agents).length + " agentes"));
+  assert.match(html, /3 módulos em texto com exercícios interativos/);
+  assert.match(html, /treinamento tem videoaulas/);
+  assert.match(html, /href="\/membros\/trilha\/implementacao\?capitulo=2"/);
+  assert.doesNotMatch(html, /19 aulas|2h23|plano de 7 dias|10 casos práticos|137,00/);
   assert.doesNotMatch(html, /Dragon|boletim|4 módulos|Quatro módulos|Pergunta do leitor/i);
   assert.match(html, /Demonstração dos bots/);
   assert.match(html, /Conversa de exemplo/);
@@ -91,9 +96,10 @@ test("a FAQ separa a assinatura mensal do Grok do preço único do curso", async
   const html = renderToStaticMarkup(await ProductPage(route(product.slug)));
   const faq = html.split('id="duvidas"')[1];
   assert.match(faq, /Além do curso, pago mais alguma coisa\?/);
-  assert.match(faq, /Premium.*US\$ 30 por mês/);
-  assert.match(faq, /cota semanal.*Grok Bot, Grok e Grok Build/);
-  assert.match(faq, /Super ou o Ultra/);
+  assert.match(faq, /sem contratar o Grok/);
+  assert.match(faq, /assinatura do Grok é paga à parte/);
+  assert.match(faq, /assinatura anual ativa/);
+  assert.match(faq, /mesmo endereço da compra/);
   assert.match(faq, /href="https:\/\/grok\.com\/pricing"/);
   assert.doesNotMatch(html.split('id="duvidas"')[0], /US\$ 30/);
 });
@@ -145,7 +151,7 @@ test("a área do curso exige sessão e só mostra o acesso após confirmação d
   }));
   await assert.rejects(render(), /NOT_FOUND/);
   for (const [value, expected] of [
-    ["verify", "Enviar link de confirmação"], ["missing", "Não encontramos uma compra ativa"],
+    ["verify", "Reenviar link de confirmação"], ["missing", "Não encontramos uma compra ativa"],
     ["error", "Não foi possível consultar seu acesso"],
   ]) {
     state = value;
@@ -209,18 +215,97 @@ test("o perfil do Radar não interrompe o curso e continua obrigatório para as 
   }
 });
 
-test("o link de teste de R$ 97 só aparece na prévia local e no modo de teste", async t => {
-  const prev = { ...process.env };
-  t.after(() => { process.env = prev; });
-  const render = async () => renderToStaticMarkup(await ProductPage(route(product.slug)));
-  Object.assign(process.env, { STRIPE_GROK_TEST_CHECKOUT_URL: "https://buy.stripe.com/test_local", STRIPE_MODE: "test",
-    STRIPE_GROK_PAYMENT_LINK_ID: "plink_local", APOGEE_LOCAL_PREVIEW: "1" });
-  assert.match(await render(), /href="https:\/\/buy\.stripe\.com\/test_local"/);
-  for (const [key,value] of [["STRIPE_MODE","live"], ["APOGEE_LOCAL_PREVIEW","0"], ["STRIPE_GROK_PAYMENT_LINK_ID",""],
-    ["STRIPE_GROK_TEST_CHECKOUT_URL","https://buy.stripe.com/live"], ["STRIPE_GROK_TEST_CHECKOUT_URL","https://buy.stripe.com/test_x?url=other"]]) {
-    const old = process.env[key];
+function checkoutFixture(t, live = false) {
+  if (!t.savedEnv) {
+    t.savedEnv = { ...process.env };
+    t.after(() => { process.env = t.savedEnv; });
+  }
+  const origin = live ? "https://www.apogee.community" : "http://127.0.0.1:4381";
+  Object.assign(process.env, {
+    STRIPE_MODE: live ? "live" : "test", STRIPE_GROK_PRODUCT_ID: "prod_course",
+    STRIPE_GROK_PRICE_ID: "price_course", STRIPE_GROK_PAYMENT_LINK_ID: "plink_course",
+    STRIPE_GROK_SALES_ENABLED: "true", APOGEE_LOCAL_PREVIEW: live ? "0" : "1",
+    STRIPE_WEBHOOK_SECRET: "whsec_fixture", DATABASE_URL: "postgres://example.invalid",
+  });
+  const link = {
+    id: "plink_course", active: true, livemode: live, currency: "brl",
+    url: live ? "https://buy.stripe.com/example" : "https://buy.stripe.com/test_example",
+    allow_promotion_codes: false, automatic_tax: { enabled: false }, shipping_options: [],
+    after_completion: { type: "redirect", redirect: { url: origin + "/membros/cursos/" + product.slug } },
+    line_items: { has_more: false, data: [{
+      quantity: 1, amount_subtotal: 9700, amount_total: 9700,
+      price: { id: "price_course", active: true, type: "one_time", currency: "brl", unit_amount: 9700, livemode: live,
+        product: { id: "prod_course", active: true, livemode: live, metadata: { course_slug: product.slug } } },
+    }] },
+  };
+  const state = { link, reads: 0, mail: true, origin };
+  const loader = opportunityLoader({
+    "@/lib/members/mail": { applicationOrigin: () => state.origin, memberMailAvailable: () => state.mail },
+    "./stripe": { stripeClient: () => ({ paymentLinks: {
+      retrieve: async (id, options) => {
+        state.reads++;
+        assert.equal(id, link.id);
+        assert.deepEqual(options.expand, ["line_items.data.price.product"]);
+        if (state.fail) throw Error("private detail");
+        return link;
+      },
+    } }) },
+  });
+  const page = loader("app/produtos/[slug]/page.tsx").default;
+  state.render = async () => renderToStaticMarkup(await page(route(product.slug)));
+  return state;
+}
+
+for (const live of [false, true]) {
+  test("três links de compra levam ao mesmo checkout sem etapa intermediária · " + (live ? "produção simulada" : "teste"), async t => {
+    const state = checkoutFixture(t, live);
+    const [html] = await Promise.all([state.render(), state.render()]);
+    assert.equal(state.reads, 1);
+    assert.equal(html.split('href="' + state.link.url + '"').length - 1, 3);
+    assert.equal(html.split("Adquirir Treinamento Grook bot").length - 1, 2);
+    assert.equal(html.split('data-ap-button="checkout"').length - 1, 3);
+    assert.match(html, /Pagamento único pelo Stripe/);
+    assert.match(html, /mesmo e-mail após a compra/);
+    assert.doesNotMatch(html, /Quero ser avisado|Avise-me|href="#oferta"|mailto:|Inscrições fechadas|Compra indisponível|whsec_|plink_/);
+    process.env.STRIPE_GROK_SALES_ENABLED = "false";
+    assert.doesNotMatch(await state.render(), /buy\.stripe\.com/);
+    assert.equal(state.reads, 1);
+  });
+}
+
+test("configuração parcial ou ambiente incorreto mantém a venda fechada", async t => {
+  for (const [key, value] of [
+    ["STRIPE_GROK_SALES_ENABLED", ""], ["STRIPE_GROK_PAYMENT_LINK_ID", ""],
+    ["STRIPE_GROK_PRICE_ID", "invalido"], ["STRIPE_GROK_PRODUCT_ID", ""],
+    ["STRIPE_MODE", "live"], ["STRIPE_WEBHOOK_SECRET", ""], ["APOGEE_LOCAL_PREVIEW", "0"], ["DATABASE_URL", ""],
+  ]) {
+    const state = checkoutFixture(t);
     process.env[key] = value;
-    assert.doesNotMatch(await render(), /Comprar agora|buy\.stripe\.com/);
-    process.env[key] = old;
+    assert.doesNotMatch(await state.render(), /buy\.stripe\.com/);
+    assert.equal(state.reads, 0, key);
+  }
+});
+
+test("não anuncia preço antigo, assinatura, produto errado ou checkout inválido", async t => {
+  for (const change of [
+    s => { s.fail = true; }, s => { s.mail = false; }, s => { s.origin = "https://example.org"; },
+    s => { s.link.active = false; }, s => { s.link.livemode = false; },
+    s => { s.link.url = "https://buy.stripe.com.example.org/test"; },
+    s => { s.link.url = "https://buy.stripe.com/test_example"; },
+    s => { s.link.after_completion.redirect.url += "?external"; },
+    s => { s.link.line_items.has_more = true; }, s => { s.link.allow_promotion_codes = true; },
+    s => { s.link.automatic_tax.enabled = true; }, s => { s.link.shipping_options = [{}]; },
+    s => { s.link.optional_items = [{}]; }, (_, i) => { i.amount_total = 13700; },
+    (_, i) => { i.quantity = 2; }, (_, i) => { i.adjustable_quantity = { enabled: true }; },
+    (_, i) => { i.price.type = "recurring"; }, (_, i) => { i.price.currency = "usd"; },
+    (_, i) => { i.price.unit_amount = 13700; }, (_, i) => { i.price.id = "price_other"; },
+    (_, i) => { i.price.product.id = "prod_other"; }, (_, i) => { i.price.product.active = false; },
+    (_, i) => { i.price.product.metadata.course_slug = "other"; },
+  ]) {
+    const state = checkoutFixture(t, true);
+    change(state, state.link.line_items.data[0]);
+    const html = await state.render();
+    assert.match(html, /Compra indisponível/, String(change));
+    assert.doesNotMatch(html, /buy\.stripe\.com|private detail|Adquirir Treinamento/);
   }
 });

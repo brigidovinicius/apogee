@@ -88,7 +88,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
           ) : access === "verify" ? (
             <>
               <h2 className={styles.panelTitle}>Confirme seu e-mail</h2>
-              <p>{(await searchParams).error
+              <p className={lesson.instructions}>{(await searchParams).error
                 ? "O link de confirmação é inválido ou expirou. Peça um novo e-mail para continuar."
                 : "Abra o e-mail da Apogee e clique no link de confirmação para liberar o curso. Confira também a pasta de spam. Se já confirmou em outra aba, selecione “Verificar meu acesso”."}</p>
               <CourseVerification next={COURSE_PATH} />
@@ -98,10 +98,10 @@ export default async function CoursePage({ params, searchParams }: Props) {
               <h2 className={styles.panelTitle}>{access === "missing"
                 ? "Não encontramos uma compra ativa nesta conta"
                 : "Não foi possível consultar seu acesso"}</h2>
-              <p>{access === "missing"
+              <p className={lesson.instructions}>{access === "missing"
                 ? "Entre com o mesmo e-mail que usou no pagamento. Se acabou de comprar, aguarde a confirmação e verifique de novo."
                 : "Tente novamente em alguns instantes. Se já pagou, não repita a compra."}</p>
-              <a href={COURSE_PATH}>Verificar meu acesso</a>
+              <a data-ap-button="secondary" href={COURSE_PATH}>Verificar meu acesso</a>
             </>
           )}
         </section>

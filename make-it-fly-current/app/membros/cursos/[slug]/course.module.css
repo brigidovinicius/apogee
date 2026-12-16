@@ -68,3 +68,5 @@
 .program button:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
 .files a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 800px) { .player { grid-template-columns: minmax(0,1fr); } }
+
+.instructions { max-inline-size: 66ch; margin-block: 0 1.25rem; line-height: 1.55; }

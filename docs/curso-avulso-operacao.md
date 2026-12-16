@@ -1,6 +1,6 @@
 # Aulas privadas e preparação da compra avulsa
 
-A oferta continua com inscrições fechadas. O envio das aulas independe da migração do banco e da configuração de pagamento. O painel e o volume já foram publicados em 15/12/2026. As aulas finais ainda estão em preparação.
+As inscrições dependem da configuração de [produtos avulsos](produtos-avulsos.md). O Capítulo 2 funciona em texto com exercícios e simulações. O painel e o volume para gravações foram publicados em 15/12/2026. O envio de vídeos pode ser feito posteriormente e independe do pagamento.
 
 ## Enviar as aulas
 
@@ -35,7 +35,7 @@ O SQL `0033_course_purchase.sql` cria só a tabela de compras e o índice. Ele e
 
 ## Antes da abertura
 
-- Conferir a quantidade de aulas, a ordem e todos os arquivos contra o programa aprovado. A oferta de referência prevê 19 aulas em três módulos.
+- Conferir os três módulos em texto, as 40 práticas e os 27 exemplos. Para incluir gravações na oferta, validar a ordem e os arquivos disponíveis para compradores antes de atualizar a página.
 - Confirmar backup e recuperação, catálogo exclusivo, acesso como aluno sem administração e bloqueio de rascunhos, produtos alheios e compras estornadas. Evitar publicar duas implementações concorrentes de sala ou alterar direitos de assinatura durante a integração.
 - Repetir o percurso de pagamento, e-mail e devolução em sandbox com a versão final das aulas. Consultar o [ensaio anterior](curso-avulso-sandbox-20261215.md).
 - Configurar o pagamento de R$ 97,00, o webhook e a oferta comercial conforme [produtos avulsos](produtos-avulsos.md) somente após a autorização de abertura. Conferir monitoramento de envios, eventos repetidos e estornos.
