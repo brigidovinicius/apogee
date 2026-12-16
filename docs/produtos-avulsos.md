@@ -2,7 +2,7 @@
 
 A oferta de R$ 97,00 em pagamento único fica em `/produtos/sua-equipe-de-funcionarios-ia`, no projeto `make-it-fly-current`. Os três botões de compra levam diretamente ao mesmo checkout hospedado da Stripe. A configuração padrão mantém a venda fechada.
 
-O [Capítulo 2 da Trilha de Implementação](trilha-equipe-ia.md) contém três módulos em texto, 40 práticas e 27 exemplos de agentes. A compra libera apenas esse capítulo e mantém os recursos gratuitos do aluno. O assinante anual ativo já tem acesso pela trilha. O conteúdo não depende de gravações. O treinamento não inclui a assinatura do Grok nem implantação de agentes pela Apogee. A prévia permite experimentar a triagem de mensagens com exemplos fictícios.
+O [Capítulo 2 da Trilha de Implementação](trilha-equipe-ia.md) contém três módulos em texto, 40 práticas e 27 exemplos de agentes. A compra libera apenas esse capítulo e mantém os recursos gratuitos do aluno. O assinante anual ativo já tem acesso pela trilha. O conteúdo não depende de gravações. O treinamento não inclui a assinatura do Grok nem implantação de agentes pela Apogee. Os cartões da equipe mostram conversas fictícias. A abertura exibe o preço e a compra sem o botão de prévia. Com as vendas abertas, o card detalha o conteúdo e o pagamento único por Pix ou cartão. O selo “Compra segura” identifica a Stripe no rodapé.
 
 ## Como preparar outra página
 
