@@ -1,6 +1,6 @@
 import "server-only";
 
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { AI_TEAM_SLUG } from "@/content/products";
 import type { Lesson } from "@/lib/courses/catalog";
 import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
@@ -192,9 +192,15 @@ export function TeamCourse({ index, memberId, videos, records, serverTime, buyer
       <div className={styles.byline}><strong>Grok Bot</strong><span>Módulo {index + 1} de 3</span></div>
       <h2>{headings[index]}</h2>
       <p>{leads[index]}</p>
-      {index === 0 && <div className={styles.actions}>
-        <a data-ap-button="primary" href="#simulacao">Testar a equipe</a>
-        <a data-ap-button="secondary" href={href(modules[1].id)}>Configurar equipe</a>
+      {index === 0 && <div className={styles.setup}>
+        <p>Antes de tudo, você precisa ter o app <strong>Grok Bot</strong> instalado no dispositivo em que vai configurar sua equipe.</p>
+        <div className={styles.actions}>
+          <a data-ap-button="primary" href="https://grok.com/bot/download" target="_blank" rel="noopener noreferrer">
+            <Download size={17} aria-hidden="true" /> Baixar Grok Bot
+          </a>
+          <a data-ap-button="secondary" href="#simulacao">Testar a equipe</a>
+          <a data-ap-button="secondary" href={href(modules[1].id)}>Configurar equipe</a>
+        </div>
       </div>}
     </header>
     {index === 0 && <Simulation storageKey={progress("demo")} configure={href(modules[1].id)} directory={href(modules[2].id)} />}

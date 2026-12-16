@@ -451,7 +451,7 @@ test("Grok Bot covers the full written program independently of access to video"
   });
   const page = load("app/membros/trilha/implementacao/page.tsx").default;
   const view = async index => renderToStaticMarkup(await page(implementationProps("equipe-" + index)));
-  for (const i of [1,2,3]) assert.doesNotMatch(await view(i), /Grok Bot|Copiar prompt|PRIVATE_/);
+  for (const i of [1,2,3]) assert.doesNotMatch(await view(i), /Grok Bot|grok\.com\/bot\/download|Copiar prompt|PRIVATE_/);
   assert.equal(reads, 0);
   allowed = true;
   const first = await view(1);
@@ -459,6 +459,10 @@ test("Grok Bot covers the full written program independently of access to video"
   assert.doesNotMatch(first.split("O que é um agente?")[0], /congresso|passe geral|ingresso|saturn-v/i);
   assert.match(first, /<details><summary>Outro exemplo · inscrição em um congresso<\/summary>/);
   assert.doesNotMatch(first, /saturn-v|Congresso Espacial/);
+  const intro = first.match(/<header[^>]*data-reading="0"[^>]*>(.*?)<\/header>/)?.[1];
+  assert.match(intro, /Aprenda a delegar.*Antes de tudo, você precisa ter o app <strong>Grok Bot<\/strong> instalado no dispositivo em que vai configurar sua equipe\./);
+  assert.match(intro, /Antes de tudo.*<a data-ap-button="primary" href="https:\/\/grok\.com\/bot\/download" target="_blank" rel="noopener noreferrer">.*Baixar Grok Bot<\/a>.*Testar a equipe.*Configurar equipe/);
+  assert.equal(first.match(/Baixar Grok Bot/g).length, 1);
   assert.match(first, /id="simulacao"/);
   assert.match(first, /Preparar rascunho/);
   assert.match(first, /Abrir Big Boss/);
@@ -474,6 +478,7 @@ test("Grok Bot covers the full written program independently of access to video"
   assert.match(second, /Praticar aqui/);
   assert.equal(second.match(/type="checkbox"/g).length, 3);
   const third = await view(3);
+  assert.doesNotMatch(second + third, /Baixar Grok Bot|grok\.com\/bot\/download/);
   const titles = [first, second, third].map(html => html.match(/<h2>(.*?)<\/h2>/)?.[1].replace(/<br\s*\/?>\s*/g, " "));
   assert.deepEqual(titles, [
     "Crie sua equipe de funcionários IA",
