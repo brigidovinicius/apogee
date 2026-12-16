@@ -41,7 +41,7 @@ No Chrome, as seleções e os toques simulados foram conferidos nas contagens do
 
 O [painel administrativo](https://www.apogee.community/admin/comportamento#grok-bot) e a [oferta](https://www.apogee.community/produtos/sua-equipe-de-funcionarios-ia) foram conferidos na revisão `ba30be2`. Os 10 lotes do Chrome receberam HTTP 202. A conferência imediata das dimensões no banco encontrou os mesmos 36 incrementos dos testes, sem divergência. Os filtros de 7 e 30 dias, o recorte por dispositivo e as aberturas por módulo e dúvida foram validados com acesso administrativo. A rota sem sessão exigiu entrada.
 
-Estas ocorrências técnicas estão somadas ao dia 16/12/2026. Considerar o efeito enquanto a data entrar no período escolhido.
+As ocorrências de teste abaixo foram retiradas do agregado de 16/12/2026 às 20h18 de Brasília. O painel já reflete a correção. Não descontar esses números novamente.
 
 | Base técnica do teste | Celular | Computador |
 | --- | ---: | ---: |
@@ -55,4 +55,10 @@ Estas ocorrências técnicas estão somadas ao dia 16/12/2026. Considerar o efei
 | Clique na abertura | 0 | 1 |
 | Clique no card | 1 | 0 |
 
-A sessão de teste móvel percorreu todas as seções, chegou ao rodapé, abriu o segundo módulo e a dúvida sobre custos e passou pelo marco de 15 segundos. Nenhuma compra foi efetuada. Os resultados de teste não demonstram desempenho comercial. Ao corrigir uma análise externa, descontar as ocorrências dos numeradores e denominadores antes de calcular as taxas. Às 19h50 já havia uma visualização móvel adicional no agregado. Não apagar contadores compartilhados.
+A sessão de teste móvel percorreu todas as seções, chegou ao rodapé, abriu o segundo módulo e a dúvida sobre custos e passou pelo marco de 15 segundos. Nenhuma compra foi efetuada. Os resultados de teste não demonstram desempenho comercial.
+
+## Conferência após a retirada dos testes
+
+Dos 50 eventos registrados até a correção, foram retirados 36 incrementos documentados no teste, sendo 27 no celular e 9 no computador. Foram preservados 14 eventos, incluindo três visualizações, duas no celular e uma no computador. O painel atualizado e a consulta ao banco confirmaram as três visualizações e zero cliques de compra. A medição agregada não distingue visitantes únicos nem permite atestar que cada visita foi humana.
+
+Para análises anteriores à correção, consultar os totais atualizados no painel. Nas próximas validações, simular os envios em ambiente isolado e conferir produção em modo de leitura sempre que possível.
