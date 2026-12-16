@@ -10,8 +10,12 @@ export type TeamRecord = {
 };
 export type TeamUpdate = Omit<TeamRecord, "completed"> & { completed?: boolean; touched: number };
 
+export function modulePercentage(record?: TeamRecord) {
+  return record?.completed ? 100 : record?.reached ?? 0;
+}
+
 export function coursePercentage(records: TeamRecord[]) {
-  const sum = records.reduce((total, row) => total + (row.completed ? 100 : row.reached), 0);
+  const sum = records.reduce((total, row) => total + modulePercentage(row), 0);
   return Math.round(sum / 3);
 }
 

@@ -363,10 +363,19 @@
 }
 .picker p, .reading details > :is(.prompt, p) { margin-block-start: 1rem; }
 
-.entry, .meter { display: flex; align-items: center; gap: 1rem; }
+.entry, .meter, .moduleMeter { display: flex; align-items: center; gap: 1rem; }
 .entry { margin-block-start: 1.25rem; gap: 2rem; }
 .entry a { flex: none; }
+.moduleMeter {
+  margin-block-start: .7rem;
+  max-inline-size: 22rem;
+  gap: .75rem;
+  font-size: .825rem;
+  font-variant-numeric: tabular-nums;
+}
+.moduleMeter strong { flex: none; inline-size: 4.75ch; text-align: end; font-weight: 580; color: var(--ap-accent); }
 .meter {
+  min-inline-size: 0;
   flex: 1;
   color: var(--ap-muted);
   font-size: .84rem;
@@ -374,7 +383,7 @@
   line-height: 1.4;
 }
 .meter strong { color: var(--ap-text); font-weight: 580; }
-.meter progress {
+:is(.meter, .moduleMeter) progress {
   appearance: none;
   flex: 1;
   min-inline-size: 2rem;
@@ -386,9 +395,9 @@
   color: var(--ap-accent);
   background: var(--ap-line);
 }
-.meter progress::-webkit-progress-bar { background: var(--ap-line); }
-.meter progress::-webkit-progress-value { background: currentColor; border-radius: inherit; }
-.meter progress::-moz-progress-bar { background: currentColor; border-radius: inherit; }
+:is(.meter, .moduleMeter) progress::-webkit-progress-bar { background: var(--ap-line); }
+:is(.meter, .moduleMeter) progress::-webkit-progress-value { background: currentColor; border-radius: inherit; }
+:is(.meter, .moduleMeter) progress::-moz-progress-bar { background: currentColor; border-radius: inherit; }
 .progressBar {
   position: sticky;
   inset-block-start: 0;
@@ -396,18 +405,23 @@
   background: var(--ap-canvas);
   padding-block: .8rem;
 }
-.progressBar .meter span { min-inline-size: 10rem; text-align: end; }
+.progressBar .sync { min-inline-size: 10rem; text-align: end; color: var(--ap-muted); }
+.progressBar strong { min-inline-size: 8rem; }
+.progressBar .meter { color: var(--ap-text); }
 .progressBar + .hero { margin-block-start: clamp(1.25rem, 3.5cqi, 2.5rem); }
 .course :is(a, button, select, input, summary) { scroll-margin-block-start: 8rem; }
 @container (max-width: 42rem) {
   .entry { flex-direction: column; align-items: stretch; gap: .85rem; }
   .meter { gap: .6rem; font-size: .8rem; }
-  .progressBar .meter span { min-inline-size: auto; }
+  .progressBar strong { min-inline-size: auto; }
+  .progressBar .sync:not([data-offline=true]) { display: none; }
+  .progressBar .meter:has([data-offline=true]) { flex-wrap: wrap; }
+  .progressBar .sync { min-inline-size: auto; }
 }
 @container (max-width: 22rem) {
   .meter { flex-wrap: wrap; justify-content: space-between; gap: .35rem; }
   .meter progress { order: 1; flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .meter progress::-webkit-progress-value { transition: inline-size .2s ease; }
+  :is(.meter, .moduleMeter) progress::-webkit-progress-value { transition: inline-size .2s ease; }
 }

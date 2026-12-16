@@ -212,6 +212,7 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/membros/ferramentas/page.tsx",
     "app/admin/cursos/page.tsx", "app/api/admin/cursos/arquivos/route.ts",
     "app/admin/trilha/nota-fiscal/route.ts",
+    "app/api/membros/trilha/equipe/route.ts",
     "app/membros/trilha/nota-fiscal/route.ts",
     "app/membros/trilha/nota-fiscal/[...arquivo]/route.ts",
     "app/admin/ferramentas/page.tsx", "app/admin/beneficios/page.tsx", "app/admin/trilha/page.tsx", "app/admin/trilha/primeiro-deploy/page.tsx", "app/admin/assinaturas/page.tsx",

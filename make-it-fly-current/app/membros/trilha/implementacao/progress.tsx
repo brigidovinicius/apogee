@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Check } from "lucide-react";
-import { coursePercentage, initialModule, type Exercises, type TeamRecord, type TeamUpdate } from "@/lib/deliverables/team-progress";
+import { Check } from "lucide-react";
+import { coursePercentage, initialModule, modulePercentage, type Exercises, type TeamRecord, type TeamUpdate } from "@/lib/deliverables/team-progress";
 import styles from "./team.module.css";
 
 type Change = Partial<Omit<TeamRecord, "module">>;
@@ -17,28 +17,44 @@ export function useTeamSession() {
   return useContext(Course);
 }
 
-function meter(records: TeamRecord[], status?: string) {
-  const value = coursePercentage(records);
+function refreshOnReturn(event: PageTransitionEvent) {
+  // A different document may have saved progress while this one was cached.
+  if (event.persisted) location.reload();
+}
+
+export function CourseMeter({ value, completed }: { value: number | null; completed: number }) {
+  useEffect(() => {
+    window.addEventListener("pageshow", refreshOnReturn);
+    return () => window.removeEventListener("pageshow", refreshOnReturn);
+  }, []);
+  if (value === null) return <span className={styles.meter}>Progresso indisponível no momento.</span>;
   return <div className={styles.meter}>
     <strong>{value}% do curso</strong>
     <progress max={100} value={value} aria-label="Progresso do curso" />
-    <span>{status ?? records.filter(row => row.completed).length + " de 3 concluídos"}</span>
+    <span>{completed} de 3 módulos concluídos</span>
   </div>;
 }
 
-export function CourseEntry({ records, path }: { records: TeamRecord[]; path: string }) {
-  return <div className={styles.entry}>
-    {meter(records)}
-    <a href={path + "?modulo=equipe#modulo"} data-ap-button="primary">
-      {!records.length ? "Começar curso" : (coursePercentage(records) === 100 ? "Rever" : "Continuar") + " no módulo " + records[0].module}
-      <ArrowRight size={16} aria-hidden="true" />
-    </a>
+export function ModuleMeter({ number, value }: { number: number; value: number }) {
+  return <div className={styles.moduleMeter}>
+    <progress max={100} value={value} aria-label={"Progresso do módulo " + number} />
+    <strong>{value}%</strong>
   </div>;
 }
 
 export function ProgressBar() {
   const session = useTeamSession();
-  return session && <div className={styles.progressBar}>{meter(session.records, session.status)}</div>;
+  if (!session) return null;
+  const { current, records, status } = session;
+  const value = modulePercentage(current);
+  return <div className={styles.progressBar}>
+    <div className={styles.meter}>
+      <strong>{value}% do módulo</strong>
+      <progress max={100} value={value} aria-label={"Progresso do módulo " + current.module} />
+      <span>{coursePercentage(records)}% do curso</span>
+      <span className={styles.sync} data-offline={status === "Sem sincronização"}>{status}</span>
+    </div>
+  </div>;
 }
 
 export function Completion({ module, badge = false }: { module: number; badge?: boolean }) {
@@ -139,6 +155,18 @@ export function TeamSession({ memberId, module, initial, serverTime, children }:
   useEffect(() => {
     clock.current = performance.now();
     let frame = 0;
+    let width = window.innerWidth;
+    function onResize() {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      // Reflow can move the footer into view without any new reading.
+      // Retain the last bookmark and ignore scroll events from restoring it.
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        restore(row.current.position);
+        frame = requestAnimationFrame(() => { frame = 0; });
+      });
+    }
     function onScroll() {
       if (frame) return;
       frame = requestAnimationFrame(() => {
@@ -153,9 +181,6 @@ export function TeamSession({ memberId, module, initial, serverTime, children }:
     function onHide() {
       if (document.hidden) void flush();
     }
-    function onReturn(event: PageTransitionEvent) {
-      if (event.persisted) location.reload();
-    }
     frame = requestAnimationFrame(() => {
       restore(row.current.position);
       frame = requestAnimationFrame(() => {
@@ -166,19 +191,22 @@ export function TeamSession({ memberId, module, initial, serverTime, children }:
           catch { /* Account sync works without browser storage. */ }
         }
         change(migrated ? { completed: true } : {}, true);
+        width = window.innerWidth;
         window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onResize);
       });
     });
     window.addEventListener("online", flush);
     window.addEventListener("pagehide", flush);
-    window.addEventListener("pageshow", onReturn);
+    window.addEventListener("pageshow", refreshOnReturn);
     document.addEventListener("visibilitychange", onHide);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("online", flush);
       window.removeEventListener("pagehide", flush);
-      window.removeEventListener("pageshow", onReturn);
+      window.removeEventListener("pageshow", refreshOnReturn);
       document.removeEventListener("visibilitychange", onHide);
       void flush();
     };

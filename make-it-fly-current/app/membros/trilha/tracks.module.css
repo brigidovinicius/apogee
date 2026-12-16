@@ -172,7 +172,8 @@
 .upcoming, .upcoming h2 span, .preview { color: var(--ap-muted); }
 .status { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; }
 .status, .preview { font-size: .9rem; }
-.chapters .completed, .preview { grid-column: 1; padding-inline-start: 7.5rem; }
+.chapters .completed, .preview, .summary { grid-column: 1; padding-inline-start: 7.5rem; }
+.summary { container-type: inline-size; inline-size: min(100%, 45rem); box-sizing: border-box; }
 .chapters a > svg { grid-area: 1 / 2; color: var(--ap-accent); }
 .chapter h2[id] { scroll-margin-block-start: 7rem; }
 .empty h3 { margin-block-start: 1rem; }
@@ -206,5 +207,5 @@
   .upcoming { grid-template-columns: minmax(0, 1fr); }
   .status { grid-row: 2; }
   .chapters h2 { grid-template-columns: 1fr; gap: .3rem; font-size: 1.16rem; }
-  .chapters .completed, .preview { padding-inline-start: 0; }
+  .chapters .completed, .preview, .summary { padding-inline-start: 0; }
 }

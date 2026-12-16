@@ -494,6 +494,32 @@ test("Grok Bot covers the full written program independently of access to video"
   assert.doesNotMatch(video, /PRIVATE_/);
 });
 
+function progressValues(html) {
+  return [...html.matchAll(/<progress\b[^>]*>/g)].map(([tag]) => {
+    assert.match(tag, /max="100"/);
+    return [tag.match(/aria-label="([^"]+)"/)[1], Number(tag.match(/value="(\d+)"/)[1])];
+  });
+}
+
+test("module reading reserves 100% for explicit completion and weighs each module equally", () => {
+  const { modulePercentage, coursePercentage, initialModule } = opportunityLoader()("lib/deliverables/team-progress.ts");
+  const records = [1, 2, 3].map(initialModule);
+  assert.equal(modulePercentage(), 0);
+  assert.equal(coursePercentage([]), 0);
+  records[0].reached = 95;
+  assert.equal(modulePercentage(records[0]), 95);
+  assert.equal(coursePercentage(records), 32);
+  records[0].completed = true;
+  assert.equal(modulePercentage(records[0]), 100);
+  assert.equal(coursePercentage(records), 33);
+  records[1].completed = true;
+  assert.equal(coursePercentage(records), 67);
+  records[2].completed = true;
+  assert.equal(coursePercentage(records), 100);
+  records[0].completed = false;
+  assert.equal(coursePercentage(records), 98);
+});
+
 test("Equipe IA resumes only the signed-in member's course and respects direct links", async () => {
   let allowed = true, reads = 0;
   const load = opportunityLoader({ ...uiMocks,
@@ -510,17 +536,55 @@ test("Equipe IA resumes only the signed-in member's course and respects direct l
   });
   const page = load("app/membros/trilha/implementacao/page.tsx").default;
   const view = async id => renderToStaticMarkup(await page(implementationProps(id)));
-  assert.doesNotMatch(await view(), /Continuar no módulo|Progresso do curso/);
-  assert.match(renderToStaticMarkup(await page(implementationProps(undefined, "2"))), /Continuar no módulo 2/);
+  const viewChapter = async number => renderToStaticMarkup(await page(implementationProps(undefined, number)));
+  const index = await view();
+  assert.doesNotMatch(index, /Continuar no módulo|B3|equipe-1|equipe-2|equipe-3|<ol/);
+  assert.deepEqual(progressValues(index), [["Progresso do curso", 50]]);
+  assert.match(index, /1 de 3 módulos concluídos/);
+  const chapter = await viewChapter("2");
+  assert.match(chapter, /Continuar no módulo 2/);
+  assert.equal(chapter.match(/Rever módulo/g)?.length, 1);
+  assert.equal(chapter.match(/Abrir módulo/g)?.length, 2);
+  assert.deepEqual(progressValues(chapter), [
+    ["Progresso do curso", 50], ["Progresso do módulo 1", 100],
+    ["Progresso do módulo 2", 50], ["Progresso do módulo 3", 0],
+  ]);
   const resumed = await view("equipe");
   assert.match(resumed, /Configure seu/);
   assert.match(resumed, /50% do curso/);
   assert.match(resumed, /2 de 3/);
   assert.match(resumed, /value="B3" selected/);
-  assert.match(await view("equipe-3"), /Qual tarefa você/);
-  assert.match(await view("equipe-1"), /Desfazer conclusão/);
-  assert.equal(reads, 4);
+  assert.deepEqual(progressValues(resumed), [["Progresso do módulo 2", 50]]);
+  const third = await view("equipe-3");
+  assert.match(third, /Qual tarefa você/);
+  assert.match(third, /0% do módulo/);
+  assert.match(third, /50% do curso/);
+  assert.deepEqual(progressValues(third), [["Progresso do módulo 3", 0]]);
+  const first = await view("equipe-1");
+  assert.match(first, /Desfazer conclusão/);
+  assert.deepEqual(progressValues(first), [["Progresso do módulo 1", 100]]);
+  for (const html of [await viewChapter("1"), await viewChapter("3"), await view("nota-fiscal")]) {
+    assert.deepEqual(progressValues(html), []);
+  }
+  assert.equal(reads, 5);
   allowed = false;
-  assert.doesNotMatch(await view("equipe"), /Continuar no módulo|Configure seu|Progresso do curso/);
-  assert.equal(reads, 4);
+  for (const html of [await view(), await viewChapter("2"), await view("equipe")]) {
+    assert.doesNotMatch(html, /Continuar no módulo|Configure seu|<progress|% do curso|B3/);
+  }
+  assert.equal(reads, 5);
+});
+
+test("an unavailable progress store does not turn an existing course into a new one", async () => {
+  const load = opportunityLoader({ ...uiMocks,
+    "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async () => ({ member, access: { allowed: true } }) },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "@/lib/deliverables/team-progress-store": { readTeamProgress: async () => { throw Error("private DB error"); } },
+  });
+  const page = load("app/membros/trilha/implementacao/page.tsx").default;
+  for (const chapter of [undefined, "2"]) {
+    const body = renderToStaticMarkup(await page(implementationProps(undefined, chapter)));
+    assert.match(body, /Progresso indisponível no momento/);
+    assert.doesNotMatch(body, /<progress|0% do curso|Começar curso|private DB error/);
+    if (chapter) assert.match(body, /Abrir módulo/);
+  }
 });

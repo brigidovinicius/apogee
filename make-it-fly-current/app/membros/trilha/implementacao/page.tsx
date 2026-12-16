@@ -12,8 +12,9 @@ import { invoicePublished } from "@/lib/deliverables/invoice-package";
 import { library } from "@/lib/courses/library";
 import { inTeamTrack } from "@/lib/courses/catalog";
 import { readTeamProgress } from "@/lib/deliverables/team-progress-store";
-import type { TeamRecord } from "@/lib/deliverables/team-progress";
-import { CourseEntry } from "@/app/membros/trilha/implementacao/progress";
+import { coursePercentage, modulePercentage, type TeamRecord } from "@/lib/deliverables/team-progress";
+import { CourseMeter, ModuleMeter } from "@/app/membros/trilha/implementacao/progress";
+import teamStyles from "./team.module.css";
 import { TeamCourse } from "./team";
 import { modules } from "./program";
 import { LegacyTrackLink } from "../legacy-track-link";
@@ -76,7 +77,8 @@ type ModuleRow = {
   target?: "_top";
 };
 
-function ModuleList({ chapter, items, completed = false }: {
+function ModuleList({ chapter, items, records, completed = false }: {
+  records?: TeamRecord[];
   chapter: number;
   items: ModuleRow[];
   completed?: boolean;
@@ -86,6 +88,8 @@ function ModuleList({ chapter, items, completed = false }: {
       {items.map((item, index) => {
         const number = index + 1;
         const firstGuide = chapter === 1 && number === 1;
+        const progress = records && modulePercentage(records.find(row => row.module === number));
+        const action = progress === 100 ? "Rever módulo" : item.action;
         return (
           <li key={item.href}>
             <span className={styles.number} aria-hidden="true">{number}</span>
@@ -95,9 +99,10 @@ function ModuleList({ chapter, items, completed = false }: {
                 {item.title}
               </h3>
               <p>{item.description}</p>
+              {progress !== undefined && <ModuleMeter number={number} value={progress} />}
             </div>
             <Link href={item.href} target={item.target} prefetch={false} data-ap-button={firstGuide && !completed ? "primary" : "secondary"}>
-              {firstGuide && completed ? "Revisar o guia" : item.action}
+              {firstGuide && completed ? "Revisar o guia" : action}
               {chapter > 1 && <span className="sr-only"> {number} do capítulo {chapter}</span>}
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
@@ -113,7 +118,25 @@ type Activity = Awaited<ReturnType<typeof firstDeployActivity>>["activity"];
 const project = { number: 1, title: FIRST_DEPLOY_GUIDE.chapterTitle } as const;
 const chapters = [project, ...additionalChapters];
 
-function ChapterIndex({ activity, role }: { activity: Activity; role: string }) {
+type CourseProgress = { records: TeamRecord[] | null };
+
+function CourseSummary({ records, showAction = false }: CourseProgress & { showAction?: boolean }) {
+  const value = records && coursePercentage(records);
+  const completed = records?.filter(row => row.completed).length ?? 0;
+  const meter = <CourseMeter value={value} completed={completed} />;
+  if (!showAction) return <div className={styles.summary}>{meter}</div>;
+  const resume = records?.[0];
+  const label = !records ? "Abrir curso" : !resume ? "Começar curso" :
+    (value === 100 ? "Rever" : "Continuar") + " no módulo " + resume.module;
+  return <div className={teamStyles.entry}>
+    {meter}
+    <a href={track.href + "?modulo=equipe#modulo"} data-ap-button="primary">
+      {label} <ArrowRight size={16} aria-hidden="true" />
+    </a>
+  </div>;
+}
+
+function ChapterIndex({ activity, role, records }: CourseProgress & { activity: Activity; role: string }) {
   return (
     <nav className={styles.chapters} aria-label="Capítulos da trilha">
       <LegacyTrackLink implementation />
@@ -131,6 +154,7 @@ function ChapterIndex({ activity, role }: { activity: Activity; role: string }) 
         return (
           <Link key={number} href={implementationChapterHref(number)} prefetch={false}>
             {heading}
+            {number === 2 && <CourseSummary records={records} />}
             {!chapterReleased(number) && <span className={styles.preview}>Prévia administrativa · Em breve para assinantes</span>}
             {number === 1 && activity?.completed && (
               <span className={styles.completed}><CircleCheck size={18} aria-hidden="true" /> Atividade concluída</span>
@@ -161,8 +185,8 @@ function ProjectChapter({ activity }: { activity: Activity }) {
   );
 }
 
-function ChapterModules({ chapter, hasInvoice, records }: {
-  chapter: AdditionalChapter; hasInvoice: boolean; records: TeamRecord[];
+function ChapterModules({ chapter, hasInvoice, records }: CourseProgress & {
+  chapter: AdditionalChapter; hasInvoice: boolean;
 }) {
   const items = chapter.modules.map((item): ModuleRow => {
     if (item.id === "nota-fiscal" && hasInvoice) {
@@ -185,8 +209,8 @@ function ChapterModules({ chapter, hasInvoice, records }: {
   return (
     <article className={styles.chapter} id={`capitulo-${chapter.number}`}>
       <h2>Capítulo {chapter.number} · {chapter.title}</h2>
-      {chapter.number === 2 && <CourseEntry records={records} path={track.href} />}
-      <ModuleList chapter={chapter.number} items={items} />
+      {chapter.number === 2 && <CourseSummary records={records} showAction />}
+      <ModuleList chapter={chapter.number} items={items} records={chapter.number === 2 && records ? records : undefined} />
     </article>
   );
 }
@@ -206,20 +230,20 @@ type PageProps = { searchParams: Promise<{ capitulo?: string | string[]; modulo?
 export default async function ImplementationPage({ searchParams }: PageProps) {
   const { member, access, activity } = await firstDeployActivity(track.href);
   const { capitulo, modulo } = await searchParams;
-  const inCourse = (modulo === undefined && capitulo === "2") || modulo === "equipe" || modules.some(item => item.id === modulo);
-  const { records, serverTime } = access.allowed && inCourse
-    ? await courseSnapshot(member.id) : { records: [], serverTime: 0 };
-  const id = modulo === "equipe" ? "equipe-" + (records[0]?.module ?? 1) : modulo;
-  const selected = id === undefined ? chapters.find(c => String(c.number) === capitulo) : undefined;
-  const chapter = additionalChapters.find(chapter => chapter.modules.some(item => item.id === id));
-  const index = chapter?.modules.findIndex(item => item.id === id) ?? -1;
-  const item = chapter?.modules[index];
+  const selected = modulo === undefined ? chapters.find(c => String(c.number) === capitulo) : undefined;
+  const chapter = additionalChapters.find(c => modulo === "equipe" ? c.number === 2 : c.modules.some(item => item.id === modulo));
   const requested = chapter ?? selected;
   const unavailable = requested && !canOpenChapter(requested.number, member.role);
+  const showCourse = !requested || requested.number === 2;
+  const { records, serverTime } = access.allowed && !unavailable && showCourse
+    ? await courseSnapshot(member.id) : { records: [], serverTime: 0 };
+  const id = modulo === "equipe" ? "equipe-" + (records[0]?.module ?? 1) : modulo;
+  const index = chapter?.modules.findIndex(item => item.id === id) ?? -1;
+  const item = chapter?.modules[index];
   const hasInvoice = access.allowed && !unavailable && requested?.number === 3 && await invoicePublished();
   if (item?.id === "nota-fiscal" && hasInvoice) redirect(invoiceHref);
 
-  const teamIndex = access.allowed && !unavailable ? modules.findIndex(module => module.id === id) : -1;
+  const teamIndex = access.allowed && !unavailable && chapter?.number === 2 ? index : -1;
   // Optional recordings must never gate the written course.
   const videos = teamIndex < 0 ? [] : await library()
     .then(({ lessons }) => lessons.filter(l => inTeamTrack(l) && l.module === teamIndex + 1))
@@ -247,8 +271,8 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
           </a>
         </article>
       ) : selected && selected.number !== 1 ? (
-        <ChapterModules records={records} chapter={selected} hasInvoice={hasInvoice} />
-      ) : selected ? <ProjectChapter activity={activity} /> : <ChapterIndex activity={activity} role={member.role} />}
+        <ChapterModules records={serverTime ? records : null} chapter={selected} hasInvoice={hasInvoice} />
+      ) : selected ? <ProjectChapter activity={activity} /> : <ChapterIndex activity={activity} role={member.role} records={serverTime ? records : null} />}
     </MemberWorkspace>
   );
 }
