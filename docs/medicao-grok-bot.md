@@ -16,7 +16,7 @@ O painel fica em `/admin/comportamento#grok-bot`. Ele usa as contagens diárias 
 
 A escolha opcional de medição do site é compartilhada e pode ser alterada sob o botão da oferta. Recusa, retirada, Do Not Track e Global Privacy Control impedem novos envios. A retirada esvazia a fila local. Um envio já iniciado pode terminar. As mensagens para `/api/behavior` levam somente quatro categorias fixas por evento, sem cookies, Referer, URL, campanha, coordenadas, texto, imagens, identidade de conta ou ID de sessão. Não há gravações de tela ou SDK de terceiros. Aplicam-se o limite temporário em memória e a retenção de 90 dias do agregador existente, que remove dias antigos em operações de escrita.
 
-A entrega é local. Para ativar em produção, revisar a escolha e o aviso de privacidade, conferir a migração e a revisão de implantação e obter as autorizações de banco, publicação e início de coleta. Não modificar o checkout, os webhooks ou as chaves da Stripe.
+A medição está ativa em produção desde 16/12/2026 às 19h43 de Brasília. Para uma nova ativação, revisar a escolha e o aviso de privacidade, conferir a migração e a revisão de implantação e obter as autorizações de banco, publicação e início de coleta. Não modificar o checkout, os webhooks ou as chaves da Stripe.
 
 1. Conferir backup e esquema de `public.apogee_behavior_daily`, inclusive as restrições anteriores e o papel privado. Após autorização, aplicar somente `make-it-fly-current/sql/behavior-grok-offer.sql`. O SQL preserva as regras de outras páginas e as contagens. Não reexecutar migrações antigas sobre a base existente.
 2. Publicar a revisão autorizada conforme o runbook da VPS. A coleta exige `APOGEE_BEHAVIOR_ENABLED=true` e `APOGEE_GROK_BEHAVIOR_ENABLED=true`. O segundo controle começa desligado. Não habilitar a medição global se ela estiver desligada sem conferir o escopo.
@@ -35,4 +35,24 @@ Em `make-it-fly-current`, usar a fila de tarefas do projeto em série, com Postg
 
 O build do Next e a conferência de tipos passaram. Os 43 testes focados, o ESLint dos arquivos alterados, a checagem de design sem novos achados e os oito grupos de verificações em PostgreSQL local passaram. Os testes de restrições cobriram as 50 combinações aceitas para a oferta e a rejeição de valores de outras páginas.
 
-No Chrome, as seleções e os toques simulados foram conferidos nas contagens do PostgreSQL e na visão administrativa. Para os cliques de saída foram verificadas as linhas no banco, pois a mudança de página pode impedir o navegador de expor a resposta de envio. A conferência incluiu recusa, retirada com fila pendente, DNT e GPC, visibilidade da demonstração em tela estreita, três posições de compra, link do assinante, sem identificação no corpo, ausência de cookies e Referer nos envios, filtros e proteção da administração. O painel foi examinado em cinco larguras entre 320 e 1440 px. Os números das capturas são exemplos, sem uso de visitantes ou cartões reais. Sem publicação, migração em produção ou ativação.
+No Chrome, as seleções e os toques simulados foram conferidos nas contagens do PostgreSQL e na visão administrativa. Para os cliques de saída foram verificadas as linhas no banco, pois a mudança de página pode impedir o navegador de expor a resposta de envio. A conferência incluiu recusa, retirada com fila pendente, DNT e GPC, visibilidade da demonstração em tela estreita, três posições de compra, link do assinante, sem identificação no corpo, ausência de cookies e Referer nos envios, filtros e proteção da administração. O painel foi examinado em cinco larguras entre 320 e 1440 px. Os números das capturas são exemplos, sem uso de visitantes ou cartões reais. A etapa local antecedeu a autorização para migrar e publicar.
+
+## Conferência em produção de 16/12/2026
+
+O [painel administrativo](https://www.apogee.community/admin/comportamento#grok-bot) e a [oferta](https://www.apogee.community/produtos/sua-equipe-de-funcionarios-ia) foram conferidos na revisão `ba30be2`. Os 10 lotes do Chrome receberam HTTP 202. A conferência imediata das dimensões no banco encontrou os mesmos 36 incrementos dos testes, sem divergência. Os filtros de 7 e 30 dias, o recorte por dispositivo e as aberturas por módulo e dúvida foram validados com acesso administrativo. A rota sem sessão exigiu entrada.
+
+Estas ocorrências técnicas estão somadas ao dia 16/12/2026. Considerar o efeito enquanto a data entrar no período escolhido.
+
+| Base técnica do teste | Celular | Computador |
+| --- | ---: | ---: |
+| Visualizações | 1 | 1 |
+| Visualizações com intenção de compra | 1 | 1 |
+| Alcance do preço no card | 1 | 0 |
+| Exibições do botão do topo | 1 | 1 |
+| Exibições do botão da abertura | 1 | 1 |
+| Exibições do botão do card | 1 | 0 |
+| Clique no topo | 0 | 1 |
+| Clique na abertura | 0 | 1 |
+| Clique no card | 1 | 0 |
+
+A sessão de teste móvel percorreu todas as seções, chegou ao rodapé, abriu o segundo módulo e a dúvida sobre custos e passou pelo marco de 15 segundos. Nenhuma compra foi efetuada. Os resultados de teste não demonstram desempenho comercial. Ao corrigir uma análise externa, descontar as ocorrências dos numeradores e denominadores antes de calcular as taxas. Às 19h50 já havia uma visualização móvel adicional no agregado. Não apagar contadores compartilhados.
