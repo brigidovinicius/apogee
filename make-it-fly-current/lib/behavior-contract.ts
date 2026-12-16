@@ -14,8 +14,8 @@ export const BEHAVIOR_TARGETS = {
   page_view: ["view"], navigation: BEHAVIOR_PAGES,
   blog_radar_view: blogRadarTargets, blog_radar_click: blogRadarTargets,
   scroll_depth: ["25", "50", "75", "100"], engaged_time: ["15s", "30s", "60s"],
-  section_view: ["annual_price", "account_ready", "confirmed_return", "experiencia", "jornada", "programacao", "manifesto", "quem-conduz", "participar", "galeria-preview"],
-  action: ["annual_choose", "save", "remove_saved", "alert_request", "series_alert_request", "checkout_start", "google_calendar", "official_link", "store_interest", "application_start", "application_open", "event_online_selected", "event_workshop_selected", "event_luma_opened"],
+  section_view: ["guide_sample", "plans_view", "annual_price", "account_ready", "confirmed_return", "experiencia", "jornada", "programacao", "manifesto", "quem-conduz", "participar", "galeria-preview"],
+  action: ["save_confirmed", "signup_started", "annual_choose", "save", "remove_saved", "alert_request", "series_alert_request", "checkout_start", "google_calendar", "official_link", "store_interest", "application_start", "application_open", "event_online_selected", "event_workshop_selected", "event_luma_opened"],
   filter_apply: ["applied", "cleared"],
   form_progress: ["view", "started", "step_1", "step_2", "step_3", "validation_error", "submit_started", "submit_succeeded", "submit_failed"],
 } as const;
@@ -37,6 +37,8 @@ export function behaviorPage(pathname: string): BehaviorPage | null {
   // Only pathname. Never measure callbacks, reset links, profiles, invitations,
   // admin, forum content, shared bearer links or unknown paths.
   const path = pathname.replace(/\/$/, "") || "/";
+  if (/^\/membros\/meu-calendario\/salvar\/radar-[A-Za-z0-9_-]{1,194}$/.test(path)) return "radar_calendar";
+  if (path === "/guias/prototipo-hackathon-ia" || path === "/guias/testar-agente-ia") return "blog_article";
   if (path === "/oportunidades/avisos") return null;
   if (Object.hasOwn(routes, path)) return routes[path];
   if (/^\/oportunidades\/[^/?#]+$/.test(path) || /^\/membros\/oportunidades\/[^/?#]+$/.test(path)) return "radar_detail";
@@ -54,13 +56,15 @@ export function validBehaviorEvent(value: unknown): value is BehaviorEvent {
   if ((item.event === "blog_radar_view" || item.event === "blog_radar_click") && item.page !== "blog_article") return false;
   if (item.event === "form_progress" && item.page !== "makeitfly_application") return false;
   if (item.event === "section_view") {
-    if (item.target === "annual_price") return item.page === "annual_offer";
+    if (["guide_sample", "plans_view", "annual_price"].includes(item.target)) return item.page === "annual_offer";
     if (item.target === "account_ready" || item.target === "confirmed_return") return item.page === "annual_summary";
     return item.page === "makeitfly";
   }
   if (item.event === "filter_apply" && !["radar_list", "radar_saved", "radar_calendar", "calendars", "calendar_detail"].includes(String(item.page))) return false;
   if (item.event === "action") {
     if (["event_online_selected", "event_workshop_selected", "event_luma_opened"].includes(item.target)) return item.page === "event_page";
+    if (item.target === "signup_started") return item.page === "signup";
+    if (item.target === "save_confirmed") return ["radar_list", "radar_detail", "radar_saved", "radar_calendar", "calendar_detail"].includes(String(item.page));
     if (item.target === "annual_choose") return item.page === "annual_offer";
     if (item.page === "annual_summary") return item.target === "checkout_start";
     if (item.target === "store_interest") return item.page === "store";

@@ -162,6 +162,10 @@ export async function EditorialHome() {
             </article>
           ))}
         </BenefitsCarousel>
+        <nav className={styles.projectLinks} aria-label="Comece um projeto">
+          <Link href="/calendarios/hackathons">Explorar hackathons</Link>
+          <Link href="/comunidade#trilha">Ver um exemplo da Trilha de Implementação</Link>
+        </nav>
       </section>
       <McpConnectionStrip className={styles.integrationStrip} />
       <RedBullSupport cinematic />

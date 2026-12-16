@@ -1,3 +1,5 @@
+import { practiceMetadata } from "@/lib/blog/practice";
+import { ArticlePractice } from "./article-practice";
 import { articleContent } from "@/lib/blog/editorial-review";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { BrandMark } from "@/components/ui/brand-mark";
@@ -29,8 +31,8 @@ export async function generateArticleMetadata({ params }: { params: Promise<{ sl
   const { slug } = await params;
   const post = await getPublicPost(slug);
   if (!post) return { title: "Artigo não encontrado | Apogee", robots: { index: false } };
-  const title = interfaceText(post.seoTitle || post.title);
-  const description = interfaceText(post.seoDescription || post.excerpt);
+  const { title, description } = practiceMetadata(post.slug, interfaceText(post.title),
+    interfaceText(post.seoTitle || post.title), interfaceText(post.seoDescription || post.excerpt));
   const media = post.coverMediaId ? await listPostMedia(post.id) : [];
   const cover = media.find((item) => item.id === post.coverMediaId);
   const image = cover ? { url: blogMediaUrl(cover.id), alt: cover.alt, width: cover.width, height: cover.height } : null;
@@ -79,7 +81,9 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
         <img className={styles.coverImage} src={blogMediaUrl(cover.id)} alt={interfaceText(cover.alt)} width={cover.width} height={cover.height} />
         {coverCaption ? <figcaption><ReferenceText text={coverCaption} references={references} /></figcaption> : null}
       </figure> : null}
-      <article className={styles.articleBody}>{bodyBlocks.map((paragraph, index) => {
+      <article className={styles.articleBody}>
+        <ArticlePractice slug={post.slug} heading={interfaceText(post.title)} basePath={basePath} />
+        {bodyBlocks.map((paragraph, index) => {
         const heading = /^##[ \t]+(\S[^\n]*)(?:\n([\s\S]+))?$/.exec(paragraph);
         if (heading) {
           const [, title, prose] = heading;

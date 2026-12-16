@@ -1,5 +1,7 @@
 "use server";
 
+import { recordEmailSignup } from "@/lib/behavior";
+
 import { headers } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -83,6 +85,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     const { name, username, email, password } = parsed.data;
     const body = { name, username, email, password, ...(fromCourse ? { callbackURL: COURSE_PATH } : {}) };
     const result = await getAuth().api.signUpEmail({ body, headers: await headers() });
+    if (result.token) await recordEmailSignup(await headers(), form.get("measurementDevice"));
     needsRadarProfile = !fromCourse && radarProfileRequiredFor(result.user.createdAt);
     // Mostra a orientação também a quem iniciou o cadastro sem um next do Radar.
     try {

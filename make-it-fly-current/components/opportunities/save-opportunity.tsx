@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { trackBehavior } from '@/components/analytics/behavior-client';
 import { createContext, useActionState, useContext, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveOpportunityFromCard } from '@/app/membros/meu-calendario/actions';
@@ -34,7 +35,11 @@ function ReadySaveButton({context,id,title}:{context:SaveContext;id:string;title
   const [message,action,pending]=useActionState(async()=>{
     let result;
     try {result=await saveOpportunityFromCard(id,!saved,context.returnTo);}catch{return 'Não foi possível salvar. Confira sua conexão e tente novamente.';}
-    if(result.ok){context?.update(id,result.saved);return result.saved?'Salvo na sua agenda.':'Removido da sua agenda.';}
+    if(result.ok){
+      context.update(id, result.saved);
+      if (!saved && result.saved) trackBehavior("action", "save_confirmed");
+      return result.saved?'Salvo na sua agenda.':'Removido da sua agenda.';
+    }
     if('redirect' in result){router.push(result.redirect);return '';}
     return result.error;
   },'');
