@@ -13,7 +13,7 @@ function reasonsFor(status) {
 }
 function safeMetrics(status) {
   return Object.fromEntries(['due','ready','connected','lagSeconds','errors','reconnect','quota','paused','retrying','sampleSize','p95DurationMs','estimatedDrainSeconds'].map(key=>
-    [key,Number.isSafeInteger(status[key])&&status[key]>=0?status[key]:['p95DurationMs','estimatedDrainSeconds'].includes(key)?null:0]));
+    [key,Number.isSafeInteger(status[key])&&status[key]>=0?status[key]:null]));
 }
 export function webhookSender({url,local=false,fetcher=fetch}) {
   if(!url)return null;
@@ -33,7 +33,7 @@ export function resendAlertSender({apiKey,recipient,fetcher=fetch}) {
     const reasons=(payload.reasons??[]).filter(reason=>['endpoint_unavailable','worker_unavailable','queue_unhealthy','worker_stale','capacity_pressure','quota','reconnect','retries_paused','sync_errors'].includes(reason));
     const state=payload.type==='opened'?'Incidente detectado':'Serviço recuperado';
     const text=['Google Agenda — Apogee',state,'Motivos: '+reasons.join(', '),
-      ...Object.entries(safeMetrics(payload.metrics??{})).map(([key,value])=>key+': '+value),
+      ...Object.entries(safeMetrics(payload.metrics??{})).map(([key,value])=>key+': '+(value??'N/A')),
       'Verifique o monitor e a fila antes de intervir. Este aviso não contém dados de membros.'].join('\n');
     const response=await fetcher('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
       headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':'apogee-calendar-'+payload.eventId},
