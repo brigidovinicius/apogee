@@ -1,0 +1,11 @@
+[Unit]
+Description=Check Apogee Google Calendar at five-minute intervals
+
+[Timer]
+OnCalendar=*-*-* *:03/5:00 UTC
+AccuracySec=1s
+Persistent=true
+Unit=apogee-google-calendar-check.service
+
+[Install]
+WantedBy=timers.target
