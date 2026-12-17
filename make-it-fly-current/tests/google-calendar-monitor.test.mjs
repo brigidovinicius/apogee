@@ -63,3 +63,26 @@ test('read-only monitor credential can inspect health but cannot process account
     process.env[names[1]]=process.env[names[0]];assert.equal((await route.GET(request('s'.repeat(32)))).status,401);assert.equal((await route.POST(request('s'.repeat(32)))).status,401);
   }finally{names.forEach((n,i)=>{if(old[i]===undefined)delete process.env[n];else process.env[n]=old[i];});}
 });
+test('one read-only retry after timeout, with no intermediate incident',async()=>{
+  let calls=0;
+  const result=await poll({fetcher:async(url,init)=>{
+    assert.equal(init.method,'GET');
+    if(++calls===1)throw new DOMException('PRIVATE','TimeoutError');
+    return Response.json(body());
+  }});
+  assert.equal(calls,2);assert.equal(result.status,'ok');assert.equal(result.firstFailure,'timeout');
+  assert.doesNotMatch(JSON.stringify(result),/PRIVATE/);
+});
+test('persistent timeout fails after two attempts and other failures are not retried',async()=>{
+  for(const [failure,status] of [['timeout',null],['http',401],['invalid_response',503],['network',null]]){
+    let calls=0;
+    const result=await poll({fetcher:async()=>{
+      calls++;
+      if(status)return new Response('PRIVATE',{status});
+      throw new DOMException('PRIVATE',failure==='timeout'?'TimeoutError':'NetworkError');
+    }});
+    assert.equal(calls,failure==='timeout'?2:1);assert.equal(result.failure,failure);
+    assert.equal(result.httpStatus,status);assert.equal(result.status,'failed');
+    assert.doesNotMatch(JSON.stringify(result),/PRIVATE/);
+  }
+});

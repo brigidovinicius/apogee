@@ -81,3 +81,13 @@ test('pending alert delivery stays visible after target recovery and monitor res
   assert.equal((await createAlertMonitor(options)(bad)).pendingDeliveries,1);
   assert.equal((await createAlertMonitor(options)(good)).pendingDeliveries,2);
 }));
+test('missing readings stay unavailable until a measured recovery',()=>fixture(async file=>{
+  const messages=[];
+  const deliver=resendAlertSender({apiKey:'re_SYNTHETIC_SECRET_ONLY',recipient:'operator@example.invalid',
+    fetcher:async(url,init)=>{messages.push(JSON.parse(init.body).text);return new Response('{}');}});
+  const observe=createAlertMonitor({file,deliver,log:()=>{}});
+  await observe({status:'failed',endpointUnavailable:true});
+  await observe(good);
+  assert.match(messages[0],/connected: N\/A/);assert.match(messages[0],/due: N\/A/);
+  assert.match(messages[1],/connected: 10/);assert.match(messages[1],/due: 0/);
+}));

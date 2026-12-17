@@ -28,11 +28,23 @@ async function boundedJson(response) {
   finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
-export async function pollGoogleCalendar({origin,secret,fetcher=fetch,now=Date.now,timeoutMs=10000,workerMaxAgeSeconds=240,drainBudgetSeconds=900}) {
-  const at=new Date(now()).toISOString();
+export async function pollGoogleCalendar(options) {
+  const first=await readQueue(options);
+  if(first.failure!=='timeout')return first;
+  // Only repeat the read-only GET. Publish one observation per poll.
+  const second=await readQueue(options);
+  return {...second,attempts:2,firstFailure:first.failure,firstDurationMs:first.durationMs};
+}
+async function readQueue({origin,secret,fetcher=fetch,now=Date.now,timeoutMs=10000,workerMaxAgeSeconds=240,drainBudgetSeconds=900}) {
+  const started=now(),at=new Date(started).toISOString();
+  const signal=AbortSignal.timeout(timeoutMs);
+  let failure='network',httpStatus=null;
   try {
-    const response=await fetcher(new URL('/api/internal/google-agenda/sync',origin),{method:'GET',redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+secret},signal:AbortSignal.timeout(timeoutMs)});
+    const response=await fetcher(new URL('/api/internal/google-agenda/sync',origin),{method:'GET',redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+secret},signal});
+    httpStatus=response.status;
+    failure='http';
     if(![200,503].includes(response.status))throw Error('Monitor HTTP failure');
+    failure='invalid_response';
     const data=await boundedJson(response);
     if(typeof data?.healthy!=='boolean'||typeof data.workerHealthy!=='boolean')throw Error('Invalid monitor response');
     const metrics={};for(const key of ['connected','due','ready','lagSeconds','errors','reconnect','quota','paused','retrying']){
@@ -52,7 +64,11 @@ export async function pollGoogleCalendar({origin,secret,fetcher=fetch,now=Date.n
     if(capacityMetrics.successRate>1)capacityMetrics.successRate=null;
     return {component:'google-calendar-external-monitor',at,status:healthy?'ok':'warning',...metrics,workerStale,capacityPressure,
       sampleSize:capacity.providerAttempts,p95DurationMs:capacity.p95DurationMs,estimatedDrainSeconds:capacity.estimatedDrainSeconds,capacity:capacityMetrics};
-  }catch{return {component:'google-calendar-external-monitor',at,status:'failed',endpointUnavailable:true};}
+  }catch(error){
+    if(signal.aborted||error?.name==='TimeoutError')failure='timeout';
+    return {component:'google-calendar-external-monitor',at,status:'failed',endpointUnavailable:true,
+      failure,httpStatus,durationMs:Math.max(0,now()-started)};
+  }
 }
 export async function checkMonitorSnapshot(file,maxAgeSeconds=180,now=Date.now()) {
   try{const state=JSON.parse(await readFile(file,'utf8')),age=now-Date.parse(state.at);return ['ok','warning','failed'].includes(state.status)&&Number.isFinite(age)&&age>=0&&age<=maxAgeSeconds*1000;}catch{return false;}
