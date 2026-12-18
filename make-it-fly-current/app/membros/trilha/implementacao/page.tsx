@@ -13,10 +13,12 @@ import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
 import { invoicePublished } from "@/lib/deliverables/invoice-package";
 import { library } from "@/lib/courses/library";
 import { inTeamTrack } from "@/lib/courses/catalog";
-import { readPresentationProgress, readTeamProgress } from "@/lib/deliverables/team-progress-store";
-import { coursePercentage, type TeamRecord } from "@/lib/deliverables/team-progress";
+import { readPresentationProgress, readSetupProgress, readTeamProgress } from "@/lib/deliverables/team-progress-store";
+import { checkedSteps, type SetupRecord } from "@/lib/deliverables/team-progress";
 import { Presentation } from "./presentation";
 import { TeamCourse } from "./team";
+import { SetupCourse } from "./lesson-slides";
+import { setupProgram } from "./setup-program";
 import { modules } from "./program";
 import { LegacyTrackLink } from "../legacy-track-link";
 import { TrackHeader } from "../track-header";
@@ -115,13 +117,13 @@ type Activity = Awaited<ReturnType<typeof firstDeployActivity>>["activity"];
 
 const project = { number: 1, title: FIRST_DEPLOY_GUIDE.chapterTitle } as const;
 const chapters = [project, ...additionalChapters];
-type CourseProgress = { records: TeamRecord[] };
+type CourseProgress = { records: SetupRecord[] };
 
-function courseSummary(records: TeamRecord[]) {
-  if (!records.length) return "3 módulos com slides e exercícios";
-  const percentage = coursePercentage(records);
-  if (percentage === 100) return "Curso concluído";
-  return `Módulo ${records[0].module} de 3 · ${percentage}% do curso`;
+function courseSummary(records: SetupRecord[]) {
+  const count = checkedSteps(records);
+  if (count === 9) return "Configuração concluída";
+  if (!records.length) return "Instalação, configuração e validação do Grok Bot";
+  return `Módulo ${records[0].module} de 3 · ${count} de 9 passos concluídos`;
 }
 
 function ChapterIndex({ activity, role, records }: CourseProgress & { activity: Activity; role: string }) {
@@ -215,17 +217,27 @@ async function courseSnapshot(memberId: string, studying: boolean) {
   }
 }
 
-type PageProps = { searchParams: Promise<{ modo?: string; capitulo?: string | string[]; modulo?: string | string[]; material?: string | string[] }> };
+async function setupSnapshot(memberId: string) {
+  try {
+    const setup = await readSetupProgress(memberId);
+    return { setup, setupTime: Date.now() };
+  } catch {
+    return { setup: [], setupTime: 0 };
+  }
+}
+
+type PageProps = { searchParams: Promise<{ modo?: string; capitulo?: string | string[]; modulo?: string | string[]; material?: string | string[]; caderno?: string | string[] }> };
 
 export default async function ImplementationPage({ searchParams }: PageProps) {
-  const { capitulo, modulo, material, modo } = await searchParams;
+  const { capitulo, modulo, material: legacy, modo, caderno } = await searchParams;
+  const material = caderno ?? legacy;
   const supplement = modulo === undefined && capitulo === undefined &&
     (material === "equipe" || modules.some(item => item.id === material));
   const selected = modulo === undefined ? chapters.find(c => String(c.number) === capitulo) : undefined;
   const chapter = additionalChapters.find(c => supplement || modulo === "equipe" ? c.number === 2 : c.modules.some(item => item.id === modulo));
   const requested = chapter ?? selected;
   const directory = modulo === undefined && capitulo === undefined && material === undefined;
-  const next = supplement ? track.href + "?material=" + material
+  const next = supplement ? track.href + (caderno ? "?caderno=" : "?material=") + material
     : chapter ? track.href + "?modulo=" + modulo
     : selected ? implementationChapterHref(selected.number) : track.href;
   const buyer = directory || requested?.number === 2 ? await standaloneTeamBuyer(next) : null;
@@ -236,10 +248,14 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
   const allowed = access.allowed || (!!buyer && requested?.number === 2);
   const unavailable = requested && !canOpenChapter(requested.number, member.role);
   const inChapter = requested?.number === 2 && allowed && !unavailable;
-  const fullPresentation = !supplement && (modo === "leitura" || modo === "slides");
-  const studying = inChapter && !fullPresentation;
-  const { records, bookmark, serverTime } = allowed && !unavailable && (!requested || requested.number === 2)
-    ? await courseSnapshot(member.id, studying || !requested) : { records: [], bookmark: null, serverTime: 0 };
+  const event = inChapter && selected?.number === 2 && modo === "evento";
+  const workbook = inChapter && supplement && !!caderno;
+  const course = inChapter && !event && !workbook;
+  const view = modo === "slides" || modo === "leitura" ? modo : "aula";
+  const { records, bookmark, serverTime } = event || workbook
+    ? await courseSnapshot(member.id, workbook) : { records: [], bookmark: null, serverTime: 0 };
+  const { setup, setupTime } = allowed && !unavailable && (!requested || (course && view === "aula"))
+    ? await setupSnapshot(member.id) : { setup: [], setupTime: 0 };
   const index = chapter?.modules.findIndex(entry => entry.id === modulo) ?? -1;
   const item = chapter?.modules[index];
   const hasInvoice = access.allowed && !unavailable && requested?.number === 3 && await invoicePublished();
@@ -247,11 +263,11 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
 
   // Explicit links win over the last module the student opened.
   const explicit = modules.findIndex(entry => entry.id === (supplement ? material : modulo));
-  const resume = (records[0]?.module ?? 1) - 1;
+  const resume = ((workbook ? records : setup)?.[0]?.module ?? 1) - 1;
   const selectedModule = explicit >= 0 ? explicit : resume;
-  const teamIndex = !studying ? -1 : modules[selectedModule] ? selectedModule : 0;
+  const teamIndex = modules[selectedModule] ? selectedModule : 0;
   // Optional recordings must never gate the written course.
-  const videos = teamIndex < 0 ? [] : await library()
+  const videos = !workbook ? [] : await library()
     .then(({ lessons }) => lessons.filter(l => (buyer ? l.ready : inTeamTrack(l)) && l.module === teamIndex + 1))
     .catch(() => []);
 
@@ -271,10 +287,13 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
           <p>Este capítulo está em preparação. Você já pode acessar os três módulos de Equipe IA.</p>
           <Link href={implementationChapterHref(2)} data-ap-button="primary">Abrir capítulo 2</Link>
         </article>
-      ) : teamIndex >= 0 ? (
+      ) : course ? (
+        <SetupCourse key={member.id + view + teamIndex} program={setupProgram} view={view} index={teamIndex}
+          memberId={member.id} initial={setup} serverTime={setupTime} />
+      ) : workbook ? (
         <TeamCourse buyer={!!buyer} serverTime={serverTime} records={records} index={teamIndex} memberId={member.id} videos={videos} />
       ) : requested?.number === 2 ? (
-        <Presentation startSlides={modo === "slides"} key={member.id} memberId={member.id} initial={bookmark ?? { position: 0, completed: false }} serverTime={serverTime}>
+        <Presentation startSlides={false} key={member.id} memberId={member.id} initial={bookmark ?? { position: 0, completed: false }} serverTime={serverTime}>
           <a href={implementationChapterHref(2)} data-ap-button="secondary">
             Voltar ao curso <ArrowRight size={16} aria-hidden="true" />
           </a>
@@ -291,7 +310,7 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
         </article>
       ) : selected && selected.number !== 1 ? (
         <ChapterModules chapter={selected} hasInvoice={hasInvoice} />
-      ) : selected ? <ProjectChapter activity={activity} /> : <ChapterIndex activity={activity} role={member.role} records={records} />}
+      ) : selected ? <ProjectChapter activity={activity} /> : <ChapterIndex activity={activity} role={member.role} records={setup} />}
     </MemberWorkspace>
   );
 }

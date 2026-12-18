@@ -75,7 +75,7 @@ export default async function MemberHomePage() {
           <div className={styles.next} data-ap-card="">
             <div>
               <h3>{showTeam ? teamChapterTitle : resources.ferramentas ? "Escolha uma ferramenta" : "Explore o Radar"}</h3>
-              <p>{showTeam ? "Teste uma equipe de agentes, configure o Grok Bot e escolha quais tarefas delegar." :
+              <p>{showTeam ? "Instale o Grok Bot, configure o Big Boss e valide sua primeira rotina." :
                 resources.ferramentas ? "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver." :
                 "Busque vagas, eventos e programas e confira os prazos de inscrição."}</p>
             </div>

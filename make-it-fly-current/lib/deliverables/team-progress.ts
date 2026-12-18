@@ -1,6 +1,14 @@
 // Position uses tenths of a percent between stable landmarks, independent of screen size.
 // The last 5% belongs to the member's explicit confirmation, separate from reading.
 export type Exercises = Partial<Record<"demo" | "review" | "review:practice" | "level" | "catalogue:area" | "catalogue:selected", string>>;
+export type SetupState = { step: number; checks: boolean[] };
+export type SetupRecord = { module: number; setup: SetupState };
+export type SetupUpdate = SetupRecord & { touched: number };
+
+export function checkedSteps(records: SetupRecord[]) {
+  return records.reduce((count, row) => count + row.setup.checks.filter(Boolean).length, 0);
+}
+
 export type TeamRecord = {
   module: number;
   position: number;

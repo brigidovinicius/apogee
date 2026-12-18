@@ -12,7 +12,7 @@ import lesson from "./course.module.css";
 import { CoursePlayer } from "./player";
 import { library } from "@/lib/courses/library";
 import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
-import { readTeamProgress } from "@/lib/deliverables/team-progress-store";
+import { readSetupProgress } from "@/lib/deliverables/team-progress-store";
 import { CourseVerification } from "./course-verification";
 
 const setupBot = "https://x.ai/bot/3PfrUkn-FSAQHLWGd2S5X";
@@ -33,7 +33,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const access = admin ? "granted" : await courseAccess(member.id).catch(() => "unavailable" as const);
   if (access === "inactive") notFound();
   const resume = access === "granted" && !admin
-    ? await readTeamProgress(member.id).then(rows => rows[0]).catch(() => null) : null;
+    ? await readSetupProgress(member.id).then(rows => rows[0]).catch(() => null) : null;
   const lessons = access === "granted"
     ? await library().then(data => data.lessons.filter(item => admin || item.ready)).catch(() => null)
     : [];
@@ -51,13 +51,14 @@ export default async function CoursePage({ params, searchParams }: Props) {
               <h2 className={styles.panelTitle}>{admin ? "Prévia do administrador" : "Seu acesso está liberado"}</h2>
               <div className={lesson.setup}>
                 <div>
-                  <p>Capítulo 2 · Três módulos com leituras e exercícios. Seu progresso fica salvo na sua conta.</p>
+                  <p>Capítulo 2 · Instale, configure e teste o Grok Bot. Seu progresso fica salvo na sua conta.</p>
                 </div>
                 <div className={lesson.files}>
                   <a href={educationTracks.implementacao.href + "?modulo=equipe" + (resume ? "" : "#modulo")} data-ap-button="primary">
                     {resume ? "Continuar no módulo " + resume.module : "Começar curso"}
                   </a>
                   <Link href={implementationChapterHref(2)} prefetch={false} data-ap-button="secondary">Ver os 3 módulos</Link>
+                  <a href={educationTracks.implementacao.href + "?caderno=equipe#modulo"} data-ap-button="secondary">Materiais da compra</a>
                 </div>
               </div>
               <div className={lesson.setup}>

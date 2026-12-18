@@ -2,25 +2,31 @@
 
 A trilha usa a tabela de progresso 0035. A compra avulsa usa também a tabela de compras 0033 e as configurações de [produtos avulsos](produtos-avulsos.md). A presença do conteúdo na trilha por si só não abre as vendas.
 
-## Curso guiado e apresentação Out of Office
+## Configuração do Grok Bot em nove passos
 
 O [capítulo 2](/membros/trilha/implementacao?capitulo=2) abre **Crie sua equipe de funcionários IA** no primeiro módulo ou no último que o aluno estudou. Os endereços com `?modulo=equipe` e `?material=equipe` também retomam o curso. Acrescentar `-1`, `-2` ou `-3` abre o módulo indicado. O índice da trilha resume o progresso de quem já começou.
 
-Cada módulo propõe uma tarefa, reúne os slides correspondentes e oferece **Ir para a prática**. O aluno pode ampliar os slides da aula e usar a barra inferior para navegar. Os números abaixo correspondem à apresentação completa.
+Cada módulo tem três passos. Os botões de instalação e do Big Boss abrem em outra aba. Cabe ao aluno revisar o pedido na ferramenta antes de executar qualquer ação.
 
-1. **Conceitos** compara chat, programação e agentes nos slides 6 a 14, 4 e 5 e 15 a 19. A simulação permite experimentar a triagem de e-mails e a escolha de assentos.
-2. **Configuração** reúne os oito passos dos slides 32 e 33. O botão **Abrir Big Boss** fica no passo 2. A triagem de três mensagens tem um exemplo, uma lista de verificação e acesso às 40 práticas.
-3. **Agentes** usa os slides 20 a 31. Os atalhos de roteiro, check-in e despesas abrem o exemplo correspondente entre os 27 agentes.
+1. **Instalação** orienta a baixar o Grok Bot, verificar o acesso da conta e abrir o Big Boss.
+2. **Configuração** propõe uma tarefa, a criação do agente e a revisão das permissões. Há instruções para copiar e preencher.
+3. **Validação** pede um teste com dados fictícios, uma nova tentativa com um dado ausente e a confirmação de que o agente manteve a configuração.
 
-A apresentação inteira inclui capa, cronograma, abertura, encerramento e referências, além dos 30 slides usados no curso. **Voltar ao curso** retoma o módulo do aluno.
+**[Leitura contínua](/membros/trilha/implementacao?capitulo=2&modo=leitura#modulo)** reúne os nove passos. **[Apresentar tudo](/membros/trilha/implementacao?capitulo=2&modo=slides#modulo)** mostra um por vez. O modo de apresentação aceita as setas, Page Up, Page Down, Home, End e F para tela cheia. Esses modos não alteram o progresso do aluno.
+
+Cada marcação na aula confirma um passo. Para concluir o setup, o aluno confirma os nove. O servidor salva o passo atual, três confirmações e a data da interação por módulo na chave `exercises.setup` de `member_team_progress`. Um relógio independente protege as marcações contra respostas antigas. O servidor não armazena aqui os dados que o aluno preenche no Grok. O conteúdo do curso fica em `setup-program.ts` no servidor e só é entregue após a validação de acesso.
+
+## Apresentação separada do evento Out of Office
+
+O [visor do apresentador](/membros/trilha/implementacao?capitulo=2&modo=evento#modulo) conserva o material original de 18/12 e exige autorização. A aula de setup não carrega esse documento.
 
 O arquivo 3 original permanece íntegro. O visor usa o mesmo HTML, as animações, fontes e imagens, e acrescenta controles de apresentação. SHA-256 `2f309c99d6e2c2355d0a6171239351fddf75e925d74e6795be16911b4715509d`. O documento fica fora de `public/`. A rota `/api/membros/trilha/equipe/apresentacao?exibir=1` verifica o acesso, desabilita o cache e isola o documento por CSP e sandbox, sem acesso à conta do membro. O endereço anterior sem o parâmetro mantém a resposta em texto para abas antigas.
 
 A conclusão da apresentação usa a chave `presentation` de `exercises` no registro 1, com relógio independente. Abrir ou concluir a apresentação preserva a ordem de retomada e a conclusão dos três módulos. O visor não salva o slide atual.
 
-## Leitura ampliada e modo de slides
+### Controles do evento
 
-**[Leitura contínua](/membros/trilha/implementacao?capitulo=2&modo=leitura#modulo)** e **[Apresentar tudo](/membros/trilha/implementacao?capitulo=2&modo=slides#modulo)** abrem o evento pela capa. Na leitura, **Apresentar slides** seleciona o conteúdo visível e solicita tela cheia. Na apresentação, **Leitura** volta ao mesmo trecho.
+O evento abre na capa. Na leitura, **Apresentar slides** seleciona o trecho visível e solicita tela cheia. **Leitura** volta ao mesmo trecho.
 
 - **S** alterna a leitura e os slides. **F** alterna a tela cheia.
 - As setas, Page Up e Page Down controlam a sequência. Home leva à capa e End abre as referências. No celular, deslize na horizontal para mudar de slide.
@@ -37,15 +43,15 @@ Até 23h59 de 18/12/2026, no horário de Brasília, o convite em `/sala/[convite
 
 O servidor valida o resumo SHA-256 do convite e a hora de encerramento a cada abertura. Convites incorretos recebem 404 e o convite vencido recebe 410. A partir da meia-noite o servidor também deixa de enviar o código aos membros. Quem já tiver o documento carregado ou salvo poderá continuar lendo a cópia. Os exercícios e demais páginas conservam a autorização normal da trilha.
 
-## Práticas e materiais dos módulos
+## Cadernos da compra avulsa
 
-O membro com assinatura anual ativa e o administrador seguem a autorização da trilha. Na versão de teste da compra avulsa, a sala abre os três módulos do capítulo 2 e os arquivos marcados como prontos para o comprador. “Começar curso” leva ao curso guiado e “Meu curso” volta à sala. O índice de Educação e o de Implementação abrem diretamente o capítulo para esses compradores. Os demais capítulos e recursos anuais conservam as próprias regras de acesso. A leitura, as práticas e a conclusão funcionam sem gravações, sem um plano do Grok e sem carregar conteúdo do Cursor. O uso das ferramentas externas depende do provedor e das permissões do aluno.
+O botão **Materiais da compra** na sala privada abre os cadernos anteriores. Eles mantêm o acesso de compradores, assinantes autorizados e administradores às práticas e aos agentes previstos na oferta. Os cadernos têm navegação e progresso próprios, fora do curso guiado, da leitura e dos slides de setup. “Começar curso” leva ao curso guiado e “Meu curso” volta à sala. O índice de Educação e o de Implementação abrem diretamente o capítulo para esses compradores. Os demais capítulos e recursos anuais conservam as próprias regras de acesso. A leitura, as práticas e a conclusão funcionam sem gravações, sem um plano do Grok e sem carregar conteúdo do Cursor. O uso das ferramentas externas depende do provedor e das permissões do aluno.
 
 | Endereço após `/membros/trilha/implementacao` | Conteúdo |
 | --- | --- |
-| `?material=equipe-1#modulo` | Chat, criação de software, agentes, componentes, ciclo, congresso, 13 marcos históricos, dois modelos de equipe, oito meses de dados, limites, sete recomendações e 18 referências. |
-| `?material=equipe-2#modulo` | 17 práticas básicas, 15 intermediárias e 8 avançadas. Os 39 horários abrem o tutorial de referência no trecho indicado. B2 não tem minuto na fonte. Cinco gerentes e seus especialistas, cinco links de apoio e acesso ao Big Boss. |
-| `?material=equipe-3#modulo` | 27 agentes distribuídos em seis áreas e cinco conectores para criação de conteúdo. Cada função inclui uma simulação com dados fictícios, ferramentas, frequência ou evento, entrega e limites. |
+| `?caderno=equipe-1#modulo` | Chat, criação de software, agentes, componentes, ciclo, congresso, 13 marcos históricos, dois modelos de equipe, oito meses de dados, limites, sete recomendações e 18 referências. |
+| `?caderno=equipe-2#modulo` | 17 práticas básicas, 15 intermediárias e 8 avançadas. Os 39 horários abrem o tutorial de referência no trecho indicado. B2 não tem minuto na fonte. Cinco gerentes e seus especialistas, cinco links de apoio e acesso ao Big Boss. |
+| `?caderno=equipe-3#modulo` | 27 agentes distribuídos em seis áreas e cinco conectores para criação de conteúdo. Cada função inclui uma simulação com dados fictícios, ferramentas, frequência ou evento, entrega e limites. |
 
 O servidor registra a posição de leitura, o avanço e a conclusão por conta e módulo em `member_team_progress` após a migração 0035. O direito é conferido em cada nova gravação. Uma compra avulsa estornada deixa de autorizar a leitura e a gravação, sem apagar o progresso. O curso não envia prompts ao Grok nem aciona serviços de terceiros. A pessoa escolhe o que copiar e quando abrir os links.
 

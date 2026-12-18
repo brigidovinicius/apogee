@@ -31,7 +31,16 @@ const moduleProgress = z.object({
   exercises: z.record(z.string(), z.string()),
 }).strict().refine(data => exercise[data.module - 1]?.safeParse(data.exercises).success);
 
-const progress = z.union([moduleProgress, z.object({
+const setupProgress = z.object({
+  module: z.number().int().min(1).max(3),
+  setup: z.object({
+    step: z.number().int().min(0).max(2),
+    checks: z.array(z.boolean()).length(3),
+  }).strict(),
+  touched: z.number().int().positive(),
+}).strict();
+
+const progress = z.union([moduleProgress, setupProgress, z.object({
   presentation: z.object({
     position: z.number().int().min(0).max(1000),
     completed: z.boolean(),

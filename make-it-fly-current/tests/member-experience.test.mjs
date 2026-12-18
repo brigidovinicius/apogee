@@ -7,7 +7,7 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 const Link = ({ children, prefetch, ...props }) => { void prefetch; return React.createElement("a", props, children); };
 const member = { id: "synthetic-member", name: "Pessoa Revisora", username: "revisora", role: "member", image: null };
 const uiMocks = {
-  "@/lib/deliverables/team-progress-store": { readTeamProgress: async () => [], readPresentationProgress: async () => ({ position: 0, completed: false }) },
+  "@/lib/deliverables/team-progress-store": { readSetupProgress: async () => [], readTeamProgress: async () => [], readPresentationProgress: async () => ({ position: 0, completed: false }) },
   "@/lib/courses/library": { library: async () => ({ lessons: [] }) },
   "next/link": { __esModule: true, default: Link },
   "@/components/members/member-bar": { MemberBar: () => null },
@@ -30,7 +30,7 @@ const education = "/membros/trilha";
 const learning = education + "/aprendizagem";
 const implementation = education + "/implementacao";
 const implementationProps = (modulo, capitulo, material) => ({ searchParams: Promise.resolve({ modulo, capitulo, material }) });
-const supplementProps = material => implementationProps(undefined, undefined, material);
+const workbookProps = caderno => ({ searchParams: Promise.resolve({ caderno }) });
 
 test("saved education fragments point only to their canonical track", () => {
   const { legacyTrackDestination } = opportunityLoader()("lib/deliverables/education-tracks.ts");
@@ -108,7 +108,7 @@ test("admin preview opens all chapters from the index and retains progress", asy
     assert.ok(published.includes('href="' + implementation + '?capitulo=' + number + '"'));
     assert.ok(published.includes("Capítulo " + number + "</span> " + title));
     const body = number === "2"
-      ? renderToStaticMarkup(await ImplementationPage({ searchParams: Promise.resolve({ capitulo: "2", modo: "leitura" }) }))
+      ? renderToStaticMarkup(await ImplementationPage({ searchParams: Promise.resolve({ capitulo: "2", modo: "evento" }) }))
       : await chapterView(number);
     assert.equal((body.match(/<article/g) ?? []).length, 1);
     assert.equal((body.match(/<ol/g) ?? []).length, number === "2" ? 0 : 1);
@@ -131,16 +131,16 @@ test("admin preview opens all chapters from the index and retains progress", asy
   assert.match(team, /Concluir apresentação/);
   assert.match(team, /Voltar ao curso/);
   const guided = await chapterView("2");
-  assert.match(guided, /#aula-1/);
+  assert.match(guided, /Instale o Grok Bot/);
   assert.match(guided, /Módulos do curso/);
   assert.match(guided, /Apresentar tudo/);
-  assert.match(guided, /id="simulacao"/);
+  assert.doesNotMatch(guided, /id="simulacao"|iframe|Casos de uso|caderno=|viagem|Out of Office/);
   assert.doesNotMatch(guided, /allow-same-origin|srcDoc=|PRIVATE_/);
   assert.doesNotMatch(team, /allow-same-origin|Módulo [123]|Abrir módulo|Copiar prompt|base64,|srcDoc=|PRIVATE_/);
   for (const id of ["equipe", "equipe-1", "equipe-2", "equipe-3"]) {
     const lesson = renderToStaticMarkup(await ImplementationPage(implementationProps(id)));
-    assert.ok(lesson.includes("#aula-" + (id.split("-")[1] ?? "1")));
-    assert.match(lesson, /Concluir módulo/);
+    assert.ok(lesson.includes("Módulo " + (id.split("-")[1] ?? "1") + " de 3"));
+    assert.match(lesson, /Progresso do setup/);
   }
   assert.match(invoice, /<h2>Capítulo 3 · Gerar NF com IA<\/h2>/);
   assert.doesNotMatch(team + invoice, /primeiro-deploy|Atividade concluída|Revisar o guia|<form/);
@@ -205,7 +205,7 @@ test("admin preview checks for a published invoice before opening or redirecting
   for (const team of ["equipe-1", "equipe-2", "equipe-3"]) {
     const html = await view(team);
     assert.doesNotMatch(html, /Conteúdo pendente|nota-fiscal|Acessar aula/);
-    assert.match(html, /Concluir módulo/);
+    assert.match(html, /Progresso do setup/);
   }
   allowed = false;
   for (const id of [undefined, "nota-fiscal", "equipe-1", "equipe-2", "equipe-3"]) {
@@ -294,10 +294,10 @@ test("the track and direct guide URL check annual rights before fetching activit
   await assert.rejects(guidePage(), { message: "REDIRECT " + implementation + "?capitulo=1" });
   const team = await view(undefined, "2");
   for (const moduleId of ["equipe-1", "equipe-2", "equipe-3"]) {
-    assert.doesNotMatch(team, /modulo=equipe-/);
+    assert.doesNotMatch(team, /caderno=|simulacao|Out of Office/);
     const html = await view(moduleId);
-    assert.match(html, /Out of Office/);
-    assert.match(html, /Concluir módulo/);
+    assert.match(html, /Módulos do curso/);
+    assert.match(html, /Progresso do setup/);
     assert.doesNotMatch(html, /PRIVATE_|data-locked-preview|prévia administrativa/i);
   }
   paid = false;
@@ -436,7 +436,7 @@ test("the account menu exposes logout and never offers administration to ordinar
   assert.match(render({ ...member, role: "admin" }), /href="\/admin"/);
 });
 
-test("Grok Bot covers the full written program independently of access to video", async () => {
+test("Private workbooks preserve the earlier written program independently of access to video", async () => {
   let allowed = false, reads = 0, offline = true;
   const recording = { id: "one", ready: true, module: 2, track: true, position: 1, title: "Exemplo autorizado",
     video: { id: "movie" }, captions: { id: "caption" }, materials: [{ id: "attachment", name: "guia.txt" }] };
@@ -451,7 +451,7 @@ test("Grok Bot covers the full written program independently of access to video"
     } },
   });
   const page = load("app/membros/trilha/implementacao/page.tsx").default;
-  const view = async index => renderToStaticMarkup(await page(supplementProps("equipe-" + index)));
+  const view = async index => renderToStaticMarkup(await page(workbookProps("equipe-" + index)));
   for (const i of [1,2,3]) assert.doesNotMatch(await view(i), /Grok Bot|grok\.com\/bot\/download|Copiar prompt|PRIVATE_/);
   assert.equal(reads, 0);
   allowed = true;
@@ -461,9 +461,8 @@ test("Grok Bot covers the full written program independently of access to video"
   assert.match(first, /<details><summary>Outro exemplo · inscrição em um congresso<\/summary>/);
   assert.doesNotMatch(first, /saturn-v|Congresso Espacial/);
   const intro = first.match(/<header[^>]*data-reading="0"[^>]*>(.*?)<\/header>/)?.[1];
-  assert.match(intro, /O que você pode delegar.*Ir para a prática/);
+  assert.match(intro, /Aprenda a delegar com o Grok Bot/);
   assert.ok(first.includes('href="https://grok.com/bot/download" target="_blank" rel="noopener noreferrer"'));
-  assert.ok(first.indexOf('#aula-1') < first.indexOf('id="simulacao"'));
   assert.equal(first.match(/Baixar Grok Bot/g).length, 1);
   assert.match(first, /id="simulacao"/);
   assert.match(first, /Preparar rascunho/);
@@ -481,20 +480,11 @@ test("Grok Bot covers the full written program independently of access to video"
   assert.equal(second.match(/type="checkbox"/g).length, 3);
   const third = await view(3);
   assert.doesNotMatch(second + third, /Baixar Grok Bot|grok\.com\/bot\/download/);
-  for (const [i, html] of [first, second, third].entries()) {
-    assert.ok(html.includes("#aula-" + (i + 1)));
-    assert.ok(html.includes('Capítulo 2 · Crie sua equipe de funcionários IA'));
-    assert.match(html, /Ir para a prática.*Antes de concluir/s);
-    assert.match(html, /capitulo=2&amp;modo=slides#modulo/);
-    assert.doesNotMatch(html, /allow-same-origin|srcDoc=/);
+  for (const html of [first, second, third]) {
+    assert.match(html, /Materiais da compra/);
+    assert.match(html, /caderno=equipe-/);
+    assert.doesNotMatch(html, /<iframe|allow-same-origin|srcDoc=/);
   }
-  assert.match(third, /Exemplos da viagem.*Roteiro de viagem.*Check-in.*Despesas e recibos/);
-  const titles = [first, second, third].map(html => html.match(/<header[^>]*data-reading="0".*?<h3>(.*?)<[/]h3>/)?.[1]);
-  assert.deepEqual(titles, [
-    "O que você pode delegar?",
-    "Configure seu primeiro agente",
-    "Qual tarefa você quer delegar?",
-  ]);
   assert.equal(third.match(/<section id="area-/g).length, 6);
   assert.match(third, /aria-label="Buscar agentes"/);
   assert.match(third, /aria-label="Filtrar por área"/);
@@ -545,6 +535,10 @@ test("Equipe IA resumes only the signed-in member's course and respects direct l
       assert.equal(id, member.id);
       reads++;
       return { position: 370, completed: false };
+    }, readSetupProgress: async id => {
+      assert.equal(id, member.id);
+      reads++;
+      return [{ module: 2, setup: { step: 1, checks: [true, false, false] } }];
     }, readTeamProgress: async id => {
       assert.equal(id, member.id);
       reads++;
@@ -559,20 +553,29 @@ test("Equipe IA resumes only the signed-in member's course and respects direct l
   const viewChapter = async number => renderToStaticMarkup(await page(implementationProps(undefined, number)));
   const index = await view();
   assert.doesNotMatch(index, /Continuar no módulo|B3|equipe-1|equipe-2|equipe-3|<ol/);
-  assert.match(index, /Módulo 2 de 3 · 50% do curso/);
+  assert.match(index, /Módulo 2 de 3 · 1 de 9 passos concluídos/);
   assert.ok(index.includes('href="' + implementation + '?capitulo=2"'));
   const study = await viewChapter("2");
-  assert.match(study, /#aula-2/);
-  assert.match(study, /value="B3" selected/);
-  const chapter = renderToStaticMarkup(await page({ searchParams: Promise.resolve({ capitulo: "2", modo: "leitura" }) }));
-  assert.doesNotMatch(chapter, /37% da apresentação/);
-  assert.ok(chapter.includes('src="/api/membros/trilha/equipe/apresentacao?exibir=1&amp;modo=leitura"'));
-  assert.match(chapter, /Apresentar slides/);
-  const slides = renderToStaticMarkup(await page({ searchParams: Promise.resolve({ capitulo: "2", modo: "slides" }) }));
-  assert.ok(slides.includes('src="/api/membros/trilha/equipe/apresentacao?exibir=1&amp;modo=slides"'));
+  assert.match(study, /<h3>Configure um agente/);
+  assert.match(study, /1 de 9 passos concluídos/);
+  const show = async modo => renderToStaticMarkup(await page({ searchParams: Promise.resolve({ capitulo: "2", modo }) }));
+  const reading = await show("leitura");
+  assert.equal(reading.match(/<h3>/g).length, 9);
+  assert.match(reading, /Instale o Grok Bot.*Abra o Big Boss.*Configure um agente.*Salve e repita o teste/s);
+  assert.match(reading, /Copiar instruções/);
+  assert.match(reading, /https:\/\/x\.ai\/bot\/3PfrUkn-FSAQHLWGd2S5X/);
+  const slides = await show("slides");
+  assert.equal(slides.match(/<option /g).length, 9);
   assert.match(slides, /Leitura contínua/);
-  assert.doesNotMatch(chapter, /50% do curso|B3|<ol|Abrir módulo/);
-  const material = async id => renderToStaticMarkup(await page(supplementProps(id)));
+  assert.match(slides, /Tela cheia/);
+  for (const html of [study, reading, slides, await view("equipe-1"), await view("equipe-3"),
+    renderToStaticMarkup(await page(implementationProps(undefined, undefined, "equipe-3")))]) {
+    assert.doesNotMatch(html, /<iframe|Out of Office|check-in|viagem|casos de uso|simulacao|agentes em números|40 práticas|27 agentes|B3|caderno=/i);
+  }
+  const event = await show("evento");
+  assert.ok(event.includes('src="/api/membros/trilha/equipe/apresentacao?exibir=1&amp;modo=leitura"'));
+  assert.match(event, /Apresentar slides/);
+  const material = async id => renderToStaticMarkup(await page(workbookProps(id)));
   const resumed = await material("equipe");
   assert.match(resumed, /Configure seu/);
   assert.match(resumed, /50% do curso/);
@@ -590,26 +593,26 @@ test("Equipe IA resumes only the signed-in member's course and respects direct l
   for (const html of [await viewChapter("1"), await viewChapter("3"), await view("nota-fiscal")]) {
     assert.deepEqual(progressValues(html), []);
   }
-  assert.equal(reads, 7);
+  assert.equal(reads, 9);
   allowed = false;
   for (const html of [await view(), await viewChapter("2"), await view("equipe")]) {
     assert.doesNotMatch(html, /Continuar de onde parou|modulo=equipe|Continuar no módulo|Configure seu|<progress|% do curso|B3/);
   }
-  assert.equal(reads, 7);
+  assert.equal(reads, 9);
 });
 
 test("an unavailable progress store does not turn an existing course into a new one", async () => {
   const load = opportunityLoader({ ...uiMocks,
     "@/lib/deliverables/first-deploy-activity": { firstDeployActivity: async () => ({ member, access: { allowed: true } }) },
     "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
-    "@/lib/deliverables/team-progress-store": { readTeamProgress: async () => { throw Error("private DB error"); }, readPresentationProgress: async () => { throw Error("private DB error"); } },
+    "@/lib/deliverables/team-progress-store": { readSetupProgress: async () => { throw Error("private DB error"); }, readTeamProgress: async () => { throw Error("private DB error"); }, readPresentationProgress: async () => { throw Error("private DB error"); } },
   });
   const page = load("app/membros/trilha/implementacao/page.tsx").default;
   for (const chapter of [undefined, "2"]) {
     const body = renderToStaticMarkup(await page(implementationProps(undefined, chapter)));
     if (chapter) assert.match(body, /Sem sincronização/);
     assert.doesNotMatch(body, /<progress|0% do curso|Começar curso|Continuar de onde parou|private DB error/);
-    if (chapter) assert.match(body, /Out of Office/);
+    if (chapter) assert.match(body, /Instale o Grok Bot/);
   }
 });
 
@@ -642,17 +645,16 @@ test("a compra de Equipe IA abre só o capítulo 2 e usa os arquivos do comprado
   await assert.rejects(view(), { message: "REDIRECT " + implementation + "?capitulo=2" });
   await assert.rejects(load("app/membros/trilha/page.tsx").default(), { message: "REDIRECT " + implementation + "?capitulo=2" });
   const chapter = await view(undefined, "2");
-  assert.match(chapter, /Out of Office/);
+  assert.match(chapter, /Instale o Grok Bot/);
   assert.doesNotMatch(chapter, /capitulo=[13]|Todos os capítulos|Prévia administrativa/);
   for (const id of ["equipe", "equipe-1", "equipe-2", "equipe-3"]) {
     const html = await view(id);
-    assert.match(html, /Abrir Big Boss/);
+    if (id === "equipe-2") assert.match(html, /Abrir Big Boss/);
     assert.doesNotMatch(html, /PRIVATE_DRAFT|trilha=1/);
-    assert.match(html, /Out of Office/);
-    assert.match(html, /Concluir módulo/);
-    if (id === "equipe-2") assert.match(html, /Exemplo do curso/);
-    else assert.doesNotMatch(html, /Exemplo do curso/);
-    const material = renderToStaticMarkup(await page(supplementProps(id)));
+    assert.match(html, /Módulos do curso/);
+    assert.match(html, /Progresso do setup/);
+    assert.doesNotMatch(html, /Exemplo do curso|viagem|caderno=/);
+    const material = renderToStaticMarkup(await page(workbookProps(id)));
     assert.doesNotMatch(material, /PRIVATE_DRAFT|trilha=1/);
     if (id === "equipe-2") assert.match(material, /Exemplo do curso/);
     else assert.doesNotMatch(material, /Exemplo do curso/);
@@ -662,7 +664,7 @@ test("a compra de Equipe IA abre só o capítulo 2 e usa os arquivos do comprado
   }
   for (state of ["verify", "missing", "inactive"]) {
     assert.doesNotMatch(await view("equipe-2"), /Abrir Big Boss|Exemplo do curso|Praticar aqui|<iframe/);
-    assert.doesNotMatch(renderToStaticMarkup(await page(supplementProps("equipe-2"))), /Abrir Big Boss|Exemplo do curso|Praticar aqui/);
+    assert.doesNotMatch(renderToStaticMarkup(await page(workbookProps("equipe-2"))), /Abrir Big Boss|Exemplo do curso|Praticar aqui/);
     assert.match(await view(undefined, "2"), /data-locked-preview="trilha"/);
   }
 });

@@ -7,7 +7,7 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 import { migrateCommunityAccess } from "../scripts/community-access-migrate.mjs";
 
 const origin = "https://members.example.test";
-let db, sql, session, post, read, readPresentation, claim, limited = false;
+let db, sql, session, post, read, readSetup, readPresentation, claim, limited = false;
 before(async () => {
   process.env.STRIPE_MODE = "test";
   db = await nativeCommunityDatabase();
@@ -34,6 +34,7 @@ before(async () => {
   post = load("app/api/membros/trilha/equipe/route.ts").POST;
   claim = load("lib/billing/course-store.ts").courseAccess;
   read = load("lib/deliverables/team-progress-store.ts").readTeamProgress;
+  readSetup = load("lib/deliverables/team-progress-store.ts").readSetupProgress;
   readPresentation = load("lib/deliverables/team-progress-store.ts").readPresentationProgress;
 });
 after(async () => { await db?.close(); });
@@ -123,5 +124,29 @@ test("o marcador da apresentação não altera os módulos, bloqueia estornos e 
   for (session of ["blocked", "paid", "free"]) {
     assert.equal(await save(200, false, 13), 403);
     assert.deepEqual(await readPresentation(session), { position: 0, completed: false });
+  }
+});
+
+test("setup saves only step and checks, independently from workbook, event, and other accounts", async () => {
+  const save = async (module, step, checks, touched) => (await post(new Request(origin + "/api/membros/trilha/equipe", {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Apogee-Member": session, origin },
+    body: JSON.stringify({ module, setup: { step, checks }, touched }),
+  }))).status;
+  session = "admin";
+  const before = [...await read(session)], event = await readPresentation(session);
+  const checks = [true, true, false];
+  assert.equal(await save(1, 3, checks, 14), 400);
+  assert.equal(await save(1, 2, [true], 15), 400);
+  assert.equal(await save(1, 2, ["yes", false, false], 15), 400);
+  assert.equal(await save(1, 2, checks, 16), 204);
+  assert.equal(await save(1, 0, [false, false, false], 14), 204);
+  assert.equal(await save(2, 0, checks, 20), 204);
+  assert.deepEqual((await readSetup(session)).map(r => r.module).join(","), "2,1");
+  assert.deepEqual((await readSetup(session))[1].setup, { step: 2, checks });
+  assert.deepEqual([...await read(session)], before);
+  assert.deepEqual(await readPresentation(session), event);
+  for (session of ["blocked", "paid", "free"]) {
+    assert.equal(await save(2, 1, checks, 19), 403);
+    assert.equal((await readSetup(session)).length, 0);
   }
 });
