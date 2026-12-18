@@ -101,7 +101,7 @@ test("admin preview opens all chapters from the index and retains progress", asy
   assert.match(published, /Atividade concluída/);
   assert.equal(published.match(/Prévia administrativa/g)?.length, 2);
   assert.doesNotMatch(published, /<article|<ol|Módulo|Conteúdo pendente|primeiro-deploy|nota-fiscal|equipe-1|Revisar o guia|Do primeiro prompt/);
-  const titles = ["Iniciar Projeto com IA", "Crie sua equipe de funcionários IA", "Gerar NF com IA"];
+  const titles = ["Iniciar Projeto com IA", "Conteúdo Out of Office", "Gerar NF com IA"];
   const views = [];
   for (const [i, title] of titles.entries()) {
     const number = String(i + 1);
@@ -122,7 +122,7 @@ test("admin preview opens all chapters from the index and retains progress", asy
   }
   const [project, team, invoice] = views;
   assert.match(project, /<h2[^>]*>Capítulo 1 · Iniciar Projeto com IA<\/h2>/);
-  assert.match(team, /<h2>Capítulo 2 · Crie sua equipe de funcionários IA<\/h2>/);
+  assert.match(team, /<h2>Capítulo 2 · Conteúdo Out of Office<\/h2>/);
   assert.equal(team.match(/<iframe/g).length, 1);
   assert.match(team, /Out of Office · The Agent Era/);
   assert.match(team, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);

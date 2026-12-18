@@ -17,6 +17,8 @@ export const educationTracks = {
 
 export type EducationTrack = keyof typeof educationTracks;
 
+export const outOfOfficeChapterTitle = "Conteúdo Out of Office";
+
 export function implementationChapterHref(number: number) {
   return educationTracks.implementacao.href + "?capitulo=" + number;
 }

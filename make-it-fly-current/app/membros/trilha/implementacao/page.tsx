@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight, CircleCheck, LockKeyhole } from "lucide-react";
 import { LockedMemberArea } from "@/components/members/locked-member-area";
 import { MemberWorkspace } from "@/components/members/member-workspace";
-import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
+import { educationTracks, implementationChapterHref, outOfOfficeChapterTitle } from "@/lib/deliverables/education-tracks";
 import { canOpenChapter, chapterReleased } from "@/lib/deliverables/implementation-access";
 import { standaloneTeamBuyer } from "@/lib/deliverables/team-buyer";
 import { COURSE_PATH } from "@/lib/billing/course-store";
@@ -60,7 +60,7 @@ type AdditionalChapter = {
 const additionalChapters: AdditionalChapter[] = [
   {
     number: 2,
-    title: "Crie sua equipe de funcionários IA",
+    title: outOfOfficeChapterTitle,
     modules,
   },
   {
@@ -258,7 +258,7 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
         <article className={styles.empty}>
           <h2>Capítulo {requested.number} · {requested.title}</h2>
           <p>Este capítulo está em preparação. Você já pode acessar os três módulos de Equipe IA.</p>
-          <Link href={implementationChapterHref(2)} data-ap-button="primary">Abrir Equipe IA</Link>
+          <Link href={implementationChapterHref(2)} data-ap-button="primary">Abrir capítulo 2</Link>
         </article>
       ) : teamIndex >= 0 ? (
         <TeamCourse buyer={!!buyer} serverTime={serverTime} records={records} index={teamIndex} memberId={member.id} videos={videos} />

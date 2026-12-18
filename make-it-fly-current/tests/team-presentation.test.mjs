@@ -100,6 +100,10 @@ test("event access is limited to the invitation and expires without creating a m
     assert.equal(result.headers.get("Set-Cookie"), null);
     const html = await result.text();
     assert.equal(html.includes("A corrida dos agentes"), status === 200);
-    assert.ok(!html.includes("Materiais complementares") && !html.includes("/api/membros/"));
+    assert.equal(result.headers.get("Referrer-Policy"), "no-referrer");
+    assert.doesNotMatch(html, /Materiais complementares|Fundamentos de IA|<iframe/i);
+    for (const path of ["/membros/", "/api/membros/", "/api/members/", "/admin/", "/trilha/"]) {
+      assert.equal(html.includes(path), false, path);
+    }
   }
 });

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Maximize, Presentation as SlideIcon, BookOpen } from "lucide-react";
+import { outOfOfficeChapterTitle } from "@/lib/deliverables/education-tracks";
 import type { PresentationProgress } from "@/lib/deliverables/team-progress";
 import styles from "./presentation.module.css";
 
@@ -84,7 +85,7 @@ export function Presentation({ memberId, initial, serverTime, children, startSli
   }
 
   return <article className={styles.reader} id="capitulo-2">
-    <h2>Capítulo 2 · Crie sua equipe de funcionários IA</h2>
+    <h2>Capítulo 2 · {outOfOfficeChapterTitle}</h2>
     <div id="modulo" className={styles.bar}>
       <span>{completed ? "Apresentação concluída" : "Out of Office"}</span>
       <div className={styles.actions}>
