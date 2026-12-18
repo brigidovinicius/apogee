@@ -4,6 +4,13 @@ import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
+function checkBigBoss(html) {
+  const url = "https://x.ai/bot/3PfrUkn-FSAQHLWGd2S5X";
+  assert.equal(html.split(url).length - 1, 1);
+  assert.ok(html.includes('href="' + url + '" target="_blank" rel="noopener noreferrer">Abrir Big Boss'));
+  assert.ok(!html.includes("event-entry"));
+}
+
 test("the presentation is private, matches the uploaded file and runs only in a sandbox", async () => {
   let user = null, active = false, purchase = "missing";
   const load = opportunityLoader({
@@ -61,6 +68,7 @@ test("the presentation is private, matches the uploaded file and runs only in a 
     assert.match(projected.headers.get("Cache-Control"), /private, no-store/);
     assert.doesNotMatch(projected.headers.get("Content-Security-Policy"), /allow-same-origin/);
     const player = await projected.text();
+    checkBigBoss(player);
     const assets = html => new Set([...html.matchAll(/data:[^;]{1,26};base64,[A-Za-z0-9+/=]+/g)].map(m =>
       createHash("sha256").update(m[0]).digest("hex")));
     assert.deepEqual(assets(player), assets(file));
@@ -113,6 +121,8 @@ test("event access needs a valid invitation and a signed-in account before expir
     assert.equal(result.headers.get("Set-Cookie"), null);
     const html = await result.text();
     assert.equal(html.includes("A corrida dos agentes"), status === 200);
+    if (status === 200) checkBigBoss(html);
+    else assert.ok(!html.includes("x.ai/bot/"));
     assert.equal(result.headers.get("Referrer-Policy"), "no-referrer");
     assert.doesNotMatch(html, /Materiais complementares|Fundamentos de IA|<iframe/i);
     for (const path of ["/membros/", "/api/membros/", "/api/members/", "/admin/", "/trilha/"]) {
