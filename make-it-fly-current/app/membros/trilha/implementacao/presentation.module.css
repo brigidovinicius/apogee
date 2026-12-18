@@ -1,0 +1,51 @@
+.reader {
+  container-type: inline-size;
+  margin-block: 1.5rem;
+  color: var(--ap-text);
+  font-family: var(--ap-font);
+  scroll-margin-block-start: 5rem;
+}
+.reader h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 3cqi, 1.65rem);
+  line-height: 1.2;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+  font-weight: 600;
+}
+.bar, .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ap-control-gap);
+}
+.bar { justify-content: space-between; margin-block: 1rem; }
+.bar span { font-size: .875rem; color: var(--ap-muted); }
+.screen {
+  display: grid;
+  position: relative;
+  block-size: clamp(30rem, 78svh, 68rem);
+  border-radius: var(--ap-card-radius);
+  overflow: hidden;
+  background: var(--ap-section);
+  isolation: isolate;
+}
+.screen iframe { width: 100%; height: 100%; position: absolute; inset: 0; border: 0; }
+.screen iframe[data-loading=true] { visibility: hidden; }
+.screen iframe:focus-visible { outline: var(--ap-focus-width) solid var(--ap-focus); outline-offset: calc(-1 * var(--ap-focus-width)); }
+.reader :is(a, button):focus-visible { outline: var(--ap-focus-width) solid var(--ap-focus); outline-offset: var(--ap-focus-offset); }
+.notice { place-self: center; text-align: center; padding: 1rem; }
+.notice button { margin-block-start: 1rem; }
+.screen:fullscreen { width: 100%; height: 100%; border-radius: 0; }
+@container (max-width: 38rem) {
+  .actions { width: 100%; }
+  .actions > :is(a, button) { flex-grow: 1; }
+}
+.screen[data-expanded=true] {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  block-size: 100dvh;
+  border-radius: 0;
+}
+.exit { position: absolute; inset: auto 1rem 1rem auto; }

@@ -2,23 +2,43 @@ import "server-only";
 import { getSql } from "@/lib/members/db";
 import { ownsCourse } from "@/lib/billing/course-store";
 import { communityAccess } from "@/lib/billing/community-store";
-import type { TeamRecord, TeamUpdate } from "./team-progress";
+import type { PresentationProgress, PresentationUpdate, TeamRecord, TeamUpdate } from "./team-progress";
 
 // Called only after the implementation track's access check. The first row is the resume target.
 export async function readTeamProgress(memberId: string) {
   return getSql()<TeamRecord[]>`
-    select module, position, reached, completed, exercises
-    from member_team_progress where user_id = ${memberId}
+    select module, position, reached, completed, exercises - 'presentation' as exercises
+    from member_team_progress where user_id = ${memberId} and touched_at > 0
     order by touched_at desc, module desc
   `;
 }
 
-export async function saveTeamProgress(memberId: string, update: TeamUpdate) {
+export async function readPresentationProgress(memberId: string): Promise<PresentationProgress> {
+  const [row] = await getSql()<{ bookmark: PresentationProgress | null }[]>`
+    select exercises -> 'presentation' as bookmark
+    from member_team_progress where user_id = ${memberId} and module = 1
+  `;
+  const bookmark = row?.bookmark;
+  return { position: bookmark?.position ?? 0, completed: bookmark?.completed ?? false };
+}
+
+export async function saveTeamProgress(memberId: string, update: TeamUpdate | PresentationUpdate) {
   return getSql().begin(async tx => {
     const [account] = await tx`select role from "user" where id = ${memberId} and blocked = false for share`;
     if (!account || (account.role !== "admin" &&
       !(await communityAccess(memberId, process.env.STRIPE_MODE !== "test", tx)).active &&
       !await ownsCourse(memberId, tx))) return false;
+    if ("presentation" in update) {
+      // Use a separate JSON key and clock. Never change the prior modules' resume order or completion.
+      const bookmark = { ...update.presentation, touched: update.touched };
+      await tx`
+        insert into member_team_progress as p (user_id, module, position, reached, exercises, touched_at)
+        values (${memberId}, 1, 0, 0, ${JSON.stringify({ presentation: bookmark })}::jsonb, 0)
+        on conflict (user_id, module) do update set exercises = p.exercises || excluded.exercises
+        where ${update.touched} > coalesce((p.exercises #>> '{presentation,touched}')::bigint, 0)
+      `;
+      return true;
+    }
     const { module, position, reached, completed, exercises, touched } = update;
     // Only explicit toggles change completion. A late keepalive must not rewind the bookmark.
     await tx`

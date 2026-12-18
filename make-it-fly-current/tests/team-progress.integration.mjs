@@ -7,7 +7,7 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 import { migrateCommunityAccess } from "../scripts/community-access-migrate.mjs";
 
 const origin = "https://members.example.test";
-let db, sql, session, post, read, claim, limited = false;
+let db, sql, session, post, read, readPresentation, claim, limited = false;
 before(async () => {
   process.env.STRIPE_MODE = "test";
   db = await nativeCommunityDatabase();
@@ -34,6 +34,7 @@ before(async () => {
   post = load("app/api/membros/trilha/equipe/route.ts").POST;
   claim = load("lib/billing/course-store.ts").courseAccess;
   read = load("lib/deliverables/team-progress-store.ts").readTeamProgress;
+  readPresentation = load("lib/deliverables/team-progress-store.ts").readPresentationProgress;
 });
 after(async () => { await db?.close(); });
 
@@ -100,4 +101,27 @@ test("a compra avulsa salva apenas depois do vínculo e deixa de gravar após es
   assert.equal(await send({ touched: 3, completed: true }), 403);
   assert.equal(await claim(session), "missing");
   assert.ok((await read(session)).every(row => !row.completed));
+});
+
+test("o marcador da apresentação não altera os módulos, bloqueia estornos e ignora gravações atrasadas", async () => {
+  const save = async (position, completed, touched) => (await post(new Request(origin + "/api/membros/trilha/equipe", {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Apogee-Member": session, origin },
+    body: JSON.stringify({ presentation: { position, completed }, touched }),
+  }))).status;
+  session = "admin";
+  const before = [...await read(session)];
+  assert.equal(await save(1001, true, 1), 400);
+  assert.equal(await save(714, false, 5), 204);
+  assert.deepEqual([...await read(session)], before);
+  assert.equal(await send({ touched: 8, exercises: { demo: "1:ready" } }), 204);
+  const after = [...await read(session)];
+  assert.deepEqual(await readPresentation(session), { position: 714, completed: false });
+  assert.equal(await save(982, true, 12), 204);
+  assert.equal(await save(123, false, 10), 204);
+  assert.deepEqual(await readPresentation(session), { position: 982, completed: true });
+  assert.deepEqual([...await read(session)], after);
+  for (session of ["blocked", "paid", "free"]) {
+    assert.equal(await save(200, false, 13), 403);
+    assert.deepEqual(await readPresentation(session), { position: 0, completed: false });
+  }
 });

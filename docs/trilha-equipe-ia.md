@@ -2,15 +2,23 @@
 
 A trilha usa a tabela de progresso 0035. A compra avulsa usa também a tabela de compras 0033 e as configurações de [produtos avulsos](produtos-avulsos.md). A presença do conteúdo na trilha por si só não abre as vendas.
 
-## O que o aluno encontra
+## Apresentação de 18/12/2026
 
-No [capítulo 2 da Trilha de Implementação](/membros/trilha/implementacao#capitulo-2), cada endereço antigo abre seu conteúdo em texto. O membro com assinatura anual ativa e o administrador seguem a autorização da trilha. Na versão de teste da compra avulsa, a sala abre os três módulos do capítulo 2 e os arquivos marcados como prontos para o comprador. “Começar curso” leva à primeira leitura e “Meu curso” volta à sala. O índice de Educação e o de Implementação abrem diretamente o capítulo para esses compradores. Os demais capítulos e recursos anuais conservam as próprias regras de acesso. A leitura, as práticas e a conclusão funcionam sem gravações, sem um plano do Grok e sem carregar conteúdo do Cursor. O uso das ferramentas externas depende do provedor e das permissões do aluno.
+O [capítulo 2](/membros/trilha/implementacao?capitulo=2) e os endereços antigos com `?modulo=equipe` ou `?modulo=equipe-1` a `?modulo=equipe-3` abrem a apresentação Out of Office. O botão **Materiais complementares** preserva o acesso dos alunos aos três cadernos e ao progresso anterior. Os demais capítulos, a sala do comprador, as comunicações, a oferta e o checkout conservam a versão anterior.
+
+O arquivo fica fora de `public/`, em `content/learning/out-of-office.html`. A rota `/api/membros/trilha/equipe/apresentacao` verifica o membro e o direito de acesso a cada abertura e devolve texto sem cache. Só o visor isolado interpreta esse texto como HTML. Não habilitar acesso à origem do site no iframe. O documento recebe apenas a posição de leitura e comunica a posição e a tecla Esc ao visor.
+
+O indicador do capítulo usa a posição de 0 a 1000 e a conclusão explícita. São gravados na chave `presentation` de `exercises` no registro 1, com relógio independente. O valor zero em `touched_at` identifica um registro criado só para a apresentação, até que o aluno use o primeiro caderno. A consulta dos cadernos exclui essa chave e os registros ainda sem atividade nos materiais. Não há migração. Em caso de reversão, preservar a tabela e o histórico.
+
+## Materiais complementares
+
+Na [área de materiais](/membros/trilha/implementacao?material=equipe), cada caderno abre seu conteúdo em texto. O membro com assinatura anual ativa e o administrador seguem a autorização da trilha. Na versão de teste da compra avulsa, a sala abre os três módulos do capítulo 2 e os arquivos marcados como prontos para o comprador. “Começar curso” leva à apresentação e “Meu curso” volta à sala. O índice de Educação e o de Implementação abrem diretamente o capítulo para esses compradores. Os demais capítulos e recursos anuais conservam as próprias regras de acesso. A leitura, as práticas e a conclusão funcionam sem gravações, sem um plano do Grok e sem carregar conteúdo do Cursor. O uso das ferramentas externas depende do provedor e das permissões do aluno.
 
 | Endereço após `/membros/trilha/implementacao` | Conteúdo |
 | --- | --- |
-| `?modulo=equipe-1#modulo` | Chat, criação de software, agentes, componentes, ciclo, congresso, 13 marcos históricos, dois modelos de equipe, oito meses de dados, limites, sete recomendações e 18 referências. |
-| `?modulo=equipe-2#modulo` | 17 práticas básicas, 15 intermediárias e 8 avançadas. Os 39 horários abrem o tutorial de referência no trecho indicado. B2 não tem minuto na fonte. Cinco gerentes e seus especialistas, cinco links de apoio e acesso ao Big Boss. |
-| `?modulo=equipe-3#modulo` | 27 agentes distribuídos em seis áreas e cinco conectores para criação de conteúdo. Cada função inclui uma simulação com dados fictícios, ferramentas, frequência ou evento, entrega e limites. |
+| `?material=equipe-1#modulo` | Chat, criação de software, agentes, componentes, ciclo, congresso, 13 marcos históricos, dois modelos de equipe, oito meses de dados, limites, sete recomendações e 18 referências. |
+| `?material=equipe-2#modulo` | 17 práticas básicas, 15 intermediárias e 8 avançadas. Os 39 horários abrem o tutorial de referência no trecho indicado. B2 não tem minuto na fonte. Cinco gerentes e seus especialistas, cinco links de apoio e acesso ao Big Boss. |
+| `?material=equipe-3#modulo` | 27 agentes distribuídos em seis áreas e cinco conectores para criação de conteúdo. Cada função inclui uma simulação com dados fictícios, ferramentas, frequência ou evento, entrega e limites. |
 
 O servidor registra a posição de leitura, o avanço e a conclusão por conta e módulo em `member_team_progress` após a migração 0035. O direito é conferido em cada nova gravação. Uma compra avulsa estornada deixa de autorizar a leitura e a gravação, sem apagar o progresso. O curso não envia prompts ao Grok nem aciona serviços de terceiros. A pessoa escolhe o que copiar e quando abrir os links.
 

@@ -49,11 +49,14 @@ const nextConfig: NextConfig = {
   // Gera um servidor Node enxuto para o container da VPS. Os assets públicos
   // são copiados pelo Dockerfile conforme a documentação de self-hosting.
   output: "standalone",
-  outputFileTracingIncludes: Object.fromEntries(guideRoutes.map(route => [route, [
-    "./content/learning/first-deploy.spacesheep.html",
-    "./app/fonts/inter-variable-latin.woff2",
-    "./app/fonts/instrument-serif-latin-400-normal.woff2",
-  ]])),
+  outputFileTracingIncludes: {
+    "/api/membros/trilha/equipe/apresentacao": ["./content/learning/out-of-office.html"],
+    ...Object.fromEntries(guideRoutes.map(route => [route, [
+      "./content/learning/first-deploy.spacesheep.html",
+      "./app/fonts/inter-variable-latin.woff2",
+      "./app/fonts/instrument-serif-latin-400-normal.woff2",
+    ]])),
+  },
   // The loopback preview runs next start from this checkout, not a container bundle.
   ...(process.env.APOGEE_LOCAL_PREVIEW === "1" ? { output: undefined, devIndicators: false } : {}),
   ...(process.env.APOGEE_FUNCTIONAL_REVIEW === "1" ? {

@@ -56,8 +56,9 @@ async function trackActivity() {
     assert.equal(index.match(/Em breve/g)?.length, 2);
     assert.doesNotMatch(index, /capitulo=[13]|Módulos do capítulo|Prévia administrativa/);
     assert.ok(index.includes(implementationPath + "?capitulo=2"));
-    const team = clean(await page(implementationPath + "?capitulo=2", /Módulos do capítulo 2/));
-    for (const n of [1, 2, 3]) assert.ok(team.includes("?modulo=equipe-" + n));
+    const team = clean(await page(implementationPath + "?capitulo=2", /Out of Office/));
+    assert.match(team, /Concluir apresentação/);
+    assert.doesNotMatch(team, /Abrir módulo|modulo=equipe-/);
     for (const query of ["?capitulo=1", "?capitulo=3", "?modulo=nota-fiscal"]) {
       const closed = await page(implementationPath + query, /Este capítulo está em preparação/);
       assert.doesNotMatch(closed, /<iframe|Acessar aula|Criar meu PRD|PRIVATE_INSTRUCTIONS/);

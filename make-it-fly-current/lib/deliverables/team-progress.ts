@@ -22,3 +22,7 @@ export function coursePercentage(records: TeamRecord[]) {
 export function initialModule(module: number): TeamRecord {
   return { module, position: 0, reached: 0, completed: false, exercises: {} };
 }
+
+// The single presentation has a bookmark independent of the original exercises.
+export type PresentationProgress = { position: number; completed: boolean };
+export type PresentationUpdate = { presentation: PresentationProgress; touched: number };

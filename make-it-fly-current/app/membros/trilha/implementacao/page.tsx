@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ArrowRight, CircleCheck, LockKeyhole, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, LockKeyhole } from "lucide-react";
 import { LockedMemberArea } from "@/components/members/locked-member-area";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
@@ -13,10 +13,9 @@ import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
 import { invoicePublished } from "@/lib/deliverables/invoice-package";
 import { library } from "@/lib/courses/library";
 import { inTeamTrack } from "@/lib/courses/catalog";
-import { readTeamProgress } from "@/lib/deliverables/team-progress-store";
-import { coursePercentage, modulePercentage, type TeamRecord } from "@/lib/deliverables/team-progress";
-import { CourseMeter, ModuleMeter } from "@/app/membros/trilha/implementacao/progress";
-import teamStyles from "./team.module.css";
+import { readPresentationProgress, readTeamProgress } from "@/lib/deliverables/team-progress-store";
+import type { PresentationProgress } from "@/lib/deliverables/team-progress";
+import { Presentation } from "./presentation";
 import { TeamCourse } from "./team";
 import { modules } from "./program";
 import { LegacyTrackLink } from "../legacy-track-link";
@@ -79,8 +78,7 @@ type ModuleRow = {
   target?: "_top";
 };
 
-function ModuleList({ chapter, items, records, completed = false }: {
-  records?: TeamRecord[];
+function ModuleList({ chapter, items, completed = false }: {
   chapter: number;
   items: ModuleRow[];
   completed?: boolean;
@@ -90,8 +88,7 @@ function ModuleList({ chapter, items, records, completed = false }: {
       {items.map((item, index) => {
         const number = index + 1;
         const firstGuide = chapter === 1 && number === 1;
-        const progress = records && modulePercentage(records.find(row => row.module === number));
-        const action = progress === 100 ? "Rever módulo" : item.action;
+        const action = item.action;
         return (
           <li key={item.href}>
             <span className={styles.number} aria-hidden="true">{number}</span>
@@ -101,7 +98,6 @@ function ModuleList({ chapter, items, records, completed = false }: {
                 {item.title}
               </h3>
               <p>{item.description}</p>
-              {progress !== undefined && <ModuleMeter number={number} value={progress} />}
             </div>
             <Link href={item.href} target={item.target} prefetch={false} data-ap-button={firstGuide && !completed ? "primary" : "secondary"}>
               {firstGuide && completed ? "Revisar o guia" : action}
@@ -119,29 +115,9 @@ type Activity = Awaited<ReturnType<typeof firstDeployActivity>>["activity"];
 
 const project = { number: 1, title: FIRST_DEPLOY_GUIDE.chapterTitle } as const;
 const chapters = [project, ...additionalChapters];
-// Resolve the latest bookmark on the server, even if the index is still open on another device.
-// A fragment can scroll back to the heading after TeamSession restores the reading position.
-const resumeHref = track.href + "?modulo=equipe";
+type CourseProgress = { bookmark: PresentationProgress | null };
 
-type CourseProgress = { records: TeamRecord[] | null };
-
-function CourseSummary({ records, showAction = false }: CourseProgress & { showAction?: boolean }) {
-  const value = records && coursePercentage(records);
-  const completed = records?.filter(row => row.completed).length ?? 0;
-  const meter = <CourseMeter value={value} completed={completed} />;
-  if (!showAction) return <div className={styles.summary}>{meter}</div>;
-  const resume = records?.[0];
-  const label = !records ? "Abrir curso" : !resume ? "Começar curso" :
-    (value === 100 ? "Rever" : "Continuar") + " no módulo " + resume.module;
-  return <div className={teamStyles.entry}>
-    {meter}
-    <a href={resume ? resumeHref : resumeHref + "#modulo"} data-ap-button="primary">
-      {label} <ArrowRight size={16} aria-hidden="true" />
-    </a>
-  </div>;
-}
-
-function ChapterIndex({ activity, role, records }: CourseProgress & { activity: Activity; role: string }) {
+function ChapterIndex({ activity, role, bookmark }: CourseProgress & { activity: Activity; role: string }) {
   return (
     <nav className={styles.chapters} aria-label="Capítulos da trilha">
       <LegacyTrackLink implementation />
@@ -156,25 +132,20 @@ function ChapterIndex({ activity, role, records }: CourseProgress & { activity: 
             </div>
           );
         }
-        const chapterLink = (
+        return (
           <Link key={number} className={styles.chapterLink} href={implementationChapterHref(number)} prefetch={false}>
             {heading}
-            {number === 2 && <CourseSummary records={records} />}
+            {number === 2 && bookmark && (bookmark.completed || bookmark.position > 0) && (
+              <span className={styles.summary}>
+                {bookmark.completed ? "Apresentação concluída" : "Continuar de onde parou · " + Math.min(99, Math.floor(bookmark.position / 10)) + "%"}
+              </span>
+            )}
             {!chapterReleased(number) && <span className={styles.preview}>Prévia administrativa · Em breve para assinantes</span>}
             {number === 1 && activity?.completed && (
               <span className={styles.completed}><CircleCheck size={18} aria-hidden="true" /> Atividade concluída</span>
             )}
             <ArrowRight size={22} aria-hidden="true" />
           </Link>
-        );
-        if (number !== 2 || !records?.length) return chapterLink;
-        return (
-          <div key={number} className={styles.resumable}>
-            {chapterLink}
-            <a className={styles.resume} href={resumeHref} data-ap-button="primary">
-              <Play size={16} aria-hidden="true" /> Continuar de onde parou
-            </a>
-          </div>
         );
       })}
     </nav>
@@ -199,7 +170,7 @@ function ProjectChapter({ activity }: { activity: Activity }) {
   );
 }
 
-function ChapterModules({ chapter, hasInvoice, records }: CourseProgress & {
+function ChapterModules({ chapter, hasInvoice }: {
   chapter: AdditionalChapter; hasInvoice: boolean;
 }) {
   const items = chapter.modules.map((item): ModuleRow => {
@@ -223,31 +194,35 @@ function ChapterModules({ chapter, hasInvoice, records }: CourseProgress & {
   return (
     <article className={styles.chapter} id={`capitulo-${chapter.number}`}>
       <h2>Capítulo {chapter.number} · {chapter.title}</h2>
-      {chapter.number === 2 && <CourseSummary records={records} showAction />}
-      <ModuleList chapter={chapter.number} items={items} records={chapter.number === 2 && records ? records : undefined} />
+      <ModuleList chapter={chapter.number} items={items} />
     </article>
   );
 }
 
-async function courseSnapshot(memberId: string) {
+async function courseSnapshot(memberId: string, material: boolean) {
   try {
-    const records = await readTeamProgress(memberId);
-    return { records, serverTime: Date.now() };
+    const records = material ? await readTeamProgress(memberId) : [];
+    const bookmark = material ? null : await readPresentationProgress(memberId);
+    return { records, bookmark, serverTime: Date.now() };
   } catch {
     // Keep the lessons available without replacing an unread bookmark.
-    return { records: [], serverTime: 0 };
+    return { records: [], bookmark: null, serverTime: 0 };
   }
 }
 
-type PageProps = { searchParams: Promise<{ capitulo?: string | string[]; modulo?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ capitulo?: string | string[]; modulo?: string | string[]; material?: string | string[] }> };
 
 export default async function ImplementationPage({ searchParams }: PageProps) {
-  const { capitulo, modulo } = await searchParams;
+  const { capitulo, modulo, material } = await searchParams;
+  const supplement = modulo === undefined && capitulo === undefined &&
+    (material === "equipe" || modules.some(item => item.id === material));
   const selected = modulo === undefined ? chapters.find(c => String(c.number) === capitulo) : undefined;
-  const chapter = additionalChapters.find(c => modulo === "equipe" ? c.number === 2 : c.modules.some(item => item.id === modulo));
+  const chapter = additionalChapters.find(c => supplement || modulo === "equipe" ? c.number === 2 : c.modules.some(item => item.id === modulo));
   const requested = chapter ?? selected;
-  const directory = modulo === undefined && capitulo === undefined;
-  const next = chapter ? track.href + "?modulo=" + modulo : selected ? implementationChapterHref(selected.number) : track.href;
+  const directory = modulo === undefined && capitulo === undefined && material === undefined;
+  const next = supplement ? track.href + "?material=" + material
+    : chapter ? track.href + "?modulo=" + modulo
+    : selected ? implementationChapterHref(selected.number) : track.href;
   const buyer = directory || requested?.number === 2 ? await standaloneTeamBuyer(next) : null;
   if (buyer && directory) redirect(implementationChapterHref(2));
   const { member, access, activity } = buyer
@@ -255,16 +230,15 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
     : await firstDeployActivity(track.href);
   const allowed = access.allowed || (!!buyer && requested?.number === 2);
   const unavailable = requested && !canOpenChapter(requested.number, member.role);
-  const showCourse = !requested || requested.number === 2;
-  const { records, serverTime } = allowed && !unavailable && showCourse
-    ? await courseSnapshot(member.id) : { records: [], serverTime: 0 };
-  const id = modulo === "equipe" ? "equipe-" + (records[0]?.module ?? 1) : modulo;
+  const { records, bookmark, serverTime } = allowed && !unavailable && (!requested || requested.number === 2)
+    ? await courseSnapshot(member.id, supplement) : { records: [], bookmark: null, serverTime: 0 };
+  const id = supplement ? (material === "equipe" ? "equipe-" + (records[0]?.module ?? 1) : material) : modulo;
   const index = chapter?.modules.findIndex(item => item.id === id) ?? -1;
   const item = chapter?.modules[index];
   const hasInvoice = access.allowed && !unavailable && requested?.number === 3 && await invoicePublished();
   if (item?.id === "nota-fiscal" && hasInvoice) redirect(invoiceHref);
 
-  const teamIndex = allowed && !unavailable && chapter?.number === 2 ? index : -1;
+  const teamIndex = supplement && allowed && !unavailable && chapter?.number === 2 ? index : -1;
   // Optional recordings must never gate the written course.
   const videos = teamIndex < 0 ? [] : await library()
     .then(({ lessons }) => lessons.filter(l => (buyer ? l.ready : inTeamTrack(l)) && l.module === teamIndex + 1))
@@ -279,7 +253,7 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
             <h1 data-ap-title="">Equipe IA</h1>
           </div>
         </header>
-      ) : <TrackHeader track="implementacao" backToChapters={access.allowed && !!(selected || unavailable)} />}
+      ) : <TrackHeader track="implementacao" backToChapters={access.allowed && !!(selected || unavailable || requested?.number === 2)} />}
       {!allowed ? <LockedMemberArea kind="trilha" next={track.href} /> : unavailable ? (
         <article className={styles.empty}>
           <h2>Capítulo {requested.number} · {requested.title}</h2>
@@ -288,6 +262,12 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
         </article>
       ) : teamIndex >= 0 ? (
         <TeamCourse buyer={!!buyer} serverTime={serverTime} records={records} index={teamIndex} memberId={member.id} videos={videos} />
+      ) : requested?.number === 2 ? (
+        <Presentation key={member.id} memberId={member.id} initial={bookmark ?? { position: 0, completed: false }} serverTime={serverTime}>
+          <a href={track.href + "?material=equipe"} data-ap-button="secondary">
+            Materiais complementares <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </Presentation>
       ) : chapter && item ? (
         <article className={styles.empty} id="modulo" tabIndex={-1}>
           <h2>Capítulo {chapter.number} · {chapter.title}</h2>
@@ -299,8 +279,8 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
           </a>
         </article>
       ) : selected && selected.number !== 1 ? (
-        <ChapterModules records={serverTime ? records : null} chapter={selected} hasInvoice={hasInvoice} />
-      ) : selected ? <ProjectChapter activity={activity} /> : <ChapterIndex activity={activity} role={member.role} records={serverTime ? records : null} />}
+        <ChapterModules chapter={selected} hasInvoice={hasInvoice} />
+      ) : selected ? <ProjectChapter activity={activity} /> : <ChapterIndex activity={activity} role={member.role} bookmark={bookmark} />}
     </MemberWorkspace>
   );
 }

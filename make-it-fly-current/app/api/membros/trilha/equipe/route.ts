@@ -22,7 +22,7 @@ const exercise = [
     "catalogue:selected": z.enum(["", ...agentNames]).optional(),
   }).strict(),
 ];
-const progress = z.object({
+const moduleProgress = z.object({
   module: z.number().int().min(1).max(3),
   position: z.number().int().min(0).max(950),
   reached: z.number().int().min(0).max(95),
@@ -30,6 +30,14 @@ const progress = z.object({
   touched: z.number().int().positive(),
   exercises: z.record(z.string(), z.string()),
 }).strict().refine(data => exercise[data.module - 1]?.safeParse(data.exercises).success);
+
+const progress = z.union([moduleProgress, z.object({
+  presentation: z.object({
+    position: z.number().int().min(0).max(1000),
+    completed: z.boolean(),
+  }).strict(),
+  touched: z.number().int().positive(),
+}).strict()]);
 
 const result = (status: number) => new Response(null, { status, headers: { "Cache-Control": "private, no-store" } });
 

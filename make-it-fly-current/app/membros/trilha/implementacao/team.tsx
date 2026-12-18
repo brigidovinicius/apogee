@@ -17,7 +17,7 @@ import styles from "./team.module.css";
 
 const path = educationTracks.implementacao.href;
 const chapter = implementationChapterHref(2);
-const href = (id: string) => path + "?modulo=" + id + "#modulo";
+const href = (id: string) => path + "?material=" + id + "#modulo";
 
 function References({ title, links }: { title: string; links: string[][] }) {
   return <details>
