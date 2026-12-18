@@ -57,7 +57,7 @@ test("Out of Office • home preserves Codex and switches the workshop link at t
   assert.match(render(), /Codex Community/);
 });
 
-test("Out of Office • member listing uses the public ticket and preserves Codex media", async t => {
+test("Out of Office • member card switches from tickets to its own media and keeps Codex separate", async t => {
   const load = opportunityLoader({
     "@/components/members/member-page-hero": { MemberPageHero: () => null },
     "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
@@ -69,13 +69,17 @@ test("Out of Office • member listing uses the public ticket and preserves Code
   const route = load("app/membros/eventos/page.tsx");
   const clock = t.mock.method(Date, "now", () => Date.parse("2026-12-15T15:00:00Z"));
   const render = async () => renderToStaticMarkup(await route.default());
-  assert.match(await render(), /href="\/eventos\/out-of-office"[^>]*>Ver ingresso/);
-  clock.mock.mockImplementation(() => Date.parse("2026-12-18T13:00:00Z"));
-  assert.match(await render(), /href="\/eventos\/out-of-office"[^>]*>Ver programação/);
-  assert.match(await render(), /href="\/membros\/eventos\/out-of-office"/);
-  clock.mock.mockImplementation(() => Date.parse("2026-12-19T01:00:00Z"));
-  const after = await render();
-  assert.doesNotMatch(after, /href="\/eventos\/out-of-office"/);
-  assert.match(after, /href="\/membros\/eventos\/out-of-office"[^>]*>Ver fotos do evento/);
-  assert.match(after, /workshop-codex-community-florianopolis/);
+  const before = await render();
+  assert.match(before, /href="\/eventos\/out-of-office"[^>]*>Ver ingresso/);
+  assert.doesNotMatch(before, /href="\/membros\/eventos\/out-of-office"/);
+  for (const instant of ["2026-12-18T13:00:00Z", "2026-12-19T00:59:59Z", "2026-12-19T01:00:00Z"]) {
+    clock.mock.mockImplementation(() => Date.parse(instant));
+    const html = await render();
+    const cards = html.match(/<article\b[^>]*>.*?<\/article>/gs);
+    assert.equal(cards.filter(card => card.includes("Out of Office")).length, 1);
+    const mediaButton = slug => `href="/membros/eventos/${slug}" data-ap-button="primary">Abrir mídias do evento</a>`;
+    assert.ok(cards.find(card => card.includes("Out of Office")).includes(mediaButton("out-of-office")));
+    assert.ok(cards.find(card => card.includes("Codex Community Workshop")).includes(mediaButton("workshop-codex-community-florianopolis")));
+    assert.doesNotMatch(html, /Ver programação|Ver fotos do evento|href="\/eventos\/out-of-office"/);
+  }
 });

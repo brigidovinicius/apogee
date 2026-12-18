@@ -8,10 +8,15 @@ import { PATH, PLACE, eventTiming } from "@/lib/eventos/out-of-office/event";
 
 export const metadata = { title: "Eventos" };
 
+function EventMediaLink({ slug }: { slug: string }) {
+  // A política de câmera do workshop exige navegação de documento.
+  return <a href={`${EVENTS_PATH}/${slug}`} data-ap-button="primary">Abrir mídias do evento</a>;
+}
+
 export default async function EventsPage() {
   const member = await requireSignedInMember(EVENTS_PATH);
   const { open, past } = eventTiming();
-  const albums = mediaEvents.filter(event => event !== OUT_OF_OFFICE || !open);
+  const albums = mediaEvents.filter(event => event !== OUT_OF_OFFICE || past);
   const events = !past ? [{
     slug:OUT_OF_OFFICE.slug, title:OUT_OF_OFFICE.title, location:PLACE,
     dateLabel:"18 de dezembro de 2026 · 10h às 22h", registration:PATH
@@ -24,7 +29,9 @@ export default async function EventsPage() {
         {events.length ? <div className={styles.cards}>{events.map(event =>
           <article data-ap-card="" className={styles.panel} key={event.slug}>
             <h3>{event.title}</h3><p>{event.dateLabel} · {event.location}</p>
-            <a href={event.registration} data-ap-button="primary">{event.registration===PATH ? (open ? "Ver ingresso" : "Ver programação") : "Inscrever-se"}</a>
+            {event.slug === OUT_OF_OFFICE.slug && !open
+              ? <EventMediaLink slug={event.slug} />
+              : <a href={event.registration} data-ap-button="primary">{event.slug === OUT_OF_OFFICE.slug ? "Ver ingresso" : "Inscrever-se"}</a>}
           </article>)}</div> : <div className={styles.agendaEmpty}>
           <p>Ainda não há novos eventos anunciados.</p>
           {albums.length > 0 && <a href="#midias">Ver mídias dos eventos anteriores</a>}
@@ -35,10 +42,7 @@ export default async function EventsPage() {
         <div className={styles.cards}>{albums.map(event => <article data-ap-card="" className={styles.panel} key={event.slug}>
           <h3>{event.title}</h3>
           <p className={styles.eventMeta}><time dateTime={event.startsAt}>{event.dateLabel}</time><span>{event.location}</span></p>
-          {/* A captura depende da política de câmera enviada com o documento. */}
-          <a href={`${EVENTS_PATH}/${event.slug}`} data-ap-button="primary">
-            {event === OUT_OF_OFFICE ? "Ver fotos do evento" : "Abrir mídias do evento"}
-          </a>
+          <EventMediaLink slug={event.slug} />
         </article>)}</div>
       </section>
     </div>
