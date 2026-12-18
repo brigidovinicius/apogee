@@ -1,0 +1,31 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { eventInvitation, guestDeadline } from "@/lib/deliverables/event-presentation";
+import { projection } from "@/lib/deliverables/projection";
+import { guestPresentationHeaders } from "@/lib/deliverables/presentation-headers";
+
+export const dynamic = "force-dynamic";
+
+const headers = {
+  ...guestPresentationHeaders,
+  "Cache-Control": "private, no-store",
+  "Content-Type": "text/html; charset=utf-8",
+  "X-Robots-Tag": "noindex, nofollow, noarchive",
+  "X-Content-Type-Options": "nosniff",
+};
+
+// This time-limited bearer link serves only the standalone presentation.
+// Never creates a member session or grants access to exercises or progress.
+export async function GET(_request: Request, { params }: { params: Promise<{ convite: string }> }) {
+  const { convite } = await params;
+  if (!eventInvitation(convite)) return new Response(null, { status: 404, headers });
+  if (Date.now() >= guestDeadline) {
+    return new Response(`<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Out of Office</title><body style="background:#0b0c0e;color:white;font:20px system-ui;padding:8vw"><h1>Out of Office</h1><p>O acesso do evento terminou.</p></body></html>`, { status: 410, headers });
+  }
+  const dir = join(process.cwd(), "content/learning");
+  const [source, player] = await Promise.all([
+    readFile(join(dir, "out-of-office.html"), "utf8"),
+    readFile(join(dir, "out-of-office-player.html"), "utf8"),
+  ]);
+  return new Response(projection(source, player), { headers });
+}

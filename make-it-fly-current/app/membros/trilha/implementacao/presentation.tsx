@@ -1,16 +1,61 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ArrowUpRight, Maximize } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Maximize, Presentation as SlideIcon, BookOpen } from "lucide-react";
 import type { PresentationProgress } from "@/lib/deliverables/team-progress";
 import styles from "./presentation.module.css";
 
-const source = "/api/membros/trilha/equipe/apresentacao?exibir=1";
+const source = "/api/membros/trilha/equipe/apresentacao?exibir=1&modo=";
 
-export function Presentation({ memberId, initial, serverTime, children }: {
-  memberId: string; initial: PresentationProgress; serverTime: number; children?: React.ReactNode;
+export function Presentation({ memberId, initial, serverTime, children, startSlides }: {
+  startSlides: boolean; memberId: string; initial: PresentationProgress; serverTime: number; children?: React.ReactNode;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const [slides, setSlides] = useState(startSlides);
+  const [available, setAvailable] = useState(false);
+  const mode = startSlides ? "slides" : "leitura";
+
+  const fullscreen = useCallback(() => {
+    const screen = frame.current?.parentElement;
+    if (!screen) return;
+    if (document.fullscreenElement === screen) {
+      void document.exitFullscreen();
+      return;
+    }
+    frame.current?.focus();
+    const open = () => window.open(source + (slides ? "slides" : "leitura"), "_blank", "noopener,noreferrer");
+    if (screen.requestFullscreen) void screen.requestFullscreen().catch(open);
+    else open();
+  }, [slides]);
+
+  function switchMode() {
+    frame.current?.contentWindow?.postMessage({ type: "apogee:toggle" }, "*");
+    frame.current?.focus();
+    if (!slides && !document.fullscreenElement) fullscreen();
+  }
+
+  useEffect(() => {
+    const player = frame.current;
+    function received(event: MessageEvent) {
+      if (event.origin !== "null" || event.source !== player?.contentWindow) return;
+      if (event.data?.type === "apogee:mode" && typeof event.data.slides === "boolean") {
+        setAvailable(true);
+        setSlides(event.data.slides);
+      }
+      if (event.data?.type === "apogee:fullscreen") fullscreen();
+    }
+    function focusPlayer() {
+      if (document.fullscreenElement === player?.parentElement) player?.focus();
+    }
+    window.addEventListener("message", received);
+    document.addEventListener("fullscreenchange", focusPlayer);
+    player?.contentWindow?.postMessage({ type: "apogee:status" }, "*");
+    return () => {
+      window.removeEventListener("message", received);
+      document.removeEventListener("fullscreenchange", focusPlayer);
+    };
+  }, [fullscreen]);
+
   const [completed, setCompleted] = useState(initial.completed);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState(serverTime ? "" : "Sem sincronização");
@@ -43,16 +88,17 @@ export function Presentation({ memberId, initial, serverTime, children }: {
     <div id="modulo" className={styles.bar}>
       <span>{completed ? "Apresentação concluída" : "Out of Office"}</span>
       <div className={styles.actions}>
-        <button data-ap-button="secondary" type="button" onClick={() => {
-          const screen = frame.current?.parentElement;
-          const open = () => window.open(source, "_blank", "noopener,noreferrer");
-          if (screen?.requestFullscreen) void screen.requestFullscreen().catch(open);
-          else open();
-        }}><Maximize size={16} aria-hidden="true" /> Tela cheia</button>
+        <button data-ap-button="primary" type="button" onClick={switchMode} disabled={!available}>
+          {slides ? <BookOpen size={16} aria-hidden="true" /> : <SlideIcon size={16} aria-hidden="true" />}
+          {slides ? "Leitura contínua" : "Apresentar slides"}
+        </button>
+        <button data-ap-button="secondary" type="button" onClick={fullscreen}>
+          <Maximize size={16} aria-hidden="true" /> Tela cheia
+        </button>
       </div>
     </div>
     <div className={styles.screen}>
-      <iframe ref={frame} src={source} title="Out of Office · The Agent Era: From Idea to Execution"
+      <iframe ref={frame} src={source + mode} onLoad={() => frame.current?.contentWindow?.postMessage({ type: "apogee:status" }, "*")} title="Out of Office · The Agent Era: From Idea to Execution"
         sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerPolicy="no-referrer" />
     </div>
     <div className={styles.bar}>

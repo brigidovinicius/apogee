@@ -544,7 +544,11 @@ test("Equipe IA resumes only the signed-in member's course and respects direct l
   assert.ok(index.includes('href="' + implementation + '?capitulo=2"'));
   const chapter = await viewChapter("2");
   assert.doesNotMatch(chapter, /37% da apresentação/);
-  assert.ok(chapter.includes('src="/api/membros/trilha/equipe/apresentacao?exibir=1"'));
+  assert.ok(chapter.includes('src="/api/membros/trilha/equipe/apresentacao?exibir=1&amp;modo=leitura"'));
+  assert.match(chapter, /Apresentar slides/);
+  const slides = renderToStaticMarkup(await page({ searchParams: Promise.resolve({ capitulo: "2", modo: "slides" }) }));
+  assert.ok(slides.includes('src="/api/membros/trilha/equipe/apresentacao?exibir=1&amp;modo=slides"'));
+  assert.match(slides, /Leitura contínua/);
   assert.doesNotMatch(chapter, /50% do curso|B3|<ol|Abrir módulo/);
   const material = async id => renderToStaticMarkup(await page(supplementProps(id)));
   const resumed = await material("equipe");
@@ -564,12 +568,12 @@ test("Equipe IA resumes only the signed-in member's course and respects direct l
   for (const html of [await viewChapter("1"), await viewChapter("3"), await view("nota-fiscal")]) {
     assert.deepEqual(progressValues(html), []);
   }
-  assert.equal(reads, 5);
+  assert.equal(reads, 6);
   allowed = false;
   for (const html of [await view(), await viewChapter("2"), await view("equipe")]) {
     assert.doesNotMatch(html, /Continuar de onde parou|modulo=equipe|Continuar no módulo|Configure seu|<progress|% do curso|B3/);
   }
-  assert.equal(reads, 5);
+  assert.equal(reads, 6);
 });
 
 test("an unavailable progress store does not turn an existing course into a new one", async () => {

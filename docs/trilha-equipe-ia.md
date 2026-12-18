@@ -10,6 +10,23 @@ A revisão com o arquivo 3 entrega o HTML integral, sem injetar scripts, alterar
 
 A conclusão explícita permanece na chave `presentation` de `exercises` do registro 1, com relógio independente. O arquivo 3 controla a própria rolagem e não envia a posição ao site. Por isso a apresentação abre na capa e o índice só sinaliza a conclusão. O registro anterior e a retomada dos materiais complementares são preservados. Sem migração.
 
+## Leitura ampliada e modo de slides
+
+O capítulo abre na [leitura contínua](/membros/trilha/implementacao?capitulo=2). O [link de slides](/membros/trilha/implementacao?capitulo=2&modo=slides) abre na capa. Na visualização contínua, **Apresentar slides** seleciona o conteúdo visível e solicita tela cheia. Na apresentação, **Leitura** volta ao mesmo trecho.
+
+- **S** alterna a leitura e os slides. **F** alterna a tela cheia.
+- As setas, Page Up e Page Down controlam a sequência. Home leva à capa e End abre as referências. No celular, deslize na horizontal para mudar de slide.
+- O menu numérico permite ir a qualquer um dos 35 slides. A barra reaparece ao mover o ponteiro ou tocar no documento. A seção “A viagem inteira” começa no 21.
+- O HTML 3 continua íntegro. Só os modos `leitura` e `slides` usam a camada de projeção. A leitura ampliada usa 92% da largura em uma tela de 1920 px e corpo de 30,5 px nos cartões de viagem. No modo de slides, o conteúdo se ajusta à altura e largura disponíveis.
+- A função `projection` monta o visor depois da autorização. Os controles e os textos vêm antes das fotos e ícones repetidos. O documento isolado só comunica ao site a mudança de modo e o pedido de tela cheia. Nenhum dado de conta vai para o documento.
+- Se o HTML base mudar, revisar as divisões em `out-of-office-player.html`, principalmente os grupos numerados em `slides`. Validar na tela de 1920 por 1024 px e em tela menor, incluindo a alternância de modo no meio dos casos, o diagrama, as três abas e a navegação com um passador.
+
+### Mesas do evento de 18/12
+
+O botão **QR** e a tecla **Q** abrem e fecham o código de acesso sobre a apresentação do membro. Até 23h59 de 18/12/2026, no horário de Brasília, qualquer pessoa com o convite em `/sala/[convite]` pode abrir esta apresentação sem login. Cada aparelho controla a leitura e os slides de forma independente. Não há transmissão da tela, identificação de participantes ou registro de progresso nessa rota.
+
+O servidor valida o resumo SHA-256 do convite e a hora de encerramento a cada abertura. Convites incorretos recebem 404 e o convite vencido recebe 410. A partir da meia-noite o servidor também deixa de enviar o código aos membros. Quem já tiver o documento carregado ou salvo poderá continuar lendo a cópia. Os exercícios e demais páginas conservam a autorização normal da trilha.
+
 ## Materiais complementares
 
 Na [área de materiais](/membros/trilha/implementacao?material=equipe), cada caderno abre seu conteúdo em texto. O membro com assinatura anual ativa e o administrador seguem a autorização da trilha. Na versão de teste da compra avulsa, a sala abre os três módulos do capítulo 2 e os arquivos marcados como prontos para o comprador. “Começar curso” leva à apresentação e “Meu curso” volta à sala. O índice de Educação e o de Implementação abrem diretamente o capítulo para esses compradores. Os demais capítulos e recursos anuais conservam as próprias regras de acesso. A leitura, as práticas e a conclusão funcionam sem gravações, sem um plano do Grok e sem carregar conteúdo do Cursor. O uso das ferramentas externas depende do provedor e das permissões do aluno.

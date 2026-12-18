@@ -210,10 +210,10 @@ async function courseSnapshot(memberId: string, material: boolean) {
   }
 }
 
-type PageProps = { searchParams: Promise<{ capitulo?: string | string[]; modulo?: string | string[]; material?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ modo?: string; capitulo?: string | string[]; modulo?: string | string[]; material?: string | string[] }> };
 
 export default async function ImplementationPage({ searchParams }: PageProps) {
-  const { capitulo, modulo, material } = await searchParams;
+  const { capitulo, modulo, material, modo } = await searchParams;
   const supplement = modulo === undefined && capitulo === undefined &&
     (material === "equipe" || modules.some(item => item.id === material));
   const selected = modulo === undefined ? chapters.find(c => String(c.number) === capitulo) : undefined;
@@ -263,7 +263,7 @@ export default async function ImplementationPage({ searchParams }: PageProps) {
       ) : teamIndex >= 0 ? (
         <TeamCourse buyer={!!buyer} serverTime={serverTime} records={records} index={teamIndex} memberId={member.id} videos={videos} />
       ) : requested?.number === 2 ? (
-        <Presentation key={member.id} memberId={member.id} initial={bookmark ?? { position: 0, completed: false }} serverTime={serverTime}>
+        <Presentation startSlides={modo === "slides"} key={member.id} memberId={member.id} initial={bookmark ?? { position: 0, completed: false }} serverTime={serverTime}>
           <a href={track.href + "?material=equipe"} data-ap-button="secondary">
             Materiais complementares <ArrowRight size={16} aria-hidden="true" />
           </a>

@@ -1,4 +1,4 @@
-import { presentationHeaders } from "./lib/deliverables/presentation-headers";
+import { guestPresentationHeaders, presentationHeaders } from "./lib/deliverables/presentation-headers";
 import type { NextConfig } from "next";
 import { UNSUBSCRIBE_HEADERS } from "./lib/recommendations/types";
 import { WORKSHOP_MEDIA_PATH, WORKSHOP_REFERENCES_PATH } from "./lib/eventos/catalogo";
@@ -9,7 +9,7 @@ const guideRoutes = [FIRST_DEPLOY_GUIDE.href, FIRST_DEPLOY_GUIDE.memberHref];
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Links de convite/verificação contêm segredos transitórios; omitir dos logs dev.
-  logging: { incomingRequests: { ignore: [/\/recomendacoes\/cancelar/, /\/api\/comunidade\/assinatura\/retorno/, /\/api\/eventos\//, /\/api\/integracoes\/google-agenda\/callback/, /\/meu-calendario\//, /\/colecoes\//, /\/membros\/convite/, /\/membros\/(cadastro|entrar|esqueci-senha|redefinir-senha)/, /\/api\/auth\/(verify-email|reset-password|callback)/, /\/membros\/integracoes\/mcp/, /\/api\/auth\/(?:admin\/)?oauth2\//] } },
+  logging: { incomingRequests: { ignore: [/^\/sala\//, /\/recomendacoes\/cancelar/, /\/api\/comunidade\/assinatura\/retorno/, /\/api\/eventos\//, /\/api\/integracoes\/google-agenda\/callback/, /\/meu-calendario\//, /\/colecoes\//, /\/membros\/convite/, /\/membros\/(cadastro|entrar|esqueci-senha|redefinir-senha)/, /\/api\/auth\/(verify-email|reset-password|callback)/, /\/membros\/integracoes\/mcp/, /\/api\/auth\/(?:admin\/)?oauth2\//] } },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
       source: "/api/membros/trilha/equipe/apresentacao",
       has: [{ type: "query", key: "exibir", value: "1" }],
       headers: Object.entries(presentationHeaders).map(([key, value]) => ({ key, value })),
+    }, {
+      source: "/sala/:convite",
+      headers: Object.entries(guestPresentationHeaders).map(([key, value]) => ({ key, value })),
     }, {
       source: "/recomendacoes/cancelar",
       headers: Object.entries(UNSUBSCRIBE_HEADERS).map(([key, value]) => ({ key, value })),
@@ -55,7 +58,15 @@ const nextConfig: NextConfig = {
   // são copiados pelo Dockerfile conforme a documentação de self-hosting.
   output: "standalone",
   outputFileTracingIncludes: {
-    "/api/membros/trilha/equipe/apresentacao": ["./content/learning/out-of-office.html"],
+    "/api/membros/trilha/equipe/apresentacao": [
+      "./content/learning/out-of-office.html",
+      "./content/learning/out-of-office-player.html",
+      "./content/learning/out-of-office-qr.svg",
+    ],
+    "/sala/\\[convite\\]": [
+      "./content/learning/out-of-office.html",
+      "./content/learning/out-of-office-player.html",
+    ],
     ...Object.fromEntries(guideRoutes.map(route => [route, [
       "./content/learning/first-deploy.spacesheep.html",
       "./app/fonts/inter-variable-latin.woff2",

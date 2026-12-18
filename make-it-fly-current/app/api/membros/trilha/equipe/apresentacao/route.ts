@@ -1,3 +1,5 @@
+import { guestDeadline } from "@/lib/deliverables/event-presentation";
+import { projection } from "@/lib/deliverables/projection";
 import { presentationHeaders } from "@/lib/deliverables/presentation-headers";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -23,11 +25,22 @@ export async function GET(request: Request) {
     if (member.role !== "admin" &&
         !(await communityAccess(member.id, process.env.STRIPE_MODE !== "test")).active &&
         await courseAccess(member.id) !== "granted") return deny(403);
-    // Deliver the original document verbatim, isolated from the member workspace.
-    // Keep the plain response for readers opened before this release.
+    // Keep the original document and legacy text endpoint separate from the projector controls.
     const content = await readFile(join(process.cwd(), "content/learning/out-of-office.html"), "utf8");
-    if (new URL(request.url).searchParams.get("exibir") === "1") {
-      return new Response(content, { headers: {
+    const params = new URL(request.url).searchParams;
+    if (params.get("exibir") === "1") {
+      const mode = params.get("modo");
+      let document = content;
+      if (mode === "slides" || mode === "leitura") {
+        const dir = join(process.cwd(), "content/learning");
+        let player = await readFile(join(dir, "out-of-office-player.html"), "utf8");
+        if (Date.now() < guestDeadline) {
+          const code = await readFile(join(dir, "out-of-office-qr.svg"), "utf8");
+          player = player.replace("<!-- event-qr -->", () => code);
+        }
+        document = projection(content, player);
+      }
+      return new Response(document, { headers: {
         ...headers,
         "Content-Type": "text/html; charset=utf-8",
         ...presentationHeaders,

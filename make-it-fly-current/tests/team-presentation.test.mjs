@@ -13,10 +13,15 @@ test("the presentation is private, matches the uploaded file and runs only in a 
   });
   const { GET } = load("app/api/membros/trilha/equipe/apresentacao/route.ts");
   const get = () => GET(new Request("https://example.test/api/membros/trilha/equipe/apresentacao"));
-  const show = () => GET(new Request("https://example.test/api/membros/trilha/equipe/apresentacao?exibir=1"));
+  const show = (mode = "") => GET(new Request("https://example.test/api/membros/trilha/equipe/apresentacao?exibir=1" + mode));
   const denied = async status => {
     const document = await show();
     assert.equal(document.status, status);
+    for (const mode of ["slides", "leitura"]) {
+      const denied = await show("&modo=" + mode);
+      assert.equal(denied.status, status);
+      assert.equal(await denied.text(), "");
+    }
     assert.equal(await document.text(), "");
     const response = await get();
     assert.equal(response.status, status);
@@ -50,6 +55,20 @@ test("the presentation is private, matches the uploaded file and runs only in a 
       "2f309c99d6e2c2355d0a6171239351fddf75e925d74e6795be16911b4715509d");
   };
   purchase = "granted";
+  for (const mode of ["slides", "leitura"]) {
+    const projected = await show("&modo=" + mode);
+    assert.equal(projected.status, 200);
+    assert.match(projected.headers.get("Cache-Control"), /private, no-store/);
+    assert.doesNotMatch(projected.headers.get("Content-Security-Policy"), /allow-same-origin/);
+    const player = await projected.text();
+    const assets = html => new Set([...html.matchAll(/data:[^;]{1,26};base64,[A-Za-z0-9+/=]+/g)].map(m =>
+      createHash("sha256").update(m[0]).digest("hex")));
+    assert.deepEqual(assets(player), assets(file));
+    assert.ok(player.indexOf('id="podium"') > 0 && player.indexOf('id="podium"') < 450000);
+    assert.ok(player.includes('id="switch-mode"'));
+    assert.ok(player.length < 5500000);
+    assert.equal(player.match(/img data-photo="/g).length, 49);
+  }
   await approved();
   purchase = "missing";
   await denied(403);
@@ -58,4 +77,29 @@ test("the presentation is private, matches the uploaded file and runs only in a 
   active = false;
   user.role = "admin";
   await approved();
+});
+
+test("event access is limited to the invitation and expires without creating a member session", async () => {
+  const load = opportunityLoader();
+  const { eventInvitation, guestDeadline } = load("lib/deliverables/event-presentation.ts");
+  assert.equal(guestDeadline, Date.parse("2026-12-19T03:00:00Z"));
+  for (const input of ["", "out-of-office", "A".repeat(22), "../out-of-office.html"]) assert.equal(eventInvitation(input), false);
+  const page = load("app/sala/[convite]/route.ts");
+  const request = new Request("https://example.test/sala/invalid");
+  const open = () => page.GET(request, { params: Promise.resolve({ convite: "invalid" }) });
+  assert.equal((await open()).status, 404);
+  for (const [deadline, status] of [[0, 410], [Infinity, 200]]) {
+    const view = opportunityLoader({
+      "@/lib/deliverables/event-presentation": { eventInvitation: () => true, guestDeadline: deadline },
+    })("app/sala/[convite]/route.ts");
+    const result = await view.GET(request, { params: Promise.resolve({ convite: "example" }) });
+    assert.equal(result.status, status);
+    assert.equal(result.headers.get("X-Frame-Options"), "DENY");
+    assert.match(result.headers.get("Cache-Control"), /no-store/);
+    assert.match(result.headers.get("X-Robots-Tag"), /noindex/);
+    assert.equal(result.headers.get("Set-Cookie"), null);
+    const html = await result.text();
+    assert.equal(html.includes("A corrida dos agentes"), status === 200);
+    assert.ok(!html.includes("Materiais complementares") && !html.includes("/api/membros/"));
+  }
 });

@@ -1,0 +1,519 @@
+<style>
+/* Projeção e leitura. Mantém as fontes e a paleta do documento. */
+:root{--t2:#e0e4ec;--t3:#c0c9db;--sf:#181b22;--bd:rgba(240,245,255,.2);--ac:#a8c7ff;--bd2:rgba(240,245,255,.35);--pt:clamp(19px,1.59vw,34px);--label:clamp(16px,1.13vw,25px)}
+html{scroll-snap-type:none;scroll-behavior:auto;overflow-anchor:none}
+body{color:#f8f9fc}
+.wrap,.agx-in{width:min(92vw,2080px)}
+.block{padding:88px 0 72px;scroll-margin-top:35px}
+.b-head{margin-bottom:36px;grid-template-columns:auto 1fr;gap:32px}
+.b-title,.agx-title{font-size:clamp(42px,4.3vw,95px)}
+.b-num{font-size:clamp(52px,4.8vw,100px);-webkit-text-stroke:1.6px #abbad5}
+.sub-head{margin:68px 0 26px}
+.sub-head h3{font-size:clamp(36px,3.36vw,76px);line-height:1.12}
+.nav-links a{font-size:clamp(15px,1.08vw,23px);font-weight:500}
+.nav-logo{height:clamp(32px,2.45vw,54px)}
+.b-sub,.sub-head p,.hero-sub,.agx-close,.txt,.closing p,.caso-txt ul,.lbl{max-width:none}
+.hero-title{font-size:clamp(52px,8vw,174px)}
+.hero-sub,.b-sub,.sub-head p,.agx-close{font-size:calc(var(--pt)*1.06);line-height:1.39;color:#eceff5}
+.hero-sub{max-width:36em}
+.card,.caso-txt,.agx-n,.callout{padding:clamp(22px,1.9vw,42px)}
+.card h4,.usos .card h4,.mrow h4,.trstep h4,.agx-c h3,.fn h4,.tl-detail-n,.tp-who,.g4 b,.mini3 b,.passo span{font-size:calc(var(--pt)*1.19);line-height:1.18;letter-spacing:-.022em}
+.caso-txt h4,.star h4,.tp-who{font-size:calc(var(--pt)*1.54)}
+.caso-txt li,.card p,.card .small,.txt,.tres .tp p,.hb-m,.stat span,.trstep p,.callout p,.usos .card p,.agx-n p,.agx-c p,.mini,.lbl,.fn p,.mrow p,.g4 span,.passo small,.star-fecho div span,.mini3 span,.tl-detail p,.seg-b,.st,.more-b,.bul li{
+ font-size:var(--pt);line-height:1.38;letter-spacing:-.012em;color:var(--t2)
+}
+.seg-b.on,.card h4,.tp-who,.mrow h4,.trstep h4{color:white}
+.caso-txt ul{gap:.55em}
+.caso-txt li{padding-left:1em}
+.caso-txt li:before{top:.6em}
+.quote,.card .quote{font-size:calc(var(--pt)*1.28)}
+.caso-n,.kicker,.co-l,.src,.agx-n span,.agx-c p span,.tl-detail-d,.fn b,.tp-ex,.stat b+span,.note,.seg-b b,.st span,.rf-top,.chip,.tl-hint,.passo b,.star-fecho div b,.quote cite,.foot-in{font-size:var(--label);line-height:1.37}
+.g4 .big,.star-big,.stat b{font-size:calc(var(--pt)*2)}
+.tl-track{grid-template-columns:repeat(7,minmax(0,1fr));gap:12px 4px}
+.tl-line,.tl-i:before,.tl-i:after{display:none}
+.tl-i{min-width:0;border:1px solid var(--bd);padding:14px 8px;gap:8px}
+.tl-i.sel,.tl-i:focus-visible{background:#21334d;border-color:var(--ac)}
+.tl-i .lg{margin-bottom:0}
+.tl-i .tl-n{font-size:calc(var(--pt)*.83);overflow-wrap:anywhere}
+.tl-d{font-size:calc(var(--label)*.95);margin:0}
+.tl-detail-in{grid-template-columns:auto 1fr}
+.tl-hint{display:none}
+.loop-svg{max-height:75vh}
+.trstep{padding:19px 26px;gap:24px}
+.trstep b{height:50px;width:50px;font-size:26px}
+.trilha:before{left:51px}
+.rf-t{font-size:calc(var(--pt)*.81)}
+.rf-top em{font-size:calc(var(--label)*.85)}
+.rfs .rf{padding:20px}
+.closing p{font-size:clamp(40px,4vw,92px);line-height:1.2}
+.ooo-capa-clean .ooo-title{font-size:min(15vw,26vh,310px)}
+.ooo-capa-clean .ooo-l1{font-size:min(3.1vw,5vh);color:white}
+.ooo-capa-clean .ooo-l2{font-size:min(2.1vw,3.6vh);color:#d2dbea}
+.ooo-capa-clean .ooo-real img.lg-apogee{height:min(4vw,6vh)}
+.ooo-capa-clean .ooo-real img.lg-porto{height:min(10vw,15vh)}
+.ooo-capa-clean .ooo-pat{width:auto}
+.ooo-capa-clean .ooo-pat span{font-size:var(--label);letter-spacing:.15em}
+.ooo-capa-clean .ooo-pat img{height:min(4vw,6vh)}
+.ooo-crono{height:auto;min-height:100svh;overflow:visible;display:flex;align-items:center;justify-content:center}
+.ooo-crono .ooo-in{width:100%;height:auto;padding:4vh 0}
+.ooo-crono .cr-title{font-size:min(5vw,8vh);margin-bottom:2.4vh}
+.cr-list,.ooo-crono .cr-deal{width:min(88vw,1680px)}
+.cr-list li{grid-template-columns:13% 1fr;text-align:left;padding:.93vh 10px}
+.cr-list time,.cr-list .cr-n,.ooo-crono .cr-deal{font-size:clamp(18px,min(1.94vw,3.42vh),44px);line-height:1.18}
+.ooo-crono .cr-deal{margin-top:2vh;padding:1.35vh 12px}
+.cr-src{font-size:var(--label)}
+/* Reveal immediately, even if a tall element never reaches the original threshold. */
+.rv{opacity:1;filter:none;transform:none;transition-delay:0s!important}
+@media(prefers-reduced-motion:no-preference){
+ .rv.in{animation:room-enter .24s ease-out both}
+ @keyframes room-enter{from{opacity:.82;translate:0 6px}to{opacity:1;translate:0 0}}
+ .ooo-title,.ooo-l1,.ooo-l2,.ooo-logos,.hero-title .ln span,.hero-star,.loop.in .lp,.tp.on .st,.tl-detail-in.swap,.fn,.st,.ag,.tl-i,.tl-line{animation-duration:.32s!important;animation-delay:0s!important;transition-duration:.24s!important;transition-delay:0s!important}
+ .loop-svg *,.flow4 *,.flow5 *,.more-c,.tp,.steps *,.tl *{transition-delay:0s!important;transition-duration:.2s!important;animation-delay:0s!important;animation-duration:.32s!important}
+ .ooo-l1,.hero-title .ln:nth-child(2) span{animation-delay:.04s!important}
+ .ooo-l2,.ooo-logos{animation-delay:.08s!important}
+}
+.tl .tl-i,.flow4 .fn,.flow5 .fn,.tp.on .st{opacity:1;transform:none}
+.ooo-title,.ooo-l1,.ooo-l2,.ooo-logos{animation-fill-mode:both}
+@media(max-width:1150px){
+ .nav-logo{display:none}.nav-links{width:100%;justify-content:center}.nav-links a{padding:6px}
+ .tl-track{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .g4,.passos{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+ .nav{padding:8px 10px}.nav-links{overflow-x:auto;justify-content:start}
+ .nav-links a{font-size:14px}.wrap,.agx-in{width:92vw}
+ .g3,.two,.g4,.caso,.rfs,.agx-two,.agx-nums,.tres-body .tp.on,.flow4,.flow5,.mini3,.passos{grid-template-columns:1fr}
+ .caso.flip .caso-txt{order:0}
+ .g3>*,.two>*,.seg-b,.agx-nums>*,.trstep>*,.tp>*{min-width:0}
+ .seg-b,.st{font-size:16px;overflow-wrap:anywhere;padding:12px 6px}
+ .seg-b b{display:none}
+ .tl-track{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tl-detail-in{display:block}.tl-d,.tl-i .tl-n{font-size:14px;white-space:normal}
+ .b-head{grid-template-columns:1fr;gap:14px}.b-num{font-size:36px}
+ .b-title,.agx-title{font-size:clamp(31px,7vw,48px);overflow-wrap:anywhere}
+ .hero-title{font-size:clamp(33px,9.6vw,64px)}.sub-head h3{font-size:32px}
+ .hero-title .ln{overflow:visible}
+ .ooo-crono .cr-title{font-size:36px}.cr-list li{grid-template-columns:62px 1fr;gap:6px;padding:10px 0}
+ .cr-list li.sub{padding-left:0}.ooo-capa-clean .ooo-l1{font-size:clamp(16px,4vw,24px)}.ooo-capa-clean .ooo-l2{font-size:clamp(14px,3vw,20px)}
+ .ooo-capa-clean .ooo-real{gap:26px}.ooo-capa-clean .ooo-real img.lg-apogee{height:5.8vw}.ooo-capa-clean .ooo-real img.lg-porto{height:14.5vw}
+ .ooo-capa-clean .ooo-pat span{font-size:12px}.ooo-capa-clean .ooo-pat img{height:8vw}
+ .card,.trstep,.more-in{padding:17px}.trstep{gap:12px}.trstep b{width:32px;height:32px;font-size:17px}
+ .trilha:before{left:34px}.loop{padding:4px;overflow:auto}.loop-svg{width:920px}
+ .kicker,.src,.caso-n,.trstep,.star,.closing,.chip,.cr-list .cr-n{overflow-wrap:anywhere}
+ .star-big{font-size:30px}.chip{white-space:normal}
+}
+html.changing-view *,html.slides .wrap,html.slides .agx-in,html.slides .ooo-in{transition:none!important}
+@media(prefers-reduced-motion:reduce){html *{transition:none!important}}
+html.slides,html.slides body{height:100%;margin:0;overflow:hidden;scroll-behavior:auto}
+.slides .nav,.slides .progress,.slides .foot,.slides .skip-slide{display:none!important}
+.slides .block,.slides .agx,.slides #ooo2{position:fixed;inset:0;display:grid;place-items:center;padding:0;min-height:0;border:0;background:var(--bg);overflow:hidden}
+.slides .block>.wrap,.slides .agx-in,.slides #ooo2>.ooo-in{display:flow-root;margin:0;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:50% 50%;padding:0}
+.slides .wrap>.sub-head:first-child,.slides .sub-head{margin:0 0 28px}
+.slides .block .wrap>:not(.skip-slide){margin-top:0}
+.slides .block .wrap>:not(.skip-slide)+:not(.skip-slide){margin-top:24px}
+.slides .block .wrap .b-head{margin:0 0 24px}
+.slides .block .wrap .b-head .kicker{display:none}
+.slides .block .wrap .sub-head,.slides .wrap .b-head{padding:0}
+.more-c{transition:none}
+.slides .more-c{grid-template-rows:1fr!important;transition:none!important}
+.slides .more-b{font-size:calc(var(--pt)*1.25);color:white;pointer-events:none}
+.slides .more-b i,.slides .trilha:before{display:none}
+.slides .closing{padding:0;text-align:center;margin:0}
+.slides .foto-scroll{width:100%;margin:0}
+.slides .fs-item{width:min(23vw,240px)}
+.slides .loop-svg{max-height:none}
+.slides .hero{min-height:100svh;padding:0}
+.slides .hero-sub{margin-bottom:0}
+.slides .agx-title{margin-bottom:24px}
+.slides .caso-midia img{max-height:720px}
+.slides .cr-list,.slides .ooo-crono .cr-deal{width:100%}
+.slides .cr-list li{padding:.74vh 8px}
+.slides .ooo-crono .cr-title{margin-bottom:2vh}
+.slides .rv{animation:none}
+.slides .card,.slides .agx-n{padding:32px}
+.slides .stage-title{font-size:calc(var(--pt)*1.84);letter-spacing:-.04em;line-height:1.12;margin:0 0 26px;font-weight:600}
+@media(min-width:861px){
+ .slides{--pt:28px;--label:21px}
+ .slides .usos{grid-template-columns:1fr 1fr}
+ .slides .usos .card:last-child:nth-child(odd){grid-column:1/-1}
+ .slides .tl-track{grid-template-columns:repeat(7,minmax(0,1fr))}
+ .slides .tl-i .lg{width:46px;height:46px}
+ .slides .tl-i{padding:10px 7px;gap:4px}
+ .slides .tl-i .tl-n{font-size:20px}
+ .slides .tl-d{font-size:17px}
+ .slides .tl-detail{padding:16px 24px}
+ .slides .trstep{padding:22px 24px}
+ .slides .sub-head h3,.slides .b-title,.slides .agx-title{font-size:58px}
+ .slides .card.caso-txt h4{font-size:46px}
+ .slides .caso .card.caso-txt{justify-content:center}
+ .slides .sub-head p,.slides .b-sub{font-size:29px}
+ .slides .src{font-size:20px}
+ .slides .closing p{font-size:80px}
+ .slides .loop-svg{height:500px}
+}
+@media(max-width:860px){
+ .slides .block,.slides .agx,.slides #ooo2{display:block;overflow-y:auto;overscroll-behavior:contain}
+ .slides .block>.wrap,.slides .agx-in,.slides #ooo2>.ooo-in{position:relative;top:0;left:0;transform:none;width:92vw!important;padding:40px 0 90px;margin:auto}
+ .slides .card,.slides .agx-n{padding:18px}
+ .slides .ooo{min-height:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .slides .foto-row{animation:slide-photos 42s linear infinite;transform:none!important}
+ .slides .foto-row:nth-child(2){animation-duration:74s;animation-direction:reverse}
+ @keyframes slide-photos{to{translate:calc(-50% - 8px) 0}}
+ .slides .foto-scroll:hover .foto-row{animation-play-state:paused}
+}
+#podium{position:fixed;inset:auto 16px 12px auto;display:flex;align-items:center;gap:3px;padding:4px;border:1px solid #454d5e;border-radius:15px;background:#14171cf5;color:#fafbff;z-index:200;transition:opacity .18s;box-shadow:0 4px 22px #0003;font:500 15px/1.1 Inter,sans-serif}
+#podium button,#podium select{padding:10px;border-radius:10px;font:inherit;white-space:nowrap}
+#podium button:hover,#podium button:focus-visible,#podium select:focus-visible{background:#303748}
+#podium button:disabled{opacity:.35;cursor:default}
+#podium select{appearance:none;background:#232831;color:inherit;text-align:center;cursor:pointer;width:89px;border:0;font-variant-numeric:tabular-nums}
+#podium option{color:white;background:#1c2028;text-align:left}
+#podium.idle:not(:hover):not(:focus-within){opacity:0}
+#podium .step{font-size:23px;line-height:1;padding:6px 13px}
+html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
+#meter{position:fixed;inset:auto auto 0 0;height:3px;z-index:201;background:#a9c7ff}
+@media(max-width:560px){#podium{right:7px;bottom:7px;font-size:13px}#podium button{padding:9px}#podium .step{padding:5px 10px}}
+.loop-svg .t2{font-size:17px;fill:#e3e8f3}
+.loop-svg .ls,.loop-svg .lw{font-size:16px}
+.slides .block[data-interlude] .caso-txt{background:none;padding:0;border:0;text-align:left}
+.slides .block[data-interlude] .caso-n{font-size:28px;margin-bottom:20px}
+.slides .block[data-interlude] .caso-txt h4{font-size:86px;line-height:1.1;letter-spacing:-.04em;max-width:16em}
+.slides .block .wrap .tp .quote,.slides .block .wrap .tp p{line-height:1.38}
+.slides .block .wrap .tp.on{animation-duration:.24s!important}
+.slides .block .hb-f,.hb-f{transition-delay:0s;transition-duration:.42s}
+#podium #expand{font-size:22px;line-height:1;padding:7px 10px}
+#podium .step:hover,#podium #expand:hover{color:var(--ac)}
+#podium button:focus-visible,#podium select:focus-visible{outline:2px solid var(--ac)}
+@media(max-width:860px){
+ .slides .block[data-interlude] .caso-txt h4{font-size:clamp(34px,8vw,60px)}
+ .slides .block[data-interlude] .caso-n{font-size:18px}
+ .slides .block[data-interlude]>.wrap{display:grid;align-content:center;min-height:100svh}
+ .slides .block .wrap .sub-head h3,.agx-title,.b-title{overflow-wrap:anywhere}
+ .slides .hero-title,.hero-title{font-size:clamp(30px,9vw,60px)}
+ .slides .block>.wrap,.slides .agx-in,.slides #ooo2>.ooo-in{display:flow-root;position:relative}
+ .tl-i .lg{width:44px;height:44px}
+ .stat,.hb-m,.mrow{flex-wrap:wrap}
+ .mrow{flex-direction:column;gap:12px;min-width:0}
+ .mrow>*,.two>*,.mrow p,.mrow h4{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .mrow>b{white-space:normal}
+ .agx-in,.block>.wrap{min-width:0}
+ .slides .loop-svg,.loop-svg{height:auto;width:1100px;max-height:none}
+ .slides .block .wrap .caso-midia img{max-height:65svh}
+ .slides .block .wrap .more-c{overflow:visible}
+ .slides .loop,.loop{padding:0}
+ .tl-track{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .slides .trstep{align-items:flex-start}
+ .star-fecho,.mini3,.g4,.passos,.slides .g4,.slides .passos{grid-template-columns:1fr}
+}
+@media(max-width:360px){.wrap,.agx-in{width:89vw}.mrow{padding:16px}}
+#tables-code{margin:auto;padding:0;border:0;max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;background:#0b0c0e;color:white;text-align:center}
+#tables-code[open]{display:flex;flex-direction:column;gap:2.7svh;align-items:center;justify-content:center}
+#tables-code h2{font-size:clamp(24px,min(5.2vw,7svh),90px);font-weight:500;letter-spacing:-.045em}
+#tables-code p{font-size:clamp(16px,min(3vw,3.4svh),48px);color:#d7deed}
+#tables-code svg{width:min(66svh,86vw);height:auto;border-radius:1.8svh;flex-shrink:0}
+#tables-code button{position:absolute;right:18px;top:16px;font-size:24px;padding:6px 14px;border-radius:12px;border:1px solid #6e7785}
+</style>
+<div id="meter"></div>
+<dialog id="tables-code" aria-labelledby="tables-title">
+ <button type="button" aria-label="Fechar QR Code">×</button>
+ <h2 id="tables-title">Acompanhe pelo celular</h2>
+ <!-- event-qr -->
+ <p>Abra a câmera e aponte para o código.</p>
+</dialog>
+<nav id="podium" aria-label="Apresentação">
+ <button type="button" id="switch-mode" title="Alternar slides e leitura (S)">Slides</button>
+ <button type="button" class="step" id="step-back" aria-label="Slide anterior" title="Anterior (←)">←</button>
+ <select id="jump" aria-label="Escolher slide"></select>
+ <button type="button" class="step" id="step-next" aria-label="Próximo slide" title="Próximo (→)">→</button>
+ <button type="button" id="tables" title="Mostrar QR Code (Q)" hidden>QR</button>
+ <button type="button" id="expand" title="Tela cheia (F)" aria-label="Tela cheia">⛶</button>
+</nav>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const root = document.documentElement;
+  const controls = byId("podium"), jump = byId("jump"), toggle = byId("switch-mode");
+  const qr=byId("tables-code"), tables=byId("tables");
+  function toggleCode(){
+    if (qr.open) { qr.close(); tables.blur(); return; }
+    if (tables.hidden) return;
+    qr.showModal();
+  }
+  if(qr.querySelector("svg")){
+    tables.hidden=false;
+    tables.onclick=toggleCode;
+    qr.querySelector("button").onclick=toggleCode;
+  }
+  const prev = byId("step-back"), next = byId("step-next");
+  const sections = [...document.querySelectorAll("section[id]")];
+  const parts = id => [...byId(id).querySelector(":scope > .wrap, :scope > .agx-in").children];
+  const layout = {
+    b1: parts("b1"), b2: parts("b2"), agentico: parts("agentico"),
+    b2b: parts("b2b"), b3: parts("b3"), b4inicio: parts("b4inicio")
+  };
+  // The groups reference the existing elements. No copied text or duplicated IDs.
+  const slides = [
+    ["ooo1","Out of Office"],
+    ["ooo2","Cronograma"],
+    ["topo","The Agent Era"],
+    ["b1","A corrida dos agentes",[1,2,3,4]],
+    ["b1","SpaceXSI, Cursor e Grok Build",[5,6,7]],
+    ["b1","Chat",[8,9,10],"chat"],
+    ["b1","Vibe coding",[8,9,10],"vibe"],
+    ["b1","Agente",[8,9,10],"agente"],
+    ["b2","O que é um agente",[1,2]],
+    ["b2","Os três pilares",[3,5],null,"Modelo, ferramentas e instruções"],
+    ["b2","Tipos de ferramenta e limites",[4,5]],
+    ["b2","O Bot é um estagiário",[6,7,8]],
+    ["b2","Como o agente trabalha",[9,10]],
+    ["b2","Um agente ou vários?",[11,12,13],null,"Um agente ou vários?"],
+    ["b2","Por que isso aconteceu agora",[14,15,16]],
+    ["b2","A duração das tarefas",[17],null,"A duração das tarefas"],
+    ["agentico","Agentes em números",[1,2]],
+    ["agentico","O mercado de agentes",[3,4],null,"Agentes em números"],
+    ["b2b","Software 1.0, 2.0 e 3.0",[1,2,3],null,"Software 1.0, 2.0 e 3.0"],
+    ["b3","Casos de uso com o Grok Bot",[1,2]],
+    ["b3","Compras, check-in, gastos e documentos",[3,4],[1,4]],
+    ["b3","Rotas, roteiro, briefing e embarque",[3,4],[5,8]],
+    ["b3","Agência, prospecção e reuniões",[3,4],[9,11]],
+    ["b3","Roteiro e passagens",[5,6]],
+    ["b3","Check-in da TAP",[7]],
+    ["b3","Dia a dia em Leeds",[8]],
+    ["b3","Quando o agente pede autorização",[9]],
+    ["b3","Conteúdo",[10]],
+    ["b3","Parceiros e patrocinadores",[11]],
+    ["b3","Universidades na Europa",[12]],
+    ["b3","Lisboa, 17h",[13]],
+    ["b4inicio","Implementação · passos 1 a 4",[1,2],[1,4]],
+    ["b4inicio","Implementação · passos 5 a 8",[1,2],[5,8]],
+    ["b4inicio","Para fechar",[3]],
+    ["b4inicio","Referências",[4]]
+  ];
+  const title = document.createElement("h2");
+  title.className = "stage-title";
+  const number = i => String(i+1).padStart(2,"0");
+  const label = i => number(i) + "  " + slides[i][1];
+  slides.forEach((slide,i) => jump.add(new Option(label(i),String(i))));
+  const meter = byId("meter");
+  // Reflow the two long labels in the diagram so they stay inside their nodes.
+  const diagram = document.querySelector(".loop-svg");
+  const reflow = (selector, lines, start, height) => {
+    const group=diagram.querySelector(selector);
+    const [first,second]=group.querySelectorAll(".t2");
+    group.querySelector("rect").setAttribute("height",height);
+    first.replaceChildren();
+    second.remove();
+    lines.forEach((line,i)=>{
+      const span=document.createElementNS(diagram.namespaceURI,"tspan");
+      span.textContent=line;
+      span.setAttribute("x",first.getAttribute("x"));
+      span.setAttribute("y",start+21*i);
+      first.append(span);
+    });
+  };
+  reflow(".ln2",["Busca dados, age,","confere o resultado e","decide o próximo passo."],90,124);
+  reflow(".ln5",["Para outro agente","especialista ou para um","humano, se errou ou há risco."],266,116);
+  diagram.querySelector(".ln5 .t1").setAttribute("y","241");
+  diagram.querySelector(".ln5 rect").setAttribute("y","208");
+  diagram.querySelector(".e4").setAttribute("d","M775 132 V205 H455 V154");
+  const groups = { b3: [...document.querySelectorAll(".usos > .card")], b4inicio: [...document.querySelectorAll(".trilha > .trstep")] };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let index = 0, presenting = false, timer, pendingFit;
+  let lastScroll = 0, startSlide = 0;
+  function wake() {
+    controls.classList.remove("idle");
+    clearTimeout(timer);
+    timer = setTimeout(() => controls.classList.add("idle"), 2400);
+  }
+  function target(i) {
+    const [id,,items,choice] = slides[i];
+    if (Array.isArray(choice)) return groups[id][choice[0]-1];
+    return items ? layout[id][items[0]-1] : byId(id);
+  }
+  function nearest() {
+    const y = innerHeight * .32;
+    let best = 0, min = Infinity;
+    slides.forEach(([id,,list,choice],i) => {
+      if (typeof choice === "string" && !document.querySelector(".tp.on[data-k='"+choice+"']")) return;
+      const nodes = Array.isArray(choice) ? groups[id].slice(choice[0]-1,choice[1])
+        : list ? list.map(n => layout[id][n-1]) : [byId(id)];
+      for (const node of nodes) {
+        const r = node.getBoundingClientRect();
+        const distance = Math.max(r.top-y,y-r.bottom,0);
+        if (distance < min) { min = distance; best = i; }
+      }
+    });
+    return best;
+  }
+  function fit() {
+    if (!presenting) return;
+    const pane = byId(slides[index][0]);
+    const wrap = pane.querySelector(":scope.block > .wrap, :scope.agx > .agx-in, :scope.ooo-crono > .ooo-in");
+    if (!wrap) return;
+    if (innerWidth <= 860) { wrap.style.width = ""; return; }
+    const w = innerWidth*.925, h = innerHeight*.891;
+    let scale = 0, width = 1500;
+    const widths = pane.id === "ooo2" ? [Math.max(w*.92,1050)] : [1260,1420,1540,1680,1840,2060];
+    for (const candidate of widths) {
+      wrap.style.width = candidate + "px";
+      const value = Math.min(w / Math.max(candidate,wrap.scrollWidth), h / wrap.offsetHeight);
+      if (value > scale) { scale = value; width = candidate; }
+    }
+    wrap.style.width = width+"px";
+    wrap.style.setProperty("--fit", String(scale));
+  }
+  function queueFit() {
+    cancelAnimationFrame(pendingFit);
+    pendingFit = requestAnimationFrame(fit);
+  }
+  function reset() {
+    title.remove();
+    document.querySelectorAll(".skip-slide").forEach(el=>el.classList.remove("skip-slide"));
+  }
+  const skip = (el,hide) => el.classList.toggle("skip-slide", hide);
+  function mark() {
+    jump.selectedIndex = index;
+    for (const opt of jump.options) opt.text = label(opt.index);
+    jump.options[index].text=number(index)+" / "+slides.length;
+    jump.title=label(index);
+    prev.disabled=index===0;
+    next.disabled=index===slides.length-1;
+    meter.style.width=presenting ? (index+1)/slides.length*100+"%" : "0";
+  }
+  function show(n) {
+    if (!presenting) return;
+    index = Math.min(slides.length-1,Math.max(0,n));
+    const [id,,items,choice,heading] = slides[index];
+    const pane = byId(id);
+    reset();
+    byId("b3").toggleAttribute("data-interlude",index===27);
+    sections.forEach(el=>skip(el,el!==pane));
+    if (items) layout[id].forEach((node,i)=>skip(node,!items.includes(i+1)));
+    if (heading) {
+      title.textContent=heading;
+      layout[id][0].parentNode.prepend(title);
+    }
+    if (Array.isArray(choice)) groups[id].forEach((el,i)=>skip(el,i+1<choice[0]||i+1>choice[1]));
+    if (typeof choice === "string") document.querySelector(".seg-b[data-k='"+choice+"']").click();
+    pane.querySelectorAll(".rv,.tl,.loop,.flow4,.flow5,.ags").forEach(el=>el.classList.add("in"));
+    pane.querySelectorAll(".more-b").forEach(el=>{el.setAttribute("aria-expanded","true"); el.disabled=true});
+    pane.scrollTop=0;
+    fit();
+    mark();
+    if (!reduce.matches) {
+      pane.getAnimations().forEach(a=>{if(a.id==="page") a.cancel()});
+      pane.animate([{opacity:.82,translate:"5px 0"},{opacity:1,translate:"0 0"}],{duration:165,easing:"ease-out",id:"page"});
+    }
+    wake();
+  }
+  function mode(value,n) {
+    if (value===presenting) {if(value && Number.isInteger(n)) show(n);return;}
+    root.classList.add("changing-view");
+    presenting=value;
+    if (value) {
+      lastScroll=scrollY;
+      startSlide=Number.isInteger(n)?n:nearest();
+      root.classList.add("slides");
+      window.scrollTo({top:0,behavior:"instant"});
+      show(startSlide);
+    } else {
+      reset();
+      root.classList.remove("slides");
+      document.querySelectorAll(".block > .wrap,.agx-in,.ooo-crono > .ooo-in").forEach(el=>el.style.removeProperty("width"));
+      document.querySelectorAll(".more-b").forEach(el=>{
+        el.disabled=false;
+        el.setAttribute("aria-expanded",String(el.parentElement.classList.contains("open")));
+      });
+      // Reflow after leaving fullscreen or switching from a scaled slide to normal flow.
+      const current=index;
+      const restore = () => {
+        if (presenting || current!==index) return;
+        const top = index===startSlide && lastScroll>0 ? lastScroll
+          : scrollY + target(index).getBoundingClientRect().top - (index < 3 ? 0 : 114);
+        window.scrollTo({top,behavior:"instant"});
+        window.dispatchEvent(new Event("scroll"));
+      };
+      restore();
+      requestAnimationFrame(()=>requestAnimationFrame(restore));
+    }
+    requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove("changing-view")));
+    toggle.textContent=value?"Leitura":"Slides";
+    mark();
+    if (parent!==window) parent.postMessage({type:"apogee:mode",slides:value},"*");
+    wake();
+  }
+  function move(delta) {
+    if (!presenting) return;
+    const node=byId(slides[index][0]);
+    if (innerWidth<=860 && ((delta>0 && node.scrollTop+node.clientHeight<node.scrollHeight-2) || (delta<0 && node.scrollTop>1))) {
+      node.scrollBy({top:delta*node.clientHeight*.8,behavior:"instant"});return;
+    }
+    show(index+delta);
+  }
+  function fullscreen(){
+    if(parent!==window) parent.postMessage({type:"apogee:fullscreen"},"*");
+    else if (document.fullscreenElement) document.exitFullscreen();
+    else root.requestFullscreen?.().catch(()=>{});
+  }
+  toggle.onclick=()=>mode(!presenting);
+  prev.onclick=()=>move(-1);
+  next.onclick=()=>move(1);
+  byId("expand").onclick=fullscreen;
+  jump.onpointerdown=()=>{jump.options[index].text=label(index)};
+  jump.onchange=()=>{show(jump.selectedIndex);jump.blur()};
+  jump.onblur=mark;
+  controls.addEventListener("click",e=>{if(e.target.matches("button"))e.target.blur()});
+  document.querySelectorAll(".seg-b").forEach((button,i)=>button.addEventListener("click",()=>{
+    if(presenting && index!==5+i){ index=5+i;mark();queueFit(); }
+  }));
+  addEventListener("message",e=>{
+    if(parent===window || e.source!==parent)return;
+    if(e.data?.type==="apogee:status")parent.postMessage({type:"apogee:mode",slides:presenting},"*");
+    if(e.data?.type==="apogee:toggle")mode(!presenting);
+    if(e.data?.type==="apogee:move")move(e.data.delta===1?1:-1);
+  });
+  addEventListener("keydown",e=>{
+    if(e.altKey || e.ctrlKey || e.metaKey || e.target===jump)return;
+    const key=e.key.toLowerCase();
+    if(key==="q" && !tables.hidden){toggleCode();e.preventDefault();return;}
+    if(qr.open)return;
+    if(key==="s")mode(!presenting);
+    else if(key==="f")fullscreen();
+    else if(!presenting)return;
+    else if(key===" " && e.target.closest("button,a"))return;
+    else if(["arrowright","arrowdown","pagedown"," "].includes(key))move(1);
+    else if(["arrowleft","arrowup","pageup","backspace"].includes(key))move(-1);
+    else if(key==="home")show(0);
+    else if(key==="end")show(slides.length-1);
+    else if(key==="escape")mode(false);
+    else return;
+    e.preventDefault();
+  });
+  let touch=null;
+  addEventListener("touchstart",e=>{touch=e.touches[0]},{passive:true});
+  addEventListener("touchend",e=>{
+    if(touch && presenting && !qr.open){
+      const finger=e.changedTouches[0],dx=finger.clientX-touch.clientX,dy=finger.clientY-touch.clientY;
+      if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.6)move(dx<0?1:-1);
+    }
+    touch=null;
+  },{passive:true});
+  addEventListener("pointermove",wake,{passive:true});
+  addEventListener("pointerdown",wake,{passive:true});
+  addEventListener("resize",queueFit);
+  document.fonts.ready.then(queueFit);
+  document.querySelectorAll(".caso-midia img").forEach(img=>img.addEventListener("load",queueFit));
+  if ("IntersectionObserver" in window) {
+    const soon=new IntersectionObserver(entries=>{
+      for(const entry of entries) if(entry.isIntersecting){entry.target.classList.add("in");soon.unobserve(entry.target)}
+    },{root:document,rootMargin:"30% 0px",threshold:0});
+    document.querySelectorAll(".rv,.loop,.tl,.flow4,.flow5").forEach(el=>soon.observe(el));
+  }
+  document.body.classList.add("player-ready");
+  const params = new URLSearchParams(location.search);
+  const initial=Number((location.hash.match(/^#slide-(\d+)$/)||[])[1]||params.get("slide")||1);
+  if(params.get("modo")==="slides" || location.hash.startsWith("#slide-") || root.hasAttribute("data-slides"))mode(true,Number.isInteger(initial)?initial-1:0);
+  else {wake(); if(parent!==window)parent.postMessage({type:"apogee:mode",slides:false},"*");}
+})();
+</script>
