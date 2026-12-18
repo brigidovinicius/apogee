@@ -6,9 +6,9 @@ A trilha usa a tabela de progresso 0035. A compra avulsa usa também a tabela de
 
 O [capítulo 2](/membros/trilha/implementacao?capitulo=2) e os endereços antigos com `?modulo=equipe` ou `?modulo=equipe-1` a `?modulo=equipe-3` abrem a apresentação Out of Office. O botão **Materiais complementares** preserva o acesso dos alunos aos três cadernos e ao progresso anterior. Os demais capítulos, a sala do comprador, as comunicações, a oferta e o checkout conservam a versão anterior.
 
-O arquivo fica fora de `public/`, em `content/learning/out-of-office.html`. A rota `/api/membros/trilha/equipe/apresentacao` verifica o membro e o direito de acesso a cada abertura e devolve texto sem cache. Só o visor isolado interpreta esse texto como HTML. Não habilitar acesso à origem do site no iframe. O documento recebe apenas a posição de leitura e comunica a posição e a tecla Esc ao visor.
+A revisão com o arquivo 3 entrega o HTML integral, sem injetar scripts, alterar animações ou substituir fontes e imagens. SHA-256 `2f309c99d6e2c2355d0a6171239351fddf75e925d74e6795be16911b4715509d`. O documento fica fora de `public/`. A rota `/api/membros/trilha/equipe/apresentacao?exibir=1` verifica o acesso, desabilita o cache e isola o documento por CSP e sandbox, sem acesso à conta do membro. O endereço anterior sem o parâmetro mantém a resposta em texto para abas antigas.
 
-O indicador do capítulo usa a posição de 0 a 1000 e a conclusão explícita. São gravados na chave `presentation` de `exercises` no registro 1, com relógio independente. O valor zero em `touched_at` identifica um registro criado só para a apresentação, até que o aluno use o primeiro caderno. A consulta dos cadernos exclui essa chave e os registros ainda sem atividade nos materiais. Não há migração. Em caso de reversão, preservar a tabela e o histórico.
+A conclusão explícita permanece na chave `presentation` de `exercises` do registro 1, com relógio independente. O arquivo 3 controla a própria rolagem e não envia a posição ao site. Por isso a apresentação abre na capa e o índice só sinaliza a conclusão. O registro anterior e a retomada dos materiais complementares são preservados. Sem migração.
 
 ## Materiais complementares
 

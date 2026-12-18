@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
-test("the presentation is private, never executable as an API document and restricted to the course audience", async () => {
+test("the presentation is private, matches the uploaded file and runs only in a sandbox", async () => {
   let user = null, active = false, purchase = "missing";
   const load = opportunityLoader({
     "@/lib/members/dal": { getMemberFromHeaders: async () => user },
@@ -12,7 +13,11 @@ test("the presentation is private, never executable as an API document and restr
   });
   const { GET } = load("app/api/membros/trilha/equipe/apresentacao/route.ts");
   const get = () => GET(new Request("https://example.test/api/membros/trilha/equipe/apresentacao"));
+  const show = () => GET(new Request("https://example.test/api/membros/trilha/equipe/apresentacao?exibir=1"));
   const denied = async status => {
+    const document = await show();
+    assert.equal(document.status, status);
+    assert.equal(await document.text(), "");
     const response = await get();
     assert.equal(response.status, status);
     assert.match(response.headers.get("Cache-Control"), /private, no-store/);
@@ -32,6 +37,17 @@ test("the presentation is private, never executable as an API document and restr
     assert.match(response.headers.get("Content-Security-Policy"), /sandbox/);
     assert.match(response.headers.get("Cache-Control"), /private, no-store/);
     assert.ok((await response.text()) === file);
+    const document = await show();
+    assert.equal(document.status, 200);
+    assert.match(document.headers.get("Content-Type"), /^text\/html/);
+    assert.equal(document.headers.get("X-Frame-Options"), "SAMEORIGIN");
+    assert.match(document.headers.get("Cache-Control"), /private, no-store/);
+    const policy = document.headers.get("Content-Security-Policy");
+    assert.match(policy, /frame-ancestors 'self'/);
+    assert.match(policy, /sandbox allow-scripts/);
+    assert.doesNotMatch(policy, /allow-same-origin/);
+    assert.equal(createHash("sha256").update(Buffer.from(await document.arrayBuffer())).digest("hex"),
+      "2f309c99d6e2c2355d0a6171239351fddf75e925d74e6795be16911b4715509d");
   };
   purchase = "granted";
   await approved();

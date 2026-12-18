@@ -1,3 +1,4 @@
+import { presentationHeaders } from "@/lib/deliverables/presentation-headers";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { courseAccess } from "@/lib/billing/course-store";
@@ -22,8 +23,16 @@ export async function GET(request: Request) {
     if (member.role !== "admin" &&
         !(await communityAccess(member.id, process.env.STRIPE_MODE !== "test")).active &&
         await courseAccess(member.id) !== "granted") return deny(403);
-    // Only the sandboxed reader interprets this file as HTML. Keep it outside public/ and the RSC payload.
+    // Deliver the original document verbatim, isolated from the member workspace.
+    // Keep the plain response for readers opened before this release.
     const content = await readFile(join(process.cwd(), "content/learning/out-of-office.html"), "utf8");
+    if (new URL(request.url).searchParams.get("exibir") === "1") {
+      return new Response(content, { headers: {
+        ...headers,
+        "Content-Type": "text/html; charset=utf-8",
+        ...presentationHeaders,
+      } });
+    }
     return new Response(content, { headers });
   } catch {
     return deny(503);

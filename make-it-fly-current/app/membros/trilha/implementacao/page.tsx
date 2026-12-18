@@ -135,9 +135,9 @@ function ChapterIndex({ activity, role, bookmark }: CourseProgress & { activity:
         return (
           <Link key={number} className={styles.chapterLink} href={implementationChapterHref(number)} prefetch={false}>
             {heading}
-            {number === 2 && bookmark && (bookmark.completed || bookmark.position > 0) && (
+            {number === 2 && bookmark?.completed && (
               <span className={styles.summary}>
-                {bookmark.completed ? "Apresentação concluída" : "Continuar de onde parou · " + Math.min(99, Math.floor(bookmark.position / 10)) + "%"}
+                Apresentação concluída
               </span>
             )}
             {!chapterReleased(number) && <span className={styles.preview}>Prévia administrativa · Em breve para assinantes</span>}

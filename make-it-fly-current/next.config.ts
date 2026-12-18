@@ -1,3 +1,4 @@
+import { presentationHeaders } from "./lib/deliverables/presentation-headers";
 import type { NextConfig } from "next";
 import { UNSUBSCRIBE_HEADERS } from "./lib/recommendations/types";
 import { WORKSHOP_MEDIA_PATH, WORKSHOP_REFERENCES_PATH } from "./lib/eventos/catalogo";
@@ -19,6 +20,10 @@ const nextConfig: NextConfig = {
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
       ...(process.env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
     ] }, {
+      source: "/api/membros/trilha/equipe/apresentacao",
+      has: [{ type: "query", key: "exibir", value: "1" }],
+      headers: Object.entries(presentationHeaders).map(([key, value]) => ({ key, value })),
+    }, {
       source: "/recomendacoes/cancelar",
       headers: Object.entries(UNSUBSCRIBE_HEADERS).map(([key, value]) => ({ key, value })),
     }, { source: "/api/:path*", headers: [

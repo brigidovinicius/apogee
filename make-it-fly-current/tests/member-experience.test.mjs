@@ -540,10 +540,11 @@ test("Equipe IA resumes only the signed-in member's course and respects direct l
   const viewChapter = async number => renderToStaticMarkup(await page(implementationProps(undefined, number)));
   const index = await view();
   assert.doesNotMatch(index, /Continuar no módulo|B3|equipe-1|equipe-2|equipe-3|<ol/);
-  assert.match(index, /Continuar de onde parou · 37%/);
+  assert.doesNotMatch(index, /Continuar de onde parou · 37%/);
   assert.ok(index.includes('href="' + implementation + '?capitulo=2"'));
   const chapter = await viewChapter("2");
-  assert.match(chapter, /37% da apresentação/);
+  assert.doesNotMatch(chapter, /37% da apresentação/);
+  assert.ok(chapter.includes('src="/api/membros/trilha/equipe/apresentacao?exibir=1"'));
   assert.doesNotMatch(chapter, /50% do curso|B3|<ol|Abrir módulo/);
   const material = async id => renderToStaticMarkup(await page(supplementProps(id)));
   const resumed = await material("equipe");
