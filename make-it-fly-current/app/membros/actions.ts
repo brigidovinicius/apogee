@@ -78,18 +78,19 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   if (!(await consumeRateLimit(`signup:${await clientIp()}`, 5, 3600))) return { message: TOO_MANY, values };
 
   const next = safeNextPath(text(form, "next"));
+  const fromEvent = next.startsWith("/sala/");
   const fromCourse = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
   let needsVerification = false;
   let needsRadarProfile = false;
   try {
     const { name, username, email, password } = parsed.data;
-    const body = { name, username, email, password, ...(fromCourse ? { callbackURL: COURSE_PATH } : {}) };
+    const body = { name, username, email, password, ...(fromCourse || fromEvent ? { callbackURL: next } : {}) };
     const result = await getAuth().api.signUpEmail({ body, headers: await headers() });
     if (result.token) await recordEmailSignup(await headers(), form.get("measurementDevice"));
-    needsRadarProfile = !fromCourse && radarProfileRequiredFor(result.user.createdAt);
+    needsRadarProfile = !fromEvent && !fromCourse && radarProfileRequiredFor(result.user.createdAt);
     // Mostra a orientação também a quem iniciou o cadastro sem um next do Radar.
     try {
-      needsVerification = !fromCourse && radarBillingEnabled() && await radarPurchaseNeedsVerification(result.user.id, billingConfig().livemode);
+      needsVerification = !fromEvent && !fromCourse && radarBillingEnabled() && await radarPurchaseNeedsVerification(result.user.id, billingConfig().livemode);
     } catch { /* A conta foi criada; a página do Radar permite verificar/reenviar. */ }
   } catch (error) {
     return { message: authErrorMessage(error, "Não foi possível criar sua conta agora."), values };

@@ -137,6 +137,7 @@ export function safeNextPath(value: unknown): string {
     const protectedPath = next.pathname === "/membros" || next.pathname.startsWith("/membros/") ||
       next.pathname === "/admin" || next.pathname.startsWith("/admin/") ||
       next.pathname === "/gerenciar-galeria" ||
+      /^\/sala\/[A-Za-z0-9_-]{22}$/.test(next.pathname) ||
       /^\/pesquisas\/[a-z0-9][a-z0-9-]{1,78}[a-z0-9]\/?$/.test(next.pathname);
     if (!protectedPath) return "/membros";
     return `${next.pathname}${next.search}${next.hash}`;

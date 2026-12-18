@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Entrar" };
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; senha?: string }> }) {
   const params = await searchParams;
   const next = safeNextPath(params.next);
+  const event = next.startsWith("/sala/");
   const course = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
   const annual = isAnnualPurchasePath(next);
   const activation = next.split(/[?#]/, 1)[0] === "/membros/ativar-assinatura";
@@ -23,7 +24,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     <div className={course ? `${styles.narrow} ${styles.signup}` : styles.narrow}>
       <header className={styles.authIntro}>
         <p className={styles.eyebrow}>{annual ? "Comunidade Apogee · Plano anual" : "Área de membros"}</p>
-        <h1 className={styles.title}>{course ? "Acesse seu curso" : activation ? "Entre para ativar a assinatura" : annual ? "Entre para continuar a assinatura" : "Entrar"}</h1>
+        <h1 className={styles.title}>{event ? "Out of Office" : course ? "Acesse seu curso" : activation ? "Entre para ativar a assinatura" : annual ? "Entre para continuar a assinatura" : "Entrar"}</h1>
+        {event && <p className={styles.lead}>Entre ou crie uma conta gratuita para acompanhar a apresentação.</p>}
         {course && <p className={styles.lead}>Use o e-mail da compra de “Crie sua equipe de funcionários IA”.</p>}
         {annual && <p className={styles.lead}>{activation
           ? "Use o mesmo e-mail informado no checkout. Sua compra será vinculada após a confirmação desse e-mail."
@@ -32,14 +34,14 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       <div className={`${styles.panel} ${styles.authPanel}`}>
         {params.senha === "redefinida" && <p role="status">Senha redefinida. Entre com sua nova senha.</p>}
         <div className={course ? styles.form : undefined}>
-          {course && <>
+          {(course || event) && <>
             <Link data-ap-button="secondary" href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>Criar conta gratuita</Link>
             <div className={styles.oauthDivider}><span aria-hidden="true" />Já tenho conta<span aria-hidden="true" /></div>
           </>}
           <SignInForm next={next} googleError={googleOAuthErrorMessage(params.error)} />
         </div>
       </div>
-      {!course && <p className={styles.switchAuth}>
+      {!course && !event && <p className={styles.switchAuth}>
         Ainda não tem conta? <Link href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>Criar conta</Link>
       </p>}
       <p className={styles.switchAuth}><Link href="/membros/suporte">Preciso de ajuda para entrar</Link></p>

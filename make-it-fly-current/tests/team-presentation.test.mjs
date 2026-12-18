@@ -79,8 +79,15 @@ test("the presentation is private, matches the uploaded file and runs only in a 
   await approved();
 });
 
-test("event access is limited to the invitation and expires without creating a member session", async () => {
-  const load = opportunityLoader();
+test("event access needs a valid invitation and a signed-in account before expiry", async () => {
+  let user = null;
+  const dal = { getMemberFromHeaders: async () => user };
+  const load = opportunityLoader({ "@/lib/members/dal": dal });
+  const { safeNextPath } = load("lib/members/validation.ts");
+  const path = "/sala/" + "A".repeat(22);
+  assert.equal(safeNextPath(path), path);
+  assert.equal(safeNextPath(path + "/outro"), "/membros");
+  assert.equal(safeNextPath("https://example.com" + path), "/membros");
   const { eventInvitation, guestDeadline } = load("lib/deliverables/event-presentation.ts");
   assert.equal(guestDeadline, Date.parse("2026-12-19T03:00:00Z"));
   for (const input of ["", "out-of-office", "A".repeat(22), "../out-of-office.html"]) assert.equal(eventInvitation(input), false);
@@ -88,12 +95,18 @@ test("event access is limited to the invitation and expires without creating a m
   const request = new Request("https://example.test/sala/invalid");
   const open = () => page.GET(request, { params: Promise.resolve({ convite: "invalid" }) });
   assert.equal((await open()).status, 404);
-  for (const [deadline, status] of [[0, 410], [Infinity, 200]]) {
+  for (const [deadline, status] of [[0, 410], [Infinity, 307], [Infinity, 200]]) {
+    user = status === 200 ? { id: "free", role: "member" } : null;
     const view = opportunityLoader({
+      "@/lib/members/dal": dal,
       "@/lib/deliverables/event-presentation": { eventInvitation: () => true, guestDeadline: deadline },
     })("app/sala/[convite]/route.ts");
     const result = await view.GET(request, { params: Promise.resolve({ convite: "example" }) });
     assert.equal(result.status, status);
+    if (status === 307) {
+      assert.equal(result.headers.get("Location"), "/membros/entrar?next=%2Fsala%2Fexample");
+      assert.equal(result.body, null);
+    }
     assert.equal(result.headers.get("X-Frame-Options"), "DENY");
     assert.match(result.headers.get("Cache-Control"), /no-store/);
     assert.match(result.headers.get("X-Robots-Tag"), /noindex/);

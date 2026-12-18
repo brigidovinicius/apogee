@@ -210,6 +210,11 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
  .star-fecho,.mini3,.g4,.passos,.slides .g4,.slides .passos{grid-template-columns:1fr}
 }
 @media(max-width:360px){.wrap,.agx-in{width:89vw}.mrow{padding:16px}}
+#event-entry{height:100svh;background:#0b0c0e;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2.4svh;padding:2svh 4vw}
+#event-entry h2{font-size:min(6vw,6.4svh);font-weight:500;letter-spacing:-.04em}
+#event-entry svg{width:min(64svh,82vw);height:auto;border-radius:1.6svh}
+#event-entry p{font-size:min(4.4vw,3.5svh);color:#e0e4ec}
+.slides #event-entry{display:none}
 #tables-code{margin:auto;padding:0;border:0;max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;background:#0b0c0e;color:white;text-align:center}
 #tables-code[open]{display:flex;flex-direction:column;gap:2.7svh;align-items:center;justify-content:center}
 #tables-code h2{font-size:clamp(24px,min(5.2vw,7svh),90px);font-weight:500;letter-spacing:-.045em}
@@ -222,7 +227,7 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
  <button type="button" aria-label="Fechar QR Code">×</button>
  <h2 id="tables-title">Acompanhe pelo celular</h2>
  <!-- event-qr -->
- <p>Abra a câmera e aponte para o código.</p>
+ <p>Aponte a câmera e entre ou crie sua conta gratuita.</p>
 </dialog>
 <nav id="podium" aria-label="Apresentação">
  <button type="button" id="switch-mode" title="Alternar slides e leitura (S)">Slides</button>
@@ -244,6 +249,13 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
     qr.showModal();
   }
   if(qr.querySelector("svg")){
+    const cover=byId("ooo1");
+    const entry=document.createElement("div");
+    entry.id="event-entry";
+    entry.append(qr.querySelector("h2").cloneNode(true),qr.querySelector("svg").cloneNode(true),qr.querySelector("p").cloneNode(true));
+    entry.firstElementChild.removeAttribute("id");
+    cover.before(entry);
+    if (!location.hash && !scrollY) cover.scrollIntoView({behavior:"instant",block:"start"});
     tables.hidden=false;
     tables.onclick=toggleCode;
     qr.querySelector("button").onclick=toggleCode;

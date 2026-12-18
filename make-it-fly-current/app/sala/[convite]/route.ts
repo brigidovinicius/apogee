@@ -1,3 +1,4 @@
+import { getMemberFromHeaders } from "@/lib/members/dal";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { eventInvitation, guestDeadline } from "@/lib/deliverables/event-presentation";
@@ -14,13 +15,18 @@ const headers = {
   "X-Content-Type-Options": "nosniff",
 };
 
-// This time-limited bearer link serves only the standalone presentation.
+// A valid invitation and an active platform session are both required.
 // Never creates a member session or grants access to exercises or progress.
-export async function GET(_request: Request, { params }: { params: Promise<{ convite: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ convite: string }> }) {
   const { convite } = await params;
   if (!eventInvitation(convite)) return new Response(null, { status: 404, headers });
   if (Date.now() >= guestDeadline) {
     return new Response(`<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Out of Office</title><body style="background:#0b0c0e;color:white;font:20px system-ui;padding:8vw"><h1>Out of Office</h1><p>O acesso do evento terminou.</p></body></html>`, { status: 410, headers });
+  }
+  const member = await getMemberFromHeaders(request.headers);
+  if (!member) {
+    const next = encodeURIComponent("/sala/" + convite);
+    return new Response(null, { status: 307, headers: { ...headers, Location: "/membros/entrar?next=" + next } });
   }
   const dir = join(process.cwd(), "content/learning");
   const [source, player] = await Promise.all([
