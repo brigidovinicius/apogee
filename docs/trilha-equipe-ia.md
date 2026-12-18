@@ -23,7 +23,9 @@ O capítulo abre na [leitura contínua](/membros/trilha/implementacao?capitulo=2
 
 ### Mesas do evento de 18/12
 
-O botão **QR** e a tecla **Q** abrem e fecham o código de acesso sobre a apresentação do membro. Até 23h59 de 18/12/2026, no horário de Brasília, qualquer pessoa com o convite em `/sala/[convite]` pode abrir esta apresentação sem login. Cada aparelho controla a leitura e os slides de forma independente. Não há transmissão da tela, identificação de participantes ou registro de progresso nessa rota.
+O capítulo 2 chama-se **Conteúdo Out of Office**. A apresentação do membro abre na capa. Na leitura contínua, role uma tela para cima para mostrar o QR e uma tela para baixo para voltar à capa. O botão **QR** e a tecla **Q** também abrem e fecham o código nos dois modos.
+
+Até 23h59 de 18/12/2026, no horário de Brasília, o convite em `/sala/[convite]` exige uma conta ativa da Apogee. Uma conta gratuita basta. Quem ainda não entrou é direcionado à entrada, com opção de cadastro e retorno à apresentação. A página do convidado não repete a tela do QR e não concede acesso a nenhuma das trilhas, ao curso, às práticas ou aos arquivos privados. Alunos e assinantes conservam seus direitos normais. Cada aparelho navega de forma independente, sem sincronizar o progresso com a conta.
 
 O servidor valida o resumo SHA-256 do convite e a hora de encerramento a cada abertura. Convites incorretos recebem 404 e o convite vencido recebe 410. A partir da meia-noite o servidor também deixa de enviar o código aos membros. Quem já tiver o documento carregado ou salvo poderá continuar lendo a cópia. Os exercícios e demais páginas conservam a autorização normal da trilha.
 
