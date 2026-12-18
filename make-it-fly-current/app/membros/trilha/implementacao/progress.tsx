@@ -46,6 +46,9 @@ export function ProgressBar() {
   const session = useTeamSession();
   if (!session) return null;
   const { current, records, status } = session;
+  if (status === "Sem sincronização" && !current.reached && !current.completed) {
+    return <div className={styles.progressBar} role="status">Sem sincronização. O progresso salvo não está disponível agora.</div>;
+  }
   const value = modulePercentage(current);
   return <div className={styles.progressBar}>
     <div className={styles.meter}>
@@ -102,7 +105,7 @@ export function TeamSession({ memberId, module, initial, serverTime, children }:
 }) {
   const original = initial.find(row => row.module === module);
   const [current, setCurrent] = useState(() => original ?? initialModule(module));
-  const [status, setStatus] = useState("Salvamento automático");
+  const [status, setStatus] = useState(serverTime ? "Salvamento automático" : "Sem sincronização");
   const row = useRef(current);
   const pending = useRef<TeamUpdate | null>(null);
   const timer = useRef<number>(0);

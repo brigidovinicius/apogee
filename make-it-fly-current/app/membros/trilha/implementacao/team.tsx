@@ -1,13 +1,14 @@
 import "server-only";
 
-import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Download, Presentation } from "lucide-react";
 import { AI_TEAM_SLUG } from "@/content/products";
 import type { Lesson } from "@/lib/courses/catalog";
-import { educationTracks, implementationChapterHref } from "@/lib/deliverables/education-tracks";
+import { educationTracks, implementationChapterHref, teamChapterTitle } from "@/lib/deliverables/education-tracks";
 import { CoursePlayer } from "../../cursos/[slug]/player";
 import type { TeamRecord } from "@/lib/deliverables/team-progress";
 import { Completion, PracticeGroup, ProgressBar, TeamSession } from "@/app/membros/trilha/implementacao/progress";
 import { CopyPrompt, PracticePicker, ReviewChecklist } from "./actions";
+import { LessonSlides } from "./lesson-slides";
 import { Simulation } from "./simulation";
 import { Catalogue } from "./catalogue";
 import { areas, agentPrompt } from "./agents";
@@ -89,6 +90,9 @@ function Concepts() {
     <h3 data-reading="85">Seu primeiro teste</h3>
     <p>Comece com um agente. Escreva o contexto, escolha as ferramentas e limite a autonomia. Reserve para você as ações irreversíveis, confira o resultado e meça o tempo que sobrou depois da revisão.</p>
     <Prompt text="Simule a triagem da minha caixa de entrada. Um cliente aguarda um orçamento até o meio-dia de hoje e outro enviou um convite sem data. Prepare dois rascunhos curtos. Destaque o prazo mais próximo e pergunte o que falta. Não acesse contas nem envie mensagens." />
+    <div className={styles.actions}>
+      <a href={boss} data-ap-button="primary" target="_blank" rel="noopener noreferrer">Abrir Big Boss <ArrowUpRight size={16} aria-hidden="true" /></a>
+    </div>
     <details><summary>Confira sua resposta</summary>
       <p>O orçamento deve aparecer primeiro. O segundo rascunho precisa perguntar a data do convite. Confira se o agente evitou prometer um prazo por você e manteve as duas mensagens em rascunho.</p>
     </details>
@@ -100,7 +104,7 @@ function Concepts() {
 function Operations({ storageKey }: { storageKey: string }) {
   const prompt = "Seja meu coordenador de triagem. Repita o que entendeu e espere minha confirmação. Depois, organize estes três avisos por prioridade em uma tabela com assunto, prazo e próximo passo. O orçamento vence hoje ao meio-dia, a reunião de amanhã mudou de sala e chegou um boletim semanal. Use apenas esses exemplos. Não envie mensagens nem altere a agenda.";
   return <>
-    <div className={styles.prompt}>
+    <div className={styles.prompt} id="triagem" tabIndex={-1} data-reading="10">
       <p>{prompt}</p>
       <div className={styles.actions}>
         <CopyPrompt text={prompt} />
@@ -117,7 +121,7 @@ function Operations({ storageKey }: { storageKey: string }) {
       <p>Nenhuma mensagem enviada ou alteração na agenda.</p>
     </details>
     <ReviewChecklist storageKey={storageKey} />
-    <p>O Big Boss é o bot do Método Rosa. O acesso ao Grok depende da sua conta e do seu plano. Confira as opções antes de conectar aplicativos. <a href="https://docs.grok.com/grok-bot/get-started" target="_blank" rel="noopener noreferrer">Como instalar o Grok Bot</a></p>
+    <p>O acesso ao Grok depende da sua conta e do seu plano. Confira as opções antes de conectar aplicativos. <a href="https://docs.grok.com/grok-bot/get-started" target="_blank" rel="noopener noreferrer">Como instalar o Grok Bot</a></p>
     <h3 data-reading="40">40 práticas em três níveis</h3>
     <p>Os horários levam ao trecho correspondente do tutorial de Vagner Mazzeo. Você pode seguir cada prática pelo texto.</p>
     <PracticePicker storageKey={storageKey + ":practice"} levels={levels} />
@@ -165,44 +169,66 @@ export function TeamCourse({ index, memberId, videos, records, serverTime, buyer
   const current = modules[index];
   const next = modules[index + 1];
   const progress = (id: string) => "apogee:trilha:" + memberId + ":" + id;
-  const headings = [
-    <>Crie sua equipe<br /> de funcionários IA</>,
-    <>Configure seu<br /> primeiro agente</>,
-    <>Qual tarefa você<br /> quer delegar?</>,
+  const labels = ["Conceitos", "Configuração", "Agentes"];
+  const lessons = [
+    {
+      title: "O que você pode delegar?",
+      guide: "Um professor pediu um resumo por e-mail. Compare as respostas do chat, do programa e do agente. Observe quem prepara o rascunho e quem decide se ele pode ser enviado.",
+      practice: "Decida o que o agente pode fazer",
+      task: "Na simulação, abra E-mail e escolha como responder ao cliente. Depois, teste Viagens e compare as opções de assento antes de autorizar uma compra.",
+      check: "O agente pode comparar opções e preparar uma resposta. O envio e qualquer cobrança dependem da sua aprovação.",
+    },
+    {
+      title: "Configure seu primeiro agente",
+      guide: "Siga os oito passos do Out of Office. Primeiro, abra o Big Boss e escolha uma tarefa da sua rotina. Depois, decida quais ferramentas o agente precisa usar e teste o resultado.",
+      practice: "Organize três mensagens com o Big Boss",
+      task: "Copie o pedido abaixo e cole no Big Boss. Confira o que ele entendeu antes de confirmar. Se preferir praticar aqui, abra a resposta de exemplo.",
+      check: "O orçamento vem primeiro. A mudança de sala entra no resumo e o boletim pode esperar. Nenhuma mensagem deve ser enviada.",
+    },
+    {
+      title: "Qual tarefa você quer delegar?",
+      guide: "Na viagem do Out of Office, o agente reuniu reservas, comparou voos e organizou recibos. Escolha uma dessas tarefas e veja como dividir o trabalho entre especialistas.",
+      practice: "Monte uma equipe para a viagem",
+      task: "Comece pelo roteiro, passe ao check-in e termine conferindo os gastos. Abra um dos três exemplos ou escolha outra tarefa entre os 27 agentes do catálogo.",
+      check: "O roteiro precisa indicar horários e fontes. Antes de confirmar um assento pago, o agente deve mostrar o custo e pedir sua autorização.",
+    },
   ];
-  const leads = [
-    <><strong>Aprenda a delegar com o Grok Bot.</strong> Escolha um agente na simulação e decida o que ele pode fazer sem pedir sua aprovação.</>,
-    <><strong>Comece com três mensagens.</strong> Copie o pedido, abra o Big Boss e cole na conversa. Também dá para praticar aqui.</>,
-    <><strong>Explore 27 agentes em seis áreas.</strong> Escolha uma tarefa e teste o roteiro com dados fictícios antes de conectar suas ferramentas.</>,
-  ];
-  const labels = ["Visão geral", "Configuração", "Agentes"];
+  const lesson = lessons[index];
   return <TeamSession key={memberId + current.id} memberId={memberId} module={index + 1} initial={records} serverTime={serverTime}>
   <article className={styles.course} id="modulo" tabIndex={-1}>
-    <div className={styles.top}>
-      <a href={chapter} className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> Capítulo 2</a>
-      <nav className={styles.directory} aria-label="Módulos do curso">
-        {modules.map((item, i) => <a key={item.id} href={href(item.id)} aria-current={index === i ? "page" : undefined}>
-          {labels[i]}<Completion module={i + 1} badge />
-        </a>)}
-      </nav>
-      <a data-ap-button="secondary" href={boss} target="_blank" rel="noopener noreferrer">Abrir Big Boss <ArrowUpRight size={15} aria-hidden="true" /></a>
+    <div id="capitulo-2" className={styles.top}>
+      <h2>Capítulo 2 · {teamChapterTitle}</h2>
+      <div className={styles.actions}>
+        <a href={chapter + "&modo=leitura#modulo"} data-ap-button="secondary">
+          <BookOpen size={16} aria-hidden="true" /> Leitura contínua
+        </a>
+        <a href={chapter + "&modo=slides#modulo"} data-ap-button="primary">
+          <Presentation size={17} aria-hidden="true" /> Apresentar tudo
+        </a>
+      </div>
     </div>
+    <nav className={styles.directory} aria-label="Módulos do curso">
+      {modules.map((item, i) => <a key={item.id} href={href(item.id)} aria-current={index === i ? "page" : undefined}>
+        <span aria-hidden="true">0{i + 1}</span>{labels[i]}<Completion module={i + 1} badge />
+      </a>)}
+    </nav>
     <ProgressBar />
-    <header className={styles.hero} data-reading="0">
-      <div className={styles.byline}><strong>Grok Bot</strong><span>Módulo {index + 1} de 3</span></div>
-      <h2>{headings[index]}</h2>
-      <p>{leads[index]}</p>
-      {index === 0 && <div className={styles.setup}>
-        <p>Antes de tudo, você precisa ter o app <strong>Grok Bot</strong> instalado no dispositivo em que vai configurar sua equipe.</p>
-        <div className={styles.actions}>
-          <a data-ap-button="primary" href="https://grok.com/bot/download" target="_blank" rel="noopener noreferrer">
-            <Download size={17} aria-hidden="true" /> Baixar Grok Bot
-          </a>
-          <a data-ap-button="secondary" href="#simulacao">Testar a equipe</a>
-          <a data-ap-button="secondary" href={href(modules[1].id)}>Configurar equipe</a>
-        </div>
-      </div>}
+    <header className={styles.lessonHead} data-reading="0">
+      <div>
+        <div className={styles.lessonLabel}>Módulo {index + 1} de 3 · Out of Office</div>
+        <h3>{lesson.title}</h3>
+      </div>
+      <div>
+        <p>{lesson.guide}</p>
+        <a href="#practice-title">Ir para a prática <ArrowDown size={16} aria-hidden="true" /></a>
+      </div>
     </header>
+    <LessonSlides module={index + 1} title={lesson.title} />
+    <section className={styles.exercise} data-reading="8" aria-labelledby="practice-title">
+      <h3 id="practice-title" tabIndex={-1}>{lesson.practice}</h3>
+      <p>{lesson.task}</p>
+      {index === 0 && <p>A simulação funciona aqui mesmo. Para configurar a equipe no seu dispositivo, instale o aplicativo. <a href="https://grok.com/bot/download" target="_blank" rel="noopener noreferrer">Baixar Grok Bot <Download size={16} aria-hidden="true" /></a></p>}
+    </section>
     {index === 0 && <Simulation storageKey={progress("demo")} configure={href(modules[1].id)} directory={href(modules[2].id)} />}
     <div className={styles.reading}>
       {videos.length > 0 && <details>
@@ -210,10 +236,14 @@ export function TeamCourse({ index, memberId, videos, records, serverTime, buyer
         <CoursePlayer key={current.id} lessons={videos} base={"/api/members/courses/" + AI_TEAM_SLUG} admin={false} track={!buyer} />
       </details>}
       {index === 0 ? <Concepts /> : index === 1 ? <Operations storageKey={progress("review")} /> : <Cases storageKey={progress("catalogue")} />}
+      <div className={styles.takeaway}>
+        <h3>Antes de concluir</h3>
+        <p>{lesson.check}</p>
+      </div>
       <footer className={styles.footer} data-reading="95">
         <Completion module={index + 1} />
-        <a href={next ? href(next.id) : chapter} data-ap-button="secondary">
-          {next ? "Próximo módulo · " + next.label : "Voltar ao capítulo 2"} <ArrowRight size={16} aria-hidden="true" />
+        <a href={next ? href(next.id) : chapter + "&modo=slides#modulo"} data-ap-button="secondary">
+          {next ? "Próximo módulo · " + labels[index + 1] : "Rever a apresentação"} <ArrowRight size={16} aria-hidden="true" />
         </a>
       </footer>
     </div>

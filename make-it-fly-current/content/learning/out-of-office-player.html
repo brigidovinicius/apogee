@@ -211,6 +211,10 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
 }
 @media(max-width:360px){.wrap,.agx-in{width:89vw}.mrow{padding:16px}}
 .boss-link{display:inline-flex;align-items:center;justify-content:center;gap:.45em;flex:none;margin-left:auto;padding:.62em .95em;min-height:46px;background:#b7d3ff;color:#0b1729;border-radius:12px;font-size:clamp(18px,1.42vw,32px);line-height:1.2;font-weight:600;text-decoration:none}
+/* Keep the link easy to tap after the desktop slide is scaled down. */
+@media (min-width:861px){
+ .slides .boss-link{min-height:clamp(46px,calc(46px / var(--fit,1)),88px)}
+}
 .boss-link:hover,.boss-link:focus-visible{background:white}
 .boss-link:focus-visible{outline:3px solid var(--ac);outline-offset:4px}
 @media(max-width:860px){
@@ -223,6 +227,16 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
 #tables-code p{font-size:clamp(16px,min(3vw,3.4svh),48px);color:#d7deed}
 #tables-code svg{width:min(66svh,86vw);height:auto;border-radius:1.8svh;flex-shrink:0}
 #tables-code button{position:absolute;right:18px;top:16px;font-size:24px;padding:6px 14px;border-radius:12px;border:1px solid #6e7785}
+.lesson #podium{inset:auto 0 0;justify-content:center;height:56px;border-radius:0;border-width:1px 0 0;box-shadow:none;opacity:1}
+.lesson #podium select{flex:1;max-width:36em;min-width:0;text-overflow:ellipsis}
+.lesson #podium button{min-height:44px;min-width:44px}
+.lesson #podium button[hidden]{display:none}
+.lesson #meter{display:none}
+.lesson.slides .block,.lesson.slides .agx,.lesson.slides #ooo2{bottom:56px;overscroll-behavior:auto}
+@media(max-width:860px){
+ .lesson.slides .block>.wrap,.lesson.slides .agx-in{padding:22px 0 26px}
+ .lesson.slides .block[data-interlude]>.wrap{min-height:calc(100svh - 56px)}
+}
 </style>
 <div id="meter"></div>
 <dialog id="tables-code" aria-labelledby="tables-title">
@@ -266,7 +280,7 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
     b2b: parts("b2b"), b3: parts("b3"), b4inicio: parts("b4inicio")
   };
   // The groups reference the existing elements. No copied text or duplicated IDs.
-  const slides = [
+  const allSlides = [
     ["ooo1","Out of Office"],
     ["ooo2","Cronograma"],
     ["topo","The Agent Era"],
@@ -303,6 +317,19 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
     ["b4inicio","Para fechar",[3]],
     ["b4inicio","Referências",[4]]
   ];
+  // Reuse the same interactive examples inside each lesson. The event still has all 35 slides.
+  const lessons = {
+    "1": [6,7,8,9,10,11,12,13,14,4,5,15,16,17,18,19],
+    "2": [32,33],
+    "3": [20,21,22,23,24,25,26,27,28,29,30,31]
+  };
+  const lesson = lessons[location.hash.match(/^#aula-([123])$/)?.[1]];
+  const slides = lesson ? lesson.map(n => allSlides[n-1]) : allSlides;
+  if (lesson) {
+    root.classList.add("lesson");
+    toggle.hidden = true;
+    tables.hidden = true;
+  }
   const title = document.createElement("h2");
   title.className = "stage-title";
   const number = i => String(i+1).padStart(2,"0");
@@ -370,7 +397,7 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
     const wrap = pane.querySelector(":scope.block > .wrap, :scope.agx > .agx-in, :scope.ooo-crono > .ooo-in");
     if (!wrap) return;
     if (innerWidth <= 860) { wrap.style.width = ""; return; }
-    const w = innerWidth*.925, h = innerHeight*.891;
+    const w=innerWidth*.925, h=(innerHeight-(lesson?56:0))*.891;
     let scale = 0, width = 1500;
     const widths = pane.id === "ooo2" ? [Math.max(w*.92,1050)] : [1260,1420,1540,1680,1840,2060];
     for (const candidate of widths) {
@@ -393,7 +420,7 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
   function mark() {
     jump.selectedIndex = index;
     for (const opt of jump.options) opt.text = label(opt.index);
-    jump.options[index].text=number(index)+" / "+slides.length;
+    jump.options[index].text=number(index)+" / "+slides.length+(lesson ? " · "+slides[index][1] : "");
     jump.title=label(index);
     prev.disabled=index===0;
     next.disabled=index===slides.length-1;
@@ -405,7 +432,7 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
     const [id,,items,choice,heading] = slides[index];
     const pane = byId(id);
     reset();
-    byId("b3").toggleAttribute("data-interlude",index===27);
+    byId("b3").toggleAttribute("data-interlude",slides[index]===allSlides[27]);
     sections.forEach(el=>skip(el,el!==pane));
     if (items) layout[id].forEach((node,i)=>skip(node,!items.includes(i+1)));
     if (heading) {
@@ -426,6 +453,7 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
     wake();
   }
   function mode(value,n) {
+    if (lesson && !value) return;
     if (value===presenting) {if(value && Number.isInteger(n)) show(n);return;}
     root.classList.add("changing-view");
     presenting=value;
@@ -464,7 +492,7 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
   function move(delta) {
     if (!presenting) return;
     const node=byId(slides[index][0]);
-    if (innerWidth<=860 && ((delta>0 && node.scrollTop+node.clientHeight<node.scrollHeight-2) || (delta<0 && node.scrollTop>1))) {
+    if (!lesson && innerWidth<=860 && ((delta>0 && node.scrollTop+node.clientHeight<node.scrollHeight-2) || (delta<0 && node.scrollTop>1))) {
       node.scrollBy({top:delta*node.clientHeight*.8,behavior:"instant"});return;
     }
     show(index+delta);
@@ -483,7 +511,8 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
   jump.onblur=mark;
   controls.addEventListener("click",e=>{if(e.target.matches("button"))e.target.blur()});
   document.querySelectorAll(".seg-b").forEach((button,i)=>button.addEventListener("click",()=>{
-    if(presenting && index!==5+i){ index=5+i;mark();queueFit(); }
+    const tab=slides.indexOf(allSlides[5+i]);
+    if(presenting && tab>=0 && index!==tab){ index=tab;mark();queueFit(); }
   }));
   addEventListener("message",e=>{
     if(parent===window || e.source!==parent)return;
@@ -531,7 +560,7 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
   document.body.classList.add("player-ready");
   const params = new URLSearchParams(location.search);
   const initial=Number((location.hash.match(/^#slide-(\d+)$/)||[])[1]||params.get("slide")||1);
-  if(params.get("modo")==="slides" || location.hash.startsWith("#slide-") || root.hasAttribute("data-slides"))mode(true,Number.isInteger(initial)?initial-1:0);
+  if(lesson || params.get("modo")==="slides" || location.hash.startsWith("#slide-") || root.hasAttribute("data-slides"))mode(true,Number.isInteger(initial)?initial-1:0);
   else {wake(); if(parent!==window)parent.postMessage({type:"apogee:mode",slides:false},"*");}
 })();
 </script>

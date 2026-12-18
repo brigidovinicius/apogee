@@ -2,36 +2,44 @@
 
 A trilha usa a tabela de progresso 0035. A compra avulsa usa também a tabela de compras 0033 e as configurações de [produtos avulsos](produtos-avulsos.md). A presença do conteúdo na trilha por si só não abre as vendas.
 
-## Apresentação de 18/12/2026
+## Curso guiado e apresentação Out of Office
 
-O [capítulo 2](/membros/trilha/implementacao?capitulo=2) e os endereços antigos com `?modulo=equipe` ou `?modulo=equipe-1` a `?modulo=equipe-3` abrem a apresentação Out of Office. O botão **Materiais complementares** preserva o acesso dos alunos aos três cadernos e ao progresso anterior. Os demais capítulos, a sala do comprador, as comunicações, a oferta e o checkout conservam a versão anterior.
+O [capítulo 2](/membros/trilha/implementacao?capitulo=2) abre **Crie sua equipe de funcionários IA** no primeiro módulo ou no último que o aluno estudou. Os endereços com `?modulo=equipe` e `?material=equipe` também retomam o curso. Acrescentar `-1`, `-2` ou `-3` abre o módulo indicado. O índice da trilha resume o progresso de quem já começou.
 
-A revisão com o arquivo 3 entrega o HTML integral, sem injetar scripts, alterar animações ou substituir fontes e imagens. SHA-256 `2f309c99d6e2c2355d0a6171239351fddf75e925d74e6795be16911b4715509d`. O documento fica fora de `public/`. A rota `/api/membros/trilha/equipe/apresentacao?exibir=1` verifica o acesso, desabilita o cache e isola o documento por CSP e sandbox, sem acesso à conta do membro. O endereço anterior sem o parâmetro mantém a resposta em texto para abas antigas.
+Cada módulo propõe uma tarefa, reúne os slides correspondentes e oferece **Ir para a prática**. O aluno pode ampliar os slides da aula e usar a barra inferior para navegar. Os números abaixo correspondem à apresentação completa.
 
-A conclusão explícita permanece na chave `presentation` de `exercises` do registro 1, com relógio independente. O arquivo 3 controla a própria rolagem e não envia a posição ao site. Por isso a apresentação abre na capa e o índice só sinaliza a conclusão. O registro anterior e a retomada dos materiais complementares são preservados. Sem migração.
+1. **Conceitos** compara chat, programação e agentes nos slides 6 a 14, 4 e 5 e 15 a 19. A simulação permite experimentar a triagem de e-mails e a escolha de assentos.
+2. **Configuração** reúne os oito passos dos slides 32 e 33. O botão **Abrir Big Boss** fica no passo 2. A triagem de três mensagens tem um exemplo, uma lista de verificação e acesso às 40 práticas.
+3. **Agentes** usa os slides 20 a 31. Os atalhos de roteiro, check-in e despesas abrem o exemplo correspondente entre os 27 agentes.
+
+A apresentação inteira inclui capa, cronograma, abertura, encerramento e referências, além dos 30 slides usados no curso. **Voltar ao curso** retoma o módulo do aluno.
+
+O arquivo 3 original permanece íntegro. O visor usa o mesmo HTML, as animações, fontes e imagens, e acrescenta controles de apresentação. SHA-256 `2f309c99d6e2c2355d0a6171239351fddf75e925d74e6795be16911b4715509d`. O documento fica fora de `public/`. A rota `/api/membros/trilha/equipe/apresentacao?exibir=1` verifica o acesso, desabilita o cache e isola o documento por CSP e sandbox, sem acesso à conta do membro. O endereço anterior sem o parâmetro mantém a resposta em texto para abas antigas.
+
+A conclusão da apresentação usa a chave `presentation` de `exercises` no registro 1, com relógio independente. Abrir ou concluir a apresentação preserva a ordem de retomada e a conclusão dos três módulos. O visor não salva o slide atual.
 
 ## Leitura ampliada e modo de slides
 
-O capítulo abre na [leitura contínua](/membros/trilha/implementacao?capitulo=2). O [link de slides](/membros/trilha/implementacao?capitulo=2&modo=slides) abre na capa. Na visualização contínua, **Apresentar slides** seleciona o conteúdo visível e solicita tela cheia. Na apresentação, **Leitura** volta ao mesmo trecho.
+**[Leitura contínua](/membros/trilha/implementacao?capitulo=2&modo=leitura#modulo)** e **[Apresentar tudo](/membros/trilha/implementacao?capitulo=2&modo=slides#modulo)** abrem o evento pela capa. Na leitura, **Apresentar slides** seleciona o conteúdo visível e solicita tela cheia. Na apresentação, **Leitura** volta ao mesmo trecho.
 
 - **S** alterna a leitura e os slides. **F** alterna a tela cheia.
 - As setas, Page Up e Page Down controlam a sequência. Home leva à capa e End abre as referências. No celular, deslize na horizontal para mudar de slide.
 - O menu numérico permite ir a qualquer um dos 35 slides. A barra reaparece ao mover o ponteiro ou tocar no documento. A seção “A viagem inteira” começa no 21.
 - O HTML 3 continua íntegro. Só os modos `leitura` e `slides` usam a camada de projeção. A leitura ampliada usa 92% da largura em uma tela de 1920 px e corpo de 30,5 px nos cartões de viagem. No modo de slides, o conteúdo se ajusta à altura e largura disponíveis.
 - A função `projection` monta o visor depois da autorização. Os controles e os textos vêm antes das fotos e ícones repetidos. O documento isolado só comunica ao site a mudança de modo e o pedido de tela cheia. Nenhum dado de conta vai para o documento.
-- Se o HTML base mudar, revisar as divisões em `out-of-office-player.html`, principalmente os grupos numerados em `slides`. Validar na tela de 1920 por 1024 px e em tela menor, incluindo a alternância de modo no meio dos casos, o diagrama, as três abas e a navegação com um passador.
+- Se o HTML base mudar, revisar as divisões em `out-of-office-player.html`, principalmente os grupos numerados em `allSlides` e `lessons`. Validar na tela de 1920 por 1024 px e em tela menor, incluindo a alternância de modo no meio dos casos, o diagrama, as três abas e a navegação com um passador.
 
 ### Mesas do evento de 18/12
 
-O capítulo 2 chama-se **Conteúdo Out of Office**. A apresentação do membro abre na capa. Na leitura contínua, role uma tela para cima para mostrar o QR e uma tela para baixo para voltar à capa. O botão **QR** e a tecla **Q** também abrem e fecham o código nos dois modos.
+O botão **QR** e a tecla **Q** mostram ou fecham o código na leitura e na apresentação completas do membro enquanto o convite estiver válido. A capa é a primeira tela. Os slides de cada aula e a página do convidado não exibem o código.
 
 Até 23h59 de 18/12/2026, no horário de Brasília, o convite em `/sala/[convite]` exige uma conta ativa da Apogee. Uma conta gratuita basta. Quem ainda não entrou é direcionado à entrada, com opção de cadastro e retorno à apresentação. A página do convidado não repete a tela do QR e não concede acesso a nenhuma das trilhas, ao curso, às práticas ou aos arquivos privados. Alunos e assinantes conservam seus direitos normais. Cada aparelho navega de forma independente, sem sincronizar o progresso com a conta.
 
 O servidor valida o resumo SHA-256 do convite e a hora de encerramento a cada abertura. Convites incorretos recebem 404 e o convite vencido recebe 410. A partir da meia-noite o servidor também deixa de enviar o código aos membros. Quem já tiver o documento carregado ou salvo poderá continuar lendo a cópia. Os exercícios e demais páginas conservam a autorização normal da trilha.
 
-## Materiais complementares
+## Práticas e materiais dos módulos
 
-Na [área de materiais](/membros/trilha/implementacao?material=equipe), cada caderno abre seu conteúdo em texto. O membro com assinatura anual ativa e o administrador seguem a autorização da trilha. Na versão de teste da compra avulsa, a sala abre os três módulos do capítulo 2 e os arquivos marcados como prontos para o comprador. “Começar curso” leva à apresentação e “Meu curso” volta à sala. O índice de Educação e o de Implementação abrem diretamente o capítulo para esses compradores. Os demais capítulos e recursos anuais conservam as próprias regras de acesso. A leitura, as práticas e a conclusão funcionam sem gravações, sem um plano do Grok e sem carregar conteúdo do Cursor. O uso das ferramentas externas depende do provedor e das permissões do aluno.
+O membro com assinatura anual ativa e o administrador seguem a autorização da trilha. Na versão de teste da compra avulsa, a sala abre os três módulos do capítulo 2 e os arquivos marcados como prontos para o comprador. “Começar curso” leva ao curso guiado e “Meu curso” volta à sala. O índice de Educação e o de Implementação abrem diretamente o capítulo para esses compradores. Os demais capítulos e recursos anuais conservam as próprias regras de acesso. A leitura, as práticas e a conclusão funcionam sem gravações, sem um plano do Grok e sem carregar conteúdo do Cursor. O uso das ferramentas externas depende do provedor e das permissões do aluno.
 
 | Endereço após `/membros/trilha/implementacao` | Conteúdo |
 | --- | --- |

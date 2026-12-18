@@ -1,4 +1,4 @@
-import { implementationChapterHref, outOfOfficeChapterTitle } from "@/lib/deliverables/education-tracks";
+import { implementationChapterHref, teamChapterTitle } from "@/lib/deliverables/education-tracks";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { needsRadarSetup, radarSetupPath } from "@/lib/members/radar-onboarding";
@@ -74,7 +74,7 @@ export default async function MemberHomePage() {
           <h2 id="member-next-title">Seu próximo passo</h2>
           <div className={styles.next} data-ap-card="">
             <div>
-              <h3>{showTeam ? outOfOfficeChapterTitle : resources.ferramentas ? "Escolha uma ferramenta" : "Explore o Radar"}</h3>
+              <h3>{showTeam ? teamChapterTitle : resources.ferramentas ? "Escolha uma ferramenta" : "Explore o Radar"}</h3>
               <p>{showTeam ? "Teste uma equipe de agentes, configure o Grok Bot e escolha quais tarefas delegar." :
                 resources.ferramentas ? "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver." :
                 "Busque vagas, eventos e programas e confira os prazos de inscrição."}</p>

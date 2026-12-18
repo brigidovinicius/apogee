@@ -17,7 +17,7 @@ export const educationTracks = {
 
 export type EducationTrack = keyof typeof educationTracks;
 
-export const outOfOfficeChapterTitle = "Conteúdo Out of Office";
+export const teamChapterTitle = "Crie sua equipe de funcionários IA";
 
 export function implementationChapterHref(number: number) {
   return educationTracks.implementacao.href + "?capitulo=" + number;
