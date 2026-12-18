@@ -1,14 +1,14 @@
 import { applicationOrigin } from "@/lib/members/mail";
 import { RequestBodyError, UPLOAD_BODY_TIMEOUT_MS, readRequestBody } from "@/lib/request-body";
 import { MAX_SELFIE_BYTES, SELFIE_CONSENT } from "@/lib/eventos/catalogo";
-import { PRIVATE, albumConfig, albumError, albumIdentity, albumMember, albumWorker, photoLinks } from "@/lib/eventos/fotos";
+import { PRIVATE, requestAlbum, albumError, albumIdentity, albumMember, albumWorker, photoLinks } from "@/lib/eventos/fotos";
 
 const SEARCH_TIMEOUT_MS = 195_000;
 const SEARCH_ERRORS = new Set(["no_face", "multiple_faces", "invalid_image", "invalid_size",
   "invalid_format", "not_enrolled", "consent_required", "not_found", "busy", "rate_limit", "search_timeout"]);
 
 export async function GET(request: Request) {
-  const config = albumConfig();
+  const config = requestAlbum(request);
   if (!config) return albumError("not_found", 404);
   try {
     const member = await albumMember(request.headers, config);
@@ -17,14 +17,14 @@ export async function GET(request: Request) {
     if (response.status === 404) return albumError("not_found", 404);
     if (!response.ok) return albumError("unavailable", 503);
     const result = await response.json();
-    return Response.json({ photos: photoLinks(result.ids) }, { headers: PRIVATE });
+    return Response.json({ photos: photoLinks(result.ids, config.slug) }, { headers: PRIVATE });
   } catch {
     return albumError("unavailable", 503);
   }
 }
 
 export async function POST(request: Request) {
-  const config = albumConfig();
+  const config = requestAlbum(request);
   if (!config?.selfie) return albumError("not_found", 404);
   try {
     if (request.headers.get("origin") !== applicationOrigin()) return albumError("forbidden", 403);
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
     if (validateOnly) return result.validated === true
       ? Response.json({ validated: true }, { headers: PRIVATE }) : albumError("unavailable", 503);
-    return Response.json({ photos: photoLinks(result.ids) }, { headers: PRIVATE });
+    return Response.json({ photos: photoLinks(result.ids, config.slug) }, { headers: PRIVATE });
   } catch (error) {
     if (error instanceof RequestBodyError) {
       return albumError(error.status === 413 ? "invalid_size" : error.status === 408 ? "upload_timeout" : "invalid_image", error.status);

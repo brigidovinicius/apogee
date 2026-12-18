@@ -1,9 +1,9 @@
 import { applicationOrigin } from "@/lib/members/mail";
 import { PHOTO_OPT_IN } from "@/lib/eventos/catalogo";
-import { PRIVATE, albumConfig, albumError, albumIdentity, albumMember, albumWorker } from "@/lib/eventos/fotos";
+import { PRIVATE, requestAlbum, albumError, albumIdentity, albumMember, albumWorker } from "@/lib/eventos/fotos";
 
 async function change(request: Request, method: "GET" | "POST" | "DELETE") {
-  const config = albumConfig();
+  const config = requestAlbum(request);
   if (!config?.selfie) return albumError("not_found", 404);
   try {
     if (method !== "GET" && request.headers.get("origin") !== applicationOrigin()) return albumError("forbidden", 403);

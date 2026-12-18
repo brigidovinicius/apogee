@@ -1,3 +1,5 @@
+import { PLACE, START } from "./out-of-office/event";
+
 export const EVENTS_PATH = "/membros/eventos";
 export const WORKSHOP = {
   slug: "workshop-codex-community-florianopolis",
@@ -18,9 +20,20 @@ export const upcomingEvents: readonly {
   registration: string;
 }[] = [];
 
-export const mediaEvents = [WORKSHOP];
+export const OUT_OF_OFFICE = {
+  slug: "out-of-office",
+  title: "Out of Office",
+  location: `${PLACE} · Florianópolis, SC`,
+  startsAt: START,
+  dateLabel: "18 de dezembro de 2026",
+};
+export const mediaEvents = [OUT_OF_OFFICE, WORKSHOP];
 
 export const PHOTO_API = "/api/eventos/fotos";
+export function photoUrl(slug: string, path = "") {
+  return PHOTO_API + path + (slug === WORKSHOP.slug ? "" : `?evento=${encodeURIComponent(slug)}`);
+}
+
 export const VIDEO_API = "/api/eventos/video";
 export const PHOTO_CONSENT_API = "/api/eventos/fotos/consentimento";
 export const PHOTO_OPT_IN = "opt-in-v1";

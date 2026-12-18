@@ -24,7 +24,7 @@
   block-size: 3.25rem;
 }
 .page .section > h2[data-ap-title] {
-  color: var(--ap-on-navy);
+  color: var(--ap-text);
   font-size: 1.45rem;
   line-height: 1.2;
 }
@@ -45,7 +45,7 @@
   max-width: 65ch;
 }
 .meta {
-  color: var(--ap-brand-sky);
+  color: var(--ap-muted);
 }
 .cards {
   display: grid;
@@ -124,6 +124,19 @@
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
+.grid[data-portraits] {
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+}
+.grid[data-portraits] .thumbnail img {
+  aspect-ratio: 4 / 5;
+  object-position: 50% 35%;
+}
+@media (max-width: 32rem) {
+  .grid[data-portraits] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+  }
+}
 .dialog {
   margin: auto;
   width: min(92vw, 48rem);
@@ -160,12 +173,17 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: var(--ap-brand-sky);
+  color: var(--ap-muted);
   text-decoration: underline;
   text-underline-offset: .2em;
 }
 
+.cards > .panel {
+  grid-template-rows: auto 1fr auto;
+}
+
 .eventMeta {
+  align-content: start;
   display: flex;
   flex-wrap: wrap;
   gap: .25rem 1rem;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { PHOTO_API, PHOTO_CONSENT_API, PHOTO_OPT_IN, SELFIE_CONSENT, type AlbumPhoto, type PhotoOptIn } from "@/lib/eventos/catalogo";
+import { OUT_OF_OFFICE, photoUrl, PHOTO_API, PHOTO_CONSENT_API, PHOTO_OPT_IN, SELFIE_CONSENT, type AlbumPhoto, type PhotoOptIn } from "@/lib/eventos/catalogo";
 import styles from "./eventos.module.css";
 
 const errors: Record<string, string> = {
@@ -35,19 +35,27 @@ function cameraError(error: unknown) {
   return "Não foi possível abrir a câmera. Tente novamente.";
 }
 
-export function FotosDoEvento({ album, browse, expires, selfieEnabled }: {
+async function savedPhotos(eventSlug: string) {
+  const response = await fetch(photoUrl(eventSlug), { cache: "no-store" });
+  if (!response.ok) throw new Error();
+  return (await response.json()).photos as AlbumPhoto[];
+}
+
+export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled }: {
+  eventSlug: string;
   album: AlbumPhoto[]; browse: boolean; expires: string | null; selfieEnabled: boolean;
 }) {
+  const showAlbum = browse && eventSlug === OUT_OF_OFFICE.slug;
   const [optIn, setOptIn] = useState<PhotoOptIn | null>(null);
   const [loadingOptIn, setLoadingOptIn] = useState(false);
   const [selfieValidated, setSelfieValidated] = useState(false);
-  const [mode, setMode] = useState<"start" | "browse" | "results" | "saved">("start");
+  const [mode, setMode] = useState<"start" | "browse" | "results" | "saved">(showAlbum ? "browse" : "start");
   const [expanded, setExpanded] = useState(false);
   const [camera, setCamera] = useState<"off" | "opening" | "preview">("off");
   const [cameraReady, setCameraReady] = useState(false);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [loadingSaved, setLoadingSaved] = useState(false);
+  const [loadingSaved, setLoadingSaved] = useState(showAlbum);
   const [error, setError] = useState("");
   const [results, setResults] = useState<AlbumPhoto[]>([]);
   const [saved, setSaved] = useState<AlbumPhoto[]>([]);
@@ -61,9 +69,19 @@ export function FotosDoEvento({ album, browse, expires, selfieEnabled }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const photos = mode === "browse" ? album : mode === "saved" ? saved : results;
   const selectedSaved = !!selected && saved.some(photo => photo.id === selected.id);
-  const pending = busy || loadingOptIn;
+  const pending = busy || loadingOptIn || loadingSaved;
   const selfieAction = optIn?.indexed ? "Buscar com meu rosto" : "Validar selfie";
   const captureAction = optIn?.indexed ? "Tirar selfie e buscar" : "Tirar selfie";
+
+  useEffect(() => {
+    if (!showAlbum) return;
+    let active = true;
+    savedPhotos(eventSlug)
+      .then(photos => { if (active) setSaved(photos); })
+      .catch(() => { if (active) setError("Não foi possível abrir suas fotos salvas. Tente novamente."); })
+      .finally(() => { if (active) setLoadingSaved(false); });
+    return () => { active = false; };
+  }, [eventSlug, showAlbum]);
 
   const releaseCamera = useCallback(() => {
     cameraRequest.current++;
@@ -79,6 +97,7 @@ export function FotosDoEvento({ album, browse, expires, selfieEnabled }: {
   }, [releaseCamera]);
 
   useEffect(() => {
+    if (!selfieEnabled) return;
     // A permissão vale para o documento. Saia do workshop com uma nova navegação.
     const leave = (event: MouseEvent) => {
       if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
@@ -96,7 +115,7 @@ export function FotosDoEvento({ album, browse, expires, selfieEnabled }: {
       window.removeEventListener("pagehide", closeCamera);
       releaseCamera();
     };
-  }, [closeCamera, releaseCamera]);
+  }, [closeCamera, releaseCamera, selfieEnabled]);
 
   async function openCamera() {
     setError("");
@@ -242,10 +261,7 @@ export function FotosDoEvento({ album, browse, expires, selfieEnabled }: {
     setBusy(true);
     setLoadingSaved(true);
     try {
-      const response = await fetch(PHOTO_API, { cache: "no-store" });
-      if (!response.ok) throw new Error();
-      const payload = await response.json();
-      setSaved(payload.photos);
+      setSaved(await savedPhotos(eventSlug));
       setMode(view);
     } catch {
       setError("Não foi possível abrir suas fotos salvas. Tente novamente.");
@@ -289,7 +305,7 @@ export function FotosDoEvento({ album, browse, expires, selfieEnabled }: {
     setSaving(true);
     setSaveError("");
     try {
-      const response = await fetch(`${PHOTO_API}/${photo.id}/salvar`, {
+      const response = await fetch(photoUrl(eventSlug, `/${photo.id}/salvar`), {
         method: remove ? "DELETE" : "PUT", cache: "no-store",
       });
       if (!response.ok) throw new Error();
@@ -311,13 +327,15 @@ export function FotosDoEvento({ album, browse, expires, selfieEnabled }: {
     <div className={styles.actions}>
       {selfieEnabled && <button type="button" data-ap-button="primary" disabled={pending} aria-expanded={expanded}
         aria-controls="busca-facial-workshop" onClick={toggleSearch}>Encontrar minhas fotos</button>}
-      {browse && <button type="button" data-ap-button="secondary" disabled={pending} onClick={() => void openGallery("browse")}>
-        Ver álbum completo
+      {browse && <button type="button" data-ap-button={showAlbum && mode === "browse" ? "primary" : "secondary"}
+        aria-pressed={mode === "browse"} disabled={pending} onClick={() => void openGallery("browse")}>
+        {showAlbum ? "Todas as fotos" : "Ver álbum completo"}
       </button>}
-      <button type="button" data-ap-button="secondary" disabled={pending} onClick={() => void openGallery("saved")}>Minhas fotos salvas</button>
+      <button type="button" data-ap-button={showAlbum && mode === "saved" ? "primary" : "secondary"}
+        aria-pressed={mode === "saved"} disabled={pending} onClick={() => void openGallery("saved")}>Minhas fotos salvas</button>
       {mode === "results" && <button type="button" data-ap-button="secondary" disabled={pending} onClick={clear}>Fechar resultados</button>}
     </div>
-    <div id="busca-facial-workshop" className={styles.searchPanel} hidden={!expanded}>
+    {selfieEnabled && <div id="busca-facial-workshop" className={styles.searchPanel} hidden={!expanded}>
       {loadingOptIn && <p role="status">Carregando a busca…</p>}
       {optIn && !optIn.granted && <form className={styles.form} aria-busy={busy} onSubmit={changeOptIn}>
         <label className={styles.consent}><input type="checkbox" checked={consent} disabled={busy}
@@ -342,7 +360,7 @@ export function FotosDoEvento({ album, browse, expires, selfieEnabled }: {
           A busca ainda não está disponível para esta conta neste álbum.
         </p>}
       </form>}
-    </div>
+    </div>}
     {busy && <p role="status">{loadingSaved ? "Carregando suas fotos salvas…" : "Processando…"}</p>}
     {error && <p role="alert">{error}</p>}
     {mode !== "start" && <div className={styles.gallery}>
@@ -353,7 +371,7 @@ export function FotosDoEvento({ album, browse, expires, selfieEnabled }: {
         : mode === "browse" ? "Nenhuma foto foi disponibilizada neste álbum."
           : mode === "saved" ? "Você ainda não tem fotos salvas deste evento."
             : "Não encontramos fotos com essa selfie. Tente tirar outra foto."}</p>
-      {photos.length > 0 && <ul className={styles.grid} aria-label="Fotos do evento">
+      {photos.length > 0 && <ul className={styles.grid} data-portraits={showAlbum || undefined} aria-label="Fotos do evento">
         {photos.slice(0, visible).map((photo, index) => <li key={photo.id}>
           <button type="button" className={styles.thumbnail} onClick={() => openPhoto(photo)} aria-label={`Visualizar foto ${index + 1}`}>
             {/* Images go through the signed member route without Next image caching. */}

@@ -1,10 +1,11 @@
+import { WORKSHOP } from "@/lib/eventos/catalogo";
 import { applicationOrigin } from "@/lib/members/mail";
-import { PRIVATE, PHOTO_ID, albumConfig, albumError, albumMember, albumIdentity, albumWorker, streamAlbumFile } from "@/lib/eventos/fotos";
+import { PRIVATE, PHOTO_ID, requestAlbum, albumError, albumMember, albumIdentity, albumWorker, streamAlbumFile } from "@/lib/eventos/fotos";
 
 type PhotoRoute = { params: Promise<{ id: string; variant: string }> };
 
 export async function GET(request: Request, { params }: PhotoRoute) {
-  const config = albumConfig();
+  const config = requestAlbum(request);
   const { id, variant } = await params;
   if (!config || !PHOTO_ID.test(id) || (variant !== "thumb" && variant !== "download")) return albumError("not_found", 404);
   try {
@@ -18,14 +19,15 @@ export async function GET(request: Request, { params }: PhotoRoute) {
       if (!Array.isArray(ids) || !ids.includes(id)) return albumError("not_found", 404);
     }
     const response = await albumWorker(config, `/${id}/${variant}`, undefined, variant === "download" ? 600_000 : undefined);
-    return await streamAlbumFile(response, "image/jpeg", variant === "download" ? `workshop-${id}.jpg` : undefined);
+    const prefix = config.slug === WORKSHOP.slug ? "workshop" : config.slug;
+    return await streamAlbumFile(response, "image/jpeg", variant === "download" ? `${prefix}-${id}.jpg` : undefined);
   } catch {
     return albumError("unavailable", 503);
   }
 }
 
 async function changeSavedPhoto(request: Request, { params }: PhotoRoute, method: "PUT" | "DELETE") {
-  const config = albumConfig();
+  const config = requestAlbum(request);
   const { id, variant } = await params;
   if (!config || variant !== "salvar" || !PHOTO_ID.test(id) || (method === "PUT" && !config.browse)) {
     return albumError("not_found", 404);

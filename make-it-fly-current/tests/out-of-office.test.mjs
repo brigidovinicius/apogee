@@ -72,8 +72,10 @@ test("Out of Office • member listing uses the public ticket and preserves Code
   assert.match(await render(), /href="\/eventos\/out-of-office"[^>]*>Ver ingresso/);
   clock.mock.mockImplementation(() => Date.parse("2026-12-18T13:00:00Z"));
   assert.match(await render(), /href="\/eventos\/out-of-office"[^>]*>Ver programação/);
+  assert.match(await render(), /href="\/membros\/eventos\/out-of-office"/);
   clock.mock.mockImplementation(() => Date.parse("2026-12-19T01:00:00Z"));
   const after = await render();
-  assert.doesNotMatch(after, /out-of-office/);
+  assert.doesNotMatch(after, /href="\/eventos\/out-of-office"/);
+  assert.match(after, /href="\/membros\/eventos\/out-of-office"[^>]*>Ver fotos do evento/);
   assert.match(after, /workshop-codex-community-florianopolis/);
 });
