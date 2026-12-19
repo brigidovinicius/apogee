@@ -2,16 +2,19 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { behaviorPage, blogRadarArticle } from "@/lib/behavior-contract";
+import { observeCallsToAction } from "./cta-observer";
 import { observeGrokOffer } from "./grok-behavior";
 import { behaviorDevice, configureBehavior, flushBehavior, getBehaviorSnapshot, setBehaviorChoice, subscribeBehavior, trackBehavior } from "./behavior-client";
 import styles from "./behavior.module.css";
 
-export function BehaviorTracker({ grokEnabled = false }: { grokEnabled?: boolean }) {
+export function BehaviorTracker({ grokEnabled = false, ctaEnabled = false, manage = false, grant = null }: {
+  grokEnabled?: boolean; ctaEnabled?: boolean; manage?: boolean; grant?: string | null;
+} = {}) {
   const pathname = usePathname();
   const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
   const allowed = snapshot === "allow";
   const ready = snapshot !== "pending";
-  const page = behaviorPage(pathname, grokEnabled);
+  const page = behaviorPage(pathname, grokEnabled, ctaEnabled);
   useEffect(() => {
     configureBehavior(true);
     return () => configureBehavior(false);
@@ -20,9 +23,9 @@ export function BehaviorTracker({ grokEnabled = false }: { grokEnabled?: boolean
   useEffect(() => {
     if (!page || !ready || !allowed) return;
     // One page view per navigation/effective consent change; no pre-consent events.
-    const device = page === "grok_offer" ? behaviorDevice() : undefined;
+    const device = page === "grok_offer" || ctaEnabled ? behaviorDevice() : undefined;
     trackBehavior("page_view", "view", page, device);
-    const stopOffer = device && observeGrokOffer(device);
+    const stopOffer = device && page === "grok_offer" ? observeGrokOffer(device) : undefined;
     const article = blogRadarArticle(pathname);
     if (article) trackBehavior("blog_radar_view", article, page);
     let clickedRadar = false;
@@ -104,13 +107,37 @@ export function BehaviorTracker({ grokEnabled = false }: { grokEnabled?: boolean
       window.removeEventListener("pagehide", hide); document.removeEventListener("visibilitychange", visibility);
       void flushBehavior();
     };
-  }, [pathname, page, ready, allowed]);
+  }, [pathname, page, ready, allowed, ctaEnabled]);
 
-  return page && page !== "grok_offer" ? <BehaviorPreferences /> : null;
+  useEffect(() => {
+    if (page && allowed && ctaEnabled) return observeCallsToAction(page, behaviorDevice(), grant);
+  }, [pathname, page, allowed, ctaEnabled, grant]);
+
+  if (!page) return null;
+  const inlineChoice = ctaEnabled && (page === "home" || page === "annual_offer") && snapshot === "ask";
+  return <>
+    {!inlineChoice && page !== "grok_offer" && <BehaviorPreferences extended={ctaEnabled} />}
+    {manage && <a className={styles.settings} href="/membros/notificacoes/preferencias#jornada">
+      {grant && allowed ? "Jornada vinculada à conta · Gerenciar" : "Preferências de jornada da conta"}
+    </a>}
+  </>;
 }
 
-// The offer places the same preference in the reading flow, below the purchase button.
-export function BehaviorPreferences({ course = false }: { course?: boolean }) {
+// Keep the first decision next to the introduction. The footer retains the edit control.
+export function FirstMeasurementChoice() {
+  const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
+  if (snapshot !== "ask") return null;
+  return <aside data-measurement-choice="" className={styles.inline} aria-label="Preferências de medição de uso">
+    <p>Podemos somar visualizações, cliques, rolagem e tempo em foco para melhorar a Apogee?
+      Vincular a jornada à conta exige outra autorização.</p>
+    <div>
+      <button type="button" onClick={() => setBehaviorChoice("deny")}>Recusar</button>
+      <button type="button" onClick={() => setBehaviorChoice("allow")}>Permitir medição</button>
+    </div>
+  </aside>;
+}
+
+export function BehaviorPreferences({ course = false, extended = false }: { course?: boolean; extended?: boolean }) {
   const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
   const choice = snapshot === "allow" || snapshot === "deny" ? snapshot : null;
   const refused = snapshot === "refused";
@@ -121,8 +148,9 @@ export function BehaviorPreferences({ course = false }: { course?: boolean }) {
   if (choice && !editing) return <button type="button" className={styles.settings} onClick={() => setEditing(true)}>Preferências de medição</button>;
   return <aside className={styles.panel} aria-label="Preferências de medição de uso">
     <strong>Podemos medir o uso do site?</strong>
-    <p>{course
-      ? "A Apogee soma visualizações, cliques, rolagem e tempo de leitura. Não gravamos sua tela nem o que você digita. Você pode mudar de ideia aqui."
+    <p>{extended
+      ? "Somamos visualizações de páginas, seções e botões, cliques, rolagem e tempo em foco. Não registramos o que você digita. Vincular a jornada à conta exige uma autorização à parte."
+      : course ? "A Apogee soma visualizações, cliques, rolagem e tempo de leitura. Não gravamos sua tela nem o que você digita. Você pode mudar de ideia aqui."
       : "Contamos páginas, cliques e etapas para melhorar a experiência. Sem identificar você nem registrar o que digita. Sua escolha pode ser alterada aqui."}</p>
     <div><button type="button" onClick={() => choose("deny")}>Recusar</button><button type="button" onClick={() => choose("allow")}>Permitir medição</button></div>
   </aside>;

@@ -182,7 +182,7 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/api/gallery/admin/route.ts", "app/api/gallery/route.ts", "app/api/journey/route.ts", "app/api/loja/novidades/route.ts",
     "app/api/integracoes/google-agenda/callback/route.ts", "app/api/internal/beneficios/hostgator/route.ts", "app/api/internal/google-agenda/sync/route.ts",
     "app/api/internal/radar/preference-mail/route.ts",
-    "app/api/membros/notificacoes/route.ts", "app/recomendacoes/cancelar/route.ts",
+    "app/api/membros/jornada/route.ts", "app/api/membros/notificacoes/route.ts", "app/recomendacoes/cancelar/route.ts",
     "app/membros/notificacoes/page.tsx", "app/membros/notificacoes/preferencias/page.tsx",
     "app/api/marcas/route.ts", "app/api/members/invitations/route.ts", "app/api/members/verification/route.ts",
     "app/api/membros/avatar/[id]/route.ts", "app/api/membros/avatar/route.ts", "app/api/radar/alerts/route.ts",

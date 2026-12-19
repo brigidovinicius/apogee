@@ -5,6 +5,8 @@ import { radarPreferenceMailSecret } from "@/lib/opportunities/radar-preference-
 import { PROFILE_PREFERENCES, RADAR_PREFERENCES } from "@/lib/opportunities/radar-preferences";
 import { notificationSettings } from "@/lib/recommendations/settings";
 import { NOTIFICATIONS, NOTIFICATION_SETTINGS } from "@/lib/recommendations/types";
+import { JourneyChoice } from "./journey-choice";
+import { journeyEnabled, journeyPreference, journeySettingsAvailable } from "@/lib/members/journey";
 import { SettingsForm } from "./settings-form";
 import styles from "./settings.module.css";
 
@@ -13,6 +15,8 @@ export const metadata = { title: "Preferências de notificações", robots: { in
 export default async function NotificationPreferencesPage() {
   const member = await requireSignedInMember(NOTIFICATION_SETTINGS);
   const settings = await notificationSettings(member.id).catch(() => null);
+  const showJourney = journeySettingsAvailable();
+  const preference = showJourney ? await journeyPreference(member.id).catch(() => null) : null;
   return <MemberWorkspace member={member} current="notificacoes" showProfilePrompt={false}>
     <section className={styles.page}>
       <Link href={NOTIFICATIONS} prefetch={false}>Voltar às notificações</Link>
@@ -23,6 +27,9 @@ export default async function NotificationPreferencesPage() {
         e descarte para evitar repetições. Você pode desativar os avisos aqui. Os e-mails dependem da sua escolha à parte.</p>
       {settings ? <SettingsForm value={settings} mailAvailable={Boolean(radarPreferenceMailSecret())} />
         : <p role="alert">Não foi possível carregar suas escolhas. <a href={NOTIFICATION_SETTINGS}>Tentar novamente</a></p>}
+      {showJourney && (!preference ? <p role="alert">Não foi possível consultar sua preferência de jornada. Recarregue a página.</p>
+        : (preference.grant_id || (preference.eligible && journeyEnabled())) &&
+          <JourneyChoice active={Boolean(preference.grant_id)} session={member.radarPromptSession} />)}
     </section>
   </MemberWorkspace>;
 }

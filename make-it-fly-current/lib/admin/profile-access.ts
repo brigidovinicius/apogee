@@ -3,7 +3,7 @@ import { getSql } from "@/lib/members/db";
 import { requireAdmin } from "./access";
 
 export const PROFILES = "/admin/usuarios/perfis";
-export type Area = "profile" | "radar" | "attendance" | "album" | "image";
+export type Area = "profile" | "radar" | "attendance" | "album" | "image" | "journey";
 export type Account = {
   id:string; image:string|null; name:string; email:string; username:string|null; bio:string|null;
   role:string; created:string; allowed:boolean; blocked:boolean;

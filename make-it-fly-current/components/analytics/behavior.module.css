@@ -13,3 +13,21 @@
 .panel button:focus-visible,.settings:focus-visible { outline:3px solid #8cdbff; outline-offset:3px; }
 .settings,.status { border:1px solid #53677c; border-radius:.5rem; background:#101d2d; color:#e5edf6; font:400 .875rem/1.4 var(--font-inter),sans-serif; padding:.6rem .75rem; }
 .settings { min-height:44px; cursor:pointer; }
+.inline {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:.45rem 1rem;
+  width:var(--journal-width,100%);
+  margin:0 auto;
+  padding:.85rem 0 1rem;
+  color:var(--ap-text);
+  border-top:1px solid var(--ap-line);
+  font:400 .875rem/1.5 var(--font-inter),sans-serif;
+}
+.inline p { flex:1 1 23rem; margin:0; max-width:68ch; }
+.inline div { display:flex; flex-wrap:wrap; gap:.6rem; }
+.inline button { min-height:2.75rem; padding:.45rem .8rem; border:1px solid currentColor; border-radius:var(--ap-control-radius); color:inherit; background:transparent; font:inherit; cursor:pointer; }
+.inline button:hover { text-decoration:underline; text-underline-offset:.2em; }
+.inline button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }

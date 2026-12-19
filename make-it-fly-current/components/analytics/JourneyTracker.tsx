@@ -1,7 +1,15 @@
+import { getSessionCookie } from "better-auth/cookies";
+import { headers } from "next/headers";
+import { getCurrentMember } from "@/lib/members/dal";
+import { journeyEnabled, journeyPreference } from "@/lib/members/journey";
 import { BehaviorTracker } from "./BehaviorTracker";
 
-// Runtime gate: preparing code never starts production collection.
-export function JourneyTracker() {
+// Runtime gates. Public requests never need to look up a member.
+export async function JourneyTracker() {
   if (process.env.APOGEE_BEHAVIOR_ENABLED !== "true") return null;
-  return <BehaviorTracker grokEnabled={process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true"} />;
+  const ctaEnabled = process.env.APOGEE_CTA_ENABLED === "true";
+  const member = journeyEnabled() && getSessionCookie(await headers()) ? await getCurrentMember().catch(() => null) : null;
+  const choice = member?.role === "member" ? await journeyPreference(member.id).catch(() => null) : null;
+  return <BehaviorTracker grokEnabled={process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true"}
+    ctaEnabled={ctaEnabled} manage={Boolean(choice?.eligible)} grant={choice?.eligible ? choice.grant_id : null} />;
 }

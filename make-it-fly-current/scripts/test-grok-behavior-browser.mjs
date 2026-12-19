@@ -33,6 +33,7 @@ const origin = `http://127.0.0.1:${webPort}`;
 let pgStarted = false, sql, child, browser;
 let serverLog = "";
 let fixture;
+const reviewCta = process.env.CTA_REVIEW === "1";
 try {
   const probe = createServer(); probe.listen(webPort,"127.0.0.1"); await once(probe,"listening"); await new Promise(resolve=>probe.close(resolve));
   run("initdb", ["-D", pgData, "-A", "trust", "-U", "insights_preview", "--no-locale", "--encoding=UTF8"]);
@@ -50,6 +51,13 @@ try {
   await sql`insert into "user" (id,name,email,email_verified,username,role,adult_declared) values ('insights-preview-admin','Synthetic Preview','preview@example.test',true,'insights_preview','admin',true)`;
   await sql`insert into "session" (id,token,user_id,expires_at) values ('insights-preview-session',${token},'insights-preview-admin',now()+interval '1 hour')`;
 
+  if (reviewCta) {
+    for (const migration of ["0032_member_activity","0033_course_purchase","0034_member_notifications","0035_member_team_progress"]) {
+      await sql.begin(tx => tx.unsafe(readFileSync(path.join(root, "drizzle", migration + ".sql"), "utf8")));
+    }
+    await sql.unsafe(readFileSync(path.join(root,"sql/behavior-cta.sql"), "utf8"));
+    await sql.unsafe(readFileSync(path.join(root,"sql/member-journey.sql"), "utf8"));
+  }
   const site = origin, slug = "sua-equipe-de-funcionarios-ia", link = "https://buy.stripe.com/test_local";
   const routePath = "/produtos/" + slug;
   const mock = path.join(directory, "catalog-fixture.cjs");
@@ -89,6 +97,7 @@ try {
     NODE_OPTIONS: "--max-old-space-size=900 --require=" + mock, CATALOG_PORT: String(fixture.address().port),
     NEXT_TELEMETRY_DISABLED: "1", APPLICATION_HOSTING_PROVIDER: "caddy", APOGEE_LOCAL_PREVIEW: "1",
     APOGEE_BEHAVIOR_ENABLED: "true", APOGEE_GROK_BEHAVIOR_ENABLED: "true",
+    APOGEE_CTA_ENABLED: String(reviewCta), APOGEE_MEMBER_JOURNEY_ENABLED: String(reviewCta),
     DATABASE_URL: databaseUrl, DATABASE_SSL_MODE: "disable", BETTER_AUTH_URL: site, BETTER_AUTH_SECRET: secret,
     STRIPE_MODE: "test", STRIPE_SECRET_KEY: "sk_test_fixture", STRIPE_WEBHOOK_SECRET: "whsec_fixture",
     STRIPE_GROK_SALES_ENABLED: "true", STRIPE_GROK_PRODUCT_ID: "prod_local",
@@ -108,6 +117,10 @@ try {
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   browser = await chromium.launch({ channel: "chrome", headless: true });
+  if (reviewCta) {
+    const { testJourney } = await import("./test-cta-journey.mjs");
+    await testJourney({ browser, sql, site, secret, token, output, routePath, link });
+  } else {
   const history = [], sent = [], errors = [], responses = [];
   const screen = { viewport: { width: 390, height: 844 }, locale: "pt-BR",
     extraHTTPHeaders: { "x-apogee-client-ip": "127.0.0.1" }, reducedMotion: "reduce" };
@@ -353,6 +366,7 @@ try {
   assert.equal(sent.length,afterCheckout);
   assert.deepEqual(errors,[]);
   console.log("PASS periods, missing data, ranking, 5 widths, keyboard and admin-only access");
+  }
 } finally {
   fixture?.close();
   if (browser) await browser.close();

@@ -1,4 +1,5 @@
 import "server-only";
+import { ctaEvents, extraPages } from "./cta-contract";
 import { createHmac, randomBytes } from "node:crypto";
 import { validBehaviorEvent, type BehaviorEvent } from "./behavior-contract";
 import { readRequestBody, RequestBodyError } from "./request-body";
@@ -8,7 +9,7 @@ import { getSql } from "./members/db";
 const headers = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
 const rateSecret = randomBytes(32);
 const buckets = new Map<string, { count: number; expires: number }>();
-function consume(request: Request) {
+export function consumeMeasurement(request: Request) {
   const now = Date.now();
   for (const [key, bucket] of buckets) if (bucket.expires <= now) buckets.delete(key);
   // Trusted edge header only. This short-lived keyed digest stays in memory.
@@ -69,13 +70,15 @@ export async function handleBehaviorPost(request: Request, options: Options = {}
     if (request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1") return new Response(null, { status: 204, headers });
     if (request.headers.get("origin") !== (options.origin ?? applicationOrigin()) || request.headers.get("sec-fetch-site") === "cross-site") return Response.json({ error: "Origem inválida." }, { status: 403, headers });
     if (request.headers.get("x-apogee-measurement") !== "allow-v1") return Response.json({ error: "Escolha de medição ausente." }, { status: 400, headers });
-    if (!(options.rateLimit ?? consume)(request)) return Response.json({ error: "Limite de medição atingido." }, { status: 429, headers });
+    if (!(options.rateLimit ?? consumeMeasurement)(request)) return Response.json({ error: "Limite de medição atingido." }, { status: 429, headers });
     if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return Response.json({ error: "Formato inválido." }, { status: 415, headers });
     const parsed: unknown = JSON.parse((await readRequestBody(request, 8192)).toString("utf8"));
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || Object.keys(parsed).length !== 1 || !("events" in parsed) || !Array.isArray(parsed.events) || parsed.events.length < 1 || parsed.events.length > 20 || !parsed.events.every(validBehaviorEvent)) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });
     // A delayed batch from an older tab must respect a runtime shutdown.
-    const events: BehaviorEvent[] = process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true"
-      ? parsed.events : parsed.events.filter(event => event.page !== "grok_offer");
+    const ctaEnabled = process.env.APOGEE_CTA_ENABLED === "true";
+    const events = parsed.events.filter((event: BehaviorEvent) =>
+      (event.page !== "grok_offer" || process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true") &&
+      (ctaEnabled || (!Object.hasOwn(ctaEvents, event.event) && !Object.values(extraPages).includes(event.page))));
     if (!events.length) return new Response(null, { status: 204, headers });
     await (options.store ?? storeBehavior)(aggregateBehavior(events));
     return Response.json({ received: true }, { status: 202, headers });

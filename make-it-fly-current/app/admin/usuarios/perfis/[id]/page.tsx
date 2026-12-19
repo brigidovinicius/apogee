@@ -1,3 +1,6 @@
+import { journeyEnabled } from "@/lib/members/journey";
+import { privateJourney } from "@/lib/admin/member-journey";
+import { MemberJourney } from "./journey";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -14,7 +17,7 @@ import styles from "../perfis.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = {title:"Ficha de membro",referrer:"no-referrer" as const};
-const sections = {perfil:"Perfil",radar:"Radar",participacoes:"Participações",fotos:"Fotos salvas"};
+const baseSections = {perfil:"Perfil",radar:"Radar",participacoes:"Participações",fotos:"Fotos salvas"};
 const filters = {todos:"Todos",favorite:"Favoritos",agenda:"Na agenda",collection:"Em coleções"};
 const day = (value?:string|null) => value?.slice(0,10).split("-").reverse().join("/");
 const labels = (keys:string[]|undefined, options:Record<string,string>) => Array.isArray(keys)
@@ -32,10 +35,16 @@ export default async function AccountPage({params,searchParams}:{
   const {aba,filtro} = await searchParams;
   const admin = await requireAdmin(PROFILES);
   const path = PROFILES+"/"+encodeURIComponent(id);
+  const sections = journeyEnabled() ? {...baseSections, jornada:"Jornada"} : baseSections;
   const tab = typeof aba==="string" && Object.hasOwn(sections,aba) ? aba : "perfil";
   let account;
   let body:ReactNode = null;
-  if (tab==="radar") {
+  if (tab==="jornada") {
+    const data = await privateJourney(id);
+    account=data.account;
+    if (data.rows) body=<MemberJourney rows={data.rows}/>;
+    if (data.unavailable) body=<p role="status">Não foi possível carregar a jornada. Tente novamente.</p>;
+  } else if (tab==="radar") {
     const data = await privateRadar(id);
     account=data.account;
     if (data.items) {

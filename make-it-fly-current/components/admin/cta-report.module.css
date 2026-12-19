@@ -1,0 +1,32 @@
+.filters { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.75rem; }
+.filters label { display:grid; gap:.35rem; min-width:0; font-size:.875rem; color:var(--apogee-sky); }
+.filters :is(select,button) { min-height:2.75rem; min-width:0; padding:.45rem .8rem; border:1px solid var(--apogee-sky); border-radius:var(--apogee-control-radius); color:var(--apogee-white); background:var(--apogee-navy); font-size:.9rem; cursor:pointer; }
+.filters button { color:var(--apogee-navy); background:var(--apogee-sky); font-weight:600; }
+.filters button:hover { background:var(--apogee-white); }
+.filters :focus-visible { outline:3px solid var(--apogee-sky); outline-offset:3px; }
+.title { margin:1.6rem 0 .55rem; font-size:1.125rem; font-weight:550; }
+.total { font-size:.95rem; font-variant-numeric:tabular-nums; }
+.total strong { color:var(--apogee-sky); }
+.chart { display:flex; height:7rem; margin-top:1rem; gap:.5%; border-bottom:1px solid var(--apogee-border-subtle); }
+.chart div { flex:1; position:relative; }
+.chart span,.chart i { position:absolute; inset:auto 0 0; background:var(--apogee-sky); }
+.chart span { opacity:.35; }
+.axis { display:flex; justify-content:space-between; gap:.5rem; color:var(--apogee-sky); margin-top:.45rem; font-size:.8rem; }
+@media(max-width:600px) {
+  .filters label:first-child,.filters button { width:100%; }
+  .filters label { flex:auto; }
+}
+.report .data :is(th,td) { overflow-wrap:normal; }
+.report .data td { white-space:nowrap; }
+.report .data :is(td,th:not(:first-child)) { text-align:right; }
+.report { container-type:inline-size; }
+@container (max-width: 37rem) {
+  .report .data { display:block; }
+  .report .data thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  .report .data tbody { display:block; }
+  .report .data tr { display:flex; flex-wrap:wrap; padding-block:.8rem; gap:.35rem 1rem; border-bottom:1px solid var(--apogee-border-subtle); }
+  .report .data :is(th,td) { text-align:left; border:0; padding:0; }
+  .report .data th { width:100%; font-weight:600; font-size:.9rem; }
+  .report .data td { display:flex; align-items:baseline; gap:.3rem; }
+  .report .data td::before { content:attr(data-label); color:var(--apogee-sky); font-size:.8rem; }
+}
