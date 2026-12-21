@@ -40,6 +40,8 @@ export type RadarManagedOpportunity = {
   institution: string;
   applicantType: string;
   applicationRoute: string;
+  applicationUrl?: string | null;
+  countryCode?: string | null;
   isCourse: boolean;
   nationallyEligible: boolean;
   stateCode: string | null;
@@ -166,6 +168,8 @@ function managedOpportunityFrom(value: unknown): RadarManagedOpportunity | null 
   }
   return {
     id, title, institution, applicantType, applicationRoute, deadlinePrecision, officialUrl, evidence,
+    applicationUrl: httpsUrl(item.applicationUrl),
+    countryCode: stringValue(item.countryCode),
     discovery: readDiscovery(item.discovery), employment: readEmployment(item.employment),
     categories,
     version: Number(item.version), officialSourceId: String(item.officialSourceId), benefitType: String(item.benefitType),

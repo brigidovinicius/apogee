@@ -124,3 +124,46 @@ test("shows verified open Amazon internships without assigning a deadline", () =
     { officialUrl: "https://example.com/en/jobs/10592140/amazon-intern" },
   ]) assert.equal(client.toOpportunity({ ...item, ...override }), null);
 });
+
+test("management keeps the fields required to validate a Brazilian internship with no deadline", async (t) => {
+  const load = opportunityLoader();
+  const { listRadarManagedOpportunities } = load("lib/opportunities/radar-editorial-client.ts");
+  const { toOpportunity } = load("lib/opportunities/radar-client.ts");
+  const records = [
+    { id: "ordinary", title: "Bolsa de pesquisa", benefitType: "research_scholarship",
+      officialUrl: "https://universidade.example/bolsa", categories: ["bolsas"],
+      deadlineAt: "2035-06-01", deadlinePrecision: "date_only" },
+    { id: "internship", title: "Estágio em dados", benefitType: "internship",
+      officialUrl: "https://www.amazon.jobs/en/jobs/10592140/amazon-intern",
+      applicationUrl: "https://www.amazon.jobs/applicant/jobs/10592140/apply",
+      categories: ["carreira"], countryCode: "BR", deadlineAt: null, deadlinePrecision: "not_informed" },
+  ].map(item => ({
+    version: 1, officialSourceId: "source", institution: "Organização de teste",
+    applicantType: "undergraduate_student", applicationRoute: "direct", isCourse: false,
+    nationallyEligible: true, lastCheckedAt: new Date(Date.now() - 60_000).toISOString(),
+    verificationMethod: "automatic", opportunityStatus: "open", evidence: {}, ...item,
+  }));
+  const config = {
+    RADAR_ACADEMICO_ADMIN_API_URL: "http://radar-academico:3000/api/internal/editorial/sources",
+    RADAR_ACADEMICO_ADMIN_API_TOKEN: "fixture-token",
+  };
+  for (const [key, value] of Object.entries(config)) {
+    const previous = process.env[key];
+    t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
+    process.env[key] = value;
+  }
+  t.mock.method(globalThis, "fetch", async () => Response.json({ version: 3, opportunities: records }));
+  const result = await listRadarManagedOpportunities();
+  assert.equal(result.available, true);
+  assert.equal(result.opportunities.length, 2);
+  const mapped = result.opportunities.map(toOpportunity);
+  assert.deepEqual(mapped.map(item => item?.id), ["radar-ordinary", "radar-internship"]);
+  assert.equal(mapped[1].deadline, null);
+  for (const override of [{countryCode: "US"}, {applicationUrl: null}, {applicationUrl: "http://example.org"}]) {
+    const original = records[1];
+    records[1] = { ...original, ...override };
+    const invalid = await listRadarManagedOpportunities();
+    assert.equal(toOpportunity(invalid.opportunities[1]), null);
+    records[1] = original;
+  }
+});
