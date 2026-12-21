@@ -48,7 +48,7 @@ export const surfaces: Record<string, ReturnType<typeof surface>> = {
   home: surface("Página inicial", ["opening","creation","resources","integrations","partners","collection","events","footer"],
     ["home_join","home_signup","home_member","star","toolbox","track","radar","perks","hackathons","sample","connect","copy_prompt","collection","item","codex","ooo"]),
   annual_offer: surface("Comunidade · oferta", ["opening","resources","guide","plans","free","annual","events","partners","footer"],
-    ["plans","top_free","top_annual","toolbox","track","radar","perks","test","guide_plan","free_plan","choose_annual","pay","codex"]),
+    ["top_free","top_annual","toolbox","track","radar","perks","test","guide_plan","free_plan","choose_annual","pay","codex"]),
   annual_summary: surface("Resumo da assinatura", ["annual","benefits"], ["pay"]),
   grok_offer: surface("Grok Bot · oferta", ["opening","team","demo","about","contents","faq","offer","footer"],
     ["buy","included","contents","faq_delivery","faq_cost","faq_video","faq_coding","faq_membership","faq_access"]),

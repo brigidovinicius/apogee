@@ -48,7 +48,7 @@ const actions: Record<string, Markers> = {
     codex: '[data-home-scene=evento] a[href="/evento-openai"]', ooo: '[data-home-scene=evento] a[href="/eventos/out-of-office"]',
   },
   annual_offer: {
-    plans: '#inicio a[href="#planos"]', top_annual: '#inicio a[href="#plano-anual"]', top_free: '#inicio a[href^="/membros/cadastro"]',
+    top_annual: '#inicio a[href="#plano-anual"]', top_free: '#inicio a[href^="/membros/cadastro"]',
     toolbox: "#ferramentas a", radar: "#radar a", perks: "#perks a", test: "#trilha p a",
     guide_plan: "#trilha a", free_plan: "#plano-gratuito a", choose_annual: "[data-behavior-action=annual_choose]",
     codex: '#participar a[href^="/evento-openai"]',
@@ -75,7 +75,7 @@ const common: Markers = {
   official: "[data-behavior-action=official_link]", calendar: "[data-behavior-action=google_calendar] button",
   alert: "[data-behavior-action=alert_request] button", series: "[data-behavior-action=series_alert_request] button",
   radar: 'main a[href^="/oportunidades"]',
-  plans: 'a[href^="/comunidade#plano"], a[href^="/comunidade?"], a[href^="/membros/assinatura"]',
+  plans: '#inicio a[href="#planos"], a[href^="/comunidade#plano"], a[href^="/comunidade?"], a[href^="/membros/assinatura"]',
   join: 'a[href^="/membros/cadastro"]', login: 'a[href^="/membros/entrar"], a[href="/login"]',
   member: 'a[href="/membros"]', community: 'a[href="/comunidade"]', course: 'a[href^="/produtos/"]',
   checkout: "[data-ap-button=checkout]", main: "[data-ap-button=primary]", secondary: "[data-ap-button=secondary]",
