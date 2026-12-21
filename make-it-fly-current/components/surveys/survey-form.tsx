@@ -2,8 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, ChevronDown, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
-import { collaborationLabels, collaborationNotice, radarNotice, researchNotice, surveyIdentityNoticeVersion, surveyQuestionStage, visibleSurveyQuestions, type Survey, type SurveyQuestion } from "@/lib/surveys/contract";
+import { collaborationLabels, collaborationNotice, radarNotice, researchNotice, researchParagraphs, surveyIdentityNoticeVersion, surveyQuestionStage, visibleSurveyQuestions, type Survey, type SurveyQuestion } from "@/lib/surveys/contract";
+import { officeSteps } from "@/lib/surveys/office-steps";
+import office from "./out-of-office.module.css";
 import styles from "./surveys.module.css";
 
 const subscribe = () => () => {};
@@ -12,15 +15,17 @@ const serverReady = () => false;
 
 type DraftAnswer = { value: string; none?: boolean };
 
-function Question({ item, answer, onAnswer }: {
+function Question({ item, answer, onAnswer, guided }: {
   item: SurveyQuestion;
   answer?: DraftAnswer;
   onAnswer: (answer: DraftAnswer) => void;
+  guided: boolean;
 }) {
+  const [missing, setMissing] = useState(false);
   const id = `question-${item.id}`;
   const hintId = item.hint ? `${id}-hint` : undefined;
   const hint = item.hint && <p id={hintId} className={styles.questionHint}>{item.hint}</p>;
-  const label = item.required ? item.label : `${item.label} (opcional)`;
+  const label = item.required ? item.label : guided ? <>{item.label} <span>(opcional)</span></> : `${item.label} (opcional)`;
   if (item.kind === "text") {
     const value = answer?.value ?? "";
     const none = answer?.none ?? false;
@@ -35,12 +40,15 @@ function Question({ item, answer, onAnswer }: {
     </div>;
   }
   const options = item.kind === "score" ? Array.from({ length: 11 }, (_, value) => String(value)) : item.options;
-  return <fieldset className={styles.question} aria-describedby={hintId} data-survey-stage={surveyQuestionStage(item.id)}>
+  const invalid = guided && missing && !answer?.value;
+  return <fieldset className={styles.question} aria-describedby={invalid ? `${id}-error` : hintId} data-survey-stage={surveyQuestionStage(item.id)} data-kind={item.kind}>
     <legend>{label}</legend>
     {hint}
+    {invalid && <p id={`${id}-error`} role="alert">Escolha uma nota de 0 a 10 para continuar.</p>}
     <div className={item.kind === "score" ? styles.scale : styles.choices}>
       {options.map((option, index) => <label key={option}>
         <input type="radio" name={id} value={option} required={index === 0 && item.required}
+          onInvalid={guided ? () => setMissing(true) : undefined}
           checked={answer?.value === option} onChange={() => onAnswer({ value: option })} /> {option}
       </label>)}
       {!item.required && <label><input type="radio" name={id} value="" checked={answer?.value === ""} onChange={() => onAnswer({ value: "" })} /> Sem resposta</label>}
@@ -69,8 +77,13 @@ function SurveyProgress({ answered, total, complete = false }: { answered: numbe
   </div>;
 }
 
-export function SurveyForm({ survey, preview = false }: { survey: Survey; preview?: boolean }) {
+export function SurveyForm({ survey, preview = false, guided = false }: { survey: Survey; preview?: boolean; guided?: boolean }) {
   const hydrated = useSyncExternalStore(subscribe, clientReady, serverReady);
+  const [noticeOpen, setNoticeOpen] = useState(guided);
+  const consent = useRef<HTMLDialogElement>(null);
+  const [step, setStep] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
   const [research, setResearch] = useState<"allow" | "deny" | null>(null);
   const [draft, setDraft] = useState<ReadonlyMap<string, DraftAnswer>>(() => new Map());
   const [collaboration, setCollaboration] = useState("");
@@ -82,6 +95,22 @@ export function SurveyForm({ survey, preview = false }: { survey: Survey; previe
   const request = useRef<{ id: string; payload: string } | null>(null);
   const attempt = useRef<{ id: string; sequence: number; stage: string; sentAt: number } | null>(null);
   const endpoint = `/api/pesquisas/${survey.slug}`;
+
+  useEffect(() => {
+    const dialog = consent.current;
+    if (dialog && noticeOpen) {
+      dialog.showModal();
+      dialog.querySelector("h2")?.focus({ preventScroll: true });
+      return () => dialog.close();
+    }
+    if (!moved.current || !heading.current) return;
+    moved.current = false;
+    heading.current.focus({ preventScroll: true });
+    const top = heading.current.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight / 3) {
+      heading.current.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [step, research, noticeOpen]);
 
   const sendProgress = useCallback((event: object) => {
     void fetch(endpoint, {
@@ -115,9 +144,13 @@ export function SurveyForm({ survey, preview = false }: { survey: Survey; previe
     }
   }
 
-  useEffect(() => { if (complete) receipt.current?.focus(); }, [complete]);
   useEffect(() => {
-    if (preview || research !== "allow" || complete) return;
+    if (!complete) return;
+    receipt.current?.focus({ preventScroll: guided });
+    if (guided) receipt.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [complete, guided]);
+  useEffect(() => {
+    if (preview || research !== "allow" || complete || noticeOpen) return;
     let timer: number | undefined;
     function checkStage() {
       if (document.visibilityState !== "visible") return;
@@ -143,17 +176,29 @@ export function SurveyForm({ survey, preview = false }: { survey: Survey; previe
       window.removeEventListener("resize", schedule);
       window.clearTimeout(timer);
     };
-  }, [complete, markStage, preview, research]);
+  }, [complete, markStage, preview, research, step, noticeOpen]);
 
   const questions = visibleSurveyQuestions(survey.questions, id => draft.get(id)?.none === true);
   const answered = questions.filter(item => {
     const answer = draft.get(item.id);
     return answer?.none || answer?.value.trim();
   }).length;
+  const last = step === officeSteps.length - 1;
+
+  function moveTo(index: number) {
+    moved.current = true;
+    setMessage("");
+    if (index < 0) setNoticeOpen(true);
+    setStep(Math.max(0, index));
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || !research) return;
+    if (busy || noticeOpen || !research || (guided && research !== "allow")) return;
+    if (guided && research === "allow" && !last) {
+      moveTo(step + 1);
+      return;
+    }
     const form = new FormData(event.currentTarget);
     const allowed = research === "allow";
     const radar = form.get("radar") || null;
@@ -163,7 +208,8 @@ export function SurveyForm({ survey, preview = false }: { survey: Survey; previe
     }
     const answers: Record<string, string | number | null> = {};
     if (allowed) for (const question of questions) {
-      const value = String(form.get(`question-${question.id}`) ?? "").trim();
+      // Previous steps are unmounted. Their controlled values stay in memory only.
+      const value = guided ? draft.get(question.id)?.value.trim() : String(form.get(`question-${question.id}`) ?? "").trim();
       if (draft.get(question.id)?.none) answers[question.id] = null;
       else if (value) answers[question.id] = question.kind === "score" ? Number(value) : value;
     }
@@ -199,17 +245,76 @@ export function SurveyForm({ survey, preview = false }: { survey: Survey; previe
     }
   }
 
+  const renderQuestion = (item: SurveyQuestion) => <Question item={item} key={item.id} guided={guided} answer={draft.get(item.id)}
+    onAnswer={answer => setDraft(current => new Map(current).set(item.id, answer))} />;
   const showProgress = research !== "deny" && questions.length > 0;
   if (complete) return <div className={styles.receipt} data-ap-card="" tabIndex={-1} ref={receipt} role="status">
-    {showProgress && <SurveyProgress answered={answered} total={questions.length} complete />}
+    {showProgress && !guided && <SurveyProgress answered={answered} total={questions.length} complete />}
     <h2 data-ap-title="">Obrigado pelo seu tempo.</h2>
     <p>{preview ? "Prévia concluída. Nenhuma resposta foi gravada." : "Você concluiu a pesquisa."}</p>
   </div>;
 
-  return <form ref={formElement} className={styles.form} data-has-progress={showProgress} data-preview={preview} method="post"
-    onSubmit={submit} aria-busy={busy}
-    onFocusCapture={event => markStage((event.target as HTMLElement).closest<HTMLElement>("[data-survey-stage]")?.dataset.surveyStage, true)}
-    onChangeCapture={event => markStage((event.target as HTMLElement).closest<HTMLElement>("[data-survey-stage]")?.dataset.surveyStage, true)}>
+  function trackField(event: { target: EventTarget }) {
+    markStage((event.target as HTMLElement).closest<HTMLElement>("[data-survey-stage]")?.dataset.surveyStage, true);
+  }
+  const formProps = { ref: formElement, onSubmit: submit, onFocusCapture: trackField, onChangeCapture: trackField, "aria-busy": busy };
+
+  if (guided) {
+    const current = officeSteps[step];
+    function closeNotice(choice?: "allow" | "deny") {
+      if (choice) chooseResearch(choice);
+      moved.current = true;
+      setNoticeOpen(false);
+    }
+    return <>
+      {noticeOpen && <dialog ref={consent} className={office.glass} data-ap-panel=""
+        aria-labelledby="consent-title" aria-describedby="consent-summary" onCancel={() => closeNotice()}>
+        <div className={office.dialogHeader}>
+          <h2 id="consent-title" data-ap-title="" tabIndex={-1}>Podemos usar suas respostas?</h2>
+          <button type="button" className={office.dismiss} aria-label="Fechar" onClick={() => closeNotice()}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <p id="consent-summary">Para melhorar os eventos, a Apogee guarda suas respostas vinculadas à sua conta por {survey.retentionDays} {survey.retentionDays === 1 ? "dia" : "dias"}. Registramos o progresso mesmo sem envio.</p>
+        <details>
+          <summary>Como usamos seus dados <ChevronDown size={16} aria-hidden="true" /></summary>
+          <div className={office.notice} tabIndex={0} role="region" aria-label="Aviso de privacidade da pesquisa">
+            {researchParagraphs(survey, true).map(text => <p key={text}>{text}</p>)}
+            <Link href="/privacidade" prefetch={false} target="_blank" rel="noopener noreferrer">Política de Privacidade</Link>
+          </div>
+        </details>
+        {draft.size > 0 && <p>Se você retirar a autorização, suas respostas serão apagadas.</p>}
+        <div className={office.decisions}>
+          <button type="button" data-ap-button="secondary" onClick={() => closeNotice("allow")}>Sim, autorizo</button>
+          <button type="button" data-ap-button="secondary" onClick={() => closeNotice("deny")}>Não autorizo</button>
+        </div>
+      </dialog>}
+      <form {...formProps} method="post" className={office.flow} inert={noticeOpen}>
+        <fieldset disabled={!hydrated || busy || noticeOpen} className={styles.formFields}>
+          {!noticeOpen && research !== "allow" ? <>
+            <h2 ref={heading} tabIndex={-1} data-ap-title="">Nenhuma resposta foi enviada.</h2>
+            <button type="button" data-ap-button="secondary" onClick={() => moveTo(-1)}>Voltar à autorização</button>
+          </> : <>
+            <h2 ref={heading} tabIndex={-1} data-ap-title="">
+              <span>Etapa {step + 1} de {officeSteps.length}</span>{current.title}
+            </h2>
+            <progress aria-label="Etapa da pesquisa" max={officeSteps.length} value={step + 1} />
+            {questions.slice(current.start, current.end).map(renderQuestion)}
+            {message && <p role="alert" className={styles.error}>{message}</p>}
+            <div className={office.navigation}>
+              <button type="button" data-ap-button="secondary" onClick={() => moveTo(step - 1)}><ArrowLeft size={16} aria-hidden="true" /> Voltar</button>
+              <button type="submit" data-ap-button="primary" data-survey-stage={last ? "envio" : undefined}>
+                {busy ? "Enviando…" : !last ? "Continuar" : preview ? "Testar envio" : "Enviar respostas"}
+                {!last && <ArrowRight size={16} aria-hidden="true" />}
+              </button>
+            </div>
+          </>}
+        </fieldset>
+      </form>
+    </>;
+  }
+
+  return <form {...formProps} className={styles.form} data-has-progress={showProgress} data-preview={preview} method="post">
     {showProgress && <div className={styles.progressPosition}>
       <SurveyProgress answered={answered} total={questions.length} />
     </div>}
@@ -225,8 +330,7 @@ export function SurveyForm({ survey, preview = false }: { survey: Survey; previe
         </fieldset>
       </div>
       {research === "allow" && <div className={styles.formCard} data-ap-card="">
-        {questions.map(item => <Question item={item} key={item.id} answer={draft.get(item.id)}
-          onAnswer={answer => setDraft(current => new Map(current).set(item.id, answer))} />)}
+        {questions.map(renderQuestion)}
         {survey.collaboration && <fieldset className={styles.question} data-survey-stage="colaboracao">
           <legend>Você gostaria de receber um convite para colaborar? (opcional)</legend>
           <p>{collaborationNotice}</p>

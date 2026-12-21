@@ -78,10 +78,19 @@ export function visibleSurveyQuestions(questions: SurveyQuestion[], hasSelectedN
   });
 }
 
-export function researchNotice(survey: Pick<SurveyDefinition, "purpose" | "retentionDays">, identified = false) {
+export function researchParagraphs(survey: Pick<SurveyDefinition, "purpose" | "retentionDays">, identified = false) {
   const retention = survey.retentionDays === null ? "Prazo de retenção a definir." : `As respostas e os registros de progresso serão guardados na Apogee por ${survey.retentionDays} ${survey.retentionDays === 1 ? "dia" : "dias"}.`;
   const identity = identified ? " Ao enviar as respostas da pesquisa, elas ficam vinculadas à sua conta Apogee. Administradores autorizados podem consultar o nome e o e-mail do seu perfil junto com as respostas durante esse prazo." : "";
-  return `A Apogee usará suas respostas para ${survey.purpose}. Ao autorizar, a Apogee também registra as etapas visitadas para entender onde o preenchimento é interrompido, mesmo sem envio. Esse registro de progresso usa um código de tentativa, sem nome, e-mail ou conteúdo das respostas. ${retention}${identity} A equipe da Apogee terá acesso às respostas e ao progresso agregado. Para revogar a autorização ou solicitar acesso, correção ou exclusão, escreva para contato@apogee.community.`;
+  return [
+    `A Apogee usará suas respostas para ${survey.purpose}.`,
+    "Ao autorizar, a Apogee também registra as etapas visitadas para entender onde o preenchimento é interrompido, mesmo sem envio. Esse registro de progresso usa um código de tentativa, sem nome, e-mail ou conteúdo das respostas.",
+    `${retention}${identity} A equipe da Apogee terá acesso às respostas e ao progresso agregado.`,
+    "Para revogar a autorização ou solicitar acesso, correção ou exclusão, escreva para contato@apogee.community.",
+  ];
+}
+
+export function researchNotice(survey: Pick<SurveyDefinition, "purpose" | "retentionDays">, identified = false) {
+  return researchParagraphs(survey, identified).join(" ");
 }
 
 export const surveySubmissionVersion = z.object({

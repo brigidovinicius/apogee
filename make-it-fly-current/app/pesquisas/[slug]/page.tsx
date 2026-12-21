@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { SurveyForm } from "@/components/surveys/survey-form";
+import { OutOfOfficeSurvey } from "@/components/surveys/out-of-office";
+import { hasOfficeSteps } from "@/lib/surveys/office-steps";
 import styles from "@/components/surveys/surveys.module.css";
 import { requireSignedInMember } from "@/lib/members/dal";
 import { surveySlug } from "@/lib/surveys/contract";
@@ -21,7 +23,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ slug: s
   await requireSignedInMember(`/pesquisas/${survey.slug}`);
   return <>
     <SiteHeader adaptive tone="light" prefetch={false} />
-    <main id="experiencia" tabIndex={-1} aria-labelledby="survey-title">
+    {hasOfficeSteps(survey) ? <OutOfOfficeSurvey survey={survey} /> : <main id="experiencia" tabIndex={-1} aria-labelledby="survey-title">
       <section data-ap-section="" aria-labelledby="survey-title">
         <header className={styles.pageHeader}>
           <div className={styles.eventIdentity}>
@@ -42,7 +44,7 @@ export default async function SurveyPage({ params }: { params: Promise<{ slug: s
           <SurveyForm survey={survey} />
         </div>
       </section>
-    </main>
+    </main>}
     <SiteFooter />
   </>;
 }

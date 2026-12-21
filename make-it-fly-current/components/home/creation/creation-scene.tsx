@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type CSSProperties, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import hand from "@/public/media/creation/human.webp";
 import palm from "@/public/media/creation/bronze-palm.webp";
@@ -15,7 +15,7 @@ const reflections = {
   "--metal-mask": `url("${palm.src}"), url("${index.src}")`,
 } as CSSProperties;
 
-export function CreationScene() {
+export function CreationScene({ caption }: { caption?: ReactNode }) {
   const journey = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (journey.current) return mountCreation(journey.current);
@@ -45,13 +45,13 @@ export function CreationScene() {
         </button>
         <script dangerouslySetInnerHTML={{ __html: startHands }} />
       </div>
-      <div className={styles.creditBand}>
+      {caption ?? <div className={styles.creditBand}>
         <div className={styles.credits}>
           <div className={styles.signatureBox}>
             <span data-ap-signature="" className={styles.signature} lang="en">Building<br />the future</span>
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   </div>;
 }

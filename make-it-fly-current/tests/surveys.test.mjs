@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
 const load = opportunityLoader();
 const { codexWorkshopSurvey } = load("lib/surveys/templates.ts");
+const { hasOfficeSteps, officeSteps } = load("lib/surveys/office-steps.ts");
+const office = {
+  ...codexWorkshopSurvey, slug: "out-of-office", status: "open", radar: false,
+  questions: ["score", "text", "score", "score", "text", "text", "choice", "text", "choice", "choice"]
+    .map((kind, index) => ({
+      id: `q${index}`, kind, required: kind === "score", label: `Pergunta ${index}`,
+      ...(kind === "choice" ? { options: ["Sim", "Não"] } : {}),
+    })),
+};
 const { researchNotice, surveyDefinition, surveyIdentityNoticeVersion, surveyProgressEvent, surveyStages, validateSurveySubmission } = load("lib/surveys/contract.ts");
 const valid = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -14,6 +24,55 @@ const valid = {
   email: null,
   radar: null,
 };
+
+test("Out of Office steps cover every field in order and fall back on incompatible surveys", () => {
+  assert.ok(hasOfficeSteps(surveyDefinition.parse(office)));
+  assert.deepEqual(officeSteps.flatMap(({ start, end }) => office.questions.slice(start, end)), office.questions);
+  assert.equal(hasOfficeSteps(codexWorkshopSurvey), false);
+  for (const change of [
+    { slug: "outro" }, { radar: true }, { collaboration: true },
+    { questions: office.questions.slice(0, -1) },
+    { questions: [...office.questions, { ...office.questions[1], id: "extra" }] },
+    { questions: office.questions.map(q => q.id === "q3" ? { ...q, required: false } : q) },
+    { questions: office.questions.map(q => q.id === "q5" ? { ...q, skipIfNone: "q4" } : q) },
+  ]) assert.equal(hasOfficeSteps({ ...office, ...change }), false);
+  const ratings = { q0: 0, q2: 7, q3: 10 };
+  assert.deepEqual({ ...validateSurveySubmission(office, { ...valid, answers: ratings }).answers }, ratings);
+});
+
+test("the signed-in route shows the full notice before starting and preserves the original workshop", async () => {
+  const callbacks = [];
+  const page = opportunityLoader({
+    "next/image": () => null, "next/link": "a",
+    ...Object.fromEntries(["human", "bronze-index", "bronze-palm"].map(name =>
+      ["@/public/media/creation/" + name + ".webp", { src: "/media/creation/" + name + ".webp" }])),
+    "@/components/site/site-footer": { SiteFooter: () => null },
+    "@/components/site/site-header": { SiteHeader: () => null },
+    "@/lib/members/dal": { requireSignedInMember: (path) => callbacks.push(path) },
+    "@/lib/surveys/store": { getPublicSurvey: async slug => slug === office.slug ? office : codexWorkshopSurvey },
+  })("app/pesquisas/[slug]/page.tsx").default;
+  const render = async slug => renderToStaticMarkup(await page({ params: Promise.resolve({ slug }) }));
+  const markup = await render(office.slug);
+  assert.match(markup, /<p>Obrigado pela sua participação!!!<\/p>/);
+  assert.doesNotMatch(markup, /Obrigada por participar|Só as três notas|perguntas em 4 etapas|Queremos saber o que funcionou/);
+  assert.match(markup, /data-creation-journey=""/);
+  assert.match(markup, /data-star=""/);
+  assert.match(markup, /data-hands-toggle=""/);
+  assert.ok(markup.replaceAll("</p><p>", " ").includes(researchNotice(office, true)));
+  assert.match(markup, /Sim, autorizo/);
+  assert.match(markup, /Não autorizo/);
+  assert.match(markup, /<dialog[^>]*aria-labelledby="consent-title"[^>]*aria-describedby="consent-summary"/);
+  assert.match(markup, /<details><summary>Como usamos seus dados/);
+  assert.match(markup, /<form[^>]*inert=""[^>]*><fieldset[^>]*disabled=""/);
+  assert.match(markup, /name="question-q0"/);
+  assert.doesNotMatch(markup, /Enviar respostas|name="question-q3"/);
+  const workshop = await render(codexWorkshopSurvey.slug);
+  assert.match(workshop, /Seu progresso/);
+  assert.match(workshop, /name="research"/);
+  assert.doesNotMatch(workshop, /<dialog/);
+  assert.doesNotMatch(workshop, /data-hands-toggle/);
+  assert.deepEqual(callbacks, ["/pesquisas/out-of-office", "/pesquisas/codex-florianopolis"]);
+});
 
 test("the workshop template is a draft with its approved retention and opening requires a retention period", () => {
   assert.equal(surveyDefinition.safeParse(codexWorkshopSurvey).success, true);
