@@ -23,7 +23,7 @@ export default async function NotificationsPage() {
       </header>
       {(!inbox || inbox.partial) && <p className={styles.notice} role="alert">
         {inbox ? "Algumas recomendações estão temporariamente indisponíveis." : "Não foi possível carregar suas notificações."}
-        {" "}<a href={NOTIFICATIONS}>Tentar novamente</a>
+        {" "}<a data-ap-button="primary" href={NOTIFICATIONS}>Tentar novamente</a>
       </p>}
       {inbox && (!inbox.hasProfile ? <div className={styles.empty}>
         <h2>O que você quer acompanhar?</h2>
@@ -41,7 +41,7 @@ export default async function NotificationsPage() {
             <dd>{inbox.languages.length ? inbox.languages.map(label => <span key={label}>{label}</span>) :
               "Informe seus idiomas para conferir os requisitos das oportunidades."}</dd>
           </dl>
-          <Link prefetch={false} href={PROFILE_PREFERENCES}>Editar perfil, interesses e idiomas</Link>
+          <Link data-ap-button="secondary" prefetch={false} href={PROFILE_PREFERENCES}>Editar perfil, interesses e idiomas</Link>
         </details>
         <NotificationList key={member.radarPromptSession} items={inbox.items} sessionKey={member.radarPromptSession} />
       </>)}

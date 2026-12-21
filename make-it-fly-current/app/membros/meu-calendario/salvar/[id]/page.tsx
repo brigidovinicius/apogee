@@ -27,6 +27,6 @@ export default async function SavePage({ params, searchParams }: {
     <p className={styles.eyebrow}>Minha agenda</p>
     <h1 className={styles.title}>{item.title}</h1>
     <CalendarSaveProvider state={state} returnTo={intent}><SaveOpportunityButton id={id} title={item.title} /></CalendarSaveProvider>
-    <p><Link href={back}>{back.startsWith("/membros/oportunidades") ? "Voltar aos resultados" : back.startsWith("/membros/colecoes") ? "Voltar às coleções" : "Voltar à minha agenda"}</Link></p>
+    <p><Link data-ap-button="secondary" href={back}>{back.startsWith("/membros/oportunidades") ? "Voltar aos resultados" : back.startsWith("/membros/colecoes") ? "Voltar às coleções" : "Voltar à minha agenda"}</Link></p>
   </div></MemberWorkspace>;
 }

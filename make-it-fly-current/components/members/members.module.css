@@ -708,7 +708,7 @@
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--sky);
+  color: var(--ap-accent);
 }
 
 .profileHead {

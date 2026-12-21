@@ -19,12 +19,15 @@ html [data-ap-identity] header[data-tone] {
   --ap-frost: var(--ap-identity-frost);
 }
 
-html [data-ap-identity] header[data-tone] [class*="memberLink__"] {
-  --ap-primary-fill: var(--ap-identity-ink);
+html body [data-ap-identity] header[data-tone] a[data-ap-button="secondary"] {
+  color: var(--ap-text);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-control-edge);
+  box-shadow: none;
 }
 
-html [data-ap-identity] header[data-tone] [class*="memberLink__"]:hover {
-  --ap-primary-fill: var(--ap-identity-cobalt);
+html body [data-ap-identity] header[data-tone] a[data-ap-button="secondary"]:hover {
+  background: var(--ap-frost);
 }
 
 html [data-ap-identity] footer[class*="site-footer_footer__"] {
@@ -266,12 +269,12 @@ html [data-ap-identity="members"] :is([class*="resource-header_searchInput__"] s
   color: var(--ap-muted);
 }
 
-html html [data-ap-identity="members"] [data-ap-integration-guide] {
+html body [data-ap-identity="members"] [data-ap-integration-guide] {
   color-scheme: inherit;
   background-image: linear-gradient(145deg, var(--ap-surface), var(--ap-section) 67%);
 }
 
-html [data-ap-identity="members"] [data-ap-integration-guide] :is([class*="mcp-setup_eyebrow__"], [class*="mcp-setup_address__"] button),
+html [data-ap-identity="members"] [data-ap-integration-guide] [class*="mcp-setup_eyebrow__"],
 html [data-ap-identity="members"] [class*="protection_page__"] a {
   color: var(--ap-accent);
 }

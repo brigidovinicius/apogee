@@ -32,7 +32,7 @@ export default async function BehaviorPage({ searchParams }: {
       <form method="get" action="/admin/comportamento">
         <label>Início <input type="date" name="inicio" defaultValue={blog.range.start} required /></label>{" "}
         <label>Fim <input type="date" name="fim" defaultValue={blog.range.end} required /></label>{" "}
-        <button type="submit">Ver período</button>
+        <button data-ap-button="primary" type="submit">Ver período</button>
       </form>
       {blog.state === "ready" ? <table>
         <caption>Leituras de {blog.range.start} a {blog.range.end}</caption>
@@ -63,7 +63,7 @@ export default async function BehaviorPage({ searchParams }: {
             <tr key={target}><th scope="row">{targets[target]}</th>{["mobile","desktop"].map(device =>
               <td key={device}>{number.format(Number(overview.rows.find(row => row.page === page && row.target === target && row.device === device)?.total ?? 0))}</td>)}</tr>)}</tbody>
         </table>
-        <Link href="/admin/assinaturas">Consultar compradores e primeiro uso registrado</Link>
+        <Link data-ap-button="secondary" href="/admin/assinaturas">Consultar compradores e primeiro uso registrado</Link>
       </section>
       <BehaviorInsightsPanel data={overview.insights} />
       <section className={styles.surface} aria-label="Contagens por categoria">

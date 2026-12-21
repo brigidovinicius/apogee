@@ -49,7 +49,7 @@ export function CommunityResourceCards({ resources, destination }: {
       <li data-ap-card={directory ? undefined : "resource"} data-ap-icon={card.artwork} className={styles.pillar} key={card.artwork}>
         <h3>{card.name}</h3>
         <p>{card.text}</p>
-        <Link prefetch={false} href={card.href}>{card.action}</Link>
+        <Link data-ap-button="secondary" prefetch={false} href={card.href}>{card.action}</Link>
       </li>
     ))}
   </ul>;

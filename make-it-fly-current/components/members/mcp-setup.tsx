@@ -27,7 +27,7 @@ export function McpSetup({ resource }: { resource: string }) {
     <p className={styles.hint}>Abre o aplicativo escolhido em outra aba. Você concluirá a conexão por lá.</p>
     <div className={styles.address}>
       <label>Endereço da Apogee<input type="url" readOnly value={resource} onFocus={event => event.currentTarget.select()} /></label>
-      <button data-ap-button="secondary" type="button" onClick={copyAddress} aria-describedby={feedbackId}>Copiar endereço</button>
+      <button data-ap-button="primary" type="button" onClick={copyAddress} aria-describedby={feedbackId}>Copiar endereço</button>
     </div>
     <p className={styles.feedback} id={feedbackId} role="status" aria-atomic="true">{feedback}</p>
     <h3>No ChatGPT</h3><ol className={styles.steps}>

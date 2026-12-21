@@ -10,7 +10,7 @@ export default async function NewSurveyPage({ searchParams }: { searchParams: Pr
   await requireAdmin("/admin/pesquisas/nova");
   const template = (await searchParams).modelo === "codex";
   return <div className={adminStyles.content}>
-    <AdminPageHeader title="Criar pesquisa" description="Defina as perguntas, a finalidade e o prazo de retenção." aside={<Link href="/admin/pesquisas">Voltar às pesquisas</Link>} />
+    <AdminPageHeader title="Criar pesquisa" description="Defina as perguntas, a finalidade e o prazo de retenção." aside={<Link data-ap-button="secondary" href="/admin/pesquisas">Voltar às pesquisas</Link>} />
     <SurveyEditor key={String(template)} initial={template ? codexWorkshopSurvey : blankSurvey} />
   </div>;
 }

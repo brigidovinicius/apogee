@@ -225,3 +225,8 @@
   .chapters h2 { grid-template-columns: 1fr; gap: .3rem; font-size: 1.16rem; }
   .chapters .completed, .preview, .summary { padding-inline-start: 0; }
 }
+
+@media (max-width: 40rem) {
+  .directory .choice { grid-template-columns: 4.25rem minmax(0, 1fr); }
+  .choice [data-ap-button] { grid-column: 2; justify-self: start; }
+}

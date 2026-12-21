@@ -82,7 +82,7 @@ function AvatarEditor({ name, userId, initialImage }: { name: string; userId: st
           <button data-ap-button="secondary" type="submit" disabled={busy}>{busy ? "Aguarde…" : "Enviar foto"}</button>
         </form>
         {memberAvatarUrl(image, userId) ? (
-          <button className={styles.linkButton} type="button" onClick={remove} disabled={busy}>Remover foto</button>
+          <button data-ap-button="secondary" className={styles.linkButton} type="button" onClick={remove} disabled={busy}>Remover foto</button>
         ) : null}
         {message ? <p role="status" className={styles.hint}>{message}</p> : null}
       </div>

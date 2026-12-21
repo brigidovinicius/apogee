@@ -220,7 +220,7 @@
 .guideArt::before {
   height: 94%;
   aspect-ratio: 1;
-  background: var(--ap-identity-sun);
+  background: var(--ap-brand-sky);
 }
 
 .guideArt::after {
@@ -581,16 +581,24 @@
 /* Terms and price stay visible even when benefit lists are collapsed. */
 .planDetails { width: 100%; }
 .planDetails > button { display: none; }
-.page .plansSection { scroll-margin-top: 5rem; padding-block: clamp(1.25rem, 3vw, 2.5rem); }
+.page .plansSection { scroll-margin-top: 0; padding-block: clamp(1.25rem, 3vw, 2.5rem); }
 .page .planCard { scroll-margin-top: 6rem; }
-.page .planAction [data-ap-button] { min-block-size: 3.25rem; }
+.page .plansSection .planAction [data-ap-button] { min-block-size: 3.25rem; }
+
+@media (min-width: 761px) and (max-height: 820px) {
+  .page .plansSection { padding-block: 1.25rem; }
+  .plansSection .planCards { margin-block: 1.25rem; gap: 1rem; }
+  .planCards .planCard { padding: 1.45rem; gap: .8rem; }
+  .planCard .price { font-size: clamp(2.25rem, 4vw, 3.25rem); }
+  .planDetails .features { gap: .5rem; padding-block-start: .85rem; }
+}
 @media (max-width: 760px) {
   .page .plansSection h2 { font-size: clamp(1.6rem, 7vw, 2rem); line-height: 1.1; }
   .plansSection .planCards { margin-block: 1rem; gap: .85rem; }
   .planCards .planCard { min-block-size: 0; padding: 1rem; gap: .5rem; }
   .planCard .price { font-size: clamp(1.55rem, 7.5vw, 2rem); }
   .planCard .terms { font-size: .9rem; line-height: 1.4; }
-  .page .planAction [data-ap-button] { min-block-size: 3rem; }
+  .page .plansSection .planAction [data-ap-button] { min-block-size: 3rem; }
   .planDetails > button[data-ap-button] {
     display: inline-flex;
     width: 100%;

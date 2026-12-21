@@ -64,7 +64,7 @@ export default async function GuidePage({params}: Props) {
       <header className={styles.articleHeader}><h1>{guide.title}</h1><p className={styles.articleLead}>{guide.description}</p></header>
       <article className={styles.articleBody}>
         {guide.slug === "prototipo-hackathon-ia" ? <Hackathon /> : <Agent />}
-        <p><Link href="/comunidade#trilha">Ver a prévia da Trilha de Implementação</Link>. Os módulos completos fazem parte do plano anual.</p>
+        <p>Os módulos completos fazem parte do plano anual.</p><Link data-ap-button="primary" href="/comunidade#trilha">Ver a prévia da Trilha de Implementação</Link>
       </article>
     </main>
     <SiteFooter />

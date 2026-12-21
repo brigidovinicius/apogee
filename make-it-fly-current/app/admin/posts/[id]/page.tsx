@@ -31,9 +31,9 @@ export default async function AdminEditPostPage({ params, searchParams }: {
 
   return <div className={styles.content}>
     <AdminPageHeader title="Editar artigo" aside={<Link className={styles.secondaryButton} href="/admin/posts">Todos os artigos</Link>} />
-    <Link href="/admin/posts/pipeline">← Central Editorial</Link>
+    <Link data-ap-button="secondary" href="/admin/posts/pipeline">← Central Editorial</Link>
     {query.salvo === "1" ? <p className={editorStyles.success} role="status">Alterações salvas.</p> : null}
-    {isPublicPost(post) ? <p className={editorStyles.publicLink}><Link href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer">Ver artigo publicado <ArrowUpRight aria-hidden="true" size="1em" style={{ display: "inline-block", verticalAlign: "middle" }} /></Link></p> : null}
+    {isPublicPost(post) ? <p className={editorStyles.publicLink}><Link data-ap-button="secondary" href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer">Ver artigo publicado <ArrowUpRight aria-hidden="true" size="1em" style={{ display: "inline-block", verticalAlign: "middle" }} /></Link></p> : null}
     <PostEditor post={post} media={images.map((image) => ({ id: image.id, url: blogMediaUrl(image.id), alt: image.alt, caption: image.caption, width: image.width, height: image.height }))} />
     <section className={editorStyles.history} aria-labelledby="history-title">
       <h2 id="history-title">Histórico recente</h2>

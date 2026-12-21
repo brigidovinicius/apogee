@@ -132,7 +132,7 @@
 .formFields .scale label:has(input[value=""]) { grid-column: 1 / -1; justify-self: start; padding-inline: .75rem; }
 .formFields .scale input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .formFields .scale label:has(:checked) {
-  color: var(--ap-on-navy);
+  color: var(--ap-primary-ink);
   border-color: var(--ap-primary-edge);
   background: var(--ap-primary-fill);
   box-shadow: var(--ap-primary-shadow);
@@ -280,7 +280,7 @@
       linear-gradient(90deg, var(--survey-grid-line) 1px, transparent 1px) 0 0 / .75rem .75rem,
       var(--ap-primary-fill);
     --ap-line: var(--ap-primary-edge);
-    --ap-text: var(--ap-on-navy);
+    --ap-text: var(--ap-primary-ink);
     --ap-shadow: var(--ap-primary-shadow);
   }
   .route { height: 3.75rem; }

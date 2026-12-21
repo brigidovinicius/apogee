@@ -34,7 +34,7 @@ export default async function EducationPage() {
                   <h2>{track.name}</h2>
                   <p>{track.text}</p>
                 </div>
-                <ArrowRight size={22} aria-hidden="true" />
+                <span data-ap-button="secondary">Abrir trilha <ArrowRight size={18} aria-hidden="true" /></span>
               </Link>
             ))}
           </nav>

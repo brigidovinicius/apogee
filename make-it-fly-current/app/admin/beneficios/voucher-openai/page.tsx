@@ -27,7 +27,7 @@ export default async function WorkshopVoucherAdmin() {
 
   return <div className={styles.admin}>
     <AdminPageHeader title="Voucher OpenAI" description="Codex Community Workshop de 21 de novembro de 2026, em Florianópolis." />
-    <p><Link href="/admin/beneficios">← Benefícios</Link> · <Link href={VOUCHER_PATH} prefetch={false}>Abrir página de resgate</Link></p>
+    <p><Link data-ap-button="secondary" href="/admin/beneficios">← Benefícios</Link> · <Link data-ap-button="secondary" href={VOUCHER_PATH} prefetch={false}>Abrir página de resgate</Link></p>
     {!status ? <p role="alert">{configured ? "O banco do workshop está indisponível. Confira a migração antes de usar o painel." :
       "Configure WORKSHOP_VOUCHER_KEY para habilitar o lote e a página de resgate."}</p> : (() => {
       const { batch, stock, guests } = status;

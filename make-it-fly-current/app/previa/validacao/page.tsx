@@ -20,12 +20,12 @@ export default function FunctionalReviewPage() {
     <li><strong>revisaoadmin@example.test</strong>: curadoria da caixa de ferramentas e prévia administrativa. O papel administrativo é apenas desta conta fictícia local.</li>
     <li><strong>revisaoexpirado@example.test</strong>: assinatura com período pago encerrado; caixa de ferramentas bloqueada.</li>
     <li><strong>revisaoreembolso@example.test</strong>: fatura anual integralmente reembolsada; caixa de ferramentas bloqueada.</li></ul>
-    <p><Link className={styles.primary} href="/membros/entrar?next=%2Fmembros%2Foportunidades">Entrar para validar o Radar</Link></p>
-    <p><Link href="/membros/assinatura">Ver assinatura e renovação</Link> · <Link href="/comunidade#planos">Rever a oferta anual</Link></p>
-    <p><Link className={styles.primary} href="/membros/ferramentas">Abrir a caixa de ferramentas</Link> · <Link href="/admin/ferramentas">Abrir a curadoria administrativa</Link></p>
+    <p><Link data-ap-button="primary" className={styles.primary} href="/membros/entrar?next=%2Fmembros%2Foportunidades">Entrar para validar o Radar</Link></p>
+    <p><Link data-ap-button="secondary" href="/membros/assinatura">Ver assinatura e renovação</Link> · <Link data-ap-button="secondary" href="/comunidade#planos">Rever a oferta anual</Link></p>
+    <p><Link data-ap-button="primary" className={styles.primary} href="/membros/ferramentas">Abrir a caixa de ferramentas</Link> · <Link data-ap-button="secondary" href="/admin/ferramentas">Abrir a curadoria administrativa</Link></p>
     <p>O exemplo publicado nesta prévia é Vídeo → Google Flow. As demais categorias estão vazias e aparecem apenas na curadoria. Alterações aqui ficam neste banco local, sem publicar em produção.</p>
-    <p><Link href="/membros/beneficios">Testar Benefícios</Link> · <Link href="/membros/suporte">Suporte</Link></p>
-    {process.env.APOGEE_BENEFITS_REVIEW === "1" ? <p>Benefícios nesta prévia: ofertas sintéticas publicadas para testar busca, categorias, salvos e histórico. Ofertas reais pesquisadas, quando fornecidas pelo manifesto privado, ficam em rascunho na <Link href="/admin/beneficios">curadoria de Benefícios</Link>. Nenhuma oferta desta prévia concede uma vantagem real.</p> : null}
+    <p><Link data-ap-button="secondary" href="/membros/beneficios">Testar Benefícios</Link> · <Link data-ap-button="secondary" href="/membros/suporte">Suporte</Link></p>
+    {process.env.APOGEE_BENEFITS_REVIEW === "1" ? <p>Benefícios nesta prévia: ofertas sintéticas publicadas para testar busca, categorias, salvos e histórico. Ofertas reais pesquisadas, quando fornecidas pelo manifesto privado, ficam em rascunho na <Link data-ap-button="secondary" href="/admin/beneficios">curadoria de Benefícios</Link>. Nenhuma oferta desta prévia concede uma vantagem real.</p> : null}
     <p>Pagamentos e envio de e-mail são bloqueados nesta prévia. Nenhuma assinatura ou concessão aqui representa uma cobrança real.</p>
   </main>;
 }

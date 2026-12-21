@@ -97,7 +97,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
   const aboutCopy = (
     <div>
       <p className={styles.copy}>{about.text}</p>
-      <a className={styles.jump} href="#conteudo">Ver conteúdo <ArrowDown size={17} aria-hidden="true" /></a>
+      <a data-ap-button="secondary" className={styles.jump} href="#conteudo">Ver conteúdo <ArrowDown size={17} aria-hidden="true" /></a>
     </div>
   );
   return (

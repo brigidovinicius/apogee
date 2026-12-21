@@ -16,8 +16,8 @@ export function CollectionForm({collection}:{collection?:CalendarCollection}) {
    {state.error&&<p role="alert">{state.error}</p>}{state.success&&<p role="status">{state.success}</p>}
  </form>;
 }
-export function CollectionMutationForm({action,children,label}:{action:(state:CollectionActionState,form:FormData)=>Promise<CollectionActionState>;children:ReactNode;label:string}) {
+export function CollectionMutationForm({action,children,label,primary=false}:{primary?:boolean;action:(state:CollectionActionState,form:FormData)=>Promise<CollectionActionState>;children:ReactNode;label:string}) {
  const inMembers=usePathname().startsWith("/membros/");
  const [state,formAction,pending]=useActionState(action,{});
- return <form action={formAction} className={styles.mutation}>{children}<button data-ap-button={inMembers ? "secondary" : undefined} type="submit" disabled={pending}>{pending?'Aguarde…':label}</button>{state.error&&<p role="alert">{state.error}</p>}{state.success&&<p role="status">{state.success}</p>}</form>;
+ return <form action={formAction} className={styles.mutation}>{children}<button data-ap-button={primary ? "primary" : inMembers ? "secondary" : undefined} type="submit" disabled={pending}>{pending?'Aguarde…':label}</button>{state.error&&<p role="alert">{state.error}</p>}{state.success&&<p role="status">{state.success}</p>}</form>;
 }

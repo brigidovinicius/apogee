@@ -1219,7 +1219,7 @@
 :global([data-ap-interface]) .board[data-ap-radar-board] .searchBar input::placeholder { color: var(--ap-muted); }
 :global([data-ap-interface]) .board[data-ap-radar-board] .searchBar button:where(:not([data-ap-button])) {
   background: var(--ap-primary-fill);
-  color: var(--ap-on-navy);
+  color: var(--ap-primary-ink);
   border: 1px solid var(--ap-primary-edge);
   box-shadow: var(--ap-primary-shadow);
   border-radius: var(--ap-control-radius);

@@ -384,11 +384,12 @@
 /* Light product theme for courses with a conversation demo. */
 .bot {
   --apogee-font-heading: var(--font-inter), Arial, sans-serif;
-  --ink: #0d0d0d;
-  --paper: #f8f8f7;
-  --muted: #696967;
-  --line: #e0e0dd;
-  --sky: #31312f;
+  color-scheme: light;
+  --ink: var(--ap-navy);
+  --paper: var(--ap-cream);
+  --muted: #465a70;
+  --line: #ded5c3;
+  --sky: var(--ap-cobalt);
   color: var(--ink);
   background: var(--paper);
   font-family: var(--apogee-font-heading);
@@ -494,14 +495,11 @@
   color-scheme: light;
 }
 .bot .header .headerAction[data-ap-button] { min-block-size: 2.75rem; padding-block: .625rem; }
-.bot[data-course-offer] [data-ap-button=checkout] {
-  --ap-checkout-fill: #39ed82;
-  --ap-checkout-hover: #29df74;
-  --ap-checkout-pressed: #1acd66;
-  --ap-checkout-ink: #062c1b;
-  --ap-checkout-edge: #22c96b;
-  --ap-checkout-shadow: inset 0 1px 0 #ffffff85, 0 2px 0 #109250, 0 5px 12px #1786441c;
+.bot[data-course-offer] .decision > [data-ap-button="primary"] {
+  margin-block-start: 1rem;
+  padding: .875rem 1.25rem;
 }
+.bot[data-course-offer] [id=oferta] { scroll-margin-top: 5rem; }
 .bot[data-course-offer] :is(.decision, [id=oferta]) .primary[data-ap-button] svg {
   display: block;
   flex-shrink: 0;
