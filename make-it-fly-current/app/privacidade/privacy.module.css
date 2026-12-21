@@ -1,4 +1,5 @@
 .page {
+  color-scheme: dark;
   width: min(100% - 2.5rem, 70rem);
   margin-inline: auto;
   padding-block: clamp(1.5rem, 5vw, 4rem) 6rem;
@@ -47,7 +48,7 @@
   margin: 0 0 1em;
 }
 
-.page a {
+.page a:not([data-ap-button]) {
   color: var(--ap-brand-sky);
   text-decoration: underline;
   text-underline-offset: .22em;

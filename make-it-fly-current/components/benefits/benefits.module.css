@@ -200,7 +200,7 @@
   box-shadow: var(--ap-primary-shadow);
 }
 .root[data-ap-benefits] :is(.result,.partner,.access,.validity,.provider,.condition,.footer,.explanation,.historyDate,.detail dt,.start p) { color: var(--ap-muted); }
-.root[data-ap-benefits] :is(.textLink,.back,.support a,.feedback,.empty a,.start a,[role="search"] a) { color: var(--ap-accent); }
+.root[data-ap-benefits] :is(.textLink,.back,.support a,.feedback,.empty a,.start a,[role="search"] a):not(:where([data-ap-button], [data-ap-chip])) { color: var(--ap-accent); }
 .root[data-ap-benefits] .category {
   background: var(--ap-section);
   color: var(--ap-accent);
@@ -208,14 +208,7 @@
   border-radius: .42rem;
   font-weight: 540;
 }
-.root[data-ap-benefits] .quickCategories a,
-.root[data-ap-benefits] .save {
-  color: var(--ap-accent);
-  border-color: var(--ap-line);
-  border-radius: var(--ap-control-radius);
-  background: var(--ap-surface);
-}
-.root[data-ap-benefits] :is(.quickCategories a[aria-current],.save[aria-pressed="true"]) { background: var(--ap-brand-sky); color: var(--ap-navy); }
+.root[data-ap-benefits] .quickCategories a[aria-current] { text-decoration: underline; text-underline-offset: .2em; }
 .root[data-ap-benefits] :is(.card,.empty) { background: var(--ap-card-fill); color: var(--ap-text); border: 1px solid var(--ap-line); border-radius: var(--ap-card-radius); box-shadow: var(--ap-shadow); }
 .root[data-ap-benefits] .offerBody .condition { background: var(--ap-section); border-inline-start: 2px solid var(--ap-line); color: var(--ap-muted); }
 .root[data-ap-benefits] .offerBody .condition strong { color: var(--ap-text); }
@@ -224,8 +217,7 @@
 .root[data-ap-benefits="preview"] .cardTop { width: 100%; padding-bottom: .8rem; border-bottom: 1px solid var(--ap-line); }
 .root[data-ap-benefits="preview"] .card .partner { margin: .9rem 0 .25rem; }
 .root[data-ap-benefits="preview"] .card .textLink {
-  width: 100%; justify-content: space-between; margin-top: auto; padding-top: .55rem;
-  border-top: 1px solid var(--ap-line); text-decoration: none; font-weight: 570;
+  width: 100%; justify-content: center; margin-top: auto; font-weight: 570;
 }
 .root[data-ap-benefits="preview"] .previewTitle + p { margin: .25rem 0 1rem; color: var(--ap-muted); }
 .root[data-ap-benefits] :is(a,button,input,select):focus-visible { outline: 3px solid var(--ap-focus); outline-offset: 3px; }

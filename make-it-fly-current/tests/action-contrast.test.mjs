@@ -51,3 +51,12 @@ test("community cards and plan controls use the shared secondary fill", () => {
 test("the member payment button follows its card theme, independent of the public annual plan", () => {
   assert.doesNotMatch(sheet("identidade"), /subscription_annualCard__[^{}]*data-ap-button="checkout"/);
 });
+
+test("local link colors preserve button labels and fixed navy sections use dark controls", () => {
+  const css = path => readFileSync(new URL("../" + path + ".module.css", import.meta.url), "utf8");
+  const benefits = css("components/benefits/benefits");
+  assert.match(benefits, /\.textLink,\.back,[^{}]*:not\(:where\(\[data-ap-button\], \[data-ap-chip\]\)\)/);
+  assert.match(css("app/privacidade/privacy"), /\.page\s*\{[^}]*color-scheme:\s*dark/);
+  assert.match(css("components/opportunities/opportunities"), /\.noticePage\s*\{[^}]*color-scheme:\s*dark/);
+  assert.match(css("components/gallery/gallery"), /\.gallerySection\s*\{[^}]*color-scheme:\s*dark/);
+});
