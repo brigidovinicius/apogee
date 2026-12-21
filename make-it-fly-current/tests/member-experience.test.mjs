@@ -134,6 +134,8 @@ test("admin preview opens all chapters from the index and retains progress", asy
   assert.match(guided, /Instale o Grok Bot/);
   assert.match(guided, /Módulos do curso/);
   assert.match(guided, /Apresentar tudo/);
+  assert.ok(guided.includes('href="' + implementation + '/aula-interativa" target="_blank" rel="noopener noreferrer"'));
+  assert.match(guided, /Aula interativa/);
   assert.doesNotMatch(guided, /id="simulacao"|iframe|Casos de uso|caderno=|viagem|Out of Office/);
   assert.doesNotMatch(guided, /allow-same-origin|srcDoc=|PRIVATE_/);
   assert.doesNotMatch(team, /allow-same-origin|Módulo [123]|Abrir módulo|Copiar prompt|base64,|srcDoc=|PRIVATE_/);

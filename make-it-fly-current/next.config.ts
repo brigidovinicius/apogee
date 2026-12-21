@@ -1,4 +1,5 @@
 import { guestPresentationHeaders, presentationHeaders } from "./lib/deliverables/presentation-headers";
+import { teamLessonHeaders, teamLessonPath } from "./lib/deliverables/team-lesson";
 import type { NextConfig } from "next";
 import { UNSUBSCRIBE_HEADERS } from "./lib/recommendations/types";
 import { WORKSHOP_MEDIA_PATH, WORKSHOP_REFERENCES_PATH } from "./lib/eventos/catalogo";
@@ -20,6 +21,9 @@ const nextConfig: NextConfig = {
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
       ...(process.env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
     ] }, {
+      source: teamLessonPath,
+      headers: Object.entries(teamLessonHeaders).map(([key, value]) => ({ key, value })),
+    }, {
       source: "/api/membros/trilha/equipe/apresentacao",
       has: [{ type: "query", key: "exibir", value: "1" }],
       headers: Object.entries(presentationHeaders).map(([key, value]) => ({ key, value })),
@@ -58,6 +62,7 @@ const nextConfig: NextConfig = {
   // são copiados pelo Dockerfile conforme a documentação de self-hosting.
   output: "standalone",
   outputFileTracingIncludes: {
+    [teamLessonPath]: ["./content/learning/equipe-ia.html"],
     "/api/membros/trilha/equipe/apresentacao": [
       "./content/learning/out-of-office.html",
       "./content/learning/out-of-office-player.html",

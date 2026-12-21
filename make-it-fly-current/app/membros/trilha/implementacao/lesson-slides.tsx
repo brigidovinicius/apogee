@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Check, Copy, Maximize, Presentation } from "lucide-react";
 import { educationTracks, implementationChapterHref, teamChapterTitle } from "@/lib/deliverables/education-tracks";
+import { teamLessonPath } from "@/lib/deliverables/team-lesson";
 import { checkedSteps, type SetupRecord, type SetupState } from "@/lib/deliverables/team-progress";
 import type { Stage, SetupStep } from "./setup-program";
 import styles from "./setup.module.css";
@@ -139,6 +140,9 @@ export function SetupCourse({ program, index, view, memberId, initial, serverTim
       <h2>Capítulo 2 · {teamChapterTitle}</h2>
       <div className={styles.actions}>
         {!learning && <a href={chapter} data-ap-button="secondary"><ArrowLeft size={16} /> Voltar ao curso</a>}
+        <a href={teamLessonPath} target="_blank" rel="noopener noreferrer" data-ap-button="secondary">
+          Aula interativa<span className="sr-only"> (abre em nova aba)</span><ArrowUpRight size={17} aria-hidden="true" />
+        </a>
         {!reading && <a href={readingUrl} data-ap-button="secondary"><BookOpen size={16} /> Leitura contínua</a>}
         {view !== "slides" && <a href={slidesUrl} data-ap-button="secondary"><Presentation size={17} /> Apresentar tudo</a>}
       </div>
