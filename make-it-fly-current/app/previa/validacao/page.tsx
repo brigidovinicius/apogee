@@ -6,7 +6,7 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Validação local por conta | Apogee",robots:{index:false,follow:false}};
 export default function FunctionalReviewPage() {
   if(!localFunctionalReview()) notFound();
-  return <main className={styles.container}><h1 className={styles.title}>Valide o acesso real por conta.</h1>
+  return <main style={{colorScheme:"dark",color:"#fffdf7",background:"#0e2747",padding:"1.25rem"}} className={styles.container}><h1 className={styles.title}>Valide o acesso real por conta.</h1>
     <p>Estas contas e os 12 eventos são fictícios. A autenticação, a gravação das consultas e as regras de acesso usam o código real e um PostgreSQL exclusivo desta prévia.</p>
     <p>Senha de todas as contas locais: <code>RevisaoLocal2026!</code>. Entre com o e-mail abaixo. Para trocar de conta, use Sair na área de membros.</p>
     <ul><li><strong>revisaopendente@example.test</strong>: conta gratuita com e-mail e conferência pendentes. Conhece a plataforma com prévias bloqueadas, sem ler conteúdo privado.</li>
@@ -22,7 +22,7 @@ export default function FunctionalReviewPage() {
     <li><strong>revisaoreembolso@example.test</strong>: fatura anual integralmente reembolsada; caixa de ferramentas bloqueada.</li></ul>
     <p><Link data-ap-button="primary" className={styles.primary} href="/membros/entrar?next=%2Fmembros%2Foportunidades">Entrar para validar o Radar</Link></p>
     <p><Link data-ap-button="secondary" href="/membros/assinatura">Ver assinatura e renovação</Link> · <Link data-ap-button="secondary" href="/comunidade#planos">Rever a oferta anual</Link></p>
-    <p><Link data-ap-button="primary" className={styles.primary} href="/membros/ferramentas">Abrir a caixa de ferramentas</Link> · <Link data-ap-button="secondary" href="/admin/ferramentas">Abrir a curadoria administrativa</Link></p>
+    <p><Link data-ap-button="secondary" href="/membros/ferramentas">Abrir a caixa de ferramentas</Link> · <Link data-ap-button="secondary" href="/admin/ferramentas">Abrir a curadoria administrativa</Link></p>
     <p>O exemplo publicado nesta prévia é Vídeo → Google Flow. As demais categorias estão vazias e aparecem apenas na curadoria. Alterações aqui ficam neste banco local, sem publicar em produção.</p>
     <p><Link data-ap-button="secondary" href="/membros/beneficios">Testar Benefícios</Link> · <Link data-ap-button="secondary" href="/membros/suporte">Suporte</Link></p>
     {process.env.APOGEE_BENEFITS_REVIEW === "1" ? <p>Benefícios nesta prévia: ofertas sintéticas publicadas para testar busca, categorias, salvos e histórico. Ofertas reais pesquisadas, quando fornecidas pelo manifesto privado, ficam em rascunho na <Link data-ap-button="secondary" href="/admin/beneficios">curadoria de Benefícios</Link>. Nenhuma oferta desta prévia concede uma vantagem real.</p> : null}

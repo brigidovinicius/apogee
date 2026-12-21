@@ -50,11 +50,7 @@
   --ap-surface: var(--ap-navy);
 }
 .hero[data-member-hero] .actions [data-ap-button="secondary"] {
-  --ap-member-action-fill: var(--ap-navy);
-  --ap-member-action-text: var(--ap-cream);
-  --ap-member-action-hover: var(--ap-cobalt);
-  --ap-frost: var(--ap-cobalt);
-  --ap-text: var(--ap-cream);
+  color-scheme: dark;
 }
 @media (max-width: 36rem) {
   .actions a[data-ap-button] { width: 100%; }

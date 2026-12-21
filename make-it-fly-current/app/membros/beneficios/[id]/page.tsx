@@ -31,7 +31,7 @@ export default async function BenefitDetailPage({ params, searchParams }: { para
     const opened = quota?.ids.includes(id) ?? false;
     const conditions = opened ? await previewBenefitConditions(id) : null;
     return <MemberWorkspace member={member} current="beneficios"><div data-ap-benefits="detail" className={`${shared.container} ${styles.root}`}>
-      <Link href={`${back}#oferta-${encodeURIComponent(id)}`} className={styles.back}>← Voltar às ofertas</Link>
+      <Link href={`${back}#oferta-${encodeURIComponent(id)}`} data-ap-button="secondary" className={styles.back}>← Voltar às ofertas</Link>
       <header className={styles.header}><h1>{offer && <PartnerMark partner={offer.partner} offerId={offer.id} />}{offer?.name ?? "Oferta indisponível"}</h1>{offer && <p>{offer.partner}</p>}</header>
       {quota && <MonthlyQuota quota={quota} area="Benefícios" next={path} />}
       {!offer || opened && !conditions ? <p>Esta oferta está indisponível. Consulte as ofertas vigentes no catálogo.</p> : conditions ?
@@ -52,7 +52,7 @@ export default async function BenefitDetailPage({ params, searchParams }: { para
   const { benefit: b, redemptionStatus } = await memberBenefitDetail(id);
   if (!b) notFound();
   return <MemberWorkspace member={member} current="beneficios"><div data-ap-benefits="detail" className={`${shared.container} ${styles.root}`}>
-    <Link href={`${listHref}#oferta-${encodeURIComponent(id)}`} className={styles.back}>← {backLabel}</Link>
+    <Link href={`${listHref}#oferta-${encodeURIComponent(id)}`} data-ap-button="secondary" className={styles.back}>← {backLabel}</Link>
       <header className={styles.header}><p className={styles.eyebrow}>{b.category_name ?? "Benefícios da comunidade"}</p><h1><PartnerMark partner={b.partner} offerId={b.id} />{b.name}</h1><p>{b.partner}{b.provider_label ? ` · Disponibilizado por ${b.provider_label}` : ""}</p></header>
       <article className={`${styles.card} ${styles.detail}`}><div className={styles.cardTop}><p className={styles.description}>{b.description}</p><BenefitSaveButton benefitId={b.id} name={b.name} saved={b.saved} /></div>
         <h2 data-ap-heading="">Antes de resgatar</h2><dl><dt>Quem pode usar</dt><dd>{b.eligibility}</dd><dt>Disponibilidade</dt><dd>{b.availability}</dd><dt>Última verificação</dt><dd>{benefitDate(b.last_success_at)}</dd>{b.ends_at && <><dt>Fim da vigência</dt><dd>{benefitDate(b.ends_at)} (fim exclusivo)</dd></>}<dt>No fornecedor</dt><dd>{PROVIDER_ACCESS_LABELS[b.provider_access]}</dd></dl>

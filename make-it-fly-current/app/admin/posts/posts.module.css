@@ -20,8 +20,8 @@
 .actions { display: grid; gap: .55rem; }
 .primary, .secondary, .danger { min-height: 2.9rem; padding: .7rem .9rem; border: 1px solid var(--apogee-border-subtle); border-radius: .35rem; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 700; }
 .primary { color: var(--apogee-navy); background: var(--apogee-white); }
-.secondary { color: var(--apogee-white); background: var(--apogee-surface-subtle); }
-.danger { color: #f6b5b5; background: transparent; }
+.secondary { color: #0e2747; background: #a9c9e9; }
+.danger { color: #48131a; background: #ffc0c3; }
 .primary:hover, .secondary:hover, .danger:hover { border-color: var(--apogee-sky); }
 .primary:disabled, .secondary:disabled, .danger:disabled { opacity: .6; cursor: wait; }
 .fieldError, .errorSummary { margin: -.5rem 0 0; color: #bd3434; font-size: .78rem; }
@@ -85,3 +85,5 @@
 @media (max-width: 760px) {
   :global([data-apogee-design]) .field :is(input:not([type="checkbox"]), select, textarea) { font-size: 1rem; }
 }
+
+.canvas { color-scheme: light; }

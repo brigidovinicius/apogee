@@ -32,12 +32,12 @@ export function InvitationAcceptance({ token, initialName }: { token: string; in
     {message && <p role="status" aria-live="polite">{message}</p>}
     {accepted ? <><Link href="/membros">Ir para a área de membros</Link>{role === "admin" && <p><Link href="/admin">Abrir administração</Link></p>}</> : <>
       <p>Se ainda não confirmou seu e-mail, solicite a verificação. Após abrir o e-mail, volte a esta página e aceite o convite.</p>
-      <button className={styles.secondary} disabled={pending} onClick={() => request("/api/members/verification", { next: `/membros/convite?token=${token}` })}>Verificar meu e-mail</button>
+      <button data-ap-button="primary" className={styles.secondary} disabled={pending} onClick={() => request("/api/members/verification", { next: `/membros/convite?token=${token}` })}>Verificar meu e-mail</button>
       <form className={styles.form} onSubmit={submit}>
         <Field name="name" label="Confirme seu nome" hint="De 1 a 100 caracteres, sem links ou e-mails.">
           {(props) => <NameInput {...props} defaultValue={initialName} />}
         </Field>
-        <button className={styles.primary} disabled={pending}>{pending ? "Confirmando…" : "Aceitar convite"}</button>
+        <button data-ap-button="primary" className={styles.primary} disabled={pending}>{pending ? "Confirmando…" : "Aceitar convite"}</button>
       </form>
     </>}
   </>;

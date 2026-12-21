@@ -27,7 +27,7 @@ export default async function WorkshopVoucherPage({ searchParams }: { searchPara
 
   return <MemberWorkspace current="beneficios" member={member}>
     <div data-ap-benefits="detail" className={`${shared.container} ${styles.root}`}>
-      <Link href="/membros/beneficios" className={styles.back}>← Benefícios</Link>
+      <Link href="/membros/beneficios" data-ap-button="secondary" className={styles.back}>← Benefícios</Link>
       <header className={styles.header}>
         <p className={styles.eyebrow}>Codex Community Workshop · Florianópolis</p>
         <h1>Voucher OpenAI</h1>

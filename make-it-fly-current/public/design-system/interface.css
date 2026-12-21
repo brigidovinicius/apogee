@@ -27,8 +27,6 @@ html [data-ap-interface] header:is([data-adaptive],[data-editorial])[data-tone] 
 }
 html [data-ap-interface] header[data-tone] :is(nav a,summary) { color:var(--ap-text); }
 html [data-ap-interface] header[data-tone] summary { border-color:var(--ap-line); }
-html [data-ap-interface][data-ap-art="eventos"] header[data-tone] [data-account-menu] > summary { background: var(--ap-surface); }
-html [data-ap-interface][data-ap-art="eventos"] header[data-tone] [data-account-menu] > summary:is(:hover, :focus-visible) { background: var(--ap-frost); }
 html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] {
   background: color-mix(in srgb,var(--ap-surface) 94%,transparent); color:var(--ap-text);
   border: 1px solid var(--ap-line); border-radius:var(--ap-control-radius);
@@ -53,7 +51,7 @@ html body [data-ap-interface] button[data-ap-chip]:is([aria-pressed=true],[aria-
 }
 html body [data-ap-interface] :is(a,button,summary)[data-ap-button=secondary],
 html body [data-ap-interface] button[data-ap-chip]:not(:is([aria-pressed=true],[aria-current=page],[class*="selected__"])) {
-  color:var(--ap-text); background:var(--ap-secondary-fill); border:1px solid var(--ap-control-edge); box-shadow:var(--ap-edge);
+  color:var(--ap-secondary-ink); background:var(--ap-secondary-fill); border:1px solid var(--ap-control-edge); box-shadow:var(--ap-edge);
 }
 @media (hover: hover) {
   html body [data-ap-interface] [data-ap-button]:hover:not([data-ap-button=checkout], :disabled, [aria-disabled=true]) {
@@ -108,8 +106,8 @@ html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
   min-inline-size: var(--ap-control-height);
   min-height: var(--ap-control-height);
   border: 1px solid var(--ap-member-control-edge);
-  color: var(--ap-member-action-text, var(--ap-text));
-  background: var(--ap-member-action-fill, var(--ap-surface));
+  color: var(--ap-member-action-text, var(--ap-secondary-ink));
+  background: var(--ap-member-action-fill, var(--ap-secondary-fill));
   box-shadow: none;
   font: 600 .875rem/1.35 var(--ap-font);
   text-decoration: none;
@@ -128,23 +126,25 @@ html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
 html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
   :is([data-ap-button="secondary"]:is([aria-pressed="true"], [aria-expanded="true"]), [data-ap-chip][aria-pressed="true"],
     [data-ap-chip][aria-current="page"], details[open] > summary[data-ap-button="secondary"]) {
-  --ap-member-action-fill: light-dark(#d9e8f8, #284763);
-  --ap-member-action-hover: light-dark(#cde0f4, #305474);
-  --ap-member-action-pressed: light-dark(#c0d8ee, #23405c);
+  --ap-member-action-fill: var(--ap-primary-fill);
+  --ap-member-action-text: var(--ap-primary-ink);
+  --ap-member-action-hover: var(--ap-primary-fill);
+  --ap-member-action-pressed: var(--ap-primary-fill);
   font-weight: 650;
 }
 html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
   :is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]):hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--ap-member-action-hover, var(--ap-frost));
+  background: var(--ap-member-action-hover, var(--ap-secondary-hover));
 }
 html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
   :is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]):active:not(:disabled, [aria-disabled="true"]) {
-  background: var(--ap-member-action-pressed, light-dark(#dbe7f4, #2d4965));
+  background: var(--ap-member-action-pressed, var(--ap-secondary-pressed));
 }
 html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
   :is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]):is(:disabled, [aria-disabled="true"]) {
-  color: var(--ap-muted);
-  background: var(--ap-section);
+  color: var(--ap-secondary-ink);
+  background: var(--ap-secondary-fill);
+  border-style: dashed;
   opacity: 1;
   cursor: not-allowed;
 }
@@ -175,8 +175,8 @@ html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
 html [data-ap-interface] #opportunity-filter-panel {position:relative;isolation:isolate;}
 html [data-ap-interface] #opportunity-filter-panel :is(select,input:not([type=checkbox])) {background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-line);}
 html [data-ap-interface] #opportunity-filter-panel :is([class*="fieldHint__"],small) {color:var(--ap-muted);}
-html [data-ap-interface] [class*="categoryNavigation__"] button,html [data-ap-interface] [class*="jobShortcuts__"] button {border-radius:var(--ap-control-radius);color:var(--ap-text);border-color:var(--ap-line);background:var(--ap-surface);}
-html [data-ap-interface] [class*="categoryNavigation__"] button[aria-pressed=true],html [data-ap-interface] [class*="jobShortcuts__"] button[aria-pressed=true] {background:var(--ap-brand-sky);color:var(--ap-navy);}
+html [data-ap-interface] [class*="categoryNavigation__"] button,html [data-ap-interface] [class*="jobShortcuts__"] button {border-radius:var(--ap-control-radius);border-color:var(--ap-control-edge);background:var(--ap-secondary-fill);color:var(--ap-secondary-ink);}
+html [data-ap-interface] [class*="categoryNavigation__"] button[aria-pressed=true],html [data-ap-interface] [class*="jobShortcuts__"] button[aria-pressed=true] {background:var(--ap-primary-fill);color:var(--ap-primary-ink);}
 html [data-ap-interface] [class*="opportunities_catalogueHero__"] :is(h1,p),html [data-ap-interface] [class*="opportunities_boardHeading__"] h2 {color:var(--ap-text);}
 html [data-ap-interface] [class*="opportunities_filterToolbar__"] > a {color:var(--ap-accent);}
 html [data-ap-interface] [class*="benefits_root__"][data-public-catalogue] {background:var(--ap-canvas);color:var(--ap-text);}
@@ -370,8 +370,8 @@ html body [data-ap-interface] :is(a, button, summary, input, textarea, select):f
 }
 @media (hover: hover) {
   html body [data-ap-interface] :is(a,button,summary)[data-ap-button="secondary"]:hover:not(:disabled, [aria-disabled="true"]) {
-    background: var(--ap-frost);
-    color: var(--ap-text);
+    background: var(--ap-secondary-hover);
+    color: var(--ap-secondary-ink);
   }
 }
 @media (forced-colors: active) {
@@ -386,11 +386,33 @@ html body [data-ap-interface] a[href] span[data-ap-button="secondary"] {
   margin-block-start: .75rem;
   padding: var(--ap-control-padding);
   border: 1px solid var(--ap-control-edge);
-  background: var(--ap-surface);
-  color: var(--ap-text);
+  background: var(--ap-secondary-fill);
+  color: var(--ap-secondary-ink);
   font: 600 .875rem/1.35 var(--ap-font);
 }
 html body [data-ap-interface] a[href]:is(:hover, :focus-visible) span[data-ap-button="secondary"] {
+  background: var(--ap-primary-fill);
+  color: var(--ap-primary-ink);
+}
+
+/* Secondary actions need their own surface, including inside cards. */
+html body [data-ap-interface] :is(header[data-tone], [data-ap-member-content]) :is(summary, a, button)[data-ap-button="secondary"],
+html body [data-ap-interface] header[data-tone] details > summary:not([data-ap-button]),
+html body [data-ap-interface] :is([class*="share-button_button__"],[class*="calendar_action__"],[class*="photoControls__"] button) {
+  background-color: var(--ap-secondary-fill);
+  color: var(--ap-secondary-ink);
+  border-color: var(--ap-secondary-fill);
+}
+html body [data-ap-interface] header[data-tone] details > summary:not([data-ap-button]) {
+  padding-inline: .8rem;
+  border-radius: var(--ap-control-radius);
+}
+html body [data-ap-interface] :is(header[data-tone] details > summary, [data-ap-button=secondary], [class*="share-button_button__"], [class*="photoControls__"] button):hover {
+  background-color: var(--ap-secondary-hover);
+  color: var(--ap-secondary-ink);
+}
+html body [data-ap-interface] [data-member-hero] [data-ap-button="secondary"] { color-scheme: dark; }
+html body [data-ap-interface] [data-ap-member-content] [data-ap-button="secondary"]:is([aria-expanded=true],[aria-pressed=true]) {
   background: var(--ap-primary-fill);
   color: var(--ap-primary-ink);
 }

@@ -65,7 +65,7 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 ## Colors
 
 - Marinho e azul-claro ancoram a identificação da Apogee. O sistema usa papéis semânticos para fundo, seção tonal, superfície, texto, texto auxiliar, borda, foco e ação. A folha compartilhada resolve as variantes claro e escuro via `light-dark()` e `color-scheme`.
-- A ação principal e a compra usam azul sobre bege ou bege sobre azul. O botão de compra identifica o compromisso no próprio rótulo. As demais ações têm contorno visível. Estados de alerta, validação, prazo e confirmação têm cores funcionais. Preserve também o rótulo e o feedback do estado.
+- A ação principal e a compra usam azul sobre bege ou bege sobre azul. O botão de compra identifica o compromisso no próprio rótulo. Todo botão deve ter preenchimento distinto da superfície imediatamente atrás dele, inclusive dentro de cartões e nos estados de foco, seleção e interação. O contorno sozinho não basta. Usar azul médio sobre fundos claros e azul-claro sobre fundos escuros nas ações secundárias. Verificar contraste mínimo de 3 para 1 entre botão e superfície e de 4,5 para 1 entre rótulo e preenchimento. Estados de alerta, validação, prazo e confirmação têm cores funcionais. Preserve também o rótulo e o feedback do estado.
 - Na Home, tokens `--journal-*` dão ritmo às superfícies editoriais. Leia os estilos computados ao comparar componentes que recebem regras da folha compartilhada e de CSS Modules.
 
 ## Typography

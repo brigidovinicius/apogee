@@ -49,7 +49,21 @@ async function serve(request: Request, context: Context) {
   if (!content) return new Response(null, { status: 404, headers });
   if (page) {
     const scope = createHash("sha256").update("apogee:invoice:" + member.id).digest("hex");
-    content = Buffer.from(content.toString("utf8").replace("__APOGEE_SCOPE__", scope));
+    // Adapt only the controls of the verified lesson. Preserve the video hit area and the source package.
+    const controls = `<style>
+      body :is(.icon-button, .account, .speed, .btn.copy, .fold.section-title) {
+        color: #fffdf7; background: #46648c; border-color: #46648c;
+      }
+      body :is(.icon-button, .account, .speed, .btn.copy, .fold.section-title):hover {
+        color: #fffdf7; background: #324f78;
+      }
+      body :is(.icon-button, .speed, .btn.copy, .fold.section-title):focus-visible {
+        outline: 3px solid #1a3574; outline-offset: 3px;
+      }
+    </style>`;
+    content = Buffer.from(content.toString("utf8")
+      .replace("__APOGEE_SCOPE__", scope)
+      .replace("</head>", controls + "</head>"));
   }
   headers.set("Content-Type", type);
   if (key.startsWith("materiais/")) headers.set("Content-Disposition", "attachment");

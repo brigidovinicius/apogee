@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const sheet = name => readFileSync(new URL("../public/design-system/" + name + ".css", import.meta.url), "utf8");
+const tokens = new Map([...sheet("apogee").matchAll(/--ap-([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]));
+function color(name, theme) {
+  const resolve = value => value.replace(/var\(--ap-([\w-]+)\)/g, (_, ref) => resolve(tokens.get(ref)));
+  const value = resolve(tokens.get(name));
+  const pair = value.match(/^light-dark\((#[\da-f]{6}),\s*(#[\da-f]{6})\)$/i);
+  const hex = pair ? pair[theme === "light" ? 1 : 2] : value;
+  assert.match(hex, /^#[\da-f]{6}$/i, name + " needs an opaque color");
+  return hex;
+}
+function luminance(hex) {
+  const [r, g, b] = hex.slice(1).match(/../g).map(pair => {
+    const channel = parseInt(pair, 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a, b) {
+  const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+for (const theme of ["light", "dark"]) {
+  test("button fill and label contrast on " + theme + " surfaces", () => {
+    for (const state of ["primary-fill", "secondary-fill", "secondary-hover", "secondary-pressed", "destructive"]) {
+      const fill = color(state, theme);
+      const ink = state === "destructive" ? (theme === "light" ? "#fffdf7" : "#48131a") : color(state.split("-")[0] + "-ink", theme);
+      assert.ok(contrast(fill, ink) >= 4.5, state + " label");
+      for (const surface of ["canvas", "section", "surface", "frost", "card-fill"]) {
+        assert.ok(contrast(fill, color(surface, theme)) >= 3, state + " on " + surface);
+      }
+    }
+  });
+}
+
+test("community cards and plan controls use the shared secondary fill", () => {
+  for (const css of [sheet("apogee"), sheet("interface"), sheet("identidade")]) {
+    for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/data-ap-button=["']?secondary/.test(selectors)) continue;
+      assert.doesNotMatch(body, /background(?:-color)?:\s*(?:transparent|var\(--ap-(?:surface|canvas|section|frost|card-fill)\))/);
+    }
+  }
+  assert.match(sheet("apogee"), /\[data-ap-button=secondary\][^{]*\{[^}]*background:\s*var\(--ap-secondary-fill\)/);
+});

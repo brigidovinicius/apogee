@@ -1091,8 +1091,9 @@
   :global([data-apogee-design]) .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* The admin shell always uses a navy canvas, even on light devices. */
-.shell {
+/* Both the admin shell and member editorial pages have a navy canvas. */
+.shell, .content, .accessDenied {
+  color: #fffdf7;
   color-scheme: dark;
   --apogee-navy: #0e2747;
   --apogee-white: #fffdf7;
@@ -1119,12 +1120,46 @@
   border-color: var(--ap-cream);
 }
 .shell :is(.secondaryButton, .textLink) {
-  background: var(--ap-navy);
-  color: var(--ap-cream);
+  background: var(--ap-secondary-fill);
+  color: var(--ap-secondary-ink);
 }
 .shell .button:hover { background: var(--ap-brand-sky); }
-.shell :is(.secondaryButton, .textLink):hover { background: var(--ap-cobalt); }
+.shell :is(.secondaryButton, .textLink):hover { background: var(--ap-secondary-hover); }
 .shell :is(input, textarea, select):not([type="checkbox"], [type="radio"]) { border-color: #92aecb; }
 @media (max-width: 40rem) {
   .radarAction > a { flex: 1 1 10rem; }
+}
+
+/* Status panels are light even inside the dark admin shell. */
+.stateCard, .shell .stateCard {
+  color-scheme: light;
+  color: #0e2747;
+  background: #fffdf7;
+}
+.stateCard .button, .shell .stateCard .button {
+  color: var(--ap-primary-ink);
+  background: var(--ap-primary-fill);
+  border-color: var(--ap-primary-fill);
+}
+.stateCard .secondaryButton, .shell .stateCard .secondaryButton {
+  color: var(--ap-secondary-ink);
+  background: var(--ap-secondary-fill);
+}
+.content, .content .field, .content .surface { min-width: 0; }
+.content .surface { color: var(--apogee-white); }
+.content .eyebrow { color: #b9d3ee; }
+
+:global([data-ap-member-content]) > .content {
+  padding: clamp(1rem, 3vw, 2rem);
+  background: #0e2747;
+  color: #fffdf7;
+  border-radius: var(--ap-panel-radius);
+}
+:global([data-ap-member-content]) > .content :is(h1, h2, h3, label, p, li, dt, dd) {
+  color: #fffdf7;
+}
+:global([data-ap-member-content]) > .content :is(.eyebrow, p, small) { color: #c6daec; }
+:global([data-ap-member-content]) > .content :is(input, textarea, select) {
+  color: #fffdf7;
+  background: #1d3b60;
 }

@@ -20,6 +20,7 @@ export default async function McpLoginPage({ searchParams }: { searchParams: Pro
       <p className={styles.lead}>Entre para autorizar o aplicativo a consultar o Radar com o acesso da sua conta.</p>
       <div className={styles.panel}><McpLogin /></div>
       <p><Link data-ap-button="secondary" href="/membros/esqueci-senha">Esqueci minha senha</Link></p>
-    </> : <p role="alert">Esta solicitação expirou ou é inválida. Volte ao aplicativo e conecte a Apogee novamente.</p>}
+    </> : <><p role="alert">Esta solicitação expirou ou é inválida. Volte ao aplicativo e conecte a Apogee novamente.</p>
+      <Link href="/membros/integracoes/mcp" data-ap-button="primary">Ver instruções de conexão</Link></>}
   </div>;
 }

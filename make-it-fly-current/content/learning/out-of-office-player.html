@@ -168,8 +168,10 @@ html.slides,html.slides body{height:100%;margin:0;overflow:hidden;scroll-behavio
 }
 #podium{position:fixed;inset:auto 16px 12px auto;display:flex;align-items:center;gap:3px;padding:4px;border:1px solid #454d5e;border-radius:15px;background:#14171cf5;color:#fafbff;z-index:200;transition:opacity .18s;box-shadow:0 4px 22px #0003;font:500 15px/1.1 Inter,sans-serif}
 #podium button,#podium select{padding:10px;border-radius:10px;font:inherit;white-space:nowrap}
-#podium button:hover,#podium button:focus-visible,#podium select:focus-visible{background:#303748}
-#podium button:disabled{opacity:.35;cursor:default}
+#podium button,#tables-code button{border:1px solid #a9c9e9;background:#a9c9e9;color:#0e2747;min-height:44px;min-width:44px}
+#podium #step-next{background:#f8f3e7;border-color:#f8f3e7}
+#podium button:hover,#podium button:focus-visible,#podium select:focus-visible{background:#cde2f6;color:#0e2747}
+#podium button:disabled{opacity:.8;border-style:dashed;cursor:default}
 #podium select{appearance:none;background:#232831;color:inherit;text-align:center;cursor:pointer;width:89px;border:0;font-variant-numeric:tabular-nums}
 #podium option{color:white;background:#1c2028;text-align:left}
 #podium.idle:not(:hover):not(:focus-within){opacity:0}

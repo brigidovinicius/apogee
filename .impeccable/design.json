@@ -37,7 +37,7 @@
       "refersTo": "button-secondary",
       "description": "Superfície clara com borda e texto tonal em um destino alternativo.",
       "html": "<button type=\"button\" class=\"ds-secondary\">Ver recursos e eventos</button>",
-      "css": ".ds-secondary{min-height:var(--ap-control-height,2.75rem);padding:var(--ap-control-padding,.64rem 1.05rem);border:1px solid var(--ap-line,#ded5c3);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-secondary-fill,#fffdf7);color:var(--ap-text,#0e2747);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-secondary:hover{border-color:var(--ap-focus,#296497)}.ds-secondary:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
+      "css": ".ds-secondary{min-height:var(--ap-control-height,2.75rem);padding:var(--ap-control-padding,.64rem 1.05rem);border:1px solid var(--ap-line,#ded5c3);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-secondary-fill,#46648c);color:var(--ap-secondary-ink,#fffdf7);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-secondary:hover{border-color:var(--ap-focus,#296497)}.ds-secondary:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Ação de checkout",

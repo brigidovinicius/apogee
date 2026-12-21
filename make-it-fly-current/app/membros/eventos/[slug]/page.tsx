@@ -34,10 +34,10 @@ export default async function EventMediaPage({ params }: EventProps) {
   return <MemberWorkspace member={member} current="eventos">
     <div className={`${shared.container} ${styles.page}`}>
       <header className={styles.section}>
-        <a href={EVENTS_PATH} className={styles.support}>Voltar para Eventos</a>
+        <a href={EVENTS_PATH} data-ap-button="secondary" className={styles.support}>Voltar para Eventos</a>
         <h1 className={shared.title}>{event.title}</h1>
         <p className={styles.meta}><time dateTime={event.startsAt}>{event.dateLabel}</time> · {event.location}</p>
-        {member.role === "admin" && config?.selfie && <a href={WORKSHOP_REFERENCES_PATH} className={styles.support}>
+        {member.role === "admin" && config?.selfie && <a href={WORKSHOP_REFERENCES_PATH} data-ap-button="secondary" className={styles.support}>
           Gerenciar marcações autorizadas
         </a>}
       </header>
@@ -56,7 +56,7 @@ export default async function EventMediaPage({ params }: EventProps) {
         </div>
         {!album?.video && <p>Download de vídeo indisponível.</p>}
       </section>}
-      <a className={styles.support} href={`mailto:contato@apogee.community?subject=Excluir%20foto%20do%20${workshop ? "Workshop%20Codex" : encodeURIComponent(event.title)}`}>
+      <a data-ap-button="secondary" className={styles.support} href={`mailto:contato@apogee.community?subject=Excluir%20foto%20do%20${workshop ? "Workshop%20Codex" : encodeURIComponent(event.title)}`}>
         Solicitar exclusão de fotos ou dados do álbum
       </a>
     </div>

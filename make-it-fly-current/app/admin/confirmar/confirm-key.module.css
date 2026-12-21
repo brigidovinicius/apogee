@@ -14,13 +14,6 @@
 }
 .status:empty { display: none; }
 .card .status { color: inherit; font-weight: 600; }
-.back {
-  color: inherit;
-  text-align: center;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  line-height: 2.75rem;
-}
 .recovery {
   display: grid;
   min-width: 0;

@@ -19,7 +19,7 @@ function page(title: string, message: string, confirm = false, status = 200) {
     p { margin-block:1rem 1.5rem; color:var(--ap-muted); }
   </style>
 </head>
-<body data-ap-section>
+<body data-ap-section data-ap-standalone>
   <main>
     <h1>${title}</h1>
     <p>${message}</p>

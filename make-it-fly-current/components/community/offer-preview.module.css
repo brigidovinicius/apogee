@@ -26,3 +26,13 @@
 .entry input { width:100%; min-height:48px; border:1px solid #a5b9cc; border-radius:4px; padding:12px; font:inherit; background:white; color:#07182d; }
 @media(max-width:900px) { .cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:600px) { .main { width:calc(100% - 40px); padding-top:30px; }.cards { grid-template-columns:1fr; }.modal { padding:24px; }.entry { padding:24px; }.toolbar>div { gap:4px 15px; }.controls>strong { width:100%; }.controls button { flex:1; } }
+
+.page .demo { color-scheme: light; background: #f8f3e7; padding: 1rem; }
+.page .controls button, .page .cards button, .page .close {
+  color: #fffdf7;
+  background: #46648c;
+  padding: .7rem 1rem;
+  border-radius: .8125rem;
+}
+.page .controls button[aria-pressed=true], .page .cards button:hover { background: #1a3574; }
+.page header a[data-ap-button=secondary] { color: var(--ap-secondary-ink); background: var(--ap-secondary-fill); }

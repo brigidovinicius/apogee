@@ -174,7 +174,7 @@
 .status, .preview { font-size: .9rem; }
 .chapters .completed, .preview, .summary { grid-column: 1; padding-inline-start: 7.5rem; }
 .summary { container-type: inline-size; inline-size: min(100%, 45rem); box-sizing: border-box; }
-.chapterLink > svg { grid-area: 1 / 2; color: var(--ap-accent); }
+.chapterLink > [data-ap-button] { grid-column: 1 / -1; justify-self: start; }
 .resumable {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

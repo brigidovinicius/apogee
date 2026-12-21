@@ -129,9 +129,9 @@
   flex: 0 0 44px;
   height: 44px;
   padding: 0;
-  color: var(--ap-text);
-  background: var(--ap-surface);
-  border: 1px solid var(--ap-line);
+  color: var(--ap-secondary-ink);
+  background: var(--ap-secondary-fill);
+  border: 1px solid var(--ap-secondary-fill);
   border-radius: 50%;
   cursor: pointer;
 }

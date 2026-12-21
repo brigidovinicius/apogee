@@ -56,8 +56,8 @@
 .panel div { display: flex; gap: .25rem; }
 .panel button {
   padding: 0 .55rem;
-  color: var(--ap-text, CanvasText);
-  background: var(--ap-surface, Canvas);
+  color: var(--ap-secondary-ink, #fffdf7);
+  background: var(--ap-secondary-fill, #46648c);
   border: 1px solid var(--ap-control-edge, currentColor);
   border-radius: var(--ap-control-radius, .75rem);
   font: inherit;
@@ -74,19 +74,31 @@
 }
 .panel :focus-visible, .settings:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
-.settings, .status {
+.settings {
   align-self: center;
   margin: .5rem;
   min-height: 2.75rem;
   padding: .5rem .9rem;
   border: 1px solid currentColor;
   border-radius: var(--ap-control-radius, .75rem);
-  background: transparent;
-  color: var(--ap-on-navy, inherit);
+  background: #a9c9e9;
+  color: #0e2747;
 }
 
 @media (max-width: 36rem) {
   .panel { justify-content: space-between; column-gap: .25rem; }
   .panel div { margin-left: auto; }
   .panel button { padding-inline: .35rem; }
+}
+
+.panel summary {
+  padding-inline: .45rem;
+  background: var(--ap-secondary-fill, #46648c);
+  color: var(--ap-secondary-ink, #fffdf7);
+  border-radius: var(--ap-control-radius, .75rem);
+}
+@media (max-width: 22rem) {
+  .panel { padding-inline: .375rem; column-gap: .125rem; }
+  .panel summary { padding-inline: .25rem; gap: .25rem; }
+  .panel button { padding-inline: .25rem; }
 }

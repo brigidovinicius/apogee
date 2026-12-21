@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getAuth } from "@/lib/members/auth";
@@ -16,7 +17,8 @@ export default async function McpConsentPage({ searchParams }: { searchParams: P
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams)) for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) params.append(key, item);
   const query = await verifiedMcpQuery(params);
-  if (!query) return <div className={styles.narrow}><h1 className={styles.title}>Conexão expirada</h1><p>Volte ao aplicativo e conecte a Apogee novamente.</p></div>;
+  if (!query) return <div className={styles.narrow}><h1 className={styles.title}>Conexão expirada</h1><p>Volte ao aplicativo e conecte a Apogee novamente.</p>
+    <Link href="/membros/integracoes/mcp" data-ap-button="primary">Ver instruções de conexão</Link></div>;
   const signed = new URLSearchParams(query);
   const member = await requireSignedInMember(`/membros/integracoes/mcp/autorizar?${query}`);
   const clientId = signed.get("client_id");

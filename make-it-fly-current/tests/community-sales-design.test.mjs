@@ -152,3 +152,11 @@ test("the toolbox is absent from the offer when it has no published content", ()
   assert.doesNotMatch(html, /href="#ferramentas"|id="ferramentas"/);
   assert.match(html, /Até 10 oportunidades no Radar por mês.*Consulta às condições de até 10 ofertas por mês/);
 });
+
+test("the four community shortcuts and both plan disclosures use visible buttons", () => {
+  const html = render();
+  const actions = [...html.matchAll(/<(a|button)\b[^>]*data-ap-button="secondary"[^>]*>(.*?)<\/\1>/gs)];
+  for (const label of ["Ver os encontros", "Ver plano com a Caixa", "Explorar o Radar", "Explorar Benefícios", "O que inclui a conta gratuita", "O que inclui a assinatura"]) {
+    assert.ok(actions.some(([, , content]) => content.includes(label)), label);
+  }
+});

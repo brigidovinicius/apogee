@@ -123,7 +123,7 @@ export default async function SurveyResponsesPage({ params, searchParams }: {
                         </div>
                       </dl>
                       <details className={styles.notices}>
-                        <summary>Textos apresentados no formulário</summary>
+                        <summary data-ap-button="secondary">Textos apresentados no formulário</summary>
                         {response.research_notice && <p><strong>Pesquisa.</strong> {response.research_notice}</p>}
                         {response.collaboration_notice && <p><strong>Convite.</strong> {response.collaboration_notice}</p>}
                         {response.radar_notice && <p><strong>Radar.</strong> {response.radar_notice}</p>}
@@ -164,7 +164,7 @@ export default async function SurveyResponsesPage({ params, searchParams }: {
       </section>
 
       <details className={styles.retention}>
-        <summary>Gerenciar retenção</summary>
+        <summary data-ap-button="secondary">Gerenciar retenção</summary>
         <p>Remova os envios e os registros de progresso que já passaram do prazo desta pesquisa.</p>
         <form action={purgeSurveyAction}>
           <input name="id" type="hidden" value={id} />

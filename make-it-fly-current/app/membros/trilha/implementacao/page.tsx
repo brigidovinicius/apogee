@@ -151,7 +151,7 @@ function ChapterIndex({ activity, role, records }: CourseProgress & { activity: 
             {number === 1 && activity?.completed && (
               <span className={styles.completed}><CircleCheck size={18} aria-hidden="true" /> Atividade concluída</span>
             )}
-            <ArrowRight size={22} aria-hidden="true" />
+            <span data-ap-button="secondary">Abrir capítulo <ArrowRight size={18} aria-hidden="true" /></span>
           </Link>
         );
       })}

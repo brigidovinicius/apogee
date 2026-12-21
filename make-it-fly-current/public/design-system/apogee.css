@@ -41,7 +41,10 @@
   --ap-primary-ink: light-dark(#fffdf7, var(--ap-navy));
   --ap-primary-edge: var(--ap-primary-fill);
   --ap-primary-shadow: inset 0 1px 0 #ffffff36, 0 3px 8px #09182d15;
-  --ap-secondary-fill: var(--ap-surface);
+  --ap-secondary-fill: light-dark(#46648c, #a9c9e9);
+  --ap-secondary-ink: light-dark(#fffdf7, #0e2747);
+  --ap-secondary-hover: light-dark(#324f78, #cde2f6);
+  --ap-secondary-pressed: light-dark(#223e68, #89b0da);
   --ap-card-fill: var(--ap-surface);
   --ap-ease: cubic-bezier(.22,.78,.22,1);
   --ap-quick: 160ms;
@@ -79,15 +82,15 @@
 }
 [data-ap-button=secondary], [data-ap-chip] {
   background: var(--ap-secondary-fill);
-  color: var(--ap-text);
+  color: var(--ap-secondary-ink);
   box-shadow: var(--ap-edge);
 }
 [data-ap-chip] { border-radius: 100vmax; }
 :is([data-ap-button], [data-ap-chip]) > svg { flex: none; }
 [data-ap-button=destructive] {
-  color: var(--ap-destructive);
-  background: var(--ap-surface);
-  border-color: currentColor;
+  color: light-dark(#fffdf7, #48131a);
+  background: var(--ap-destructive);
+  border-color: var(--ap-destructive);
 }
 [data-ap-card-actions] {
   margin-block-start: auto;
@@ -148,7 +151,7 @@
   outline-offset: var(--ap-focus-offset);
 }
 :is([data-ap-button], [data-ap-chip]):is(:disabled, [aria-disabled=true]) {
-  opacity: .56;
+  border-style: dashed;
   cursor: not-allowed;
 }
 :is([data-ap-button], [data-ap-chip])[aria-busy=true] { cursor: wait; }
@@ -241,3 +244,14 @@ html body [data-ap-interface] [data-ap-button=checkout]:active:not(:disabled) {
     box-shadow: none;
   }
 }
+
+/* Standalone responses load only the shared design sheet. */
+body[data-ap-standalone] {
+  margin: 0;
+  background: var(--ap-canvas);
+  color: var(--ap-text);
+  font: 1rem/1.55 var(--ap-font);
+}
+body[data-ap-standalone] main { max-width: 33rem; margin: 12vh auto; padding: 0 1.25rem; }
+body[data-ap-standalone] h1 { line-height: 1.2; }
+body[data-ap-standalone] p { margin-block: 1rem 1.5rem; color: var(--ap-muted); }

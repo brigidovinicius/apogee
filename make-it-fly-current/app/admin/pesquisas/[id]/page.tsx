@@ -23,7 +23,7 @@ export default async function EditSurveyPage({ params }: { params: Promise<{ id:
     </div>
     <SurveyEditor initial={survey} existing={{ id, revision: survey.revision }} />
     <details className={styles.panel}>
-      <summary>Prévia da última versão salva</summary>
+      <summary data-ap-button="secondary">Prévia da última versão salva</summary>
       <h2>{survey.title}</h2>
       {survey.intro && <p>{survey.intro}</p>}
       <SurveyForm key={survey.revision} survey={survey} preview />

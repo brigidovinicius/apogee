@@ -203,8 +203,12 @@
   line-height: 1.4;
 }
 .page .primary { background: #f8f3e7; color: #0e2747; border-color: #f8f3e7; font-weight: 650; }
-.page .secondary, .page .subtleLink { background: #0e2747; color: #f8f3e7; }
+.page .secondary, .page .subtleLink { background: #a9c9e9; color: #0e2747; }
 .page .primary:hover { background: #fffdf7; }
-.page :is(.secondary, .subtleLink):hover { background: #1a3574; }
+.page :is(.secondary, .subtleLink):hover { background: #cde2f6; }
 .page :is(input:not([type="checkbox"]), textarea) { border-color: #92aecb; }
 .page :is(a,button,summary,input):focus-visible { outline: 3px solid #b9d3ee; outline-offset: 3px; }
+
+.page .faqList summary { padding-inline: 1rem; background: #a9c9e9; color: #0e2747; border-radius: .8125rem; }
+.page .faqList details { padding-block: .35rem; }
+.page .faqList summary:hover { background: #cde2f6; }

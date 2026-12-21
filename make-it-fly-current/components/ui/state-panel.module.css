@@ -69,14 +69,14 @@
 }
 
 .secondary {
-  color: var(--apogee-navy);
-  border-color: var(--apogee-border);
-  background: transparent;
+  color: #fffdf7;
+  border-color: #46648c;
+  background: #46648c;
 }
 
 .secondary:hover {
   border-color: var(--apogee-navy);
-  background: rgb(185 211 238 / 24%);
+  background: #324f78;
 }
 
 /* The event keeps the original component treatment outside this scope. */

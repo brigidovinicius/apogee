@@ -70,6 +70,6 @@ export function ConfirmKey({username,saved,tested,remaining,pending}:{
       onClick={()=>{setFormOpen(!formOpen);setMessage("");}}>{formOpen?"Cancelar":"Cadastrar outra chave"}</button>}
     {confirmed && !formOpen && !chosen && remaining!==null &&
       <Recovery username={username} remaining={remaining} pending={pending} />}
-    <a href="/admin" className={ui.back}>Voltar ao painel</a>
+    <a href="/admin" data-ap-button="secondary">Voltar ao painel</a>
   </div>;
 }
