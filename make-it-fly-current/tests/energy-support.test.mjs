@@ -112,9 +112,13 @@ test("support has its own measured scroll scene without changing the primary sec
   assert.doesNotMatch(support, /<section\b|Canvas|useFrame/);
 });
 
-test("landing and footer retain the reviewed source after the authorized text, vector-icon, return-link and hash-history changes", async () => {
+test("landing keeps its reviewed source and secondary actions for the author and gallery", async () => {
   const source = await readSource("components/landing/make-it-fly-v2.tsx");
-  assert.equal(sha256(source), "99efc3c60e6be4b8e57b540472ac137a1b486d817fe5b9ce3d5eaa6e191a061a");
+  assert.equal(sha256(source), "abfc6b44580550f381bf02dbe37dd462a969203fe0f2e39a368ef81868c0efac");
+  const actions = nodesMatching(parse(source), node => stringAttribute(node, "data-ap-button") === "secondary");
+  assert.deepEqual(actions.map(node => attribute(node, "href").initializer.getText()), [
+    "{AUTORA.instagram}", '"/galeria#enviar-fotos"',
+  ]);
 });
 
 test("Earth animation, hero and supplied can retain their approved hashes", async () => {
@@ -124,7 +128,8 @@ test("Earth animation, hero and supplied can retain their approved hashes", asyn
     "components/hero/ApogeeHero.tsx": "8422976557816669d1ca2be0214464b8b463ac9f0c24f7b2d1909645ecb6bdcd",
     "components/hero/ApogeeFlight.tsx": "2ec569da0d6038647b99b9673ceef7298c1ed12f18a3afe5d4f9e754729c2eec",
     "components/hero/useApogeeTimeline.ts": "c58e7503c90a2cb4a1ea664acd7edd6066fe86395e9cafc673703783c09f9335",
-    "components/hero/apogee.module.css": "6277bc651b53166b0f3d76f802ff38b8b1bf18f179d01916deaa839f3657ca2a",
+    // 4939c82 moved the CTA styling to the shared button. The animation and artwork are unchanged.
+    "components/hero/apogee.module.css": "eb3495d3aa3cbe9325081e3245943f1a4bb2bcaf444a9e2f5ea4817afa386373",
     "components/hero/EarthCanvas.tsx": "1620386ff6f1524b777a89b3a3ca562023b2bd229b2d444708419ecea06d1a94",
     "components/hero/EarthGlobe.tsx": "1ad77c62c57005533abd7d189f0ddb166e362dad162b10c0225624e834d2315e",
     "components/hero/StarField.tsx": "a73169c7aa120f90d745da4ed205348c3c3d3e994764d6d927bde81fd17fe104",

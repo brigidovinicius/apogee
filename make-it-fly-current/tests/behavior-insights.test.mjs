@@ -43,7 +43,8 @@ test("Grok panel uses page-level clicks for the headline, and no fabricated rate
   const current = render([row(today,5,{page:"grok_offer"}), row(today,2200,{page:"home"})]);
   assert.match(current, /<dd>5<\/dd>/);
   assert.doesNotMatch(current, /2[.]?200|versão anterior|>Topo</);
-  assert.match(html,/—/);
+  assert.match(html, /<span>-<\/span>/, "a rate without a denominator stays unavailable");
+  assert.match(current, /<dd>0%<\/dd>/, "a measured zero is distinct from a missing rate");
   assert.doesNotMatch(html,/Infinity|NaN|20%/);
 });
 

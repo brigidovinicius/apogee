@@ -34,21 +34,31 @@ test("process card exposes course details and original management IDs", async ()
  assert.match(html,/<details/); assert.match(html,/Ver cursos e requisitos/); assert.match(html,/editar=original-id/); assert.match(html,/Prova no câmpus/); assert.match(html,/Conferir taxa/); assert.match(html,/Ver processo seletivo/);
 });
 test("public and management board count processes and filter course options before grouping", async () => {
- const React = await import("react"), jsx=await import("react/jsx-runtime"), {renderToStaticMarkup}=await import("react-dom/server");
- const logic=opportunityLoader()("lib/opportunities/types.ts");
- let query=""; const loaded={exports:{}};
- const mocks={"@/lib/opportunities/discovery":opportunityLoader()("lib/opportunities/discovery.ts"),"@/lib/opportunities/detail-path":opportunityLoader()("lib/opportunities/detail-path.ts"),"@/lib/presentation-text.mjs":{interfaceText},"react/jsx-runtime":jsx,"react":React,"next/navigation":{useRouter:()=>({replace(){}}),usePathname:()=>"/oportunidades",useSearchParams:()=>new URLSearchParams(query)},"next/link":{__esModule:true,default:({children,...p})=>React.createElement("a",p,children)},"lucide-react":new Proxy({},{get:()=>()=>null}),"@/lib/opportunities/types":logic,"@/lib/opportunities/admission-processes":{groupAdmissionProcesses},"./admission-process-card":{AdmissionProcessCard:({group})=>React.createElement("div",{"data-process":group.id},group.courses.map(c=>c.title).join(" | "))},"./opportunity-countdown":{OpportunityCountdown:()=>null},"./opportunity-financials":opportunityLoader()("components/opportunities/opportunity-financials.tsx"),"./opportunity-alert":{OpportunityAlert:()=>null},"./live-refresh":{LiveCatalogueRefresh:()=>null},"./opportunities.module.css":{__esModule:true,default:{}}};
- mocks["@/lib/opportunities/navigation"]=opportunityLoader()("lib/opportunities/navigation.ts");
- mocks["@/components/analytics/behavior-client"]={trackBehavior(){}};
- mocks["./save-opportunity"]={SaveOpportunityButton:()=>null}; // Calendar actions have separate lifecycle/browser coverage.
- mocks["@/components/site/share-button"]=opportunityLoader()("components/site/share-button.tsx");
- mocks["./opportunity-dates"]=opportunityLoader()("components/opportunities/opportunity-dates.tsx");
- mocks["@/lib/opportunities/employment-experience"]=opportunityLoader()("lib/opportunities/employment-experience.ts");
- mocks["./search-suggestions"]=opportunityLoader()("components/opportunities/search-suggestions.tsx");
- new Function("require","module","exports",await compile("../components/opportunities/opportunities-board.tsx"))(name=>{if(!(name in mocks))throw Error(name);return mocks[name]},loaded,loaded.exports);
+ const { createElement } = await import("react");
+ const { renderToStaticMarkup } = await import("react-dom/server");
+ let query = "";
+ // Resolve the board's actual filters, editorial copy and grouping through the shared loader.
+ const { OpportunitiesBoard } = opportunityLoader({
+   "@/lib/presentation-text.mjs": { interfaceText },
+   "@/components/analytics/behavior-client": { trackBehavior() {} },
+   "next/navigation": {
+     useRouter: () => ({ replace() {} }),
+     usePathname: () => "/oportunidades",
+     useSearchParams: () => new URLSearchParams(query),
+   },
+   "next/link": ({ href, children }) => createElement("a", { href }, children),
+   "./admission-process-card": {
+     AdmissionProcessCard: ({ group }) =>
+       createElement("div", { "data-process": group.id }, group.courses.map(c => c.title).join(" | ")),
+   },
+   "./opportunity-countdown": { OpportunityCountdown: () => null },
+   "./opportunity-alert": { OpportunityAlert: () => null },
+   "./live-refresh": { LiveCatalogueRefresh: () => null },
+   "./save-opportunity": { SaveOpportunityButton: () => null },
+ })("components/opportunities/opportunities-board.tsx");
  const base={organization:"IFSC",deadline:"2099-10-30",verifiedAt:"2026-10-14",deadlineLabel:"Prazo",eligibility:"Seleção por prova",benefit:"Ver taxa",summary:"Inscrições",location:"SC",stateCode:"SC",level:"Ensino médio",categories:["formacao"]};
  const opportunities=[course("a",{...base,title:"Mecatrônica",cityName:"Blumenau"}),course("b",{...base,title:"Informática",cityName:"Joinville"}),course("c",{...base,title:"Curso por sorteio",admissionProcess:null})];
- const render=management=>renderToStaticMarkup(React.createElement(loaded.exports.OpportunitiesBoard,{opportunities,management})).replace(/<!--.*?-->/g,"");
+ const render=management=>renderToStaticMarkup(createElement(OpportunitiesBoard,{opportunities,management})).replace(/<!--.*?-->/g,"");
  for (const management of [false, true]) {
    query = management ? "" : "categoria=vestibular";
    const html = render(management);

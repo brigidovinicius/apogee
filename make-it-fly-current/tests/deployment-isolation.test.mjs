@@ -159,7 +159,7 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/.well-known/oauth-authorization-server/api/auth/route.ts", "app/.well-known/oauth-authorization-server/route.ts",
     "app/.well-known/oauth-protected-resource/mcp/route.ts", "app/.well-known/oauth-protected-resource/route.ts", "app/mcp/route.ts",
     "app/membros/integracoes/mcp/entrar/page.tsx", "app/membros/integracoes/mcp/autorizar/page.tsx", "app/membros/integracoes/mcp/page.tsx",
-    "app/beneficios/page.tsx", "app/comunidade/page.tsx", "app/gravacao/page.tsx", "app/evento-openai/page.tsx", "app/evento-openai/ao-vivo/page.tsx", "app/admin/comunidade/page.tsx", "app/api/comunidade/contatos/route.ts",
+    "app/beneficios/page.tsx", "app/comunidade/page.tsx", "app/gravacao/page.tsx", "app/evento-openai/layout.tsx", "app/evento-openai/page.tsx", "app/evento-openai/ao-vivo/page.tsx", "app/admin/comunidade/page.tsx", "app/api/comunidade/contatos/route.ts",
     "app/api/colecoes/resumos/route.ts", "app/colecoes/[token]/page.tsx", "app/colecoes/resumos/cancelar/[token]/page.tsx",
     "app/membros/colecoes/page.tsx", "app/membros/colecoes/[id]/page.tsx", "app/membros/colecoes/acompanhadas/page.tsx", "app/membros/colecoes/seguir/[token]/page.tsx",
     "app/membros/esqueci-senha/page.tsx", "app/membros/redefinir-senha/page.tsx",
@@ -218,7 +218,8 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/membros/trilha/nota-fiscal/[...arquivo]/route.ts",
     "app/admin/ferramentas/page.tsx", "app/admin/beneficios/page.tsx", "app/admin/trilha/page.tsx", "app/admin/trilha/primeiro-deploy/page.tsx", "app/admin/assinaturas/page.tsx",
     "app/membros/beneficios/page.tsx", "app/membros/trilha/page.tsx", "app/membros/trilha/aprendizagem/page.tsx",
-    "app/membros/trilha/implementacao/page.tsx", "app/membros/trilha/primeiro-deploy/page.tsx", "app/membros/suporte/page.tsx",
+    "app/membros/trilha/implementacao/page.tsx", "app/membros/trilha/implementacao/aula-interativa/route.ts",
+    "app/membros/trilha/primeiro-deploy/page.tsx", "app/membros/suporte/page.tsx",
     "app/membros/beneficios/[id]/page.tsx", "app/membros/beneficios/salvos/page.tsx", "app/membros/beneficios/resgates/page.tsx",
     "app/admin/beneficios/voucher-openai/page.tsx",
     "app/membros/beneficios/voucher-openai/page.tsx",
@@ -280,11 +281,12 @@ test("public home and Make It Fly remain indexable while the Robonauta preview s
 
 test("application-era landing resources remain locked to their approved bytes", async () => {
   // 2026-10-27: requested global logo standardization changes only the Apogee return-link artwork; event visuals stay locked.
+  // 4939c82 moved the landing actions to the shared button styles. Keep the artwork pinned.
   const approved = {
-    "components/landing/make-it-fly-v2.tsx": "99efc3c60e6be4b8e57b540472ac137a1b486d817fe5b9ce3d5eaa6e191a061a",
+    "components/landing/make-it-fly-v2.tsx": "abfc6b44580550f381bf02dbe37dd462a969203fe0f2e39a368ef81868c0efac",
     "components/landing/EnergySupport.tsx": "a26cec4e4ac498608f037b82567600c3beb972acd9835400b12ae2a8b11a5812",
     "components/landing/energy-support.module.css": "07be5818f9aea583a15ceac6a93c61295c613c730ae6ea16615e6d330fe910d4",
-    "components/landing/make-it-fly-v2.module.css": "f851e77636550b48c8a166f5bfc60a3031df580ef19f76c58d9cb72016549602",
+    "components/landing/make-it-fly-v2.module.css": "0cb0e0869054f1ff8332901077b55c593b937a8c1a369e393e3f2392e3ea072a",
     "content/site.ts": "e8f0af8677bc4141566c65b836ee5e647f48e9e45f2f27607e7e3f2c378fa42e",
     "public/earth/earth-bump-2k.webp": "4138be78b0d9f7717269748e0349f9c2d5f868aa970cfc92a9221cbcb6464c34",
     "public/earth/earth-clouds-2k.webp": "af30946c260a495e49070f617b693e2167fe6fde88fe785ceaa20a823c7a7da9",

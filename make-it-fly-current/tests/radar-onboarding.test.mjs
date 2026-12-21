@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createElement } from "react";
+import { createElement, Suspense, useId } from "react";
 import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
@@ -114,20 +114,30 @@ test("a member without a bio can go to the community profile editor even with a 
   assert.equal(member.profileBioMissing, false);
   assert.equal(Object.hasOwn(member, "bio"), false);
 
+  // The server hides the prompt until the client can check session storage.
+  let hydrated = false;
   const { MemberWorkspace } = opportunityLoader({
+    react: {
+      Suspense, useId,
+      useSyncExternalStore: (_subscribe, readClient, readServer) => hydrated ? readClient() : readServer(),
+    },
     "next/link": ({ href, children }) => createElement("a", { href }, children),
     "@/components/members/member-bar": { MemberBar: () => null },
     "@/lib/opportunities/radar-preference-store": { getRadarPreference: async () => ({ settings: state.settings }) },
   })("components/members/member-workspace.tsx");
-  const renderWorkspace = async member => {
-    const stream = await renderToReadableStream(createElement(MemberWorkspace, { member }, "Área de membros"));
+  const renderWorkspace = async (member, current = "home") => {
+    const stream = await renderToReadableStream(createElement(MemberWorkspace, { member, current }, "Área de membros"));
     await stream.allReady;
     return new Response(stream).text();
   };
+  const prompt = /<dialog\b|Complete seu perfil|Adicionar minha bio/;
+  assert.doesNotMatch(await renderWorkspace(incomplete), prompt);
+  hydrated = true;
   const markup = await renderWorkspace(incomplete);
-  assert.match(markup, /href="\/membros\/perfil\/editar">Adicionar minha bio/);
+  assert.match(markup, /<a\b[^>]*href="\/membros\/perfil\/editar"[^>]*>Adicionar minha bio<\/a>/);
   assert.doesNotMatch(markup, /href="\/membros\/perfil\/radar"/);
-  assert.doesNotMatch(await renderWorkspace(member), /<dialog/);
+  assert.doesNotMatch(await renderWorkspace(member), prompt);
+  assert.doesNotMatch(await renderWorkspace(incomplete, "radar"), prompt);
 });
 
 test("profile and Radar controls appear only on the signed-in member's own page", async () => {

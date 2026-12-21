@@ -32,7 +32,7 @@ const examples = [
     response: "Separei um exemplo fictício da caixa de entrada. O vídeo pode mostrar como a IA encontra o pedido mais urgente.",
     question: "Qual é o próximo passo?",
     prepare: "Montar roteiro", risk: "Publicar agora",
-    output: "0–5 s · Qual e-mail você abriria primeiro?  5–30 s · Mostre a triagem por prazo.  30–45 s · Confira a resposta antes de enviar.",
+    output: "0 a 5 s · Qual e-mail você abriria primeiro?  5 a 30 s · Mostre a triagem por prazo.  30 a 45 s · Confira a resposta antes de enviar.",
     reason: "Revise a linguagem e confirme que nenhuma mensagem real aparece no vídeo.",
     review: "A ideia ainda precisa de um roteiro e de revisão antes de ir a público.",
   },

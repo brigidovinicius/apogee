@@ -9,7 +9,7 @@ import styles from "./grok-insights.module.css";
 const number = new Intl.NumberFormat("pt-BR");
 const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
 const devices = { all: "Todos", mobile: "Celular", desktop: "Computador" };
-const display = (rate: number | null) => rate === null ? "—" : percent.format(rate);
+const display = (rate: number | null) => rate === null ? "-" : percent.format(rate);
 
 function HeatCell({ count, base }: { count: number; base: number }) {
   const rate = fraction(count, base);

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as jsxRuntime from "react/jsx-runtime";
+import { ArrowUpRight } from "lucide-react";
 import ts from "typescript";
 
 const readSource = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -24,9 +25,10 @@ async function renderHeroContent() {
   const linkExports = {};
   new Function("require", "exports", linkOutput)(specifier => {
     if (specifier === "react/jsx-runtime") return jsxRuntime;
-    if (specifier === "next/link") return { default: ({ href, className, children }) => jsxRuntime.jsx("a", { href, className, children }) };
+    if (specifier === "next/link") return { default: ({ href, className, children, "data-ap-button": role }) =>
+      jsxRuntime.jsx("a", { href, className, children, "data-ap-button": role }) };
     if (specifier === "@/components/analytics/journey-client") return { flushJourneyEvents() {}, trackJourney() {} };
-    if (specifier === "@/components/ui/button-witn-icon") return { default: ({ href, className, children }) => jsxRuntime.jsx("a", { href, className, children }) };
+    if (specifier === "lucide-react") return { ArrowUpRight };
     if (specifier === "./application-client") return { rememberAttribution() {} };
     throw new Error(`Unexpected ApplicationLink import: ${specifier}`);
   }, linkExports);
@@ -66,7 +68,10 @@ test("automatic test hero preserves nonempty sponsorship, accessible title and p
   assert.match(html, /alt="Ilustração de uma lata Red Bull"/);
   assert.doesNotMatch(html, /<(?:div|span)\b[^>]*class="support"[^>]*>\s*<\/(?:div|span)>/i);
   assert.match(html, /<h1\b[^>]*id="hero-title"/);
-  assert.match(html, /href="\/makeitfly\/participar"[^>]*>Quero participar do evento/);
+  const cta = html.match(/<a\b[^>]*href="\/makeitfly\/participar"[^>]*>Quero participar do evento[\s\S]*?<\/a>/);
+  assert.ok(cta, "the hero must link to the participation flow");
+  assert.match(cta[0], /data-ap-button="primary"/);
+  assert.match(cta[0], /<svg\b[^>]*aria-hidden="true"/);
   assert.match(html, /Vagas limitadas/);
 });
 
