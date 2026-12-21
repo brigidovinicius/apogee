@@ -117,7 +117,7 @@
   text-transform: uppercase;
 }
 
-.heroDetails a {
+.heroDetails a:not([data-ap-button]) {
   grid-column: 1 / -1;
   display: inline-flex;
   align-items: center;
@@ -134,7 +134,7 @@
   transition: color 220ms ease, background-color 220ms ease, transform 220ms ease;
 }
 
-.heroDetails a:hover {
+.heroDetails a:not([data-ap-button]):hover {
   color: var(--paper);
   background: var(--ink);
   transform: translateY(-2px);
@@ -638,7 +638,7 @@
   }
 
   .heroDetails p,
-  .heroDetails a {
+  .heroDetails a:not([data-ap-button]) {
     grid-column: 1;
   }
 
@@ -708,12 +708,12 @@
 :global([data-apogee-design]) .heroDetails { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem; width: 100%; margin: 3rem 0 0; }
 :global([data-apogee-design]) .heroDetails::before { display: none; }
 :global([data-apogee-design]) .heroDetails p { font-size: 1.125rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
-:global([data-apogee-design]) .heroDetails a { color: var(--ink); background: var(--sky); border-color: var(--sky); border-radius: var(--apogee-control-radius); text-transform: none; font-size: 1rem; letter-spacing: 0; font-weight: 500; }
-:global([data-apogee-design]) .heroDetails a:hover { background: var(--paper); }
+:global([data-apogee-design]) .heroDetails a:not([data-ap-button]) { color: var(--ink); background: var(--sky); border-color: var(--sky); border-radius: var(--apogee-control-radius); text-transform: none; font-size: 1rem; letter-spacing: 0; font-weight: 500; }
+:global([data-apogee-design]) .heroDetails a:not([data-ap-button]):hover { background: var(--paper); }
 
 :global([data-apogee-design]) .kicker { font-family: var(--apogee-font-sans); font-size: .8125rem; letter-spacing: 0; text-transform: none; }
 :global([data-apogee-design]) .galleryHero,
-:global([data-apogee-design]) .gallerySection { font-family: var(--apogee-font-sans); }
+:global([data-apogee-design]) .gallerySection { color-scheme: dark; font-family: var(--apogee-font-sans); }
 :global([data-apogee-design]) .gallerySection { padding: clamp(4rem, 8vw, 8rem) var(--apogee-page-margin); border-top: 1px solid rgb(185 211 238 / 24%); }
 :global([data-apogee-design]) .galleryHeading h2 { line-height: .98; letter-spacing: -.025em; }
 :global([data-apogee-design]) .uploadSection { background: var(--sky); }
@@ -757,21 +757,9 @@
   gap: .5rem 1rem;
 }
 
-:global([data-apogee-design]) .heroActions .contribute,
 .heroActions .contribute {
-  border: 0;
-  border-radius: 0;
-  padding-inline: .125rem;
-  color: inherit;
-  background: transparent;
-  text-decoration: underline;
-  text-underline-offset: .23em;
-}
-
-:global([data-apogee-design]) .heroActions .contribute:hover,
-.heroActions .contribute:hover {
-  color: inherit;
-  background: transparent;
+  min-height: 44px;
+  padding: .65rem 1rem;
 }
 
 .emptyGallery :is(a, button):focus-visible,

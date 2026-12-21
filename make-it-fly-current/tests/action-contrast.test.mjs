@@ -44,6 +44,7 @@ test("community cards and plan controls use the shared secondary fill", () => {
       assert.doesNotMatch(body, /background(?:-color)?:\s*(?:transparent|var\(--ap-(?:surface|canvas|section|frost|card-fill)\))/);
     }
   }
+  assert.match(sheet("interface"), /benefits_card__[^{}]*a:not\(:where\(\[data-ap-button\], \[data-ap-chip\]\)\)/);
   assert.match(sheet("apogee"), /\[data-ap-button=secondary\][^{]*\{[^}]*background:\s*var\(--ap-secondary-fill\)/);
 });
 

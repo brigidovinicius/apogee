@@ -17,7 +17,7 @@ html [data-ap-interface] :is([class*="communityBand__"],[class*="integrationStri
   background: linear-gradient(105deg,color-mix(in srgb,var(--ap-brand-sky) 24%,var(--ap-section)),var(--ap-section));
   color: var(--ap-text); border-color:var(--ap-line);
 }
-html [data-ap-interface] :is([class*="integrationStrip__"],[class*="pillar__"],[class*="benefits_card__"]) a { color: var(--ap-accent); }
+html [data-ap-interface] :is([class*="integrationStrip__"],[class*="pillar__"],[class*="benefits_card__"]) a:not(:where([data-ap-button], [data-ap-chip])) { color: var(--ap-accent); }
 html [data-ap-interface] :is([class*="accessNote__"],[class*="sectionCopy__"],[class*="offer-preview_lead__"],[class*="offer-preview_toolbar__"] p,[class*="community-offer_overview__"] p,[class*="community-offer_pillar__"] p) { color: var(--ap-muted); }
 html [data-ap-interface] header:is([data-adaptive],[data-editorial])[data-tone] {
   color:var(--ap-text);

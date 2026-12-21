@@ -16,6 +16,6 @@ export function Prototype() {
     <label><input type="checkbox" checked={video} onChange={e => setVideo(e.target.checked)} />Vídeo da demonstração</label>
     <label><input type="checkbox" checked={disclosure} onChange={e => setDisclosure(e.target.checked)} />Declaração de uso de IA</label>
     <p role="status"><strong>{corrected ? "Versão corrigida" : "Versão com falha"}</strong> · {ready ? "Pronto para enviar." : "Entrega incompleta."} {missing.length ? "Falta conferir " + missing.join(", ") + "." : "Todos os itens estão presentes."}</p>
-    <button type="button" onClick={() => setCorrected(!corrected)}>{corrected ? "Rever a falha" : "Aplicar correção"}</button>
+    <button data-ap-button="primary" type="button" onClick={() => setCorrected(!corrected)}>{corrected ? "Rever a falha" : "Aplicar correção"}</button>
   </section>;
 }
