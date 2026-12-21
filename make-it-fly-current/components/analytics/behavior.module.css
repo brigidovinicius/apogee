@@ -1,33 +1,92 @@
-/* Keep the consent choices in the page flow, clear of filters and plan actions. */
-.panel,.settings,.status {
-  align-self:center;
-  margin:1rem;
-  max-width:calc(100% - 2rem);
-  overflow-wrap:anywhere;
+/* Keep the first choice clear of the opening. On short screens it stays in the footer. */
+.panel, .settings, .status {
+  font: 400 .8125rem/1.45 var(--font-inter), sans-serif;
+  overflow-wrap: anywhere;
 }
-.panel { width:26rem; padding:1.25rem; border:1px solid #53677c; border-radius:1rem; background:#101d2d; color:#f3f7fc; font:400 .875rem/1.6 var(--font-inter),sans-serif; }
-.panel strong { font-size:1rem; }
-.panel p { margin:.6rem 0 1rem; color:#d0dce9; }
-.panel div { display:flex; flex-wrap:wrap; gap:.75rem; }
-.panel button { flex:1 1 8rem; min-height:44px; padding:.55rem .8rem; border:1px solid #839bb4; border-radius:.5rem; background:#192e43; color:#f3f7fc; cursor:pointer; }
-.panel button:focus-visible,.settings:focus-visible { outline:3px solid #8cdbff; outline-offset:3px; }
-.settings,.status { border:1px solid #53677c; border-radius:.5rem; background:#101d2d; color:#e5edf6; font:400 .875rem/1.4 var(--font-inter),sans-serif; padding:.6rem .75rem; }
-.settings { min-height:44px; cursor:pointer; }
-.inline {
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  justify-content:space-between;
-  gap:.45rem 1rem;
-  width:var(--journal-width,100%);
-  margin:0 auto;
-  padding:.85rem 0 1rem;
-  color:var(--ap-text);
-  border-top:1px solid var(--ap-line);
-  font:400 .875rem/1.5 var(--font-inter),sans-serif;
+
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 1rem;
+  color-scheme: light dark;
+  color: var(--ap-muted, CanvasText);
+  background: var(--ap-canvas, Canvas);
+  border-top: 1px solid var(--ap-line, currentColor);
+  padding: .25rem max(.75rem, env(safe-area-inset-right)) calc(.25rem + env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left));
 }
-.inline p { flex:1 1 23rem; margin:0; max-width:68ch; }
-.inline div { display:flex; flex-wrap:wrap; gap:.6rem; }
-.inline button { min-height:2.75rem; padding:.45rem .8rem; border:1px solid currentColor; border-radius:var(--ap-control-radius); color:inherit; background:transparent; font:inherit; cursor:pointer; }
-.inline button:hover { text-decoration:underline; text-underline-offset:.2em; }
-.inline button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+
+@media (min-height: 34rem) {
+  .panel[data-docked] {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 4;
+    max-height: 45svh;
+    overflow: auto;
+  }
+  :global(body):has(.panel[data-docked]) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+  :global(html):has(.panel[data-docked]) { scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+}
+
+.panel details { min-width: 0; max-width: 58ch; }
+.panel summary, .panel button, .settings {
+  cursor: pointer;
+  min-height: var(--ap-control-height, 2.75rem);
+}
+.panel summary {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: .55rem;
+  list-style: none;
+}
+.panel summary::-webkit-details-marker { display: none; }
+.panel summary::after {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-.1rem) rotate(45deg);
+}
+.panel details[open] summary::after { transform: translateY(.1rem) rotate(225deg); }
+.panel p { margin: 0 0 .65rem; line-height: 1.55; }
+.panel div { display: flex; gap: .25rem; }
+.panel button {
+  padding: 0 .55rem;
+  color: var(--ap-text, CanvasText);
+  background: var(--ap-surface, Canvas);
+  border: 1px solid var(--ap-control-edge, currentColor);
+  border-radius: var(--ap-control-radius, .75rem);
+  font: inherit;
+  font-weight: 550;
+}
+.panel a {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.panel :is(a, summary, button):hover, .settings:hover {
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.panel :focus-visible, .settings:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+.settings, .status {
+  align-self: center;
+  margin: .5rem;
+  min-height: 2.75rem;
+  padding: .5rem .9rem;
+  border: 1px solid currentColor;
+  border-radius: var(--ap-control-radius, .75rem);
+  background: transparent;
+  color: var(--ap-on-navy, inherit);
+}
+
+@media (max-width: 36rem) {
+  .panel { justify-content: space-between; column-gap: .25rem; }
+  .panel div { margin-left: auto; }
+  .panel button { padding-inline: .35rem; }
+}

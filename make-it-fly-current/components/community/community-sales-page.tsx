@@ -1,4 +1,3 @@
-import { FirstMeasurementChoice } from "@/components/analytics/BehaviorTracker";
 import { educationTracks } from "@/lib/deliverables/education-tracks";
 import Image from "next/image";
 import Link from "next/link";
@@ -69,7 +68,6 @@ export function CommunitySalesPage({
                     </a>
                   )}
                 </div>
-                {process.env.APOGEE_CTA_ENABLED === "true" && <FirstMeasurementChoice />}
               </div>
               <CommunityPhotos />
             </div>

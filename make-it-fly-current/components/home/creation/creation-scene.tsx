@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { mountCreation } from "./motion";
+import { mountCreation, startHands } from "./motion";
 import styles from "./creation-scene.module.css";
 
 export function CreationScene() {
@@ -26,8 +26,9 @@ export function CreationScene() {
         <div className={styles.wave} aria-hidden="true" />
         <div className={styles.dust} aria-hidden="true"><i /><i /><i /><i /><i /></div>
         <button type="button" className={styles.star} aria-label="Ativar conexão da estrela da Apogee" data-star="" disabled>
-          <Image unoptimized alt="" src="/brand/apogee-star.svg" width={703} height={870} />
+          <Image unoptimized loading="eager" fetchPriority="high" alt="" src="/brand/apogee-star.svg" width={703} height={870} />
         </button>
+        <script dangerouslySetInnerHTML={{ __html: startHands }} />
       </div>
       <div className={styles.creditBand}>
         <div className={styles.credits}>

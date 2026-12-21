@@ -1,4 +1,3 @@
-import { FirstMeasurementChoice } from "@/components/analytics/BehaviorTracker";
 import { educationTracks } from "@/lib/deliverables/education-tracks";
 import { getSessionCookie } from "better-auth/cookies";
 import { headers } from "next/headers";
@@ -109,7 +108,6 @@ export async function EditorialHome() {
             </Link>
           </div>
         </div>
-        {process.env.APOGEE_CTA_ENABLED === "true" && <FirstMeasurementChoice />}
         <CreationScene />
       </section>
       <section id="comunidade" className={styles.communitySummary} aria-labelledby="home-community-title">
