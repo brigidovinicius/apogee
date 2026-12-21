@@ -54,10 +54,10 @@ export default async function DossierPage({ params, searchParams }: { params: Pr
   const { id } = await params;
   if (!candidateKey.safeParse(id).success) notFound();
   const view = await getDossierView(id), query = await searchParams;
-  if (!view) return <div className={adminStyles.content}><AdminNotice title="Dossiê indisponível" description="Confira a instalação da etapa multifonte e a pauta selecionada." /><Link href="/admin/posts/pipeline">Voltar à Central Editorial</Link></div>;
+  if (!view) return <div className={adminStyles.content}><AdminNotice title="Dossiê indisponível" description="Confira a instalação da etapa multifonte e a pauta selecionada." /><Link data-ap-button="secondary" href="/admin/posts/pipeline">Voltar à Central Editorial</Link></div>;
   const v = view.latest, d = v?.document, a = d ? assessDossier(d, { comparisonVerified: !!v?.assessment?.comparison_verified && v.source_hash === view.candidate.evidence_hash }) : null;
   const explainer = isExplainer(d);
-  return <div className={adminStyles.content}><AdminPageHeader title="Pesquisa e comparação de fontes" description={view.candidate.title} aside={<Link href="/admin/posts/pipeline">Voltar à Central Editorial</Link>} />
+  return <div className={adminStyles.content}><AdminPageHeader title="Pesquisa e comparação de fontes" description={view.candidate.title} aside={<Link data-ap-button="secondary" href="/admin/posts/pipeline">Voltar à Central Editorial</Link>} />
     {query.message && pipelineMessages[query.message] ? <div role="status"><AdminNotice title="Dossiê atualizado" description={pipelineMessages[query.message]} /></div> : null}
     {!v || !d || !a ? <form action={manageDossier}><Fields id={id} revision={0} intent="initialize" /><button className={adminStyles.button}>Iniciar dossiê multifonte</button></form> : <>
       {explainer && d?.editorial ? <section className={styles.panel}><h2>Artigo explicativo</h2><p>{d.editorial.question}</p><p>Apuração registrada em {new Intl.DateTimeFormat("pt-BR", {dateStyle:"short", timeStyle:"short", timeZone:"America/Sao_Paulo"}).format(new Date(d.editorial.as_of))}. As fontes explicam um conceito comum, sem exigir que relatem o mesmo acontecimento. Confira a autoria, o contexto e as datas originais em cada documento.</p></section> : null}

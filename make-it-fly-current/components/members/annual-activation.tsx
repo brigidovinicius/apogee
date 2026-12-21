@@ -33,8 +33,8 @@ export function AnnualActivation({ verified }: { verified: boolean }) {
   return <>
     <p>{verified ? "Vamos localizar sua compra pelo e-mail confirmado desta conta." : "Confirme o mesmo e-mail usado no checkout para vincular sua compra."}</p>
     <p role="status" aria-live="polite">{message}</p>
-    <button className={styles.primary} disabled={pending} onClick={verified ? activate : verify}>{pending ? "Aguarde…" : verified ? "Tentar ativar novamente" : "Confirmar meu e-mail"}</button>
-    <p><Link href="/membros/assinatura">Ver minha assinatura</Link></p>
-    <p><Link href="/membros/suporte">Preciso de ajuda com a compra</Link></p>
+    <button data-ap-button="primary" className={styles.primary} disabled={pending} onClick={verified ? activate : verify}>{pending ? "Aguarde…" : verified ? "Tentar ativar novamente" : "Confirmar meu e-mail"}</button>
+    <p><Link data-ap-button="secondary" href="/membros/assinatura">Ver minha assinatura</Link></p>
+    <p><Link data-ap-button="secondary" href="/membros/suporte">Preciso de ajuda com a compra</Link></p>
   </>;
 }

@@ -59,7 +59,7 @@ export default async function WorkshopVoucherPage({ searchParams }: { searchPara
             </VoucherForm>
           </>}
       </section>
-      <p className={styles.support}><Link href="/membros/suporte">Preciso de ajuda</Link></p>
+      <p className={styles.support}><Link data-ap-button="secondary" href="/membros/suporte">Preciso de ajuda</Link></p>
     </div>
   </MemberWorkspace>;
 }

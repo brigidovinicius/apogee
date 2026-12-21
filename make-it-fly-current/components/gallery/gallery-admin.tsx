@@ -61,8 +61,8 @@ export function GalleryAdmin() {
     <main className={styles.page}>
       <header className={styles.header}>
         <nav className={styles.navigation} aria-label="Navegação da galeria">
-          <Link href="/admin">Voltar ao painel</Link>
-          <Link href="/galeria">Ver galeria pública</Link>
+          <Link data-ap-button="secondary" href="/admin">Voltar ao painel</Link>
+          <Link data-ap-button="secondary" href="/galeria">Ver galeria pública</Link>
         </nav>
         <p>Make It Fly · administração</p>
         <h1>Gerenciar galeria</h1>
@@ -74,7 +74,7 @@ export function GalleryAdmin() {
           <h2 id="access-title">Acesso protegido</h2>
           <p>Sua sessão administrativa é verificada novamente pelo servidor a cada operação.</p>
         </div>
-        <button type="button" onClick={() => void loadPhotos()} disabled={loading}>
+        <button data-ap-button="primary" type="button" onClick={() => void loadPhotos()} disabled={loading}>
           {loading ? "Carregando…" : "Abrir galeria"}
         </button>
       </section>

@@ -2,7 +2,8 @@
   min-height: 100svh;
   padding: clamp(2rem, 5vw, 5rem);
   color: #07182d;
-  background: #eef5fb;
+  color-scheme: light;
+  background: #f8f3e7;
 }
 
 .header {
@@ -187,3 +188,12 @@
 :global([data-apogee-design]) .access input,
 :global([data-apogee-design]) .access button,
 :global([data-apogee-design]) .cardBody button { border-radius: var(--apogee-control-radius); }
+
+.page .navigation a {
+  padding: .65rem 1rem;
+  border-radius: .8125rem;
+  background: #46648c;
+  color: #fffdf7;
+  text-decoration: none;
+}
+.page .navigation a:hover { background: #324f78; }

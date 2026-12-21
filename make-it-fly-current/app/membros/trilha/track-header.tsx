@@ -9,7 +9,7 @@ export function TrackHeader({ track, backToChapters = false }: { track: Educatio
   return (
     <header className={styles.banner} data-member-hero={artwork}>
       <div>
-        <Link href={backToChapters ? educationTracks[track].href : "/membros/trilha"}>
+        <Link data-ap-button="secondary" href={backToChapters ? educationTracks[track].href : "/membros/trilha"}>
           <ArrowLeft size={16} aria-hidden="true" /> {backToChapters ? "Todos os capítulos" : "Todas as trilhas"}
         </Link>
         <h1 data-ap-title="">{name}</h1>
