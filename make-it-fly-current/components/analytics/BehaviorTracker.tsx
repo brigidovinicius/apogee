@@ -114,44 +114,39 @@ export function BehaviorTracker({ grokEnabled = false, ctaEnabled = false, manag
   }, [pathname, page, allowed, ctaEnabled, grant]);
 
   if (!page) return null;
-  const inlineChoice = ctaEnabled && (page === "home" || page === "annual_offer") && snapshot === "ask";
   return <>
-    {!inlineChoice && page !== "grok_offer" && <BehaviorPreferences extended={ctaEnabled} />}
+    {page !== "grok_offer" && <BehaviorPreferences key={pathname} extended={ctaEnabled}
+      docked={ctaEnabled && (page === "home" || page === "annual_offer")} />}
     {manage && <a className={styles.settings} href="/membros/notificacoes/preferencias#jornada">
       {grant && allowed ? "Jornada vinculada à conta · Gerenciar" : "Preferências de jornada da conta"}
     </a>}
   </>;
 }
 
-// Keep the first decision next to the introduction. The footer retains the edit control.
-export function FirstMeasurementChoice() {
+export function BehaviorPreferences({ course = false, extended = false, docked = false }: {
+  course?: boolean; extended?: boolean; docked?: boolean;
+}) {
   const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
-  if (snapshot !== "ask") return null;
-  return <aside data-measurement-choice="" className={styles.inline} aria-label="Preferências de medição de uso">
-    <p>Podemos somar visualizações, cliques, rolagem e tempo em foco para melhorar a Apogee?
-      Vincular a jornada à conta exige outra autorização.</p>
-    <div>
-      <button type="button" onClick={() => setBehaviorChoice("deny")}>Recusar</button>
-      <button type="button" onClick={() => setBehaviorChoice("allow")}>Permitir medição</button>
-    </div>
-  </aside>;
-}
-
-export function BehaviorPreferences({ course = false, extended = false }: { course?: boolean; extended?: boolean }) {
-  const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
-  const choice = snapshot === "allow" || snapshot === "deny" ? snapshot : null;
-  const refused = snapshot === "refused";
   const [editing, setEditing] = useState(false);
   if (snapshot === "pending") return null;
+  if (snapshot === "refused") return <span className={styles.status}>Medição de uso desativada pelo navegador</span>;
+  if (snapshot !== "ask" && !editing) return <button type="button" className={styles.settings} onClick={() => setEditing(true)}>Preferências de medição</button>;
+
   const choose = (value: "allow" | "deny") => { setBehaviorChoice(value); setEditing(false); };
-  if (refused) return <span className={styles.status}>Medição de uso desativada pelo navegador</span>;
-  if (choice && !editing) return <button type="button" className={styles.settings} onClick={() => setEditing(true)}>Preferências de medição</button>;
-  return <aside className={styles.panel} aria-label="Preferências de medição de uso">
-    <strong>Podemos medir o uso do site?</strong>
-    <p>{extended
-      ? "Somamos visualizações de páginas, seções e botões, cliques, rolagem e tempo em foco. Não registramos o que você digita. Vincular a jornada à conta exige uma autorização à parte."
-      : course ? "A Apogee soma visualizações, cliques, rolagem e tempo de leitura. Não gravamos sua tela nem o que você digita. Você pode mudar de ideia aqui."
-      : "Contamos páginas, cliques e etapas para melhorar a experiência. Sem identificar você nem registrar o que digita. Sua escolha pode ser alterada aqui."}</p>
-    <div><button type="button" onClick={() => choose("deny")}>Recusar</button><button type="button" onClick={() => choose("allow")}>Permitir medição</button></div>
+  return <aside data-measurement-choice={course ? undefined : ""} className={styles.panel}
+    data-docked={docked && snapshot === "ask" ? "" : undefined} aria-label="Preferências de medição de uso">
+    <details>
+      <summary>Medir o uso do site?</summary>
+      <p>{extended
+        ? "Somamos visualizações, cliques, rolagem e tempo em foco para melhorar a Apogee. Vincular a jornada à conta exige outra autorização."
+        : course ? "Somamos visualizações, cliques, rolagem e tempo de leitura para melhorar a oferta. Não gravamos sua tela nem o que você digita."
+        : "Contamos visitas, cliques e etapas para melhorar o site, sem identificar você nem registrar o que digita."}
+        {" "}Você pode mudar sua escolha a qualquer momento. <a href="/privacidade">Privacidade</a>
+      </p>
+    </details>
+    <div>
+      <button type="button" onClick={() => choose("deny")}>Recusar</button>
+      <button type="button" aria-label="Permitir medição" onClick={() => choose("allow")}>Permitir</button>
+    </div>
   </aside>;
 }

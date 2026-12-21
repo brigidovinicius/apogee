@@ -66,18 +66,59 @@ export async function testJourney({ browser, sql, site, secret, token, output, r
     await wait(200);
     await part.screenshot({path:path.join(output,name+"-"+width+".png"),animations:"disabled"});
   };
+  // Slow bundles must not hold the painted hands still or replay the approach.
+  const early = await ctx.newPage();
+  await early.emulateMedia({ reducedMotion: "no-preference" });
+  let release;
+  const bundle = new Promise(resolve => { release = resolve; });
+  await early.route("**/_next/static/chunks/**", async route => {
+    await bundle;
+    await route.continue();
+  });
+  try {
+    await early.goto(site + "/", { waitUntil: "commit" });
+    await early.waitForFunction(() => document.querySelector("[data-skin]")?.getAnimations()
+      .some(animation => animation.id === "apogee-approach" && animation.playState === "finished"));
+    assert.equal(await early.locator("[data-creation-journey][data-ready]").count(), 0);
+  } finally {
+    release();
+  }
+  await early.locator("[data-creation-journey][data-ready]").waitFor();
+  await early.waitForFunction(() => document.querySelector("[data-skin]").style.transform !== "");
+  assert(await early.locator("[data-skin]").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41 >= -1));
+  await early.close();
+
   await go("/?email=secret%40example.invalid");
   await wait(1150);
   assert.equal(events.length+visits.length,0);
   const decision=page.locator("[data-measurement-choice]");
   await decision.waitFor();
-  for (const width of [1280,390]) {
+  assert.equal(await decision.count(), 1);
+  assert.equal(await page.locator("[aria-labelledby=home-title] [data-measurement-choice]").count(), 0);
+  for (const width of [1280,768,320,390]) {
     await page.setViewportSize({width,height:844});
     await wait(180);
-    assert(await decision.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert(await decision.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return el.scrollWidth <= el.clientWidth + 1 && rect.height <= 60 && Math.abs(rect.bottom - innerHeight) <= 1;
+    }));
+    const actions = page.locator("[aria-labelledby=home-title] a");
+    assert.equal(await actions.count(), 2);
+    assert(await actions.evaluateAll(links => links.every(link => {
+      const rect = link.getBoundingClientRect();
+      return link.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    })));
     await page.screenshot({path:path.join(output,"home-"+width+".png")});
   }
+  const stageTop = async () => (await page.locator("[data-stage]").boundingBox()).y;
+  const initialStageTop = await stageTop();
+  await decision.locator("summary").press("Enter");
+  assert(await decision.locator('a[href="/privacidade"]').isVisible());
+  assert.equal(await stageTop(), initialStageTop);
+  await decision.locator("summary").press("Enter");
+  assert.equal(events.length + visits.length, 0);
   await page.getByRole("button",{name:"Permitir medição"}).click();
+  assert.equal(await stageTop(), initialStageTop);
   await page.evaluate(()=>scrollTo({top:0,behavior:"instant"}));
   await until(()=>has("home","cta_view","home_join") && has("home","cta_view","home_signup") && has("home","zone_view","opening"),"Home buttons");
   await page.locator('[aria-labelledby=home-title] a[href="/comunidade"]').press("Enter");

@@ -7,6 +7,31 @@ function ease(value: number) {
 }
 const approachMs = 950;
 const pulseMs = 820;
+
+// The HTML can paint well before hydration on mobile. Only the initial approach
+// runs early. Native animations leave the server markup intact for React.
+export const startHands = `
+  (() => {
+    const stage = document.currentScript.parentElement;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches || !stage.animate) return;
+    Promise.all(Array.from(stage.querySelectorAll("img"), img => img.decode())).then(() => {
+      if (!stage.isConnected || stage.closest("[data-creation-journey][data-ready]") || reduced.matches ||
+          document.hidden || window.scrollY || stage.getBoundingClientRect().top >= innerHeight) return;
+      const scale = stage.querySelector("[data-plane]").getBoundingClientRect().width / 1536;
+      const edge = stage.querySelector("[data-star] img").offsetWidth * .47;
+      function move(selector, offset) {
+        stage.querySelector(selector).animate({ transform: "translateX(" + offset + "px)" }, {
+          id: "apogee-approach", duration: ${approachMs}, fill: "forwards",
+          easing: "cubic-bezier(.33333, 0, .66667, 1)"
+        });
+      }
+      move("[data-skin]", Math.max(0, 50 * scale - edge));
+      move("[data-metal]", -Math.max(0, 41 * scale - edge));
+    }).catch(() => { /* mountCreation also handles missing images. */ });
+  })();
+`;
+
 type Material = ReturnType<typeof import("./material").createApogeeMaterial>;
 
 // Setting a custom property on a scene invalidates inherited styles throughout it.
@@ -24,6 +49,8 @@ export function mountCreation(journey: HTMLDivElement) {
   const finger = metal.querySelector<HTMLElement>("[data-finger]")!;
   const canvas = stage.querySelector("canvas")!;
   const star = stage.querySelector<HTMLButtonElement>("[data-star]")!;
+  const early = [skin, metal].flatMap(hand => hand.getAnimations?.() ?? [])
+    .filter(animation => animation.id === "apogee-approach");
   const signature = journey.querySelector<HTMLElement>("[data-ap-signature]")!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const abort = new AbortController();
@@ -89,6 +116,13 @@ export function mountCreation(journey: HTMLDivElement) {
   function draw(now: number) {
     frame = 0;
     if (document.hidden) return;
+    // Cancel only inside the first paint that replaces the native transforms.
+    // Otherwise a frame of the initial, separated hands can flash on hydration.
+    if (early.length) {
+      openedAt = reduced.matches ? -Infinity : now - Math.min(approachMs, Number(early[0].currentTime));
+      for (const animation of early) animation.cancel();
+      early.length = 0;
+    }
     const scroll = window.scrollY;
     const moved = dirtyLayout || (!reduced.matches && lastScroll !== scroll);
     if (dirtyLayout) measure(scroll);
@@ -172,8 +206,10 @@ export function mountCreation(journey: HTMLDivElement) {
   function resetPointer() { pointer = null; targetX = 0; targetY = 0; targetLight = 0; schedule(); }
   const resize = new ResizeObserver(() => { dirtyLayout = true; schedule(); });
   for (const node of [home, journey, stage, plane, ...sections.map(s => s.node)]) resize.observe(node);
-  Promise.all(Array.from(plane.querySelectorAll("img"), img => img.decode().catch(() => {})))
-    .then(() => { painted = true; schedule(); });
+  if (!early.length) {
+    Promise.all(Array.from(stage.querySelectorAll("img"), img => img.decode().catch(() => {})))
+      .then(() => { painted = true; schedule(); });
+  }
   star.disabled = false;
   journey.dataset.ready = "";
   window.addEventListener("scroll", schedule, { ...events, passive: true });
@@ -196,6 +232,7 @@ export function mountCreation(journey: HTMLDivElement) {
   canvas.addEventListener("webglcontextrestored", () => { requestedMaterial = false; schedule(); }, events);
   return () => {
     abort.abort(); resize.disconnect(); cancelAnimationFrame(frame); clearTimeout(idleTimer);
+    for (const animation of early) animation.cancel();
     shader?.dispose(); delete journey.dataset.ready;
   };
 }
