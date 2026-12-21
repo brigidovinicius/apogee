@@ -36,14 +36,7 @@
   margin: 1.15rem 0 0;
   line-height: 1.55;
 }
-.hands { --journal-ink: var(--apogee-navy); position: relative; }
-.hands .motion {
-  position: absolute;
-  top: .5rem;
-  left: .75rem;
-  z-index: 1;
-}
-.motion[data-playing] svg:last-child, .motion:not([data-playing]) svg:first-child { display: none; }
+.hands { --journal-ink: var(--apogee-navy); }
 .hands [data-stage] { height: min(38cqi, 12rem); }
 .hands [data-plane] { width: 116%; }
 .hands [data-star] [data-star-mark] { width: 4cqi; }

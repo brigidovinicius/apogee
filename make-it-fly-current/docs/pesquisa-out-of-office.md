@@ -6,7 +6,7 @@ A rota `/pesquisas/out-of-office` mantém o login com retorno à pesquisa, o tex
 
 - A autorização abre em um diálogo de até 384 px sobre a primeira etapa. O resumo traz o prazo da pesquisa. A seção “Como usamos seus dados” expõe o aviso integral antes da decisão. O formulário ao fundo fica inativo. Fechar pelo X ou por Esc preserva a decisão anterior e não concede autorização.
 - No computador, a apresentação com a arte da home acompanha o formulário. No celular, a etapa ganha foco após a escolha da autorização.
-- A abertura usa apenas “Obrigado pela sua participação!!!” abaixo do título. A pesquisa reutiliza a cena da home e oferece um ciclo de aproximação das mãos a cada 4,6 segundos. O botão permite pausar e retomar o movimento. A preferência de movimento reduzido mantém as mãos paradas até uma escolha explícita.
+- A abertura usa apenas “Obrigado pela sua participação!!!” abaixo do título. A animação automática é a mesma da home. A cena é reapresentada ao entrar na pesquisa pela primeira vez para que o aviso não esconda a aproximação das mãos. A preferência de movimento reduzido é respeitada.
 - A barra mostra a etapa atual. Uma pergunta opcional em branco permite continuar. As respostas permanecem na memória da página ao voltar. Recarregar descarta o preenchimento.
 - Recusar antes de começar não cria tentativa. Retirar a autorização após começar descarta o rascunho e reutiliza a operação de retirada do progresso.
 - Após a autorização, o PUT de progresso registra etapas. Apenas o envio final inclui as respostas no POST. Uma nova tentativa com o mesmo conteúdo conserva o identificador.
@@ -28,4 +28,4 @@ Na revisão do pop-up sobre o commit local `15df747`, verificamos também abertu
 
 O candidato de publicação parte de `04ee728`. A área do formulário recebeu o fundo bege da home e as ações usam vidro translúcido com texto preto. A borda delimita os controles sobre o fundo de cor semelhante. A preferência de transparência reduzida substitui o vidro por uma cor sólida. As notas conservam as cores dos temas claro e escuro.
 
-Repetimos os testes da prévia nas oito larguras e medimos uma aproximação, afastamento, nova aproximação, pausa e retomada das mãos. Conferimos o texto de abertura e a navegação pelo teclado. TypeScript e ESLint passaram. Os mesmos seis arquivos de testes tiveram 35 aprovações e o verificador de design não encontrou erros de tokens ou novos achados.
+Na prévia, verificamos o texto de abertura, a aproximação automática, a luz da estrela e a navegação pelo teclado. O arquivo de movimento da home é idêntico ao de produção na revisão de base. Os resultados da validação integrada e da publicação ficam no registro de entrega.

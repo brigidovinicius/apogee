@@ -77,7 +77,12 @@ function SurveyProgress({ answered, total, complete = false }: { answered: numbe
   </div>;
 }
 
-export function SurveyForm({ survey, preview = false, guided = false }: { survey: Survey; preview?: boolean; guided?: boolean }) {
+export function SurveyForm({ survey, preview = false, guided = false, onStart }: {
+  survey: Survey;
+  preview?: boolean;
+  guided?: boolean;
+  onStart?: () => void;
+}) {
   const hydrated = useSyncExternalStore(subscribe, clientReady, serverReady);
   const [noticeOpen, setNoticeOpen] = useState(guided);
   const consent = useRef<HTMLDialogElement>(null);
@@ -263,6 +268,7 @@ export function SurveyForm({ survey, preview = false, guided = false }: { survey
     const current = officeSteps[step];
     function closeNotice(choice?: "allow" | "deny") {
       if (choice) chooseResearch(choice);
+      if (choice === "allow") onStart?.();
       moved.current = true;
       setNoticeOpen(false);
     }

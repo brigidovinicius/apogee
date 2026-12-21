@@ -55,17 +55,6 @@ export function mountCreation(journey: HTMLDivElement) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const abort = new AbortController();
   const events = { signal: abort.signal };
-  // Only the survey provides a control for repeated movement. The home plays once.
-  const toggle = home.querySelector<HTMLButtonElement>("[data-hands-toggle]");
-  let playing = false, cycle = 0;
-  function setPlaying(value: boolean) {
-    if (!toggle) return;
-    playing = value;
-    if (!playing) openedAt = -Infinity;
-    toggle.toggleAttribute("data-playing", playing);
-    toggle.setAttribute("aria-label", playing ? "Pausar animação das mãos" : "Iniciar animação das mãos");
-    schedule();
-  }
   const sections = Array.from(home.querySelectorAll<HTMLElement>("[data-home-scene]"), node => ({
     node, energy: node.querySelector<HTMLElement>("[data-energy-stage]"), top: 0, height: 1, stageHeight: 0,
   }));
@@ -153,8 +142,8 @@ export function mountCreation(journey: HTMLDivElement) {
     if (moved) updateSections(scroll);
     lastScroll = scroll;
     if (!inView) return;
-    const quiet = reduced.matches && !playing;
-    const progress = quiet || toggle ? 0 : clamp((scroll - start) / Math.max(1, finish - start));
+    const quiet = reduced.matches;
+    const progress = quiet ? 0 : clamp((scroll - start) / Math.max(1, finish - start));
     if (openedAt === null && (painted || quiet || progress > .04)) {
       openedAt = quiet || progress > .04 ? -Infinity : now;
     }
@@ -167,25 +156,21 @@ export function mountCreation(journey: HTMLDivElement) {
       }
     }
     const elapsed = frozenApproach ?? (openedAt === null ? 0 : now - openedAt);
-    const intro = quiet || (toggle && !playing) ? 1 : ease(elapsed / approachMs);
+    const intro = quiet ? 1 : ease(elapsed / approachMs);
     const openingAge = openedAt === null || quiet || progress > .025 ? Infinity : elapsed - approachMs;
     const age = Math.min(openingAge >= 0 ? openingAge : Infinity, now - tappedAt);
     const pulse = ease(age / 110) * (1 - ease((age - 110) / (pulseMs - 110)));
     const end = ease(progress / .96);
     const fade = 1 - ease((progress - .66) / .30);
-    const delta = Math.min(now - lastTime || 17, 64);
-    const factor = quiet ? 1 : 1 - Math.exp(-delta / 44);
-    if (playing && intro === 1) cycle = (cycle + delta) % 4600;
-    const separation = toggle ? (1 - Math.cos(2 * Math.PI * cycle / 4600)) / 2 : 0;
+    const factor = quiet ? 1 : 1 - Math.exp(-Math.min(now - lastTime || 17, 64) / 44);
     lastTime = now;
     x += (targetX - x) * factor;
     y += (targetY - y) * factor;
     light += (targetLight - light) * factor;
-    const glow = playing && cycle > 0 ? .72 * ease(1 - separation * 5) : 0;
-    const energy = Math.max(light, pulse * (quiet ? .45 : 1), glow) * fade;
+    const energy = Math.max(light, pulse * (quiet ? .45 : 1)) * fade;
     const spread = Math.min(118, Math.max(36, layout.width * .09));
     const travel = (layout.width * .56 + 26) * end;
-    const pull = (1 - intro) * spread * (1 - end) + separation * spread * .64;
+    const pull = (1 - intro) * spread * (1 - end);
     const drift = quiet ? 0 : x * (1 - end);
     // The painted tips are at x=718 and x=809. Land on the edges of the official star.
     const contact = quiet ? 0 : intro * (1 - end);
@@ -193,7 +178,7 @@ export function mountCreation(journey: HTMLDivElement) {
     const reachRight = Math.max(0, 41 * layout.scale - starHalfWidth * .94) * contact;
     const sx = -travel - pull + reachLeft + drift * 2, sy = quiet ? 0 : -y * 2;
     const mx = travel + pull - reachRight + drift * 6, my = quiet ? 0 : y * 3;
-    const wrist = drift * 1.1 - separation * .75, angle = quiet ? 0 : -light * 1.2 + separation * 2;
+    const wrist = drift * 1.1, angle = quiet ? 0 : -light * 1.2;
     skin.style.transform = `translate3d(${sx}px,${sy}px,0) rotate(${-drift * .5}deg)`;
     metal.style.transform = `translate3d(${mx}px,${my}px,0) rotate(${wrist}deg)`;
     finger.style.transform = `rotate(${angle}deg)`;
@@ -216,7 +201,7 @@ export function mountCreation(journey: HTMLDivElement) {
       stage.setAttribute("data-texture", "");
     }
     if (interactive && !requestedMaterial) prepareLight();
-    if (playing || (!quiet && openedAt !== null && frozenApproach === null && elapsed < approachMs + pulseMs) || now - tappedAt < pulseMs ||
+    if ((!quiet && openedAt !== null && frozenApproach === null && elapsed < approachMs + pulseMs) || now - tappedAt < pulseMs ||
       Math.abs(light - targetLight) + Math.abs(x - targetX) + Math.abs(y - targetY) > .002) schedule();
   }
 
@@ -228,15 +213,6 @@ export function mountCreation(journey: HTMLDivElement) {
       .then(() => { painted = true; schedule(); });
   }
   star.disabled = false;
-  if (toggle) {
-    toggle.disabled = false;
-    setPlaying(!reduced.matches);
-    toggle.addEventListener("click", () => setPlaying(!playing), events);
-    reduced.addEventListener("change", () => {
-      cycle = 0;
-      setPlaying(!reduced.matches);
-    }, events);
-  }
   journey.dataset.ready = "";
   window.addEventListener("scroll", schedule, { ...events, passive: true });
   window.addEventListener("resize", () => { dirtyLayout = true; schedule(); }, events);

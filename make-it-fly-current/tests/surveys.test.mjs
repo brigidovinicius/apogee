@@ -57,7 +57,7 @@ test("the signed-in route shows the full notice before starting and preserves th
   assert.doesNotMatch(markup, /Obrigada por participar|Só as três notas|perguntas em 4 etapas|Queremos saber o que funcionou/);
   assert.match(markup, /data-creation-journey=""/);
   assert.match(markup, /data-star=""/);
-  assert.match(markup, /data-hands-toggle=""/);
+  assert.doesNotMatch(markup, /data-hands-toggle|Pausar animação|Iniciar animação/);
   assert.ok(markup.replaceAll("</p><p>", " ").includes(researchNotice(office, true)));
   assert.match(markup, /Sim, autorizo/);
   assert.match(markup, /Não autorizo/);
