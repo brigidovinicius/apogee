@@ -50,3 +50,11 @@ SHA-256:
 | instrument-serif-latin-400-normal.woff2 | 60c06664b5a95c7de6cc3e00d1f9034d78bd1e40b564016b241674449a067d4d |
 | instrument-serif-latin-400-italic.woff2 | 6ee678c33f388dd7ba59700ebea635deb98821baafd817b09891f7927177f702 |
 | OFL-InstrumentSerif.txt | 129ed7618959716959f2941fdd5b49e0ad6e6c1d78726761786a00253d865521 |
+
+## Apogee Editorial · guia de primeiro deploy
+
+O título do guia usa `apogee-editorial-latin-400.woff2` (29.008 bytes), derivado de [GFS Didot Regular](../../public/brand/fonts/GFSDidot-Regular.ttf). O arquivo original e a [licença SIL OFL 1.1](../../public/brand/fonts/OFL-GFSDidot.txt) permanecem no projeto. A variante tem o nome próprio Apogee Editorial. O texto usa o arquivo existente `public-sans-variable-latin.woff2`, com pesos de 100 a 900.
+
+O recorte foi feito com FontTools, conservando os caracteres presentes nos intervalos U+0000–024F, U+0300–036F, U+2000–206F, U+20AC, U+2122 e U+2212. Preserva as funcionalidades de composição, os créditos e os registros da licença. As entradas de nome 1 e 16 passam a Apogee Editorial, a 3 a ApogeeEditorial-Regular-1.0, a 4 a Apogee Editorial Regular e a 6 a ApogeeEditorial-Regular. A fonte foi gravada em WOFF2 com Brotli de qualidade 11.
+
+SHA-256 do arquivo original `4fc784ab824e8866eeef8ad55976b93e7e170fb1b8237fd4f8781b5b4dd297f9`. SHA-256 do recorte `2e46ba29a0b66f49eb95475f44e48d7e18ba8da8d5611e1f509aef5b42945a06`.

@@ -201,3 +201,28 @@ test("refreshes once per interval, uses a pinned paginated file, and falls back 
   assert.deepEqual(warnings, ["unsupported_element", "http_503"]);
   assert.doesNotMatch(await readFile(cachePath, "utf8"), /test-token-not-a-secret|upstream response|<script/);
 });
+
+test("bundled and synced guides keep the local reading and display fonts, including the standalone build", async () => {
+  const faces = [
+    ["Public Sans", "public-sans-variable-latin.woff2"],
+    ["Apogee Editorial", "apogee-editorial-latin-400.woff2"],
+  ];
+  const routes = load("next.config.ts").default.outputFileTracingIncludes;
+  const layout = readGuideLayout(makeLayout().replace("<style>", "<style>:root { --font-sans: serif; }"));
+  for (const [family, file] of faces) {
+    const path = "./app/fonts/" + file;
+    const bytes = await readFile(new URL("../" + path, import.meta.url));
+    assert.equal(bytes.subarray(0, 4).toString(), "wOF2");
+    for (const route of ["/admin/trilha/primeiro-deploy", "/membros/trilha/primeiro-deploy"]) {
+      assert.ok(routes[route].includes(path), route);
+    }
+    for (const version of [undefined, layout]) {
+      const html = spacesheepDocument(undefined, version);
+      assert.ok(html.includes("font-family: '" + family + "'; src: url(data:font/woff2;base64," + bytes.toString("base64") + ")"));
+      assert.equal(html.match(/@font-face/g)?.length, 2);
+      assert.match(html, /--font-serif: "Apogee Editorial", Georgia, serif;/);
+      assert.match(html, /--font-sans: "Public Sans",/);
+      if (version) assert.ok(html.indexOf(layout.css) >= 0 && html.indexOf(layout.css) < html.indexOf('id="guide-type"'));
+    }
+  }
+});

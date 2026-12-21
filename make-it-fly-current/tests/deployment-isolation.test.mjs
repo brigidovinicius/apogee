@@ -113,6 +113,7 @@ test("approved fonts, public assets, icon and shared legacy dependencies retain 
   const original = {
     "app/icon.png": "552fe973a5eb07f389c8a3a33cdec72c420dc4a4",
     "app/apple-icon.png": "fab2a05d6958be0929a66d9d46ef8cd6936d80dc",
+    "app/fonts/apogee-editorial-latin-400.woff2": "cbe0ddd500d09d65865a2a5c85dae2b06c5e4d2e",
     "app/fonts/dm-mono-300-latin.woff2": "3155a36f511a94a7d835fdc0bf2a5ed97f818357",
     "app/fonts/dm-mono-400-latin.woff2": "f41e4e83f8222fac2fbd95ac6f3b7bdd2fe4fe5b",
     "app/fonts/dm-mono-500-latin.woff2": "0fca4facaa0a279288b128a27a231c4974bee58b",
@@ -121,7 +122,8 @@ test("approved fonts, public assets, icon and shared legacy dependencies retain 
     "components/ui/button.tsx": "06a8fc436d5316da0ffe96c23dcfb7e7b5c5ea00",
     "components/ui/hyperdrive-hero.tsx": "0472dfcc3284ce837b854fde09d01a3fe47b923f",
     "components/ui/landing-page.tsx": "3e1123ab7ff453459b8066f7eb909acaabc3a583",
-    "components/ui/lunar-gravity-card.tsx": "267dcb04dc720c436fe220fb64f07642f2c2c99d",
+    // The card now uses solid title colors and container-relative type. The 3D scene stays pinned.
+    "components/ui/lunar-gravity-card.tsx": "bd5b7880d598482692d45a45b792eb98e4031f3c",
     "components/ui/moon-scene.tsx": "795ee06da7e225acaae6125ee35553786cef8428",
     "components/ui/starfield-background.tsx": "9d0a65764dc0a113036ad4ecb56ceda80c53c648",
     "lib/utils.ts": "f8a9cf1b19a39d0008d291734254f336c9bde72f",

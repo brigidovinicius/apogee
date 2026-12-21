@@ -87,7 +87,7 @@ html body [data-ap-interface] :is([data-ap-button], [data-ap-chip]):is(:disabled
   transform: none;
 }
 html body [data-ap-interface] :is([data-ap-button], [data-ap-chip])[aria-busy=true] { cursor: wait; }
-html [data-ap-interface] [data-ap-signature] { font-family:var(--ap-display); background-clip:text; }
+html [data-ap-interface] [data-ap-signature] { font-family:var(--ap-display); }
 html [data-ap-interface] [data-ap-title] { color:var(--ap-text); font-family:var(--ap-font); letter-spacing:-.04em; font-weight:570; }
 html body [data-ap-interface] [data-ap-card] {
   border:1px solid var(--ap-line); border-radius:var(--ap-card-radius); box-shadow:var(--ap-shadow);

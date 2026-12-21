@@ -26,8 +26,8 @@
 .headerActions > * { flex-shrink: 0; }
 
 .intro { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; min-height: 32rem; padding: 5.75rem 2rem 6.75rem; text-align: center; }
-.title { max-width: 20ch; margin: 0; color: var(--commerce-ink); font-size: clamp(3rem, 6.3vw, 5.75rem); font-weight: 650; line-height: 1.035; letter-spacing: -.065em; text-wrap: balance; }
-.title > span:first-child { color: var(--commerce-blue); background: linear-gradient(110deg, #1c3549, #577b91); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.title { max-width: 20ch; margin: 0; color: var(--ap-navy, #0e2747); font-size: clamp(3rem, 6.3vw, 5.75rem); font-weight: 650; line-height: 1.06; letter-spacing: -.04em; text-wrap: balance; }
+.title > span:first-child { color: var(--ap-identity-cobalt, #1a3574); }
 .description { max-width: 39rem; margin: 1.6rem auto 0; color: #4a5964; font-size: clamp(.95rem, 1.55vw, 1.125rem); font-weight: 400; line-height: 1.65; text-wrap: pretty; }
 .introActions { margin-top: 1.8rem; }
 
@@ -77,7 +77,7 @@
   .brand { font-size: 1.35rem; }
   .headerActions { flex-basis: 100%; min-height: 3.5rem; padding: .4rem .8rem; }
   .intro { min-height: 28rem; padding: 3.2rem 1rem 4rem; }
-  .title { font-size: clamp(2.55rem, 8.5vw, 4rem); letter-spacing: -.058em; }
+  .title { font-size: clamp(1.75rem, 8.5vw, 4rem); }
   .description { max-width: 32rem; margin-top: 1.25rem; font-size: .95rem; }
   .categories { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin-top: 1.2rem; }
   .category { min-height: 15.5rem; border-radius: 1.25rem; }

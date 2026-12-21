@@ -20,8 +20,6 @@
       --ap-ink: #0F172A;
       --ap-muted: #475569;
       --ap-success: #15803D;
-      --font-serif: 'Instrument Serif', Georgia, serif;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
     *, *::before, *::after {
@@ -37,7 +35,6 @@
     body {
       background-color: var(--ap-bg);
       color: var(--ap-ink);
-      font-family: var(--font-sans);
       font-size: 17px;
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
@@ -73,16 +70,6 @@
       letter-spacing: 0.12em;
       color: var(--ap-light-blue);
       margin-bottom: 16px;
-    }
-
-    .hero h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(38px, 7vw, 64px);
-      line-height: 1.08;
-      font-weight: 400;
-      letter-spacing: -0.01em;
-      margin-bottom: 20px;
-      text-wrap: balance;
     }
 
     .hero-lead {
@@ -666,7 +653,6 @@
 
     .hero { padding-block: clamp(2.5rem, 6vw, 5.25rem); border: 0; }
     .hero-logo { display: block; width: 7.25rem; height: auto; margin-bottom: clamp(1.25rem, 3vw, 2rem); }
-    .hero h1 { max-width: 17ch; font-size: clamp(2.75rem, 8vw, 5.75rem); line-height: .97; text-wrap: wrap; }
     .hero-lead { max-width: 49ch; color: var(--ap-light-blue); }
 
     .toc-bar { position: static; }
@@ -709,6 +695,26 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+  <!-- SYNCED_STYLES -->
+  <style id="guide-type">
+    :root {
+      --font-serif: "Apogee Editorial", Georgia, serif;
+      --font-sans: "Public Sans", -apple-system, "Segoe UI", sans-serif;
+    }
+    body { font-family: var(--font-sans); }
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 9vw, 4.5rem);
+      font-weight: 400;
+      margin-bottom: 20px;
+      line-height: 1.08;
+      letter-spacing: -.025em;
+      max-width: 11em;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      color: #f8f3e7;
     }
   </style>
 </head>

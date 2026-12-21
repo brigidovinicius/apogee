@@ -15,7 +15,7 @@ A interface do site e da plataforma compartilha a folha `public/design-system/ap
 | Card e painel | `data-ap-card` para conteúdo. `data-ap-panel` para uma superfície sobreposta, como menu ou filtros. |
 | Seção | `data-ap-section` para a superfície principal ou `data-ap-section="tonal"` para a alternada. Preserve o grid, a ordem e os pontos de quebra da página. |
 | Título | `data-ap-title` para títulos de interface. Inter local, peso intermediário e espaçamento óptico. Preserve a hierarquia de cabeçalhos. |
-| Assinatura | `data-ap-signature` no elemento existente de “Building the future.”. GFS Didot local, azul-claro e um único deslocamento de luz na entrada. A quebra de linha pertence à composição editorial. |
+| Assinatura | `data-ap-signature` no elemento existente de “Building the future.”. GFS Didot local e azul-claro sólido (`--ap-brand-sky`) sobre a faixa marinho. A quebra de linha pertence à composição editorial. |
 | Navegação | Use `<AreaIcon area="radar" />` em menus quando ajudar a localizar uma seção. O rótulo textual identifica o destino. |
 | Abertura do Radar | `data-ap-radar-hero` usa a antena do card Radar. Use a antena como ilustração apenas quando fizer parte da abertura. |
 | Benefícios | `data-ap-benefits` identifica o catálogo público, a área de membros ou o detalhe da oferta. Os catálogos compartilham a carteira 3D no cabeçalho, os controles de busca e as cores de texto do Radar. As marcas dos parceiros mantêm seu fundo de origem. |
@@ -47,6 +47,16 @@ Use texto como padrão em títulos, cartões, listas, metadados, links secundár
 Use ícones explícitos em menus e controles de busca, filtros, carrosséis e estados quando esclarecem a função. Todo botão composto apenas por um ícone precisa de nome acessível. Reserve ilustrações para aberturas estratégicas, para os cards expandidos de “O que você recebe” e para a grade de recursos da Home e de “Minha comunidade”. Marcas oficiais identificam a Apogee, ferramentas e parceiros. No rodapé, a única imagem é o logo oficial da Apogee com estrela.
 
 Referência: [hierarquia e agrupamento no Astryx](https://astryx.atmeta.com/docs/layout-structure).
+
+## Texto sobre fundos de marca
+
+A assinatura usa a cor do texto diretamente. Preserve a forma da letra com preenchimento sólido nos dois temas e mantenha os efeitos de luz na ilustração.
+
+```tsx
+<span data-ap-signature="" lang="en">Building<br />the future</span>
+```
+
+A abertura comercial usa cobalto sobre painel claro. O cartão lunar usa bege e azul-claro no fundo escuro. O [guia de primeiro deploy](../../docs/design/tipografia-2026-12-21.md) leva as suas fontes no próprio documento, sem depender de uma conexão externa.
 
 ## Temas, luz e estados
 

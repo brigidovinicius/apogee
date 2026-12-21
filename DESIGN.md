@@ -71,6 +71,7 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 ## Typography
 
 - Inter local serve à interface, aos rótulos e ao texto. O H1 da Home usa Inter, é fluido e limita o comprimento da linha. A escala da abertura muda em 820 px para acomodar a proposta, as ações e a prova do Radar em telas estreitas.
+- O guia isolado de primeiro deploy usa Public Sans na leitura e Apogee Editorial, um recorte latino da GFS Didot, no título.
 - GFS Didot local dá forma à assinatura visual. Instrument Serif aparece em composições editoriais da Comunidade. DM Mono e Noto Sans Mono estão disponíveis no layout para usos específicos como metadados.
 - Siga a hierarquia semântica de cabeçalhos independentemente do tamanho visual. Mantenha rótulos de controles legíveis e sem truncar as condições relevantes.
 
@@ -83,7 +84,7 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 ## Elevation & Depth
 
 - A implementação usa borda fina, realce interno superior e sombra leve em superfícies compartilhadas. `data-ap-panel` acrescenta translucidez e blur de 18 px às sobreposições, com superfície opaca sob preferência de transparência reduzida.
-- A assinatura e a estrela recebem luz e movimento em trechos pontuais. A faixa de apoiadores apresenta os dois logos estáticos e com nomes acessíveis.
+- A assinatura usa azul-claro sólido sobre marinho e acompanha o movimento da cena. A luz permanece na estrela e nas mãos. A faixa de apoiadores apresenta os dois logos estáticos e com nomes acessíveis.
 
 ## Shapes
 

@@ -11,8 +11,8 @@ const guideData = { hostingerVpsUrl: HOSTINGER_VPS_URL, resources, tracks };
 
 const replacements: Record<string, string> = {
   FONTS: `
-    @font-face { font-family: 'Inter'; src: url(data:font/woff2;base64,${readFileSync(join(process.cwd(), "app/fonts/inter-variable-latin.woff2"), "base64")}); font-weight: 100 900; font-display: swap; }
-    @font-face { font-family: 'Instrument Serif'; src: url(data:font/woff2;base64,${readFileSync(join(process.cwd(), "app/fonts/instrument-serif-latin-400-normal.woff2"), "base64")}); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Public Sans'; src: url(data:font/woff2;base64,${readFileSync(join(process.cwd(), "app/fonts/public-sans-variable-latin.woff2"), "base64")}); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: 'Apogee Editorial'; src: url(data:font/woff2;base64,${readFileSync(join(process.cwd(), "app/fonts/apogee-editorial-latin-400.woff2"), "base64")}); font-weight: 400; font-display: swap; }
   `,
   LOGO: `data:image/svg+xml;base64,${readFileSync(join(process.cwd(), "public/brand/apogee-logo-white.svg"), "base64")}`,
   GUIDE_DATA: JSON.stringify(guideData).replaceAll("<", "\\u003c"),
@@ -65,6 +65,7 @@ export function spacesheepDocument(editorial?: Partial<GuideEditorial>, layout?:
   const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'";
   return local
     .replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`)
-    .replace("</head>", () => `<style>${layout.css}</style></head>`)
+    // Keep the guide's local type rules after imported editorial styles.
+    .replace("<!-- SYNCED_STYLES -->", () => `<style>${layout.css}</style>`)
     .replace(/<body>[\s\S]*?<script>/, () => `<body>${body}<script>`);
 }

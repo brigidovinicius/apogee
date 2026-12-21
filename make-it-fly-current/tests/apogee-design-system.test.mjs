@@ -60,3 +60,17 @@ test('area artwork follows the destination on public routes and nested member li
     ['/membros', 'home'], ['/membros/entrar', 'perfil'], ['/makeitfly', undefined],
   ]) assert.equal(areaForPath(href), area, href);
 });
+
+test('brand signature and component titles are legible without a clipped background', async () => {
+  const shared = await source('public/design-system/apogee.css');
+  const overrides = await source('public/design-system/interface.css');
+  const store = await source('components/ui/commerce-hero.module.css');
+  const lunar = await source('components/ui/lunar-gravity-card.tsx');
+  const signature = [...(shared + overrides).matchAll(/\[data-ap-signature\]\s*\{([^}]*)\}/g)].map(m => m[1]).join('\n');
+  assert.match(signature, /color:\s*var\(--ap-brand-sky\)/);
+  assert.match(signature, /font-family:\s*var\(--ap-display\)/);
+  assert.match(store, /\.title > span:first-child\s*\{[^}]*var\(--ap-identity-cobalt/);
+  assert.doesNotMatch(signature + store, /background-clip:\s*text|text-fill-color:\s*transparent|ap-material-light/);
+  assert.match(lunar, /var\(--ap-brand-sky,/);
+  assert.doesNotMatch(lunar, /text-transparent|bg-clip-text/);
+});

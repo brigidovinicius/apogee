@@ -14,9 +14,9 @@ export default function LunarGravityCard({
   className,
   title = (
     <>
-      <span className="text-zinc-50 drop-shadow-sm">Lunar</span>
+      <span className="text-[color:var(--ap-identity-cream,#f8f3e7)]">Lunar</span>
       <br />
-      <span className="text-transparent bg-clip-text bg-gradient-to-b from-white via-zinc-400 to-zinc-800 drop-shadow-md">
+      <span className="text-[color:var(--ap-brand-sky,#b9d3ee)]">
         Gravity.
       </span>
     </>
@@ -32,8 +32,8 @@ export default function LunarGravityCard({
     >
       <div className="absolute top-0 left-0 md:inset-y-0 md:left-0 w-full h-[60%] md:h-full md:w-[60%] bg-gradient-to-b md:bg-gradient-to-r from-black via-black/90 to-transparent z-10 pointer-events-none"></div>
 
-      <div className="w-full md:w-[45%] flex flex-col justify-center px-10 py-12 md:p-0 md:pl-16 relative z-20 pointer-events-none">
-        <h2 className="text-[4.5rem] md:text-[5.5rem] font-bold tracking-tighter leading-[0.9] mb-6">
+      <div className="w-full md:w-[45%] [container-type:inline-size] flex flex-col justify-center px-10 py-12 md:p-0 md:pl-16 relative z-20 pointer-events-none">
+        <h2 className="text-[clamp(2rem,25cqi,5.5rem)] font-bold tracking-[-0.04em] leading-none mb-6">
           {title}
         </h2>
         <p className="text-base md:text-lg text-zinc-400 font-medium leading-relaxed max-w-[340px]">
