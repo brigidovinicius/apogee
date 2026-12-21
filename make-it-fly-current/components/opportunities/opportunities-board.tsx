@@ -269,7 +269,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
       </div>
 
       {publicCatalogue || memberControls ? <details className={styles.quickFilters}>
-        <summary>{["Categorias e tipos", selectedCategory, selectedKind].filter(Boolean).join(" · ")}</summary>
+        <summary data-ap-button="secondary">{["Categorias e tipos", selectedCategory, selectedKind].filter(Boolean).join(" · ")}</summary>
         {quickFilters}
       </details> : quickFilters}
 
@@ -526,7 +526,7 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
         <div><dt>Viagens e presença no cliente</dt><dd>{opportunity.employment.travelText ?? "Não informado na fonte oficial"}</dd></div>
       </dl>}
       {detailed ? <details className={styles.cardDisclosure} open>
-        <summary>Requisitos e condições</summary>
+        <summary data-ap-button="secondary">Requisitos e condições</summary>
         <dl className={styles.details}>
         <div>
           <dt>Para quem</dt>

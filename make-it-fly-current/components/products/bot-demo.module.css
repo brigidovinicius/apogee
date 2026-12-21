@@ -188,3 +188,16 @@
   .writing { gap: 1.6rem; }
   .service .paper { margin-left: 5%; }
 }
+
+.gallery .card { background: #1a3574; color: #fffdf7; }
+.gallery .card:hover { background: #0e2747; }
+.card :is(.cardName small, .summary) { color: #f8f3e7; }
+.card :is(.paper, .question) { color: #0e2747; }
+.demo :is(.team, .toolbar, .tools) button, .demo .handoff {
+  color: #fffdf7;
+  background: #46648c;
+  border-radius: .8125rem;
+  min-height: 44px;
+}
+.demo .team button[aria-pressed="true"], .demo button:hover { background: #1a3574; color: #fffdf7; }
+.demo .team button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .2em; }

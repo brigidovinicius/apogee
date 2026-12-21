@@ -104,9 +104,9 @@
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  color: inherit;
+  color: #fffdf7;
   border: 0;
-  background: transparent;
+  background: #46648c;
   cursor: pointer;
   font: inherit;
   text-align: center;
@@ -293,3 +293,8 @@
     transition: none;
   }
 }
+
+.dropzoneButton :is(.dropIcon, .formatHint, strong) { color: #fffdf7; }
+.dropzoneButton .browseButton { color: #0e2747; background: #f8f3e7; border-radius: .65rem; font-size: .8125rem; }
+.dropzoneButton:hover { background: #324f78; }
+.dropzoneButton:focus-visible { outline-color: #fffdf7; }

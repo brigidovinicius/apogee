@@ -38,7 +38,7 @@ function LanguageLevels({ languages }: Pick<RadarPreferences, "languages">) {
       </p>
       {fields(languageCodes.filter(visible))}
       {additional.length > 0 && <details className={styles.moreInterests}>
-        <summary>Ver mais idiomas</summary>
+        <summary data-ap-button="secondary">Ver mais idiomas</summary>
         {fields(additional)}
       </details>}
     </div>
@@ -78,7 +78,7 @@ export function MemberProfileQuestions({ settings, required, onboardingNext }: {
         <p className={styles.questionHint}>Escolha os temas que você gosta de acompanhar.</p>
         <PreferenceOptions name="interests" options={primaryInterests} checked={settings.interests} />
         <details className={styles.moreInterests} open={settings.interests.some(key => !primaryKeys.has(key))}>
-          <summary>Ver mais assuntos</summary>
+          <summary data-ap-button="secondary">Ver mais assuntos</summary>
           <PreferenceOptions name="interests" options={additionalInterests} checked={settings.interests} />
         </details>
       </div>

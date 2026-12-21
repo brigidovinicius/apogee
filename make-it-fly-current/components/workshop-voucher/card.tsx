@@ -11,7 +11,7 @@ export function WorkshopVoucherCard() {
   if (!voucherConfigured()) return null;
   return (
     <details className={styles.voucherDisclosure}>
-      <summary>Voucher OpenAI do workshop</summary>
+      <summary data-ap-button="secondary">Voucher OpenAI do workshop</summary>
       <article data-ap-card="" className={`${styles.card} ${styles.offerCard}`}>
         <div className={styles.offerTop}>
           <div className={styles.brand}>

@@ -36,7 +36,7 @@
 .halo, .star, .wave { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .halo { width: clamp(100px, 17vw, 260px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff8d9 0, #dcefff88 15%, #9cc7ed30 34%, transparent 69%); opacity: calc(.42 + var(--light) * .56); transform: translate(-50%, -50%) scale(calc(1 + var(--release, 0) * .38)); }
 .wave { border: 1px solid #eef8ff; aspect-ratio: 1; width: clamp(140px, 35vw, 560px); border-radius: 50%; transform: translate(-50%,-50%) scale(calc(.12 + var(--wave, 0))); opacity: calc(var(--release, 0) * .65); }
-.star { display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; width: clamp(52px, 5vw, 74px); aspect-ratio: 1; padding: 0; cursor: pointer; touch-action: manipulation; }
+.star { display: grid; place-items: center; border: 0; border-radius: 50%; background: #1a3574; width: clamp(52px, 5vw, 74px); aspect-ratio: 1; padding: 0; cursor: pointer; touch-action: manipulation; }
 .star img { display: block; width: clamp(29px,3.7vw,55px); height: auto; filter: brightness(0) invert(1) drop-shadow(0 0 1px #182c3a) drop-shadow(0 0 7px #fff1cd); transform: scale(calc(1 + var(--light) * .08 + var(--release, 0) * .23)); }
 .stage::after {
   content: "";

@@ -53,6 +53,13 @@
 [data-ap-interface][data-ap-theme=claro] { color-scheme: light; }
 [data-ap-interface][data-ap-theme=escuro] { color-scheme: dark; }
 [data-ap-interface][data-ap-theme=sistema] { color-scheme: light dark; }
+/* Unstyled controls should remain visible when a screen omits an action role. */
+:where([data-ap-interface]) :where(button, summary):where(:not([data-ap-button], [data-ap-chip])) {
+  color: var(--ap-secondary-ink);
+  background-color: var(--ap-secondary-fill);
+  border-radius: var(--ap-control-radius);
+  min-height: var(--ap-control-height);
+}
 [data-ap-button], [data-ap-chip] {
   box-sizing: border-box;
   display: inline-flex;

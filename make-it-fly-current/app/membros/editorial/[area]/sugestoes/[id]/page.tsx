@@ -50,7 +50,7 @@ export default async function SuggestionPage({ params, searchParams }: {
   const member = await requireEditorialCapability(id === "nova" ? `${area}.edit` : `${area}.read`);
   const path = `${editorialPath}/${area}/sugestoes`;
   if (!await suggestionStorageReady()) return <div className={styles.content}>
-    <Link href={`${editorialPath}/${area}`}>Voltar à editoria</Link>
+    <Link data-ap-button="secondary" href={`${editorialPath}/${area}`}>Voltar à editoria</Link>
     <AdminNotice title="Fila em preparação" description="O envio de sugestões ficará disponível após a instalação da base editorial." />
   </div>;
   const detail = id === "nova" ? null : await getEditorialSuggestion(area, id);
@@ -75,7 +75,7 @@ export default async function SuggestionPage({ params, searchParams }: {
   const editable = canEdit && (!suggestion || suggestion.state === "draft");
 
   return <div className={styles.content}>
-    <Link href={path}>Voltar às sugestões</Link>
+    <Link data-ap-button="secondary" href={path}>Voltar às sugestões</Link>
     <AdminPageHeader eyebrow="" title={suggestion?.title ?? (area === "blog" ? "Sugerir pauta" : "Sugerir oportunidade")} />
     {suggestion ? <AdminNotice title={state} description={message ?? reason ?? (suggestion.state === "queued" && !pipeline
       ? "Ainda não foi possível consultar o andamento da fila. Recarregue a página para tentar novamente."

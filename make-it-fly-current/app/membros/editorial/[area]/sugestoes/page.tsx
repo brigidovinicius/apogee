@@ -21,7 +21,7 @@ export default async function SuggestionsPage({ params, searchParams }: {
   const suggestions = await listEditorialSuggestions(area, page);
 
   return <div className={styles.content}>
-    <Link href={`${editorialPath}/${area}`}>Voltar à editoria</Link>
+    <Link data-ap-button="secondary" href={`${editorialPath}/${area}`}>Voltar à editoria</Link>
     <AdminPageHeader eyebrow="" title={area === "blog" ? "Sugestões de pauta" : "Sugestões de oportunidade"} aside={
       ready && hasEditorialCapability(access, `${area}.edit`) ? <Link href={`${path}/nova`} data-ap-button="primary">
         {area === "blog" ? "Sugerir pauta" : "Sugerir oportunidade"}</Link> : null
@@ -33,8 +33,8 @@ export default async function SuggestionsPage({ params, searchParams }: {
       </article>) : <p className={editorStyles.empty}>Nenhuma sugestão nesta página.</p>}
     </section> : <AdminNotice title="Fila em preparação" description="A base de sugestões precisa ser instalada." />}
     {page > 1 || suggestions.hasNext ? <nav className={editorStyles.pagination} aria-label="Páginas de sugestões">
-      {page > 1 ? <Link href={`${path}?pagina=${page - 1}`}>Anteriores</Link> : <span />}
-      {suggestions.hasNext ? <Link href={`${path}?pagina=${page + 1}`}>Próximas</Link> : null}
+      {page > 1 ? <Link data-ap-button="secondary" href={`${path}?pagina=${page - 1}`}>Anteriores</Link> : <span />}
+      {suggestions.hasNext ? <Link data-ap-button="secondary" href={`${path}?pagina=${page + 1}`}>Próximas</Link> : null}
     </nav> : null}
   </div>;
 }

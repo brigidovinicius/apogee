@@ -26,7 +26,7 @@ function contrast(a, b) {
 
 for (const theme of ["light", "dark"]) {
   test("button fill and label contrast on " + theme + " surfaces", () => {
-    for (const state of ["primary-fill", "secondary-fill", "secondary-hover", "secondary-pressed", "destructive"]) {
+    for (const state of ["primary-fill", "secondary-fill", "secondary-hover", "secondary-pressed", "checkout-fill", "checkout-hover", "checkout-pressed", "destructive"]) {
       const fill = color(state, theme);
       const ink = state === "destructive" ? (theme === "light" ? "#fffdf7" : "#48131a") : color(state.split("-")[0] + "-ink", theme);
       assert.ok(contrast(fill, ink) >= 4.5, state + " label");
@@ -45,4 +45,8 @@ test("community cards and plan controls use the shared secondary fill", () => {
     }
   }
   assert.match(sheet("apogee"), /\[data-ap-button=secondary\][^{]*\{[^}]*background:\s*var\(--ap-secondary-fill\)/);
+});
+
+test("the member payment button follows its card theme, independent of the public annual plan", () => {
+  assert.doesNotMatch(sheet("identidade"), /subscription_annualCard__[^{}]*data-ap-button="checkout"/);
 });

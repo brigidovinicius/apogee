@@ -455,3 +455,23 @@
   .experienceSection { grid-auto-flow: row; padding-bottom: 9rem; }
   .experience + .experience { border-inline-start: 0; border-top: 1px solid var(--journal-rule); }
 }
+
+.page .benefitHeading .carouselControls button,
+.page .collectionHeading .carouselControls button {
+  color: var(--ap-secondary-ink);
+  background: var(--ap-secondary-fill);
+  border: 1px solid var(--ap-secondary-fill);
+}
+.benefitHeading .carouselControls { color-scheme: dark; }
+.page .carouselControls button:disabled { opacity: .85; border-style: dashed; }
+.page .carouselControls button:hover:enabled { color: var(--ap-primary-ink); background: var(--ap-primary-fill); }
+.benefitLink > svg {
+  background: #a9c9e9;
+  color: #0e2747;
+  width: 2rem;
+  height: 2rem;
+  padding: .35rem;
+  border-radius: 50%;
+}
+.benefitCopy { padding-bottom: 3.5rem; }
+.page .collectionHeading .entryAction { align-self: start; }

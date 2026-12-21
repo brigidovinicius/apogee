@@ -17,7 +17,7 @@ export default async function EditorialAccessPage({ searchParams }: { searchPara
   const message = status && Object.hasOwn(messages, status) ? messages[status] : null;
 
   return <div className={styles.content}>
-    <Link href={editorialPath}>Voltar à área editorial</Link>
+    <Link data-ap-button="secondary" href={editorialPath}>Voltar à área editorial</Link>
     <AdminPageHeader eyebrow="Área editorial" title="Acessos editoriais" description="Gerencie as permissões de edição e publicação em cada editoria." />
     {message ? <p role="status">{message}</p> : null}
     {!access.ready ? <AdminNotice title="Área em preparação" description="A base editorial ainda precisa ser instalada." /> : <>

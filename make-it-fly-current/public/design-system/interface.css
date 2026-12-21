@@ -416,3 +416,19 @@ html body [data-ap-interface] [data-ap-member-content] [data-ap-button="secondar
   background: var(--ap-primary-fill);
   color: var(--ap-primary-ink);
 }
+
+html [data-ap-interface] #integracoes-ia button[data-ap-button] {
+  color-scheme: dark;
+  color: var(--ap-secondary-ink);
+  background: var(--ap-secondary-fill);
+  padding: .65rem 1rem;
+}
+html [data-ap-interface] #integracoes-ia button[data-ap-button]:hover { background: var(--ap-secondary-hover); }
+html body [data-ap-interface] main summary[data-ap-button="secondary"] {
+  min-height: var(--ap-control-height);
+  padding: .7rem 1rem;
+  background: var(--ap-secondary-fill);
+  color: var(--ap-secondary-ink);
+  border-radius: var(--ap-control-radius);
+}
+html body [data-ap-interface] main summary[data-ap-button="secondary"]:hover { background: var(--ap-secondary-hover); }

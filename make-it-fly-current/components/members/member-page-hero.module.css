@@ -1,6 +1,7 @@
 .hero[data-member-hero] {
   position: relative;
   isolation: isolate;
+  color-scheme: dark;
   display: flex;
   align-items: center;
   min-block-size: clamp(10rem, 15.5vw, 14rem);

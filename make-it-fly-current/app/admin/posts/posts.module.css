@@ -87,3 +87,5 @@
 }
 
 .canvas { color-scheme: light; }
+.canvas :is(h2, h3, label, .field, p) { color: #0e2747; }
+.canvas :is(.help, small) { color: #465a70; }

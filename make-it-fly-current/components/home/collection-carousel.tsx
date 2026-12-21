@@ -74,7 +74,7 @@ export function CollectionCarousel({ children }: { children: ReactNode }) {
       <div className={styles.collectionShelf}>
         <div className={styles.collectionHeading}>
           <h2 id="home-collection-title">Vista-se como quem cria.</h2>
-          <Link className={styles.entryAction} href="/loja" prefetch={false}>Conhecer a coleção</Link>
+          <Link data-ap-button="primary" className={styles.entryAction} href="/loja" prefetch={false}>Conhecer a coleção</Link>
           <div className={styles.carouselControls} role="group" aria-label="Navegar pela coleção">
             <button type="button" aria-label="Peça anterior" aria-controls="home-collection-track"
               disabled={edges.start} onClick={() => step(-1)}><ArrowLeft size={18} aria-hidden="true" /></button>

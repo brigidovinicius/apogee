@@ -41,9 +41,9 @@ const html = (catalogue, publicCatalogue = false) => renderToStaticMarkup(React.
 
 test("public quick filters retain the selection and counts inside a native disclosure", () => {
   const markup = html(page("categoria=eventos&modalidade=Programa"), true);
-  const disclosure = markup.match(/<details[^>]*><summary>Categorias e tipos[\s\S]*?<\/details>/)?.[0];
+  const disclosure = markup.match(/<details[^>]*><summary data-ap-button="secondary">Categorias e tipos[\s\S]*?<\/details>/)?.[0];
   assert.ok(disclosure);
-  assert.match(disclosure, /<summary>Categorias e tipos · Eventos e comunidades · Programa<\/summary>/);
+  assert.match(disclosure, /<summary data-ap-button="secondary">Categorias e tipos · Eventos e comunidades · Programa<\/summary>/);
   assert.match(disclosure, /aria-pressed="true"[^>]*>Eventos e comunidades <span>\(2\)<\/span>/);
   assert.match(disclosure, /Empregos remotos para o Brasil/);
   assert.match(markup, /<\/details>.*aria-controls="opportunity-filter-panel"/s);

@@ -45,7 +45,7 @@ export function McpConnectionStrip({ className }: { className: string }) {
       <span id="integracoes-ia-titulo">Use ferramentas da Apogee em Sua IA</span>
       <div>
         {clients.map(client => (
-          <button type="button" key={client} onClick={() => copyPrompt(client)}
+          <button data-ap-button="secondary" type="button" key={client} onClick={() => copyPrompt(client)}
             title={`Copiar o prompt para usar no ${client}`}>
             <Image src={`/design-system/icons/${client === "Codex" ? "chatgpt" : "claude"}.webp`}
               width={22} height={22} alt="" />

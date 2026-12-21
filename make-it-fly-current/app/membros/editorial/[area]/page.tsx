@@ -60,12 +60,12 @@ export default async function EditorialAreaPage({ params, searchParams }: {
   };
 
   return <div className={styles.content}>
-    <Link href={editorialPath}>Voltar à área editorial</Link>
+    <Link data-ap-button="secondary" href={editorialPath}>Voltar à área editorial</Link>
     <AdminPageHeader eyebrow="Área editorial" title={editorialLabels[area]} aside={canEdit ?
       <Link href={`${areaPath}/${suggestions ? "sugestoes/nova" : "novo"}`} data-ap-button="primary">
         {suggestions ? area === "radar" ? "Sugerir oportunidade" : "Sugerir pauta" : area === "radar" ? "Nova oportunidade" : "Novo artigo"}
       </Link> : null} />
-    {suggestions ? <p><Link href={`${areaPath}/sugestoes`}>Acompanhar sugestões</Link></p> : null}
+    {suggestions ? <p><Link data-ap-button="secondary" href={`${areaPath}/sugestoes`}>Acompanhar sugestões</Link></p> : null}
     <section className={editorStyles.list} aria-labelledby="private-drafts">
       <div className={editorStyles.listHeader}><h2 id="private-drafts">Revisões privadas</h2></div>
       {drafts.rows.length ? drafts.rows.map((draft) => <article className={editorStyles.listRow} key={draft.id}>
@@ -76,8 +76,8 @@ export default async function EditorialAreaPage({ params, searchParams }: {
       </article>) : <p className={editorStyles.empty}>Ainda não há revisões nesta página.</p>}
     </section>
     {page > 1 || drafts.hasNext ? <nav className={editorStyles.pagination} aria-label="Páginas de revisões">
-      {page > 1 ? <Link href={link(page - 1, catalogue)}>Anteriores</Link> : <span />}
-      {drafts.hasNext ? <Link href={link(page + 1, catalogue)}>Próximas</Link> : null}
+      {page > 1 ? <Link data-ap-button="secondary" href={link(page - 1, catalogue)}>Anteriores</Link> : <span />}
+      {drafts.hasNext ? <Link data-ap-button="secondary" href={link(page + 1, catalogue)}>Próximas</Link> : null}
     </nav> : null}
     <section className={editorStyles.list} aria-labelledby="catalogue-heading">
       <div className={editorStyles.listHeader}><h2 id="catalogue-heading">Conteúdo existente</h2></div>
@@ -89,12 +89,12 @@ export default async function EditorialAreaPage({ params, searchParams }: {
       {live.available && !live.items.length ? <p className={editorStyles.empty}>Nenhum conteúdo encontrado.</p> : null}
       {live.items.map((item) => <article className={editorStyles.listRow} key={item.id}>
         <div><h3>{item.title}</h3><p>{item.detail}</p></div>
-        {canEdit ? <Link href={`${areaPath}/novo?base=${encodeURIComponent(item.id)}`} aria-label={`Criar revisão de ${item.title}`}>Criar revisão</Link> : null}
+        {canEdit ? <Link data-ap-button="secondary" href={`${areaPath}/novo?base=${encodeURIComponent(item.id)}`} aria-label={`Criar revisão de ${item.title}`}>Criar revisão</Link> : null}
       </article>)}
     </section>
     {catalogue > 1 || live.hasNext ? <nav className={editorStyles.pagination} aria-label="Páginas do catálogo">
-      {catalogue > 1 ? <Link href={link(page, catalogue - 1)}>Anteriores</Link> : <span />}
-      {live.hasNext ? <Link href={link(page, catalogue + 1)}>Próximos</Link> : null}
+      {catalogue > 1 ? <Link data-ap-button="secondary" href={link(page, catalogue - 1)}>Anteriores</Link> : <span />}
+      {live.hasNext ? <Link data-ap-button="secondary" href={link(page, catalogue + 1)}>Próximos</Link> : null}
     </nav> : null}
   </div>;
 }

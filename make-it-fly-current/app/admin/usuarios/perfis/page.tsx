@@ -31,7 +31,7 @@ export default async function ProfilesPage() {
   const partial = t.members - t.empty - t.basic;
   return <div className={styles.page}>
     <header className={styles.head}><div><h1>Perfis e atividade</h1><p>Consulta de {dateTime(at)} · Brasília</p></div>
-      <form method="get"><button type="submit">Atualizar dados</button></form></header>
+      <form method="get"><button data-ap-button="primary" type="submit">Atualizar dados</button></form></header>
     <nav className={styles.tabs} aria-label="Usuários"><Link href="/admin/usuarios">Contas</Link>
       <Link href="/admin/usuarios/perfis" aria-current="page">Perfis e atividade</Link></nav>
     <section className={styles.lead}>

@@ -43,7 +43,7 @@ export function McpSetup({ resource }: { resource: string }) {
       <li>Em <strong>OAuth client</strong>, escolha <strong>Register automatically</strong>. Adicione o conector, entre na sua conta Apogee e confira as permissões. Depois, ative a Apogee nos conectores da conversa.</li>
     </ol>
     <p className={styles.hint}>Em espaços de equipe, o administrador pode precisar adicionar o conector primeiro. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp" target="_blank" rel="noopener noreferrer">Ver instruções do Claude</a>.</p>
-    <details className={styles.more}><summary>Já conectou a versão anterior?</summary>
+    <details className={styles.more}><summary data-ap-button="secondary">Já conectou a versão anterior?</summary>
       <p>Conexões antigas continuam com as permissões que você já autorizou. Para organizar calendário e coleções, autorize as permissões adicionais quando solicitado. Se o aplicativo não permitir ampliar o acesso, remova a conexão antiga no aplicativo e crie uma nova.</p>
     </details>
   </section>;

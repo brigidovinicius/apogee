@@ -26,7 +26,7 @@ export function BenefitFilters({ action, label = "Buscar oferta", placeholder, q
       <button data-ap-button="primary" type="submit">Buscar</button>
     </div>
     <details className={styles.catalogueFilterDetails}>
-      <summary>Categoria e público{selected ? ` (${selected})` : ""}</summary>
+      <summary data-ap-button="secondary">Categoria e público{selected ? ` (${selected})` : ""}</summary>
       <div>
         <label>Categoria<select name="categoria" defaultValue={category}>
           <option value="">Todas as categorias</option>

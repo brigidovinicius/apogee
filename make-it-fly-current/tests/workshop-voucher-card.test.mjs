@@ -38,7 +38,7 @@ test("the voucher card follows the benefit card layout with the OpenAI mark", t 
   assert.ok(html.includes('src="/brand/benefits/openai.png"'));
   assert.ok(html.includes("<p>OpenAI</p>"));
   assert.ok(html.includes("Evento · Codex Community Workshop"));
-  assert.ok(html.includes("<summary>Voucher OpenAI do workshop</summary>"));
+  assert.ok(html.includes('<summary data-ap-button="secondary">Voucher OpenAI do workshop</summary>'));
   assert.ok(html.includes("<strong>Quem pode resgatar</strong>"));
   assert.ok(html.includes(`<a href="${VOUCHER_PATH}" class="offerLink">Acessar meu voucher</a>`));
   assert.equal(html.split(`href="${VOUCHER_PATH}"`).length - 1, 1);

@@ -168,7 +168,7 @@ export default async function EditorialDraftPage({ params, searchParams }: {
     ? publicationMessages[query.publicacao] : null;
 
   return <div className={styles.content}>
-    <Link href={areaPath}>Voltar à editoria</Link>
+    <Link data-ap-button="secondary" href={areaPath}>Voltar à editoria</Link>
     <AdminPageHeader eyebrow="Área editorial" title={title} description={saved ? `Versão ${saved.revision}` : undefined} />
     {query.salvo === "1" && saved ? <p role="status">Revisão salva.</p> : null}
     {publication === "applied" ? <p role="status">{area === "blog" ? "Esta versão foi publicada." : "Esta versão foi aplicada ao catálogo."}</p> : null}

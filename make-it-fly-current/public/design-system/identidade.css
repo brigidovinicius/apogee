@@ -98,8 +98,7 @@ html [data-ap-identity="community"] :is(#community-title, #inside-title, #plans-
   --ap-on-navy: var(--ap-identity-paper);
 }
 
-[data-ap-identity="community"] #plano-anual [data-ap-button="checkout"],
-[data-ap-identity="members"] [class*="subscription_annualCard__"] [data-ap-button="checkout"] {
+[data-ap-identity="community"] #plano-anual [data-ap-button="checkout"] {
   --ap-checkout-fill: var(--ap-identity-cream);
   --ap-checkout-hover: var(--ap-identity-paper);
   --ap-checkout-pressed: var(--ap-identity-sand);
@@ -125,6 +124,7 @@ html :is([data-ap-identity="radar"], [data-ap-identity="members"]) #navegacao-me
 html [data-ap-identity="radar"] [data-member-hero="radar"],
 html [data-ap-identity="members"] [data-member-hero] {
   --ap-on-navy: var(--ap-identity-cream);
+  background-color: var(--ap-identity-ink);
   background-image:
     radial-gradient(rgb(185 211 238 / .15) .55px, transparent .6px),
     linear-gradient(110deg, var(--ap-identity-ink) 15%, var(--ap-identity-cobalt));

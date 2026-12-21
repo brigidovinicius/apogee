@@ -5,7 +5,8 @@
   --line: rgb(7 24 45 / 19%);
   --header: clamp(5rem, 7.2vw, 6.5rem);
   position: relative;
-  background: #f7f9fc;
+  background: #f8f3e7;
+  color-scheme: light;
   color: var(--apogee-navy);
 }
 
@@ -209,8 +210,11 @@
   line-height: 1.35;
 }
 .accordion summary::-webkit-details-marker { display: none; }
-.accordion summary:hover { color: #41648b; }
-.accordion summary span { font: .9375rem var(--font-dm-mono), monospace; color: #426287; }
+.accordion details { padding-block: .4rem; }
+.accordion summary { color: #fffdf7; background: #46648c; padding: 1rem; border-radius: .8125rem; }
+.accordion summary:hover { background: #324f78; }
+.accordion [open] summary { margin-bottom: 1.25rem; background: #1a3574; }
+.accordion summary span { font: .9375rem var(--font-dm-mono), monospace; color: inherit; }
 .accordion summary svg { flex-shrink: 0; margin-left: auto; transition: transform .2s; }
 .accordion [open] summary svg { transform: rotate(45deg); }
 .accordion :is(p, ul) { margin: -.25rem 1.75rem 1.5rem 0; }
