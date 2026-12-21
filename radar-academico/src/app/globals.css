@@ -57,6 +57,10 @@ button { cursor: pointer; }
   --color-slate-600: #465a70;
   --color-slate-500: #50617a;
   --color-slate-50: #f8f3e7;
+  --color-slate-100: #eee5d0;
+  --color-amber-50: #fff5db;
+  --color-amber-900: #603b13;
+  --color-amber-950: #462800;
   --color-white: #fffdf7;
 }
 :where(main, nav) :is(a, input, textarea, select, button) { scroll-margin-block: 1rem; }
@@ -74,8 +78,8 @@ main button, main a[data-action], nav a {
   padding: .6rem .9rem;
   border: 1px solid #63748a;
   border-radius: .75rem;
-  background: var(--apogee-white);
-  color: var(--apogee-navy);
+  background: #46648c;
+  color: var(--apogee-white);
   font-weight: 600;
   line-height: 1.35;
   text-decoration: none;
@@ -87,8 +91,8 @@ main :is(button, a)[data-action="primary"] {
   border-color: #1a3574;
   color: var(--apogee-white);
 }
-main button:disabled { cursor: not-allowed; opacity: .65; }
-main :is(button:enabled, a[data-action]):hover, nav a:hover { background: #eee5d0; }
+main button:disabled { cursor: not-allowed; opacity: 1; background: #50617a; border-style: dashed; }
+main :is(button:enabled, a[data-action]):hover, nav a:hover { background: #324f78; }
 main :is(button:enabled, a)[data-action="primary"]:hover { background: var(--apogee-navy); }
 :focus-visible { outline-width: 3px; }
 main :is(h1,h2,p,td,a) { overflow-wrap: anywhere; }
