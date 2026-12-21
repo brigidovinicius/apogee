@@ -66,7 +66,11 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.doesNotMatch(hero, /Criar conta gratuita|Ver plano anual/);
   assert.match(hero, /Uma comunidade para aprender, criar e conviver com quem constrói com IA<\/h1>/);
   assert.doesNotMatch(hero, /Sem cartão|10 consultas|Na Apogee, você conhece gente|primeiro deploy|primeiro prompt/i);
-  assert.equal((hero.match(/data-ap-button=/g) ?? []).length, 1);
+  // Carousel arrows share the button system without competing with the sales action.
+  const arrows = hero.match(/<button\b[^>]*data-ap-button="secondary"[^>]*data-ap-icon-only=""[^>]*aria-controls="community-photos"[^>]*>/g) ?? [];
+  assert.equal(arrows.length, 2);
+  assert.equal((hero.match(/data-ap-button=/g) ?? []).length - arrows.length, 1);
+  assert.equal((hero.match(/data-ap-button="primary"/g) ?? []).length, 1);
   const photos = [...hero.matchAll(/src="(\/media\/community\/workshop-[a-z]+\.webp)"/g)].map(match => match[1]);
   assert.equal(new Set(photos).size, 5);
   assert.doesNotMatch(hero, /\/rosa\//);

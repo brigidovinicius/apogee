@@ -63,7 +63,7 @@ export function DeliverableEditor({ kind, values = {}, choices = [] }: { kind: D
       <label htmlFor={`${id}-order`}>{kind === "benefit" ? "Prioridade no catálogo (menor número aparece primeiro)" : "Ordem"}<input id={`${id}-order`} name="sortOrder" type="number" min={0} max={10000} step={1} value={data.sortOrder ?? "0"} onChange={e => setField("sortOrder", e.target.value)} required /></label>
       <label htmlFor={`${id}-status`}>Estado editorial<select id={`${id}-status`} name="status" value={data.status ?? "draft"} onChange={e => setField("status", e.target.value)}><option value="draft">Rascunho</option>{kind !== "benefit" ? <option value="preparing">Em preparação</option> : null}<option value="published">Publicado</option><option value="archived">Arquivado</option></select></label>
       <p>{kind === "benefit" ? "Publicar exige comprovação, vigência, condições e resgate. Nenhum acordo é criado por este formulário." : "Use o estado editorial para organizar o conteúdo na administração."}</p>
-      <button disabled={pending || Boolean(parent && !choices.length)} type="submit">{pending ? "Salvando…" : "Salvar conteúdo"}</button>
+      <button data-ap-button="primary" disabled={pending || Boolean(parent && !choices.length)} type="submit">{pending ? "Salvando…" : "Salvar conteúdo"}</button>
     </fieldset>
     {state.message ? <p role={state.ok ? "status" : "alert"}>{state.message}</p> : null}
   </form>;

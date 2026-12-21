@@ -57,7 +57,7 @@ export function CommunitySalesPage({
             <div className={`${styles.wrap} ${styles.heroLayout}`}>
               <div className={styles.heroCopy}>
                 <h1 id="community-title">Uma comunidade para aprender, criar e conviver com quem constrói com IA</h1>
-                <div className={styles.heroActions}>
+                <div className={styles.heroActions} data-ap-size="large">
                   {subscribed ? (
                     <Link data-ap-button="primary" href="/membros" prefetch={false}>
                       Acessar meus recursos <ArrowUpRight size={17} aria-hidden="true" />

@@ -104,7 +104,7 @@ function SceneSurface({ progress, mode }: { progress: ScrollProgress; mode: "sta
       onError={() => setFailed(true)} />}
     {mode === "desktop" && requested && <Image className={styles["earth-detail"]}
       src={`${MEDIA}/earth-desktop-detail.webp`} alt="" fill sizes="100vw" unoptimized aria-hidden="true" />}
-    {mode !== "static" && blocked && !failed && <button type="button" className={styles["earth-enable-motion"]}
+    {mode !== "static" && blocked && !failed && <button data-ap-button="secondary" type="button" className={styles["earth-enable-motion"]}
       onClick={() => activate.current?.()}>Ativar movimento da Terra</button>}
   </div>;
 }

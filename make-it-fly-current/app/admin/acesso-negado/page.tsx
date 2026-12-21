@@ -15,8 +15,8 @@ export default async function AdminAccessDeniedPage() {
         <h1>Esta área exige papel administrativo.</h1>
         <p>Sua sessão de membro continua ativa.</p>
         <div className={styles.stateActions}>
-          <Link className={styles.button} href="/membros">Voltar para membros</Link>
-          <Link className={styles.secondaryButton} href="/">Ir ao início</Link>
+          <Link data-ap-button="primary" className={styles.button} href="/membros">Voltar para membros</Link>
+          <Link data-ap-button="secondary" className={styles.secondaryButton} href="/">Ir ao início</Link>
         </div>
       </div>
     </section>

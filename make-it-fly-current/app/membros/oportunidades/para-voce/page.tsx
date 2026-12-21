@@ -56,7 +56,7 @@ export default async function RadarForYouPage() {
         : <Recommendations saveState={saveState} items={matches.map(({ opportunity, reason, checkRequirements }) => ({
           id: opportunity.id,
           title: opportunity.title,
-          card: <OpportunityCard opportunity={opportunityCardData(opportunity)} inMembers
+          card: <OpportunityCard opportunity={opportunityCardData(opportunity)}
             detailHref={opportunityDetailPath(opportunity.id, fromRecommendations)}
             recommendation={<p className={personal.reason}>{reason}{checkRequirements ? " Confira os requisitos na ficha." : ""}</p>} />,
         }))} />}

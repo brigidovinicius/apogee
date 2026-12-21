@@ -13,7 +13,7 @@ export function FunnelHeader({ page }: { page: "community" | "recording" }) {
       <Link href={page === "community" ? "#comunidade" : "/comunidade"} prefetch={false}>A comunidade</Link>
       {page === "recording" && <Link href="#como-funciona">O que aprender</Link>}
       <Link href={page === "community" ? "#planos" : "#duvidas"}>{page === "community" ? "Planos" : "Dúvidas"}</Link>
-    </nav><Link className={styles.previewBadge} href="/">Conheça a Apogee</Link>
+    </nav><Link data-ap-button="secondary" className={styles.previewBadge} href="/">Conheça a Apogee</Link>
   </header>;
 }
 

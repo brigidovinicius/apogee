@@ -19,12 +19,12 @@ export function DiscoveryFields({ initial }: { initial?: Discovery }) {
         <label className={styles.field}><span>Fim, se houver</span><input value={stage.end??""} onChange={e=>updateStage(ei,si,{end:e.target.value||undefined})}/></label>
         <label className={styles.field}><span>Fonte oficial desta etapa</span><input required type="url" value={stage.sourceUrl??""} onChange={e=>updateStage(ei,si,{sourceUrl:e.target.value})}/></label>
         <label className={styles.field}><span>Fonte conferida em (UTC)</span><input required type="datetime-local" value={stage.checkedAt.slice(0,16)} onChange={e=>updateStage(ei,si,{checkedAt:e.target.value+":00Z"})}/></label>
-        <button type="button" onClick={()=>setValue({...value,editions:value.editions.map((e,i)=>i===ei?{...e,stages:e.stages.filter((_,j)=>j!==si)}:e)})}>Remover etapa</button>
+        <button data-ap-button="secondary" type="button" onClick={()=>setValue({...value,editions:value.editions.map((e,i)=>i===ei?{...e,stages:e.stages.filter((_,j)=>j!==si)}:e)})}>Remover etapa</button>
       </fieldset>)}
-      {edition.stages.length<30 && <button type="button" onClick={()=>setValue({...value,editions:value.editions.map((e,i)=>i===ei?{...e,stages:[...e.stages,{id:crypto.randomUUID(),name:"",kind:"registration",start:"",sourceUrl:"",checkedAt:new Date().toISOString()}]}:e)})}>Adicionar etapa</button>}
-      <button type="button" onClick={()=>setValue({...value,editions:value.editions.filter((_,i)=>i!==ei)})}>Remover edição</button>
+      {edition.stages.length<30 && <button data-ap-button="secondary" type="button" onClick={()=>setValue({...value,editions:value.editions.map((e,i)=>i===ei?{...e,stages:[...e.stages,{id:crypto.randomUUID(),name:"",kind:"registration",start:"",sourceUrl:"",checkedAt:new Date().toISOString()}]}:e)})}>Adicionar etapa</button>}
+      <button data-ap-button="secondary" type="button" onClick={()=>setValue({...value,editions:value.editions.filter((_,i)=>i!==ei)})}>Remover edição</button>
     </fieldset>)}
-    {value.editions.length<10 && <button type="button" onClick={()=>setValue({...value,editions:[...value.editions,{id:crypto.randomUUID(),name:"",stages:[]}]})}>Adicionar edição</button>}
+    {value.editions.length<10 && <button data-ap-button="secondary" type="button" onClick={()=>setValue({...value,editions:[...value.editions,{id:crypto.randomUUID(),name:"",stages:[]}]})}>Adicionar edição</button>}
     <p>Datas ausentes continuam sem preenchimento. O calendário usa as etapas confirmadas; a inscrição tem seu próprio prazo.</p>
   </fieldset>;
 }

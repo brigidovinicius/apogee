@@ -42,11 +42,6 @@
 
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block-start: 1rem; }
 .hero[data-member-hero] {
-  --ap-member-primary-fill: var(--ap-cream);
-  --ap-member-primary-text: var(--ap-navy);
-  --ap-member-primary-hover: #fffdf7;
-  --ap-member-primary-pressed: #eee5d0;
-  --ap-member-control-edge: var(--ap-brand-sky);
   --ap-focus: var(--ap-brand-sky);
   --ap-surface: var(--ap-navy);
 }

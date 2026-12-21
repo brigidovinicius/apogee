@@ -34,7 +34,6 @@
 .entryNote { margin: .65rem 0 0; color: var(--journal-muted); font-size: .875rem; }
 .heroPrimary, .heroSecondary { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 44px; padding: .75rem 1rem; border: 1px solid var(--journal-rule); border-radius: 999px; font-size: .8125rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .page main a.heroPrimary { color: #fff; background: var(--journal-ink); border-color: var(--journal-ink); }
-.heroPrimary:hover { background: #1e3653 !important; }
 .heroSecondary:hover { background: var(--journal-soft); }
 .page[data-creation-home] .integrationStrip {
   --ap-accent: #fff;
@@ -51,42 +50,10 @@
   text-align: center;
 }
 .integrationStrip > div { display: flex; flex-wrap: wrap; max-width: 100%; gap: .6rem; justify-content: center; }
-.page[data-creation-home] .integrationStrip button {
-  cursor: pointer;
-  font-family: inherit;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .5rem;
-  min-height: 44px;
-  padding: .45rem .85rem;
-  border: 1px solid #070e22;
-  border-radius: .52rem;
-  color: #fff;
-  background:
-    radial-gradient(ellipse at 0 110%, #c6d8ff 0, #6175b2 13%, transparent 39%),
-    radial-gradient(ellipse at 100% 0, #897ac3 0, #324b94 16%, transparent 49%),
-    linear-gradient(145deg, #2a3b6e, #0b1638 55%, #192b60);
-  box-shadow: inset 0 1px 1px #e0e8ff85, inset 0 -2px 2px #080c2590, 0 3px 12px #586db241;
-  font-size: .875rem;
-  font-weight: 650;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
 .integrationStrip button img { width: 22px; height: 22px; border-radius: .35rem; object-fit: contain; background: white; }
-@media (hover:hover) {
-  .integrationStrip button:hover { transform: translateY(-1px); box-shadow: inset 0 1px 1px #ebf1ffbf, 0 3px 17px #7c92d56b; }
-}
-.page .integrationStrip button:focus-visible { outline: 2px solid #c5e2ff; outline-offset: 3px; }
-.integrationStrip button:active { transform: translateY(1px); }
 @media (max-width: 560px) {
   .page[data-creation-home] .integrationStrip { flex-direction: column; padding: .55rem .5rem; }
   .integrationStrip > div { gap: .5rem; }
-  .page[data-creation-home] .integrationStrip button { padding-inline: .6rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .integrationStrip button:is(:hover, :active) { transform: none; }
 }
 .integrationStrip [role="status"] { width: 100%; }
 .integrationStrip [role="status"]:empty { position: absolute; }
@@ -225,7 +192,6 @@
 }
 .page .intro h1 { max-width: 18ch; font-size: clamp(3rem, 4.6vw, 4.5rem); line-height: 1.01; letter-spacing: -.04em; }
 .introActions > a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
-.introActions .heroSecondary { --ap-secondary-fill: var(--ap-identity-paper); }
 .featureBand { padding-block: clamp(1.75rem, 4vw, 4rem); }
 
 .projectLinks { display:flex; flex-wrap:wrap; gap:.25rem 2rem; margin-block-start:1.25rem; }

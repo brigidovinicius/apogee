@@ -323,7 +323,7 @@ export function MakeItFlyV2() {
                     <p key={paragrafo}>{paragrafo}</p>
                   ))}
                   <a
-                    className={styles.textLink}
+                    data-ap-button="secondary" className={styles.textLink}
                     href={AUTORA.instagram}
                     target="_blank"
                     rel="noreferrer"
@@ -370,7 +370,7 @@ export function MakeItFlyV2() {
                 <p>
                   Compartilhe suas fotos do Make It Fly com créditos ou anonimamente.
                 </p>
-                <Link className={styles.galleryPreviewLink} href="/galeria#enviar-fotos">
+                <Link data-ap-button="secondary" className={styles.galleryPreviewLink} href="/galeria#enviar-fotos">
                   Incluir fotos <ArrowDownRight aria-hidden strokeWidth={1.5} />
                 </Link>
               </Reveal>

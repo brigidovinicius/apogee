@@ -23,7 +23,7 @@ function brasiliaInput(date: Date | null): string {
 function Submit({ intent, children, tone = "secondary", disabled }: {
   intent: string; children: ReactNode; tone?: "primary" | "secondary" | "danger"; disabled: boolean;
 }) {
-  return <button className={styles[tone]} type="submit" name="intent" value={intent} disabled={disabled}>{children}</button>;
+  return <button data-ap-button={tone === "danger" ? "destructive" : tone} className={styles[tone]} type="submit" name="intent" value={intent} disabled={disabled}>{children}</button>;
 }
 
 export type PostEditorFields = Pick<BlogPostRow,

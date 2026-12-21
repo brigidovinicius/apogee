@@ -105,7 +105,7 @@
     background: var(--ap-surface);
     color: var(--ap-text);
     font: inherit;
-    border: 1px solid var(--ap-member-control-edge);
+    border: 1px solid var(--ap-control-edge);
     border-radius: var(--ap-control-radius);
   }
   .toolbar, .meta { row-gap: .2rem; }

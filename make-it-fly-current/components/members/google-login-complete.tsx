@@ -15,5 +15,5 @@ export function GoogleLoginComplete({ authenticated, attempt, error }: { authent
     }
     if (authenticated) window.close();
   }, [authenticated, attempt, error]);
-  return <button type="button" onClick={() => window.close()}>Fechar esta janela</button>;
+  return <button data-ap-button="secondary" type="button" onClick={() => window.close()}>Fechar esta janela</button>;
 }

@@ -14,9 +14,12 @@
 }
 .plane { position: absolute; left: 50%; top: 50%; width: max(105%, 590px); aspect-ratio: 3/2; transform: translate(-50%, -44.7%); pointer-events: none; }
 .plane > *, .plane img, .plane i, .light, .dusk { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.paper { opacity: .62; background: url("/media/creation/paper.webp") center / cover; }
-/* Reflection masks are only needed once the interactive lighting is running. */
-.journey[data-ready] .fissures { mask: url("/media/creation/fissures.webp") center / 100% 100%; }
+.paper { opacity: .62; background: url("../../../public/media/creation/paper.webp") center / cover; }
+/* Leave texture requests out of the reduced-motion and initial draw paths. */
+.fissures { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-texture] .fissures { display: block; mask: url("../../../public/media/creation/fissures.webp") center / 100% 100%; }
+}
 .fissures { opacity: calc(.38 * var(--release, 0) + .2 * var(--dusk)); }
 .fissures::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 44.7%, transparent 34%, #ebf3ff 53%, transparent 68%); transform-origin: 50% 44.7%; transform: scale(calc(.02 + var(--front, 0) * 2)); }
 .skin, .metal { opacity: var(--arms); will-change: transform; }
@@ -28,16 +31,41 @@
   .metal { transform: translateX(clamp(36px, 9vw, 118px)); }
 }
 .plane i { opacity: var(--light); mask-size: 100% 100%; mask-repeat: no-repeat; }
-.journey[data-ready] .skin i { mask-image: url("/media/creation/human.webp"); background: radial-gradient(ellipse 9% 3.3% at 46.4% 44.7%, #ffdda9, #ff965d88 48%, transparent); }
-.journey[data-ready] .metal i { mask-image: url("/media/creation/machine.webp"); background: radial-gradient(ellipse 4.5% 1% at 54.25% 44.1%, #fff, #c3e0ff91 55%, transparent), radial-gradient(ellipse 8% 3% at 55% 44.8%, #c9e4ff9c, transparent); }
+.journey[data-ready] .skin i { mask-image: var(--skin-mask); background: radial-gradient(ellipse 9% 3.3% at 46.4% 44.7%, #ffdda9, #ff965d88 48%, transparent); }
+.journey[data-ready] .metal i { mask-image: var(--metal-mask); background: radial-gradient(ellipse 4.5% 1% at 54.25% 44.1%, #fff, #c3e0ff91 55%, transparent), radial-gradient(ellipse 8% 3% at 55% 44.8%, #c9e4ff9c, transparent); }
 .stage[data-relief] .plane i { visibility: hidden; }
-.light, .dusk, .halo, .wave { pointer-events: none; }
+.light, .dusk { pointer-events: none; }
 .dusk { background: var(--journal-ink); opacity: var(--dusk); }
-.halo, .star, .wave { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.halo { width: clamp(100px, 17vw, 260px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff8d9 0, #dcefff88 15%, #9cc7ed30 34%, transparent 69%); opacity: calc(.42 + var(--light) * .56); transform: translate(-50%, -50%) scale(calc(1 + var(--release, 0) * .38)); }
-.wave { border: 1px solid #eef8ff; aspect-ratio: 1; width: clamp(140px, 35vw, 560px); border-radius: 50%; transform: translate(-50%,-50%) scale(calc(.12 + var(--wave, 0))); opacity: calc(var(--release, 0) * .65); }
-.star { display: grid; place-items: center; border: 0; border-radius: 50%; background: #1a3574; width: clamp(52px, 5vw, 74px); aspect-ratio: 1; padding: 0; cursor: pointer; touch-action: manipulation; }
-.star img { display: block; width: clamp(29px,3.7vw,55px); height: auto; filter: brightness(0) invert(1) drop-shadow(0 0 1px #182c3a) drop-shadow(0 0 7px #fff1cd); transform: scale(calc(1 + var(--light) * .08 + var(--release, 0) * .23)); }
+/* The mark is part of the illustration. Only its transparent touch target is a button. */
+.stage .star {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 5vw, 74px);
+  aspect-ratio: 1;
+  padding: 0;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage .star:focus-visible { outline: 3px solid #1a3574; outline-offset: 3px; }
+.star > span { display: block; width: clamp(29px, 3.7vw, 55px); line-height: 0; }
+.star svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 703 / 870;
+  filter: drop-shadow(0 0 1px #182c3a) drop-shadow(0 0 7px #fff1cd);
+  transform: scale(calc(1 + var(--light) * .08 + var(--release, 0) * .23));
+}
 .stage::after {
   content: "";
   position: absolute;

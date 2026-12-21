@@ -33,10 +33,10 @@ export function PostTools({ postId, body, category, isOpening }: PostToolsProps)
           )}
         </Field>
         <div className={styles.actions}>
-          <button className={styles.linkButton} type="button" onClick={() => setEditing(false)}>
+          <button data-ap-button="secondary" className={styles.linkButton} type="button" onClick={() => setEditing(false)}>
             Cancelar
           </button>
-          <button className={styles.primary} type="submit" disabled={editPending}>
+          <button data-ap-button="primary" className={styles.primary} type="submit" disabled={editPending}>
             {editPending ? "Salvando…" : "Salvar"}
           </button>
         </div>
@@ -46,7 +46,7 @@ export function PostTools({ postId, body, category, isOpening }: PostToolsProps)
 
   return (
     <div className={styles.postTools}>
-      <button className={styles.linkButton} type="button" onClick={() => setEditing(true)}>
+      <button data-ap-button="secondary" className={styles.linkButton} type="button" onClick={() => setEditing(true)}>
         Editar
       </button>
       {confirming ? (
@@ -56,12 +56,12 @@ export function PostTools({ postId, body, category, isOpening }: PostToolsProps)
           <button data-ap-button="destructive" type="submit" disabled={deletePending}>
             {isOpening ? "Confirmar: apagar tópico" : "Confirmar exclusão"}
           </button>{" "}
-          <button className={styles.linkButton} type="button" onClick={() => setConfirming(false)}>
+          <button data-ap-button="secondary" className={styles.linkButton} type="button" onClick={() => setConfirming(false)}>
             Não apagar
           </button>
         </form>
       ) : (
-        <button className={styles.danger} type="button" onClick={() => setConfirming(true)}>
+        <button data-ap-button="destructive" className={styles.danger} type="button" onClick={() => setConfirming(true)}>
           {isOpening ? "Apagar tópico" : "Apagar"}
         </button>
       )}

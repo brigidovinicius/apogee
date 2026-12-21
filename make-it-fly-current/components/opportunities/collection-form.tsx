@@ -1,6 +1,5 @@
 'use client';
 import { useActionState,type ReactNode } from 'react';
-import { usePathname } from "next/navigation";
 import { COLLECTION_COVERS,type CalendarCollection } from '@/lib/opportunities/collection-types';
 import { saveCollectionAction,type CollectionActionState } from '@/app/membros/colecoes/actions';
 import styles from './collections.module.css';
@@ -17,7 +16,6 @@ export function CollectionForm({collection}:{collection?:CalendarCollection}) {
  </form>;
 }
 export function CollectionMutationForm({action,children,label,primary=false}:{primary?:boolean;action:(state:CollectionActionState,form:FormData)=>Promise<CollectionActionState>;children:ReactNode;label:string}) {
- const inMembers=usePathname().startsWith("/membros/");
  const [state,formAction,pending]=useActionState(action,{});
- return <form action={formAction} className={styles.mutation}>{children}<button data-ap-button={primary ? "primary" : inMembers ? "secondary" : undefined} type="submit" disabled={pending}>{pending?'Aguarde…':label}</button>{state.error&&<p role="alert">{state.error}</p>}{state.success&&<p role="status">{state.success}</p>}</form>;
+ return <form action={formAction} className={styles.mutation}>{children}<button data-ap-button={primary ? "primary" : "secondary"} type="submit" disabled={pending}>{pending?'Aguarde…':label}</button>{state.error&&<p role="alert">{state.error}</p>}{state.success&&<p role="status">{state.success}</p>}</form>;
 }

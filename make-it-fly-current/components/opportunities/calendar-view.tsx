@@ -25,7 +25,7 @@ export function CalendarView({items,filters,path='/membros/meu-calendario',query
   return <>
     <nav className={styles.calendarToolbar} aria-label="Navegação do calendário">
       <div className={styles.viewSwitch}><Link href={href({visualizacao:'lista',dia:null})} aria-current={filters.view==='list'?'page':undefined}>Lista</Link><Link href={href({visualizacao:'mes',periodo:'mes',mes:month,dia:null})} aria-current={filters.view==='month'?'page':undefined}>Mês</Link></div>
-      <Link className={styles.action} href={href({periodo:filters.view==='month'?'mes':'hoje',mes:filters.view==='month'?today.slice(0,7):null,dia:filters.view==='month'?today:null})}>Hoje</Link>
+      <Link data-ap-button="secondary" className={styles.action} href={href({periodo:filters.view==='month'?'mes':'hoje',mes:filters.view==='month'?today.slice(0,7):null,dia:filters.view==='month'?today:null})}>Hoje</Link>
       {(filters.view==='month'||filters.month||filters.period==='mes')&&<div className={styles.monthNavigation}>
         {previous?<Link href={href({mes:previous,periodo:'mes',dia:null})} aria-label="Mês anterior">← Anterior</Link>:<span>← Anterior</span>}
         <span>{month.split('-').reverse().join('/')}</span>

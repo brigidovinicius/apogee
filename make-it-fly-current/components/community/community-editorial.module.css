@@ -57,13 +57,6 @@
   margin-block-start: 1.65rem;
 }
 
-.heroActions [data-ap-button],
-.page .planAction [data-ap-button] {
-  min-block-size: var(--ap-control-height-large);
-  padding-inline: 1.5rem;
-  font-size: 1rem;
-  font-weight: 650;
-}
 
 .page .heroActions [data-ap-button="primary"] {
   --ap-primary-fill: light-dark(var(--ap-identity-cobalt), var(--ap-identity-cream));
@@ -584,7 +577,6 @@
 .page main .plansSection[id] { scroll-margin-block-start: 0; }
 .page .plansSection { padding-block: clamp(1.25rem, 3vw, 2.5rem); }
 .page .planCard { scroll-margin-top: 6rem; }
-.page .plansSection .planAction [data-ap-button] { min-block-size: 3.25rem; padding-block: .7rem; }
 
 @media (min-width: 761px) and (max-height: 820px) {
   .page .plansSection { padding-block: 1.25rem; }
@@ -599,7 +591,6 @@
   .planCards .planCard { min-block-size: 0; padding: 1rem; gap: .5rem; }
   .planCard .price { font-size: clamp(1.55rem, 7.5vw, 2rem); }
   .planCard .terms { font-size: .9rem; line-height: 1.4; }
-  .page .plansSection .planAction [data-ap-button] { min-block-size: 3rem; }
   .planDetails > button[data-ap-button] {
     display: inline-flex;
     width: 100%;

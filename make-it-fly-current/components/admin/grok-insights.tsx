@@ -41,11 +41,11 @@ export function GrokInsights({ periods }: { periods: GrokReport }) {
       </div>
       <div className={styles.filters}>
         <div className={shared.metricTabs} role="group" aria-label="Dispositivo">
-          {(Object.keys(devices) as GrokDevice[]).map(key => <button key={key} type="button"
+          {(Object.keys(devices) as GrokDevice[]).map(key => <button data-ap-chip="" key={key} type="button"
             aria-pressed={key === device} onClick={() => setDevice(key)}>{devices[key]}</button>)}
         </div>
         <div className={shared.metricTabs} role="group" aria-label="Período da oferta">
-          {([7, 30] as const).map(n => <button key={n} type="button"
+          {([7, 30] as const).map(n => <button data-ap-chip="" key={n} type="button"
             aria-pressed={n === days} onClick={() => setDays(n)}>{n} dias</button>)}
         </div>
       </div>

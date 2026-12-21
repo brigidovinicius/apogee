@@ -21,7 +21,7 @@ export default function ParticipatePage() {
         <Link href="/makeitfly" aria-label="Apogee, voltar ao Make It Fly" className={styles.brand}>
           <Image src="/brand/apogee-logo-white.svg" alt="Apogee" width={1595} height={986} sizes="104px" priority />
         </Link>
-        <Link href="/makeitfly" className={styles.backLink}><span aria-hidden="true">←</span> Voltar ao evento</Link>
+        <Link href="/makeitfly" data-ap-button="secondary" className={styles.backLink}><span aria-hidden="true">←</span> Voltar ao evento</Link>
       </header>
       <main id="experiencia" className={styles.main} tabIndex={-1}>
         <section className={styles.intro} aria-labelledby="application-title">
@@ -43,7 +43,7 @@ export default function ParticipatePage() {
               <p>Formulário de aplicação</p>
               <h2 id="form-heading">Conte o que você quer colocar no mundo.</h2>
             </div>
-            <a data-behavior-action="application_open" href={`${GOOGLE_FORM_URL}?usp=header`} target="_blank" rel="noreferrer">Abrir em nova aba <span aria-hidden="true"><ArrowUpRight aria-hidden="true" size="1em" style={{ display: "inline-block", verticalAlign: "middle" }} /></span></a>
+            <a data-ap-button="primary" data-behavior-action="application_open" href={`${GOOGLE_FORM_URL}?usp=header`} target="_blank" rel="noreferrer">Abrir em nova aba <span aria-hidden="true"><ArrowUpRight aria-hidden="true" size="1em" style={{ display: "inline-block", verticalAlign: "middle" }} /></span></a>
           </div>
           <iframe
             className={styles.formFrame}

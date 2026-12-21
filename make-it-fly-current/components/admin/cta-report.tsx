@@ -24,7 +24,7 @@ export function CtaReport({ report }: { report: ReturnType<typeof buildCtaReport
       <label>Dispositivo<select name="dispositivo" defaultValue={report.device}>
         <option value="all">Todos</option><option value="mobile">Celular</option><option value="desktop">Desktop</option>
       </select></label>
-      <button type="submit">Ver resultados</button>
+      <button data-ap-button="primary" type="submit">Ver resultados</button>
     </form>
     {!views ? <p className={styles.note} role="status">Sem leituras registradas com a nova medição nesta seleção.</p> : <>
       <h3 className={ui.title}>{surfaces[page].label}</h3>

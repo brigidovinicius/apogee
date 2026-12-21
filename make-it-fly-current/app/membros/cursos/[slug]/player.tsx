@@ -24,7 +24,7 @@ export function CoursePlayer({ lessons, base, admin, track = false }: { lessons:
     <nav className={styles.program} aria-label="Programa do curso">
       {lessons.map((item,i) => <div key={item.id}>
         {lessons[i-1]?.module !== item.module && <h3>Módulo {item.module}</h3>}
-        <button type="button" aria-current={lesson.id === item.id ? "step" : undefined} onClick={() => select(item.id)}>
+        <button data-ap-button="secondary" type="button" aria-current={lesson.id === item.id ? "step" : undefined} onClick={() => select(item.id)}>
           {item.position}. {item.title}{admin && !item.ready && " · Rascunho"}
         </button>
       </div>)}

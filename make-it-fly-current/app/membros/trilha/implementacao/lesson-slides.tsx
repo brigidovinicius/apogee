@@ -30,7 +30,7 @@ function Instruction({ item, label, number }: { item: SetupStep; label: string; 
     <p>{item.instruction}</p>
     {item.prompt && <blockquote>{item.prompt}</blockquote>}
     {(item.prompt || item.link) && <div className={styles.actions}>
-      {item.prompt && <button type="button" onClick={copy} aria-live="polite">
+      {item.prompt && <button data-ap-button="secondary" type="button" onClick={copy} aria-live="polite">
         <Copy size={17} aria-hidden="true" /> {message || "Copiar instruções"}
       </button>}
       {item.link && <a href={item.link.href} target="_blank" rel="noopener noreferrer">
@@ -160,7 +160,7 @@ export function SetupCourse({ program, index, view, memberId, initial, serverTim
     </div> : <div className={styles.stage} data-deck={!learning} data-expanded={expanded} ref={screen}>
       {learning && !expanded && <div className={styles.side}>
         <span>Grok Bot · Módulo {index + 1} de 3</span>
-        {steps.map((s, i) => <button key={i} type="button" aria-current={i === step ? "step" : undefined} onClick={() => move(i)}>
+        {steps.map((s, i) => <button data-ap-button="secondary" key={i} type="button" aria-current={i === step ? "step" : undefined} onClick={() => move(i)}>
           <span>{checks[i] ? <Check size={18} aria-label="Concluído" /> : two(index * 3 + i + 1)}</span>
           <span>{s.title}</span>
         </button>)}
@@ -175,13 +175,13 @@ export function SetupCourse({ program, index, view, memberId, initial, serverTim
           </label>}
         </div>
         <div className={styles.controls}>
-          <button type="button" onClick={fullscreen} aria-label={expanded ? "Sair da tela cheia" : "Tela cheia"}><Maximize size={19} /></button>
-          <button type="button" aria-label="Passo anterior" disabled={step === 0} onClick={() => move(step - 1)}><ArrowLeft size={20} /></button>
+          <button data-ap-button="secondary" data-ap-icon-only="" type="button" onClick={fullscreen} aria-label={expanded ? "Sair da tela cheia" : "Tela cheia"}><Maximize size={19} /></button>
+          <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Passo anterior" disabled={step === 0} onClick={() => move(step - 1)}><ArrowLeft size={20} /></button>
           <select aria-label="Escolher passo" value={step} onChange={e => move(Number(e.target.value))}>
             {steps.map((s,i) => <option value={i} key={i}>{two(learning ? index * 3 + i + 1 : i + 1)} · {s.title}</option>)}
           </select>
           {step < steps.length - 1 ?
-            <button type="button" className={styles.forward} onClick={() => move(step + 1)} aria-label="Próximo passo"><span>Avançar</span><ArrowRight size={20} /></button> :
+            <button data-ap-button="primary" type="button" className={styles.forward} onClick={() => move(step + 1)} aria-label="Próximo passo"><span>Avançar</span><ArrowRight size={20} /></button> :
             <a data-ap-button="primary" className={styles.forward} href={learning && index < 2 ? lessonUrl(index + 1) : learning ? readingUrl : chapter}>
               {learning ? index < 2 ? "Próximo módulo" : "Revisar setup" : "Voltar ao curso"} <ArrowRight size={18} />
             </a>}

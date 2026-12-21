@@ -52,9 +52,9 @@ export function BenefitsCarousel({ children }: { children: ReactNode }) {
       <div className={styles.benefitHeading}>
         <h2 id="home-community-title">Benefícios de ser membro</h2>
         <div className={styles.carouselControls} role="group" aria-label="Navegar pelos benefícios">
-          <button type="button" aria-label="Benefício anterior" aria-controls="home-benefits-track"
+          <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Benefício anterior" aria-controls="home-benefits-track"
             disabled={edges.start} onClick={() => step(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
-          <button type="button" aria-label="Próximo benefício" aria-controls="home-benefits-track"
+          <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Próximo benefício" aria-controls="home-benefits-track"
             disabled={edges.end} onClick={() => step(1)}><ArrowRight size={20} aria-hidden="true" /></button>
         </div>
       </div>
@@ -76,9 +76,9 @@ export function CollectionCarousel({ children }: { children: ReactNode }) {
           <h2 id="home-collection-title">Vista-se como quem cria.</h2>
           <Link data-ap-button="primary" className={styles.entryAction} href="/loja" prefetch={false}>Conhecer a coleção</Link>
           <div className={styles.carouselControls} role="group" aria-label="Navegar pela coleção">
-            <button type="button" aria-label="Peça anterior" aria-controls="home-collection-track"
+            <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Peça anterior" aria-controls="home-collection-track"
               disabled={edges.start} onClick={() => step(-1)}><ArrowLeft size={18} aria-hidden="true" /></button>
-            <button type="button" aria-label="Próxima peça" aria-controls="home-collection-track"
+            <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Próxima peça" aria-controls="home-collection-track"
               disabled={edges.end} onClick={() => step(1)}><ArrowRight size={18} aria-hidden="true" /></button>
           </div>
         </div>

@@ -8,8 +8,8 @@ import styles from "./apogee-design-system.module.css";
 // Keep the styles and their theme on the routes that render the Apogee interface.
 type Identity = "home" | "community" | "radar" | "members";
 
-export function ApogeeInterface({ children, editorial = false, area, identity }: { children: ReactNode; editorial?: boolean; area?: string; identity?: Identity }) {
-  return <div className={editorial ? styles.interface : styles.scope} data-ap-interface="" data-ap-art={area} data-ap-identity={identity} data-ap-theme="sistema" data-apogee-design={editorial ? undefined : true}>
+export function ApogeeInterface({ children, editorial = false, area, identity, theme = "sistema" }: { children: ReactNode; editorial?: boolean; area?: string; identity?: Identity; theme?: "sistema" | "escuro" | "claro" }) {
+  return <div className={editorial ? styles.interface : styles.scope} data-ap-interface="" data-ap-art={area} data-ap-identity={identity} data-ap-theme={theme} data-apogee-design={editorial ? undefined : true}>
     <link id="ap-foundations" rel="stylesheet" href="/design-system/apogee.css" precedence="apogee" />
     <link id="ap-interface" rel="stylesheet" href="/design-system/interface.css" precedence="apogee" />
     {identity ? <link id="ap-identity" rel="stylesheet" href="/design-system/identidade.css" precedence="apogee-identity" /> : null}

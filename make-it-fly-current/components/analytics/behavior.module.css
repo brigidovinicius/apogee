@@ -34,6 +34,9 @@
 .panel summary, .panel button, .settings {
   cursor: pointer;
   min-height: var(--ap-control-height, 2.75rem);
+  min-width: var(--ap-control-height, 2.75rem);
+  font: var(--ap-control-font, 600 .875rem/1.35 var(--font-inter), sans-serif);
+  touch-action: manipulation;
 }
 .panel summary {
   display: flex;
@@ -42,6 +45,8 @@
   gap: .55rem;
   list-style: none;
 }
+.panel :is(button,summary):active { background: var(--ap-secondary-pressed, #223e68); }
+.settings:active { background: #89b0da; }
 .panel summary::-webkit-details-marker { display: none; }
 .panel summary::after {
   content: "";
@@ -53,15 +58,13 @@
 }
 .panel details[open] summary::after { transform: translateY(.1rem) rotate(225deg); }
 .panel p { margin: 0 0 .65rem; line-height: 1.55; }
-.panel div { display: flex; gap: .25rem; }
+.panel div { display: flex; gap: .5rem; }
 .panel button {
   padding: 0 .55rem;
   color: var(--ap-secondary-ink, #fffdf7);
   background: var(--ap-secondary-fill, #46648c);
   border: 1px solid var(--ap-control-edge, currentColor);
   border-radius: var(--ap-control-radius, .75rem);
-  font: inherit;
-  font-weight: 550;
 }
 .panel a {
   text-decoration: underline;
@@ -72,7 +75,7 @@
   text-decoration: underline;
   text-underline-offset: .22em;
 }
-.panel :focus-visible, .settings:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.panel :focus-visible, .settings:focus-visible { outline: 3px solid var(--ap-focus, Highlight); outline-offset: 3px; }
 
 .settings {
   align-self: center;
@@ -86,7 +89,7 @@
 }
 
 @media (max-width: 36rem) {
-  .panel { justify-content: space-between; column-gap: .25rem; }
+  .panel { justify-content: space-between; column-gap: .5rem; }
   .panel div { margin-left: auto; }
   .panel button { padding-inline: .35rem; }
 }
@@ -99,6 +102,6 @@
 }
 @media (max-width: 22rem) {
   .panel { padding-inline: .375rem; column-gap: .125rem; }
-  .panel summary { padding-inline: .25rem; gap: .25rem; }
+  .panel summary { padding-inline: .25rem; gap: .5rem; }
   .panel button { padding-inline: .25rem; }
 }

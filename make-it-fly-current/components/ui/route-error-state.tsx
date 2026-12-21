@@ -16,7 +16,7 @@ export function RouteErrorState({ retry, homeHref = "/" }: RouteErrorStateProps)
       role="alert"
       actions={
         <>
-          <button className={statePanelStyles.primary} type="button" onClick={retry}>
+          <button data-ap-button="primary" className={statePanelStyles.primary} type="button" onClick={retry}>
             Tentar novamente
           </button>
           <Link className={statePanelStyles.secondary} href={homeHref}>

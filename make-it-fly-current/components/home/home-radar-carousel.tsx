@@ -44,8 +44,8 @@ export function HomeRadarCarousel({ opportunities, capturedAt }: { opportunities
         }}>{label}</button>)}
       </nav>
       <div className={styles.carouselControls} aria-label="Navegar pelas oportunidades">
-        <button data-ap-button="secondary" type="button" aria-label="Oportunidades anteriores" aria-controls="home-radar-cards" disabled={edges.start || !visible.length} onClick={() => scrollCards(-1)}><ArrowLeft size={18} aria-hidden="true" /></button>
-        <button data-ap-button="secondary" type="button" aria-label="Próximas oportunidades" aria-controls="home-radar-cards" disabled={edges.end || !visible.length} onClick={() => scrollCards(1)}><ArrowRight size={18} aria-hidden="true" /></button>
+        <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Oportunidades anteriores" aria-controls="home-radar-cards" disabled={edges.start || !visible.length} onClick={() => scrollCards(-1)}><ArrowLeft size={18} aria-hidden="true" /></button>
+        <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Próximas oportunidades" aria-controls="home-radar-cards" disabled={edges.end || !visible.length} onClick={() => scrollCards(1)}><ArrowRight size={18} aria-hidden="true" /></button>
       </div>
     </div>
     <p className={styles.srOnly} role="status">{visible.length} oportunidades em destaque.</p>
@@ -56,13 +56,13 @@ export function HomeRadarCarousel({ opportunities, capturedAt }: { opportunities
           <h3>{interfaceText(item.title)}</h3>
           <p className={styles.opportunityOrg}>{interfaceText(item.organization)}</p>
           <OpportunityDates opportunity={item} className={styles.opportunityDates} />
-          <Link prefetch={false} className={styles.opportunityAction} href={publicOpportunityPath(item)} aria-label={`Ver resumo da oportunidade: ${item.title}`}>Ver resumo</Link>
+          <Link data-ap-button="secondary" prefetch={false} className={styles.opportunityAction} href={publicOpportunityPath(item)} aria-label={`Ver resumo da oportunidade: ${item.title}`}>Ver resumo</Link>
         </article>
       </li>)}
     </ul>
     {!visible.length && <div className={styles.catalogueMessage}>
       <p>Nenhuma oportunidade em destaque nesta categoria agora.</p>
-      <Link href="/oportunidades" prefetch={false}>Explorar o catálogo completo</Link>
+      <Link data-ap-button="secondary" href="/oportunidades" prefetch={false}>Explorar o catálogo completo</Link>
     </div>}
   </div>;
 }

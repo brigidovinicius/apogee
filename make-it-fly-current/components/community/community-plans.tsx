@@ -29,7 +29,7 @@ export function CommunityPlans({
             <li>Fórum após verificar a conta</li>
           </PlanFeatures>
           {!subscribed && (
-            <div className={styles.planAction} data-ap-card-actions="">
+            <div className={styles.planAction} data-ap-size="large" data-ap-card-actions="">
               <CommunityJoinButton preview={preview} signedIn={signedIn} next={next} />
             </div>
           )}
@@ -48,7 +48,7 @@ export function CommunityPlans({
             {resources.ferramentas && <li>Caixa de Ferramentas ilimitada</li>}
             <li>Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta</li>
           </PlanFeatures>
-          <div className={styles.planAction} data-ap-card-actions="">
+          <div className={styles.planAction} data-ap-size="large" data-ap-card-actions="">
             {!available && !preview && !subscribed && <p>A contratação anual está temporariamente indisponível.</p>}
             <CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} />
           </div>

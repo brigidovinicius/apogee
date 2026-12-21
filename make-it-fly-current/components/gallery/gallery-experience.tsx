@@ -315,7 +315,7 @@ export function GalleryExperience({ initialPage, initialOffset = 0, pageNumber =
                 <p aria-live="polite">
                   {message}
                 </p>
-                <button
+                <button data-ap-button="primary"
                   type="submit"
                   disabled={readyFiles.length === 0 || hasPreparingFiles || hasErrors || sending}
                 >

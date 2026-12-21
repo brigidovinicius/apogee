@@ -81,14 +81,14 @@ export function PublicOpportunitiesPreview({
 
           <h3>Nenhuma oportunidade com estes filtros.</h3>
           <p>Remova um filtro para voltar à prévia do Radar.</p>
-          <button type="button" onClick={() => { setKind("Todas"); setLevel("Todas"); }}>
+          <button data-ap-button="secondary" type="button" onClick={() => { setKind("Todas"); setLevel("Todas"); }}>
             Limpar filtros
           </button>
         </div>
       )}
 
       {hasActiveFilters ? (
-        <button className={styles.clearPreviewFilters} type="button" onClick={() => { setKind("Todas"); setLevel("Todas"); }}>
+        <button data-ap-button="secondary" className={styles.clearPreviewFilters} type="button" onClick={() => { setKind("Todas"); setLevel("Todas"); }}>
           Limpar todos os filtros da prévia
         </button>
       ) : null}

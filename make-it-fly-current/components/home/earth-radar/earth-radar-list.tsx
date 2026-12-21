@@ -21,12 +21,12 @@ export function EarthRadarList({ opportunities, capturedAt, classNames }: { oppo
         <form className={styles["search-bar"]} role="search" action="/oportunidades" method="get">
           <input name="busca" type="search" maxLength={100} list="home-radar-search-suggestions" placeholder="Evento, tema ou instituição" aria-label="Buscar evento, tema ou instituição" aria-describedby="home-radar-search-hint" />
           <OpportunitySearchSuggestions id="home-radar-search-suggestions" />
-          <button type="submit">Buscar no Radar</button>
+          <button data-ap-button="primary" type="submit">Buscar no Radar</button>
         </form>
         <p id="home-radar-search-hint" className={styles["demo-note"]}>Busque em todo o Radar. Abaixo, explore alguns destaques.</p>
       </div>
       <nav className={styles["quick-filters"]} aria-label="Categorias de oportunidades">
-        {homeRadarCategories.map(({ id, label }) => <button key={id} type="button" aria-pressed={category === id} className={`${styles["quick-filter"]} ${category === id ? styles.active : ""}`} onClick={() => setCategory(id)}>{label}</button>)}
+        {homeRadarCategories.map(({ id, label }) => <button data-ap-chip="" key={id} type="button" aria-pressed={category === id} className={`${styles["quick-filter"]} ${category === id ? styles.active : ""}`} onClick={() => setCategory(id)}>{label}</button>)}
       </nav>
       <p className={styles["result-count"]} role="status">{visible.length} {visible.length === 1 ? "oportunidade em destaque" : "oportunidades em destaque"}</p>
       <div className={styles["list-head"]} aria-hidden="true"><span>Oportunidade</span><span>Datas e local</span><span /></div>
@@ -47,7 +47,7 @@ export function EarthRadarList({ opportunities, capturedAt, classNames }: { oppo
       </div>
       {!visible.length && <div className={[styles["empty-state"], styles.visible].filter(Boolean).join(" ")}>
         <p>Nenhuma oportunidade em destaque nesta categoria agora. Explore o catálogo completo.</p>
-        <button className={styles["reset-filters"]} onClick={() => setCategory("all")}>Limpar filtros</button>
+        <button data-ap-button="secondary" className={styles["reset-filters"]} onClick={() => setCategory("all")}>Limpar filtros</button>
       </div>}
       <p className={styles["demo-note"]}>Consulte até 10 oportunidades por mês gratuitamente. O Radar completo está incluído na assinatura da comunidade.</p>
       <Link prefetch={false} className={styles["all-link"]} href="/oportunidades">Ver o Radar completo</Link>

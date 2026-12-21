@@ -23,6 +23,6 @@ export function AutomaticDetailOpening({ action, checkout = false }: Props) {
 
   return <form ref={form} action={action} method={typeof action === "string" ? "post" : undefined} data-radar-detail-opening>
     <p role="status">{checkout ? "Abrindo checkout…" : "Abrindo detalhes…"}</p>
-    <noscript><button type="submit">{checkout ? "Ir para pagamento" : "Ver detalhes"}</button></noscript>
+    <noscript><button data-ap-button="primary" type="submit">{checkout ? "Ir para pagamento" : "Ver detalhes"}</button></noscript>
   </form>;
 }

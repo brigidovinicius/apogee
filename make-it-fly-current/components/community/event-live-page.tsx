@@ -28,10 +28,10 @@ export function EventLivePage() {
           />
         </div>
         <div className={styles.liveActions}>
-          <a className={styles.primary} href={EVENT_LIVE_URL} target="_blank" rel="noopener noreferrer">
+          <a data-ap-button="primary" className={styles.primary} href={EVENT_LIVE_URL} target="_blank" rel="noopener noreferrer">
             <CirclePlay size={18} aria-hidden="true" />Assistir no YouTube<span className="sr-only"> (nova aba)</span>
           </a>
-          <Link className={styles.secondary} href="/comunidade" prefetch={false}>Conhecer a Comunidade Apogee</Link>
+          <Link data-ap-button="secondary" className={styles.secondary} href="/comunidade" prefetch={false}>Conhecer a Comunidade Apogee</Link>
         </div>
       </section>
     </main>

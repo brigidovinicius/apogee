@@ -81,10 +81,10 @@ export function CatalogueForm({ item, sources, draftAction }: {
       <label className={styles.field}><span>Requisitos, quando informados</span><textarea name="requirementsText" maxLength={6000} {...bind("requirementsText")} /></label>
       <label className={styles.field}><span>Apoio ou benefício, quando informado</span><textarea name="amountText" maxLength={2000} {...bind("amountText")} /></label>
       <label className={styles.field}><span>Trecho da fonte que confirma inscrições, prazo, início do evento e abrangência</span><textarea name="evidenceExcerpt" required maxLength={4000} {...bind("evidenceExcerpt")} /></label>
-      {state.error ? <p role="alert">{state.error}</p> : null}<button className={styles.button} disabled={saving || deleting || !sources.length || !selectedCategories.length}>{saving ? "Salvando…" : draftAction ? "Salvar revisão privada" : "Salvar no catálogo ao vivo"}</button>
+      {state.error ? <p role="alert">{state.error}</p> : null}<button data-ap-button="primary" className={styles.button} disabled={saving || deleting || !sources.length || !selectedCategories.length}>{saving ? "Salvando…" : draftAction ? "Salvar revisão privada" : "Salvar no catálogo ao vivo"}</button>
     </form>
     {item && !draftAction ? <form action={deleteAction} className={styles.catalogueForm}><input type="hidden" name="id" value={item.id} /><input type="hidden" name="version" value={item.version} />
       <label><input type="checkbox" name="confirmDelete" required /> Excluir esta oportunidade do catálogo público</label>
-      {deletion.error ? <p role="alert">{deletion.error}</p> : null}<button className={styles.secondaryButton} disabled={saving || deleting}>{deleting ? "Excluindo…" : "Excluir oportunidade"}</button></form> : null}
+      {deletion.error ? <p role="alert">{deletion.error}</p> : null}<button data-ap-button="secondary" className={styles.secondaryButton} disabled={saving || deleting}>{deleting ? "Excluindo…" : "Excluir oportunidade"}</button></form> : null}
   </section>;
 }

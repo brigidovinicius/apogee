@@ -12,7 +12,7 @@ export default function BlogError({ reset }: { reset: () => void }) {
     <main id="experiencia" tabIndex={-1} className={styles.main} style={{ paddingBlock: "4rem" }}>
       <div role="alert">
         <StatePanel eyebrow="Blog Apogee" title="Não foi possível carregar as publicações." description="Tente novamente em instantes."
-          actions={<><button className={statePanelStyles.primary} type="button" onClick={reset}>Tentar novamente</button><Link className={statePanelStyles.secondary} href="/">Voltar ao início</Link></>} />
+          actions={<><button data-ap-button="primary" className={statePanelStyles.primary} type="button" onClick={reset}>Tentar novamente</button><Link className={statePanelStyles.secondary} href="/">Voltar ao início</Link></>} />
       </div>
     </main>
     <SiteFooter />

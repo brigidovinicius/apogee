@@ -39,6 +39,7 @@ Cole as linhas aplicáveis no PR e registre a evidência ou o motivo de cada ite
 
 - [ ] Usei os tokens e componentes existentes e conferi seus usos em outras rotas. Preservei logotipo, URLs, SEO, permissões, consentimento e eventos de conversão.
 - [ ] Comparei o antes e o depois em desktop, tablet e mobile no navegador interno. Conferi reflow a 320 px, rótulos longos e temas claro e escuro.
+- [ ] Conferi o preenchimento de cada botão contra o fundo local, inclusive em cartões e ações secundárias. Medi pelo menos 3 para 1 entre botão e superfície e 4,5 para 1 entre texto e botão nos dois temas e nos estados interativos.
 - [ ] Percorri os fluxos com teclado. Conferi nomes acessíveis, hierarquia de títulos, contraste WCAG 2.2 AA, foco visível, ordem de foco e retorno de foco de diálogos.
 - [ ] Testei carregamento, estado vazio, erro e recuperação quando pertinentes. Verifiquei movimento reduzido e que os controles têm feedback de estado perceptível.
 - [ ] Validei navegação e conversão com dados de teste e registrei o que foi exercitado. Em mudanças de mídia, fontes ou carregamento, medi o impacto em performance quando havia ferramenta e condições de comparação.

@@ -73,7 +73,7 @@ export default async function AccountPage({params,searchParams}:{
         <div><h3>{r.title}</h3><p>{r.date ? day(r.date)+" · ":""}{r.confirmed ? "Presença confirmada pela organização" : "Declarada pelo membro"}</p></div>
         {admin.id!==id && <form action={verifyCheckin.bind(null,id,r.id,!r.confirmed)}>
           <label><input type="checkbox" name="reviewed" value="yes" required/> Conferi a lista da organização</label>
-          <button type="submit">{r.confirmed ? "Retirar confirmação":"Confirmar presença"}</button></form>}
+          <button data-ap-button="secondary" type="submit">{r.confirmed ? "Retirar confirmação":"Confirmar presença"}</button></form>}
       </article>)}</section>;
   } else if (tab==="fotos") {
     const data = await memberPhotos(id);

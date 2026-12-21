@@ -75,7 +75,7 @@ export function CommunityPhotos() {
         ))}
       </div>
       <div className={styles.photoControls}>
-        <button type="button" onClick={() => show(current - 1)} aria-controls="community-photos" aria-label="Foto anterior">
+        <button data-ap-button="secondary" data-ap-icon-only="" type="button" onClick={() => show(current - 1)} aria-controls="community-photos" aria-label="Foto anterior">
           <ArrowLeft size={19} aria-hidden="true" />
         </button>
         {photos.map((photo, index) => (
@@ -85,7 +85,7 @@ export function CommunityPhotos() {
             <Image src={photo.src} alt="" width={60} height={44} draggable={false} />
           </button>
         ))}
-        <button type="button" onClick={() => show(current + 1)} aria-controls="community-photos" aria-label="Próxima foto">
+        <button data-ap-button="secondary" data-ap-icon-only="" type="button" onClick={() => show(current + 1)} aria-controls="community-photos" aria-label="Próxima foto">
           <ArrowRight size={19} aria-hidden="true" />
         </button>
       </div>

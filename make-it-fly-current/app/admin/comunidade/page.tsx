@@ -23,8 +23,8 @@ export default async function CommunityContactsPage({ searchParams }: { searchPa
       <Link data-ap-button="primary" href="/admin">Voltar ao painel</Link>
     </div>}
     <nav className={styles.pagination} aria-label="Páginas dos contatos"><p>Página {page} de {pageCount}</p><div>
-      {page > 1 && <Link className={adminStyles.secondaryButton} href={`/admin/comunidade?pagina=${page - 1}`}>Anterior</Link>}
-      {page < pageCount && <Link className={adminStyles.secondaryButton} href={`/admin/comunidade?pagina=${page + 1}`}>Próxima</Link>}
+      {page > 1 && <Link data-ap-button="secondary" className={adminStyles.secondaryButton} href={`/admin/comunidade?pagina=${page - 1}`}>Anterior</Link>}
+      {page < pageCount && <Link data-ap-button="secondary" className={adminStyles.secondaryButton} href={`/admin/comunidade?pagina=${page + 1}`}>Próxima</Link>}
     </div></nav>
   </div>;
 }

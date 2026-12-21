@@ -52,16 +52,16 @@ export function MediaManager({ postId, initialMedia, coverId, onCover, onInsert 
     <label className={styles.field}>Imagem <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" /></label>
     <label className={styles.field}>Texto alternativo <input value={alt} onChange={(event) => setAlt(event.target.value)} minLength={3} maxLength={160} placeholder="Ex.: estudante lendo em uma biblioteca" /></label>
     <label className={styles.field}>Legenda opcional <input value={caption} onChange={(event) => setCaption(event.target.value)} maxLength={300} /></label>
-    <button className={styles.mediaButton} type="button" onClick={upload} disabled={busy}>Enviar imagem</button>
+    <button data-ap-button="secondary" className={styles.mediaButton} type="button" onClick={upload} disabled={busy}>Enviar imagem</button>
     {message ? <p className={styles.mediaMessage} role="status">{message}</p> : null}
     {media.length ? <ul className={styles.mediaList}>{media.map((item) => <li key={item.id}>
       {/* The image URL points to this site's authenticated/public image route. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={item.url} alt={item.alt} width={item.width} height={item.height} loading="lazy" />
       <div><strong>{item.alt}</strong>{item.caption ? <small>{item.caption}</small> : null}<span>
-        <button type="button" onClick={() => onCover(coverId === item.id ? "" : item.id)}>{coverId === item.id ? "Remover capa" : "Usar como capa"}</button>
-        <button type="button" onClick={() => onInsert(item.id)}>Inserir no texto</button>
-        <button type="button" onClick={() => remove(item)} disabled={busy || coverId === item.id} title={coverId === item.id ? "Remova da capa e salve antes de excluir" : undefined}>Excluir</button>
+        <button data-ap-button="secondary" type="button" onClick={() => onCover(coverId === item.id ? "" : item.id)}>{coverId === item.id ? "Remover capa" : "Usar como capa"}</button>
+        <button data-ap-button="secondary" type="button" onClick={() => onInsert(item.id)}>Inserir no texto</button>
+        <button data-ap-button="destructive" type="button" onClick={() => remove(item)} disabled={busy || coverId === item.id} title={coverId === item.id ? "Remova da capa e salve antes de excluir" : undefined}>Excluir</button>
       </span></div>
     </li>)}</ul> : <p className={styles.help}>Nenhuma imagem enviada para este artigo.</p>}
     <p className={styles.help}>Imagens de rascunhos só abrem para administradores. Após a publicação, as imagens do artigo ficam públicas.</p>

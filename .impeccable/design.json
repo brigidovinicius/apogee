@@ -29,15 +29,15 @@
       "refersTo": "button-primary",
       "description": "Preenchimento marinho com aresta e foco destacados, usado na ação principal de uma região.",
       "html": "<button type=\"button\" class=\"ds-primary\">Explorar o Radar</button>",
-      "css": ".ds-primary{min-height:var(--ap-control-height,2.75rem);padding:var(--ap-control-padding,.64rem 1.05rem);border:1px solid var(--ap-primary-edge,#1a3574);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-primary-fill,light-dark(#1a3574,#f8f3e7));color:var(--ap-primary-ink,light-dark(#fffdf7,#0e2747));box-shadow:var(--ap-primary-shadow,inset 0 1px 0 #ffffff36,0 3px 8px #09182d15);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-primary:hover{border-color:var(--ap-focus,#296497)}.ds-primary:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
+      "css": ".ds-primary{min-height:var(--ap-control-height,2.75rem);min-width:var(--ap-control-height,2.75rem);padding:var(--ap-control-padding,.625rem 1rem);border:1px solid var(--ap-primary-edge,#1a3574);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-primary-fill,light-dark(#1a3574,#f8f3e7));color:var(--ap-primary-ink,light-dark(#fffdf7,#0e2747));box-shadow:var(--ap-primary-shadow,inset 0 1px 0 #ffffff36,0 3px 8px #09182d15);font:var(--ap-control-font,600 .875rem/1.35 var(--ap-font,Inter,sans-serif));cursor:pointer}.ds-primary:hover{border-color:var(--ap-focus,#296497)}.ds-primary:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Ação secundária",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Superfície clara com borda e texto tonal em um destino alternativo.",
+      "description": "Azul médio sobre fundo claro ou azul-claro sobre fundo escuro, com rótulo contrastante.",
       "html": "<button type=\"button\" class=\"ds-secondary\">Ver recursos e eventos</button>",
-      "css": ".ds-secondary{min-height:var(--ap-control-height,2.75rem);padding:var(--ap-control-padding,.64rem 1.05rem);border:1px solid var(--ap-line,#ded5c3);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-secondary-fill,#46648c);color:var(--ap-secondary-ink,#fffdf7);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-secondary:hover{border-color:var(--ap-focus,#296497)}.ds-secondary:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
+      "css": ".ds-secondary{min-height:var(--ap-control-height,2.75rem);min-width:var(--ap-control-height,2.75rem);padding:var(--ap-control-padding,.625rem 1rem);border:1px solid var(--ap-line,#ded5c3);border-radius:var(--ap-control-radius,.8125rem);background:var(--ap-secondary-fill,#46648c);color:var(--ap-secondary-ink,#fffdf7);font:var(--ap-control-font,600 .875rem/1.35 var(--ap-font,Inter,sans-serif));cursor:pointer}.ds-secondary:hover{border-color:var(--ap-focus,#296497)}.ds-secondary:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Ação de checkout",
@@ -51,7 +51,7 @@
       "kind": "chip",
       "description": "Controle arredondado com estado pressionado exposto semanticamente.",
       "html": "<button type=\"button\" class=\"ds-chip\" aria-pressed=\"true\">Em destaque</button>",
-      "css": ".ds-chip{min-height:2.75rem;padding:var(--ap-control-padding,.64rem 1.05rem);border:1px solid var(--ap-line,#ded5c3);border-radius:100vmax;background:var(--ap-secondary-fill,#f8f3e7);color:var(--ap-text,#0e2747);font:550 .875rem/1.35 var(--ap-font,Inter,sans-serif);cursor:pointer}.ds-chip[aria-pressed=true]{border-color:var(--ap-primary-edge,#1a3574);background:var(--ap-primary-fill,light-dark(#1a3574,#f8f3e7));color:var(--ap-primary-ink,light-dark(#fffdf7,#0e2747))}.ds-chip:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
+      "css": ".ds-chip{min-height:var(--ap-control-height,2.75rem);min-width:var(--ap-control-height,2.75rem);padding:var(--ap-control-padding,.625rem 1rem);border:1px solid var(--ap-line,#ded5c3);border-radius:100vmax;background:var(--ap-secondary-fill,#46648c);color:var(--ap-secondary-ink,#fffdf7);font:var(--ap-control-font,600 .875rem/1.35 var(--ap-font,Inter,sans-serif));cursor:pointer}.ds-chip[aria-pressed=true]{border-color:var(--ap-primary-edge,#1a3574);background:var(--ap-primary-fill,light-dark(#1a3574,#f8f3e7));color:var(--ap-primary-ink,light-dark(#fffdf7,#0e2747))}.ds-chip:focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#296497);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Campo de busca",

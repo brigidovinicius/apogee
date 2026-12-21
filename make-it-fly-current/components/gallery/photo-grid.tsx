@@ -78,10 +78,10 @@ export function PhotoGrid({ photos, photoOffset = 0, loading, error, hasMore, lo
             {previousPageHref && <Link className={styles.loadMore} href={previousPageHref}>Página anterior</Link>}
             {nextPageHref && <Link className={styles.loadMore} href={nextPageHref}>Ver mais fotos</Link>}
           </nav>}
-          {hasMore && !error && !nextPageHref && !previousPageHref && <button className={styles.loadMore} type="button" disabled={busy} onClick={onLoadMore}>{loadingMore ? "Carregando…" : "Ver mais fotos"}</button>}
+          {hasMore && !error && !nextPageHref && !previousPageHref && <button data-ap-button="secondary" className={styles.loadMore} type="button" disabled={busy} onClick={onLoadMore}>{loadingMore ? "Carregando…" : "Ver mais fotos"}</button>}
           {error && <div className={styles.moreError}>
             <p role="status">{busy ? "Tentando atualizar a galeria…" : "Não foi possível atualizar a galeria. As fotos exibidas continuam disponíveis."}</p>
-            <button className={styles.loadMore} type="button" aria-disabled={busy || undefined} onClick={tryAgain}>{retryLabel}</button>
+            <button data-ap-button="secondary" className={styles.loadMore} type="button" aria-disabled={busy || undefined} onClick={tryAgain}>{retryLabel}</button>
           </div>}
         </>
       ) : (
@@ -91,7 +91,7 @@ export function PhotoGrid({ photos, photoOffset = 0, loading, error, hasMore, lo
             <strong role="status">{loading ? "Carregando as fotos…" : error ? "Não foi possível carregar as fotos agora." : "Ainda não há fotos na galeria."}</strong>
             {!loading && !error && <p>Compartilhe suas fotos com créditos ou anonimamente.</p>}
           </div>
-          {error ? <button type="button" aria-disabled={busy || undefined} onClick={tryAgain}>{retryLabel}</button> : !loading && (
+          {error ? <button data-ap-button="secondary" type="button" aria-disabled={busy || undefined} onClick={tryAgain}>{retryLabel}</button> : !loading && (
             previousPageHref ? <Link href={previousPageHref}>Página anterior</Link> : <a href="#enviar-fotos">
               Incluir minhas fotos <ArrowDownRight aria-hidden strokeWidth={1.5} />
             </a>

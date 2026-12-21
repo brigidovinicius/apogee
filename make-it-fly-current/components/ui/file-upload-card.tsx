@@ -161,6 +161,7 @@ export function FileUploadCard({ files, onFilesChange, onFileRemove }: FileUploa
                       {media.status === "erro" && <XCircle aria-label="Arquivo com erro" />}
                       <button
                         type="button"
+                        data-ap-button="secondary" data-ap-icon-only=""
                         onClick={() => onFileRemove(media.id)}
                         aria-label={`Remover ${media.file.name}`}
                       >

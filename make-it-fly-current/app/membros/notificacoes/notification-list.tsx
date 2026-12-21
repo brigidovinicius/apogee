@@ -97,7 +97,7 @@ export function NotificationList({ items, sessionKey }: { items: InboxItem[]; se
       <p role="status" tabIndex={-1} ref={status}>{feedback}</p>
       {unread > 0 && <form action={action} onSubmit={beforeSubmit}>
         <input type="hidden" name="sessionKey" value={sessionKey} />
-        <button type="submit" className={styles.action} name="intent" value="all" disabled={pending}>
+        <button data-ap-button="secondary" type="submit" className={styles.action} name="intent" value="all" disabled={pending}>
           <CheckCheck size={17} aria-hidden="true" /> Marcar todas como lidas
         </button>
       </form>}
@@ -123,9 +123,9 @@ export function NotificationList({ items, sessionKey }: { items: InboxItem[]; se
           <p>{item.reason}{item.checkRequirements && " Confira os requisitos na ficha."}</p>
           <form action={action} onSubmit={beforeSubmit} className={styles.actions} aria-labelledby={`item-${item.id}`}>
             <input type="hidden" name="id" value={item.id} />
-            {!item.read && <button className={styles.action} type="submit" name="intent" value="read"
+            {!item.read && <button data-ap-button="secondary" className={styles.action} type="submit" name="intent" value="read"
               aria-label={`Marcar como lida, ${item.title}`} disabled={pending}>Marcar como lida</button>}
-            <button className={styles.action} type="submit" name="intent" value="dismiss"
+            <button data-ap-button="secondary" className={styles.action} type="submit" name="intent" value="dismiss"
               aria-label={`Não tenho interesse em ${item.title}`} disabled={pending}>Não tenho interesse</button>
           </form>
         </li>)}

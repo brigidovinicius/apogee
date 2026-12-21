@@ -12,22 +12,6 @@
   --mist: light-dark(#eee5d0, #1d3b60);
   --subtle: light-dark(#465a70, #b9d3ee);
   --rule: light-dark(#ded5c3, #355179);
-  --ap-control-radius: .8125rem;
-  --ap-primary-fill: var(--ink);
-  --ap-primary-ink: var(--paper);
-  --ap-primary-edge: var(--ink);
-  --ap-member-control-edge: var(--ap-control-edge);
-  --ap-member-primary-fill: var(--ink);
-  --ap-member-primary-text: var(--paper);
-  --ap-member-primary-hover: light-dark(#292928, #ebebe9);
-  --ap-member-primary-pressed: light-dark(#343432, #dededb);
-  --ap-member-action-fill: transparent;
-  --ap-member-action-hover: var(--mist);
-  --ap-member-action-pressed: var(--rule);
-  --ap-primary-shadow: none;
-  --ap-on-navy: var(--paper);
-  --ap-secondary-fill: transparent;
-  --ap-edge: none;
   --ap-line: var(--rule);
   --ap-text: var(--ink);
   --ap-accent: var(--ink);
@@ -59,7 +43,6 @@
   flex-wrap: wrap;
 }
 .course .top { justify-content: space-between; gap: .45rem; font-size: .875rem; letter-spacing: -.015em; }
-.course [data-ap-button=primary] { --ap-member-control-edge: var(--ink); }
 .course :is(.top, .hero, .window) [data-ap-button]:hover { transform: translateY(-1px); }
 .course .top a { min-height: var(--ap-control-height); text-decoration: none; }
 .course .top a:not([data-ap-button]) { display: inline-flex; align-items: center; gap: .4rem; color: var(--subtle); }

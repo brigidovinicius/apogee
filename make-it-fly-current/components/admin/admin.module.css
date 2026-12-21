@@ -1103,6 +1103,7 @@
   --apogee-border-subtle: #667e9b;
 }
 .shell :is(.button, .secondaryButton, .textLink) {
+  align-self: center;
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -1156,11 +1157,13 @@
   border-radius: var(--ap-panel-radius);
 }
 .shell summary:not([data-ap-button]) {
+  min-block-size: var(--ap-control-height);
+  font: var(--ap-control-font);
+  touch-action: manipulation;
   color: #0e2747;
   background: #a9c9e9;
-  border-radius: .8125rem;
-  min-height: 44px;
-  padding: .7rem 1rem;
+  border-radius: var(--ap-control-radius);
+  padding: var(--ap-control-padding);
   cursor: pointer;
 }
 .shell summary:not([data-ap-button]):hover { background: #cde2f6; }

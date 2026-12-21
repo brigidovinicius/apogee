@@ -163,22 +163,7 @@
   transform-origin: left;
 }
 
-.topbarCta {
-  display: inline-flex;
-  align-items: center;
-  justify-self: end;
-  gap: 1.3rem;
-  min-height: 2.7rem;
-  padding: 0.7rem 0.9rem 0.7rem 1.05rem;
-  color: var(--ink) !important;
-  background: var(--paper);
-  font-size: 0.76rem;
-  font-weight: 650;
-  transition:
-    color 240ms ease,
-    background-color 240ms ease,
-    transform 240ms ease;
-}
+.topbarCta { justify-self: end; }
 
 .topbarActions {
   display: flex;
@@ -191,25 +176,7 @@
   display: none;
 }
 
-.topbarCta:hover {
-  color: var(--ink) !important;
-  background: var(--signal);
-  transform: translateY(-2px);
-}
-
-.topbarCta:active {
-  transform: translateY(0) scale(0.985);
-}
-
-.topbarOnLight .topbarCta {
-  color: var(--paper) !important;
-  background: var(--ink);
-}
-
-.topbarOnLight .topbarCta:hover {
-  color: var(--ink) !important;
-  background: var(--signal);
-}
+.topbarOnLight .topbarCta { color-scheme: light; }
 
 .moonPosition {
   position: fixed;
@@ -982,27 +949,7 @@
   line-height: 1.7;
 }
 
-.textLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.5rem;
-  margin-top: 1.8rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid currentColor;
-  font-family: var(--font-dm-mono), monospace;
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  transition:
-    gap 260ms ease,
-    color 260ms ease;
-}
-
-.textLink:hover {
-  gap: 2.2rem;
-  color: var(--signal-deep);
-}
+.textLink { color-scheme: light; margin-top: 1.8rem; }
 
 .ctaSection {
   min-height: 108dvh;
@@ -1066,32 +1013,7 @@
   line-height: 1.62;
 }
 
-.finalCta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  min-height: 4rem;
-  padding: 1.05rem 1.2rem 1.05rem 1.4rem;
-  color: var(--paper) !important;
-  background: var(--ink);
-  font-size: 0.83rem;
-  font-weight: 650;
-  transition:
-    color 260ms ease,
-    background-color 260ms ease,
-    transform 260ms ease;
-}
-
-.finalCta:hover {
-  color: var(--ink) !important;
-  background: var(--paper);
-  transform: translateY(-4px);
-}
-
-.finalCta:active {
-  transform: translateY(0) scale(0.985);
-}
+.finalCta { color-scheme: light; }
 
 .galleryPreview {
   position: relative;
@@ -1138,28 +1060,7 @@
   line-height: 1.65;
 }
 
-.galleryPreviewLink {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  min-width: min(100%, 18rem);
-  margin-top: 2.2rem;
-  padding: 1rem 1.1rem 1rem 1.3rem;
-  color: var(--ink) !important;
-  background: var(--paper);
-  font-size: 0.72rem;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: background-color 220ms ease, transform 220ms ease;
-}
-
-.galleryPreviewLink:hover {
-  color: var(--ink) !important;
-  background: var(--signal);
-  transform: translateY(-3px);
-}
+.galleryPreviewLink { margin-top: 2.2rem; }
 
 .galleryPreviewLink svg {
   width: 1.05rem;

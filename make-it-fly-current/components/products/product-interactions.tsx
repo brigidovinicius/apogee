@@ -22,7 +22,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
 
   return (
     <>
-      <button type="button" onClick={copyExample} onBlur={() => setStatus("ready")} aria-live="polite">
+      <button data-ap-button="secondary" type="button" onClick={copyExample} onBlur={() => setStatus("ready")} aria-live="polite">
         {status === "copied" ? <><Check size={16} aria-hidden="true" /> Copiado</> : <><Copy size={16} aria-hidden="true" /> {label}</>}
       </button>
       {status === "manual" && <small role="status">Selecione o texto e copie manualmente.</small>}
@@ -45,7 +45,7 @@ export function ProductSample({ sample, name }: { sample: NonNullable<Product["s
       <div>
         <div className={styles.dialogHeader}>
           <span>Prévia · {name}</span>
-          <button type="button" aria-label="Fechar prévia" onClick={() => dialog.current?.close()}><X size={22} /></button>
+          <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Fechar prévia" onClick={() => dialog.current?.close()}><X size={22} /></button>
         </div>
         <h2 id="sample-title">{sample.title}</h2>
         <div className={styles.step} aria-live="polite" aria-atomic="true">
@@ -57,11 +57,11 @@ export function ProductSample({ sample, name }: { sample: NonNullable<Product["s
           </div>
         </div>
         <div className={styles.controls}>
-          <button type="button" aria-label="Passo anterior" onClick={() => setIndex(index - 1)} disabled={!index}>
+          <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Passo anterior" onClick={() => setIndex(index - 1)} disabled={!index}>
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
           <span>{index + 1} de {sample.steps.length}</span>
-          <button type="button" onClick={() => last ? dialog.current?.close() : setIndex(index + 1)}>
+          <button data-ap-button="primary" type="button" onClick={() => last ? dialog.current?.close() : setIndex(index + 1)}>
             {last ? "Concluir" : "Próximo"} {!last && <ArrowRight size={18} aria-hidden="true" />}
           </button>
         </div>

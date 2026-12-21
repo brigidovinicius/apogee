@@ -77,7 +77,7 @@ function GoogleAuth({ next, errorMessage, requestSignUp = false }: GoogleAuthPro
         {pending ? "Conclua na janela do Google…" : requestSignUp ? "Criar conta com Google" : "Entrar com Google"}
       </button>
       {pending && <p className={styles.hint}>
-        A entrada foi aberta em outra janela. <button type="button" onClick={() => flow.current?.cancel()}>Cancelar entrada</button>
+        A entrada foi aberta em outra janela. <button data-ap-button="secondary" type="button" onClick={() => flow.current?.cancel()}>Cancelar entrada</button>
       </p>}
     </>
   );

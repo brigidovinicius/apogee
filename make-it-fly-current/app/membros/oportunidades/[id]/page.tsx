@@ -40,7 +40,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: {
       {result.quota ? <MonthlyQuota quota={result.quota} area="Radar" next={detailPath} /> : null}
       {result.opportunity ? <>
         <RadarAmplitude key={id} view="radar_detail_viewed" memberId={result.member.id} />
-        <OpportunityCard opportunity={result.opportunity} detailed inMembers />
+        <OpportunityCard opportunity={result.opportunity} detailed />
         <ActivityActions userId={result.member.id} item={result.opportunity} />
         {hasCalendar ? <form data-behavior-action={saved ? "remove_saved" : "save"} action={toggleSaved.bind(null,id,saved)}><button data-ap-button="secondary">{saved ? "Remover dos salvos" : "Salvar no meu calendário"}</button><Link href="/membros/meu-calendario"> Meu calendário</Link></form> : null}
         {result.opportunity.discovery?.editions.map(edition=><section key={edition.id}><h2 data-ap-heading="">{edition.name}</h2><ol>{edition.stages.map(stage=><li key={stage.id}><strong>{stage.name}</strong>: <time dateTime={stage.start}>{formatCalendarDate(stage.start)}</time>{stage.end ? <> a <time dateTime={stage.end}>{formatCalendarDate(stage.end)}</time></> : null} · <a data-behavior-action="official_link" href={stage.sourceUrl} target="_blank" rel="noopener noreferrer">Fonte oficial</a></li>)}</ol></section>)}

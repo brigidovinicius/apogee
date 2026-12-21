@@ -44,7 +44,7 @@ export function BehaviorInsightsPanel({ data }: { data: BehaviorInsights }) {
         <span className={styles.badge}>Hoje é parcial</span>
       </div>
       <div className={styles.metricTabs} role="group" aria-label="Métrica da evolução diária">
-        {BEHAVIOR_METRICS.map(item => <button key={item.key} type="button" aria-pressed={metric === item.key} onClick={() => setMetric(item.key)}>{item.label}</button>)}
+        {BEHAVIOR_METRICS.map(item => <button data-ap-chip="" key={item.key} type="button" aria-pressed={metric === item.key} onClick={() => setMetric(item.key)}>{item.label}</button>)}
       </div>
       <div className={styles.readout} aria-live="polite" aria-atomic="true">
         <div><span>{selectedMetric.label}</span><strong>{active.available ? number.format(active.counts[metric]) : "-"}</strong></div>

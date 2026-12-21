@@ -116,7 +116,7 @@ export function Simulation({ storageKey, configure, directory }: {
     <div className={styles.chat}>
       <div className={styles.toolbar}>
         <span>Simulação</span><strong><Avatar index={active} />{example.name}</strong>
-        <button type="button" onClick={() => save("0")} aria-label="Reiniciar simulação" title="Reiniciar simulação"><RotateCcw size={16} /></button>
+        <button data-ap-button="secondary" data-ap-icon-only="" type="button" onClick={() => save("0")} aria-label="Reiniciar simulação" title="Reiniciar simulação"><RotateCcw size={16} /></button>
       </div>
       <div aria-live="polite" aria-atomic="true" className={styles.messages}>
         <div key={active}>

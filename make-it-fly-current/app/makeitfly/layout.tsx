@@ -1,3 +1,4 @@
+import { ApogeeInterface } from "@/components/site/apogee-design-system";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
@@ -24,5 +25,5 @@ export const metadata: Metadata = {
 };
 
 export default function MakeItFlyLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return children;
+  return <ApogeeInterface editorial theme="escuro">{children}</ApogeeInterface>;
 }

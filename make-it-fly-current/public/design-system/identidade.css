@@ -163,26 +163,11 @@ html [data-ap-identity="radar"] [data-ap-radar-board] #opportunity-query {
   border-color: var(--ap-control-edge);
 }
 
-html body [data-ap-identity="radar"] [data-ap-radar-board] [data-ap-chip][aria-pressed="true"] {
-  --ap-member-action-text: var(--ap-primary-ink);
-  --ap-member-action-fill: var(--ap-primary-fill);
-  --ap-member-action-hover: var(--ap-member-primary-hover);
-  --ap-member-action-pressed: var(--ap-member-primary-pressed);
-}
-
 /* The members area uses the Radar palette on its existing surfaces and controls. */
 [data-ap-identity="members"] [data-ap-member-content] {
   --ap-muted: light-dark(#44566d, #bdcde0);
   --ap-accent: light-dark(var(--ap-identity-cobalt), var(--ap-brand-sky));
   --ap-card-fill: var(--ap-surface);
-}
-
-html body [data-ap-identity="members"] :is([data-ap-member-content], [data-account-menu]) {
-  --ap-member-control-edge: var(--ap-control-edge);
-  --ap-member-primary-fill: light-dark(var(--ap-identity-cobalt), var(--ap-identity-cream));
-  --ap-member-primary-hover: light-dark(#24498a, #d0e3f5);
-  --ap-member-primary-pressed: light-dark(var(--ap-identity-ink), #a3c3e5);
-  --ap-member-primary-text: light-dark(var(--ap-identity-paper), var(--ap-identity-ink));
 }
 
 html [data-ap-identity="members"] [data-ap-member-area] h1:not([data-member-hero] h1),
@@ -249,7 +234,7 @@ html [data-ap-identity="members"] :is([class*="resource-header_filters__"], [cla
 html [data-ap-identity="members"] :is([class*="resource-header_filters__"] :is(input, select), [class*="members_field__"] :is(input, textarea),
   [class*="protection_page__"] :is(input:not([type="checkbox"]), select), [data-ap-integration-guide] input) {
   background-color: var(--ap-surface);
-  border-color: var(--ap-member-control-edge);
+  border-color: var(--ap-control-edge);
   color: var(--ap-text);
 }
 

@@ -77,10 +77,10 @@ export function BotDemo({ team, references }: Props) {
         <div className={styles.side}>
           <div className={styles.tools}>
             <span aria-hidden="true" />
-            <button type="button" aria-label="Bot anterior" onClick={() => setIndex((index + team.length - 1) % team.length)}>
+            <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Bot anterior" onClick={() => setIndex((index + team.length - 1) % team.length)}>
               <ChevronLeft size={18} />
             </button>
-            <button type="button" aria-label="Próximo bot" onClick={() => setIndex(next)}>
+            <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Próximo bot" onClick={() => setIndex(next)}>
               <ChevronRight size={18} />
             </button>
           </div>
@@ -115,7 +115,7 @@ export function BotDemo({ team, references }: Props) {
             <p className={styles.request}>{current.request}</p>
             <p>{current.reply}</p>
           </div>
-          <button type="button" className={styles.handoff} onClick={() => setIndex(next)}>
+          <button data-ap-button="secondary" type="button" className={styles.handoff} onClick={() => setIndex(next)}>
             {next === 0 ? "Rever conversa" : `Continuar com ${team[next].name}`}
             {next === 0 ? <RotateCcw size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
           </button>

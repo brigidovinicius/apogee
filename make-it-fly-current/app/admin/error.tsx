@@ -22,8 +22,8 @@ export default function AdminError({
         <h1>Não foi possível abrir esta tela administrativa.</h1>
         <p>Tente novamente. Nenhuma ação administrativa foi confirmada por esta tentativa.</p>
         <div className={styles.stateActions}>
-          <button className={styles.button} type="button" onClick={retry}>Tentar novamente</button>
-          <Link className={styles.secondaryButton} href="/membros">Voltar para membros</Link>
+          <button data-ap-button="primary" className={styles.button} type="button" onClick={retry}>Tentar novamente</button>
+          <Link data-ap-button="secondary" className={styles.secondaryButton} href="/membros">Voltar para membros</Link>
         </div>
       </div>
     </section>

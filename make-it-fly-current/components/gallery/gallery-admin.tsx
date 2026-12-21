@@ -91,7 +91,7 @@ export function GalleryAdmin() {
                 <span>{photo.anonymous ? "Modo anônimo" : `@${photo.instagram}`}</span>
                 <time dateTime={photo.createdAt}>{new Date(photo.createdAt).toLocaleString("pt-BR")}</time>
               </div>
-              <button type="button" onClick={() => void removePhoto(photo)} disabled={deleting === photo.id}>
+              <button data-ap-button="destructive" type="button" onClick={() => void removePhoto(photo)} disabled={deleting === photo.id}>
                 {deleting === photo.id ? "Excluindo…" : "Excluir foto"}
               </button>
             </div>

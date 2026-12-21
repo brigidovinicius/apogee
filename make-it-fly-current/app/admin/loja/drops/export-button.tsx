@@ -41,7 +41,7 @@ export function DropExportButton({ search, disabled }: { search: string; disable
   }
 
   return <div className={styles.export}>
-    <button className={adminStyles.secondaryButton} type="button" onClick={download} disabled={disabled || busy} aria-busy={busy}>
+    <button data-ap-button="secondary" className={adminStyles.secondaryButton} type="button" onClick={download} disabled={disabled || busy} aria-busy={busy}>
       <Download size={18} aria-hidden="true" />{busy ? "Preparando planilha…" : "Exportar para planilha"}
     </button>
     <p>{search ? "CSV com todos os resultados da busca." : "CSV com todos os cadastros."}</p>

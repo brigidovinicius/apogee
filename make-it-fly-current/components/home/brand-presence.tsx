@@ -91,7 +91,7 @@ export function BrandPresence() {
         <div className={styles.ground} />
       </div>
       {motionAvailable && (
-        <button
+        <button data-ap-button="secondary"
           type="button"
           className={styles.motionControl}
           aria-label={paused ? "Ativar movimento decorativo" : "Pausar movimento decorativo"}

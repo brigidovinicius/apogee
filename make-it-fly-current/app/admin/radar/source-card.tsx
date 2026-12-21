@@ -32,7 +32,7 @@ export function SourceCard({ source }: { source: RadarEditorialSource }) {
         <div><dt>Domínios</dt><dd>{source.allowedDomains.join(", ")}</dd></div>
         <div><dt>Páginas de listagem</dt><dd>{source.listingUrls.length}</dd></div>
       </dl>
-      {source.auditEvidenceUrl ? <a className={styles.textLink} href={source.auditEvidenceUrl} target="_blank" rel="noopener noreferrer">Abrir evidência oficial</a> : null}
+      {source.auditEvidenceUrl ? <a data-ap-button="secondary" className={styles.textLink} href={source.auditEvidenceUrl} target="_blank" rel="noopener noreferrer">Abrir evidência oficial</a> : null}
 
       {pending ? (
         <form action={verifyRadarSource} className={styles.radarAuditForm}>
@@ -41,7 +41,7 @@ export function SourceCard({ source }: { source: RadarEditorialSource }) {
           <label><input name="official_source" type="checkbox" value="confirmed" required /> O domínio e a evidência pertencem à instituição indicada.</label>
           <label><input name="location_confirmed" type="checkbox" value="confirmed" required /> {jobs ? "A elegibilidade para residentes no Brasil será confirmada separadamente em cada vaga." : "A UF, cidade ou abrangência nacional foi confirmada na fonte oficial."}</label>
           <label><input name="collection_allowed" type="checkbox" value="confirmed" required /> {jobs ? "As condições da API pública e as regras de acesso aplicáveis permitem a consulta controlada." : "Robots e condições de consulta permitem a coleta controlada."}</label>
-          <button className={styles.button}>Marcar como verificada</button>
+          <button data-ap-button="primary" className={styles.button}>Marcar como verificada</button>
         </form>
       ) : null}
 
@@ -49,7 +49,7 @@ export function SourceCard({ source }: { source: RadarEditorialSource }) {
         <form action={setRadarSourceActive} className={styles.radarAction}>
           <input type="hidden" name="source_id" value={source.id} />
           <input type="hidden" name="active" value={String(!source.active)} />
-          <button className={source.active ? styles.secondaryButton : styles.button}>{source.active ? "Desativar fonte" : "Ativar fonte"}</button>
+          <button data-ap-button={source.active ? "secondary" : "primary"} className={source.active ? styles.secondaryButton : styles.button}>{source.active ? "Desativar fonte" : "Ativar fonte"}</button>
         </form>
       ) : null}
 
@@ -58,7 +58,7 @@ export function SourceCard({ source }: { source: RadarEditorialSource }) {
           <input type="hidden" name="source_id" value={source.id} />
           <label className={styles.field}><span>Páginas</span><input name="max_pages" type="number" min="1" max="10" defaultValue="1" required /></label>
           <label className={styles.field}><span>Candidatos</span><input name="max_candidates" type="number" min="1" max="10" defaultValue="10" required /></label>
-          <button className={styles.button}>Atualizar fonte</button>
+          <button data-ap-button="primary" className={styles.button}>Atualizar fonte</button>
         </form>
       ) : source.active && source.verificationStatus === "verified" ? <p className={styles.radarHint}>Esta fonte usa importação assistida; a coleta automática não está habilitada.</p> : null}
     </li>

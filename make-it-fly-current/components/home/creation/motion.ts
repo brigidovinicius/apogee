@@ -19,7 +19,7 @@ export const startHands = `
       if (!stage.isConnected || stage.closest("[data-creation-journey][data-ready]") || reduced.matches ||
           document.hidden || window.scrollY || stage.getBoundingClientRect().top >= innerHeight) return;
       const scale = stage.querySelector("[data-plane]").getBoundingClientRect().width / 1536;
-      const edge = stage.querySelector("[data-star] img").offsetWidth * .47;
+      const edge = stage.querySelector("[data-star-mark]").offsetWidth * .47;
       function move(selector, offset) {
         stage.querySelector(selector).animate({ transform: "translateX(" + offset + "px)" }, {
           id: "apogee-approach", duration: ${approachMs}, fill: "forwards",
@@ -65,7 +65,7 @@ export function mountCreation(journey: HTMLDivElement) {
   let x = 0, y = 0, light = 0, targetX = 0, targetY = 0, targetLight = 0;
   let openedAt: number | null = null, tappedAt = -Infinity, painted = false;
   let frozenApproach: number | null = null;
-  let shader: Material = null, requestedMaterial = false, idleTimer = 0;
+  let shader: Material = null, requestedMaterial = false, interactive = false;
 
   function schedule() {
     if (!frame && !document.hidden && !abort.signal.aborted) frame = requestAnimationFrame(draw);
@@ -79,7 +79,7 @@ export function mountCreation(journey: HTMLDivElement) {
     // Complete the exit while the star is still visible in the scrolling artwork.
     finish = stageTop + rect.height * .45;
     layout = { width: rect.width, height: rect.height, left: art.left - rect.left, top: art.top - rect.top, scale: art.width / 1536 };
-    starHalfWidth = star.querySelector("img")!.offsetWidth / 2;
+    starHalfWidth = star.querySelector<HTMLElement>("[data-star-mark]")!.offsetWidth / 2;
     for (const scene of sections) {
       const box = scene.node.getBoundingClientRect();
       scene.top = box.top + scroll;
@@ -196,9 +196,11 @@ export function mountCreation(journey: HTMLDivElement) {
       const jx = (966 - 1536 * .86) * layout.scale, jy = (440 - 1024 * .45) * layout.scale;
       shader.draw(layout, [human, machine, machine.translate(jx, jy).rotate(angle).translate(-jx, -jy)], energy);
     } else { shader?.clear(); }
-    if (!quiet && !requestedMaterial && !idleTimer && elapsed >= approachMs + pulseMs) {
-      idleTimer = window.setTimeout(() => { idleTimer = 0; prepareLight(); }, 120);
+    // The first pulse uses the already decoded hand masks. WebGL is for interaction.
+    if (!quiet && (intro > 0 || progress > 0) && !stage.hasAttribute("data-texture")) {
+      stage.setAttribute("data-texture", "");
     }
+    if (interactive && !requestedMaterial) prepareLight();
     if ((!quiet && openedAt !== null && frozenApproach === null && elapsed < approachMs + pulseMs) || now - tappedAt < pulseMs ||
       Math.abs(light - targetLight) + Math.abs(x - targetX) + Math.abs(y - targetY) > .002) schedule();
   }
@@ -220,18 +222,18 @@ export function mountCreation(journey: HTMLDivElement) {
     else { dirtyLayout = true; schedule(); }
   }, events);
   stage.addEventListener("pointermove", event => {
-    if (event.pointerType !== "touch") { pointer = { clientX: event.clientX, clientY: event.clientY }; schedule(); }
+    if (event.pointerType !== "touch") { interactive = true; pointer = { clientX: event.clientX, clientY: event.clientY }; schedule(); }
   }, events);
   stage.addEventListener("pointerleave", resetPointer, events);
-  star.addEventListener("focus", () => { targetLight = .65; schedule(); }, events);
+  star.addEventListener("focus", () => { interactive = true; targetLight = .65; schedule(); }, events);
   star.addEventListener("blur", resetPointer, events);
-  star.addEventListener("click", () => { tappedAt = performance.now(); schedule(); }, events);
+  star.addEventListener("click", () => { interactive = true; tappedAt = performance.now(); schedule(); }, events);
   canvas.addEventListener("webglcontextlost", event => {
     event.preventDefault(); shader?.dispose(); shader = null; stage.removeAttribute("data-relief"); schedule();
   }, events);
   canvas.addEventListener("webglcontextrestored", () => { requestedMaterial = false; schedule(); }, events);
   return () => {
-    abort.abort(); resize.disconnect(); cancelAnimationFrame(frame); clearTimeout(idleTimer);
+    abort.abort(); resize.disconnect(); cancelAnimationFrame(frame); stage.removeAttribute("data-texture");
     for (const animation of early) animation.cancel();
     shader?.dispose(); delete journey.dataset.ready;
   };

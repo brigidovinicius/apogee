@@ -30,7 +30,7 @@ export function ToolboxCategoryForm({ item }: { item?: ToolboxCategory }) {
       </div>
       <p className={styles.hint}>Posições menores aparecem primeiro. Uma categoria aparece aos assinantes quando está publicada e tem ferramentas publicadas. Crie categorias de projetos com “GitHub” no início do nome.</p>
       {state.error ? <p role="alert" className={styles.error}>{state.error}</p> : null}
-      <div className={styles.actions}><button className={adminStyles.button} disabled={pending}>{pending ? "Salvando…" : "Salvar categoria"}</button>{item ? <Link href="/admin/ferramentas#editor-categoria">Criar outra categoria</Link> : null}</div>
+      <div className={styles.actions}><button data-ap-button="primary" className={adminStyles.button} disabled={pending}>{pending ? "Salvando…" : "Salvar categoria"}</button>{item ? <Link href="/admin/ferramentas#editor-categoria">Criar outra categoria</Link> : null}</div>
     </form>
   </section>;
 }
@@ -57,7 +57,7 @@ export function ToolboxToolForm({ item, categories }: { item?: ManagedTool; cate
       <label><input type="checkbox" name="reviewed" checked={reviewed} onChange={event => setReviewed(event.target.checked)} /><span>Conferi esta ficha e o link oficial.</span></label>
       <p className={styles.hint}>A publicação exige conferência. Alterar nome, texto ou link de uma ficha publicada exige nova conferência. A categoria também precisa estar publicada para aparecer ao membro.</p>
       {state.error ? <p role="alert" className={styles.error}>{state.error}</p> : null}
-      <div className={styles.actions}><button className={adminStyles.button} disabled={pending || !categories.length}>{pending ? "Salvando…" : "Salvar ferramenta"}</button>{item ? <Link href="/admin/ferramentas#editor-ferramenta">Criar outra ferramenta</Link> : null}</div>
+      <div className={styles.actions}><button data-ap-button="primary" className={adminStyles.button} disabled={pending || !categories.length}>{pending ? "Salvando…" : "Salvar ferramenta"}</button>{item ? <Link href="/admin/ferramentas#editor-ferramenta">Criar outra ferramenta</Link> : null}</div>
     </form>
   </section>;
 }

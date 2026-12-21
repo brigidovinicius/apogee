@@ -192,17 +192,17 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
 
   const quickFilters = <>
     <nav className={styles.categoryNavigation} aria-label="Categorias de oportunidades">
-      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={!filters.category}
+      <button type="button" data-ap-chip="" aria-pressed={!filters.category}
         className={!filters.category ? styles.activeCategory : undefined}
         onClick={() => updateFilters({ ...filters, category: null })}>Todas</button>
       {[...OPPORTUNITY_CATEGORIES].sort((a, b) => OPPORTUNITY_CATEGORY_PRIORITY.indexOf(a.id) - OPPORTUNITY_CATEGORY_PRIORITY.indexOf(b.id)).map(({ id, label }) => (
-        <button key={id} type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.category === id}
+        <button key={id} type="button" data-ap-chip="" aria-pressed={filters.category === id}
           className={filters.category === id ? styles.activeCategory : undefined}
           onClick={() => updateFilters({ ...filters, category: id })}>
           {label} <span>({coverage.byCategory[id]})</span>
         </button>
       ))}
-      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.category === "vestibular"}
+      <button type="button" data-ap-chip="" aria-pressed={filters.category === "vestibular"}
         className={filters.category === "vestibular" ? styles.activeCategory : undefined}
         onClick={() => updateFilters({ ...filters, category: "vestibular" })}>
         Ingresso por vestibular <span>({coverage.byCategory.vestibular})</span>
@@ -210,11 +210,11 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     </nav>
 
     <div className={styles.jobShortcuts} role="group" aria-label="Filtros rápidos de empregos">
-      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={!filters.kind && !filters.workplace && !filters.brazilJobs}
+      <button type="button" data-ap-chip="" aria-pressed={!filters.kind && !filters.workplace && !filters.brazilJobs}
         onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "all"))}>Todos os tipos</button>
-      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.kind === "Emprego" && !filters.workplace && !filters.brazilJobs}
+      <button type="button" data-ap-chip="" aria-pressed={filters.kind === "Emprego" && !filters.workplace && !filters.brazilJobs}
         onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "jobs"))}>Empregos</button>
-      <button type="button" data-ap-chip={memberControls ? "" : undefined} aria-pressed={filters.kind === "Emprego" && filters.workplace === "remote" && filters.brazilJobs === true}
+      <button type="button" data-ap-chip="" aria-pressed={filters.kind === "Emprego" && filters.workplace === "remote" && filters.brazilJobs === true}
         onClick={() => updateFilters(opportunityJobShortcutFilters(filters, "remote-brazil"))}>Empregos remotos para o Brasil</button>
     </div>
   </>;
@@ -233,7 +233,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     return entry.type === "admission"
       ? <AdmissionProcessCard key={entry.id} group={entry.group} anchorId={anchorId} management={management} detailHref={detailHref} publicCatalogue={publicCatalogue} />
       : <OpportunityCard key={entry.id} opportunity={entry.opportunity} anchorId={anchorId} management={management}
-          detailHref={detailHref(entry.opportunity)} detailLabel={publicCatalogue ? "Ver resumo" : undefined} inMembers={memberControls} />;
+          detailHref={detailHref(entry.opportunity)} detailLabel={publicCatalogue ? "Ver resumo" : undefined} />;
   });
 
   return (
@@ -322,7 +322,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
           </div>
           <button
             type="button"
-            data-ap-button="secondary" className={styles.filterClose}
+            data-ap-button="secondary" data-ap-icon-only="" className={styles.filterClose}
             aria-label="Fechar painel de filtros"
             onClick={closeFilters}
           >
@@ -463,7 +463,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
               : "Nenhuma oportunidade aberta no momento."}
           </h3>
           {filters.query && <p>Tente outro nome, tema ou instituição.</p>}
-          {filters.query && activeFilterCount > 1 ? <button type="button" onClick={() => updateFilters({ ...EMPTY_OPPORTUNITY_FILTERS, query: filters.query })}>
+          {filters.query && activeFilterCount > 1 ? <button data-ap-button="secondary" type="button" onClick={() => updateFilters({ ...EMPTY_OPPORTUNITY_FILTERS, query: filters.query })}>
             Buscar em todas as categorias e locais
           </button> : null}
           {filters.query ? <p><Link data-ap-button="secondary" href={`/calendarios/eventos?${new URLSearchParams({ busca: filters.query })}`}>Buscar próximas etapas no calendário de eventos</Link></p> : null}
@@ -476,10 +476,10 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
       ) : null}
       </div>
       {catalogue && catalogue.pageCount > 1 ? <nav className={styles.pagination} aria-label="Páginas do Radar">
-        {catalogue.page > 1 ? <a className={styles.loadMore} href={pageHref(catalogue.page - 1)}>Página anterior</a> : null}
+        {catalogue.page > 1 ? <a data-ap-button="secondary" className={styles.loadMore} href={pageHref(catalogue.page - 1)}>Página anterior</a> : null}
         <span>Página {catalogue.page} de {catalogue.pageCount}</span>
-        {catalogue.page < catalogue.pageCount ? <a className={styles.loadMore} href={pageHref(catalogue.page + 1)}>Próxima página</a> : null}
-      </nav> : !catalogue && entries.length > visibleLimit ? <button type="button" className={styles.loadMore}
+        {catalogue.page < catalogue.pageCount ? <a data-ap-button="secondary" className={styles.loadMore} href={pageHref(catalogue.page + 1)}>Próxima página</a> : null}
+      </nav> : !catalogue && entries.length > visibleLimit ? <button data-ap-button="secondary" type="button" className={styles.loadMore}
         onClick={() => setVisibleLimit((limit) => limit + 24)}>
         Mostrar mais oportunidades ({Math.min(entries.length - visibleLimit, 24)} próximas)
       </button> : null}
@@ -487,7 +487,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   );
 }
 
-export function OpportunityCard({ opportunity, anchorId, management = false, detailed = management, detailHref, detailLabel = "Ver detalhes", showTitle = true, recommendation, inMembers = false }: {
+export function OpportunityCard({ opportunity, anchorId, management = false, detailed = management, detailHref, detailLabel = "Ver detalhes", showTitle = true, recommendation }: {
   opportunity: StudentOpportunity;
   anchorId?: string;
   management?: boolean;
@@ -496,7 +496,7 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
   detailLabel?: string;
   showTitle?: boolean;
   recommendation?: React.ReactNode;
-  inMembers?: boolean;
+
 }) {
   const actionLabel = detailed ? "Ver página oficial e inscrição" : detailLabel;
   const titleId = anchorId && showTitle ? "title-" + anchorId : undefined;
@@ -555,7 +555,7 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
           {actionLabel}{detailed && <ArrowUpRight size={16} aria-hidden="true" />}
         </Link>
         {!management&&!detailed&&<SaveOpportunityButton id={opportunity.id} title={opportunity.title}/>}
-        <ShareButton title={interfaceText(displayOpportunityTitle(opportunity.title))} path={publicOpportunityPath(opportunity)} compact inMembers={inMembers} />
+        <ShareButton title={interfaceText(displayOpportunityTitle(opportunity.title))} path={publicOpportunityPath(opportunity)} compact />
       </div>
       {management ? <Link className={styles.externalLink} href={`/admin/radar?editar=${encodeURIComponent(opportunity.id.replace(/^radar-/, ""))}`}>Editar ou excluir</Link> : null}
     </article>

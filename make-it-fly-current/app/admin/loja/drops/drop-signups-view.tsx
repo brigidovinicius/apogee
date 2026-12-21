@@ -22,8 +22,8 @@ export function DropSignupsView({ result }: { result: DropSignupList }) {
         <label className={adminStyles.field} htmlFor="drop-search"><span>Buscar por nome, telefone ou e-mail</span>
           <input id="drop-search" name="busca" type="search" defaultValue={search} maxLength={120} />
         </label>
-        <button className={adminStyles.button} type="submit">Buscar</button>
-        {search ? <Link className={adminStyles.secondaryButton} href="/admin/loja/drops">Limpar busca</Link> : null}
+        <button data-ap-button="primary" className={adminStyles.button} type="submit">Buscar</button>
+        {search ? <Link data-ap-button="secondary" className={adminStyles.secondaryButton} href="/admin/loja/drops">Limpar busca</Link> : null}
       </form>
       <div className={styles.toolbar}>
         <p>{search ? <>Resultados para <strong>{search}</strong>.</> : "Cadastros mais recentes primeiro."} Datas no horário de Brasília.</p>
@@ -43,8 +43,8 @@ export function DropSignupsView({ result }: { result: DropSignupList }) {
         </div>
         <nav className={styles.pagination} aria-label="Páginas dos cadastros">
           <p>{(page - 1) * pageSize + 1} a {Math.min(page * pageSize, total)} de {total} cadastros · Página {page} de {pageCount}</p>
-          <div>{page > 1 ? <Link className={adminStyles.secondaryButton} href={pageHref(page - 1)}>Anterior</Link> : null}
-            {page < pageCount ? <Link className={adminStyles.secondaryButton} href={pageHref(page + 1)}>Próxima</Link> : null}</div>
+          <div>{page > 1 ? <Link data-ap-button="secondary" className={adminStyles.secondaryButton} href={pageHref(page - 1)}>Anterior</Link> : null}
+            {page < pageCount ? <Link data-ap-button="secondary" className={adminStyles.secondaryButton} href={pageHref(page + 1)}>Próxima</Link> : null}</div>
         </nav>
       </> : <section className={adminStyles.emptyState} role="status"><div className={adminStyles.stateCard}>
         <h2>{search ? "Nenhum cadastro encontrado." : "Nenhum cadastro recebido."}</h2>

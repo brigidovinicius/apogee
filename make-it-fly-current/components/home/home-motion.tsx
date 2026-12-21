@@ -54,7 +54,7 @@ export function HomeMotion({ children }: { children: ReactNode }) {
   return <div ref={root} className={styles.page} data-motion={paused ? "off" : "on"}>
     <noscript><style>{`.${styles.motionControl}{display:none}`}</style></noscript>
     {children}
-    <button type="button" className={styles.motionControl} aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
+    <button data-ap-button="secondary" type="button" className={styles.motionControl} aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
       {paused ? "Retomar movimento" : "Pausar movimento"}
     </button>
   </div>;

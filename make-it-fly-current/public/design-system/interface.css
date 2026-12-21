@@ -25,8 +25,8 @@ html [data-ap-interface] header:is([data-adaptive],[data-editorial])[data-tone] 
   border-bottom:1px solid var(--ap-line);
   backdrop-filter:blur(14px) saturate(110%);
 }
-html [data-ap-interface] header[data-tone] :is(nav a,summary) { color:var(--ap-text); }
-html [data-ap-interface] header[data-tone] summary { border-color:var(--ap-line); }
+html [data-ap-interface] header[data-tone] nav a:not([data-ap-button]) { color:var(--ap-text); }
+html [data-ap-interface] header[data-tone] summary:not([data-ap-button]) { border-color:var(--ap-line); }
 html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] {
   background: color-mix(in srgb,var(--ap-surface) 94%,transparent); color:var(--ap-text);
   border: 1px solid var(--ap-line); border-radius:var(--ap-control-radius);
@@ -43,21 +43,50 @@ html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] a[href]:
   outline-color: var(--ap-focus);
 }
 html [data-ap-interface] header[data-tone] [class*="desktopNavigation__"] a::after { background:var(--ap-accent); }
-html [data-ap-interface] [data-ap-button] { border-radius:var(--ap-control-radius); }
-html body [data-ap-interface] :is(a,button,summary)[data-ap-button=primary],
-html body [data-ap-interface] button[data-ap-chip]:is([aria-pressed=true],[aria-current=page],[class*="selected__"]) {
-  background:var(--ap-primary-fill); color:var(--ap-primary-ink); border:1px solid var(--ap-primary-edge);
-  box-shadow:var(--ap-primary-shadow);
+/* Role colors override page modules without changing layout, icon size or visibility. */
+html body [data-ap-interface] header[data-tone] :is(a,summary)[data-ap-button=secondary],
+html body [data-ap-interface] :is(a,button,summary,span):is([data-ap-button=secondary],[data-ap-chip]) {
+  --ap-action-hover: var(--ap-secondary-hover);
+  --ap-action-pressed: var(--ap-secondary-pressed);
+  background: var(--ap-secondary-fill);
+  color: var(--ap-secondary-ink);
+  border: 1px solid var(--ap-control-edge);
+  box-shadow: var(--ap-edge);
 }
-html body [data-ap-interface] :is(a,button,summary)[data-ap-button=secondary],
-html body [data-ap-interface] button[data-ap-chip]:not(:is([aria-pressed=true],[aria-current=page],[class*="selected__"])) {
-  color:var(--ap-secondary-ink); background:var(--ap-secondary-fill); border:1px solid var(--ap-control-edge); box-shadow:var(--ap-edge);
+html body [data-ap-interface] :is(a,button,summary)[data-ap-button=primary],
+html body [data-ap-interface] :is([data-ap-button=secondary],[data-ap-chip]):is([aria-pressed=true],[aria-expanded=true],[aria-current=page],[aria-current=step],[class*="selected__"]),
+html body [data-ap-interface] header[data-tone] details[open] > summary[data-ap-button=secondary],
+html body [data-ap-interface] details[open] > summary[data-ap-button=secondary] {
+  --ap-action-hover: var(--ap-primary-hover);
+  --ap-action-pressed: var(--ap-primary-pressed);
+  background: var(--ap-primary-fill);
+  color: var(--ap-primary-ink);
+  border: 1px solid var(--ap-primary-edge);
+  box-shadow: var(--ap-primary-shadow);
+}
+html body [data-ap-interface] :is(a,button)[data-ap-button=destructive] {
+  --ap-action-hover: light-dark(#821f29, #ffd8da);
+  --ap-action-pressed: light-dark(#691722, #ffa5ac);
+  background: var(--ap-destructive);
+  border: 1px solid var(--ap-destructive);
+  color: light-dark(#fffdf7, #48131a);
 }
 @media (hover: hover) {
-  html body [data-ap-interface] [data-ap-button]:hover:not([data-ap-button=checkout], :disabled, [aria-disabled=true]) {
+  html body [data-ap-interface] :is([data-ap-button], [data-ap-chip]):hover:not([data-ap-button=checkout], :disabled, [aria-disabled=true], [aria-busy=true]) {
+    background: var(--ap-action-hover);
     border-color: var(--ap-focus);
   }
 }
+html body [data-ap-interface] :is([data-ap-button], [data-ap-chip]):active:not([data-ap-button=checkout], :disabled, [aria-disabled=true], [aria-busy=true]) {
+  background: var(--ap-action-pressed);
+}
+html body [data-ap-interface] :is([data-ap-button], [data-ap-chip]):is(:disabled, [aria-disabled=true], [aria-busy=true]) {
+  opacity: 1;
+  border-style: dashed;
+  cursor: not-allowed;
+  transform: none;
+}
+html body [data-ap-interface] :is([data-ap-button], [data-ap-chip])[aria-busy=true] { cursor: wait; }
 html [data-ap-interface] [data-ap-signature] { font-family:var(--ap-display); background-clip:text; }
 html [data-ap-interface] [data-ap-title] { color:var(--ap-text); font-family:var(--ap-font); letter-spacing:-.04em; font-weight:570; }
 html body [data-ap-interface] [data-ap-card] {
@@ -93,60 +122,9 @@ html [data-ap-interface][data-ap-theme=escuro] header[data-tone] [class*="brand_
 html [data-ap-interface][data-ap-theme=escuro] header[data-tone] [class*="brand__"] img[src*="white"] {filter:none;}
 html [data-ap-interface] :is(a,button,select,input,summary):focus-visible {outline:var(--ap-focus-width) solid var(--ap-focus);outline-offset:var(--ap-focus-offset);}
 
-/* Member actions use solid fills and a distinct boundary on both page and card surfaces. */
-html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu]) {
-  --ap-member-control-edge: var(--ap-control-edge);
-  --ap-member-primary-fill: var(--ap-primary-fill);
-  --ap-member-primary-hover: light-dark(#1c527d, #d0e3f5);
-  --ap-member-primary-pressed: light-dark(#103651, #a3c3e5);
-  --ap-member-primary-text: var(--ap-primary-ink);
-}
-html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
-  :is(a, button, summary):is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]) {
-  min-inline-size: var(--ap-control-height);
-  min-height: var(--ap-control-height);
-  border: 1px solid var(--ap-member-control-edge);
-  color: var(--ap-member-action-text, var(--ap-secondary-ink));
-  background: var(--ap-member-action-fill, var(--ap-secondary-fill));
-  box-shadow: none;
-  font: 600 .875rem/1.35 var(--ap-font);
-  text-decoration: none;
-}
-html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu]) [data-ap-button="primary"] {
-  --ap-member-action-fill: var(--ap-member-primary-fill);
-  --ap-member-action-hover: var(--ap-member-primary-hover);
-  --ap-member-action-pressed: var(--ap-member-primary-pressed);
-  --ap-member-action-text: var(--ap-member-primary-text);
-}
 [data-ap-member-content] summary[data-ap-button="secondary"] {
   display: list-item;
   list-style-position: inside;
-  padding-inline: 1rem;
-}
-html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
-  :is([data-ap-button="secondary"]:is([aria-pressed="true"], [aria-expanded="true"]), [data-ap-chip][aria-pressed="true"],
-    [data-ap-chip][aria-current="page"], details[open] > summary[data-ap-button="secondary"]) {
-  --ap-member-action-fill: var(--ap-primary-fill);
-  --ap-member-action-text: var(--ap-primary-ink);
-  --ap-member-action-hover: var(--ap-primary-fill);
-  --ap-member-action-pressed: var(--ap-primary-fill);
-  font-weight: 650;
-}
-html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
-  :is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]):hover:not(:disabled, [aria-disabled="true"]) {
-  background: var(--ap-member-action-hover, var(--ap-secondary-hover));
-}
-html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
-  :is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]):active:not(:disabled, [aria-disabled="true"]) {
-  background: var(--ap-member-action-pressed, var(--ap-secondary-pressed));
-}
-html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
-  :is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]):is(:disabled, [aria-disabled="true"]) {
-  color: var(--ap-secondary-ink);
-  background: var(--ap-secondary-fill);
-  border-style: dashed;
-  opacity: 1;
-  cursor: not-allowed;
 }
 [data-ap-member-content] :is(p, [data-blog-article-sources], [data-ap-prose])
   a:any-link:not(:where([data-ap-button], [data-ap-chip])) {
@@ -175,7 +153,6 @@ html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
 html [data-ap-interface] #opportunity-filter-panel {position:relative;isolation:isolate;}
 html [data-ap-interface] #opportunity-filter-panel :is(select,input:not([type=checkbox])) {background:var(--ap-surface);color:var(--ap-text);border-color:var(--ap-line);}
 html [data-ap-interface] #opportunity-filter-panel :is([class*="fieldHint__"],small) {color:var(--ap-muted);}
-html [data-ap-interface] [class*="categoryNavigation__"] button,html [data-ap-interface] [class*="jobShortcuts__"] button {border-radius:var(--ap-control-radius);border-color:var(--ap-control-edge);background:var(--ap-secondary-fill);color:var(--ap-secondary-ink);}
 html [data-ap-interface] [class*="categoryNavigation__"] button[aria-pressed=true],html [data-ap-interface] [class*="jobShortcuts__"] button[aria-pressed=true] {background:var(--ap-primary-fill);color:var(--ap-primary-ink);}
 html [data-ap-interface] [class*="opportunities_catalogueHero__"] :is(h1,p),html [data-ap-interface] [class*="opportunities_boardHeading__"] h2 {color:var(--ap-text);}
 html [data-ap-interface] [class*="opportunities_filterToolbar__"] > a {color:var(--ap-accent);}
@@ -340,21 +317,6 @@ html [data-ap-interface] [data-ap-item-mark="dark"] { background: #101316; }
 html [data-ap-interface] [data-ap-item-mark="transparent"] { background: transparent; }
 html [data-ap-interface] [data-ap-item-mark] img { width: 100%; height: 100%; object-fit: contain; }
 
-/* Keep action roles independent of the component's generated CSS class names. */
-html body [data-ap-interface] :is(a, button, summary)[data-ap-button] {
-  min-height: var(--ap-control-height);
-  text-decoration: none;
-  text-align: center;
-  touch-action: manipulation;
-  scroll-margin-block: 6rem 1rem;
-}
-html body [data-ap-interface] :is(a, button)[data-ap-button="primary"] {
-  min-height: 3rem;
-  font-weight: 650;
-}
-html body [data-ap-interface] :is(header[data-tone], [data-ap-card-actions]) [data-ap-button="secondary"] {
-  border-color: var(--ap-control-edge);
-}
 html body [data-ap-interface] :is(input:not([type="radio"],[type="checkbox"],[type="hidden"],[type="range"],[type="color"],[type="file"]), select, textarea),
 html body [data-ap-interface] :is(#opportunity-query, #opportunity-filter-panel select) {
   border-color: var(--ap-control-edge);
@@ -363,72 +325,25 @@ html body [data-ap-interface] :is(input, textarea)::placeholder {
   color: color-mix(in srgb, currentColor 80%, transparent);
   opacity: 1;
 }
-html body [data-ap-interface] :is(a, button, summary, input, textarea, select):focus-visible {
+html body [data-ap-interface] :is(a, button, summary, input, textarea, select):not([data-star]):focus-visible {
   outline: var(--ap-focus-width) solid var(--ap-focus);
   outline-offset: var(--ap-focus-offset);
   box-shadow: 0 0 0 var(--ap-focus-offset) var(--ap-surface);
-}
-@media (hover: hover) {
-  html body [data-ap-interface] :is(a,button,summary)[data-ap-button="secondary"]:hover:not(:disabled, [aria-disabled="true"]) {
-    background: var(--ap-secondary-hover);
-    color: var(--ap-secondary-ink);
-  }
 }
 @media (forced-colors: active) {
   html body [data-ap-interface] [data-ap-button] { border: 1px solid ButtonText; }
   html body [data-ap-interface] [data-ap-button]:focus-visible { outline-color: Highlight; }
 }
 
-/* A single keyboard stop for each linked card, with a visible affordance inside. */
+/* A linked card remains a single stop for keyboard users. */
 html body [data-ap-interface] a[href] span[data-ap-button="secondary"] {
-  display: inline-flex;
   align-self: start;
   margin-block-start: .75rem;
-  padding: var(--ap-control-padding);
-  border: 1px solid var(--ap-control-edge);
-  background: var(--ap-secondary-fill);
-  color: var(--ap-secondary-ink);
-  font: 600 .875rem/1.35 var(--ap-font);
 }
 html body [data-ap-interface] a[href]:is(:hover, :focus-visible) span[data-ap-button="secondary"] {
   background: var(--ap-primary-fill);
   color: var(--ap-primary-ink);
 }
 
-/* Secondary actions need their own surface, including inside cards. */
-html body [data-ap-interface] :is(header[data-tone], [data-ap-member-content]) :is(summary, a, button)[data-ap-button="secondary"],
-html body [data-ap-interface] header[data-tone] details > summary:not([data-ap-button]),
-html body [data-ap-interface] :is([class*="share-button_button__"],[class*="calendar_action__"],[class*="photoControls__"] button) {
-  background-color: var(--ap-secondary-fill);
-  color: var(--ap-secondary-ink);
-  border-color: var(--ap-secondary-fill);
-}
-html body [data-ap-interface] header[data-tone] details > summary:not([data-ap-button]) {
-  padding-inline: .8rem;
-  border-radius: var(--ap-control-radius);
-}
-html body [data-ap-interface] :is(header[data-tone] details > summary, [data-ap-button=secondary], [class*="share-button_button__"], [class*="photoControls__"] button):hover {
-  background-color: var(--ap-secondary-hover);
-  color: var(--ap-secondary-ink);
-}
-html body [data-ap-interface] [data-member-hero] [data-ap-button="secondary"] { color-scheme: dark; }
-html body [data-ap-interface] [data-ap-member-content] [data-ap-button="secondary"]:is([aria-expanded=true],[aria-pressed=true]) {
-  background: var(--ap-primary-fill);
-  color: var(--ap-primary-ink);
-}
-
-html [data-ap-interface] #integracoes-ia button[data-ap-button] {
-  color-scheme: dark;
-  color: var(--ap-secondary-ink);
-  background: var(--ap-secondary-fill);
-  padding: .65rem 1rem;
-}
-html [data-ap-interface] #integracoes-ia button[data-ap-button]:hover { background: var(--ap-secondary-hover); }
-html body [data-ap-interface] main summary[data-ap-button="secondary"] {
-  min-height: var(--ap-control-height);
-  padding: .7rem 1rem;
-  background: var(--ap-secondary-fill);
-  color: var(--ap-secondary-ink);
-  border-radius: var(--ap-control-radius);
-}
-html body [data-ap-interface] main summary[data-ap-button="secondary"]:hover { background: var(--ap-secondary-hover); }
+html body [data-ap-interface] [data-member-hero] [data-ap-button],
+html [data-ap-interface] #integracoes-ia button[data-ap-button] { color-scheme: dark; }

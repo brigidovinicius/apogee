@@ -54,8 +54,8 @@ export default async function AdminUsersPage({
       />
 
       <nav aria-label="Usuários">
-        <Link className={styles.secondaryButton} href="/admin/usuarios" aria-current="page">Contas</Link>{" "}
-        <Link className={styles.secondaryButton} href="/admin/usuarios/perfis">Perfis e atividade</Link>
+        <Link data-ap-button="secondary" className={styles.secondaryButton} href="/admin/usuarios" aria-current="page">Contas</Link>{" "}
+        <Link data-ap-button="secondary" className={styles.secondaryButton} href="/admin/usuarios/perfis">Perfis e atividade</Link>
       </nav>
       <form className={styles.filters} method="get" role="search">
         <label className={styles.field}>
@@ -70,7 +70,7 @@ export default async function AdminUsersPage({
             <option value="admin">Administradores</option>
           </select>
         </label>
-        <button className={styles.button} type="submit">Aplicar filtros</button>
+        <button data-ap-button="primary" className={styles.button} type="submit">Aplicar filtros</button>
       </form>
 
       {result.users.length > 0 ? (
@@ -109,7 +109,7 @@ export default async function AdminUsersPage({
                       <dt>Conta criada</dt>
                       <dd>{dateTime.format(account.createdAt)}</dd>
                     </div>
-                    <div><dt>Ficha</dt><dd><Link prefetch={false} className={styles.textLink}
+                    <div><dt>Ficha</dt><dd><Link data-ap-button="secondary" prefetch={false} className={styles.textLink}
                       href={"/admin/usuarios/perfis/" + encodeURIComponent(account.id)}
                       aria-label={"Ver perfil de " + account.name}>Ver perfil</Link></dd></div>
                   </dl>
@@ -121,8 +121,8 @@ export default async function AdminUsersPage({
             <nav className={styles.userPagination} aria-label="Paginação">
               <span>Página {result.page} de {result.pageCount}</span>
               <div>
-                {result.page > 1 ? <Link className={styles.secondaryButton} href={pageHref(result.page - 1)}>Anterior</Link> : null}
-                {result.page < result.pageCount ? <Link className={styles.secondaryButton} href={pageHref(result.page + 1)}>Próxima</Link> : null}
+                {result.page > 1 ? <Link data-ap-button="secondary" className={styles.secondaryButton} href={pageHref(result.page - 1)}>Anterior</Link> : null}
+                {result.page < result.pageCount ? <Link data-ap-button="secondary" className={styles.secondaryButton} href={pageHref(result.page + 1)}>Próxima</Link> : null}
               </div>
             </nav>
           ) : null}

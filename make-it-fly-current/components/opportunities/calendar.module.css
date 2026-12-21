@@ -1,4 +1,4 @@
-.page { min-height:100vh; background:#f8fafb; color:#10263b; }
+.page { min-height:100vh; color-scheme:light; background:var(--ap-canvas); color:var(--ap-text); }
 .main { width:min(100% - 40px,1080px); margin:auto; padding:72px 0 80px; }
 .hero { max-width:740px; margin:0 0 40px; }
 .hero h1 { font-size:clamp(2.2rem,6vw,4rem); line-height:1.08; letter-spacing:-.04em; margin:16px 0; }

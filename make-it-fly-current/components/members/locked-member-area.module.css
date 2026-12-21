@@ -9,7 +9,7 @@
 .line, .shortLine { height: .5rem; border-radius: .25rem; background: #7e9bb8; }
 .shortLine { width: 70%; }
 .control { width: 65%; height: 2rem; margin-top: 1rem; border-radius: .25rem; background: #477aa9; }
-.notice { grid-area: 1 / 1; z-index: 1; width: min(34rem, calc(100% - 3rem)); margin: 2rem auto; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid #789aba; border-radius: .5rem; color: #fff; background: #07182d; box-shadow: 0 .75rem 3rem rgb(0 0 0 / 24%); }
+.notice { color-scheme: dark; grid-area: 1 / 1; z-index: 1; width: min(34rem, calc(100% - 3rem)); margin: 2rem auto; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid #789aba; border-radius: .5rem; color: #fff; background: #07182d; box-shadow: 0 .75rem 3rem rgb(0 0 0 / 24%); }
 .notice > svg { color: #b9d3ee; }
 .notice h2 { margin: 1rem 0; font-family: var(--font-instrument-serif), Georgia, serif; font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 400; line-height: 1.05; }
 .notice p { margin: .75rem 0; line-height: 1.6; }
@@ -27,6 +27,7 @@
 [data-tracks] .skeleton { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 [data-tracks] .skeleton:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 [data-tracks] .notice {
+  color-scheme: inherit;
   border-radius: var(--ap-card-radius);
   background: var(--ap-surface);
   border-color: var(--ap-line);

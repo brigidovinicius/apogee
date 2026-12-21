@@ -41,7 +41,7 @@ function ProductGallery({ product, onBuy }: { product: StoreProduct; onBuy: () =
       </div>
       <button data-behavior-action="store_interest" data-ap-button="secondary" className={styles.productLink} type="button" onClick={onBuy} aria-haspopup="dialog" aria-controls="drop-purchase-dialog" aria-label={`Receber aviso de lançamento · ${product.name}`}>Receber aviso de lançamento</button>
       <dialog ref={dialog} className={styles.photoDialog} aria-label={`Foto ampliada de ${product.name}`} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
-        <button className={styles.closePhoto} type="button" autoFocus onClick={() => dialog.current?.close()}>Fechar <X size={18} aria-hidden="true" /></button>
+        <button data-ap-button="secondary" className={styles.closePhoto} type="button" autoFocus onClick={() => dialog.current?.close()}>Fechar <X size={18} aria-hidden="true" /></button>
         <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="90vw" />
       </dialog>
     </article>
@@ -154,7 +154,7 @@ export function StoreExperience() {
           aria-labelledby="signup-title" aria-describedby="signup-description"
           onClose={() => setSelectedProduct(null)}
           onClick={(event) => { if (event.target === event.currentTarget) purchaseDialog.current?.close(); }}>
-          <button className={styles.closePurchase} type="button" autoFocus onClick={() => purchaseDialog.current?.close()}>Fechar <X size={18} aria-hidden="true" /></button>
+          <button data-ap-button="secondary" className={styles.closePurchase} type="button" autoFocus onClick={() => purchaseDialog.current?.close()}>Fechar <X size={18} aria-hidden="true" /></button>
           {selectedProduct ? <DropSignup key={selectedProduct.slug} product={selectedProduct} /> : null}
         </dialog>
       </main>

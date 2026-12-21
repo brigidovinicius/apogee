@@ -26,7 +26,7 @@ function contrast(a, b) {
 
 for (const theme of ["light", "dark"]) {
   test("button fill and label contrast on " + theme + " surfaces", () => {
-    for (const state of ["primary-fill", "secondary-fill", "secondary-hover", "secondary-pressed", "checkout-fill", "checkout-hover", "checkout-pressed", "destructive"]) {
+    for (const state of ["primary-fill", "primary-hover", "primary-pressed", "secondary-fill", "secondary-hover", "secondary-pressed", "checkout-fill", "checkout-hover", "checkout-pressed", "destructive"]) {
       const fill = color(state, theme);
       const ink = state === "destructive" ? (theme === "light" ? "#fffdf7" : "#48131a") : color(state.split("-")[0] + "-ink", theme);
       assert.ok(contrast(fill, ink) >= 4.5, state + " label");
@@ -59,4 +59,14 @@ test("local link colors preserve button labels and fixed navy sections use dark 
   assert.match(css("app/privacidade/privacy"), /\.page\s*\{[^}]*color-scheme:\s*dark/);
   assert.match(css("components/opportunities/opportunities"), /\.noticePage\s*\{[^}]*color-scheme:\s*dark/);
   assert.match(css("components/gallery/gallery"), /\.gallerySection\s*\{[^}]*color-scheme:\s*dark/);
+});
+
+test("fixed surfaces keep their button scheme regardless of the device theme", () => {
+  const css = path => readFileSync(new URL("../" + path + ".module.css", import.meta.url), "utf8");
+  assert.match(css("components/opportunities/calendar"), /\.page\s*\{[^}]*color-scheme:\s*light/);
+  assert.match(css("components/gallery/gallery"), /\.page\s*\{[^}]*color-scheme:\s*light/);
+  assert.match(css("app/membros/trilha/implementacao/setup"), /\.stage\s*\{[^}]*color-scheme:\s*dark/);
+  assert.match(css("components/members/locked-member-area"), /\.notice\s*\{[^}]*color-scheme:\s*dark/);
+  assert.match(sheet("interface"), /header\[data-tone\] nav a:not\(\[data-ap-button\]\)/);
+  assert.doesNotMatch(css("components/home/journal-home"), /\.integrationStrip button\s*\{[^}]*background:/);
 });

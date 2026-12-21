@@ -77,7 +77,7 @@ export function ContactCaptureForm({ preview = false, successHref }: { preview?:
       <div className={styles.honeypot} aria-hidden="true"><label htmlFor={`${id}-website`}>Website</label><input id={`${id}-website`} name="website" type="text" autoComplete="off" tabIndex={-1} /></div>
       <label className={styles.consent} htmlFor={`${id}-consent`}><input id={`${id}-consent`} name="consent" type="checkbox" required aria-invalid={Boolean(errors.consent)} aria-describedby={errors.consent ? `${id}-consent-error` : undefined} /><span>{COMMUNITY_CONTACT_CONSENT[campaign]}</span></label>
       {errors.consent && <p className={styles.fieldError} id={`${id}-consent-error`}>{errors.consent}</p>}
-      <button className={styles.primary} type="submit">{pending ? "Registrando inscrição…" : "Cadastrar e assistir"}</button>
+      <button data-ap-button="primary" className={styles.primary} type="submit">{pending ? "Registrando inscrição…" : "Cadastrar e assistir"}</button>
     </fieldset>
     {failure && <p className={styles.fieldError} role="alert">{failure}</p>}
     <p className={styles.formPurpose}>Para pedir a exclusão dos seus dados, use o canal indicado na <Link href="/privacidade">Política de Privacidade</Link>.</p>
