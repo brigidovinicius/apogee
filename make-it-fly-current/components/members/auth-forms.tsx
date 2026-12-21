@@ -118,7 +118,7 @@ export function SignInForm({ next, googleError }: { next: string; googleError?: 
   );
 }
 
-export function SignUpForm({ next, googleError, course = false }: { next: string; googleError?: string; course?: boolean }) {
+export function SignUpForm({ next, googleError, course = false, annual = false }: { next: string; googleError?: string; course?: boolean; annual?: boolean }) {
   const started = useRef(false);
   function startSignup() {
     if (started.current || !behaviorAllowed()) return;
@@ -181,7 +181,7 @@ export function SignUpForm({ next, googleError, course = false }: { next: string
         </Field>
         <div className={styles.actions}>
           <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>
-            {pending ? "Criando conta…" : "Criar conta"} <span aria-hidden>→</span>
+            {pending ? "Criando conta…" : annual || course ? "Criar conta e continuar" : "Criar conta gratuita"} <span aria-hidden>→</span>
           </button>
         </div>
         {!course && <details className={styles.hint}><summary>Já comprei o Radar anteriormente</summary><p>Use o mesmo e-mail da compra. Ao criar a conta com e-mail e senha, enviaremos a confirmação automaticamente. Confirme esse e-mail para liberar seu acesso vitalício.</p></details>}

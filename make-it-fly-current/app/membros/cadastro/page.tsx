@@ -26,7 +26,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
         <p className={styles.lead}>{next.startsWith("/sala/") ? "Cadastre-se para acompanhar o Out of Office. O acesso à apresentação é gratuito." : course ? "Use o e-mail da compra. Depois do cadastro, abra o link de confirmação que enviaremos para liberar “Crie sua equipe de funcionários IA”." : activation ? "Use o mesmo e-mail informado no checkout. Sua compra será vinculada após a confirmação desse e-mail." : annual ? "R$ 1.438,80 por ano, com renovação automática. Revise o total antes de pagar." : "Sem cartão. Até 10 consultas por mês no Radar e 10 em Benefícios."}</p>
       </header>
       <div className={`${styles.panel} ${styles.authPanel}`}>
-        <SignUpForm next={next} course={course} googleError={googleOAuthErrorMessage(params.error)}/>
+        <SignUpForm next={next} course={course} annual={annual} googleError={googleOAuthErrorMessage(params.error)}/>
       </div>
       <p className={styles.switchAuth}>
         Já tem conta? <Link data-ap-button="secondary" href={`/membros/entrar?next=${encodeURIComponent(next)}`}>Entrar</Link>

@@ -152,7 +152,7 @@ export async function testJourney({ browser, sql, site, secret, token, output, r
   }
   await go("/admin/comportamento");
   const panel=page.locator("#acoes");
-  await panel.getByText("Fazer parte",{exact:true}).waitFor();
+  await panel.getByText("Criar conta · ver planos",{exact:true}).waitFor();
   await panel.locator("select[name=dias]").selectOption("7");
   await panel.getByRole("button",{name:"Ver resultados"}).press("Enter");
   await page.waitForURL(/dias=7/);
