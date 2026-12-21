@@ -37,7 +37,7 @@ const zones: Record<string, Markers> = {
 
 const actions: Record<string, Markers> = {
   home: {
-    home_join: '[aria-labelledby=home-title] a[href="/comunidade"]',
+    home_join: '[aria-labelledby=home-title] a[href="/comunidade#planos"]',
     home_signup: '[aria-labelledby=home-title] a[href^="/membros/cadastro"]',
     home_member: '[aria-labelledby=home-title] a[href="/membros"]', star: "[data-star]",
     toolbox: "[aria-labelledby=home-benefit-ferramentas]", track: "[aria-labelledby=home-benefit-trilha]",
@@ -48,7 +48,7 @@ const actions: Record<string, Markers> = {
     codex: '[data-home-scene=evento] a[href="/evento-openai"]', ooo: '[data-home-scene=evento] a[href="/eventos/out-of-office"]',
   },
   annual_offer: {
-    top_annual: '#inicio a[href="#plano-anual"]', top_free: '#inicio a[href^="/membros/cadastro"]',
+    plans: '#inicio a[href="#planos"]', top_annual: '#inicio a[href="#plano-anual"]', top_free: '#inicio a[href^="/membros/cadastro"]',
     toolbox: "#ferramentas a", radar: "#radar a", perks: "#perks a", test: "#trilha p a",
     guide_plan: "#trilha a", free_plan: "#plano-gratuito a", choose_annual: "[data-behavior-action=annual_choose]",
     codex: '#participar a[href^="/evento-openai"]',

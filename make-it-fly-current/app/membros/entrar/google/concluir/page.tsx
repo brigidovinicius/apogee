@@ -19,7 +19,7 @@ export default async function GoogleCompletionPage({ searchParams }: {
     <p>{authenticated ? "Continue na aba da Apogee em que você iniciou a entrada. Esta janela pode ser fechada."
       : googleOAuthErrorMessage(params.error) ?? "A entrada não foi concluída. Volte à aba da Apogee para tentar novamente."}</p>
     <GoogleLoginComplete authenticated={authenticated} attempt={params.attempt} error={googleOAuthErrorCode(params.error)} />
-    <p><Link href={authenticated ? next : `/membros/entrar?next=${encodeURIComponent(next)}`}>
+    <p><Link data-ap-button="primary" href={authenticated ? next : `/membros/entrar?next=${encodeURIComponent(next)}`}>
       {authenticated ? "Continuar nesta janela" : "Voltar para a entrada"}
     </Link></p>
   </div>;

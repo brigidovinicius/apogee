@@ -15,7 +15,7 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
       <p className={styles.lead}>Digite o mesmo endereço que você usou para criar sua conta.</p>
     </header>
     <div className={`${styles.panel} ${styles.authPanel}`}><ForgotPasswordForm next={next} /></div>
-    <p className={styles.switchAuth}><Link href={`/membros/entrar?next=${encodeURIComponent(next)}`}>Voltar para entrar</Link></p>
-    <p className={styles.switchAuth}><Link href="/membros/suporte">Não recebi o link ou digitei o e-mail errado no cadastro</Link></p>
+    <p className={styles.switchAuth}><Link data-ap-button="secondary" href={`/membros/entrar?next=${encodeURIComponent(next)}`}>Voltar para entrar</Link></p>
+    <p className={styles.switchAuth}><Link data-ap-button="secondary" href="/membros/suporte">Não recebi o link ou digitei o e-mail errado no cadastro</Link></p>
   </div>;
 }

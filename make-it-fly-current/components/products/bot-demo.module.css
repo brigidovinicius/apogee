@@ -130,7 +130,7 @@
   .card { min-height: clamp(23rem, 46vh, 27rem); }
 }
 .cardName { display: flex; gap: .5rem; align-items: center; justify-content: space-between; width: 100%; font-size: clamp(1.3rem, 2vw, 1.7rem); letter-spacing: -.04em; line-height: 1.2; font-weight: 480; }
-.cardName small { color: #6f6e6c; font-size: .7rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; flex: none; }
+.cardName small { color: #465a70; font-size: .7rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; flex: none; }
 .summary { display: block; max-width: 28ch; margin: .75rem 0 2rem; color: #4f4e4c; text-wrap: pretty; }
 .research, .writing, .service { position: relative; width: 100%; display: flex; flex-direction: column; gap: .8rem; margin-top: auto; }
 .paper, .send {

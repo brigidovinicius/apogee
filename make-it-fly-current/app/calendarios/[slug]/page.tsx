@@ -40,7 +40,7 @@ export default async function CalendarPage({params,searchParams}:Props) {
   const returnTo=calendarReturnPath('/calendarios/'+slug+'?'+paramsQuery);
   const saveState=await calendarSaveState(visible?.map(item=>item.id)??[],returnTo);
   return <div className={styles.page}><SiteHeader current="opportunities"/><main className={styles.main}>
-    <div className={styles.hero}><Link href="/calendarios">← Todos os calendários</Link><h1>{calendar.name}</h1><p>{calendarIntro(slug, items)?.description ?? calendar.description}</p>
+    <div className={styles.hero}><Link data-ap-button="secondary" href="/calendarios">← Todos os calendários</Link><h1>{calendar.name}</h1><p>{calendarIntro(slug, items)?.description ?? calendar.description}</p>
       {slug === "hackathons" && <>
         {cosmo && <p><strong>Cosmo Hacks 2026.</strong> Estudantes a partir de 13 anos podem participar online, individualmente ou em equipes de até quatro pessoas. A construção começa em 19/12/2026. Inscrição e entrega terminam em 18/01/2027 às 19h de Brasília. Prepare um repositório público e um vídeo de dois a três minutos.</p>}
         {visible?.length === 1 && <p>Há um desafio nesta seleção. Você pode começar pelo guia abaixo.</p>}
@@ -56,7 +56,7 @@ export default async function CalendarPage({params,searchParams}:Props) {
     </div>
     <CalendarSaveProvider key={JSON.stringify([returnTo,saveState])} state={saveState} returnTo={returnTo}>
     {next.length > 0 && <section aria-labelledby="proximas-inscricoes">
-      <a className={styles.action} href="#todas-as-etapas">Ir aos filtros</a>
+      <a data-ap-button="secondary" className={styles.action} href="#todas-as-etapas">Ir aos filtros</a>
       <h2 id="proximas-inscricoes">Próximos prazos de inscrição</h2>
       <p>Ao salvar uma olimpíada, você acompanha todas as etapas confirmadas. A inscrição é feita com o organizador.</p>
       <CalendarList items={[]} entries={next} />
@@ -64,7 +64,7 @@ export default async function CalendarPage({params,searchParams}:Props) {
     <div id="todas-as-etapas">
     {next.length > 0 && <h2>Todas as etapas</h2>}
     {items&&<CalendarFilters filters={filters} items={items} path={`/calendarios/${slug}`} hidden={{calendario:slug}}/>}
-    <Link className={styles.action} href={`/membros/meu-calendario?catalogo=1&${calendarFilterQuery(paramsQuery)}`}>Salvar esta combinação na minha conta</Link>
+    <Link data-ap-button="secondary" className={styles.action} href={`/membros/meu-calendario?catalogo=1&${calendarFilterQuery(paramsQuery)}`}>Salvar esta combinação na minha conta</Link>
     {visible ? <CalendarView items={visible} filters={filters} path={"/calendarios/"+slug} query={paramsQuery.toString()}/> : <p role="alert">Calendário temporariamente indisponível.</p>}
     </div>
     </CalendarSaveProvider>

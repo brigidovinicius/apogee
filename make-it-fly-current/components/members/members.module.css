@@ -858,7 +858,7 @@
   :global([data-apogee-design]) .errorSummary,
   :global([data-apogee-design]) .primary,
   :global([data-apogee-design]) .googleButton { font-size: var(--apogee-text-label); line-height: 1.5; }
-  :global([data-apogee-design]) .hint { margin: 0; color: var(--apogee-ink-muted); }
+  :global([data-apogee-design]) .hint { margin: 0; }
 }
 
 .opportunityDetail { width: min(100%, 52rem); margin-inline: auto; }
@@ -900,4 +900,43 @@
   .authPanel .googleButton { color: #f4f8fc; background: #173653; border-color: #45617e; }
   .authPanel .googleButton:hover { background: #234b75; }
   .authPanel [data-form-message] { background: #401b26; }
+}
+
+/* Auth, activation and account settings can render without the member workspace. */
+:global(html [data-ap-interface]) .page[data-ap-member-content],
+:global(html [data-ap-interface]) .activation {
+  --navy: var(--ap-text);
+  --muted: var(--ap-muted);
+  --paper: var(--ap-surface);
+  --line: var(--ap-line);
+  --error: var(--ap-destructive);
+  color: var(--ap-text);
+  background: var(--ap-canvas);
+}
+:global(html [data-ap-interface]) .activation {
+  width: min(calc(100% - 2.5rem), 32rem);
+  padding-block: clamp(2rem, 6vw, 4rem);
+}
+:global(html [data-ap-interface]) .activation .form { margin-block: 1.5rem; gap: .75rem; }
+:global(html [data-ap-interface]) .activation .hint { margin-block-end: 1rem; }
+:global(html [data-ap-interface]) :is(.narrow, .container, .panel) :is(.lead, .eyebrow, .hint, .switchAuth, .oauthDivider) {
+  color: var(--ap-muted);
+}
+:global(html [data-ap-interface]) .narrow .title { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.06; }
+:global(html [data-ap-interface]) .narrow .authPanel {
+  color: var(--ap-text);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-card-radius);
+  margin-top: 1.25rem;
+}
+:global(html [data-ap-interface]) .field :is(input, textarea, select) {
+  background: var(--ap-surface);
+  color: var(--ap-text);
+}
+:global(html [data-ap-interface]) .hint { font-size: .875rem; line-height: 1.5; }
+.switchAuth { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .85rem; }
+@media (max-width: 40rem) {
+  .switchAuth [data-ap-button] { width: 100%; }
+  .authPanel { padding: 1rem; }
 }

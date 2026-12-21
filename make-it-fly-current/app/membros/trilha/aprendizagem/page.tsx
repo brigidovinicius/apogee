@@ -24,7 +24,7 @@ export default async function LearningPage() {
           <h2>Fundamentos de IA</h2>
           <p>Dê à IA uma tarefa, explique o contexto e mostre um exemplo da resposta que você espera.</p>
           <p className={styles.availability}>Ainda não há aulas publicadas nesta trilha.</p>
-          <Link href="/membros" data-ap-button="secondary">Voltar à comunidade</Link>
+          <Link href="/membros" data-ap-button="primary">Voltar à comunidade</Link>
         </section>
       ) : <LockedMemberArea kind="trilha" next={track.href} />}
     </MemberWorkspace>

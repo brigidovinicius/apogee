@@ -49,8 +49,9 @@ html [data-ap-identity="home"] :is(#home-title, #home-collection-title, #home-ex
 }
 
 html [data-ap-identity="home"] section[aria-labelledby="home-title"] [data-ap-button="primary"] {
-  --ap-primary-fill: linear-gradient(162deg, #23467d, var(--ap-identity-cobalt) 46%, var(--ap-identity-ink));
-  --ap-on-navy: var(--ap-identity-paper);
+  --ap-primary-fill: var(--ap-identity-cobalt);
+  --ap-primary-ink: var(--ap-identity-paper);
+  --ap-primary-edge: var(--ap-identity-cobalt);
 }
 
 [data-ap-identity="home"] #comunidade {
@@ -74,7 +75,7 @@ html [data-ap-identity="home"] #integracoes-ia {
 
 [data-ap-identity="community"] [data-community-page],
 :is([data-ap-identity="radar"], [data-ap-identity="members"]) [data-ap-member-content] {
-  --ap-canvas: light-dark(var(--ap-identity-paper), #0b1b30);
+  --ap-canvas: light-dark(var(--ap-identity-cream), #0b1b30);
   --ap-surface: light-dark(var(--ap-identity-paper), #142946);
   --ap-section: light-dark(var(--ap-identity-cream), var(--ap-identity-ink));
   --ap-text: light-dark(var(--ap-identity-ink), var(--ap-identity-cream));
@@ -92,8 +93,12 @@ html [data-ap-identity="community"] :is(#community-title, #inside-title, #plans-
   font-weight: 580;
 }
 
-[data-ap-identity="community"] #plano-gratuito [data-ap-button="secondary"] {
-  --ap-secondary-fill: var(--ap-section);
+[data-ap-identity="community"] #plano-gratuito {
+  color-scheme: light;
+  --ap-text: var(--ap-identity-ink);
+  --ap-muted: #465a70;
+  --ap-surface: var(--ap-identity-paper);
+  --ap-focus: var(--ap-identity-cobalt);
 }
 
 [data-ap-identity="community"] #plano-anual {
@@ -103,17 +108,17 @@ html [data-ap-identity="community"] :is(#community-title, #inside-title, #plans-
 
 [data-ap-identity="community"] #plano-anual [data-ap-button="checkout"],
 [data-ap-identity="members"] [class*="subscription_annualCard__"] [data-ap-button="checkout"] {
-  --ap-checkout-fill: var(--ap-identity-sun);
-  --ap-checkout-hover: #ffe092;
-  --ap-checkout-pressed: #eab839;
+  --ap-checkout-fill: var(--ap-identity-cream);
+  --ap-checkout-hover: var(--ap-identity-paper);
+  --ap-checkout-pressed: var(--ap-identity-sand);
   --ap-checkout-ink: var(--ap-identity-ink);
-  --ap-checkout-edge: var(--ap-identity-sun);
+  --ap-checkout-edge: var(--ap-identity-cream);
 }
 
 [data-ap-identity="community"] #plano-anual [data-ap-button="primary"] {
-  --ap-primary-fill: var(--ap-identity-sun);
-  --ap-primary-edge: var(--ap-identity-sun);
-  --ap-on-navy: var(--ap-identity-ink);
+  --ap-primary-fill: var(--ap-identity-cream);
+  --ap-primary-edge: var(--ap-identity-cream);
+  --ap-primary-ink: var(--ap-identity-ink);
 }
 
 :is([data-ap-identity="radar"], [data-ap-identity="members"]) aside:has(> #navegacao-membro) {
@@ -158,12 +163,12 @@ html :is([data-ap-identity="radar"], [data-ap-identity="members"]) [class*="rada
 }
 
 [data-ap-identity="radar"] [data-ap-radar-board] {
-  --ap-card-fill: linear-gradient(150deg, var(--ap-surface) 45%, var(--ap-section));
+  --ap-card-fill: var(--ap-surface);
 }
 
 html [data-ap-identity="radar"] [data-ap-radar-board] #opportunity-query {
   background-color: light-dark(#fff, var(--ap-surface));
-  border-color: var(--ap-line);
+  border-color: var(--ap-control-edge);
 }
 
 html body [data-ap-identity="radar"] [data-ap-radar-board] [data-ap-chip][aria-pressed="true"] {
@@ -177,12 +182,12 @@ html body [data-ap-identity="radar"] [data-ap-radar-board] [data-ap-chip][aria-p
 [data-ap-identity="members"] [data-ap-member-content] {
   --ap-muted: light-dark(#44566d, #bdcde0);
   --ap-accent: light-dark(var(--ap-identity-cobalt), var(--ap-brand-sky));
-  --ap-card-fill: linear-gradient(150deg, var(--ap-surface) 45%, var(--ap-section));
+  --ap-card-fill: var(--ap-surface);
 }
 
 html body [data-ap-identity="members"] :is([data-ap-member-content], [data-account-menu]) {
-  --ap-member-control-edge: light-dark(#7d8ba1, #6f8aaf);
-  --ap-member-primary-fill: light-dark(var(--ap-identity-cobalt), var(--ap-brand-sky));
+  --ap-member-control-edge: var(--ap-control-edge);
+  --ap-member-primary-fill: light-dark(var(--ap-identity-cobalt), var(--ap-identity-cream));
   --ap-member-primary-hover: light-dark(#24498a, #d0e3f5);
   --ap-member-primary-pressed: light-dark(var(--ap-identity-ink), #a3c3e5);
   --ap-member-primary-text: light-dark(var(--ap-identity-paper), var(--ap-identity-ink));
@@ -190,7 +195,7 @@ html body [data-ap-identity="members"] :is([data-ap-member-content], [data-accou
 
 html [data-ap-identity="members"] [data-ap-member-area] h1:not([data-member-hero] h1),
 html [data-ap-identity="members"] [data-ap-member-area] :is([class*="members_panelTitle__"], [class*="radar-personalization_question__"] legend),
-html [data-ap-identity="members"] :is([data-ap-integration-guide], [class*="radar-personalization_profileDialog__"]) h2 {
+html [data-ap-identity="members"] :is([data-ap-integration-guide], [class*="radar-personalization_profilePrompt__"]) h2 {
   font-family: var(--ap-font);
   font-weight: 580;
 }
@@ -284,4 +289,13 @@ html [data-ap-identity="members"] [class*="admin-mode-switcher_options__"] {
 html [data-ap-identity="members"] [class*="admin-mode-switcher_options__"] :is(a:hover, [aria-current="page"]) {
   background-color: var(--ap-surface);
   color: var(--ap-text);
+}
+
+html body [data-ap-identity="community"] #planos :is(#plano-anual, #plano-gratuito) [data-ap-button="secondary"] {
+  background: transparent;
+  color: var(--ap-text);
+  border-color: var(--ap-control-edge);
+}
+html body [data-ap-identity="community"] #planos :is(#plano-anual, #plano-gratuito) [data-ap-button="secondary"]:hover {
+  background: color-mix(in srgb, currentColor 9%, transparent);
 }

@@ -70,20 +70,19 @@ export default async function MemberHomePage() {
             <Link href="/membros/meu-calendario" data-ap-button="secondary">Abrir calendário</Link>
           </div>
         </section>}
-        <section aria-labelledby="member-next-title">
+        {(showTeam || resources.ferramentas) && <section aria-labelledby="member-next-title">
           <h2 id="member-next-title">Seu próximo passo</h2>
           <div className={styles.next} data-ap-card="">
             <div>
-              <h3>{showTeam ? teamChapterTitle : resources.ferramentas ? "Escolha uma ferramenta" : "Explore o Radar"}</h3>
+              <h3>{showTeam ? teamChapterTitle : "Escolha uma ferramenta"}</h3>
               <p>{showTeam ? "Instale o Grok Bot, configure o Big Boss e valide sua primeira rotina." :
-                resources.ferramentas ? "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver." :
-                "Busque vagas, eventos e programas e confira os prazos de inscrição."}</p>
+                "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver."}</p>
             </div>
-            <Link href={showTeam ? implementationChapterHref(2) : resources.ferramentas ? "/membros/ferramentas" : "/membros/oportunidades"} data-ap-button="secondary">
-              {showTeam ? "Abrir capítulo 2" : resources.ferramentas ? "Abrir ferramentas" : "Abrir o Radar"}
+            <Link href={showTeam ? implementationChapterHref(2) : "/membros/ferramentas"} data-ap-button="secondary">
+              {showTeam ? "Abrir capítulo 2" : "Abrir ferramentas"}
             </Link>
           </div>
-        </section>
+        </section>}
         {!showCalendar && <section aria-labelledby="member-access-title">
           <h2 id="member-access-title">Meu acesso</h2>
           <div className={styles.side} data-ap-card="">
@@ -97,7 +96,7 @@ export default async function MemberHomePage() {
         <h2 id="member-today-title">O que você pode fazer hoje</h2>
         <CommunityResourceCards resources={resources} destination="members" />
       </section>
-      {showCalendar && <p className={styles.access}>{accessLabel} <Link href="/membros/assinatura">Ver meu acesso</Link></p>}
+      {showCalendar && <p className={styles.access}>{accessLabel} <Link data-ap-button="secondary" href="/membros/assinatura">Ver meu acesso</Link></p>}
     </div>
   </MemberWorkspace>;
 }

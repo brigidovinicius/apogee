@@ -14,7 +14,7 @@ export default function TermsPage() {
   const ready=termsOfUseReady();
   if(!ready&&process.env.APOGEE_LOCAL_PREVIEW!=='1')notFound();
   return <main id="experiencia" className={styles.page}>
-    <Link className={styles.homeLink} href="/">Apogee · Voltar ao início</Link>
+    <Link data-ap-button="primary" className={styles.homeLink} href="/">Apogee · Voltar ao início</Link>
     <header><p>Condições de uso</p><h1>Termos de Uso</h1><p>Versão {legalDocumentVersions.terms}</p></header>
     {!ready&&<aside className={styles.draft} role="note"><strong>Minuta para revisão</strong><p>Texto preparado para avaliação. Ainda depende de revisão das condições comerciais, dos procedimentos de atendimento e da aprovação do responsável. Esta visualização local não constitui aceite nem altera contratos existentes.</p></aside>}
     <section aria-labelledby="responsavel"><h2 id="responsavel">Quem oferece o serviço</h2><p>{privacyIdentity.name}, CNPJ {privacyIdentity.document}, {privacyIdentity.location}.</p><p>Contato: <a href={`mailto:${privacyIdentity.email}`}>{privacyIdentity.email}</a>.</p><p><Link href="/privacidade">Política de Privacidade</Link></p></section>

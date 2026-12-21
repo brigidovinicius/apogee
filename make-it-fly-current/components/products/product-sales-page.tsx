@@ -125,7 +125,10 @@ export function ProductSalesPage({ product }: { product: Product }) {
               {product.category && <p><strong>{product.category}</strong>{" "}{product.description}</p>}
               <div className={styles.decision}>
                 {isCourse ? (
-                  <p><strong>Treinamento Grok Bot</strong><span>3 módulos em texto com exercícios interativos</span></p>
+                  <>
+                    <p><strong>Treinamento Grok Bot</strong><span>3 módulos em texto com exercícios interativos</span></p>
+                    <a data-ap-button="primary" href="#oferta">Ver oferta do treinamento</a>
+                  </>
                 ) : (
                   <div className={styles.actions}>
                     <PurchaseLink product={product} />

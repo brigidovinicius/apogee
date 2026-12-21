@@ -1,3 +1,4 @@
+import { PlanFeatures } from "./plan-features";
 import { communityBillingEnabled } from "@/lib/billing/community-config";
 import { CommunityCheckoutButton } from "./community-checkout-button";
 import { CommunityJoinButton } from "./community-funnel";
@@ -22,14 +23,14 @@ export function CommunityPlans({
           <h3 id="free-plan-title">Conta gratuita</h3>
           <p className={styles.price}>Grátis</p>
           <p className={styles.terms}>Sem cartão e sem cobrança automática.</p>
-          <ul className={styles.features}>
+          <PlanFeatures label="O que inclui a conta gratuita">
             <li>Até 10 oportunidades no Radar por mês</li>
             <li>Consulta às condições de até 10 ofertas por mês</li>
             <li>Fórum após verificar a conta</li>
-          </ul>
+          </PlanFeatures>
           {!subscribed && (
             <div className={styles.planAction} data-ap-card-actions="">
-              <CommunityJoinButton secondary preview={preview} signedIn={signedIn} next={next} />
+              <CommunityJoinButton preview={preview} signedIn={signedIn} next={next} />
             </div>
           )}
         </article>
@@ -39,14 +40,14 @@ export function CommunityPlans({
             R$ 1.438,80 <small>por ano</small>
           </p>
           <p className={styles.terms}>Cobrança única anual com renovação automática. Equivale a R$ 119,90 por mês.</p>
-          <ul className={styles.features}>
+          <PlanFeatures label="O que inclui a assinatura">
             <li>Todos os recursos da conta gratuita</li>
             <li>Experiências no mundo real</li>
             <li>Trilhas de Aprendizagem e Implementação</li>
             <li>Radar ilimitado</li>
             {resources.ferramentas && <li>Caixa de Ferramentas ilimitada</li>}
             <li>Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta</li>
-          </ul>
+          </PlanFeatures>
           <div className={styles.planAction} data-ap-card-actions="">
             {!available && !preview && !subscribed && <p>A contratação anual está temporariamente indisponível.</p>}
             <CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} />

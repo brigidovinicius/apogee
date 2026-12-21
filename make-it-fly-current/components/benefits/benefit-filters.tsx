@@ -39,6 +39,6 @@ export function BenefitFilters({ action, label = "Buscar oferta", placeholder, q
         <button data-ap-button="secondary" type="submit">Aplicar filtros</button>
       </div>
     </details>
-    {canClear && <Link href={action}>Limpar filtros</Link>}
+    {canClear && <Link data-ap-button="secondary" href={action}>Limpar filtros</Link>}
   </form>;
 }

@@ -43,7 +43,7 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={styles.coverImage} src={blogMediaUrl(cover.id)} alt={interfaceText(cover.alt)} width={cover.width} height={cover.height} loading={lead ? "eager" : "lazy"} />
         </div> : null}
-        <span className={styles.readMore}>Ler artigo</span>
+        <span data-ap-button="secondary" className={styles.readMore}>Ler artigo</span>
       </Link>
     </article>;
   };
@@ -69,13 +69,13 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
         {posts.length > 3 ? <div className={styles.grid}>{posts.slice(3).map((post, index) => renderPost(post, index + 3))}</div> : null}
       </> : <div className={styles.empty}>
         <p>{pageUnavailable ? "Esta página de artigos não existe." : category ? "Nenhum artigo publicado neste tema." : "Nenhum artigo publicado."}</p>
-        {pageUnavailable && <Link href={pageUrl(pages)}>Abrir a última página com artigos</Link>}
-        {!pageUnavailable && category && <Link href={basePath}>Ver todos os temas</Link>}
+        {pageUnavailable && <Link data-ap-button="secondary" href={pageUrl(pages)}>Abrir a última página com artigos</Link>}
+        {!pageUnavailable && category && <Link data-ap-button="secondary" href={basePath}>Ver todos os temas</Link>}
       </div>}
       {!pageUnavailable && pages > 1 ? <nav className={styles.pagination} aria-label="Páginas do blog">
-        {page > 1 ? <Link href={pageUrl(page - 1)}>← Anterior</Link> : <span />}
+        {page > 1 ? <Link data-ap-button="secondary" href={pageUrl(page - 1)}>← Anterior</Link> : <span />}
         <span>Página {page} de {pages}</span>
-        {page < pages ? <Link href={pageUrl(page + 1)}>Próxima →</Link> : <span />}
+        {page < pages ? <Link data-ap-button="secondary" href={pageUrl(page + 1)}>Próxima →</Link> : <span />}
       </nav> : null}
     </Content>
     {!member && <SiteFooter />}

@@ -17,8 +17,8 @@ export function GalleryHero() {
         <div className={styles.heroDetails}>
           <p>Fotos da comunidade Apogee</p>
           <div className={styles.heroActions}>
-            <a href="#mural-da-comunidade">Ver fotos <ArrowDownRight aria-hidden strokeWidth={1.5} /></a>
-            <a className={styles.contribute} href="#enviar-fotos">Incluir minhas fotos</a>
+            <a data-ap-button="primary" href="#mural-da-comunidade">Ver fotos <ArrowDownRight aria-hidden strokeWidth={1.5} /></a>
+            <a data-ap-button="secondary" className={styles.contribute} href="#enviar-fotos">Incluir minhas fotos</a>
           </div>
         </div>
       </div>

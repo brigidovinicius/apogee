@@ -25,10 +25,10 @@ test("institutional shell is reused by the first public and member routes", asyn
   const editorial = await source("components/home/editorial-home.tsx");
   assert.match(editorial, /<CreationScene \/>/);
   assert.match(editorial, /<McpConnectionStrip\b/);
-  assert.match(editorial, /member \? "\/membros" : COMMUNITY_SIGNUP_PATH/);
-  assert.match(editorial, /member \? "Minha comunidade" : "Criar conta gratuita"/);
-  assert.match(editorial, /data-ap-button=\{member \? "primary" : "secondary"\}[^>]*href=\{entryHref\}/);
-  assert.match(editorial, /!member && \(\s*<Link data-ap-button="primary"[^>]*href="\/comunidade"[^>]*>\s*Fazer Parte\s*<\/Link>/);
+  assert.match(editorial, /member \? "\/membros" : COMMUNITY_PLANS_PATH/);
+  assert.match(editorial, /member \? "Minha comunidade" : "Criar conta"/);
+  assert.match(editorial, /data-ap-button="primary"[^>]*href=\{entryHref\}/);
+  assert.doesNotMatch(editorial, /Fazer Parte|COMMUNITY_SIGNUP_PATH/);
   assert.match(editorial, /\/loja#title-\$\{product\.slug\}/);
   const scene = await source("components/home/creation/creation-scene.tsx");
   assert.doesNotMatch(scene, /data-pause|Ativar movimento|Pausar movimento|O próximo salto é seu/);

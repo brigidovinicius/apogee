@@ -46,7 +46,7 @@ export default async function PreviewPage({ params, searchParams }: Props) {
     <SiteHeader current="opportunities" adaptive tone="light" memberHref={`/membros/entrar?next=${encodeURIComponent(detailPath)}`} />
     <main id="experiencia" className={styles.main} tabIndex={-1}>
       <div className={`${styles.hero} ${styles.previewHero}`}>
-        <a href={radarCatalogueReturnPath("/oportunidades", filters)}>← Voltar ao Radar</a>
+        <a data-ap-button="secondary" href={radarCatalogueReturnPath("/oportunidades", filters)}>← Voltar ao Radar</a>
         <h1>{displayOpportunityTitle(item.title)}</h1>
         {intro && <p>{intro.description}</p>}
         <p>Entre na Apogee para consultar requisitos e o link oficial.</p>

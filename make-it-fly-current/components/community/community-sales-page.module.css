@@ -183,3 +183,28 @@
   text-wrap: balance;
   letter-spacing: -.04em;
 }
+
+/* The recording and workshop are independent of the membership checkout. */
+.page[data-recording-page] {
+  --night: #0e2747;
+  --ink: #fffdf7;
+  --muted: #b9d3ee;
+}
+.page .primary, .page .secondary, .page .subtleLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: .7rem 1rem;
+  border: 1px solid #b9d3ee;
+  border-radius: .8125rem;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.4;
+}
+.page .primary { background: #f8f3e7; color: #0e2747; border-color: #f8f3e7; font-weight: 650; }
+.page .secondary, .page .subtleLink { background: #0e2747; color: #f8f3e7; }
+.page .primary:hover { background: #fffdf7; }
+.page :is(.secondary, .subtleLink):hover { background: #1a3574; }
+.page :is(input:not([type="checkbox"]), textarea) { border-color: #92aecb; }
+.page :is(a,button,summary,input):focus-visible { outline: 3px solid #b9d3ee; outline-offset: 3px; }

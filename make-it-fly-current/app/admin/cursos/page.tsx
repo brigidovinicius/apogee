@@ -13,7 +13,7 @@ export default async function CourseAdmin() {
   return <>
     <AdminPageHeader eyebrow="Cursos avulsos" title="Sua equipe de funcionários IA"
       description="Organize os vídeos e materiais do Grok Bot. Salvar aulas não abre as vendas."
-      aside={<a href={"/membros/cursos/"+AI_TEAM_SLUG} data-ap-button="secondary">Ver prévia</a>} />
+      aside={<a href={"/membros/cursos/"+AI_TEAM_SLUG} data-ap-button="primary">Ver prévia</a>} />
     {current ? <Uploader initial={current} /> :
       <p role="alert">Não foi possível ler as aulas. Confira o armazenamento antes de fazer alterações.</p>}
   </>;

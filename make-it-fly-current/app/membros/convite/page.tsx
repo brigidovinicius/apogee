@@ -14,7 +14,7 @@ export default async function InvitationPage({ searchParams }: { searchParams: P
   try { invite = await previewInvitation(token); }
   catch (error) {
     if (!(error instanceof InvitationError)) throw error;
-    return <div className={styles.narrow}><h1 className={styles.title}>Convite indisponível</h1><p>O link é inválido ou foi substituído. Peça um novo convite à administração</p></div>;
+    return <div className={styles.narrow}><h1 className={styles.title}>Convite indisponível</h1><p>O link é inválido ou foi substituído. Peça um novo convite à administração.</p><Link data-ap-button="primary" href="/membros/suporte">Pedir ajuda</Link></div>;
   }
   const member = await getCurrentMember();
   const next = `/membros/convite?token=${encodeURIComponent(token)}`;
@@ -24,8 +24,8 @@ export default async function InvitationPage({ searchParams }: { searchParams: P
     <div className={`${styles.panel} ${styles.authPanel}`}>
       {invite.status === "revoked" || invite.status === "expired" ? <p>Este convite foi {invite.status === "revoked" ? "revogado" : "expirado"}. Peça um novo convite</p> :
         !member ? <><p>Já tem uma conta? Entre com suas credenciais habituais</p>
-          <Link href={`/membros/entrar?next=${encodeURIComponent(next)}`}>Entrar</Link>{" · "}
-          <Link href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>Criar conta</Link></> :
+          <Link data-ap-button="primary" href={`/membros/entrar?next=${encodeURIComponent(next)}`}>Entrar</Link>{" "}
+          <Link data-ap-button="secondary" href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>Criar conta</Link></> :
           <InvitationAcceptance token={token} initialName={nameSchema.safeParse(member.name).success && !member.nameNeedsConfirmation ? member.name : ""} />}
     </div>
   </div>;

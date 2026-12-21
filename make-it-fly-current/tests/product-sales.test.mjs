@@ -43,7 +43,7 @@ test("a página fechada mantém conteúdo e contato sem prévia nem selo de paga
   assert.equal((html.match(/<summary\b/g) ?? []).length, product.contents.length + product.faq.length);
   for (const item of product.contents) assert.ok(html.includes(item.title));
   for (const item of product.faq) assert.ok(html.includes(item.question));
-  assert.doesNotMatch(html, /href="#oferta"/);
+  assert.match(html, /data-ap-button="primary" href="#oferta">Ver oferta do treinamento/);
   assert.ok(html.indexOf('id="duvidas"') < html.indexOf('id="oferta"'));
   assert.match(html, /href="mailto:contato@apogee\.community"/);
   assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 1);
@@ -267,7 +267,8 @@ for (const live of [false, true]) {
     assert.equal(html.split('data-ap-button="checkout"').length - 1, 1);
     const intro = html.split('id="oferta"')[0];
     assert.match(intro, /id="duvidas"/);
-    assert.doesNotMatch(intro, /R\$|data-ap-button="checkout"|Adquirir treinamento|Ver oferta|data-grok-subscriber/);
+    assert.equal(intro.split('href="#oferta">Ver oferta do treinamento').length - 1, 1);
+    assert.doesNotMatch(intro, /R\$|data-ap-button="checkout"|Adquirir treinamento|data-grok-subscriber/);
     assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 1);
     const card = html.split('id="oferta"')[1].split("</section>")[0];
     assert.match(card, /Pagamento único pela Stripe, sem renovação automática/);
@@ -281,7 +282,7 @@ for (const live of [false, true]) {
     assert.match(html, /<footer\b[^]*?<strong>Compra segura<\/strong><span>Pagamento via Stripe<\/span>[^]*?<\/footer>/);
     assert.equal((html.match(/Compra segura/g) ?? []).length, 1);
     assert.match(html, /mesmo e-mail após a compra/);
-    assert.doesNotMatch(html, /Quero ser avisado|Avise-me|href="#oferta"|mailto:|Inscrições fechadas|Compra indisponível|whsec_|plink_/);
+    assert.doesNotMatch(html, /Quero ser avisado|Avise-me|mailto:|Inscrições fechadas|Compra indisponível|whsec_|plink_/);
     process.env.STRIPE_GROK_SALES_ENABLED = "false";
     assert.doesNotMatch(await state.render(), /buy\.stripe\.com/);
     assert.equal(state.reads, 1);

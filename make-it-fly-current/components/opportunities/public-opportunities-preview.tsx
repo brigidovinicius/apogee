@@ -70,7 +70,7 @@ export function PublicOpportunitiesPreview({
               <p className={styles.srOnly}>
                 Os detalhes desta oportunidade ficam disponíveis somente para membros autenticados.
               </p>
-              <Link className={styles.previewCardLink} href={`/membros/cadastro?next=${memberNext}`}>
+              <Link data-ap-button="secondary" className={styles.previewCardLink} href={`/comunidade?next=${memberNext}#planos`}>
                 Desbloquear detalhes
               </Link>
             </article>

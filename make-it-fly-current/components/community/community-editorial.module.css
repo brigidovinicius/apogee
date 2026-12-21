@@ -66,7 +66,7 @@
 }
 
 .page .heroActions [data-ap-button="primary"] {
-  --ap-primary-fill: light-dark(var(--ap-identity-ink), var(--ap-identity-sun));
+  --ap-primary-fill: light-dark(var(--ap-identity-cobalt), var(--ap-identity-cream));
   --ap-on-navy: light-dark(var(--ap-identity-paper), var(--ap-identity-ink));
   --ap-primary-edge: var(--ap-primary-fill);
 }
@@ -459,7 +459,7 @@
 }
 
 .annualPlan .features li::before {
-  color: var(--ap-identity-sun);
+  color: var(--ap-identity-cream);
 }
 
 .planAction p {
@@ -575,5 +575,34 @@
 
   .planCard {
     min-block-size: 14.5rem;
+  }
+}
+
+/* Terms and price stay visible even when benefit lists are collapsed. */
+.planDetails { width: 100%; }
+.planDetails > button { display: none; }
+.page .plansSection { scroll-margin-top: 5rem; padding-block: clamp(1.25rem, 3vw, 2.5rem); }
+.page .planCard { scroll-margin-top: 6rem; }
+.page .planAction [data-ap-button] { min-block-size: 3.25rem; }
+@media (max-width: 760px) {
+  .page .plansSection h2 { font-size: clamp(1.6rem, 7vw, 2rem); line-height: 1.1; }
+  .plansSection .planCards { margin-block: 1rem; gap: .85rem; }
+  .planCards .planCard { min-block-size: 0; padding: 1rem; gap: .5rem; }
+  .planCard .price { font-size: clamp(1.55rem, 7.5vw, 2rem); }
+  .planCard .terms { font-size: .9rem; line-height: 1.4; }
+  .page .planAction [data-ap-button] { min-block-size: 3rem; }
+  .planDetails > button[data-ap-button] {
+    display: inline-flex;
+    width: 100%;
+    justify-content: space-between;
+    padding-inline: .75rem;
+    font-size: .85rem;
+  }
+  .planDetails [aria-expanded="true"] svg { transform: rotate(180deg); }
+  .planDetails [aria-expanded="false"] + ul { display: none; }
+  .planDetails .features { border: 0; padding-block: .65rem; }
+  @media (scripting: none) {
+    .planDetails > button[data-ap-button] { display: none; }
+    .planDetails [aria-expanded="false"] + ul { display: grid; }
   }
 }

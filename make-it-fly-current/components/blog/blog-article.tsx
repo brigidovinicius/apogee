@@ -111,7 +111,7 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
           </li>;
         })}</ul>
       </section> : null}
-      <div className={styles.articleEnd}><span><BrandMark /></span><p>Mais ideias para seguir em frente</p><Link href={basePath}>← Voltar ao blog</Link></div>
+      <div className={styles.articleEnd}><span><BrandMark /></span><p>Mais ideias para seguir em frente</p><Link data-ap-button="primary" href={basePath}>← Voltar ao blog</Link></div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </Content>
     {!member && <SiteFooter />}

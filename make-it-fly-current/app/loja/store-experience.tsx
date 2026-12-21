@@ -97,7 +97,7 @@ function DropSignup({ product }: { product: StoreProduct }) {
         </div>
         <div className={styles.honeypot} aria-hidden="true"><label>Site<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
         <label className={styles.consent}><input name="consent" type="checkbox" required /><span>{DROP_CONSENT_TEXT}</span></label>
-        <button className={styles.submit} type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>{status === "sending" ? "Cadastrando…" : "Quero receber novidades"}</button>
+        <button data-ap-button="primary" className={styles.submit} type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>{status === "sending" ? "Cadastrando…" : "Quero receber novidades"}</button>
         <p className={styles.feedback} role={status === "error" ? "alert" : "status"} data-state={status}>{message}</p>
       </form>
     </section>
@@ -123,7 +123,7 @@ export function StoreExperience() {
           <h1 id="store-title">Vista o que<br />você cria.</h1>
           <div className={styles.introDetails}>
             <p className={styles.introCopy}>Peças da coleção Apogee Builders Club.</p>
-            <a className={styles.availability} href="#produtos">Conhecer a coleção</a>
+            <a data-ap-button="primary" className={styles.availability} href="#produtos">Conhecer a coleção</a>
           </div>
         </section>
         <section className={styles.showcase} aria-labelledby="showcase-title">

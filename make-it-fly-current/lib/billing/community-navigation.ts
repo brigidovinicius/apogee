@@ -63,3 +63,14 @@ export function annualResourceLabel(path: string) {
   if (path.startsWith("/membros/colecoes")) return "Abrir minhas coleções";
   return "Abrir meus recursos";
 }
+
+export function communityPlansPath(resource: string) {
+  if (resource === "/membros") return "/comunidade#planos";
+  return `/comunidade?next=${encodeURIComponent(communityReturnPath(resource))}#planos`;
+}
+
+export function registrationEntryPath(next: string) {
+  return communityReturnPath(next) === next
+    ? communityPlansPath(next)
+    : `/membros/cadastro?next=${encodeURIComponent(next)}`;
+}

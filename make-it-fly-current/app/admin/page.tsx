@@ -55,18 +55,18 @@ export default async function AdminDashboardPage() {
               tone="attention"
               title="Fila de curadoria sem contrato de revisão"
               description="O catálogo atual pode ser auditado, mas publicar, rejeitar e comparar evidências ainda não são ações disponíveis."
-              action={<Link href="/admin/curadoria">Ver catálogo</Link>}
+              action={<Link data-ap-button="secondary" href="/admin/curadoria">Ver catálogo</Link>}
             />
             <AdminNotice
               tone="success"
               title="Blog editorial"
               description="Crie rascunhos, publique, agende e administre os artigos do blog."
-              action={<Link href="/admin/posts">Gerenciar blog</Link>}
+              action={<Link data-ap-button="secondary" href="/admin/posts">Gerenciar blog</Link>}
             />
             <AdminNotice
               title="Galeria mantém acesso administrativo separado"
               description="A galeria do Make It Fly exige credencial própria."
-              action={<Link href="/gerenciar-galeria">Abrir rota separada</Link>}
+              action={<Link data-ap-button="secondary" href="/gerenciar-galeria">Abrir rota separada</Link>}
             />
           </div>
         </section>
@@ -77,8 +77,8 @@ export default async function AdminDashboardPage() {
               <h2 id="recent-title">Cadastros recentes</h2>
               <p>Sem candidaturas, notas privadas ou credenciais.</p>
             </div>
-            <Link className={styles.textLink} href="/admin/usuarios/perfis">Perfis e atividade</Link>
-            <Link className={styles.textLink} href="/admin/usuarios">Ver usuários</Link>
+            <Link data-ap-button="secondary" className={styles.textLink} href="/admin/usuarios/perfis">Perfis e atividade</Link>
+            <Link data-ap-button="secondary" className={styles.textLink} href="/admin/usuarios">Ver usuários</Link>
           </div>
           {overview.recentAccounts.length > 0 ? (
             <ul className={styles.accountList}>

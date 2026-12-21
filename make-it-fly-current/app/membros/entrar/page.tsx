@@ -6,7 +6,7 @@ import { COURSE_PATH } from "@/lib/billing/course-store";
 import styles from "@/components/members/members.module.css";
 import { getCurrentMember } from "@/lib/members/dal";
 import { googleOAuthErrorMessage } from "@/lib/members/social-auth";
-import { isAnnualPurchasePath } from "@/lib/billing/community-navigation";
+import { isAnnualPurchasePath, registrationEntryPath } from "@/lib/billing/community-navigation";
 import { safeNextPath } from "@/lib/members/validation";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -42,9 +42,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         </div>
       </div>
       {!course && !event && <p className={styles.switchAuth}>
-        Ainda não tem conta? <Link href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>Criar conta</Link>
+        Ainda não tem conta? <Link data-ap-button="secondary" href={registrationEntryPath(next)}>Criar conta</Link>
       </p>}
-      <p className={styles.switchAuth}><Link href="/membros/suporte">Preciso de ajuda para entrar</Link></p>
+      <p className={styles.switchAuth}><Link data-ap-button="secondary" href="/membros/suporte">Preciso de ajuda para entrar</Link></p>
     </div>
   );
 }

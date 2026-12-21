@@ -10,7 +10,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { McpConnectionStrip } from "@/components/site/mcp-connect-link";
 import { RedBullSupport } from "@/components/site/red-bull-support";
 import { PATH as eventPath, START, eventTiming } from "@/lib/eventos/out-of-office/event";
-import { COMMUNITY_SIGNUP_PATH } from "@/content/community-offer";
+import { COMMUNITY_PLANS_PATH } from "@/content/community-offer";
 import { products } from "@/lib/store/products";
 import { getCurrentMember } from "@/lib/members/dal";
 import { BenefitsCarousel, CollectionCarousel } from "./collection-carousel";
@@ -79,7 +79,7 @@ export function HomeEvents() {
             <p>{event.label}</p>
             <h2>{event.title}</h2>
             <p>{event.description}</p>
-            <Link href={event.href} prefetch={false} aria-label={`${event.action} · ${event.title}`}>{event.action}</Link>
+            <Link data-ap-button="secondary" href={event.href} prefetch={false} aria-label={`${event.action} · ${event.title}`}>{event.action}</Link>
           </div>
         </article>
       ))}
@@ -90,8 +90,8 @@ export function HomeEvents() {
 export async function EditorialHome() {
   const hasSessionCookie = Boolean(getSessionCookie(await headers()));
   const member = hasSessionCookie ? await getCurrentMember() : null;
-  const entryHref = member ? "/membros" : COMMUNITY_SIGNUP_PATH;
-  const entryLabel = member ? "Minha comunidade" : "Criar conta gratuita";
+  const entryHref = member ? "/membros" : COMMUNITY_PLANS_PATH;
+  const entryLabel = member ? "Minha comunidade" : "Criar conta";
   return <div className={styles.page} data-creation-home="">
     <SiteHeader current="home" prefetch={false} adaptive tone="light" />
     <main id="experiencia" tabIndex={-1}>
@@ -100,18 +100,13 @@ export async function EditorialHome() {
           <h1 id="home-title">Uma comunidade para quem cria com IA.</h1>
           <div className={styles.introActions}>
             <Link
-              data-ap-button={member ? "primary" : "secondary"}
-              className={member ? styles.heroPrimary : styles.heroSecondary}
+              data-ap-button="primary"
+              className={styles.heroPrimary}
               href={entryHref}
               prefetch={false}
             >
               {entryLabel}<ArrowUpRight aria-hidden="true" size={16} />
             </Link>
-            {!member && (
-              <Link data-ap-button="primary" className={styles.heroPrimary} href="/comunidade" prefetch={false}>
-                Fazer Parte
-              </Link>
-            )}
           </div>
         </div>
         {process.env.APOGEE_CTA_ENABLED === "true" && <FirstMeasurementChoice />}
@@ -165,8 +160,8 @@ export async function EditorialHome() {
           ))}
         </BenefitsCarousel>
         <nav className={styles.projectLinks} aria-label="Comece um projeto">
-          <Link href="/calendarios/hackathons">Explorar hackathons</Link>
-          <Link href="/comunidade#trilha">Ver um exemplo da Trilha de Implementação</Link>
+          <Link data-ap-button="secondary" href="/calendarios/hackathons">Explorar hackathons</Link>
+          <Link data-ap-button="secondary" href="/comunidade#trilha">Ver um exemplo da Trilha de Implementação</Link>
         </nav>
       </section>
       <McpConnectionStrip className={styles.integrationStrip} />

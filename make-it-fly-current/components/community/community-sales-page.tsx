@@ -7,7 +7,6 @@ import { ApogeeInterface } from "@/components/site/apogee-design-system";
 import { EditorialPageShell } from "@/components/site/editorial-page-shell";
 import { RedBullSupport } from "@/components/site/red-bull-support";
 import { WORKSHOP_MEDIA_PATH } from "@/lib/eventos/catalogo";
-import { CommunityJoinButton } from "./community-funnel";
 import { CommunityPhotos } from "./community-photos";
 import { CommunityPlans } from "./community-plans";
 import { CommunityDirectory } from "./community-directory";
@@ -31,7 +30,7 @@ function GuideHighlight({ subscribed }: { subscribed: boolean }) {
           <p>Confira cada data no texto antes de delegar o envio. <Link href="/guias/testar-agente-ia">Ver o teste completo</Link></p>
         </div>
         {!subscribed && <p className={styles.guideAccess}>Os três módulos de Equipe IA estão incluídos no plano anual.</p>}
-        <Link href={subscribed ? educationTracks.implementacao.href : "#plano-anual"} prefetch={false}>
+        <Link data-ap-button="secondary" href={subscribed ? educationTracks.implementacao.href : "#plano-anual"} prefetch={false}>
           {subscribed ? "Abrir a Trilha de Implementação" : "Conhecer o plano anual"}
           <ArrowUpRight size={18} aria-hidden="true" />
         </Link>
@@ -65,10 +64,9 @@ export function CommunitySalesPage({
                       Acessar meus recursos <ArrowUpRight size={17} aria-hidden="true" />
                     </Link>
                   ) : (
-                    <>
-                      <CommunityJoinButton preview={preview} signedIn={signedIn} next={next} />
-                      <a data-ap-button="secondary" href="#plano-anual">Ver plano anual</a>
-                    </>
+                    <a data-ap-button="primary" href="#planos">
+                      Escolher meu acesso <ArrowUpRight size={17} aria-hidden="true" />
+                    </a>
                   )}
                 </div>
                 {process.env.APOGEE_CTA_ENABLED === "true" && <FirstMeasurementChoice />}
@@ -100,9 +98,9 @@ export function CommunitySalesPage({
             </div>
             <div>
               <ul className={styles.eventLinks}>
-                <li><Link href="/evento-openai#workshop-florianopolis" prefetch={false}>Conhecer o workshop de Florianópolis</Link></li>
-                {!preview && <li><a href={WORKSHOP_MEDIA_PATH}>{signedIn ? "Ver fotos e vídeos do workshop" : "Entrar para ver fotos e vídeos do workshop"}</a></li>}
-                <li><Link href="/galeria" prefetch={false}>Ver fotos do Make It Fly</Link></li>
+                <li><Link data-ap-button="secondary" href="/evento-openai#workshop-florianopolis" prefetch={false}>Conhecer o workshop de Florianópolis</Link></li>
+                {!preview && <li><a data-ap-button="secondary" href={WORKSHOP_MEDIA_PATH}>{signedIn ? "Ver fotos e vídeos do workshop" : "Entrar para ver fotos e vídeos do workshop"}</a></li>}
+                <li><Link data-ap-button="secondary" href="/galeria" prefetch={false}>Ver fotos do Make It Fly</Link></li>
               </ul>
               <p className={styles.note}>A inscrição no <Link href="/evento-openai" prefetch={false}>Codex Community</Link> é independente da assinatura e do cadastro. Cada encontro tem suas próprias regras de participação.</p>
             </div>

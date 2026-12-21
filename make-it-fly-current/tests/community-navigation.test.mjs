@@ -30,3 +30,15 @@ test('functional and Stripe review use real public forms, production never expos
     process.env.NODE_ENV='production';assert.equal(guards.localStaticOfferPreview(),false);assert.equal(guards.localFunctionalReview(),false);
   } finally { for(const k of Object.keys(process.env)) if(!(k in saved))delete process.env[k];Object.assign(process.env,saved); }
 });
+
+test("general sign-up compares plans and purpose-specific registration preserves its destination", () => {
+  const { registrationEntryPath, communityPlansPath } = load("lib/billing/community-navigation.ts");
+  assert.equal(registrationEntryPath("/membros"), "/comunidade#planos");
+  for (const next of ["/membros/beneficios?q=IA", "/membros/oportunidades/event-1"]) {
+    assert.equal(registrationEntryPath(next), "/comunidade?next=" + encodeURIComponent(next) + "#planos");
+  }
+  for (const next of ["/membros/ativar-assinatura", "/membros/convite?token=example", "/sala/example"]) {
+    assert.equal(registrationEntryPath(next), "/membros/cadastro?next=" + encodeURIComponent(next));
+  }
+  assert.doesNotMatch(communityPlansPath("https://example.org/?token=private"), /private|example/);
+});

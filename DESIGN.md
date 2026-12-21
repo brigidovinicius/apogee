@@ -2,27 +2,27 @@
 name: Apogee Community
 description: Sistema visual publicado no site e na plataforma Apogee.
 colors:
-  ap-navy: "#07182d"
+  ap-navy: "#0e2747"
   ap-brand-sky: "#b9d3ee"
-  ap-canvas-light: "#fbfcfe"
-  ap-canvas-dark: "#091526"
-  ap-surface-light: "#ffffff"
-  ap-surface-dark: "#122238"
-  ap-section-light: "#edf3f8"
-  ap-section-dark: "#0d1c30"
-  ap-text-light: "#101f34"
-  ap-text-dark: "#edf4fc"
+  ap-canvas-light: "#f8f3e7"
+  ap-canvas-dark: "#0b1b30"
+  ap-surface-light: "#fffdf7"
+  ap-surface-dark: "#142946"
+  ap-section-light: "#eee5d0"
+  ap-section-dark: "#0e2747"
+  ap-text-light: "#0e2747"
+  ap-text-dark: "#f8f3e7"
   ap-muted-light: "#465a70"
   ap-muted-dark: "#b0c3d8"
-  ap-accent-light: "#264f78"
-  ap-accent-dark: "#b9d9fb"
-  ap-on-navy: "#f3f8ff"
-  ap-line-light: "#cedbe6"
-  ap-line-dark: "#344961"
+  ap-accent-light: "#1a3574"
+  ap-accent-dark: "#b9d3ee"
+  ap-on-navy: "#fffdf7"
+  ap-line-light: "#ded5c3"
+  ap-line-dark: "#355179"
   ap-focus-light: "#296497"
   ap-focus-dark: "#92c9ff"
-  ap-checkout-light: "#145845"
-  ap-checkout-dark: "#9bdbbe"
+  ap-checkout-light: "#1a3574"
+  ap-checkout-dark: "#f8f3e7"
 typography:
   interface-title:
     fontFamily: "Inter, Arial, sans-serif"
@@ -65,7 +65,7 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 ## Colors
 
 - Marinho e azul-claro ancoram a identificação da Apogee. O sistema usa papéis semânticos para fundo, seção tonal, superfície, texto, texto auxiliar, borda, foco e ação. A folha compartilhada resolve as variantes claro e escuro via `light-dark()` e `color-scheme`.
-- O verde do checkout identifica o início da compra. Estados de alerta, validação, prazo e confirmação têm cores funcionais. Preserve também o rótulo e o feedback do estado.
+- A ação principal e a compra usam azul sobre bege ou bege sobre azul. O botão de compra identifica o compromisso no próprio rótulo. As demais ações têm contorno visível. Estados de alerta, validação, prazo e confirmação têm cores funcionais. Preserve também o rótulo e o feedback do estado.
 - Na Home, tokens `--journal-*` dão ritmo às superfícies editoriais. Leia os estilos computados ao comparar componentes que recebem regras da folha compartilhada e de CSS Modules.
 
 ## Typography

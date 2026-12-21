@@ -48,12 +48,12 @@ html [data-ap-interface] header[data-tone] [class*="desktopNavigation__"] a::aft
 html [data-ap-interface] [data-ap-button] { border-radius:var(--ap-control-radius); }
 html body [data-ap-interface] :is(a,button,summary)[data-ap-button=primary],
 html body [data-ap-interface] button[data-ap-chip]:is([aria-pressed=true],[aria-current=page],[class*="selected__"]) {
-  background:var(--ap-primary-fill); color:var(--ap-on-navy); border:1px solid var(--ap-primary-edge);
+  background:var(--ap-primary-fill); color:var(--ap-primary-ink); border:1px solid var(--ap-primary-edge);
   box-shadow:var(--ap-primary-shadow);
 }
 html body [data-ap-interface] :is(a,button,summary)[data-ap-button=secondary],
 html body [data-ap-interface] button[data-ap-chip]:not(:is([aria-pressed=true],[aria-current=page],[class*="selected__"])) {
-  color:var(--ap-text); background:var(--ap-secondary-fill); border:1px solid var(--ap-line); box-shadow:var(--ap-edge);
+  color:var(--ap-text); background:var(--ap-secondary-fill); border:1px solid var(--ap-control-edge); box-shadow:var(--ap-edge);
 }
 @media (hover: hover) {
   html body [data-ap-interface] [data-ap-button]:hover:not([data-ap-button=checkout], :disabled, [aria-disabled=true]) {
@@ -97,11 +97,11 @@ html [data-ap-interface] :is(a,button,select,input,summary):focus-visible {outli
 
 /* Member actions use solid fills and a distinct boundary on both page and card surfaces. */
 html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu]) {
-  --ap-member-control-edge: #647f9a;
-  --ap-member-primary-fill: light-dark(#16446a, #b9d3ee);
+  --ap-member-control-edge: var(--ap-control-edge);
+  --ap-member-primary-fill: var(--ap-primary-fill);
   --ap-member-primary-hover: light-dark(#1c527d, #d0e3f5);
   --ap-member-primary-pressed: light-dark(#103651, #a3c3e5);
-  --ap-member-primary-text: light-dark(#fff, var(--ap-navy));
+  --ap-member-primary-text: var(--ap-primary-ink);
 }
 html body [data-ap-interface] :is([data-ap-member-content], [data-account-menu])
   :is(a, button, summary):is([data-ap-button="primary"], [data-ap-button="secondary"], [data-ap-chip]) {
@@ -339,3 +339,58 @@ html [data-ap-interface] [data-ap-item-mark="light"] { background: #fff; }
 html [data-ap-interface] [data-ap-item-mark="dark"] { background: #101316; }
 html [data-ap-interface] [data-ap-item-mark="transparent"] { background: transparent; }
 html [data-ap-interface] [data-ap-item-mark] img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Keep action roles independent of the component's generated CSS class names. */
+html body [data-ap-interface] :is(a, button, summary)[data-ap-button] {
+  min-height: var(--ap-control-height);
+  text-decoration: none;
+  text-align: center;
+  touch-action: manipulation;
+  scroll-margin-block: 6rem 1rem;
+}
+html body [data-ap-interface] :is(a, button)[data-ap-button="primary"] {
+  min-height: 3rem;
+  font-weight: 650;
+}
+html body [data-ap-interface] :is(header[data-tone], [data-ap-card-actions]) [data-ap-button="secondary"] {
+  border-color: var(--ap-control-edge);
+}
+html body [data-ap-interface] :is(input:not([type="radio"],[type="checkbox"],[type="hidden"],[type="range"],[type="color"],[type="file"]), select, textarea),
+html body [data-ap-interface] :is(#opportunity-query, #opportunity-filter-panel select) {
+  border-color: var(--ap-control-edge);
+}
+html body [data-ap-interface] :is(input, textarea)::placeholder {
+  color: color-mix(in srgb, currentColor 80%, transparent);
+  opacity: 1;
+}
+html body [data-ap-interface] :is(a, button, summary, input, textarea, select):focus-visible {
+  outline: var(--ap-focus-width) solid var(--ap-focus);
+  outline-offset: var(--ap-focus-offset);
+  box-shadow: 0 0 0 var(--ap-focus-offset) var(--ap-surface);
+}
+@media (hover: hover) {
+  html body [data-ap-interface] :is(a,button,summary)[data-ap-button="secondary"]:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--ap-frost);
+    color: var(--ap-text);
+  }
+}
+@media (forced-colors: active) {
+  html body [data-ap-interface] [data-ap-button] { border: 1px solid ButtonText; }
+  html body [data-ap-interface] [data-ap-button]:focus-visible { outline-color: Highlight; }
+}
+
+/* A single keyboard stop for each linked card, with a visible affordance inside. */
+html body [data-ap-interface] a[href] span[data-ap-button="secondary"] {
+  display: inline-flex;
+  align-self: start;
+  margin-block-start: .75rem;
+  padding: var(--ap-control-padding);
+  border: 1px solid var(--ap-control-edge);
+  background: var(--ap-surface);
+  color: var(--ap-text);
+  font: 600 .875rem/1.35 var(--ap-font);
+}
+html body [data-ap-interface] a[href]:is(:hover, :focus-visible) span[data-ap-button="secondary"] {
+  background: var(--ap-primary-fill);
+  color: var(--ap-primary-ink);
+}

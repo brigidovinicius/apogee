@@ -1090,3 +1090,41 @@
 @media (min-width: 360px) and (max-width: 760px) {
   :global([data-apogee-design]) .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* The admin shell always uses a navy canvas, even on light devices. */
+.shell {
+  color-scheme: dark;
+  --apogee-navy: #0e2747;
+  --apogee-white: #fffdf7;
+  --apogee-black: #0b1b30;
+  --apogee-surface-raised: #142f50;
+  --apogee-surface-subtle: #1d3b60;
+  --apogee-border-subtle: #667e9b;
+}
+.shell :is(.button, .secondaryButton, .textLink) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: .65rem 1rem;
+  border: 1px solid #92aecb;
+  border-radius: var(--ap-control-radius);
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+}
+.shell .button {
+  background: var(--ap-cream);
+  color: var(--ap-navy);
+  border-color: var(--ap-cream);
+}
+.shell :is(.secondaryButton, .textLink) {
+  background: var(--ap-navy);
+  color: var(--ap-cream);
+}
+.shell .button:hover { background: var(--ap-brand-sky); }
+.shell :is(.secondaryButton, .textLink):hover { background: var(--ap-cobalt); }
+.shell :is(input, textarea, select):not([type="checkbox"], [type="radio"]) { border-color: #92aecb; }
+@media (max-width: 40rem) {
+  .radarAction > a { flex: 1 1 10rem; }
+}

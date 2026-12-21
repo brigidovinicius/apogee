@@ -17,7 +17,7 @@ export function CommunityEntryLink({ className, href = "/membros/entrar", label 
   className?: string; href?: string; label?: string;
 }) {
   const account = useContext(AccountContext);
-  return <Link data-ap-button="primary" className={className} href={account ? "/membros" : href} prefetch={false}>
+  return <Link data-ap-button="secondary" className={className} href={account ? "/membros" : href} prefetch={false}>
     <AreaIcon area={account ? "comunidade" : "perfil"} />{account ? "Minha comunidade" : label}
   </Link>;
 }

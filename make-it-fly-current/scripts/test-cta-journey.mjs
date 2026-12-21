@@ -79,12 +79,14 @@ export async function testJourney({ browser, sql, site, secret, token, output, r
   }
   await page.getByRole("button",{name:"Permitir medição"}).click();
   await page.evaluate(()=>scrollTo({top:0,behavior:"instant"}));
-  await until(()=>has("home","cta_view","home_join") && has("home","cta_view","home_signup") && has("home","zone_view","opening"),"Home buttons");
-  await page.locator('[aria-labelledby=home-title] a[href="/comunidade"]').press("Enter");
-  await page.waitForURL(site+"/comunidade");
-  await until(()=>has("home","cta_click","home_join") && has("annual_offer","cta_view","top_annual"),"Home to plans");
+  await until(()=>has("home","cta_view","home_join") && has("home","zone_view","opening"),"Home buttons");
+  await page.locator('[aria-labelledby=home-title] a[href="/comunidade#planos"]').press("Enter");
+  await page.waitForURL(site+"/comunidade#planos");
+  await until(()=>has("home","cta_click","home_join") && has("annual_offer","zone_view","plans"),"Home to plans");
   assert.equal(visits.length,0);
-  await page.locator('#inicio a[href="#plano-anual"]').click();
+  await go("/comunidade");
+  await page.locator('#inicio a[href="#planos"]').click();
+  await page.locator("#plano-anual").scrollIntoViewIfNeeded();
   await until(()=>has("annual_offer","zone_pause","annual"),"Visible annual plan for five seconds");
   await go("/loja");
   await page.locator("[data-behavior-action=store_interest]").first().click();

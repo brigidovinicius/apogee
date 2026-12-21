@@ -19,7 +19,7 @@ export default async function MyActivity() {
     <section className={styles.section}><h2 className={styles.sectionTitle}>Favoritos</h2>
       {!favorites.length && <p>Use “Favoritar” nos detalhes de uma oportunidade.</p>}
       {favorites.map(f => <form key={f.opportunity_id} className={styles.panel} action={updateActivity.bind(null,f.opportunity_id,"","unfavorite")}>
-        <p><Link href={opportunityDetailPath(f.opportunity_id)}>{f.title}</Link></p>
+        <p>{f.title}</p><Link data-ap-button="secondary" href={opportunityDetailPath(f.opportunity_id)} aria-label={`Abrir oportunidade ${f.title}`}>Abrir oportunidade</Link>
         <button data-ap-button="secondary">Remover dos favoritos</button>
       </form>)}
     </section>

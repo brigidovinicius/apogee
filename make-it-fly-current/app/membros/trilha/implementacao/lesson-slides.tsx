@@ -140,7 +140,7 @@ export function SetupCourse({ program, index, view, memberId, initial, serverTim
       <div className={styles.actions}>
         {!learning && <a href={chapter} data-ap-button="secondary"><ArrowLeft size={16} /> Voltar ao curso</a>}
         {!reading && <a href={readingUrl} data-ap-button="secondary"><BookOpen size={16} /> Leitura contínua</a>}
-        {view !== "slides" && <a href={slidesUrl} data-ap-button="primary"><Presentation size={17} /> Apresentar tudo</a>}
+        {view !== "slides" && <a href={slidesUrl} data-ap-button="secondary"><Presentation size={17} /> Apresentar tudo</a>}
       </div>
     </header>
     {learning && <nav className={styles.tabs} aria-label="Módulos do curso">
@@ -178,7 +178,7 @@ export function SetupCourse({ program, index, view, memberId, initial, serverTim
           </select>
           {step < steps.length - 1 ?
             <button type="button" className={styles.forward} onClick={() => move(step + 1)} aria-label="Próximo passo"><span>Avançar</span><ArrowRight size={20} /></button> :
-            <a className={styles.forward} href={learning && index < 2 ? lessonUrl(index + 1) : learning ? readingUrl : chapter}>
+            <a data-ap-button="primary" className={styles.forward} href={learning && index < 2 ? lessonUrl(index + 1) : learning ? readingUrl : chapter}>
               {learning ? index < 2 ? "Próximo módulo" : "Revisar setup" : "Voltar ao curso"} <ArrowRight size={18} />
             </a>}
         </div>

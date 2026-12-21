@@ -22,7 +22,7 @@ export default function PrivacyPage() {
   const includesRadar = version === legalDocumentVersions.privacy;
   const sections = includesRadar ? privacySectionsWithRadar : privacySections;
   return <main id="experiencia" className={styles.page}>
-    <Link className={styles.homeLink} href="/">Apogee · Voltar ao início</Link>
+    <Link data-ap-button="primary" className={styles.homeLink} href="/">Apogee · Voltar ao início</Link>
     <header><p>Privacidade e proteção de dados</p><h1>Política de Privacidade</h1><p>Versão {version}</p></header>
     {preview && publishedVersion !== version && <aside role="note" className={styles.draft}><strong>Prévia local</strong><p>Versão preparada para publicação.</p></aside>}
     <p><Link href="/termos">Termos de Uso</Link></p>

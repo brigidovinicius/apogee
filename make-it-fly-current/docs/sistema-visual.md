@@ -7,7 +7,7 @@ A interface do site e da plataforma compartilha a folha `public/design-system/ap
 | Elemento | Contrato |
 | --- | --- |
 | Ação principal | `data-ap-button="primary"`. Marinho, aresta iluminada e rótulo claro. |
-| Ação de compra | `data-ap-button="checkout"`. Verde sólido, resposta ao pressionar, foco visível e animação desativada quando o usuário prefere movimento reduzido. |
+| Ação de compra | `data-ap-button="checkout"`. Azul sólido sobre bege ou bege sobre azul, resposta ao pressionar, foco visível e animação desativada quando o usuário prefere movimento reduzido. |
 | Ação secundária | `data-ap-button="secondary"`. Superfície translúcida, borda e rótulo do tema. |
 | Ação destrutiva | `data-ap-button="destructive"`. Texto e borda vermelhos. Use ao excluir dados ou remover algo de forma definitiva. |
 | Ações em cards | `data-ap-card-actions` no grupo final. Em cards de uma mesma grade, alinhe os cabeçalhos e os grupos de ações às linhas compartilhadas e deixe o conteúdo expandir. |

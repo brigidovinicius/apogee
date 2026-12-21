@@ -20,7 +20,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
     <div className={`${styles.panel} ${styles.authPanel}`}>
       {!params.error && token.success ? <ResetPasswordForm token={token.data} next={next} /> : <p role="alert">{PASSWORD_RESET_INVALID}</p>}
     </div>
-    <p className={styles.switchAuth}><Link href={`${FORGOT_PASSWORD_PATH}?next=${encodeURIComponent(next)}`}>Solicitar novo link</Link></p>
-    <p className={styles.switchAuth}><Link href="/membros/suporte">Preciso de ajuda para recuperar o acesso</Link></p>
+    <p className={styles.switchAuth}><Link data-ap-button={params.error || !token.success ? "primary" : "secondary"} href={`${FORGOT_PASSWORD_PATH}?next=${encodeURIComponent(next)}`}>Solicitar novo link</Link></p>
+    <p className={styles.switchAuth}><Link data-ap-button="secondary" href="/membros/suporte">Preciso de ajuda para recuperar o acesso</Link></p>
   </div>;
 }

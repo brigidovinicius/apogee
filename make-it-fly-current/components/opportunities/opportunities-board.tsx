@@ -264,7 +264,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
             <label htmlFor="opportunity-query">Buscar oportunidade, emprego ou instituição</label>
             <input ref={searchField} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={appliedQuery} placeholder="Ex.: IA" />
             <OpportunitySearchSuggestions id="opportunity-search-suggestions" />
-            <button data-ap-button={memberControls ? "primary" : undefined} type="submit">Buscar</button>
+            <button data-ap-button="primary" type="submit">Buscar</button>
           </form>
       </div>
 
@@ -466,9 +466,9 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
           {filters.query && activeFilterCount > 1 ? <button type="button" onClick={() => updateFilters({ ...EMPTY_OPPORTUNITY_FILTERS, query: filters.query })}>
             Buscar em todas as categorias e locais
           </button> : null}
-          {filters.query ? <p><Link href={`/calendarios/eventos?${new URLSearchParams({ busca: filters.query })}`}>Buscar próximas etapas no calendário de eventos</Link></p> : null}
+          {filters.query ? <p><Link data-ap-button="secondary" href={`/calendarios/eventos?${new URLSearchParams({ busca: filters.query })}`}>Buscar próximas etapas no calendário de eventos</Link></p> : null}
           {activeFilterCount > 0 ? (
-            <button type="button" onClick={clearFilters}>
+            <button type="button" data-ap-button="secondary" onClick={clearFilters}>
               Limpar filtros
             </button>
           ) : null}
@@ -547,7 +547,7 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
           href={detailed ? opportunity.officialUrl : detailHref ?? opportunityDetailPath(opportunity.id)}
           data-behavior-action={detailed ? "official_link" : undefined}
           prefetch={false}
-          data-ap-button={detailed ? "primary" : "secondary"} className={`${styles.externalLink} ${styles.detailButton}`}
+          data-ap-button={detailed || !showTitle ? "primary" : "secondary"} className={`${styles.externalLink} ${styles.detailButton}`}
           target={detailed ? "_blank" : undefined}
           rel={detailed ? "noopener noreferrer" : undefined}
           aria-label={`${actionLabel}: ${interfaceText(displayOpportunityTitle(opportunity.title))}`}

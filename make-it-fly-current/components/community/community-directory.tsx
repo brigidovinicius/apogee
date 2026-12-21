@@ -31,7 +31,7 @@ export function CommunityDirectory({
               <p>{entry.description}</p>
               {entry.id === "perks" && hasBenefits === false && <p className={styles.note}>Sem ofertas vigentes no momento.</p>}
               <div data-ap-card-actions="">
-                <Link href={accessLink.href} prefetch={false}>
+                <Link data-ap-button="secondary" href={accessLink.href} prefetch={false}>
                   {accessLink.action} <ArrowUpRight size={16} aria-hidden="true" />
                 </Link>
               </div>
