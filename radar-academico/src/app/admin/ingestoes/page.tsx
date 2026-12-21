@@ -68,7 +68,7 @@ export default async function IngestionsPage({
               </p>
             </div>
 
-            <LocationFilters
+            <LocationFilters key={JSON.stringify([filters.stateCode, filters.cityName])}
               states={location.states}
               cities={location.cities}
               stateCode={filters.stateCode}

@@ -2,9 +2,9 @@
 
 :root {
   /* Etapa 1 aprovada (e147ddf): mesmo contrato visual para o Radar independente. */
-  --apogee-navy: #07182d;
+  --apogee-navy: #0e2747;
   --apogee-black: #0a0a0a;
-  --apogee-white: #ffffff;
+  --apogee-white: #fffdf7;
   --apogee-sky: #b9d3ee;
   --apogee-surface: var(--apogee-white);
   --apogee-surface-inverse: var(--apogee-navy);
@@ -12,7 +12,7 @@
   --apogee-text-muted: rgb(7 24 45 / 72%);
   --apogee-border: rgb(7 24 45 / 18%);
   --apogee-danger: #b3261e;
-  --apogee-focus-ring: var(--apogee-sky);
+  --apogee-focus-ring: #1a3574;
   --apogee-focus-offset: 3px;
   --apogee-space-1: 0.25rem;
   --apogee-space-2: 0.5rem;
@@ -34,7 +34,7 @@
   --apogee-text-title: clamp(2.25rem, 5vw, 4.5rem);
   --apogee-leading-body: 1.5;
   --apogee-leading-heading: 0.98;
-  --background: var(--apogee-surface);
+  --background: #f8f3e7;
   --foreground: var(--apogee-text);
 }
 
@@ -49,3 +49,56 @@ body {
 a { text-underline-offset: 3px; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--apogee-focus-ring); outline-offset: var(--apogee-focus-offset); }
+
+/* The collector uses the same canvas and action hierarchy as the member catalogue. */
+@theme {
+  --color-blue-700: #1a3574;
+  --color-slate-950: #0e2747;
+  --color-slate-600: #465a70;
+  --color-slate-500: #50617a;
+  --color-slate-50: #f8f3e7;
+  --color-white: #fffdf7;
+}
+:where(main, nav) :is(a, input, textarea, select, button) { scroll-margin-block: 1rem; }
+main :is(input:not([type="checkbox"],[type="radio"],[type="hidden"]), select, textarea) {
+  min-height: 44px;
+  border: 1px solid #64748b;
+  color: var(--apogee-navy);
+  background: var(--apogee-white);
+}
+main button, main a[data-action], nav a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: .6rem .9rem;
+  border: 1px solid #63748a;
+  border-radius: .75rem;
+  background: var(--apogee-white);
+  color: var(--apogee-navy);
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  text-align: center;
+}
+main :is(button, a)[data-action="primary"] {
+  min-height: 48px;
+  background: #1a3574;
+  border-color: #1a3574;
+  color: var(--apogee-white);
+}
+main button:disabled { cursor: not-allowed; opacity: .65; }
+main :is(button:enabled, a[data-action]):hover, nav a:hover { background: #eee5d0; }
+main :is(button:enabled, a)[data-action="primary"]:hover { background: var(--apogee-navy); }
+:focus-visible { outline-width: 3px; }
+main :is(h1,h2,p,td,a) { overflow-wrap: anywhere; }
+nav > div { gap: .6rem; }
+@media (max-width: 40rem) {
+  nav > div { padding: 1rem; }
+  nav a:first-child { flex-basis: 100%; }
+  nav a { flex: 1 0 44%; font-size: .82rem; }
+  main :is(section, form) { min-width: 0; }
+  main :is(input,select,textarea) { font-size: 1rem; max-width: 100%; }
+  main table { min-width: 44rem; }
+  main div:has(> table) { max-width: 100%; overflow-x: auto; }
+}

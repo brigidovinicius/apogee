@@ -24,7 +24,7 @@ export default async function NewSourcePage() {
         <label className="grid gap-2 text-sm font-medium">Domínios autorizados<textarea name="domains" required placeholder="www.ufpr.br editais.ufpr.br" className="min-h-24 rounded-lg border border-slate-300 px-4 py-3" /></label>
         <label className="grid gap-2 text-sm font-medium">URLs de listagem oficiais<textarea name="listing_urls" required className="min-h-28 rounded-lg border border-slate-300 px-4 py-3" /></label>
         <label className="grid gap-2 text-sm font-medium">URL oficial de evidência para a auditoria<input name="audit_evidence_url" type="url" required placeholder="https://www.instituicao.br/..." className="rounded-lg border border-slate-300 px-4 py-3" /></label>
-        <button className="rounded-lg bg-blue-700 px-4 py-3 font-semibold text-white">Salvar como pendente</button>
+        <button data-action="primary" className="rounded-lg bg-blue-700 px-4 py-3 font-semibold text-white">Salvar como pendente</button>
       </form>
     </section></main>
   );

@@ -43,7 +43,7 @@ export default async function SourceDetailPage({ params }: { params: Promise<{ i
           <label className="grid gap-2 text-sm font-medium md:col-span-2">Evidência oficial para nova auditoria<input name="audit_evidence_url" type="url" required defaultValue={source.audit_evidence_url ?? source.listing_urls[0]} className="rounded-lg border border-slate-300 px-4 py-3" /></label>
           <label className="grid gap-2 text-sm font-medium">Intervalo em horas<input name="interval" type="number" min="2" defaultValue={source.crawl_interval_hours} className="rounded-lg border border-slate-300 px-4 py-3" /></label>
           <label className="grid gap-2 text-sm font-medium">Modo<select name="mode" defaultValue={source.extraction_mode} className="rounded-lg border border-slate-300 px-4 py-3"><option>rss</option><option>html</option><option>pdf</option><option>api</option><option>sitemap</option><option>manual_assisted</option><option>reference_only</option><option>disabled</option></select></label>
-          <button className="rounded-lg bg-blue-700 px-4 py-3 font-semibold text-white md:col-span-2">Salvar configurações</button>
+          <button data-action="primary" className="rounded-lg bg-blue-700 px-4 py-3 font-semibold text-white md:col-span-2">Salvar configurações</button>
         </form>
       </section>
     </main>
