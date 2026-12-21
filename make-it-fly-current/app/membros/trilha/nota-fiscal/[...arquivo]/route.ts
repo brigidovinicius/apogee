@@ -51,14 +51,26 @@ async function serve(request: Request, context: Context) {
     const scope = createHash("sha256").update("apogee:invoice:" + member.id).digest("hex");
     // Adapt only the controls of the verified lesson. Preserve the video hit area and the source package.
     const controls = `<style>
-      body :is(.icon-button, .account, .speed, .btn.copy, .fold.section-title) {
-        color: #fffdf7; background: #46648c; border-color: #46648c;
+      html:has(#theme[aria-label="Usar tema claro"]), .player .bar { color-scheme: dark; }
+      html:has(#theme[aria-label="Usar tema escuro"]) { color-scheme: light; }
+      body :is(button.icon-button, .account, .speed, .btn.copy, .fold.section-title, button[data-chapter], button[data-tab], .see) {
+        color: light-dark(#fffdf7, #0e2747);
+        background: light-dark(#46648c, #a9c9e9);
+        border-color: currentColor;
+        border-radius: .75rem;
       }
-      body :is(.icon-button, .account, .speed, .btn.copy, .fold.section-title):hover {
-        color: #fffdf7; background: #324f78;
+      body :is(button[data-chapter], button[data-tab]) { margin-block: .15rem; }
+      body :is(button[data-chapter], button[data-tab]) :is(small, span, time) { color: inherit; }
+      body :is(.icon-button, .account, .speed, .btn.copy, .fold.section-title, [data-chapter], [data-tab], .see):hover {
+        color: light-dark(#fffdf7, #0e2747);
+        background: light-dark(#324f78, #cde2f6);
       }
-      body :is(.icon-button, .speed, .btn.copy, .fold.section-title):focus-visible {
-        outline: 3px solid #1a3574; outline-offset: 3px;
+      body :is(button[data-chapter][aria-current="true"], button[data-tab][aria-pressed="true"], button.btn.finish) {
+        color: light-dark(#fffdf7, #0e2747);
+        background: light-dark(#1a3574, #f8f3e7);
+      }
+      body button:not(.play-area):focus-visible {
+        outline: 3px solid light-dark(#1a3574, #cde2f6); outline-offset: 3px;
       }
     </style>`;
     content = Buffer.from(content.toString("utf8")

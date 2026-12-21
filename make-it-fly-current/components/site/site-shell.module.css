@@ -295,8 +295,8 @@ body:has(.header) { min-width: 0; }
   padding: .65rem 1rem;
   border: 1px solid #07182d;
   border-radius: .25rem;
-  color: #07182d;
-  background: #fff;
+  color: var(--ap-secondary-ink, #fffdf7);
+  background: var(--ap-secondary-fill, #46648c);
   font-size: .875rem;
   font-weight: 550;
   letter-spacing: 0;
@@ -304,8 +304,13 @@ body:has(.header) { min-width: 0; }
 }
 .header[data-editorial][data-tone] .memberLink:hover,
 .header[data-editorial][data-tone] .memberLink[aria-current="page"] {
-  color: #07182d;
-  background: #b9d3ee;
+  color: var(--ap-secondary-ink, #fffdf7);
+  background: var(--ap-secondary-hover, #324f78);
+}
+:global([data-apogee-design]) .header[data-editorial] .navigationBar .moreNavigation > summary {
+  color-scheme: dark;
+  color: var(--ap-secondary-ink);
+  background: var(--ap-secondary-fill);
 }
 .header[data-editorial] .navigationBar {
   color: #fff;
