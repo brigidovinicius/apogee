@@ -87,13 +87,17 @@ function AuthDivider({ children }: { children: string }) {
   return <div className={styles.oauthDivider}><span aria-hidden="true" />{children}<span aria-hidden="true" /></div>;
 }
 
-export function SignInForm({ next, googleError }: { next: string; googleError?: string }) {
+export function SignInForm({ next, googleError, survey = false }: { next: string; googleError?: string; survey?: boolean }) {
   const [state, action, pending] = useActionState(signIn, initial);
+  const formRef = useFormErrorFocus(state);
   // Native pre-hydration POSTs follow a 303 and keep the login in history.
   // Wait for the client action, which honors RedirectType.replace.
   const hydrated = useSyncExternalStore(subscribeToHydration, clientHydrated, serverHydrated);
+  const google = <GoogleAuth next={next} errorMessage={googleError} />;
+  const recovery = <Link data-ap-button={survey ? undefined : "secondary"} href={`/membros/esqueci-senha?next=${encodeURIComponent(next)}`}>Esqueci minha senha</Link>;
   return (
-    <form className={styles.form} action={action} noValidate>
+    <form ref={survey ? formRef : undefined} className={styles.form} action={action} noValidate>
+      {survey && <>{google}<AuthDivider>ou use seu e-mail</AuthDivider></>}
       <FormMessage message={state.message} />
       <input type="hidden" name="next" value={next} />
       <Field name="email" label="E-mail" error={state.errors?.email}>
@@ -104,21 +108,18 @@ export function SignInForm({ next, googleError }: { next: string; googleError?: 
       <Field name="password" label="Senha" error={state.errors?.password}>
         {(props) => <input {...props} name="password" type="password" autoComplete="current-password" required />}
       </Field>
-      <div className={styles.actions}>
-        <Link data-ap-button="secondary" href={`/membros/esqueci-senha?next=${encodeURIComponent(next)}`}>Esqueci minha senha</Link>
-      </div>
+      {!survey && <div className={styles.actions}>{recovery}</div>}
       <div className={styles.actions}>
         <button className={styles.primary} data-ap-button="primary" type="submit" disabled={!hydrated || pending}>
           {pending ? "Entrando…" : "Entrar"} <span aria-hidden>→</span>
         </button>
       </div>
-      <AuthDivider>ou</AuthDivider>
-      <GoogleAuth next={next} errorMessage={googleError} />
+      {survey ? <p className={styles.surveyRecovery}>{recovery}</p> : <><AuthDivider>ou</AuthDivider>{google}</>}
     </form>
   );
 }
 
-export function SignUpForm({ next, googleError, course = false, annual = false }: { next: string; googleError?: string; course?: boolean; annual?: boolean }) {
+export function SignUpForm({ next, googleError, course = false, annual = false, survey = false }: { next: string; googleError?: string; course?: boolean; annual?: boolean; survey?: boolean }) {
   const started = useRef(false);
   function startSignup() {
     if (started.current || !behaviorAllowed()) return;
@@ -184,7 +185,7 @@ export function SignUpForm({ next, googleError, course = false, annual = false }
             {pending ? "Criando conta…" : annual || course ? "Criar conta e continuar" : "Criar conta gratuita"} <span aria-hidden>→</span>
           </button>
         </div>
-        {!course && <details className={styles.hint}><summary>Já comprei o Radar anteriormente</summary><p>Use o mesmo e-mail da compra. Ao criar a conta com e-mail e senha, enviaremos a confirmação automaticamente. Confirme esse e-mail para liberar seu acesso vitalício.</p></details>}
+        {!course && !survey && <details className={styles.hint}><summary>Já comprei o Radar anteriormente</summary><p>Use o mesmo e-mail da compra. Ao criar a conta com e-mail e senha, enviaremos a confirmação automaticamente. Confirme esse e-mail para liberar seu acesso vitalício.</p></details>}
       </form>
     </div>
   );

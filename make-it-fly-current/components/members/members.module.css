@@ -36,6 +36,75 @@
   max-width: 34rem;
 }
 
+/* The survey invitation and the account form share one return destination. */
+.surveyAccess {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28rem);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 6rem);
+  width: min(100%, 62rem);
+  margin-inline: auto;
+}
+.surveyIntro { padding-top: clamp(1rem, 4vw, 3.5rem); }
+.surveyIntro h1,
+.surveyAccess h2 {
+  margin: 0;
+  font: 500 clamp(3rem, 5.25vw, 4.5rem)/1.04 var(--ap-display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.surveyIntro h1 span { display: block; font-style: italic; }
+.surveyIntro > p {
+  max-width: 34ch;
+  margin: 1.15rem 0 0;
+  color: var(--ap-muted);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.surveySwitch { margin-top: 2rem; }
+.surveySwitch p { margin: 0 0 .75rem; font-weight: 550; }
+.surveySwitch [data-ap-button] { width: min(100%, 19rem); }
+.surveyIntro .surveyReturn { margin-top: .5rem; }
+.surveyReturn a { padding-inline: .35rem; font-weight: 600; }
+.surveyAccess .authPanel {
+  margin: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-panel-radius);
+  box-shadow: none;
+}
+.surveyAccess h2 {
+  font: 600 1.5rem/1.2 var(--ap-font);
+  margin-bottom: 1.25rem;
+}
+.surveyAccess .form { gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.surveyAccess .googleButton { width: 100%; }
+.surveyAccess .oauthDivider { font-size: .875rem; text-transform: none; }
+.surveyRecovery, .surveyHelp { margin: 0; text-align: center; font-size: .9rem; }
+.surveyHelp a, .surveyRecovery a, .surveyReturn a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ap-control-height);
+  color: var(--ap-accent);
+}
+.surveyAccess :is(a, button, input):focus-visible {
+  outline: var(--ap-focus-width) solid var(--ap-focus);
+  outline-offset: var(--ap-focus-offset);
+}
+@media (max-width: 52rem) {
+  .surveyAccess { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 29rem; }
+  .surveyIntro { padding: 0; text-align: center; }
+  .surveyIntro h1 { font-size: clamp(1.65rem, 7.3vw, 2.3rem); }
+  .surveyIntro h1 span { display: inline; }
+  .surveyIntro > p { margin: .7rem auto 0; font-size: .9375rem; }
+  .surveySwitch { margin-top: 1.15rem; }
+  .surveySwitch p { margin-bottom: .45rem; }
+  .surveySwitch [data-ap-button] { width: 100%; }
+  .surveyAccess .authPanel { padding: 1rem; }
+  .surveyAccess h2 { margin-bottom: 1rem; font-size: 1.25rem; }
+}
+
 .eyebrow {
   margin: 0 0 0.9rem;
   color: var(--sky);

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignUpForm } from "@/components/members/auth-forms";
+import { isOfficeSurvey, SurveyAccess } from "@/components/members/survey-access";
 import { COURSE_PATH } from "@/lib/billing/course-store";
 import styles from "@/components/members/members.module.css";
 import { getCurrentMember } from "@/lib/members/dal";
@@ -18,6 +19,9 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const annual = isAnnualPurchasePath(next);
   const activation = next.split(/[?#]/, 1)[0] === "/membros/ativar-assinatura";
   if (await getCurrentMember()) redirect(next);
+  if (isOfficeSurvey(next)) {
+    return <SurveyAccess next={next} mode="signup" googleError={googleOAuthErrorMessage(params.error)} />;
+  }
 
   return (
     <div className={`${styles.narrow} ${styles.signup}`}>
