@@ -24,7 +24,11 @@ cd /opt/apogee-membros
 ss -tlnp | grep 6543 || echo "6543 livre"
 docker ps --format '{{.Names}}\t{{.Ports}}'
 
+umask 077
+mkdir -p backups
+chmod 700 backups
 cp .env.example .env
+chmod 600 .env
 # preencha POSTGRES_PASSWORD e APP_DB_PASSWORD com:
 openssl rand -hex 32
 
@@ -88,14 +92,18 @@ Quando o schema (`lib/members/schema.ts` ou `lib/gallery-schema.ts`) mudar, rode
 
 ## 4. Backups
 
-O container `backup` faz `pg_dump` diário em `./backups`, com retenção de `BACKUP_RETENTION_DAYS` dias. Para restaurar:
+O serviço `backup` usa o PostgreSQL 17 para gravar SQL diretamente em gzip no diretório privado `./backups` (0700). O temporário nasce em modo 0600 e só recebe o nome final após saída bem-sucedida de `pg_dump` e validação por `gzip -t`. A retenção de `BACKUP_RETENTION_DAYS` dias completos só roda depois desse sucesso e só atinge os arquivos diários da raiz. Não altere as permissões de outras pastas nem de cópias históricas sem revisão.
+
+Para ensaiar uma restauração, use um PostgreSQL 17 **isolado**, sem rede e com um banco vazio descartável. Confirme a origem do arquivo e o destino antes de executar o SQL. Não conecte o teste ao banco de produção. Exemplo para o contêiner de teste já provisionado:
 
 ```sh
-gunzip -c backups/apogee_membros-AAAAMMDD-HHMMSS.sql.gz | \
-  docker compose exec -T postgres psql -U postgres -d apogee_membros
+set -eo pipefail
+arquivo=backups/apogee_membros-AAAAMMDD-HHMMSS.sql.gz
+gzip -t "$arquivo"
+gzip -dc "$arquivo" | docker exec -i apogee-restore-isolado psql -X -v ON_ERROR_STOP=1 -U postgres -d ensaio
 ```
 
-Copie os backups para fora da VPS de vez em quando.
+Confira o esquema, as contagens e a integridade dos vínculos no ensaio sem imprimir dados pessoais. Pré-configure no ensaio os papéis sem login exigidos pelas permissões do dump. Uma restauração real exige autorização e reconciliação das chaves, sessões e integrações da data da cópia. Mantenha uma segunda cópia cifrada em destino aprovado fora da VPS e teste a recuperação regularmente.
 
 ## 5. Rotação de senha do app
 

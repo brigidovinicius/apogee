@@ -73,18 +73,23 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        umask 077
+        case "$$BACKUP_RETENTION_DAYS" in
+          ''|*[!0-9]*) echo "Retenção inválida" >&2; exit 1 ;;
+        esac
+        chmod 700 /backups || exit 1
         while true; do
           file="/backups/apogee_membros-$$(date +%Y%m%d-%H%M%S).sql.gz"
-          tmp="$$file.tmp"
-          rm -f "$$tmp"
-          if pg_dump --no-owner > "$$tmp" && test -s "$$tmp" && gzip -c "$$tmp" > "$$file" && gzip -t "$$file"; then
-            rm -f "$$tmp"
+          tmp=$$(mktemp /backups/.membros-XXXXXX) || exit 1
+          if pg_dump --no-owner --format=plain --compress=gzip:6 > "$$tmp" &&
+             test -s "$$tmp" && gzip -t < "$$tmp" && test ! -e "$$file" &&
+             mv "$$tmp" "$$file"; then
             echo "backup ok: $$file"
+            find /backups -maxdepth 1 -type f -name 'apogee_membros-????????-??????.sql.gz' -mtime "+$$BACKUP_RETENTION_DAYS" -delete
           else
             echo "backup FALHOU" >&2
-            rm -f "$$tmp" "$$file"
+            rm -f "$$tmp"
           fi
-          find /backups -name 'apogee_membros-*.sql.gz' -mtime +$$BACKUP_RETENTION_DAYS -delete
           sleep 86400
         done
     networks: [internal]
