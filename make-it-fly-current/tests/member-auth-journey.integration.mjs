@@ -40,6 +40,12 @@ test('isolated signup, email verification, recovery, session revocation and logo
       assert.match(message.subject,/assinatura anual/);
       assert.doesNotMatch(message.text,/Radar|vitalício/);
       const link=new URL(message.text.match(/http:\/\/\S+/)[0]);
+      assert.match(message.html,/>Confirmar meu e-mail<\/a>/);
+      assert.match(message.html,/em até uma hora/);
+      assert.doesNotMatch(message.html.replace(/<[^>]*>/g,''),/https?:|token=|prévia local/);
+      const buttons=[...message.html.matchAll(/href="([^"]+)"/g)];
+      assert.equal(buttons.length,1);
+      assert.equal(buttons[0][1].replaceAll('&amp;','&'),link.href);
       assert.equal(link.origin,origin);
       assert.equal(link.searchParams.get('callbackURL'),callback);
       assert.equal((await db.sql`select email_verified from "user" where id=${userId}`)[0].email_verified,false);
@@ -49,6 +55,7 @@ test('isolated signup, email verification, recovery, session revocation and logo
       const callback = origin + '/membros/protecao?next=' + encodeURIComponent(summary);
       assert.equal((await call('send-verification-email',{email:signup.email,callbackURL:callback},cookie)).status,200);
       assert.match(emails.at(-1).subject,/Confirme/);
+      assert.equal(emails.at(-1).html,undefined);
       const link=new URL(emails.at(-1).text.match(/http:\/\/\S+/)[0]);assert.equal(link.origin,origin);
       const r=await auth.handler(new Request(link,{headers:{cookie}}));assert.equal(r.status,302);
       assert.equal(new URL(r.headers.get('location'),origin).href,callback);

@@ -76,6 +76,7 @@ function createAuth() {
           return sendMemberMail({
             to: user.email,
             subject: "Confirme seu e-mail para ativar a assinatura anual da Apogee",
+            annualVerificationUrl: target,
             text: `Para ativar sua assinatura anual, abra o link de confirmação em até uma hora.\n\n${target.href}\n\nSe precisar entrar, use a mesma conta da compra. Se você não solicitou este link, ignore a mensagem.`,
           });
         }

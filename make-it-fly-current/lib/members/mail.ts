@@ -35,9 +35,52 @@ function sandboxMail(message: { to: string; subject: string; text: string }) {
   };
 }
 
-// Mesmo provedor e contrato de envio do Radar; texto puro, sem nomes interpretados.
+// O e-mail não carrega apogee.css. Use aqui as cores e o raio do botão primário.
+function annualVerificationHtml(target: URL) {
+  if (target.origin !== applicationOrigin() || target.username || target.password ||
+      target.pathname !== "/api/auth/verify-email" || !target.searchParams.get("token")) {
+    throw new Error("Link de confirmação inválido.");
+  }
+  const href = target.href.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const notice = process.env.MEMBERS_SANDBOX_RECIPIENT === undefined ? "" :
+    '<p style="margin:16px 0 0">Teste da Apogee sem cobrança real. Este botão funciona apenas na prévia local.</p>';
+  return `<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirme seu e-mail na Apogee</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f8f3e7">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="#f8f3e7">
+    <tr><td align="center" style="padding:32px 20px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px;text-align:left;font-family:Arial,sans-serif;color:#0e2747">
+        <tr><td style="padding-bottom:18px;border-bottom:1px solid #ded5c3;font:28px/34px Georgia,serif;color:#1a3574">Apogee</td></tr>
+        <tr><td style="padding:26px 0 22px">
+          <h1 style="margin:0 0 12px;font:32px/38px Georgia,serif;color:#0e2747">Ative sua assinatura anual</h1>
+          <p style="margin:0;font-size:16px;line-height:24px">Confirme seu e-mail em até uma hora para liberar o acesso à comunidade.</p>
+        </td></tr>
+        <tr><td>
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+            <tr><td bgcolor="#1a3574" align="center" style="border-radius:13px;mso-padding-alt:15px 20px">
+              <a href="${href}" style="display:inline-block;padding:15px 20px;border-radius:13px;background-color:#1a3574;color:#fffdf7;font:bold 16px/24px Arial,sans-serif;text-decoration:none">Confirmar meu e-mail</a>
+            </td></tr>
+          </table>
+        </td></tr>
+        <tr><td style="padding-top:24px;color:#465a70;font-size:14px;line-height:21px">
+          <p style="margin:0">Se precisar entrar, use a mesma conta da compra. Se você não solicitou esta confirmação, ignore a mensagem.</p>${notice}
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+}
+
 // provider_accepted significa submissão confirmada, nunca entrega à caixa.
-export async function sendMemberMail(message: { to: string; subject: string; text: string; key?: string; unsubscribe?: string }): Promise<void> {
+export async function sendMemberMail(message: {
+  to: string; subject: string; text: string; key?: string; unsubscribe?: string; annualVerificationUrl?: URL;
+}): Promise<void> {
   if (!memberMailAvailable()) throw new Error("Envio de e-mail indisponível.");
   const { subject, text } = sandboxMail(message);
   const response = await fetch("https://api.resend.com/emails", {
@@ -46,6 +89,7 @@ export async function sendMemberMail(message: { to: string; subject: string; tex
       "Idempotency-Key": `members-${message.key ?? randomUUID()}` },
     body: JSON.stringify({
       from: `Apogee <${process.env.MEMBERS_RESEND_FROM}>`, to: [message.to], subject, text,
+      ...(message.annualVerificationUrl && { html: annualVerificationHtml(message.annualVerificationUrl) }),
       ...(message.unsubscribe && { headers: {
         "List-Unsubscribe": `<${message.unsubscribe}>`,
         "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
