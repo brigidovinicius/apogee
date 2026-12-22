@@ -29,6 +29,7 @@ COPY --from=builder --chown=nextjs:nextjs /app/.next/static ./.next/static
 # Ferramenta administrativa estreita: o runner recebe somente o script de
 # concessão e o driver necessário, sem levar as demais dependências de build.
 COPY --from=builder --chown=nextjs:nextjs /app/package.json ./package.json
+COPY --from=builder --chown=nextjs:nextjs /app/scripts/validate-auth-env.mjs ./scripts/validate-auth-env.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/members-grant-admin.mjs ./scripts/members-grant-admin.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/scripts/editorial-access-migrate.mjs ./scripts/editorial-access-migrate.mjs
 COPY --from=builder --chown=nextjs:nextjs /app/sql/editorial-access.sql ./sql/editorial-access.sql
@@ -72,4 +73,4 @@ RUN mkdir -p /app/invoice-lesson && chown nextjs:nextjs /app/invoice-lesson && c
 RUN mkdir -p /app/course-library && chown nextjs:nextjs /app/course-library && chmod 700 /app/course-library
 USER nextjs
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["node", "--import", "./scripts/validate-auth-env.mjs", "server.js"]

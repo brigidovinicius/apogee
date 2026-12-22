@@ -8,6 +8,10 @@ node_modules/
 infra/membros/certs/*.key
 infra/membros/certs/*.crt
 infra/membros/backups/
+*.env
+*.sql.gz
+*.dump
+*.key
 /outputs/calendar-validation-*/
 
 /outputs/behavior-validation/

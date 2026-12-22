@@ -16,6 +16,10 @@ Internet -> Caddy (80/443) -> web (sem porta publicada) -> PgBouncer (rede apoge
 
 ## Preparação na VPS
 
+O comando padrão da imagem web valida `BETTER_AUTH_SECRET` antes de abrir a porta. Use uma chave aleatória independente, com pelo menos 32 caracteres. Não cole uma URL, uma linha de configuração nem o valor de uma variável pública. A validação reconhece erros comuns e não mede a aleatoriedade da chave.
+
+Antes de trocar o web, valide a imagem candidata com as mesmas fontes de ambiente do serviço e o comando `node scripts/validate-auth-env.mjs`. Em caso de falha mantenha a imagem ativa, investigue a configuração e planeje qualquer rotação separadamente. Nunca gere outra chave automaticamente na inicialização.
+
 Faça esta etapa somente depois de revisar o commit e autorizar o deploy:
 
 ```sh

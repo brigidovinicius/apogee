@@ -9,6 +9,15 @@ npm-debug.log*
 .gitignore
 infra/site/.env
 infra/site/.env.*
+**/.env
+**/.env.*
+**/*.env
+**/*.key
+**/*.pem
+**/*.sql.gz
+**/*.dump
+infra/membros/backups/
+infra/membros/certs/
 /invoice-lesson/
 /course-fixture/
 /course-library/
