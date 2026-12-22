@@ -49,15 +49,18 @@ export default async function MemberHomePage() {
   const savedCount = saved?.filter(item => !item.removedAt).length;
   const annual = learning?.access;
   const showTeam = annual?.allowed || course === "granted";
-  const accessLabel = annual?.active ? "Assinatura anual ativa." : radar?.active ? "Radar completo ativo." :
+  const verifyEmail = annual?.requiresEmailVerification;
+  const accessLabel = verifyEmail ? "Pagamento confirmado. Confirme seu e-mail para liberar o plano anual." :
+    annual?.active ? "Assinatura anual ativa." : radar?.active ? "Radar completo ativo." :
     annual && radar ? "Conta gratuita. 10 consultas mensais no Radar e 10 em Benefícios." : null;
 
   return <MemberWorkspace member={member} current="home" showProfilePrompt={course !== "granted"}>
     <div className={styles.dashboard}>
       <MemberPageHero area="home" title="Minha comunidade"
         summary="Encontre sua próxima oportunidade, avance no seu projeto e aproveite os recursos da Apogee.">
-        {course === "granted" && <Link href={COURSE_PATH} prefetch={false} data-ap-button="primary">Meu curso · Crie sua equipe de funcionários IA</Link>}
-        <Link href="/membros/oportunidades" data-ap-button={course === "granted" ? "secondary" : "primary"}>Explorar o Radar <ArrowRight size={16} aria-hidden="true" /></Link>
+        {course === "granted" && <Link href={COURSE_PATH} prefetch={false} data-ap-button={verifyEmail ? "secondary" : "primary"}>Meu curso · Crie sua equipe de funcionários IA</Link>}
+        {verifyEmail && <Link href="/membros/assinatura" data-ap-button="primary">Confirmar meu e-mail</Link>}
+        <Link href="/membros/oportunidades" data-ap-button={verifyEmail || course === "granted" ? "secondary" : "primary"}>Explorar o Radar <ArrowRight size={16} aria-hidden="true" /></Link>
         {editorial?.ready && (editorial.admin || editorial.roles.length > 0) ?
           <Link href={editorialPath} data-ap-button="secondary">Área editorial</Link> : null}
       </MemberPageHero>

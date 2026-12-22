@@ -72,6 +72,13 @@ function createAuth() {
         const target = new URL(url);
         if (target.origin !== applicationOrigin()) throw new Error("Origem inválida.");
         const callback = target.searchParams.get("callbackURL");
+        if (callback && ["/membros/assinatura", "/membros/ativar-assinatura"].includes(new URL(callback, target.origin).pathname)) {
+          return sendMemberMail({
+            to: user.email,
+            subject: "Confirme seu e-mail para ativar a assinatura anual da Apogee",
+            text: `Para ativar sua assinatura anual, abra o link de confirmação em até uma hora.\n\n${target.href}\n\nSe precisar entrar, use a mesma conta da compra. Se você não solicitou este link, ignore a mensagem.`,
+          });
+        }
         if (callback === COURSE_PATH || callback === `${target.origin}${COURSE_PATH}`) {
           return sendMemberMail({
             to: user.email,

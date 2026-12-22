@@ -13,7 +13,7 @@ import { ANNUAL_ACTIVATION_PATH } from "./community-guest-store";
 export async function annualCheckout(userId:string,next:string) {
   next=communityReturnPath(next);
   const config=communityBillingConfig(),stripe=stripeClient();
-  if((await communityAccess(userId,config.livemode)).active) return `${applicationOrigin()}${COMMUNITY_ACCESS_PATH}?next=${encodeURIComponent(next)}`;
+  if((await communityAccess(userId,config.livemode)).paidUntil) return `${applicationOrigin()}${COMMUNITY_ACCESS_PATH}?next=${encodeURIComponent(next)}`;
   const [pendingSubscription]=await getSql()`select id from community_subscription where user_id=${userId} and livemode=${config.livemode} and status not in ('canceled','incomplete_expired') limit 1`;
   if(pendingSubscription) throw new BillingError(409,"Já existe uma assinatura ou pagamento em andamento. Consulte sua assinatura.");
   const [unclaimed]=await getSql()`select g.id from community_guest_checkout g join "user" u on lower(u.email)=g.email

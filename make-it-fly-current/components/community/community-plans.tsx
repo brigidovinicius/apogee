@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PlanFeatures } from "./plan-features";
 import { communityBillingEnabled } from "@/lib/billing/community-config";
 import { CommunityCheckoutButton } from "./community-checkout-button";
@@ -6,11 +7,12 @@ import type { PublishedResources } from "./community-deliverables";
 import styles from "./community-editorial.module.css";
 
 export function CommunityPlans({
-  preview = false, signedIn = false, subscribed = false, next, resources,
+  preview = false, signedIn = false, subscribed = false, verifyHref, next, resources,
 }: {
   preview?: boolean;
   signedIn?: boolean;
   subscribed?: boolean;
+  verifyHref?: string;
   next?: string;
   resources: PublishedResources;
 }) {
@@ -28,7 +30,7 @@ export function CommunityPlans({
             <li>Consulta às condições de até 10 ofertas por mês</li>
             <li>Fórum após verificar a conta</li>
           </PlanFeatures>
-          {!subscribed && (
+          {!subscribed && !verifyHref && (
             <div className={styles.planAction} data-ap-size="large" data-ap-card-actions="">
               <CommunityJoinButton preview={preview} signedIn={signedIn} next={next} />
             </div>
@@ -49,8 +51,13 @@ export function CommunityPlans({
             <li>Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta</li>
           </PlanFeatures>
           <div className={styles.planAction} data-ap-size="large" data-ap-card-actions="">
-            {!available && !preview && !subscribed && <p>A contratação anual está temporariamente indisponível.</p>}
-            <CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} />
+            {verifyHref ? <>
+              <p>Pagamento confirmado. Falta confirmar o e-mail da sua conta.</p>
+              <Link data-ap-button="primary" href={verifyHref}>Confirmar meu e-mail</Link>
+            </> : <>
+              {!available && !preview && !subscribed && <p>A contratação anual está temporariamente indisponível.</p>}
+              <CommunityCheckoutButton signedIn={signedIn} preview={preview} subscribed={subscribed} next={next} />
+            </>}
           </div>
         </article>
       </div>

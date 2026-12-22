@@ -108,6 +108,28 @@ test('webhook signature and owner binding: unpaid, foreign customer, wrong price
   assert.equal((await access('paid',false)).source,'community');assert.equal((await access('paid',true)).active,false);
   assert.equal(await fulfill(event('evt_signed')),'duplicate');
 });
+test('paid member must verify email before annual access, without a second checkout or webhook',async()=>{
+  const {communityAccess,communityMembership}=load('lib/billing/community-store.ts');
+  const checkout=load('lib/billing/community-checkout.ts').annualCheckout;
+  const calls=model.checkoutCalls.length;
+  await sql`update "user" set email_verified=false where id='paid'`;
+  try {
+    const pending=await communityMembership('paid',false);
+    assert.equal(pending.paymentStatus,'paid');
+    assert.equal(pending.active,false);
+    assert.equal(pending.requiresEmailVerification,true);
+    assert.equal((await access('paid',false)).active,false);
+    assert.equal((await communityAccess('paid',true)).requiresEmailVerification,false);
+    assert.equal(await checkout('paid','/membros/ferramentas'),'https://apogee.test/membros/assinatura?next=%2Fmembros%2Fferramentas');
+    assert.equal(model.checkoutCalls.length,calls);
+  } finally {
+    await sql`update "user" set email_verified=true where id='paid'`;
+  }
+  const verified=await communityAccess('paid',false);
+  assert.equal(verified.active,true);
+  assert.equal(verified.requiresEmailVerification,false);
+  assert.equal((await access('paid',false)).source,'community');
+});
 test('cancellation keeps the paid period; failed renewal and out of order events never extend access',async()=>{
   model.sub.cancel_at_period_end=true;await fulfill(event('evt_cancel','customer.subscription.updated'));
   assert.equal((await access('paid',false)).active,true);

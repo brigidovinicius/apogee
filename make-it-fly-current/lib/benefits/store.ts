@@ -74,9 +74,10 @@ export async function memberBenefitDetail(id: string) {
 }
 
 async function lockedAccess(tx: TransactionSql, userId: string) {
-  const [account] = await tx`select id,role,blocked from "user" where id=${userId} for update`;
+  const [account] = await tx`select id,role,blocked,email_verified from "user" where id=${userId} for update`;
   if (!account || account.blocked) throw new BenefitActionError("Acesso indisponível para esta conta.");
   if (account.role === "admin") return;
+  if (!account.email_verified) throw new BenefitActionError("Confirme seu e-mail para usar os benefícios da assinatura.");
   const eligible = await tx`select 1 from community_subscription s join community_invoice i on i.subscription_id=s.id
     where s.user_id=${userId} and s.livemode=${process.env.STRIPE_MODE !== "test"} and i.status='paid' and i.fraud_review_required=false
       and i.period_start<=now() and i.period_end>now() for share of s,i`;

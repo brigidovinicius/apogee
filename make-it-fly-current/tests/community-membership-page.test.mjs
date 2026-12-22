@@ -35,9 +35,22 @@ test('paid access hides free limits with or without automatic renewal',async()=>
     const html=renderToStaticMarkup(await page({searchParams:Promise.resolve({})}));
     assert.doesNotMatch(html,freeLimits);
     assert.match(html,/Assinatura ativa/);
+    assert.doesNotMatch(html,/Confirmar meu e-mail/);
     assert.match(html,/Abrir meus recursos/);
     assert.match(html,/elegibilidade de cada oferta/);
     assert.match(html,/Precisa de ajuda com o pagamento/);
+  }
+});
+
+test('paid but unverified members see email confirmation even on a fresh visit or after cancelling renewal', async()=>{
+  for(const payment of ['received',undefined]){
+    const page=pageFor('paid',{membership:{paidUntil:'2027-11-16T12:00:00Z',requiresEmailVerification:true,
+      subscription:{status:payment?'active':'canceled',cancelAtPeriodEnd:true}}});
+    const html=renderToStaticMarkup(await page({searchParams:Promise.resolve({payment,next:'/membros/ferramentas'})}));
+    assert.match(html,/Pagamento confirmado/);
+    assert.match(html,/Confirmar meu e-mail/);
+    assert.doesNotMatch(html,freeLimits);
+    assert.doesNotMatch(html,/assinatura anual está ativa|Assinatura ativa|aguardando a confirmação do pagamento|Continuar para pagamento|Abrir Caixa de Ferramentas|checkout_start/);
   }
 });
 

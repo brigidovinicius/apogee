@@ -32,6 +32,18 @@ test('isolated signup, email verification, recovery, session revocation and logo
       const [row]=await db.sql`select role,email_verified,adult_declared from "user" where id=${userId}`;
       assert.equal(row.role,'member');assert.equal(row.email_verified,false);assert.equal(row.adult_declared,false);assert.equal(emails.length,0);
     });
+    await t.test('annual verification mail points back to the signed-in purchase and preserves the destination',async()=>{
+      const callback=origin+'/membros/assinatura?payment=received&next=%2Fmembros%2Fbeneficios';
+      const sent=await call('send-verification-email',{email:signup.email,callbackURL:callback},cookie);
+      assert.equal(sent.status,200);
+      const message=emails.at(-1);
+      assert.match(message.subject,/assinatura anual/);
+      assert.doesNotMatch(message.text,/Radar|vitalício/);
+      const link=new URL(message.text.match(/http:\/\/\S+/)[0]);
+      assert.equal(link.origin,origin);
+      assert.equal(link.searchParams.get('callbackURL'),callback);
+      assert.equal((await db.sql`select email_verified from "user" where id=${userId}`)[0].email_verified,false);
+    });
     await t.test('verification uses the trusted origin, correct recipient and no privilege change',async()=>{
       const summary = '/membros/assinatura?next=' + encodeURIComponent('/membros/ferramentas?categoria=video');
       const callback = origin + '/membros/protecao?next=' + encodeURIComponent(summary);

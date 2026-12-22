@@ -136,6 +136,15 @@ test("benefits availability reflects the real catalogue without promising eligib
   assert.match(render({ hasBenefits: true }), /resgate-os conforme as condições de cada oferta/);
 });
 
+test("an unverified buyer goes to the annual email step even when new sales are paused", () => {
+  for (const enabled of [true, false]) {
+    const html = render({ signedIn: true, requiresEmailVerification: true, next: "/membros/beneficios" }, enabled);
+    assert.match(html, /Pagamento confirmado/);
+    assert.match(html, /href="\/membros\/assinatura\?next=%2Fmembros%2Fbeneficios">Confirmar meu e-mail/);
+    assert.doesNotMatch(html, /Assinar plano anual|checkout_start|Acessar meus recursos|Criar conta gratuita/);
+  }
+});
+
 test("the annual plan advertises the available team course", () => {
   for (const signedIn of [false, true]) {
     const page = render({ signedIn });

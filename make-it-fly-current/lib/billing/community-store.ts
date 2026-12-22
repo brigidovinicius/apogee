@@ -3,12 +3,16 @@ import type postgres from "postgres";
 import { getSql } from "@/lib/members/db";
 
 export async function communityAccess(userId: string, livemode: boolean, sql: postgres.ISql = getSql()) {
-  const [row] = await sql`select max(i.period_end) as paid_until
+  const [row] = await sql`select max(i.period_end) as paid_until, u.email_verified
     from community_subscription s join community_invoice i on i.subscription_id=s.id
     join "user" u on u.id=s.user_id
     where s.user_id=${userId} and s.livemode=${livemode} and u.blocked=false
-      and i.status='paid' and i.fraud_review_required=false and i.period_start<=now() and i.period_end>now()`;
-  return { active: Boolean(row?.paid_until), paidUntil: row?.paid_until ? new Date(row.paid_until).toISOString() : null };
+      and i.status='paid' and i.fraud_review_required=false and i.period_start<=now() and i.period_end>now()
+    group by u.email_verified`;
+  // A paid period prevents a second checkout, even before it grants access.
+  const paidUntil = row?.paid_until ? new Date(row.paid_until).toISOString() : null;
+  const verified = row?.email_verified === true;
+  return { active: !!paidUntil && verified, paidUntil, requiresEmailVerification: !!paidUntil && !verified };
 }
 
 export async function communityMembership(userId: string, livemode: boolean) {

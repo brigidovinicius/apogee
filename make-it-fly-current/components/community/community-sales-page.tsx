@@ -1,3 +1,4 @@
+import { annualSummaryPath } from "@/lib/billing/community-navigation";
 import { educationTracks } from "@/lib/deliverables/education-tracks";
 import Image from "next/image";
 import Link from "next/link";
@@ -39,16 +40,18 @@ function GuideHighlight({ subscribed }: { subscribed: boolean }) {
 }
 
 export function CommunitySalesPage({
-  preview = false, signedIn = false, subscribed = false, next = "/membros", hasBenefits, resources, checkoutStatus,
+  preview = false, signedIn = false, subscribed = false, requiresEmailVerification = false, next = "/membros", hasBenefits, resources, checkoutStatus,
 }: {
   preview?: boolean;
   signedIn?: boolean;
   subscribed?: boolean;
+  requiresEmailVerification?: boolean;
   next?: string;
   hasBenefits?: boolean | null;
   checkoutStatus?: "limited" | "unavailable" | "cancelled";
   resources: PublishedResources;
 }) {
+  const verifyHref = requiresEmailVerification ? annualSummaryPath(next) : undefined;
   return (
     <ApogeeInterface editorial area="comunidade" identity="community">
       <EditorialPageShell current="community" className={styles.page}>
@@ -58,7 +61,9 @@ export function CommunitySalesPage({
               <div className={styles.heroCopy}>
                 <h1 id="community-title">Uma comunidade para aprender, criar e conviver com quem constrói com IA</h1>
                 <div className={styles.heroActions} data-ap-size="large">
-                  {subscribed ? (
+                  {verifyHref ? (
+                    <Link data-ap-button="primary" href={verifyHref}>Confirmar meu e-mail</Link>
+                  ) : subscribed ? (
                     <Link data-ap-button="primary" href="/membros" prefetch={false}>
                       Acessar meus recursos <ArrowUpRight size={17} aria-hidden="true" />
                     </Link>
@@ -85,7 +90,7 @@ export function CommunitySalesPage({
               {checkoutStatus === "limited" && <p role="alert" className={styles.note}>Aguarde alguns minutos antes de tentar abrir o checkout novamente.</p>}
               {checkoutStatus === "unavailable" && <p role="alert" className={styles.note}>O checkout não pôde ser aberto agora. Tente novamente em instantes.</p>}
               {checkoutStatus === "cancelled" && <p role="status" className={styles.note}>Você saiu do checkout. Pode retomar a assinatura quando quiser.</p>}
-              <CommunityPlans preview={preview} signedIn={signedIn} subscribed={subscribed} next={next} resources={resources} />
+              <CommunityPlans verifyHref={verifyHref} preview={preview} signedIn={signedIn} subscribed={subscribed} next={next} resources={resources} />
             </div>
           </section>
 

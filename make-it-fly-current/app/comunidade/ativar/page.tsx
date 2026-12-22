@@ -18,7 +18,7 @@ export default async function ActivatePurchasePage() {
       <Link data-ap-button="primary" href={`/membros/cadastro?next=${next}`}>Criar minha conta</Link>
       <Link data-ap-button="secondary" href={`/membros/entrar?next=${next}`}>Já tenho conta</Link>
     </div>
-    <p className={styles.hint}>A assinatura é liberada após a confirmação do pagamento. Algumas áreas também exigem a verificação da conta.</p>
+    <p className={styles.hint}>O acesso é liberado quando o pagamento e o e-mail da conta estão confirmados.</p>
     <p><Link data-ap-button="secondary" href="/membros/suporte">Preciso de ajuda</Link></p>
   </main></EditorialPageShell></ApogeeInterface>;
 }

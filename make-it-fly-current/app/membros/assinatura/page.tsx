@@ -11,7 +11,7 @@ import { radarAccess } from "@/lib/billing/store";
 import { annualResourceLabel, communityReturnPath } from "@/lib/billing/community-navigation";
 import styles from "@/components/members/members.module.css";
 import annual from "@/components/members/subscription.module.css";
-import { AnnualPaymentConfirmation } from "@/components/members/annual-payment-confirmation";
+import { AnnualEmailConfirmation, AnnualPaymentConfirmation } from "@/components/members/annual-payment-confirmation";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Sua assinatura anual | Apogee", robots: { index:false,follow:false } };
@@ -26,29 +26,30 @@ export default async function MembershipPage({searchParams}:{searchParams:Promis
   const legacy = radar.active && radar.source !== "community";
   const continueLabel = annualResourceLabel(next);
   const pending = membership.subscription && !["canceled","incomplete_expired"].includes(membership.subscription.status);
-  const awaitingPayment = params.payment === "received" && !membership.active &&
+  const verifyEmail = membership.requiresEmailVerification;
+  const awaitingPayment = params.payment === "received" && !membership.active && !verifyEmail &&
     !["refunded", "disputed", "fraud"].includes(membership.paymentStatus ?? "") &&
     !["canceled", "incomplete_expired", "past_due", "unpaid"].includes(membership.subscription?.status ?? "");
-  const showFreeLimits = !membership.active && !radar.active && !pending && !awaitingPayment;
+  const showFreeLimits = !verifyEmail && !membership.active && !radar.active && !pending && !awaitingPayment;
   return <MemberWorkspace member={member} current="assinatura"><div className={`${styles.container} ${annual.annualPage}`}>
 
-    <MemberPageHero area="assinatura" title={membership.active ? "Minha assinatura" : awaitingPayment || pending ? "Situação da assinatura" : "Resumo da assinatura"} />
+    <MemberPageHero area="assinatura" title={verifyEmail ? "Confirme seu e-mail" : membership.active ? "Minha assinatura" : awaitingPayment || pending ? "Situação da assinatura" : "Resumo da assinatura"} />
     {reviewing ? <p role="note">Validação local com contas e pagamentos sintéticos. Nenhuma cobrança ou alteração na Stripe é realizada aqui.</p> : null}
     {params.billing_error ? <p role="alert">{params.billing_error === "409" ? "Já existe uma assinatura ou um pagamento em andamento. Confira o estado abaixo antes de tentar novamente." : params.billing_error === "429" ? "Muitas tentativas. Aguarde alguns minutos antes de tentar novamente." : "Não foi possível concluir a operação. Confira o estado abaixo antes de tentar novamente."}</p> : null}
     {params.payment === "received" && membership.active ? <p role="status" data-annual-stage="confirmed_return" className={annual.annualStatus}>Pagamento confirmado. Sua assinatura anual está ativa.</p> : null}
-    {params.payment === "cancelled" ? <p role="status">Você voltou do checkout. Confira a situação da assinatura.</p> : null}
+    {params.payment === "cancelled" && !verifyEmail ? <p role="status">Você voltou do checkout. Confira a situação da assinatura.</p> : null}
     {params.cancellation === "requested" ? <p role="status">{membership.subscription?.cancelAtPeriodEnd ? "Renovação anual cancelada. O período pago está preservado." : "Solicitação de cancelamento da renovação enviada. Atualize esta página em instantes para conferir a confirmação."}</p> : null}
     <div className={annual.annualLayout}>
     <section className={annual.annualCard} aria-labelledby="annual-plan-title"><h2 id="annual-plan-title">Comunidade Apogee · Anual</h2>
       <p className={annual.annualPrice}><strong>R$ 1.438,80</strong><span>por ano</span></p>
       <p className={annual.annualEquivalent}>Equivalente a R$ 119,90 por mês.</p>
       <p className={annual.annualTerms}>Cobrança integral anual, com renovação automática a cada 12 meses. Não há contratação mensal. Você pode cancelar a renovação antes da próxima cobrança e manter o acesso até o fim do período pago.</p>
-      {membership.active && membership.paidUntil ? <>
+      {verifyEmail ? <AnnualEmailConfirmation next={next} /> : membership.active && membership.paidUntil ? <>
         <p role="status"><strong>Assinatura ativa. Acesso pago até {date(membership.paidUntil)}.</strong></p>
         <p>{membership.subscription?.cancelAtPeriodEnd ? "A renovação está cancelada. Seu acesso continua até o fim do período pago." : "A renovação automática está habilitada. Você pode cancelá-la antes da próxima cobrança."}</p>
         <Link className={annual.annualCta} data-ap-button="primary" href={next}>{continueLabel}<ArrowRight size={18} aria-hidden="true" /></Link>
       </> : membership.paymentStatus === "refunded" ? <p role="status">A fatura anual foi reembolsada integralmente. O acesso incluído nessa fatura foi encerrado. Seus acessos antigos válidos ao Radar continuam preservados.</p> : ["disputed","fraud"].includes(membership.paymentStatus ?? "") ? <p role="status">O pagamento está em análise. O acesso anual depende da conclusão dessa análise. Seus acessos antigos válidos ao Radar continuam preservados.</p> : membership.subscription?.status === "past_due" || membership.subscription?.status === "unpaid" ? <p role="status">O pagamento anual está pendente. Confira a fatura e a forma de pagamento no portal antes de tentar novamente. Uma renovação não paga não estende o acesso.</p> : awaitingPayment ? <AnnualPaymentConfirmation /> : pending ? <p role="status">Há uma assinatura ou pagamento em andamento. Se uma renovação falhar, o acesso continua somente até o fim do último período pago. Confira o pagamento antes de iniciar outra assinatura.</p> : reviewing ? <p>A contratação anual está implementada e testada com pagamentos sintéticos. A conexão ao checkout Stripe será validada separadamente antes da publicação.</p> : !communityBillingEnabled() ? <p>A contratação anual está em validação. A entrada gratuita continua disponível.</p> : <form data-behavior-action="checkout_start" data-annual-stage="account_ready" action={`/api/comunidade/assinatura/checkout?next=${encodeURIComponent(next)}`} method="post">
-        <p className={annual.annualActivation}>Acesso liberado automaticamente após a confirmação do pagamento.</p>
+        <p className={annual.annualActivation}>O acesso é liberado após a confirmação do pagamento e do e-mail da conta.</p>
         <p className={annual.annualCheckoutNote}>Na próxima etapa, você revisa o total e conclui sua assinatura no checkout seguro da Stripe.</p>
         <button className={annual.annualCta} data-ap-button="checkout" type="submit">Continuar para pagamento<ArrowRight size={18} aria-hidden="true" /></button>
         <p className={annual.annualTrust}><LockKeyhole size={14} aria-hidden="true" />Pagamento seguro com a Stripe</p>

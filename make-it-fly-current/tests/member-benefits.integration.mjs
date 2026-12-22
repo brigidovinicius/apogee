@@ -134,6 +134,17 @@ test('manual confirmation requires administration, fresh revision and private ev
   assert.equal((await store.memberBenefitWorkspace('history')).history.length,1);
 });
 
+test('a stale paid session cannot save or redeem a benefit before verifying the account email',async()=>{
+  const stale=opportunityLoader({'@/lib/members/db':{getSql:()=>sql},'@/lib/deliverables/store':{deliverableMember:async()=>({member:{id:'other',role:'member'},access:{allowed:true}})}})('lib/benefits/store.ts');
+  await sql`update "user" set email_verified=false where id='other'`;
+  try {
+    await assert.rejects(stale.setSavedBenefit({benefitId:firstId,saved:true}),/e-mail/);
+    await assert.rejects(stale.startBenefitRedemption({benefitId:firstId}),/e-mail/);
+  } finally {
+    await sql`update "user" set email_verified=true where id='other'`;
+  }
+});
+
 test('transaction rechecks reject stale role, blocked account and revoked annual access',async()=>{
   for(const id of ['revoked-admin','blocked-admin']) {
     const stale=opportunityLoader({'@/lib/members/db':{getSql:()=>sql},'@/lib/deliverables/store':{deliverableMember:async()=>({member:{id,role:'admin'},access:{allowed:true}})}})('lib/benefits/store.ts');
