@@ -1,7 +1,7 @@
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import { localFunctionalReview } from "@/lib/offer-preview";
 import Link from "next/link";
-import { COMMUNITY_BENEFITS_TERMS } from "@/content/community-offer";
+import { COMMUNITY_BENEFITS_REDEMPTION, COMMUNITY_BENEFITS_TERMS } from "@/content/community-offer";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { requireSignedInMember } from "@/lib/members/dal";
 import { MemberWorkspace } from "@/components/members/member-workspace";
@@ -29,6 +29,7 @@ export default async function MembershipPage({searchParams}:{searchParams:Promis
   const awaitingPayment = params.payment === "received" && !membership.active &&
     !["refunded", "disputed", "fraud"].includes(membership.paymentStatus ?? "") &&
     !["canceled", "incomplete_expired", "past_due", "unpaid"].includes(membership.subscription?.status ?? "");
+  const showFreeLimits = !membership.active && !radar.active && !pending && !awaitingPayment;
   return <MemberWorkspace member={member} current="assinatura"><div className={`${styles.container} ${annual.annualPage}`}>
 
     <MemberPageHero area="assinatura" title={membership.active ? "Minha assinatura" : awaitingPayment || pending ? "Situação da assinatura" : "Resumo da assinatura"} />
@@ -55,11 +56,11 @@ export default async function MembershipPage({searchParams}:{searchParams:Promis
     </section>
     <section className={annual.annualBenefits} aria-labelledby="annual-benefits-title"><h2 id="annual-benefits-title">Recursos da assinatura</h2>
       <ul className={annual.annualList}>
-        <li><div><h3>Radar completo</h3><p>Explore oportunidades e consulte os detalhes sem o limite das 10 consultas gratuitas.</p></div></li>
+        <li><div><h3>Radar completo</h3><p>Explore oportunidades e consulte os detalhes sem limite mensal.</p></div></li>
         <li><div><h3>Caixa de Ferramentas</h3><p>Ferramentas e skills por tarefa.</p></div></li>
         <li><div><h3>Fórum da comunidade</h3><p>Troque experiências e tire dúvidas.</p></div></li>
       </ul>
-      <p className={annual.annualScope}>{COMMUNITY_BENEFITS_TERMS} <Link href="/comunidade">Conheça todas as entregas</Link>.</p>
+      <p className={annual.annualScope}>{showFreeLimits ? COMMUNITY_BENEFITS_TERMS : COMMUNITY_BENEFITS_REDEMPTION} <Link href="/comunidade">Conheça todas as entregas</Link>.</p>
       {legacy ? <p className={annual.annualLegacy}><strong>Seu Radar continua com você.</strong><br />Seu acesso antigo ao Radar está preservado e independe desta assinatura.</p> : null}
     </section>
     </div>
@@ -68,6 +69,6 @@ export default async function MembershipPage({searchParams}:{searchParams:Promis
       {!reviewing && pending && !membership.subscription.cancelAtPeriodEnd ? <form action={`/api/comunidade/assinatura/cancelar?next=${encodeURIComponent(next)}`} method="post"><p>Cancele a renovação automática. O acesso do período já pago será mantido, sem nova cobrança anual.</p><button data-ap-button="secondary" type="submit">Cancelar renovação anual</button></form> : null}
     </section> : null}
     <nav className={annual.annualLinks} aria-label="Ajuda com sua assinatura"><Link href="/membros">Explorar meus recursos</Link><Link href="/membros/suporte">Precisa de ajuda com o pagamento?</Link></nav>
-    <p className={annual.annualFootnote}>Prefere continuar no acesso gratuito? Sua conta tem 10 consultas mensais no Radar e 10 em Benefícios. Reabrir um item dentro do mesmo mês não usa outra consulta. <Link href="/membros/oportunidades">Abrir o Radar</Link> ou <Link href="/membros/beneficios">explorar Benefícios</Link>.</p>
+    {showFreeLimits ? <p className={annual.annualFootnote}>Prefere continuar no acesso gratuito? Sua conta tem 10 consultas mensais no Radar e 10 em Benefícios. Reabrir um item dentro do mesmo mês não usa outra consulta. <Link href="/membros/oportunidades">Abrir o Radar</Link> ou <Link href="/membros/beneficios">explorar Benefícios</Link>.</p> : null}
   </div></MemberWorkspace>;
 }
