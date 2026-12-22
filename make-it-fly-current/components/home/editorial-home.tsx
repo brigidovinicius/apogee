@@ -54,13 +54,15 @@ const memberBenefitCards = [
 export function HomeEvents() {
   const { open, past } = eventTiming();
   const events = [
-    ...(!past ? [{
+    {
       href: eventPath,
-      label: <time dateTime={START}>18 de dezembro · 10h às 22h</time>,
+      label: past
+        ? <><time dateTime={START}>18/12/2026</time> · Evento encerrado</>
+        : <time dateTime={START}>18 de dezembro · 10h às 22h</time>,
       title: "Out of Office",
       description: "Workshop de agentes de IA, coworking e Sunset Party no Portofino, em Florianópolis.",
       action: open ? "Ver programação e ingresso" : "Ver programação",
-    }] : []),
+    },
     {
       href: "/evento-openai",
       label: "Evento gratuito",
@@ -157,10 +159,6 @@ export async function EditorialHome() {
             </article>
           ))}
         </BenefitsCarousel>
-        <nav className={styles.projectLinks} aria-label="Comece um projeto">
-          <Link data-ap-button="secondary" href="/calendarios/hackathons">Explorar hackathons</Link>
-          <Link data-ap-button="secondary" href="/comunidade#trilha">Ver um exemplo da Trilha de Implementação</Link>
-        </nav>
       </section>
       <McpConnectionStrip className={styles.integrationStrip} />
       <RedBullSupport cinematic />

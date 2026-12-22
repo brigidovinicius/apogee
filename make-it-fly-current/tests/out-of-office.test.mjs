@@ -32,7 +32,7 @@ test("Out of Office • official ticket, backup link and São Paulo time boundar
   assert.match(render(), /Evento encerrado/);
 });
 
-test("Out of Office • home preserves Codex and switches the workshop link at the sales deadline", t => {
+test("Out of Office • home keeps both events after closing and stops offering tickets at the deadline", t => {
   const load = opportunityLoader({
     "@/lib/deliverables/education-tracks": { educationTracks: { implementacao: {} } },
     "better-auth/cookies": {}, "next/headers": {},
@@ -50,11 +50,17 @@ test("Out of Office • home preserves Codex and switches the workshop link at t
   assert.match(render(), /href="\/evento-openai">Conhecer o evento/);
   assert.equal(render().match(/<article/g).length, 2);
   clock.mock.mockImplementation(() => Date.parse("2026-12-18T13:00:00Z"));
-  assert.doesNotMatch(render(), /e ingresso/);
-  assert.match(render(), /Out of Office/);
-  clock.mock.mockImplementation(() => Date.parse("2026-12-19T01:00:00Z"));
-  assert.doesNotMatch(render(), /Out of Office/);
-  assert.match(render(), /Codex Community/);
+  assert.doesNotMatch(render(), /e ingresso|Evento encerrado/);
+  assert.match(render(), /href="\/eventos\/out-of-office">Ver programação</);
+  for (const instant of ["2026-12-19T01:00:00Z", "2027-01-01T12:00:00Z"]) {
+    clock.mock.mockImplementation(() => Date.parse(instant));
+    const html = render();
+    assert.equal(html.match(/<article/g).length, 2);
+    assert.match(html, /Evento encerrado.*<h2>Out of Office<\/h2>/);
+    assert.match(html, /href="\/eventos\/out-of-office">Ver programação</);
+    assert.match(html, /href="\/evento-openai">Conhecer o evento/);
+    assert.doesNotMatch(html, /ingresso/i);
+  }
 });
 
 test("Out of Office • member card switches from tickets to its own media and keeps Codex separate", async t => {
