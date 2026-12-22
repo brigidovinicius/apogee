@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { McpConnectionStrip } from "@/components/site/mcp-connect-link";
 import { RedBullSupport } from "@/components/site/red-bull-support";
+import { OUT_OF_OFFICE_PHOTOS } from "@/lib/eventos/catalogo";
 import { PATH as eventPath, START, eventTiming } from "@/lib/eventos/out-of-office/event";
 import { COMMUNITY_PLANS_PATH } from "@/content/community-offer";
 import { products } from "@/lib/store/products";
@@ -55,13 +56,13 @@ export function HomeEvents() {
   const { open, past } = eventTiming();
   const events = [
     {
-      href: eventPath,
+      href: past ? OUT_OF_OFFICE_PHOTOS.href : eventPath,
       label: past
         ? <><time dateTime={START}>18/12/2026</time> · Evento encerrado</>
         : <time dateTime={START}>18 de dezembro · 10h às 22h</time>,
       title: "Out of Office",
       description: "Workshop de agentes de IA, coworking e Sunset Party no Portofino, em Florianópolis.",
-      action: open ? "Ver programação e ingresso" : "Ver programação",
+      action: past ? OUT_OF_OFFICE_PHOTOS.label : open ? "Ver programação e ingresso" : "Ver programação",
     },
     {
       href: "/evento-openai",

@@ -45,7 +45,8 @@ const actions: Record<string, Markers> = {
     hackathons: '#comunidade a[href="/calendarios/hackathons"]', sample: '#comunidade a[href="/comunidade#trilha"]',
     connect: 'a[href^="/membros/integracoes/mcp"]', copy_prompt: "#integracoes-ia button",
     collection: '#colecao a[href="/loja"]', item: '#colecao a[href^="/loja#"]',
-    codex: '[data-home-scene=evento] a[href="/evento-openai"]', ooo: '[data-home-scene=evento] a[href="/eventos/out-of-office"]',
+    codex: '[data-home-scene=evento] a[href="/evento-openai"]',
+    ooo: '[data-home-scene=evento] a:is([href="/eventos/out-of-office"],[href="/membros/eventos/out-of-office"])',
   },
   annual_offer: {
     top_annual: '#inicio a[href="#plano-anual"]', top_free: '#inicio a[href^="/membros/cadastro"]',

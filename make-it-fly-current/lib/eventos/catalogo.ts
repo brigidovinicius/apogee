@@ -27,6 +27,10 @@ export const OUT_OF_OFFICE = {
   startsAt: START,
   dateLabel: "18 de dezembro de 2026",
 };
+export const OUT_OF_OFFICE_PHOTOS = {
+  href: EVENTS_PATH + "/" + OUT_OF_OFFICE.slug,
+  label: "Ver fotos do evento",
+};
 export const mediaEvents = [OUT_OF_OFFICE, WORKSHOP];
 
 export const PHOTO_API = "/api/eventos/fotos";

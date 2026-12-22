@@ -2,6 +2,7 @@ import { safeJsonLd } from "@/lib/security/json-ld";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { OUT_OF_OFFICE_PHOTOS } from "@/lib/eventos/catalogo";
 import { EditorialPageShell } from "@/components/site/editorial-page-shell";
 import {
   ADDRESS, ART, END, LUMA_EMBED, LUMA_URL, MAP, PLACE, SCHEDULE, START, URL_EVENT, eventTiming,
@@ -50,7 +51,9 @@ export default function OutOfOfficePage() {
               <div>
                 <h2>{past ? "Evento encerrado" : "Vendas do workshop encerradas"}</h2>
                 <p>{past ? "O encontro aconteceu em 18 de dezembro de 2026." : "Confira a programação do coworking e da Sunset Party."}</p>
-                <a data-ap-button="primary" href="#programacao">Ver programação</a>
+                {past
+                  ? <a data-ap-button="primary" href={OUT_OF_OFFICE_PHOTOS.href}>{OUT_OF_OFFICE_PHOTOS.label}</a>
+                  : <a data-ap-button="primary" href="#programacao">Ver programação</a>}
               </div>
             </div>
           )}

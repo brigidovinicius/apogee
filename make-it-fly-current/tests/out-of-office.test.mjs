@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
+const photoLink = /href="\/membros\/eventos\/out-of-office">Ver fotos do evento<\/a>/;
 const folder="lib/eventos/out-of-office/";
 test("Out of Office • official ticket, backup link and São Paulo time boundaries", t => {
   const load = opportunityLoader({
@@ -29,10 +30,14 @@ test("Out of Office • official ticket, backup link and São Paulo time boundar
   assert.match(underway, /Vendas do workshop encerradas/);
   assert.match(underway, /href="#programacao"/);
   clock.mock.mockImplementation(() => Date.parse("2026-12-19T01:00:00Z"));
-  assert.match(render(), /Evento encerrado/);
+  const closed = render();
+  assert.match(closed, /Evento encerrado/);
+  assert.match(closed, photoLink);
+  assert.match(closed, /href="#programacao">Programação/);
+  assert.doesNotMatch(closed, /Ver programação|<iframe/);
 });
 
-test("Out of Office • home keeps both events after closing and stops offering tickets at the deadline", t => {
+test("Out of Office • home links to the private album after closing and preserves Codex", t => {
   const load = opportunityLoader({
     "@/lib/deliverables/education-tracks": { educationTracks: { implementacao: {} } },
     "better-auth/cookies": {}, "next/headers": {},
@@ -57,7 +62,8 @@ test("Out of Office • home keeps both events after closing and stops offering 
     const html = render();
     assert.equal(html.match(/<article/g).length, 2);
     assert.match(html, /Evento encerrado.*<h2>Out of Office<\/h2>/);
-    assert.match(html, /href="\/eventos\/out-of-office">Ver programação</);
+    assert.match(html, photoLink);
+    assert.doesNotMatch(html, /Ver programação/);
     assert.match(html, /href="\/evento-openai">Conhecer o evento/);
     assert.doesNotMatch(html, /ingresso/i);
   }
