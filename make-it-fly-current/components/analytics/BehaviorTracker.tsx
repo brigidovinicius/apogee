@@ -133,12 +133,11 @@ export function BehaviorPreferences({ course = false, extended = false, docked =
   if (snapshot !== "ask" && !editing) return <button type="button" data-ap-button="secondary" data-measurement-choice="" className={styles.settings} onClick={() => setEditing(true)}>Preferências de medição</button>;
 
   const choose = (value: "allow" | "deny") => { setBehaviorChoice(value); setEditing(false); };
-  return <aside data-measurement-choice={course ? undefined : ""} className={styles.panel}
+  return <aside data-ap-consent="" data-measurement-choice={course ? undefined : ""} className={styles.panel}
     data-docked={docked && snapshot === "ask" ? "" : undefined} aria-label="Preferências de medição de uso">
     <details>
       <summary data-ap-disclosure="" aria-label="Medir o uso do site?">
-        <span className={styles.fullQuestion}>Medir o uso do site?</span>
-        <span className={styles.shortQuestion}>Medir?</span>
+        Medir o uso do site?
       </summary>
       <p>{extended
         ? "Somamos visualizações, cliques, rolagem e tempo em foco para melhorar a Apogee. Vincular a jornada à conta exige outra autorização."

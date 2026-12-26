@@ -10,7 +10,7 @@ export function BenefitSaveButton({ benefitId, saved, name }: { benefitId: strin
   return <form action={action} className={styles.saveForm} aria-busy={pending}>
     <input type="hidden" name="benefitId" value={benefitId} /><input type="hidden" name="saved" value={String(!current)} />
     <button type="submit" className={styles.save} data-ap-button="secondary" disabled={pending} aria-busy={pending} aria-pressed={current} aria-label={`${current ? "Remover dos salvos" : "Salvar oferta"}: ${name}`}><Bookmark size={17} fill={current ? "currentColor" : "none"} aria-hidden="true" /><span>{pending ? "Salvando…" : current ? "Salva" : "Salvar"}</span></button>
-    {state.message ? <span className={styles.feedback} role={state.ok ? "status" : "alert"}>{state.message}</span> : null}
+    {state.message ? <span data-ap-notice="" className={styles.feedback} role={state.ok ? "status" : "alert"}>{state.message}</span> : null}
   </form>;
 }
 export function BenefitStartForm({ benefitId, initialStatus }: { benefitId: string; initialStatus?: BenefitActionState["redemptionStatus"] }) {

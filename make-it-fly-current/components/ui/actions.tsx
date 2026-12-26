@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 /** Server and client components use the same native DOM and the same CSS contract. */
 export type ActionVariant = "primary" | "secondary" | "checkout" | "destructive";
-type Layout = { size?: "large"; children: ReactNode };
+type Layout = { size?: "standard" | "large"; children: ReactNode };
 type ButtonProps = Omit<ComponentProps<"button">, "style" | "children" | "aria-busy"> & Layout & {
   variant: ActionVariant;
   busy?: boolean;
@@ -37,13 +37,14 @@ export function ActionLink({ variant, size, ...props }: LinkProps) {
 }
 
 type ChipProps = Omit<ComponentProps<"button">, "style" | "type" | "aria-pressed"> & {
+  size?: Layout["size"];
   selected: boolean;
 };
 
-export function FilterChip({ selected, ...props }: ChipProps) {
-  return <button {...props} type="button" data-ap-chip="" aria-pressed={selected} />;
+export function FilterChip({ selected, size, ...props }: ChipProps) {
+  return <button {...props} type="button" data-ap-chip="" data-ap-size={size} aria-pressed={selected} />;
 }
 
-export function ActionSummary(props: Omit<ComponentProps<"summary">, "style">) {
-  return <summary {...props} data-ap-disclosure="" />;
+export function ActionSummary({ size, ...props }: Omit<ComponentProps<"summary">, "style"> & Pick<Layout, "size">) {
+  return <summary {...props} data-ap-disclosure="" data-ap-size={size} />;
 }

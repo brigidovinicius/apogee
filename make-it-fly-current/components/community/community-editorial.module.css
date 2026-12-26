@@ -150,7 +150,6 @@
   box-shadow: 0 0 0 2px var(--ap-section), 0 0 0 4px var(--ap-text);
 }
 
-.photoControls button:focus-visible,
 .photoTrack:focus-visible {
   outline: 3px solid var(--ap-focus);
   outline-offset: 5px;

@@ -110,11 +110,13 @@
 .grid li {
   min-width: 0;
 }
+.grid a, .support:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
+  min-height: 44px;
+}
 .grid a,
 .support {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

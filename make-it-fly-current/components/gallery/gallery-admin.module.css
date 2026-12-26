@@ -92,20 +92,12 @@
 
 .access button,
 .cardBody button {
-  min-height: 2.9rem;
-  padding: 0 1rem;
-  border: 0;
-  border-radius: 999px;
-  color: white;
-  font-weight: 700;
-  background: #07182d;
   cursor: pointer;
 }
 
 .access button:disabled,
 .cardBody button:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
 }
 
 .status {
@@ -164,8 +156,6 @@
 
 .cardBody button {
   flex: none;
-  color: #8a1f1f;
-  background: #fde7e7;
 }
 
 @media (max-width: 760px) {
@@ -183,11 +173,7 @@
 /* Shared homepage design system. Scoped to preserve Make It Fly. */
 :global([data-apogee-design]) .page { padding: clamp(3rem, 6vw, 6rem) var(--apogee-page-margin); }
 :global([data-apogee-design]) .header h1 { font-family: var(--apogee-font-heading); font-size: clamp(3rem, 6vw, 6rem); font-weight: 400; line-height: .98; letter-spacing: -.025em; }
-:global([data-apogee-design]) .access,
-:global([data-apogee-design]) .card,
-:global([data-apogee-design]) .access input,
-:global([data-apogee-design]) .access button,
-:global([data-apogee-design]) .cardBody button { border-radius: var(--apogee-control-radius); }
+:global([data-apogee-design]) .access, :global([data-apogee-design]) .card, :global([data-apogee-design]) .access input { border-radius: var(--apogee-control-radius); }
 
 .page .navigation a {
   padding: .65rem 1rem;

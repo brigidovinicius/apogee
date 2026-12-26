@@ -29,7 +29,7 @@ function PurchaseLink({ product, compact = false }: { product: Product; compact?
   const style = compact ? styles.headerAction : styles.primary;
   if (!checkout) return <a href="#oferta" data-ap-button="primary" className={style}>{product.action}</a>;
   return (
-    <a href={checkout.url} className={style} data-ap-button="checkout" referrerPolicy="no-referrer">
+    <a href={checkout.url} className={style} data-ap-button="checkout" data-ap-size={compact ? "standard" : "large"} referrerPolicy="no-referrer">
       {compact ? "Comprar" : product.checkoutLabel ?? "Comprar agora"}
       <ArrowUpRight size={18} aria-hidden="true" />
     </a>

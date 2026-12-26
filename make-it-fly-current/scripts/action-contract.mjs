@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -6,7 +6,8 @@ import postcss from "postcss";
 
 const web = fileURLToPath(new URL("../", import.meta.url));
 const archived = new Set(["components/ui/hyperdrive-hero.tsx", "components/ui/landing-page.tsx",
-  "components/ui/button.tsx", "components/published/make-it-fly-v2.tsx"]);
+  "components/ui/button.tsx", "components/published/make-it-fly-v2.tsx",
+  "components/published/make-it-fly-v2.module.css", "components/landing/make-it-fly-v2.module.css"]);
 const controls = {
   "components/home/creation/creation-scene.tsx": ["star"],
   "components/eventos/fotos-do-evento.tsx": ["thumbnail"],
@@ -21,7 +22,7 @@ const controls = {
 const variants = ["primary", "secondary", "checkout", "destructive"];
 const components = new Set(["ActionButton", "IconButton", "ActionLink", "FilterChip", "ActionSummary"]);
 const utility = /(?:^|["'\s:\x60])!?(?:bg-|text-|border(?:-|\b)|rounded|font-|shadow|p[xytrblse]?-|h-|min-h-|gap-|leading-|tracking-|outline-|opacity-)/;
-const visual = /^(?:background|border|color$|box-shadow|filter$|font|letter-spacing|line-height|padding|gap|opacity|outline|text-transform|(?:min-|max-)?(?:height|block-size)$)/;
+const visual = /^(?:background|border|color$|box-shadow|(?:-webkit-)?backdrop-filter|filter$|font|letter-spacing|line-height|padding|gap|opacity|outline|text-transform|(?:min-|max-)?(?:height|block-size)$)/;
 
 function values(node) {
   if (!node) return [];
@@ -31,10 +32,17 @@ function values(node) {
   return [ts.isStringLiteralLike(node) ? node.text : null];
 }
 
-export function inspectMarkup(file, source) {
+export function inspectMarkup(file, source, classes = new Map()) {
   if (archived.has(file)) return [];
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const errors = [];
+  const modules = new Map();
+  for (const stmt of tree.statements) {
+    if (ts.isImportDeclaration(stmt) && stmt.importClause?.name && stmt.moduleSpecifier.text.endsWith(".css")) {
+      const path = stmt.moduleSpecifier.text;
+      modules.set(stmt.importClause.name.text, path.startsWith("@/") ? path.slice(2) : join(dirname(file), path));
+    }
+  }
   const special = new Set(controls[file]);
   const base = file === "components/ui/actions.tsx";
   const report = (node, message) => errors.push(file + ":" + (tree.getLineAndCharacterOfPosition(node.getStart()).line + 1) + " " + message);
@@ -66,11 +74,12 @@ export function inspectMarkup(file, source) {
       if (!owner) warn("Uma legenda de ação deve pertencer a um único link ou botão.");
     }
     if (allowed("role", ["button"]) || tag === "input" && allowed("type", ["submit", "image", "button", "reset"])) warn("Use um botão nativo ou ActionButton.");
-    if (has("data-ap-size") && !allowed("data-ap-size", ["large"])) warn("Tamanho fora do padrão.");
+    if (has("data-ap-size") && !allowed("data-ap-size", ["standard", "large"])) warn("Tamanho fora do padrão.");
     const roles = ["data-ap-button", "data-ap-chip", "data-ap-disclosure", "data-ap-control", "data-star"].filter(has);
     const wrapper = components.has(tag);
     const link = ["a", "Link", "ActionLink"].includes(tag);
     const action = roles.length || wrapper || tag === "button" || tag === "summary";
+    if (wrapper && has("size") && !allowed("size", ["standard", "large"])) warn("Tamanho fora do padrão.");
     if (!action) {
       if (link && (/(?:^|\.|\s|["'])(?:\w*Button|\w*Cta|button|primary|secondary|cta|btn)\b/.test(raw("className")) ||
           /\bbg-/.test(raw("className")) || /background|borderRadius/.test(raw("style")))) warn("Link de ação sem variante.");
@@ -95,7 +104,17 @@ export function inspectMarkup(file, source) {
     const icons = children.length && children.every(c => ts.isJsxSelfClosingElement(c) || ts.isJsxElement(c) && c.openingElement.tagName.getText() === "svg");
     if ((has("data-ap-icon-only") || tag === "IconButton" || icons || !children.length && !has("children")) &&
         !raw("aria-label").replace(/["'\s]/g, "") && !raw("aria-labelledby")) warn("Ação sem nome acessível.");
-    if (has("style") || utility.test(raw("className"))) warn("Use tokens globais e mantenha somente layout local.");
+    const remember = (sheet, name) => {
+      if (!classes.has(sheet)) classes.set(sheet, new Set());
+      classes.get(sheet).add(name);
+    };
+    for (const [, mod, name] of raw("className").matchAll(/(\w+)(?:\.|\[["'])([\w-]+)/g)) {
+      if (modules.has(mod)) remember(modules.get(mod), name);
+    }
+    for (const value of values(attrs.get("className"))) {
+      for (const name of value?.split(/\s+/) ?? []) if (name) remember("*", name);
+    }
+    if (has("style") || utility.test(raw("className")) || /(?:^|["'\s:])!?(?:backdrop-|ring-|from-|to-|via-|glass-)/.test(raw("className"))) warn("Use tokens globais e mantenha somente layout local.");
   }
   function visit(node) {
     check(node);
@@ -105,31 +124,61 @@ export function inspectMarkup(file, source) {
   return errors;
 }
 
-export function inspectStyles(file, css) {
+function actionSelector(part, names) {
+  if (part.includes(":not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure]))")) return false;
+  const last = part.replace(/:(?:not|has)\([^)]*\)/g, "").trim().split(/[>+~\s]+/).at(-1);
+  if (/::(?:before|after)/.test(last)) return false;
+  return /\[data-ap-(?:button|chip|disclosure)\b|::file-selector-button|^(?:button|summary|\.btn|\.cta)(?:$|[.:\[])/.test(last)
+    || [...last.matchAll(/\.([\w-]+)/g)].some(([, name]) => names?.has(name));
+}
+
+export function inspectStyles(file, css, classes = new Map()) {
   const errors = [];
+  const names = classes.get(file.endsWith(".module.css") ? file : "*");
   postcss.parse(css, { from: file }).walkDecls(decl => {
-    const selector = decl.parent.selector?.replace(/:(?:not|has)\([^)]*\)/g, "") ?? "";
-    const targets = /\[data-ap-(?:button|chip|disclosure)\b|::file-selector-button|^(?:button|summary|\.btn|\.cta)(?:$|:)/.test(selector);
-    if (/^--ap-(?:action|control|checkout|primary|secondary|destructive)\b/.test(decl.prop) ||
-        targets && visual.test(decl.prop) ||
-        decl.important && /(?:\bbutton\b|Button\b|\.primary\b|\.secondary\b|summary\b)/.test(selector) && visual.test(decl.prop)) {
+    const selector = decl.parent.selector ?? "";
+    if (/^--ap-(?:action|control|checkout|primary|secondary|destructive|glass|glint)\b/.test(decl.prop) ||
+        visual.test(decl.prop) && decl.parent.selectors?.some(part => actionSelector(part, names))) {
       errors.push(file + ":" + decl.source.start.line + " " + selector + " → " + decl.prop);
     }
   });
   return errors;
 }
 
-export function inspectProject() {
+export function inspectProject(scope = "all") {
   const errors = [];
-  for (const folder of ["app", "components", "../radar-academico/src"]) {
-    const root = join(web, folder);
-    for (const name of readdirSync(root, { recursive: true })) {
-      if (!/\.(?:[jt]sx|css|ts)$/.test(name) || /(?:__tests__|\.test\.|apogee-actions\.css$)/.test(name)) continue;
+  const classes = new Map();
+  const styles = new Map();
+  for (const folder of scope === "radar" ? ["public"] : ["public", "content"]) {
+    if (!existsSync(join(web, folder))) continue;
+    for (const name of readdirSync(join(web, folder), { recursive: true })) {
+      if (!name.endsWith(".html")) continue;
       const file = join(folder, name);
+      const html = readFileSync(join(web, file), "utf8");
+      if (file === "content/learning/out-of-office.html") continue;
+      if (/<(?:button|summary)\b|<input\b[^>]*\btype=["']?(?:button|submit|reset|image)\b/i.test(html) &&
+          !html.includes("/* Generated by scripts/sync_actions.py from apogee.css. */"))
+        errors.push(file + " precisa usar as ações do exportador de documentos.");
+    }
+  }
+  // A Docker build only receives the files belonging to its own application.
+  const folders = scope === "radar" ? ["src"] : ["app", "components", "src", "pages", "lib", "features", "ui", "styles", "widgets"];
+  if (scope === "all") folders.push("../radar-academico/src");
+  for (const folder of folders) {
+    const root = join(web, folder);
+    if (!existsSync(root)) {
+      if (["app", "components", "../radar-academico/src"].includes(folder) || scope === "radar")
+        errors.push(folder + " ausente na validação de ações.");
+      continue;
+    }
+    for (const name of readdirSync(root, { recursive: true })) {
+      if (!/\.(?:[jt]sx?|css|mdx)$/.test(name) || /(?:__tests__|\.test\.)/.test(name) || (folder === "src" || folder === "../radar-academico/src") && name === "app/apogee-actions.css") continue;
+      const file = join(folder, name);
+      if (archived.has(file)) continue;
       const source = readFileSync(join(web, file), "utf8");
-      if (/\.module\.css$/.test(name)) errors.push(...inspectStyles(file, source));
-      if (/\.[jt]sx$/.test(name)) errors.push(...inspectMarkup(file, source));
-      if (name.endsWith(".ts")) {
+      if (/\.css$/.test(name)) styles.set(file, source);
+      if (/\.(?:[jt]sx|js|mdx)$/.test(name)) errors.push(...inspectMarkup(file, source, classes));
+      if (name.endsWith(".ts") || name.endsWith(".js")) {
         for (const [tag] of source.matchAll(/<(?:button|summary)\b[^>]*>/g)) {
           if (!/data-ap-(?:button="(?:primary|secondary|checkout|destructive)"|disclosure)/.test(tag) ||
               tag.startsWith("<button") && !/type="(?:button|submit|reset)"/.test(tag)) errors.push(file + " HTML sem padrão de ação.");
@@ -137,5 +186,20 @@ export function inspectProject() {
       }
     }
   }
+  for (const [file, css] of styles) errors.push(...inspectStyles(file, css, classes));
   return errors;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const scope = process.argv[2];
+  if (!["web", "radar"].includes(scope)) throw new Error("Informe web ou radar.");
+  const errors = inspectProject(scope);
+  const layout = readFileSync(join(web, scope === "web" ? "app/layout.tsx" : "src/app/layout.tsx"), "utf8");
+  if (!layout.includes("data-ap-standalone") || !layout.includes("<ActionLight"))
+    errors.push("O layout raiz deve aplicar o padrão de ações a todas as páginas.");
+  const css = scope === "web" ? layout : readFileSync(join(web, "src/app/globals.css"), "utf8");
+  if (!css.includes(scope === "web" ? "/design-system/apogee.css" : "apogee-actions.css"))
+    errors.push("Folha de ações globais ausente.");
+  if (errors.length) throw new Error("Ações fora do padrão global\n" + errors.join("\n"));
+  console.log("Botões e páginas seguem o contrato global de ações.");
 }

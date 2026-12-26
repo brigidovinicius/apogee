@@ -56,7 +56,7 @@ def lesson_styles(name, selector, primary):
     rules = f"""
 {base} {{
   {scheme}box-sizing: border-box; min-height: var(--ap-control-height); min-width: var(--ap-control-height);
-  border: var(--ap-control-border) solid var(--ap-control-edge); border-radius: var(--ap-control-radius);
+  border: var(--ap-control-border) solid var(--ap-control-edge); border-radius: var(--ap-action-radius);
   padding: var(--ap-{padding}); font: var(--ap-control-font); font-family: inherit;
   white-space: normal; overflow-wrap: anywhere; text-decoration: none; touch-action: manipulation;
   background: var(--ap-secondary-fill); color: var(--ap-secondary-ink);
@@ -71,6 +71,16 @@ def lesson_styles(name, selector, primary):
 {base}:focus-visible {{ outline: var(--ap-focus-width) solid var(--ap-focus); outline-offset: var(--ap-focus-offset); }}
 {base}:disabled {{ opacity: 1; border-style: dashed; cursor: not-allowed; }}
 @media (prefers-reduced-motion: reduce) {{ {base} {{ transition: none; transform: none; }} }}
+"""
+    rules += f"""
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {{
+  {base}:not(:disabled) {{
+    background-image: var(--ap-glass-sheen);
+    box-shadow: var(--ap-glass-shadow);
+    -webkit-backdrop-filter: var(--ap-glass-blur);
+    backdrop-filter: var(--ap-glass-blur);
+  }}
+}}
 """
     if name.endswith("player.html"):
         rules += rules.replace(selector, "html body button:is(.more-b, .seg-b)").replace(
@@ -103,6 +113,10 @@ def outputs():
         raise ValueError("Faltam regras compartilhadas de ações.")
     yield ROOT / "radar-academico/src/app/apogee-actions.css", HEADER + "\n" + tokens_for(shared).rstrip() + "\n"
 
+    for src, dst in [("scripts/action-contract.mjs", "scripts/action-contract.mjs"),
+                     ("components/ui/action-light.tsx", "src/app/action-light.tsx")]:
+        yield ROOT / "radar-academico" / dst, HEADER + "\n" + (WEB / src).read_text()
+
     for name, (selector, primary) in LESSONS.items():
         path = WEB / "content/learning" / name
         text = re.sub(re.escape(HEADER) + r".*?/\* end generated actions \*/\n", "", path.read_text(), flags=re.S)
@@ -112,7 +126,7 @@ def outputs():
 
     # Inline for clients without CSS variables. The table retains its Outlook fallback.
     fill, ink = light("primary-fill"), light("primary-ink")
-    radius = pixels(VALUES["control-radius"])
+    radius = VALUES["action-radius"]
     weight, size = VALUES["control-font-large"].split()[:2]
     size = pixels(size.split("/")[0])
     height = float(pixels(VALUES["control-height-large"])[:-2])

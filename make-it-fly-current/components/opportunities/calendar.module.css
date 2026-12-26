@@ -10,7 +10,7 @@
 .tile p { line-height:1.6; }
 .filters { display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin:24px 0; }
 .filters label { display:grid; gap:6px; }
-.filters select,.filters button,.action { min-height:44px; padding:10px 16px; border:1px solid #c4ced8; border-radius:14px; background:white; color:#10263b; font:inherit; }
+.filters select, .action:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { min-height:44px; padding:10px 16px; border:1px solid #c4ced8; border-radius:14px; background:white; color:#10263b; font:inherit; }
 .action { display:inline-block; text-decoration:none; margin:8px 8px 8px 0; cursor:pointer; }
 .month { margin-top:36px; }
 .month h2 { font-size:1.2rem; border-left:4px solid #a4b9d8; padding-left:12px; }
@@ -31,7 +31,8 @@
 .subscription { margin:32px 0; padding:24px; border:1px solid #dfe5eb; border-radius:20px; background:white; line-height:1.6; }
 .subscription form { display:inline-block; }
 .subscription {scroll-margin-top:24px}.subscription h2 {scroll-margin-top:24px}.subscription a {overflow-wrap:anywhere}
-.action:disabled { cursor:wait; opacity:.6; }
+.action:disabled:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { opacity:.6; }
+.action:disabled { cursor:wait; }
 .filters input {min-height:44px;padding:10px 12px;border:1px solid #c4ced8;border-radius:14px;background:white;color:#10263b;font:inherit;max-width:100%}
 .filters select {max-width:100%;width:100%}
 .filters label {min-width:0;max-width:100%;flex:1 1 180px}
@@ -51,11 +52,12 @@
 .filterPanel {padding:20px;border:1px solid #dfe5eb;border-radius:20px;background:#fff;margin:24px 0}
 .filterPrimary,.filterAdvanced {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .filterForm label {display:grid;gap:6px;font-size:.9rem;min-width:0}
-.filterForm input,.filterForm select,.filterForm button {width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #bdcbd7;border-radius:12px;background:#fff;color:#10263b;font:inherit}
+.filterForm input, .filterForm select {min-height:44px;padding:10px 12px;border:1px solid #bdcbd7;border-radius:12px;background:#fff;color:#10263b;font:inherit}
+.filterForm input,.filterForm select,.filterForm button {width:100%;min-width:0}
 .filterForm .searchField {grid-column:span 2}
-.filterForm button {width:auto;background:#173d63;color:#fff;cursor:pointer}
+.filterForm button {width:auto;cursor:pointer}
 .advancedFilters {margin-top:20px;border-top:1px solid #e0e6ec;padding-top:8px}
-.advancedFilters summary {padding:12px 0;cursor:pointer;font-weight:600;min-height:44px}
+.advancedFilters summary {cursor:pointer}
 .filterAdvanced {padding:12px 0}
 .filterActions {display:flex;gap:20px;align-items:center;margin-top:16px;flex-wrap:wrap}
 .filterChips {list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:16px 0 0}
@@ -99,9 +101,6 @@
 .integration { margin-top: 1rem; }
 .integration > summary, .tools > summary {
   width: fit-content;
-  min-height: var(--ap-control-height);
-  font: 610 .95rem/1.45 var(--ap-font);
-  padding-block: .75rem;
   cursor: pointer;
 }
 .tools > summary { width: fit-content; max-width: 100%; }

@@ -22,6 +22,10 @@ CONTRAST_PAIRS = [
     for foreground, minimum in (("text", 4.5), ("muted", 4.5), ("accent", 4.5), ("focus", 3.0))
     for background in ("canvas", "surface", "section")
 ] + [
+    ("glass-edge", surface, 3.0) for surface in ("canvas", "surface", "section", "frost")
+] + [
+    ("glass-ink", "glass-" + role, 4.5) for role in ("secondary", "chip", "icon", "disclosure")
+] + [
     ("on-navy", "navy", 4.5),
     ("destructive", "surface", 4.5),
     ("focus", "frost", 3.0),

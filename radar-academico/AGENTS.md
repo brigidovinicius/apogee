@@ -9,6 +9,7 @@ Este projeto é independente da aplicação imobiliária descrita no AGENTS.md d
 - Não inventar oportunidades ou completar dados ausentes.
 - Respeitar robots.txt, rate limits e domínios autorizados.
 - Não executar migrações ou deploy na VPS sem inventário e backup da aplicação existente.
+- Toda página nova do Radar herda as ações do layout raiz. Use os atributos de ação e tamanhos globais da Apogee. Mantenha somente layout local. A compilação verifica o contrato com `npm run prebuild`. A folha, o efeito de luz e o verificador são gerados por `scripts/sync_actions.py` na árvore do site. Traga os três juntos para esta linha de publicação.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

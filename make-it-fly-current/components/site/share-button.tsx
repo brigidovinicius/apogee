@@ -43,7 +43,7 @@ export function ShareButton({ title, path, compact = false, iconOnly = false }: 
       {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
       {!iconOnly && (busy ? "Copiando…" : copied ? "Link copiado" : "Copiar link")}
     </button>
-    <p className={styles.feedback} id={feedbackId} role="status" aria-atomic="true">{status}</p>
+    <p data-ap-notice="" className={styles.feedback} id={feedbackId} role="status" aria-atomic="true">{status}</p>
     {manual ? <label className={styles.manual}>Link público
       <input type="url" readOnly value={url} onFocus={(event) => event.currentTarget.select()} />
     </label> : null}

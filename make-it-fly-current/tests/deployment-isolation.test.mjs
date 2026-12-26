@@ -62,8 +62,12 @@ test("the single root layout preserves the approved visual wrapper and relocated
   const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const visual = file.statements.filter(statement => !(ts.isVariableStatement(statement)
     && statement.declarationList.declarations.some(declaration => declaration.name.getText(file) === "metadata"))
-    && !(ts.isImportDeclaration(statement) && ["next/headers", "@/lib/billing/community-store", "better-auth/cookies", "@/lib/members/dal", "@/components/members/account-menu", "next/link", "next/server", "@/components/analytics/JourneyTracker", "@/components/site/apogee-design-system", "@/components/site/make-it-fly-scroll-restoration", "@/components/site/skip-link", "@/components/site/site-legal-links", "@/lib/site-legal-links", "@/lib/mcp/config", "@/components/site/mcp-connect-link", "@/lib/offer-preview", "@/components/community/offer-preview"].includes(statement.moduleSpecifier.text)))
+    && !(ts.isImportDeclaration(statement) && ["@/components/ui/action-light", "next/headers", "@/lib/billing/community-store", "better-auth/cookies", "@/lib/members/dal", "@/components/members/account-menu", "next/link", "next/server", "@/components/analytics/JourneyTracker", "@/components/site/apogee-design-system", "@/components/site/make-it-fly-scroll-restoration", "@/components/site/skip-link", "@/components/site/site-legal-links", "@/lib/site-legal-links", "@/lib/mcp/config", "@/components/site/mcp-connect-link", "@/lib/offer-preview", "@/components/community/offer-preview"].includes(statement.moduleSpecifier.text)))
     .map(statement => statement.getText(file)).join("\n").replaceAll("../fonts/", "./fonts/")
+    // The shared sheet and pointer listener leave the event subtree unchanged.
+    .replace('        <link id="ap-foundations" rel="stylesheet" href="/design-system/apogee.css" precedence="apogee" />\n', "")
+    .replace('<body data-ap-standalone="" ', "<body ")
+    .replace("        <ActionLight />\n", "")
     // On-demand font fetching changes network priority, not typography.
     .replaceAll("  preload: false,\n", "")
     .replace("        {!localOfferPreview() && <JourneyTracker />}\n", "")
@@ -90,6 +94,9 @@ test("the single root layout preserves the approved visual wrapper and relocated
     .replace("            <ApogeeDesignSystem signedIn={account !== null}>{children}</ApogeeDesignSystem>", "        {children}");
   assert.equal(sha256(visual), "bb2dbfad30652ec73ab9929b3732b448473f74112cbcb0cdaac56663c16f2cc0",
     "the event wrapper stays identical after removing metadata, analytics and the tested route-aware boundary");
+  assert.equal((text.match(/<ActionLight \/>/g) ?? []).length, 1);
+  assert.match(text, /<body data-ap-standalone=""/);
+  assert.equal((text.match(/href="\/design-system\/apogee\.css"/g) ?? []).length, 1);
   assert.ok(visual.includes("<html") && visual.includes("<body"));
   assert.match(text, /import "\.\/globals\.css"/);
   assert.equal((text.match(/<JourneyTracker \/>/g) ?? []).length, 1);

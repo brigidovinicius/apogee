@@ -239,10 +239,7 @@
   color: var(--ap-accent);
 }
 
-.page a:focus-visible,
-.page button:focus-visible,
-.page input:focus-visible,
-.page textarea:focus-visible {
+.page a:focus-visible, .page input:focus-visible, .page textarea:focus-visible {
   outline: 2px solid var(--sky);
   outline-offset: 3px;
 }
@@ -426,11 +423,6 @@
   color: var(--navy);
   background: var(--sky);
   border-radius: var(--apogee-radius-soft);
-}
-
-.memberBar form button {
-  min-height: var(--apogee-control-min-height);
-  color: rgb(255 255 255 / 75%);
 }
 
 .memberIdentity {
@@ -824,12 +816,7 @@
 
 @media (max-width: 700px) {
   :global([data-apogee-design]) .narrow .title { font-size: var(--apogee-mobile-title); }
-  :global([data-apogee-design]) .hint,
-  :global([data-apogee-design]) .field label,
-  :global([data-apogee-design]) .fieldError,
-  :global([data-apogee-design]) .errorSummary,
-  :global([data-apogee-design]) .primary,
-  :global([data-apogee-design]) .googleButton { font-size: var(--apogee-text-label); line-height: 1.5; }
+  :global([data-apogee-design]) .hint, :global([data-apogee-design]) .field label, :global([data-apogee-design]) .fieldError, :global([data-apogee-design]) .errorSummary, :global([data-apogee-design]) .primary:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), :global([data-apogee-design]) .googleButton:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: var(--apogee-text-label); line-height: 1.5; }
   :global([data-apogee-design]) .hint { margin: 0; }
 }
 

@@ -8,11 +8,14 @@
   overflow-wrap: anywhere;
 }
 
+.homeLink:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
+  min-height: 2.75rem;
+  font-size: .875rem;
+}
+
 .homeLink {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
-  font-size: .875rem;
 }
 
 .page header {

@@ -35,7 +35,6 @@
       text-rendering: optimizeLegibility;
     }
 
-    .preview button,
     .preview input {
       color: inherit;
       font: inherit;
@@ -46,9 +45,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .preview button:focus-visible,
-    .preview a:focus-visible,
-    .preview input:focus-visible {
+    .preview a:focus-visible, .preview input:focus-visible {
       outline: 3px solid currentColor;
       outline-offset: 3px;
     }
@@ -358,11 +355,6 @@
     }
 
     .preview .search-bar button {
-      padding: 10px 0 10px 18px;
-      background: transparent;
-      border: 0;
-      border-left: 1px solid var(--line);
-      font-size: 13px;
       cursor: pointer;
     }
 
@@ -714,14 +706,17 @@
       line-height: 1.55;
     }
 
-    .preview .membership-cta {
-      min-width: 230px;
+    .preview .membership-cta:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
       padding: 18px 24px;
       color: var(--night);
       background: white;
       border: 0;
       border-radius: 999px;
       font-weight: 600;
+    }
+
+    .preview .membership-cta {
+      min-width: 230px;
       cursor: pointer;
     }
 
@@ -948,12 +943,7 @@
 .preview .opportunity h3 a { text-decoration: none; }
 .preview .opportunity h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-.preview .earth-enable-motion {
-  position: absolute;
-  z-index: 4;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
+.preview .earth-enable-motion:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   padding: 12px 18px;
   min-height: 44px;
   border: 1px solid rgba(255, 255, 255, .6);
@@ -962,11 +952,19 @@
   color: white;
   font: inherit;
   font-size: 14px;
+}
+
+.preview .earth-enable-motion {
+  position: absolute;
+  z-index: 4;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
   white-space: nowrap;
   cursor: pointer;
   pointer-events: auto;
 }
-.preview .earth-enable-motion:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+.preview .earth-enable-motion:focus-visible:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { outline: 2px solid white; outline-offset: 4px; }
 
 /* Shared rhythm, readable headlines and touch targets across Apogee. */
 .preview .earth-message h1 { max-width: 13ch; line-height: 1.02; letter-spacing: -.055em; text-wrap: balance; }
@@ -975,7 +973,7 @@
 .preview .radar-heading-top { padding-top: 0; border-top: 0; }
 .preview .earth-video, .preview .earth-fallback img { object-position: 65% 50%; }
 .preview .habit-card { border-radius: var(--apogee-group-radius); }
-.preview .membership-cta, .preview .quick-filter, .preview .opportunity-action { border-radius: var(--apogee-control-radius); }
+.preview .quick-filter, .preview .opportunity-action, .preview .membership-cta:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { border-radius: var(--apogee-control-radius); }
 @media (max-width: 660px) {
   .preview .earth-video, .preview .earth-fallback img { object-position: center; }
   .preview .earth-message { bottom: max(32px, 5svh); }

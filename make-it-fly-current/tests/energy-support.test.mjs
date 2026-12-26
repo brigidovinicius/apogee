@@ -128,8 +128,8 @@ test("Earth animation, hero and supplied can retain their approved hashes", asyn
     "components/hero/ApogeeHero.tsx": "8422976557816669d1ca2be0214464b8b463ac9f0c24f7b2d1909645ecb6bdcd",
     "components/hero/ApogeeFlight.tsx": "2ec569da0d6038647b99b9673ceef7298c1ed12f18a3afe5d4f9e754729c2eec",
     "components/hero/useApogeeTimeline.ts": "c58e7503c90a2cb4a1ea664acd7edd6066fe86395e9cafc673703783c09f9335",
-    // 4939c82 moved the CTA styling to the shared button. The animation and artwork are unchanged.
-    "components/hero/apogee.module.css": "eb3495d3aa3cbe9325081e3245943f1a4bb2bcaf444a9e2f5ea4817afa386373",
+    // The responsive CTA now also inherits its font and height. The animation and artwork are unchanged.
+    "components/hero/apogee.module.css": "af727c46def43e2cefcee7b4a6152202cec70746272b4fcf40e68f7ac80e49db",
     "components/hero/EarthCanvas.tsx": "1620386ff6f1524b777a89b3a3ca562023b2bd229b2d444708419ecea06d1a94",
     "components/hero/EarthGlobe.tsx": "1ad77c62c57005533abd7d189f0ddb166e362dad162b10c0225624e834d2315e",
     "components/hero/StarField.tsx": "a73169c7aa120f90d745da4ed205348c3c3d3e994764d6d927bde81fd17fe104",

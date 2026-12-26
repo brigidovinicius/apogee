@@ -5,8 +5,10 @@
 .toolbar, .pagination { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
 .toolbar > p, .pagination p { margin: 0; max-width: 55ch; color: rgb(255 255 255 / 75%); font-size: .875rem; overflow-wrap: anywhere; }
 .export { max-width: 100%; }
-.export button { gap: .65rem; width: 100%; cursor: pointer; }
-.export button:disabled { opacity: .55; cursor: default; }
+.export button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: .65rem; }
+.export button { width: 100%; cursor: pointer; }
+.export button:disabled:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { opacity: .55; }
+.export button:disabled { cursor: default; }
 .export p { margin: .5rem 0 0; max-width: 42ch; font-size: .875rem; color: rgb(255 255 255 / 75%); }
 .export p[role="alert"] { color: #ffd2c7; }
 .tableRegion { max-width: 100%; overflow-x: auto; border: 1px solid var(--apogee-border-subtle); border-radius: var(--apogee-group-radius); }

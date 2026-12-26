@@ -230,20 +230,22 @@
   color: #9d2f3d;
 }
 
+.fileActions button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
+  color: rgb(7 24 45 / 60%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
 .fileActions button {
   display: grid;
   width: 2.2rem;
   aspect-ratio: 1;
   place-items: center;
-  color: rgb(7 24 45 / 60%);
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
   cursor: pointer;
 }
 
-.fileActions button:hover,
-.fileActions button:focus-visible {
+.fileActions button:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), .fileActions button:focus-visible:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   color: #07182d;
   outline: 0;
   background: #dceafb;

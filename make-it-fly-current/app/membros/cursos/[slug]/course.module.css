@@ -56,23 +56,16 @@
 .program > div + div h3 { margin-top: 1.5rem; }
 .program button {
   width: 100%;
-  min-height: 44px;
-  padding: .65rem;
   text-align: start;
-  border-block-end: 1px solid var(--ap-line);
-  color: var(--ap-text);
   cursor: pointer;
 }
-.program button:hover, .program button[aria-current] { background: var(--ap-section); }
-.program button[aria-current] { font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
-.program button:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+.program button[aria-current] { text-decoration: underline; text-underline-offset: .2em; }
 .files a { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 @media (max-width: 800px) { .player { grid-template-columns: minmax(0,1fr); } }
 
 .instructions { max-inline-size: 66ch; margin-block: 0 1.25rem; line-height: 1.55; }
 
 .player .program { padding: 1.1rem; background: var(--ap-section); border-radius: var(--ap-card-radius); }
-.program button { margin-block: .25rem; border: 0; color: var(--ap-text); background: var(--ap-surface); border-radius: var(--ap-control-radius); }
-.program button:hover { text-decoration: underline; background: var(--ap-frost); }
-.program button[aria-current] { background: var(--ap-primary-fill); color: var(--ap-primary-ink); }
+.program button { margin-block: .25rem; }
+.program button:hover { text-decoration: underline; }
 .lesson .files { margin-block-start: 1rem; }

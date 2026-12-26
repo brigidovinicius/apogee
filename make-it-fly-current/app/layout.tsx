@@ -7,6 +7,7 @@ import { getCurrentMember } from "@/lib/members/dal";
 import { AccountProvider, type AccountIdentity } from "@/components/members/account-menu";
 import type { ReactNode } from "react";
 import { JourneyTracker } from "@/components/analytics/JourneyTracker";
+import { ActionLight } from "@/components/ui/action-light";
 import { ApogeeDesignSystem } from "@/components/site/apogee-design-system";
 import { MakeItFlyScrollRestoration } from "@/components/site/make-it-fly-scroll-restoration";
 import { SkipLink } from "@/components/site/skip-link";
@@ -96,6 +97,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       className={`${inter.variable} ${instrumentSerif.variable} ${dmMono.variable} ${notoMono.variable} dark h-full antialiased`}
     >
       <head>
+        <link id="ap-foundations" rel="stylesheet" href="/design-system/apogee.css" precedence="apogee" />
         <noscript>
           <style>
             {
@@ -104,7 +106,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </style>
         </noscript>
       </head>
-      <body className="flex min-h-full flex-col bg-flight-ink font-sans text-flight-white">
+      <body data-ap-standalone="" className="flex min-h-full flex-col bg-flight-ink font-sans text-flight-white">
+        <ActionLight />
         <MakeItFlyScrollRestoration />
         <SkipLink />
         <SiteLegalLinksProvider value={getSiteLegalLinks()}>

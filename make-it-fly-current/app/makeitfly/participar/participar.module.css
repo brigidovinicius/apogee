@@ -31,10 +31,8 @@
   height: auto;
 }
 
-.backLink {
-  display: inline-flex;
+.backLink:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   min-height: 2.75rem;
-  align-items: center;
   gap: 0.6rem;
   padding-inline: 0.85rem;
   border: 1px solid var(--line);
@@ -42,10 +40,15 @@
   color: var(--paper);
   font-size: 0.875rem;
   font-weight: 620;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
   transition: background-color 160ms ease;
 }
 
-.backLink:hover {
+.backLink:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   background: rgb(255 255 255 / 10%);
 }
 
@@ -231,7 +234,7 @@
     width: 5.4rem;
   }
 
-  .backLink {
+  .backLink:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
     font-size: 0.62rem;
   }
 

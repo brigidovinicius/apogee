@@ -157,7 +157,6 @@
   overflow-wrap: anywhere;
 }
 .notice:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
-.glass summary:focus-visible { outline-offset: 0; }
 .glass p { margin: 0; }
 .notice a { justify-self: start; text-decoration: underline; text-underline-offset: .18em; }
 .glass .decisions { margin-top: .5rem; }

@@ -98,7 +98,7 @@ function DropSignup({ product }: { product: StoreProduct }) {
         <div className={styles.honeypot} aria-hidden="true"><label>Site<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
         <label className={styles.consent}><input name="consent" type="checkbox" required /><span>{DROP_CONSENT_TEXT}</span></label>
         <button data-ap-button="primary" className={styles.submit} type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>{status === "sending" ? "Cadastrando…" : "Quero receber novidades"}</button>
-        <p className={styles.feedback} role={status === "error" ? "alert" : "status"} data-state={status}>{message}</p>
+        <p data-ap-notice="" className={styles.feedback} role={status === "error" ? "alert" : "status"} data-state={status}>{message}</p>
       </form>
     </section>
   );

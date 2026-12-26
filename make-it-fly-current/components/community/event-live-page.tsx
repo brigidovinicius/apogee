@@ -12,7 +12,7 @@ export function EventLivePage() {
     <FunnelHeader page="recording" />
     <main id="experiencia" tabIndex={-1}>
       <section className={`${styles.section} ${styles.liveSection}`} aria-labelledby="live-title">
-        <p className={styles.liveNotice} role="status"><Check size={18} aria-hidden="true" />Inscrição registrada.</p>
+        <p data-ap-notice="" className={styles.liveNotice} role="status"><Check size={18} aria-hidden="true" />Inscrição registrada.</p>
         <div className={styles.sectionHeading}>
           <p className={styles.eyebrow}>Codex Community · 21 de novembro de 2026</p>
           <h1 id="live-title">Assista à gravação<br /><span>do workshop.</span></h1>

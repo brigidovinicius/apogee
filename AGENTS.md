@@ -24,7 +24,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Preserve logotipo, URLs, condições de acesso, SEO, consentimento e eventos de conversão. Compare as rotas alteradas em desktop e mobile, com teclado e nos estados pertinentes. Trate resultados do detector como sinais a validar em contexto.
 - Use [a governança de design](docs/design/governanca.md) para manter tokens compartilhados e seguir a checklist de UI/UX. Rode `python3 scripts/check-design.py` antes de concluir mudanças de interface. O Codex dispõe de hooks de edição e de encerramento do Impeccable. O [workflow de design](.github/workflows/design-quality.yml) verifica tokens e novos achados em pull requests.
 
-- Para qualquer botão novo, inclusive no Radar, siga [o contrato de ações](make-it-fly-current/docs/sistema-visual.md#botões-em-todas-as-áreas). Confira a classificação com os testes de ações do site e a sincronização com `python3 -B scripts/sync_actions.py`. Altere medidas, estados ou cores compartilhadas somente na origem, em `make-it-fly-current/public/design-system/apogee.css`.
+- Toda página nova deve herdar o padrão global de ações pelo layout raiz e passar no prebuild. Não recrie a aparência de botões em estilos locais. Para qualquer botão novo, inclusive no Radar, siga [o contrato de ações](make-it-fly-current/docs/sistema-visual.md#botões-em-todas-as-áreas). Confira a classificação com os testes de ações do site e a sincronização com `python3 -B scripts/sync_actions.py`. Altere medidas, estados ou cores compartilhadas somente na origem, em `make-it-fly-current/public/design-system/apogee.css`.
 
 ### Skills de revisão de interface
 

@@ -19,8 +19,10 @@
 .featuredGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .featuredGrid > article:first-child { border-color: #b1d9d4; background: linear-gradient(145deg,#d8f0ee,#f7f9ff 73%); }
 .featuredGrid .offerBody h3 { font-size: clamp(1.18rem,2vw,1.42rem); }
-.primary { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; min-height: 44px; padding: .7rem 1rem; background: #c3d9f1; color: #10263d; border: 1px solid #c3d9f1; border-radius: 4px; font: inherit; font-size: .85rem; font-weight: 500; text-decoration: none; cursor: pointer; }
-.primary:disabled,.save:disabled { opacity: .65; cursor: wait; }
+.primary:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: .65rem; min-height: 44px; padding: .7rem 1rem; background: #c3d9f1; color: #10263d; border: 1px solid #c3d9f1; border-radius: 4px; font: inherit; font-size: .85rem; font-weight: 500; }
+.primary { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
+.primary:disabled:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), .save:disabled:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { opacity: .65; }
+.primary:disabled,.save:disabled { cursor: wait; }
 .support a,.empty a { display: inline-flex; align-items: center; min-height: 44px; color: #d0e5fb; text-underline-offset: .25em; }
 .result { margin: 1.2rem 0; color: #c4d3e1; font-size: .82rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
@@ -43,7 +45,8 @@
 .condition { color: #4d5f72; font-size: .8rem; line-height: 1.7; white-space: pre-wrap; }
 .access { color: #355570; font-size: .75rem; line-height: 1.6; }
 .historyDate { color: #52677c; font-size: .7rem; }
-.textLink { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: #183e62; font-size: .83rem; text-underline-offset: .25em; }
+.textLink:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: .5rem; min-height: 44px; color: #183e62; font-size: .83rem; }
+.textLink { display: inline-flex; align-items: center; text-underline-offset: .25em; }
 .offerCard { display: flex; flex-direction: column; gap: 1rem; border-radius: 12px; box-shadow: 0 8px 24px #060b1a24; }
 .offerTop { display: flex; justify-content: space-between; align-items: start; gap: .6rem; }
 .brand { display: flex; align-items: center; min-width: 0; gap: .7rem; }
@@ -67,11 +70,13 @@
 .validity { color: #354f69; font-size: .76rem; }
 .provider { display: block; margin-top: .28rem; color: #52677c; font-size: .72rem; }
 /* The member page's link rule otherwise inherits the card's dark text. */
-.offerFooter a.offerLink { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; padding: .58rem .82rem; border-radius: 7px; background: #193f63; color: #fff; font-size: .8rem; font-weight: 600; text-decoration: none; }
-.offerFooter a.offerLink:hover { background: #275781; }
+.offerFooter a.offerLink:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: .65rem; min-height: 44px; padding: .58rem .82rem; border-radius: 7px; background: #193f63; color: #fff; font-size: .8rem; font-weight: 600; }
+.offerFooter a.offerLink { display: inline-flex; align-items: center; text-decoration: none; }
+.offerFooter a.offerLink:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { background: #275781; }
 .saveForm { display: flex; flex-direction: column; align-items: end; gap: .3rem; max-width: 12rem; }
-.save { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .4rem .5rem; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #244b73; font: inherit; font-size: .78rem; cursor: pointer; }
-.save[aria-pressed="true"] { background: #e0eaf5; }
+.save:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: .4rem; min-height: 44px; padding: .4rem .5rem; border: 1px solid transparent; border-radius: 3px; background: transparent; color: #244b73; font: inherit; font-size: .78rem; }
+.save { display: inline-flex; align-items: center; cursor: pointer; }
+.save[aria-pressed="true"]:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { background: #e0eaf5; }
 .feedback { font-size: .72rem; line-height: 1.4; color: #244b73; }
 .empty { max-width: 48rem; padding: clamp(1.5rem,4vw,3rem); margin-top: 1.25rem; border: 1px solid #536b83; border-radius: 5px; background: #10263d; }
 .empty :is(h2,h3) { margin: 1rem 0; font: 400 clamp(1.6rem,3vw,2.2rem)/1.2 var(--font-instrument-serif),serif; }
@@ -80,7 +85,8 @@
 .history .card p { line-height: 1.7; }
 .footer { margin-top: 2rem; max-width: 45rem; font-size: .77rem; }
 .support { margin-top: 1.5rem; font-size: .85rem; }
-.back { display: inline-flex; align-items: center; min-height: 44px; color: #d0e5fb; text-underline-offset: .25em; }
+.back:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { min-height: 44px; color: #d0e5fb; }
+.back { display: inline-flex; align-items: center; text-underline-offset: .25em; }
 .detail { max-width: 52rem; margin-top: 1rem; }
 .detail h2 { margin: 1.6rem 0 .5rem; font-size: 1.1rem; }
 .detail dl { display: grid; grid-template-columns: 9rem minmax(0,1fr); gap: .75rem 1.25rem; line-height: 1.7; }
@@ -89,7 +95,7 @@
 .start { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #cfdae8; display: grid; justify-items: start; gap: 1rem; }
 .start p { margin: 0; color: #4d5f72; font-size: .83rem; line-height: 1.7; }
 .start > a:not(.primary) { color: #183e62; min-height: 44px; display: inline-flex; align-items: center; }
-.detail .primary { background: #193f63; color: #fff; border-color: #193f63; }
+.detail .primary:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { background: #193f63; color: #fff; border-color: #193f63; }
 .root :is(a,button,input,select):focus-visible { outline: 2px solid #b9d3ee; outline-offset: 4px; }
 .card :is(a,button):focus-visible { outline-color: #244b73; }
 @media(max-width:700px) { .cards,.featuredGrid { grid-template-columns: minmax(0,1fr); } .detail dl { grid-template-columns: 1fr; gap: .25rem; } .detail dd { margin-bottom: .9rem; } }
@@ -170,14 +176,8 @@
 }
 .catalogueFilterDetails { border-top: 1px solid var(--ap-line); margin-top: .6rem; }
 .catalogueFilterDetails > summary, .voucherDisclosure > summary {
-  min-height: 44px;
-  padding: .7rem .15rem;
-  color: var(--ap-accent);
-  font-size: .875rem;
-  font-weight: 600;
   cursor: pointer;
 }
-.catalogueFilterDetails > summary:focus-visible, .voucherDisclosure > summary:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
 .catalogueFilterDetails > div { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; padding-bottom: .4rem; }
 .catalogueFilters > a { justify-self: start; }
 .voucherDisclosure { margin-block: .25rem 1rem; border-bottom: 1px solid var(--ap-line); }
@@ -190,9 +190,7 @@
 }
 .root[data-ap-benefits] [role="search"] svg { color: var(--ap-muted); }
 .root[data-ap-benefits] [role="search"] input::placeholder { color: var(--ap-muted); }
-.root[data-ap-benefits] [role="search"] button:where(:not([data-ap-button])),
-.root[data-ap-benefits] .offerFooter a.offerLink:where(:not([data-ap-button])),
-.root[data-ap-benefits] .detail .primary:where(:not([data-ap-button])) {
+.root[data-ap-benefits] .offerFooter a.offerLink:where(:not([data-ap-button])):not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), .root[data-ap-benefits] .detail .primary:where(:not([data-ap-button])):not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   background: var(--ap-primary-fill);
   color: var(--ap-primary-ink);
   border: 1px solid var(--ap-primary-edge);
@@ -216,8 +214,10 @@
 .root[data-ap-benefits="preview"] .card { display: flex; flex-direction: column; align-items: start; }
 .root[data-ap-benefits="preview"] .cardTop { width: 100%; padding-bottom: .8rem; border-bottom: 1px solid var(--ap-line); }
 .root[data-ap-benefits="preview"] .card .partner { margin: .9rem 0 .25rem; }
+.root[data-ap-benefits="preview"] .card .textLink:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-weight: 570;
+}
 .root[data-ap-benefits="preview"] .card .textLink {
-  width: 100%; justify-content: center; margin-top: auto; font-weight: 570;
+  width: 100%; justify-content: center; margin-top: auto;
 }
 .root[data-ap-benefits="preview"] .previewTitle + p { margin: .25rem 0 1rem; color: var(--ap-muted); }
 .root[data-ap-benefits] :is(a,button,input,select):focus-visible { outline: 3px solid var(--ap-focus); outline-offset: 3px; }
@@ -250,7 +250,8 @@
 .offerCard .validity { display: flex; gap: .45rem; align-items: center; font-variant-numeric: tabular-nums; }
 .offerCard svg { flex: none; }
 .offerCard .offerFooter { display: grid; grid-template-columns: minmax(0,1fr); gap: .9rem; margin-top: auto; }
-.root[data-ap-benefits] .offerFooter .offerLink { justify-content: space-between; width: 100%; font-size: .92rem; }
+.root[data-ap-benefits] .offerFooter .offerLink:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: .92rem; }
+.root[data-ap-benefits] .offerFooter .offerLink { justify-content: space-between; width: 100%; }
 .root[data-ap-benefits] .offerCard:focus-within { border-color: var(--ap-accent); }
 .root[data-ap-benefits] .detail dd { overflow-wrap: anywhere; line-height: 1.6; }
 @media (max-width: 32rem) {

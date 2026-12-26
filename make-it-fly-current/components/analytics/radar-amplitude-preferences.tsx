@@ -94,7 +94,7 @@ export function RadarAmplitudePreferences({ view, initialGrant }: { view: RadarA
             <button type="button" data-ap-button="secondary" disabled={busy} aria-busy={busy} onClick={() => void choose("deny")}>Recusar medição do Radar</button>
           </>}
       </div>
-      <span role="status">{message}</span>
+      <span data-ap-notice="" role="status">{message}</span>
     </details>
   );
 }

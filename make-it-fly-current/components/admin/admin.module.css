@@ -451,9 +451,6 @@
   display: grid;
   grid-template-columns: 2.4rem minmax(12rem, 1fr) minmax(7rem, 0.45fr) minmax(8rem, 0.5fr) auto;
   align-items: center;
-  gap: 0.85rem;
-  min-height: 4.5rem;
-  padding: 0.8rem 1rem;
   cursor: pointer;
   list-style: none;
 }
@@ -922,13 +919,9 @@
 
   .mobileMenu summary {
     display: inline-flex;
-    min-height: var(--apogee-control-min-height);
     align-items: center;
-    padding: 0.55rem 0.75rem;
     cursor: pointer;
     list-style: none;
-    border: 1px solid var(--apogee-border-subtle);
-    border-radius: var(--apogee-radius-soft);
   }
 
   .mobileMenu summary::-webkit-details-marker {

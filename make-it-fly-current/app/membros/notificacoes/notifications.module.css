@@ -16,10 +16,8 @@
 .inbox h2 { font: 600 1.1875rem/1.35 var(--ap-font); letter-spacing: -.02em; }
 .intro { margin-block-start: .4rem; font-size: .875rem; }
 .intro summary {
-  padding-block: .65rem;
   inline-size: fit-content;
   cursor: pointer;
-  font-weight: 600;
 }
 .intro summary:hover { text-decoration: underline; text-underline-offset: .2em; }
 .intro dl { margin-block: .25rem .5rem; }
@@ -39,7 +37,6 @@
 .empty [data-ap-button] { margin-block-start: 1.25rem; }
 
 .filters { margin-block: 1.6rem .8rem; }
-.filters button { padding-inline: .9rem; }
 .compact { display: none; }
 .toolbar, .meta { color: var(--ap-muted); font-size: .8125rem; }
 .toolbar { min-block-size: var(--ap-control-height); margin-block-end: .5rem; }
@@ -68,9 +65,7 @@
 .row p { max-inline-size: 72ch; color: var(--ap-muted); }
 .row .deadline { color: var(--ap-text); margin-block-end: .25rem; font-weight: 550; }
 .actions { column-gap: 1.4rem; row-gap: 0; margin-block-start: .3rem; }
-.action {
-  display: inline-flex;
-  align-items: center;
+.action:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   gap: .4rem;
   min-block-size: var(--ap-control-height);
   padding: 0;
@@ -78,11 +73,16 @@
   background: transparent;
   color: var(--ap-accent);
   font: 600 .875rem/1.35 var(--ap-font);
+}
+.action {
+  display: inline-flex;
+  align-items: center;
   cursor: pointer;
 }
 .action:hover, .action:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
-.action:active { color: var(--ap-text); }
-.action:disabled { color: var(--ap-muted); cursor: wait; }
+.action:active:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: var(--ap-text); }
+.action:disabled:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: var(--ap-muted); }
+.action:disabled { cursor: wait; }
 .inbox :is(.action, .row h2 a, .compact select, .intro summary, [role="status"]):focus-visible {
   outline: var(--ap-focus-width) solid var(--ap-focus);
   outline-offset: var(--ap-focus-offset);
@@ -122,7 +122,6 @@
 .inbox .intro { padding: .5rem; }
 .inbox .intro[open] { padding: .75rem 1rem 1rem; }
 .inbox .intro[open] summary { margin-bottom: .9rem; }
-.inbox .intro summary { min-height: 44px; font-size: .94rem; color: var(--ap-secondary-ink); background: var(--ap-secondary-fill); padding-inline: 1rem; }
 .inbox .list { display: grid; gap: 1rem; border: none; }
 .list .row { padding: clamp(1rem,2vw,1.55rem); border: 1px solid var(--ap-line); background: var(--ap-surface); border-radius: var(--ap-card-radius); }
 .list .row:has(.unread) { background: var(--ap-frost); border-inline-start: 4px solid var(--ap-accent); }

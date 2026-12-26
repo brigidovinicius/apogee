@@ -580,21 +580,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
-  min-height: 3.5rem;
-  padding: 0.9rem 1rem 0.9rem 1.2rem;
-  color: var(--paper);
-  border: 0;
-  background: var(--ink);
-  font: inherit;
-  font-size: 0.76rem;
-  font-weight: 650;
   cursor: pointer;
 }
 
 .formFooter button:disabled {
   cursor: not-allowed;
-  opacity: 0.38;
 }
 
 @media (max-width: 900px) {
@@ -721,16 +711,7 @@
   :global([data-apogee-design]) .uploadIntro h2 { font-size: var(--apogee-mobile-heading); }
   :global([data-apogee-design]) .heroDetails { margin-top: 1.5rem; gap: 1.5rem; }
 
-  :global([data-apogee-design]) .kicker,
-  :global([data-apogee-design]) .emptyGallery p,
-  :global([data-apogee-design]) .creditChoice legend,
-  :global([data-apogee-design]) .creditChoice label,
-  :global([data-apogee-design]) .fields label > span,
-  :global([data-apogee-design]) .fieldHint,
-  :global([data-apogee-design]) .fieldError,
-  :global([data-apogee-design]) .consent,
-  :global([data-apogee-design]) .formFooter p,
-  :global([data-apogee-design]) .formFooter button { font-family: var(--apogee-font-sans); font-size: var(--apogee-text-label); line-height: 1.5; letter-spacing: 0; text-transform: none; }
+  :global([data-apogee-design]) .kicker, :global([data-apogee-design]) .emptyGallery p, :global([data-apogee-design]) .creditChoice legend, :global([data-apogee-design]) .creditChoice label, :global([data-apogee-design]) .fields label > span, :global([data-apogee-design]) .fieldHint, :global([data-apogee-design]) .fieldError, :global([data-apogee-design]) .consent, :global([data-apogee-design]) .formFooter p { font-family: var(--apogee-font-sans); font-size: var(--apogee-text-label); line-height: 1.5; letter-spacing: 0; text-transform: none; }
   :global([data-apogee-design]) .fieldHint,
   :global([data-apogee-design]) .formFooter p { color: var(--apogee-ink-muted); }
 }
@@ -743,19 +724,14 @@
   gap: .5rem 1rem;
 }
 
-.heroActions .contribute {
+.heroActions .contribute:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   min-height: 44px;
   padding: .65rem 1rem;
 }
 
-.emptyGallery :is(a, button):focus-visible,
-.loadMore:focus-visible {
+.emptyGallery :is(a, button):focus-visible, .loadMore:focus-visible:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   outline: 2px solid var(--sky);
   outline-offset: 4px;
-}
-
-.emptyGallery button[aria-disabled="true"] {
-  opacity: .65;
 }
 
 .gallerySection,

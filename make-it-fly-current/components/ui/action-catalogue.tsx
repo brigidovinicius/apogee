@@ -22,6 +22,17 @@ function Samples({ dark, long }: { dark: boolean; long: boolean }) {
   return <section className={dark ? styles.night : styles.day}>
     <h2>{dark ? "Fundo azul" : "Fundo bege"}</h2>
     <h3>Ações de uma oportunidade</h3>
+    {(["standard", "large"] as const).map(size => (
+      <div key={size} data-ap-actions="" data-ap-size={size === "standard" ? "standard" : "large"} aria-label={size === "standard" ? "Padrão" : "Grande"}>
+        <ActionButton variant="primary">Continuar</ActionButton>
+        <ActionButton variant="secondary">Voltar</ActionButton>
+        <ActionButton variant="checkout">Comprar agora <ArrowRight aria-hidden="true" /></ActionButton>
+        <ActionButton variant="destructive">Excluir foto</ActionButton>
+        <FilterChip selected={saved} onClick={() => setSaved(!saved)}>Eventos</FilterChip>
+        <IconButton aria-label="Fechar exemplo" onClick={reset}><X aria-hidden="true" /></IconButton>
+        <details><ActionSummary>Detalhes</ActionSummary><p>Prévia de conteúdo.</p></details>
+      </div>
+    ))}
     <div data-ap-actions="">
       <ActionLink variant="primary" href="#estados">
         {long ? "Ver todas as oportunidades de intercâmbio internacional disponíveis para estudantes" : "Ver oportunidades"}

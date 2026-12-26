@@ -39,16 +39,18 @@
   font-weight: 450;
   letter-spacing: -.015em;
 }
-.header nav a:hover, .footer nav a:hover, .preview:hover { color: var(--sky); }
-.headerAction, .primary, .preview, .jump {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.header nav a:hover, .footer nav a:hover, .preview:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: var(--sky); }
+.headerAction, .primary, .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), .jump:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   gap: .875rem;
   min-height: 2.875rem;
   font-weight: 550;
   letter-spacing: -.02em;
   border-radius: 99rem;
+}
+.headerAction, .primary, .preview, .jump {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .headerAction {
   justify-self: end;
@@ -126,14 +128,16 @@
 }
 .primary svg, .headerAction svg { transition: transform .2s; }
 .primary:hover svg, .headerAction:hover svg { transform: translate(2px, -2px); }
-.preview { color: white; gap: .75rem; font-size: 1rem; }
+.preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: white; gap: .75rem; font-size: 1rem; }
+.preview span {
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 55%);
+}
 .preview span, .controls button:first-child, .dialogHeader button {
   display: grid;
   place-items: center;
   width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / 55%);
 }
 .preview svg { margin-left: .15rem; }
 .preview:hover span { background: rgb(185 211 238 / 14%); }
@@ -170,8 +174,9 @@
   text-wrap: pretty;
 }
 .about h2 + div .copy { margin-top: 1.5rem; }
-.jump { border-radius: 0; margin-top: 1rem; border-bottom: 1px solid; }
-.jump:hover { color: #41648b; }
+.jump:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { border-radius: 0; border-bottom: 1px solid; }
+.jump { margin-top: 1rem; }
+.jump:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: #41648b; }
 .illustration {
   position: relative;
   border-radius: 1rem;
@@ -200,19 +205,11 @@
 .accordion summary {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding-block: 1.625rem;
   list-style: none;
-  letter-spacing: -.025em;
-  font-weight: 500;
-  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
-  line-height: 1.35;
 }
 .accordion summary::-webkit-details-marker { display: none; }
 .accordion details { padding-block: .4rem; }
-.accordion summary { color: #fffdf7; background: #46648c; padding: 1rem; border-radius: .8125rem; }
-.accordion summary:hover { background: #324f78; }
-.accordion [open] summary { margin-bottom: 1.25rem; background: #1a3574; }
+.accordion [open] summary { margin-bottom: 1.25rem; }
 .accordion summary span { font: .9375rem var(--font-dm-mono), monospace; color: inherit; }
 .accordion summary svg { flex-shrink: 0; margin-left: auto; transition: transform .2s; }
 .accordion [open] summary svg { transform: rotate(45deg); }
@@ -261,7 +258,7 @@
 .dialog > div { padding: clamp(1.25rem, 4vw, 2.5rem); }
 .dialogHeader, .controls { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .dialogHeader span, .controls span { color: #426287; font-weight: 500; font-size: .9rem; }
-.dialogHeader button, .controls button:first-child { border-color: var(--line); flex-shrink: 0; }
+.dialogHeader button, .controls button:first-child { flex-shrink: 0; }
 .dialog h2 { margin-block: 1.5rem; font-size: clamp(2.5rem, 5vw, 3.75rem); }
 .dialog .step h3 { font: 600 1.15rem/1.5 var(--font-inter), sans-serif; margin-bottom: .5rem; }
 .example { padding: 1.25rem 1.25rem .5rem; background: #e3edf7; border-radius: .75rem; margin-top: 1rem; }
@@ -295,7 +292,7 @@
   .pitch h1 { margin-block: 1.25rem; }
   .pitch > p { font-size: 1.0625rem; }
   .actions { gap: 1.125rem; }
-  .primary, .preview { font-size: .9375rem; gap: .625rem; }
+  .primary, .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: .9375rem; gap: .625rem; }
   .primary { padding-inline: 1.25rem; min-height: 3.375rem; }
   .facts > div { padding-left: 2.5rem; }
   .facts > div + div { padding-left: calc(2.5rem + 2vw); }
@@ -336,7 +333,6 @@
   .split { grid-template-columns: 1fr; gap: 2rem; padding-block: 3.5rem; }
   .split h2 { max-width: none; font-size: clamp(3.25rem, 11vw, 4rem); }
   .illustration { aspect-ratio: 1.5; height: auto; max-height: none; }
-  .accordion summary { font-size: 1.125rem; padding-block: 1.25rem; gap: .875rem; }
   .purchase { padding: 1.5rem; }
   .footer .wrap { flex-direction: column; align-items: flex-start; gap: 1rem; }
   .footer img { margin-left: -.75rem; }
@@ -344,7 +340,7 @@
 }
 @media (max-width: 389px) {
   .wrap { width: calc(100% - 2rem); }
-  .primary, .preview, .headerAction { font-size: .875rem; gap: .5rem; }
+  .primary, .headerAction, .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: .875rem; gap: .5rem; }
   .primary, .headerAction { padding-inline: .875rem; }
   .actions { gap: .75rem; }
   .preview span { width: 1.875rem; height: 1.875rem; }
@@ -358,7 +354,7 @@
 @media (max-width: 345px) {
   .actions { width: 100%; gap: .5rem; }
   .actions .primary { padding-inline: .625rem; gap: .375rem; }
-  .preview { gap: .375rem; }
+  .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: .375rem; }
   .primary svg { width: 1.0625rem; }
 }
 
@@ -506,9 +502,6 @@
 .bot .dialog h2 { font-size: clamp(2rem, 4vw, 2.8rem); }
 .bot .step h3 { letter-spacing: -.02em; font-weight: 550; }
 .bot .example { background: #f3f3f1; }
-.bot .example button { color: var(--ink); }
-.bot .controls button:last-child { background: var(--ink); }
-.bot :is(.dialogHeader button, .controls button:enabled):hover { color: white; background: var(--sky); }
 
 @media (min-width: 961px) and (max-height: 960px) {
   .bot .pitch { padding-block: 5vh 7vh; row-gap: 1.6rem; }
@@ -525,11 +518,11 @@
   .bot .pitch > p { max-width: 31rem; }
   .bot .split h2 { font-size: clamp(2rem, 9vw, 3.25rem); }
   .bot .actions { gap: .5rem; }
-  .bot :is(.primary, .headerAction, .preview) { min-height: 2.75rem; font-size: .875rem; padding-inline: .85rem; }
+  .bot :is(.primary, .headerAction, .preview):not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { min-height: 2.75rem; font-size: .875rem; padding-inline: .85rem; }
 }
 @media (max-width: 355px) {
   .bot .wrap { width: calc(100% - 2rem); }
-  .bot .actions :is(.primary, .preview) { padding-inline: .7rem; }
+  .bot .actions :is(.primary, .preview):not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { padding-inline: .7rem; }
 }
 
 

@@ -35,13 +35,16 @@
 
 .responses > li { border-bottom: 1px solid var(--ap-line); }
 
+.responseSummary:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
+  gap: .6rem 1.25rem;
+  min-height: 3.5rem;
+  padding: .75rem .5rem;
+}
+
 .responseSummary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(9.5rem, auto) 1rem;
   align-items: center;
-  gap: .6rem 1.25rem;
-  min-height: 3.5rem;
-  padding: .75rem .5rem;
   cursor: pointer;
 }
 
@@ -56,7 +59,7 @@
   transform: rotate(45deg);
 }
 .responses details[open] > .responseSummary::after { transform: rotate(225deg); }
-.responseSummary:hover { background: var(--ap-section); }
+.responseSummary:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { background: var(--ap-section); }
 
 .respondent, .submission { display: grid; gap: .2rem; }
 .submission { text-align: end; }
@@ -84,15 +87,9 @@
 .notices { margin-top: .5rem; }
 .notices p + p { margin-block-start: .75rem; }
 :is(.notices, .retention) summary {
-  min-height: 2.75rem;
-  padding-block: .65rem;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: .2em;
-}
-:is(.panel, .retention) summary:focus-visible {
-  outline: 2px solid var(--ap-focus, currentColor);
-  outline-offset: 2px;
 }
 
 .empty { padding-block: .75rem; }

@@ -21,7 +21,8 @@
 .navigation { display: flex; align-items: center; gap: .15rem; }
 .navigation .navigationLink { height: 2.75rem; padding: .5rem .65rem; color: var(--commerce-ink); font-size: .82rem; font-weight: 400; text-decoration: none; transition: color 180ms ease; }
 .navigation .navigationLink:hover { color: var(--commerce-blue); text-decoration: underline; text-underline-offset: .3em; }
-.notch .menuButton { display: none; width: 2.75rem; height: 2.75rem; margin-left: auto; border-radius: 50%; color: var(--commerce-ink); background: transparent; }
+.notch .menuButton:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { height: 2.75rem; border-radius: 50%; color: var(--commerce-ink); background: transparent; }
+.notch .menuButton { display: none; width: 2.75rem; margin-left: auto; }
 .headerActions { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; min-height: 4.75rem; margin-left: auto; padding: .5rem 1.25rem .5rem 0; }
 .headerActions > * { flex-shrink: 0; }
 
@@ -104,7 +105,7 @@
   :global([data-apogee-design]) .header { flex-wrap: nowrap; }
   :global([data-apogee-design]) .notch { min-width: 0; min-height: 5rem; gap: .75rem; }
   :global([data-apogee-design]) .headerActions { flex-basis: auto; min-height: 5rem; }
-  :global([data-apogee-design]) .notch .menuButton { border-radius: var(--apogee-control-radius); border: 1px solid var(--apogee-border); }
+  :global([data-apogee-design]) .notch .menuButton:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { border-radius: var(--apogee-control-radius); border: 1px solid var(--apogee-border); }
 }
 
 .brandLogo { display: block; width: 7rem; height: auto; }

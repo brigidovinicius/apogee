@@ -70,3 +70,16 @@ test("fixed surfaces keep their button scheme regardless of the device theme", (
   assert.match(sheet("interface"), /header\[data-tone\] nav a:not\(\[data-ap-button\]\)/);
   assert.doesNotMatch(css("components/home/journal-home"), /\.integrationStrip button\s*\{[^}]*background:/);
 });
+
+for (const theme of ["light", "dark"]) {
+  test("glass tints preserve text and edge contrast in " + theme, () => {
+    for (const role of ["secondary", "chip", "icon", "disclosure"]) {
+      assert.ok(contrast(color("glass-ink", theme), color("glass-" + role, theme)) >= 4.5);
+    }
+    for (const layer of ["canvas", "section", "surface", "frost"]) {
+      assert.ok(contrast(color("glass-edge", theme), color(layer, theme)) >= 3);
+    }
+    const [r, g, b] = color("checkout-fill", theme).slice(1).match(/../g).map(value => parseInt(value, 16));
+    assert.ok(g > r && g > b);
+  });
+}

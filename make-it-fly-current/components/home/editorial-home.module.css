@@ -15,13 +15,13 @@
 
 .page main:focus { outline: none; }
 .page a { text-underline-offset: .25em; }
-.page a:focus-visible, .page button:focus-visible {
+.page a:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 5px;
 }
 .page > header { border: 0; }
 .page > header > div { width: auto; margin-inline: var(--home-margin); min-height: 6.5rem; }
-.page > header nav a, .page > header summary, .page > header > div > a:last-of-type {
+.page > header nav a, .page > header > div > a:last-of-type {
   font-size: .9rem;
   font-weight: 500;
   letter-spacing: 0;
@@ -111,8 +111,9 @@
 .joinIntro > span { font-size: 3rem; line-height: 1; }
 .joinWord { display: block; font: 400 clamp(4rem, 19vw, 20rem)/1 var(--home-display); letter-spacing: -.035em; }
 .join:hover { color: var(--home-accent); background: var(--home-ground); }
-.motionControl { display: block; width: 100%; min-height: 3rem; padding: .75rem; color: var(--home-ink); background: var(--home-ground); border: 0; cursor: pointer; font: inherit; font-size: .875rem; }
-.motionControl:hover { color: var(--home-accent); }
+.motionControl:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { min-height: 3rem; padding: .75rem; color: var(--home-ink); background: var(--home-ground); border: 0; font: inherit; font-size: .875rem; }
+.motionControl { display: block; width: 100%; cursor: pointer; }
+.motionControl:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: var(--home-accent); }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .page[data-motion="off"] * { animation: none !important; transition: none !important; }
 
