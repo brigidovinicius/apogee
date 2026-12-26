@@ -20,7 +20,7 @@ import { LiveCatalogueRefresh } from "./live-refresh";
 import Link from "next/link";
 import { opportunityIntro } from "@/lib/opportunities/editorial";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpRight, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, ChevronDown, GraduationCap, MapPin, SlidersHorizontal, Ticket, X, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   EMPTY_OPPORTUNITY_FILTERS,
@@ -78,6 +78,8 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   const [initialNow] = useState(Date.now);
   const today = catalogue?.today ?? initialToday;
   const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const panelHeading = useRef<HTMLHeadingElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
   const lastSubmittedValue = useRef<string | null>(null);
 
@@ -163,6 +165,23 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     filterButtonRef.current?.focus();
   };
 
+  const focusPanel = () => {
+    panelHeading.current?.focus({ preventScroll: true });
+    panelHeading.current?.scrollIntoView({ block: "start" });
+  };
+
+  useEffect(() => {
+    if (filtersOpen) focusPanel();
+  }, [filtersOpen]);
+
+  const showResults = () => {
+    setFiltersOpen(false);
+    requestAnimationFrame(() => {
+      resultsRef.current?.focus({ preventScroll: true });
+      resultsRef.current?.scrollIntoView({ block: "start" });
+    });
+  };
+
   // Keep pagination native: Next.js can append the fragment again when reusing a cached route.
   const pageHref = (page: number) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -245,7 +264,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
           <h2 data-ap-title="" id="mural-title" tabIndex={-1}>{publicCatalogue ? "Buscar no Radar" : memberControls ? "Buscar oportunidades" : "Explore o Radar"}</h2>
         </div>
         <p className={styles.count} aria-live="polite">
-          {updating ? "Atualizando resultados…" : `${total} ${total === 1 ? "oportunidade visível" : "oportunidades visíveis"}`}
+          {updating ? "Atualizando resultados…" : `${total.toLocaleString("pt-BR")} ${total === 1 ? "oportunidade visível" : "oportunidades visíveis"}`}
         </p>
       </div>
       {management ? <p className={styles.coverageProgress}>
@@ -286,6 +305,9 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
               : `, ${activeFilterCount} ${activeFilterCount === 1 ? "ativo" : "ativos"}`
           }`}
           onClick={() => setFiltersOpen((open) => !open)}
+          onKeyDown={(event) => {
+            if (filtersOpen && event.key === "Escape") closeFilters();
+          }}
         >
           <SlidersHorizontal size={17} aria-hidden />
           <span>Filtros</span>
@@ -315,9 +337,9 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
       >
         <div className={styles.filterPanelHeader}>
           <div>
-            <h3 id="opportunity-filter-title">Filtrar oportunidades</h3>
+            <h3 id="opportunity-filter-title" ref={panelHeading} tabIndex={-1}>Filtrar oportunidades</h3>
             <p className={styles.filterPanelDescription}>
-              UFs e cidades mostram oportunidades locais e programas nacionais elegíveis no Brasil.
+              Os resultados são atualizados a cada escolha.
             </p>
           </div>
           <button
@@ -332,120 +354,160 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
 
         <div className={styles.filterFields}>
           <div className={styles.locationField}><label htmlFor="opportunity-area">Área de interesse</label>
-            <select id="opportunity-area" value={filters.area ?? ""} onChange={event => updateFilters({ ...filters, area: event.target.value as OpportunityFilters["area"] || null })}>
-              <option value="">Todas as áreas</option>{Object.entries(AREAS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
-            </select><span className={styles.fieldHint}>Apenas áreas identificadas na fonte.</span>
-          </div>
-          <div className={styles.locationField}>
-            <label htmlFor="opportunity-workplace">Modalidade de emprego</label>
-            <select id="opportunity-workplace" value={filters.workplace ?? ""} onChange={event => updateFilters({ ...filters, workplace: event.target.value as OpportunityFilters["workplace"] || null })}>
-              <option value="">Todas</option><option value="remote">Remoto</option><option value="hybrid">Híbrido</option><option value="onsite">Presencial</option>
+            <select id="opportunity-area" aria-describedby="opportunity-area-hint" value={filters.area ?? ""} onChange={event => updateFilters({ ...filters, area: event.target.value as OpportunityFilters["area"] || null })}>
+              <option value="">Todas</option>
+              {Object.entries(AREAS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
             </select>
-            <label><input type="checkbox" checked={filters.brazilJobs === true} onChange={event => updateFilters({ ...filters, brazilJobs: event.target.checked })} /> Empregos que aceitam residentes no Brasil</label>
-            <label htmlFor="opportunity-format">Formato confirmado</label>
-            <select id="opportunity-format" value={filters.format ?? ""} onChange={event => updateFilters({ ...filters, format: event.target.value as OpportunityFilters["format"] || null })}>
-              <option value="">Todos os formatos</option><option value="online">Online</option><option value="presencial">Presencial</option><option value="hibrido">Híbrido</option>
-            </select>
-          </div>
-          <div className={styles.locationField}>
-            <label htmlFor="opportunity-scope">Abrangência</label>
-            <select id="opportunity-scope" value={filters.scope ?? ""} onChange={event => updateFilters({ ...filters, scope: event.target.value === "nacional" ? "nacional" : null })}>
-              <option value="">Local e nacional</option><option value="nacional">Nacional</option>
-            </select>
-          </div>
-          <div className={styles.locationField}>
-            <label htmlFor="opportunity-benefit">Benefício ou participação confirmados</label>
-            <select id="opportunity-benefit" value={filters.benefit ?? ""} onChange={event => updateFilters({ ...filters, benefit: event.target.value as OpportunityFilters["benefit"] || null })}>
-              <option value="">Todas as condições</option><option value="remunerado">Com benefício financeiro</option><option value="nao-remunerado">Não remunerado</option><option value="premiacao">Com premiação financeira</option><option value="gratuito">Gratuito</option>
-            </select>
-            <span className={styles.fieldHint}>Condições não informadas ficam fora destes filtros específicos.</span>
+            <span id="opportunity-area-hint" className={styles.fieldHint}>
+              {filters.area ? `Área selecionada · ${AREAS[filters.area]}` : "Apenas áreas identificadas na fonte."}
+            </span>
           </div>
           <div className={styles.locationField}>
             <label htmlFor="opportunity-deadline">Prazo e inscrições</label>
             <select id="opportunity-deadline" value={filters.deadlineWindow ?? ""} onChange={event => updateFilters({ ...filters, deadlineWindow: event.target.value as OpportunityFilters["deadlineWindow"] || null })}>
-              <option value="">Todos os prazos vigentes</option><option value="abertas">Inscrições abertas</option><option value="7dias">Encerram em até 7 dias</option><option value="30dias">Encerram em até 30 dias</option><option value="continuo">Fluxo contínuo</option><option value="nao-informado">Prazo não informado</option>
+              <option value="">Todos</option>
+              <option value="abertas">Inscrições abertas</option>
+              <option value="7dias">Fim em até 7 dias</option>
+              <option value="30dias">Fim em até 30 dias</option>
+              <option value="continuo">Fluxo contínuo</option>
+              <option value="nao-informado">Prazo não informado</option>
             </select>
-          </div>
-          {filterOptions.kinds.length > 0 ? (
-            <FilterGroup<OpportunityKind>
-              label="Modalidade"
-              options={filterOptions.kinds}
-              value={filters.kind}
-              onChange={(kind) => updateFilters({ ...filters, kind })}
-            />
-          ) : null}
-          {filterOptions.levels.length > 0 ? (
-            <FilterGroup<EducationLevel>
-              label="Formação"
-              options={filterOptions.levels}
-              value={filters.level}
-              onChange={(level) => updateFilters({ ...filters, level })}
-            />
-          ) : null}
-          {filterOptions.states.length > 0 ? (
-            <div className={styles.locationField}>
-              <label htmlFor="opportunity-state">Estado/UF</label>
-              <select
-                id="opportunity-state"
-                value={filters.stateCode ?? ""}
-                aria-controls="opportunity-results opportunity-city"
-                onChange={(event) => updateFilters({
-                  ...filters,
-                  stateCode: (event.target.value || null) as BrazilianStateCode | null,
-                  cityName: null,
-                })}
-              >
-                <option value="">Todos os estados</option>
-                {filterOptions.states.map((stateCode) => (
-                  <option key={stateCode} value={stateCode}>{stateCode}</option>
-                ))}
-              </select>
-            </div>
-          ) : null}
-          <div className={styles.locationField}>
-            <label htmlFor="opportunity-city">Cidade</label>
-            <select
-              id="opportunity-city"
-              value={filters.cityName ?? ""}
-              disabled={!filters.stateCode || cityOptions.length === 0}
-              aria-controls="opportunity-results"
-              aria-describedby="opportunity-city-hint"
-              onChange={(event) => updateFilters({
-                ...filters,
-                cityName: event.target.value || null,
-              })}
-            >
-              <option value="">Todas as cidades</option>
-              {cityOptions.map((cityName) => (
-                <option key={`${filters.stateCode}-${cityName}`} value={cityName}>{cityName}</option>
-              ))}
-            </select>
-            <span id="opportunity-city-hint" className={styles.fieldHint}>
-              {filters.stateCode
-                ? cityOptions.length > 0
-                  ? `Cidades para buscar resultados locais e nacionais em ${filters.stateCode}.`
-                  : `Nenhuma cidade estruturada disponível em ${filters.stateCode}.`
-                : "Selecione uma UF para escolher a cidade."}
-            </span>
           </div>
         </div>
+        <div className={styles.filterSections}>
+          {(filterOptions.kinds.length > 0 || filterOptions.levels.length > 0) && (
+            <FilterSection label="Modalidade e formação" icon={GraduationCap} selections={[filters.kind, filters.level]}>
+              {filterOptions.kinds.length > 0 ? (
+                <FilterGroup<OpportunityKind>
+                  label="Modalidade"
+                  options={filterOptions.kinds}
+                  value={filters.kind}
+                  onChange={(kind) => updateFilters({ ...filters, kind })}
+                />
+              ) : null}
+              {filterOptions.levels.length > 0 ? (
+                <FilterGroup<EducationLevel>
+                  label="Formação"
+                  options={filterOptions.levels}
+                  value={filters.level}
+                  onChange={(level) => updateFilters({ ...filters, level })}
+                />
+              ) : null}
+            </FilterSection>
+          )}
+          <FilterSection label="Formato e benefícios" icon={Ticket} selections={[filters.format, filters.benefit]}>
+            <div className={styles.locationField}>
+              <label htmlFor="opportunity-format">Formato confirmado</label>
+              <select id="opportunity-format" value={filters.format ?? ""} onChange={event => updateFilters({ ...filters, format: event.target.value as OpportunityFilters["format"] || null })}>
+                <option value="">Todos os formatos</option><option value="online">Online</option><option value="presencial">Presencial</option><option value="hibrido">Híbrido</option>
+              </select>
+            </div>
+            <div className={styles.locationField}>
+              <label htmlFor="opportunity-benefit">Benefício ou participação confirmados</label>
+              <select id="opportunity-benefit" aria-describedby="opportunity-benefit-hint" value={filters.benefit ?? ""} onChange={event => updateFilters({ ...filters, benefit: event.target.value as OpportunityFilters["benefit"] || null })}>
+                <option value="">Todas as condições</option><option value="remunerado">Com benefício financeiro</option><option value="nao-remunerado">Não remunerado</option><option value="premiacao">Com premiação financeira</option><option value="gratuito">Gratuito</option>
+              </select>
+              <span id="opportunity-benefit-hint" className={styles.fieldHint}>Condições não informadas ficam fora destes filtros específicos.</span>
+            </div>
+          </FilterSection>
+          <FilterSection label="Localização" icon={MapPin} selections={[filters.scope, filters.stateCode, filters.cityName]}>
+            <div className={styles.locationField}>
+              <label htmlFor="opportunity-scope">Abrangência</label>
+              <select id="opportunity-scope" value={filters.scope ?? ""} onChange={event => updateFilters({ ...filters, scope: event.target.value === "nacional" ? "nacional" : null })}>
+                <option value="">Local e nacional</option><option value="nacional">Nacional</option>
+              </select>
+            </div>
+            {filterOptions.states.length > 0 && (
+              <>
+                <div className={styles.locationField}>
+                  <label htmlFor="opportunity-state">Estado/UF</label>
+                  <select
+                    id="opportunity-state"
+                    value={filters.stateCode ?? ""}
+                    aria-controls="opportunity-results opportunity-city"
+                    onChange={(event) => updateFilters({
+                      ...filters,
+                      stateCode: (event.target.value || null) as BrazilianStateCode | null,
+                      cityName: null,
+                    })}
+                  >
+                    <option value="">Todos os estados</option>
+                    {filterOptions.states.map((stateCode) => (
+                      <option key={stateCode} value={stateCode}>{stateCode}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className={styles.locationField}>
+                  <label htmlFor="opportunity-city">Cidade</label>
+                  <select
+                    id="opportunity-city"
+                    value={filters.cityName ?? ""}
+                    disabled={!filters.stateCode || cityOptions.length === 0}
+                    aria-controls="opportunity-results"
+                    aria-describedby="opportunity-city-hint"
+                    onChange={(event) => updateFilters({
+                      ...filters,
+                      cityName: event.target.value || null,
+                    })}
+                  >
+                    <option value="">Todas as cidades</option>
+                    {cityOptions.map((cityName) => (
+                      <option key={`${filters.stateCode}-${cityName}`} value={cityName}>{cityName}</option>
+                    ))}
+                  </select>
+                  <span id="opportunity-city-hint" className={styles.fieldHint}>
+                    {!filters.stateCode
+                      ? "Selecione uma UF para escolher a cidade."
+                      : filters.cityName
+                        ? `Busca em ${filters.cityName} · ${filters.stateCode}`
+                        : cityOptions.length > 0
+                          ? `Todas as cidades de ${filters.stateCode} incluídas.`
+                          : `Nenhuma cidade disponível em ${filters.stateCode}.`}
+                  </span>
+                </div>
+              </>
+            )}
+            <p className={styles.locationHint}>Programas nacionais aparecem como Brasil, mesmo ao filtrar por estado ou cidade.</p>
+          </FilterSection>
+          <FilterSection label="Empregos" icon={BriefcaseBusiness} selections={[filters.workplace, filters.brazilJobs]}>
+            <div className={styles.locationField}>
+              <label htmlFor="opportunity-workplace">Modalidade de emprego</label>
+              <select id="opportunity-workplace" value={filters.workplace ?? ""} onChange={event => updateFilters({ ...filters, workplace: event.target.value as OpportunityFilters["workplace"] || null })}>
+                <option value="">Todas</option><option value="remote">Remoto</option><option value="hybrid">Híbrido</option><option value="onsite">Presencial</option>
+              </select>
+              <label><input type="checkbox" checked={filters.brazilJobs === true} onChange={event => updateFilters({ ...filters, brazilJobs: event.target.checked })} /> Empregos que aceitam residentes no Brasil</label>
+            </div>
+          </FilterSection>
+        </div>
 
+        {!updating && total === 0 && (
+          <p className={styles.filterPanelDescription}>
+            {activeFilterCount ? "Nenhum resultado. Remova um filtro ou limpe todos." : "Nenhuma oportunidade disponível."}
+          </p>
+        )}
         <div className={styles.filterPanelFooter}>
           <button
             type="button"
             data-ap-button="secondary" className={styles.clearFilters}
             disabled={activeFilterCount === 0}
-            onClick={clearFilters}
+            onClick={() => {
+              clearFilters();
+              focusPanel();
+            }}
           >
             Limpar filtros
           </button>
-          <p>Programas nacionais podem aparecer em qualquer UF; a localização exibida continua sendo Brasil.</p>
+          <button type="button" data-ap-button="primary" onClick={showResults}
+            aria-controls="opportunity-results" disabled={updating}>
+            {updating ? "Atualizando…" : total === 0 ? "Ver resultados" : `Ver ${total.toLocaleString("pt-BR")} ${total === 1 ? "resultado" : "resultados"}`}
+          </button>
         </div>
       </div>
 
       {!management && !editorialFeed ? <p className={styles.previewCount}><Link href="/membros/entrar?next=%2Fmembros%2Foportunidades">Entre na comunidade para continuar explorando o Radar.</Link></p> : null}
       {memberControls && locationNotice}
-      <div id="opportunity-results" aria-busy={updating || undefined}>
+      <div id="opportunity-results" ref={resultsRef} className={styles.results} tabIndex={-1} role="region"
+        aria-label="Resultados do Radar" aria-busy={updating || undefined}>
       {entries.length > 0 ? (
         <div className={styles.grid}>
           {calendarSave ? <CalendarSaveProvider key={JSON.stringify(calendarSave)} {...calendarSave}>
@@ -559,6 +621,26 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
       </div>
       {management ? <Link className={styles.externalLink} href={`/admin/radar?editar=${encodeURIComponent(opportunity.id.replace(/^radar-/, ""))}`}>Editar ou excluir</Link> : null}
     </article>
+  );
+}
+
+function FilterSection({ label, icon: Icon, selections, children }: {
+  label: string;
+  icon: LucideIcon;
+  selections: (string | boolean | null | undefined)[];
+  children: React.ReactNode;
+}) {
+  const count = selections.filter(Boolean).length;
+  return (
+    <details className={styles.filterSection}>
+      <summary>
+        <Icon size={18} aria-hidden />
+        <span>{label}</span>
+        {count > 0 && <span className={styles.filterSelection}>{count} {count === 1 ? "ativo" : "ativos"}</span>}
+        <ChevronDown size={18} aria-hidden />
+      </summary>
+      <div className={styles.filterFields}>{children}</div>
+    </details>
   );
 }
 

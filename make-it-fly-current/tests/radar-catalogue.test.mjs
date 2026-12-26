@@ -49,6 +49,31 @@ test("public quick filters retain the selection and counts inside a native discl
   assert.match(markup, /<\/details>.*aria-controls="opportunity-filter-panel"/s);
 });
 
+test("Radar leads with area and deadline and reports selections in the collapsed groups", () => {
+  const markup = html(page("modalidade=Programa&uf=SC&cidade=Gaspar"), true);
+  const panel = markup.split('id="opportunity-filter-panel"')[1].split('id="opportunity-results"')[0];
+  const primary = panel.split("<details")[0];
+  assert.match(primary, /id="opportunity-area" aria-describedby="opportunity-area-hint"/);
+  assert.match(primary, /id="opportunity-deadline"/);
+  assert.equal((primary.match(/<select /g) ?? []).length, 2);
+  const titles = Array.from(panel.matchAll(/<summary[^>]*>(.*?)<\/summary>/gs),
+    ([, label]) => label.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim());
+  assert.deepEqual(titles, ["Modalidade e formação 1 ativo", "Formato e benefícios", "Localização 2 ativos", "Empregos"]);
+  assert.match(panel, /Busca em Gaspar · SC/);
+  assert.match(panel, /aria-controls="opportunity-results"[^>]*>Ver 2 resultados<\/button>/);
+  assert.match(markup, /id="opportunity-results"[^>]*role="region" aria-label="Resultados do Radar"/);
+});
+
+test("Radar handles one result and an empty catalogue without offering unavailable locations", () => {
+  const one = html(page("", [item("Única")]));
+  assert.match(one, /Ver 1 resultado<\/button>/);
+  assert.match(one, /id="opportunity-city"[^>]*disabled=""[^>]*aria-describedby="opportunity-city-hint"/);
+  const empty = html(page("", []));
+  assert.match(html(page("busca=xyz123")), /Nenhum resultado\. Remova um filtro ou limpe todos\./);
+  assert.match(empty, /Ver resultados<\/button>/);
+  assert.doesNotMatch(empty, /id="opportunity-(state|city)"|Modalidade e formação/);
+});
+
 test("the Radar names missing dates once and reserves countdowns for confirmed dates", () => {
   const missing = html(page("", [item("Evento sem data")]), true);
   assert.match(missing, /<dt>Data do evento<\/dt><dd>Data não informada<\/dd>/);
