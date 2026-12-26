@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordInput } from "./password-input";
 import { useState, type FormEvent } from "react";
 import { createAuthClient } from "better-auth/client";
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
@@ -33,7 +34,7 @@ export function McpLogin() {
   return <form className={styles.form} onSubmit={emailLogin}>
     <FormMessage message={message} />
     <Field name="email" label="E-mail">{props => <input {...props} name="email" type="email" autoComplete="email" required maxLength={320} />}</Field>
-    <Field name="password" label="Senha">{props => <input {...props} name="password" type="password" autoComplete="current-password" required maxLength={128} />}</Field>
+    <Field name="password" label="Senha">{props => <PasswordInput {...props} name="password" autoComplete="current-password" required maxLength={128} />}</Field>
     <button className={styles.primary} data-ap-button="primary" disabled={pending} type="submit">{pending ? "Entrando…" : "Entrar na Apogee"}</button>
     <button className={styles.googleButton} data-ap-button="secondary" disabled={pending} type="button" onClick={googleLogin}>Entrar com Google</button>
   </form>;

@@ -21,6 +21,7 @@ export function SiteFooter({ editorial = false, description = "Comunidade e expe
               <Image className={styles.officialLogo} src="/brand/apogee-logo-white.svg" alt="" width={1595} height={986} sizes="(max-width: 608px) 92px, 112px" />
             </Link>
             <p>{description}</p>
+            <a data-ap-button="secondary" href="#experiencia">Voltar ao topo <span aria-hidden="true">↑</span></a>
           </div>
           <nav className={styles.groups} aria-label="Navegação do rodapé">
             <div className={styles.group}>

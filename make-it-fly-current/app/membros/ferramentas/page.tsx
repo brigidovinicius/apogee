@@ -51,6 +51,9 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
     const text = searchText([tool.name, tool.description, tool.categoryName, new URL(tool.url).hostname, repositoryKeywords].join(" "));
     return terms.every(term => text.includes(term));
   });
+  const visibleGroups = groups.map(category => ({
+    category, items: matches.filter(tool => tool.categorySlug === category.slug),
+  })).filter(group => group.items.length);
   const noun = repositories ? "projeto" : skills ? "skill" : "aplicativo";
   const sectionPath = repositories ? toolboxPath : skills ? skillsPath : appsPath;
   const filtered = Boolean(query || mode || (selected && !skills));
@@ -78,16 +81,22 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
           {repositoryModes.map(value => <option key={value} value={value}>{value}</option>)}
         </select></label>}
         <button data-ap-button="primary" type="submit">Buscar</button>
-        {filtered && matches.length > 0 && <Link href={sectionPath}>Limpar filtros</Link>}
+        {filtered && matches.length > 0 && <Link href={sectionPath} data-ap-button="secondary">Limpar filtros</Link>}
       </form>}
       {matches.length > 0 ? <>
         <p role="status" className={styles.count}>{matches.length} {noun}{matches.length === 1 ? "" : "s"}{query && ` para “${query}”`}</p>
-        <div className={styles.groups}>{groups.map(c => {
-          const items = matches.filter(t => t.categorySlug === c.slug);
-          if (!items.length) return null;
+        {visibleGroups.length > 1 && <details className={styles.index} id="categorias">
+          <summary>Ir para uma categoria</summary>
+          <nav aria-label="Categorias com resultados">
+            {visibleGroups.map(({ category, items }) => <a key={category.slug} href={"#category-" + category.slug}>
+              {category.name} <span>{items.length}</span>
+            </a>)}
+          </nav>
+        </details>}
+        <div className={styles.groups}>{visibleGroups.map(({ category: c, items }) => {
           const showcase = repositories && c.slug === dataCategory && !filtered;
           return <section key={c.slug} aria-labelledby={`category-${c.slug}`} className={styles.group}>
-            <div className={styles.groupHead}><h2 data-ap-heading="" id={`category-${c.slug}`}>{c.name}</h2>{c.description && <p>{c.description}</p>}</div>
+            <div className={styles.groupHead}><h2 data-ap-heading="" id={`category-${c.slug}`} tabIndex={-1}>{c.name}</h2>{c.description && <p>{c.description}</p>}</div>
             <ul className={repositories ? `${styles.repositoryGrid}${showcase ? ` ${styles.showcase}` : ""}` : styles.tools}>{items.map(t => {
               if (repositories) {
                 const { mode, details } = repositorySetup(t.conditions);
@@ -124,7 +133,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
               return <li id={`ferramenta-${t.id}`} tabIndex={-1} data-ap-card="" className={styles.tool} key={t.id}>
               <div><p className={styles.domain}>{new URL(t.url).hostname.replace(/^www\./, "")}</p><h3 data-ap-heading=""><ProductMark name={t.name} brand={skills ? undefined : toolBrand(t.name, t.url)} fallbackSrc={domain ? `/api/marcas?site=${encodeURIComponent(domain)}` : undefined} />{t.name}</h3><p className={styles.description}>{t.description}</p>{t.conditions && <p className={styles.conditions}>{t.conditions}</p>}</div>
               <a data-ap-button="secondary" className={styles.open} href={t.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
-                {skills ? "Abrir skill" : "Abrir aplicativo"}<span className="sr-only"> {t.name} (abre em nova aba)</span>
+                {skills ? "Abrir skill" : "Abrir aplicativo"}<ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> {t.name} (abre em nova aba)</span>
               </a>
             </li>;
             })}</ul>

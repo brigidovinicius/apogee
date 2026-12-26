@@ -69,3 +69,21 @@ textarea.control {
   :global([data-apogee-design]) .label,
   :global([data-apogee-design]) .message { font-size: var(--apogee-text-label); }
 }
+
+:global(html [data-ap-interface]) .field { min-inline-size: 0; gap: .5rem; }
+:global(html [data-ap-interface]) .field .label { font-size: .93rem; font-weight: 595; }
+:global(html [data-ap-interface]) .field .control {
+  min-width: 0;
+  min-height: 46px;
+  font-size: 1rem;
+  border-radius: var(--ap-control-radius);
+  border-color: color-mix(in srgb, var(--ap-muted) 72%, var(--ap-surface));
+  color: var(--ap-text);
+  background: var(--ap-surface);
+  scroll-margin-block: 7rem 2rem;
+}
+:global(html [data-ap-interface]) .field .control:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
+:global(html [data-ap-interface]) .field .control[aria-invalid=true] { border-color: var(--ap-destructive); }
+:global(html [data-ap-interface]) .field :is(.error,.hint) { font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+:global(html [data-ap-interface]) .field .hint { color: var(--ap-muted); }
+:global(html [data-ap-interface]) .field .error { color: var(--ap-destructive); font-weight: 550; }

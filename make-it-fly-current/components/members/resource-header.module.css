@@ -26,3 +26,33 @@
   .tabs svg { display: none; }
   .filters label:first-child { flex: 1 0 100%; }
 }
+
+:global(html [data-ap-interface]) .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border: none;
+  align-items: stretch;
+  gap: .4rem;
+  padding: .4rem;
+  background: var(--ap-section);
+  border-radius: var(--ap-card-radius);
+}
+:global(html body [data-ap-interface]) main .tabs[aria-label] a {
+  flex: 1 1 auto;
+  border: 0;
+  background: var(--ap-surface);
+  color: var(--ap-text);
+  font-weight: 570;
+  border-radius: var(--ap-control-radius);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+:global(html body [data-ap-interface]) main .tabs[aria-label] a[aria-current=page] { background: var(--ap-primary-fill); color: var(--ap-primary-ink); }
+:global(html [data-ap-interface]) .tabs a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.filters label { gap: .5rem; font-weight: 570; font-size: .91rem; }
+.filters .searchInput input[type=search] { padding-inline-start: 2.35rem; }
+.filters .searchInput svg { top: 50%; transform: translateY(-50%); }
+.filters label :is(input,select) { font-weight: 420; }
+@media (max-width: 36rem) {
+  :global(html [data-ap-interface]) .tabs a:first-child { flex-basis: 100%; }
+}

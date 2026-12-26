@@ -612,3 +612,30 @@
   .plansSection .planCards { margin-block: .75rem; gap: .625rem; }
   .planCards .planCard { padding: .75rem; gap: .375rem; }
 }
+
+.page .directory { grid-template-columns: repeat(auto-fit,minmax(min(100%, 28rem),1fr)); gap: 1rem; }
+.page .resourceCopy h3 { font-size: clamp(1.32rem,2vw,1.85rem); line-height: 1.14; letter-spacing: -.03em; }
+.page .resourceCopy p { margin-bottom: 1.25rem; text-wrap: pretty; }
+.resourceCopy [data-ap-card-actions], .resourceCopy a[data-ap-button] { width: 100%; }
+.resourceCopy a[data-ap-button] { justify-content: space-between; }
+@media (min-width: 1050px) {
+  .page .directory { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .page .resource { grid-template-columns: 38% minmax(0,1fr); grid-template-rows: auto; align-items: stretch; }
+  .resource .resourceImage { position: relative; min-height: 13rem; border: none; background: var(--ap-identity-ink); }
+  .resource .resourceImage img { position: absolute; inset: 0; height: 100%; object-fit: contain; }
+  .page .resourceCopy { grid-row: 1; grid-column: 2; }
+  .resource:not(:has(.resourceImage)) .resourceCopy { grid-column: 1 / -1; }
+  .directory .resource:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.guide .sample { padding: 1.25rem; border: none; background: var(--ap-frost); border-radius: var(--ap-card-radius); }
+.guide .sample p { max-width: 65ch; overflow-wrap: anywhere; }
+.planCards .terms { font-variant-numeric: tabular-nums; line-height: 1.6; }
+.planCards .features { gap: 0; width: 100%; }
+.planCards .features li { padding-block: .65rem; }
+.planCards .features li + li { border-top: 1px solid color-mix(in srgb,currentColor 18%,transparent); }
+.events .eventLinks a { width: 100%; justify-content: space-between; }
+@media (max-width: 639px) {
+  .page .resourceImage img { max-height: 11.5rem; object-fit: contain; }
+  .page .resourceCopy { padding: 1.25rem; }
+  .guide .sample { padding: 1rem; }
+}

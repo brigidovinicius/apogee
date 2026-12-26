@@ -61,3 +61,12 @@
   }
   .navigation[data-open="true"] { display: block; }
 }
+
+.navigation { scrollbar-gutter: stable; }
+.sidebar .links a { gap: .5rem; font-weight: 510; padding-inline: .6rem; border-radius: .65rem; overflow-wrap: anywhere; }
+.sidebar .navigation a[aria-current=page] { box-shadow: inset 3px 0 var(--ap-accent); }
+.sidebar .resourceLabel { font-size: .82rem; margin-block: .3rem .65rem; }
+@media (max-width: 900px) {
+  .sidebar .toggle[data-ap-button] { inline-size: 100%; justify-content: center; }
+  .navigation { inline-size: min(26rem, calc(100% - 2rem)); }
+}

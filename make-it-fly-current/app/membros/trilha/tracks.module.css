@@ -230,3 +230,29 @@
   .directory .choice { grid-template-columns: 4.25rem minmax(0, 1fr); }
   .choice [data-ap-button] { grid-column: 2; justify-self: start; }
 }
+
+.chapters > :is(.chapterLink,.resumable,.upcoming), .directory .choice {
+  border: 1px solid var(--ap-line);
+  background: var(--ap-surface);
+  margin-block: .85rem;
+  border-radius: var(--ap-card-radius);
+  overflow-wrap: anywhere;
+}
+.chapters > .upcoming { background: var(--ap-section); }
+.chapters .chapterLink, .chapters .upcoming, .directory .choice { padding-inline: clamp(1rem, 2.1vw, 1.65rem); }
+.chapters .chapterLink { border-radius: var(--ap-card-radius); }
+.chapters .chapterLink:is(:hover,:focus-visible), .directory .choice:is(:hover,:focus-visible) { background: var(--ap-frost); }
+.chapters .resumable { border-color: var(--ap-accent); }
+.chapters .chapterLink h2 { font-weight: 600; letter-spacing: -.025em; }
+.chapters .summary { line-height: 1.6; }
+.chapter .modules { background: var(--ap-surface); border: 1px solid var(--ap-line); border-radius: var(--ap-card-radius); }
+.modules li { padding-inline: 1rem; }
+.modules li:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.modules li:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+.modules .number { color: var(--ap-primary-ink); background-color: var(--ap-primary-fill); }
+@media (max-width: 40rem) {
+  .chapters .chapterLink { grid-template-columns: minmax(0,1fr); }
+  .chapters .chapterLink > [data-ap-button], .modules a { inline-size: 100%; }
+  .resumable .resume { margin-inline: 1rem; }
+  .directory .choice [data-ap-button], .modules li a { grid-column: 1 / -1; }
+}

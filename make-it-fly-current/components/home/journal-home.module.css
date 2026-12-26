@@ -242,12 +242,6 @@
   flex-direction:column;
   text-decoration:none;
 }
-.benefitLink > svg {
-  position:absolute;
-  inset-inline-end:var(--benefit-card-padding);
-  inset-block-end:.75rem;
-  color:var(--journal-sky);
-}
 .page .communitySummary .benefitLink:focus-visible {
   outline:2px solid var(--journal-sky);
   outline-offset:-3px;
@@ -428,13 +422,51 @@
 .benefitHeading .carouselControls { color-scheme: dark; }
 .page .carouselControls button:disabled { opacity: .85; border-style: dashed; }
 .page .carouselControls button:hover:enabled { color: var(--ap-primary-ink); background: var(--ap-primary-fill); }
-.benefitLink > svg {
-  background: #a9c9e9;
-  color: #0e2747;
-  width: 2rem;
-  height: 2rem;
-  padding: .35rem;
-  border-radius: 50%;
-}
-.benefitCopy { padding-bottom: 3.5rem; }
 .page .collectionHeading .entryAction { align-self: start; }
+
+.benefitGrid article { border: 1px solid #344962; border-radius: var(--ap-card-radius); }
+.page .benefitGrid h3 { min-block-size: 0; line-height: 1.12; letter-spacing: -.035em; text-wrap: pretty; }
+.benefitLink .benefitCopy { padding-bottom: 1.15rem; }
+.benefitAction {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  justify-content: space-between;
+  margin: auto var(--benefit-card-padding) var(--benefit-card-padding);
+  padding: .6rem .9rem;
+  color: var(--ap-navy);
+  background: var(--ap-brand-sky);
+  border-radius: var(--ap-control-radius);
+  font: 600 .9rem/1.35 var(--ap-font);
+}
+.benefitAction svg { flex: none; }
+.benefitLink:is(:hover,:focus-visible) .benefitAction { background: var(--ap-identity-cream); }
+@media (min-width: 1100px) {
+  .benefitGrid { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 1.15rem; border-radius: 0; }
+  .benefitGrid article { grid-column: span 2; min-height: 0; }
+  .benefitGrid article:nth-child(-n+2) { grid-column: span 3; }
+  .benefitGrid article:nth-child(-n+2) .benefitLink {
+    display: grid;
+    grid-template-columns: 42% minmax(0,1fr);
+    grid-template-rows: 1fr auto;
+  }
+  .benefitGrid article:nth-child(-n+2) .benefitMedia {
+    grid-row: span 2;
+    margin: 0;
+    min-height: 100%;
+    position: relative;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+  .benefitGrid article:nth-child(-n+2) .benefitMedia img { position: absolute; inset: 0; }
+  .benefitGrid article:nth-child(n+3) .benefitMedia { aspect-ratio: 2.15; }
+  .benefitGrid p { font-size: 1rem; line-height: 1.52; }
+  .page .benefitGrid h3 { font-size: clamp(1.45rem,2vw,2rem); }
+}
+.collectionCopy .entryTitle a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-block-size: 44px; }
+.collectionCopy .entryTitle a::after { content: "↗"; font-size: 1.22rem; }
+.experienceSection { gap: 1rem; scroll-margin-top: 4rem; }
+.page .experience p { font-size: .98rem; line-height: 1.55; }
+.page .experience p:first-child { font-weight: 600; }
+.page .experience a { text-decoration: none; }

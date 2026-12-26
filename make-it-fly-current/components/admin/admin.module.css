@@ -1179,3 +1179,47 @@
   color: #fffdf7;
   background: #1d3b60;
 }
+
+.navigation, .compactNav {
+  --menu-line: #526881;
+  --menu-ink: var(--apogee-white);
+  --menu-bg: var(--apogee-navy);
+  --menu-action: #324e69;
+  --menu-focus: var(--apogee-sky);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  scrollbar-width: thin;
+  font-size: .875rem;
+}
+:is(.navigation,.compactNav) a { min-height: 44px; gap: .24rem; overflow-wrap: anywhere; }
+:is(.navigation,.compactNav) a svg { color: var(--apogee-sky); }
+:is(.navigation,.compactNav) a[aria-current="page"] svg { color: inherit; }
+:is(.navigation,.compactNav) :is(a,button):focus-visible { outline: 2px solid var(--apogee-sky); outline-offset: 2px; }
+.navigation .disabledNavItem, .compactNav .disabledNavItem { color: #a5b4c4; }
+.navigation .navLabel, .compactNav .navLabel { color: #b9cce0; font-size: .72rem; letter-spacing: .07em; }
+.metrics .metricCard { min-inline-size: 0; border-radius: 1rem; }
+.metrics .metricCard p { font-size: .9rem; }
+.metrics .metricCard strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.main .surfaceHeader { align-items: center; flex-wrap: wrap; gap: .65rem; }
+.surfaceHeader > div:first-child { flex: 1 0 min(100%, 18rem); }
+.surfaceHeader > [data-ap-button] { flex: 0 0 auto; max-width: 100%; }
+.twoColumns .surfaceHeader > div:first-child { flex-basis: 100%; }
+.twoColumns .surfaceHeader [data-ap-button] { flex: 1 1 auto; }
+.main .notice { align-items: center; flex-wrap: wrap; gap: .85rem; }
+.notice > div:first-child { flex: 1 1 18rem; min-width: 0; }
+.notice > div:has([data-ap-button]) { flex: 0 0 auto; max-width: 100%; }
+@media (max-width: 36rem) { .notice > div:has([data-ap-button]) { width: 100%; } }
+.surface .notice h3 { font-size: 1rem; line-height: 1.3; }
+.surface .notice p { font-size: .9rem; line-height: 1.5; color: #c3d2e5; }
+.surface .accountList li { grid-template-columns: 2.3rem minmax(0,1fr) auto; gap: .7rem; overflow-wrap: anywhere; }
+.accountList .avatar { display: grid; place-items: center; color: var(--apogee-navy); }
+.accountList li > div span, .accountList li time { color: #c3d2e5; font-size: .83rem; }
+@media (max-width: 74rem) {
+  .main .twoColumns { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 36rem) {
+  .surface .accountList li { grid-template-columns: 2.3rem minmax(0,1fr); }
+  .accountList li time { grid-column: 2; }
+  .main .notice [data-ap-button], .main .surfaceHeader [data-ap-button] { width: 100%; }
+}

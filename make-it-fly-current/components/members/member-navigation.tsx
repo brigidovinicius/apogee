@@ -12,7 +12,8 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!open) return;
     const dismiss = (event: Event) => {
-      if (event.target instanceof Node && !sidebar.current?.contains(event.target)) {
+      // The clear button can unmount before the document receives its click.
+      if (sidebar.current && !event.composedPath().includes(sidebar.current)) {
         setOpen(false);
       }
     };

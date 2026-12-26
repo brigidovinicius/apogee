@@ -19,7 +19,6 @@
   padding-block: .65rem;
   inline-size: fit-content;
   cursor: pointer;
-  color: var(--ap-accent);
   font-weight: 600;
 }
 .intro summary:hover { text-decoration: underline; text-underline-offset: .2em; }
@@ -112,3 +111,22 @@
   .meta time { inline-size: 100%; }
   .actions { column-gap: 1rem; }
 }
+
+.inbox .intro, .inbox .empty {
+  margin-block-start: 1.1rem;
+  padding: 1rem 1.25rem;
+  background: var(--ap-section);
+  border-radius: var(--ap-card-radius);
+  border: 1px solid var(--ap-line);
+}
+.inbox .intro { padding: .5rem; }
+.inbox .intro[open] { padding: .75rem 1rem 1rem; }
+.inbox .intro[open] summary { margin-bottom: .9rem; }
+.inbox .intro summary { min-height: 44px; font-size: .94rem; color: var(--ap-secondary-ink); background: var(--ap-secondary-fill); padding-inline: 1rem; }
+.inbox .list { display: grid; gap: 1rem; border: none; }
+.list .row { padding: clamp(1rem,2vw,1.55rem); border: 1px solid var(--ap-line); background: var(--ap-surface); border-radius: var(--ap-card-radius); }
+.list .row:has(.unread) { background: var(--ap-frost); border-inline-start: 4px solid var(--ap-accent); }
+.row .meta { font-size: .9rem; }
+.row h2 a { font-size: clamp(1.1rem,2vw,1.4rem); text-wrap: pretty; }
+.row .actions { gap: .6rem; margin-top: 1rem; }
+@media (max-width: 34rem) { .row .actions button { width: 100%; justify-content: center; } }

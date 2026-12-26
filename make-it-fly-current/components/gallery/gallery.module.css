@@ -177,7 +177,7 @@
 
 .photoGrid {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
+  grid-template-columns: repeat(12, minmax(0,1fr));
   gap: clamp(0.75rem, 1.4vw, 1.4rem);
   width: min(100%, 92rem);
   margin: clamp(5rem, 9vw, 9rem) auto 0;
@@ -781,4 +781,26 @@
 @media (max-width: 700px) {
   :global([data-apogee-design]) .galleryHero { padding-block: clamp(3rem, 12vw, 5rem); }
   .heroActions { column-gap: .875rem; }
+}
+
+.gallerySection .photoGrid { margin-block-start: clamp(2rem,4vw,4rem); gap: clamp(.65rem,1.2vw,1.25rem); }
+.photoGrid .photoCard { min-width: 0; border-radius: .85rem; }
+.photoGrid .photoCard figcaption {
+  background: linear-gradient(transparent, rgb(7 24 45 / 92%));
+  padding: 4rem 1rem .9rem;
+  gap: .65rem;
+  flex-wrap: wrap;
+  font-size: .74rem;
+  letter-spacing: .035em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.photoGrid .photoCard figcaption strong { font: 600 .93rem/1.4 var(--ap-font); text-transform: none; letter-spacing: normal; }
+.photoGrid .photoCard figcaption small { font-size: .78rem; }
+.uploadForm .fields label { line-height: 1.45; }
+.uploadForm .consent { min-height: 44px; padding-block: .55rem; }
+.uploadForm .fieldHint { font-size: .9rem; line-height: 1.55; }
+@media (max-width: 38rem) {
+  .gallerySection .photoGrid .photoCard { grid-column: 1 / -1; }
+  .formFooter button { width: 100%; }
 }

@@ -43,3 +43,21 @@
 @media (max-width: 700px) {
   .scope :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { font-size: max(1rem, 16px); }
 }
+
+/* Keep keyboard targets and long labels usable across the public and signed-in shells. */
+:where(.scope, .interface) :where(main) :where(button, a, input, select, textarea, summary):focus-visible {
+  scroll-margin-block: 6rem 2rem;
+  outline: 2px solid var(--ap-focus, currentColor);
+  outline-offset: 3px;
+}
+:where(.scope, .interface) :where(main, footer) :is([data-ap-chip], [data-ap-button]) {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+:where(.scope, .interface) :where(main) :is([role="alert"], [role="status"], [data-form-message]) { overflow-wrap: anywhere; }
+:where(.scope, .interface) :where(main) :where(article, form, fieldset, dialog) :where(button, select, textarea, input:not([type=checkbox],[type=radio])) { max-inline-size: 100%; }
+@media (forced-colors: active) {
+  :where(.scope, .interface) :is([data-ap-chip],[data-ap-button]) { border: 1px solid ButtonText; }
+  :where(.scope, .interface) :is(a,button):is([aria-current=page],[aria-pressed=true]) { text-decoration: underline; }
+}

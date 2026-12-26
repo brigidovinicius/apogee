@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordInput } from "./password-input";
 import { useActionState } from "react";
 import { requestPasswordReset, resetPassword } from "@/app/membros/esqueci-senha/actions";
 import { Field, FormMessage } from "./form-field";
@@ -29,10 +30,10 @@ export function ResetPasswordForm({ token, next }: { token: string; next: string
     <input type="hidden" name="token" value={token} />
     <input type="hidden" name="next" value={next} />
     <Field name="password" label="Nova senha" error={state.errors?.password} hint="De 8 a 128 caracteres.">
-      {props => <input {...props} name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} />}
+      {props => <PasswordInput {...props} name="password" autoComplete="new-password" required minLength={8} maxLength={128} />}
     </Field>
     <Field name="confirmPassword" label="Confirme a nova senha" error={state.errors?.confirmPassword}>
-      {props => <input {...props} name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={128} />}
+      {props => <PasswordInput {...props} name="confirmPassword" autoComplete="new-password" required minLength={8} maxLength={128} />}
     </Field>
     <div className={styles.actions}>
       <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>{pending ? "Salvando…" : "Salvar nova senha"}</button>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { needsRadarSetup, radarSetupPath } from "@/lib/members/radar-onboarding";
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CalendarDays, BookOpen, KeyRound, Wrench } from "lucide-react";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import { CommunityResourceCards } from "@/components/community/community-resource-cards";
@@ -64,31 +64,31 @@ export default async function MemberHomePage() {
         {editorial?.ready && (editorial.admin || editorial.roles.length > 0) ?
           <Link href={editorialPath} data-ap-button="secondary">Área editorial</Link> : null}
       </MemberPageHero>
-      <div className={styles.dashboardRow}>
+      <div id="resumo" className={styles.dashboardRow}>
         {showCalendar && <section aria-labelledby="member-agenda-title">
-          <h2 id="member-agenda-title">Minha agenda</h2>
-          <div className={styles.side} data-ap-card="">
+          <div className={styles.rowTitle}><CalendarDays size={21} aria-hidden="true" /><h2 id="member-agenda-title">Minha agenda</h2></div>
+          <div className={styles.side}>
             <p>{savedCount === undefined ? "Consulte suas oportunidades no calendário." : savedCount === 0 ?
               "Nenhuma oportunidade salva." : savedCount === 1 ? "1 oportunidade salva." : `${savedCount} oportunidades salvas.`}</p>
             <Link href="/membros/meu-calendario" data-ap-button="secondary">Abrir calendário</Link>
           </div>
         </section>}
         {(showTeam || resources.ferramentas) && <section aria-labelledby="member-next-title">
-          <h2 id="member-next-title">Seu próximo passo</h2>
-          <div className={styles.next} data-ap-card="">
+          <div className={styles.rowTitle}>{showTeam ? <BookOpen size={21} aria-hidden="true" /> : <Wrench size={21} aria-hidden="true" />}<h2 id="member-next-title">Seu próximo passo</h2></div>
+          <div className={styles.next}>
             <div>
               <h3>{showTeam ? teamChapterTitle : "Escolha uma ferramenta"}</h3>
               <p>{showTeam ? "Instale o Grok Bot, configure o Big Boss e valide sua primeira rotina." :
                 "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver."}</p>
             </div>
-            <Link href={showTeam ? implementationChapterHref(2) : "/membros/ferramentas"} data-ap-button="secondary">
-              {showTeam ? "Abrir capítulo 2" : "Abrir ferramentas"}
+            <Link href={showTeam ? implementationChapterHref(2) : "/membros/ferramentas"} data-ap-button="primary">
+              {showTeam ? "Abrir capítulo 2" : "Abrir ferramentas"} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </section>}
         {!showCalendar && <section aria-labelledby="member-access-title">
-          <h2 id="member-access-title">Meu acesso</h2>
-          <div className={styles.side} data-ap-card="">
+          <div className={styles.rowTitle}><KeyRound size={21} aria-hidden="true" /><h2 id="member-access-title">Meu acesso</h2></div>
+          <div className={styles.side}>
             {course === "granted" && <p>Curso avulso · Equipe IA</p>}
             {accessLabel && <p>{accessLabel}</p>}
             <Link href="/membros/assinatura" data-ap-button="secondary">Ver meu acesso</Link>

@@ -225,3 +225,35 @@
   .root[data-ap-benefits]:where(:not([data-ap-benefits="detail"])) > header { min-height: 0; padding: 1rem; }
   .root[data-ap-benefits="catalogue"] > header > a { margin: 0; }
 }
+
+.root[data-ap-benefits] .cards { gap: 1.25rem; }
+.root[data-ap-benefits] .offerCard { padding: clamp(1rem, 1.7vw, 1.45rem); gap: 1.15rem; }
+.root[data-ap-benefits] .brandMeta p { font-size: 1rem; font-weight: 610; }
+.root[data-ap-benefits] .brandMeta .category { color: var(--ap-muted); background: none; border: 0; padding: 0; }
+.root[data-ap-benefits] .category { font-size: .83rem; line-height: 1.45; }
+.offerCard .offerTop { padding-bottom: .9rem; border-bottom: 1px solid var(--ap-line); }
+.root[data-ap-benefits] .offerBody h3, .root[data-ap-benefits="preview"] .card h2 {
+  font: 600 clamp(1.26rem, 1.8vw, 1.55rem)/1.2 var(--ap-font);
+  letter-spacing: -.03em;
+  text-wrap: pretty;
+}
+.offerCard .description { font-size: .98rem; line-height: 1.6; }
+.root[data-ap-benefits] .offerBody .condition {
+  padding: .85rem 1rem;
+  border: 0;
+  background: var(--ap-frost);
+  border-radius: var(--ap-control-radius);
+  font-size: .91rem;
+  line-height: 1.55;
+}
+.offerCard .access, .offerCard .validity { font-size: .87rem; }
+.offerCard .validity { display: flex; gap: .45rem; align-items: center; font-variant-numeric: tabular-nums; }
+.offerCard svg { flex: none; }
+.offerCard .offerFooter { display: grid; grid-template-columns: minmax(0,1fr); gap: .9rem; margin-top: auto; }
+.root[data-ap-benefits] .offerFooter .offerLink { justify-content: space-between; width: 100%; font-size: .92rem; }
+.root[data-ap-benefits] .offerCard:focus-within { border-color: var(--ap-accent); }
+.root[data-ap-benefits] .detail dd { overflow-wrap: anywhere; line-height: 1.6; }
+@media (max-width: 32rem) {
+  .root .catalogueSearch { grid-template-columns: minmax(0, 1fr); }
+  .catalogueSearch button { width: 100%; }
+}

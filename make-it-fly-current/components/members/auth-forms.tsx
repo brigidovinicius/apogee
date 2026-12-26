@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordInput } from "./password-input";
 import { behaviorAllowed, behaviorDevice, trackBehavior } from "@/components/analytics/behavior-client";
 import { createAuthClient } from "better-auth/client";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -106,7 +107,7 @@ export function SignInForm({ next, googleError, survey = false }: { next: string
         )}
       </Field>
       <Field name="password" label="Senha" error={state.errors?.password}>
-        {(props) => <input {...props} name="password" type="password" autoComplete="current-password" required />}
+        {(props) => <PasswordInput {...props} name="password" autoComplete="current-password" required />}
       </Field>
       {!survey && <div className={styles.actions}>{recovery}</div>}
       <div className={styles.actions}>
@@ -177,7 +178,7 @@ export function SignUpForm({ next, googleError, course = false, annual = false, 
         </Field>
         <Field name="password" label="Senha" error={state.errors?.password} hint="Mínimo de 8 caracteres.">
           {(props) => (
-            <input {...props} name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={128} />
+            <PasswordInput {...props} name="password" autoComplete="new-password" required minLength={8} maxLength={128} />
           )}
         </Field>
         <div className={styles.actions}>

@@ -71,3 +71,10 @@
   .brand p { font-size: .875rem; }
   .legal { margin-inline-start: 0; }
 }
+
+.footer .brand a[data-ap-button] { margin-top: 1.25rem; gap: 1.1rem; color-scheme: dark; }
+.footer .group a { line-height: 1.45; min-height: 44px; overflow-wrap: anywhere; }
+.footer .group a:focus-visible, .footer .legal a:focus-visible { outline: 2px solid var(--apogee-sky); outline-offset: 3px; }
+@media (max-width: 38rem) {
+  .footer .group { border-top: 1px solid rgb(185 211 238 / 30%); padding-top: 1.2rem; }
+}

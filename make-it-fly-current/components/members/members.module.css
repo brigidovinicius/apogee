@@ -23,6 +23,7 @@
 }
 
 .memberFooter { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1.25rem clamp(1rem, 3vw, 3rem); background: #07182d; color: #c4d3e1; border-top: 1px solid #31465b; font-size: .8125rem; }
+.memberFooter a[data-ap-button] { color-scheme: dark; }
 .memberFooter nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
 .memberFooter a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .memberFooter a:hover { text-decoration: underline; }
@@ -1034,3 +1035,84 @@
 .container[data-radar-activity] .sectionTitle { margin: 0 0 .85rem; font: 615 1.4rem/1.2 var(--ap-font); letter-spacing: -.03em; }
 .container[data-radar-activity] .panel { padding: 1rem 0; border: none; border-top: 1px solid var(--ap-line); box-shadow: none; border-radius: 0; display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
 .container[data-radar-activity] .panel p { flex: 1 1 16rem; margin: 0; }
+
+.password {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  align-items: stretch;
+  gap: .45rem;
+}
+.password button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: var(--ap-secondary-fill, #46648c);
+  color: var(--ap-secondary-ink, white);
+  border: 0;
+  border-radius: var(--ap-control-radius, .5rem);
+  cursor: pointer;
+}
+.password button:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 3px; }
+:global(html [data-ap-interface]) .narrow .authPanel { padding: clamp(1rem, 4vw, 2rem); box-shadow: var(--ap-shadow); }
+.narrow .authPanel form { display: grid; gap: 1.1rem; }
+.narrow .authPanel .actions { margin: 0; }
+.narrow .switchAuth { justify-content: space-between; padding-top: 1rem; }
+.narrow .switchAuth + .switchAuth { border-top: 1px solid var(--ap-line); }
+.narrow .switchAuth:has(> a:only-child) > a { flex-grow: 1; }
+:global(html [data-ap-interface]) .container .listItem {
+  padding: clamp(1rem,2.4vw,1.65rem);
+  background: var(--ap-surface);
+  border-bottom: 1px solid var(--ap-line);
+  gap: 1.2rem;
+}
+:global(html [data-ap-interface]) .listItem :is(h2,h3) {
+  font: 585 clamp(1.15rem, 2vw, 1.55rem)/1.25 var(--ap-font);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.container .listItem :is(h2,h3) a { display: inline-flex; align-items: center; min-height: 44px; }
+.container .listItem:focus-within { background: var(--ap-frost); }
+.container .stats { font-variant-numeric: tabular-nums; align-self: center; }
+.container .stats strong { color: var(--ap-accent); }
+.container .post { min-width: 0; border-radius: var(--ap-card-radius); }
+.container .postHead { flex-wrap: wrap; row-gap: .35rem; }
+.container .postBody { max-width: 70ch; overflow-wrap: anywhere; line-height: 1.7; }
+.container .postTools { flex-wrap: wrap; gap: .55rem; }
+.container .panelTitle { text-wrap: pretty; }
+@media (max-width: 38rem) {
+  .container .actions > :is(button,a)[data-ap-button] { width: 100%; }
+  .container .stats { justify-self: start; }
+}
+
+.profileEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: clamp(1rem, 2vw, 2rem);
+  align-items: start;
+  margin-top: 1.5rem;
+}
+.profileEditor > :is(.avatarEditor, .form) {
+  padding: clamp(1rem,2.5vw,1.65rem);
+  min-inline-size: 0;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-card-radius);
+  margin: 0;
+}
+.profileEditor .avatarEditor { grid-template-columns: minmax(0,1fr); }
+.profileEditor .avatarEditorTitle { font-size: 1.25rem; letter-spacing: -.025em; }
+.profileEditor .avatarUploadForm { display: grid; grid-template-columns: minmax(0,1fr); }
+.avatarUploadForm input[type=file] { min-height: 44px; color: var(--ap-text); }
+.avatarUploadForm input::file-selector-button {
+  cursor: pointer;
+  border-radius: var(--ap-control-radius);
+  background: var(--ap-secondary-fill);
+  color: var(--ap-secondary-ink);
+  border: none;
+  min-height: 44px;
+  margin-inline-end: .5rem;
+  font: inherit;
+  padding-inline: .8rem;
+}
+.bioCount { justify-self: end; color: var(--ap-muted); font-size: .84rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 68rem) { .profileEditor { grid-template-columns: minmax(0,1fr); } }

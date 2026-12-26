@@ -1,3 +1,4 @@
+import { CalendarDays, MapPin } from "lucide-react";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import shared from "@/components/members/members.module.css";
@@ -34,14 +35,15 @@ export default async function EventsPage() {
               : <a href={event.registration} data-ap-button="primary">{event.slug === OUT_OF_OFFICE.slug ? "Ver ingresso" : "Inscrever-se"}</a>}
           </article>)}</div> : <div className={styles.agendaEmpty}>
           <p>Ainda não há novos eventos anunciados.</p>
-          {albums.length > 0 && <a href="#midias">Ver mídias dos eventos anteriores</a>}
+          {albums.length > 0 && <a href="#midias" data-ap-button="secondary">Ver mídias dos eventos anteriores</a>}
         </div>}
       </section>
       <section className={styles.section} aria-labelledby="midias">
         <h2 id="midias" data-ap-title="" tabIndex={-1}>Mídias dos eventos</h2>
         <div className={styles.cards}>{albums.map(event => <article data-ap-card="" className={styles.panel} key={event.slug}>
           <h3>{event.title}</h3>
-          <p className={styles.eventMeta}><time dateTime={event.startsAt}>{event.dateLabel}</time><span>{event.location}</span></p>
+          <p className={styles.eventMeta}><time dateTime={event.startsAt}><CalendarDays size={17} aria-hidden="true" />{event.dateLabel}</time>
+            <span><MapPin size={17} aria-hidden="true" />{event.location}</span></p>
           <EventMediaLink slug={event.slug} title={event.title} />
         </article>)}</div>
       </section>

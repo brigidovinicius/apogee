@@ -192,3 +192,28 @@
 .section > h2[id] {
   scroll-margin-block-start: 6rem;
 }
+
+.page .agendaEmpty {
+  padding: 1.35rem;
+  background: var(--ap-section);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-card-radius);
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .8rem;
+}
+.page .agendaEmpty a { text-decoration: none; }
+.page .cards { gap: 1.25rem; }
+.cards .panel { gap: 1.35rem; min-inline-size: 0; }
+.cards .panel h3 { font: 590 clamp(1.35rem,2vw,1.75rem)/1.16 var(--ap-font); letter-spacing: -.03em; }
+.cards .panel a { inline-size: 100%; }
+.panel .eventMeta { display: grid; gap: .6rem; color: var(--ap-muted); font-size: .97rem; }
+.eventMeta :is(time,span) { display: flex; gap: .65rem; align-items: baseline; }
+.eventMeta svg { flex: none; align-self: flex-start; margin-top: .2em; color: var(--ap-accent); }
+.panel .actions { gap: .75rem; }
+.panel .consent { min-height: 44px; padding-block: .65rem; line-height: 1.55; }
+@media (max-width: 35rem) {
+  .page .agendaEmpty a, .panel .actions > :is(a,button) { width: 100%; }
+}

@@ -93,6 +93,7 @@ function AvatarEditor({ name, userId, initialImage }: { name: string; userId: st
 export function ProfileForm({ name, userId, bio, image }: { name: string; userId: string; bio: string; image: string | null }) {
   const [state, action, pending] = useActionState(updateProfile, {} as FormState);
   const formRef = useFormErrorFocus(state);
+  const [biography, setBiography] = useState(bio);
   return (
     <>
     <AvatarEditor name={name} userId={userId} initialImage={image} />
@@ -104,7 +105,11 @@ export function ProfileForm({ name, userId, bio, image }: { name: string; userId
         )}
       </Field>
       <Field name="bio" label="Bio (opcional)" error={state.errors?.bio} hint="Conte o que você está construindo, em até 500 caracteres. A bio aparece no seu perfil para outros membros.">
-        {(props) => <textarea {...props} name="bio" rows={5} maxLength={500} defaultValue={state.values?.bio ?? bio} />}
+        {(props) => <>
+          <textarea {...props} name="bio" rows={5} maxLength={500} value={biography}
+            onChange={event => setBiography(event.currentTarget.value)} />
+          <span className={styles.bioCount}>{biography.length} de 500 caracteres</span>
+        </>}
       </Field>
       <div className={styles.actions}>
         <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>

@@ -1,0 +1,49 @@
+
+.directory { display: grid; align-content: start; gap: .25rem; min-inline-size: 0; grid-template-columns: minmax(0,1fr); }
+.field {
+  display: flex;
+  align-items: center;
+  padding-inline-start: .65rem;
+  border-radius: .65rem;
+  margin: .15rem 0 .65rem;
+  border: 1px solid var(--menu-line, var(--ap-line));
+  color: var(--menu-ink, var(--ap-text));
+  background: var(--menu-bg, var(--ap-surface));
+}
+.field:has(input:focus-visible) { outline: 2px solid var(--menu-focus, var(--ap-focus)); outline-offset: 2px; }
+.field svg { flex: none; }
+.field input[type=text] {
+  flex: 1;
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: .5rem;
+  box-sizing: border-box;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  font: inherit;
+  font-size: .875rem;
+  outline: none;
+}
+:global(html body [data-ap-interface]) .directory .field input[type=text]:focus-visible { outline: 0; box-shadow: none; }
+.field input::placeholder { color: inherit; opacity: .8; }
+.field button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  background: var(--menu-action, var(--ap-secondary-fill));
+  color: var(--menu-ink, var(--ap-secondary-ink));
+  border: 0;
+  border-radius: .6rem;
+  cursor: pointer;
+}
+.status { margin: 0 .45rem .45rem; font-size: .875rem; overflow-wrap: anywhere; }
+.status:empty { margin: 0; }
+.results { display: grid; gap: .25rem; }
+.results a { display: flex; align-items: center; gap: .5rem; min-height: 44px; color: inherit; padding: .5rem; border-radius: .6rem; text-decoration: none; }
+.results a:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .2em; }
+.results svg { flex: none; }
+@media (max-width: 900px) { .field input[type=text] { font-size: 1rem; } }

@@ -20,6 +20,7 @@ import styles from "./journal-home.module.css";
 const memberBenefitCards = [
   {
     key: "ferramentas",
+    action: "Ver ferramentas",
     title: "Caixa de Ferramentas",
     description: "Uma curadoria de conteúdo para dar superpoderes à sua IA.",
     href: "/membros/ferramentas",
@@ -28,6 +29,7 @@ const memberBenefitCards = [
   },
   {
     key: "trilha",
+    action: "Abrir trilha",
     title: educationTracks.implementacao.name,
     description: "Monte sua equipe de agentes e pratique a delegação de tarefas com IA.",
     href: educationTracks.implementacao.href,
@@ -36,6 +38,7 @@ const memberBenefitCards = [
   },
   {
     key: "radar",
+    action: "Explorar Radar",
     title: "Radar de Oportunidades",
     description: "Acompanhe eventos, cursos e oportunidades de formação que combinam com seu perfil e seus interesses.",
     href: "/oportunidades",
@@ -44,6 +47,7 @@ const memberBenefitCards = [
   },
   {
     key: "beneficios",
+    action: "Ver benefícios",
     title: "Benefícios",
     description: "Encontre descontos e créditos de parceiros e confira as condições de cada oferta.",
     href: "/beneficios",
@@ -73,7 +77,7 @@ export function HomeEvents() {
     },
   ];
   return (
-    <section className={styles.experienceSection} data-home-scene="evento" aria-label="Eventos da Apogee">
+    <section id="eventos" className={styles.experienceSection} data-home-scene="evento" aria-label="Eventos da Apogee">
       {events.map(event => (
         <article key={event.href} className={styles.experience}>
           <Image className={styles.eventArt} src="/brand/apogee-star.svg" alt="" width={703} height={870} sizes="100px" />
@@ -116,28 +120,31 @@ export async function EditorialHome() {
       <section id="comunidade" className={styles.communitySummary} aria-labelledby="home-community-title">
         <BenefitsCarousel>
           <article>
-            <div className={styles.benefitMedia}>
-              <Image
-                className={styles.benefitPhoto}
-                src="/media/community/workshop.jpg"
-                alt="Participantes em um workshop presencial da Apogee."
-                width={1200}
-                height={900}
-                fetchPriority="low"
-                unoptimized
-              />
-            </div>
-            <div className={styles.benefitCopy}>
-              <h3>Experiências no mundo real</h3>
-              <p>Prioridade em listas de eventos presenciais organizados pela Apogee.</p>
-            </div>
+            <a href="#eventos" className={styles.benefitLink} aria-labelledby="home-benefit-experiencias home-action-experiencias">
+              <div className={styles.benefitMedia}>
+                <Image
+                  className={styles.benefitPhoto}
+                  src="/media/community/workshop.jpg"
+                  alt="Participantes em um workshop presencial da Apogee."
+                  width={1200}
+                  height={900}
+                  fetchPriority="low"
+                  unoptimized
+                />
+              </div>
+              <div className={styles.benefitCopy}>
+                <h3 id="home-benefit-experiencias">Experiências no mundo real</h3>
+                <p>Prioridade em listas de eventos presenciais organizados pela Apogee.</p>
+              </div>
+            <span className={styles.benefitAction} id="home-action-experiencias">Ver encontros <ArrowUpRight aria-hidden="true" size={17} /></span>
+            </a>
           </article>
           {memberBenefitCards.map(card => (
             <article key={card.key}>
               <Link
                 className={styles.benefitLink}
                 href={card.href}
-                aria-labelledby={"home-benefit-" + card.key}
+                aria-labelledby={"home-benefit-" + card.key + " home-action-" + card.key}
                 prefetch={false}
               >
                 <div className={styles.benefitMedia}>
@@ -155,7 +162,7 @@ export async function EditorialHome() {
                   <h3 id={"home-benefit-" + card.key}>{card.title}</h3>
                   <p>{card.description}</p>
                 </div>
-                <ArrowUpRight aria-hidden="true" size={17} />
+                <span className={styles.benefitAction} id={"home-action-" + card.key}>{card.action} <ArrowUpRight aria-hidden="true" size={17} /></span>
               </Link>
             </article>
           ))}

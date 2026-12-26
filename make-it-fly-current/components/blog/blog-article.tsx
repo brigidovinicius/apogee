@@ -59,6 +59,8 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
   const video = post.videoUrl ? parseVideoUrl(post.videoUrl) : null;
   const { paragraphs, references } = articleContent(post.body);
   const bodyBlocks = paragraphs.flatMap((paragraph) => paragraph.split(/\n(?=##[ \t]+\S)/));
+  const headings = bodyBlocks.map(paragraph => /^##[ \t]+(\S[^\n]*)(?:\n([\s\S]+))?$/.exec(paragraph));
+  const withIndex = headings.filter(Boolean).length >= 3;
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title,
     description: post.excerpt, datePublished: date?.toISOString(), dateModified: post.updatedAt.toISOString(),
@@ -81,14 +83,22 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
         <img className={styles.coverImage} src={blogMediaUrl(cover.id)} alt={interfaceText(cover.alt)} width={cover.width} height={cover.height} />
         {coverCaption ? <figcaption><ReferenceText text={coverCaption} references={references} /></figcaption> : null}
       </figure> : null}
+      {withIndex && <nav className={styles.contents} aria-label="Neste artigo">
+        <details>
+          <summary>Neste artigo</summary>
+          <ol>{headings.map((heading, index) => heading && <li key={index}>
+            <a href={"#secao-" + index}>{interfaceText(heading[1].trimEnd())}</a>
+          </li>)}</ol>
+        </details>
+      </nav>}
       <article className={styles.articleBody}>
         <ArticlePractice slug={post.slug} heading={interfaceText(post.title)} basePath={basePath} />
         {bodyBlocks.map((paragraph, index) => {
-        const heading = /^##[ \t]+(\S[^\n]*)(?:\n([\s\S]+))?$/.exec(paragraph);
+        const heading = headings[index];
         if (heading) {
           const [, title, prose] = heading;
           return <Fragment key={index}>
-            <h2><ReferenceText text={title.trimEnd()} references={references} /></h2>
+            <h2 id={withIndex ? "secao-" + index : undefined}><ReferenceText text={title.trimEnd()} references={references} /></h2>
             {prose ? <p><ReferenceText text={prose} references={references} /></p> : null}
           </Fragment>;
         }

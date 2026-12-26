@@ -28,7 +28,7 @@ export default async function EditProfilePage() {
       <MemberPageHero area="perfil" title="Editar perfil">
         <Link href={PROFILE_PREFERENCES} data-ap-button="secondary">Perfil e interesses</Link>
       </MemberPageHero>
-      <div className={styles.panel} style={{ marginTop: "2rem", maxWidth: "40rem" }}>
+      <div className={styles.profileEditor}>
         <ProfileForm name={profile.name} userId={member.id} bio={profile.bio ?? ""} image={profile.image} />
       </div>
     </div></MemberWorkspace>

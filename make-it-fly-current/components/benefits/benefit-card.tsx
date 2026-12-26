@@ -1,3 +1,4 @@
+import { ArrowRight, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { PartnerMark } from "./partner-mark";
 import { BENEFIT_AUDIENCES, PROVIDER_ACCESS_LABELS, type CatalogueBenefit } from "@/lib/benefits/types";
@@ -28,11 +29,11 @@ export function BenefitCard({ benefit, validity, detailSearch = "" }: { benefit:
 
       <div className={styles.offerFooter} data-ap-card-actions="">
         <div>
-          <span className={styles.validity}>{validity}</span>
+          <span className={styles.validity}>{validity && <CalendarDays size={16} aria-hidden="true" />}{validity}</span>
           {benefit.provider_label && <span className={styles.provider}>{benefit.provider_label}</span>}
         </div>
         <Link href={href} className={styles.offerLink} data-ap-button="secondary" aria-label={`Ver condições da oferta: ${benefit.name}`}>
-          Ver condições
+          Ver condições <ArrowRight size={16} aria-hidden="true" />
         </Link>
       </div>
     </article>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MenuSearch } from "@/components/site/menu-search";
 import { Bell } from "lucide-react";
 import { AreaIcon } from "@/components/site/area-icon";
 import { AdminModeSwitcher } from "@/components/admin/admin-mode-switcher";
@@ -41,17 +42,19 @@ export async function MemberBar({ member, current }: MemberBarProps) {
   ];
   return <MemberNavigation>
     {member.role === "admin" ? <AdminModeSwitcher mode="user" compact /> : null}
-    <nav aria-label="Navegação da área de membros" className={styles.links}>
-      {links.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false} aria-current={current === key ? "page" : undefined}>
-        {key === "notificacoes" ? <Bell size={20} className={styles.bell} aria-hidden="true" /> : <AreaIcon area={key} />}
-        <span>{label}</span>
-      </Link>)}
-    </nav>
-    <nav aria-labelledby="member-resource-nav" className={styles.resources}>
-      <p className={styles.resourceLabel} id="member-resource-nav">Recursos</p>
-      <div className={styles.links}>
-        {more.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false} aria-current={current === key ? "page" : undefined}><AreaIcon area={key} />{label}</Link>)}
-      </div>
-    </nav>
+    <MenuSearch items={[...links, ...more].map(({ key, href, label }) => ({ href, label, current: key === current }))}>
+      <nav aria-label="Navegação da área de membros" className={styles.links}>
+        {links.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false} aria-current={current === key ? "page" : undefined}>
+          {key === "notificacoes" ? <Bell size={20} className={styles.bell} aria-hidden="true" /> : <AreaIcon area={key} />}
+          <span>{label}</span>
+        </Link>)}
+      </nav>
+      <nav aria-labelledby="member-resource-nav" className={styles.resources}>
+        <p className={styles.resourceLabel} id="member-resource-nav">Recursos</p>
+        <div className={styles.links}>
+          {more.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false} aria-current={current === key ? "page" : undefined}><AreaIcon area={key} />{label}</Link>)}
+        </div>
+      </nav>
+    </MenuSearch>
   </MemberNavigation>;
 }

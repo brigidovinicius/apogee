@@ -124,3 +124,9 @@
   .document { grid-template-columns: minmax(14rem, .4fr) minmax(0, 1fr); }
   .contents { position: sticky; inset-block-start: 1rem; max-block-size: calc(100dvh - 2rem); overflow-y: auto; }
 }
+
+.document .contents { padding: 1rem; background: #142b45; border-radius: var(--ap-card-radius); scrollbar-width: thin; }
+.document .contents a { font-size: .94rem; padding: .65rem .3rem; text-decoration: none; }
+.contents a:is(:focus-visible,:hover) { text-decoration: underline; text-underline-offset: .2em; }
+.sections section { scroll-margin-block-start: 2rem; }
+.sections section:target h2 { color: var(--ap-brand-sky); text-decoration: underline; text-underline-offset: .3em; }
