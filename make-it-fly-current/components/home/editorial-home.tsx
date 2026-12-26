@@ -85,7 +85,10 @@ export function HomeEvents() {
             <p>{event.label}</p>
             <h2>{event.title}</h2>
             <p>{event.description}</p>
-            <Link data-ap-button="secondary" href={event.href} prefetch={false} aria-label={`${event.action} · ${event.title}`}>{event.action}</Link>
+            {/* A câmera usa a política do documento do álbum, diferente da home. */}
+            {event.href === OUT_OF_OFFICE_PHOTOS.href
+              ? <a data-ap-button="secondary" aria-label={`${event.action} · ${event.title}`} href={event.href}>{event.action}</a>
+              : <Link data-ap-button="secondary" href={event.href} prefetch={false} aria-label={`${event.action} · ${event.title}`}>{event.action}</Link>}
           </div>
         </article>
       ))}

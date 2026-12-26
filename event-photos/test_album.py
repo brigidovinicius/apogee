@@ -201,6 +201,31 @@ class AlbumTest(unittest.TestCase):
             self.assertEqual(detector.setInputSize.call_args_list, [call((832, 624)), call((640, 480))])
             self.assertEqual(detector.setScoreThreshold.call_args_list, [call(.75), call(.84)])
 
+    def test_out_of_office_search_and_withdrawal_are_independent_of_workshop(self):
+        event = "out-of-office"
+        album.start(event, int(time.time()) + 1000, "synthetic-test")
+        (self.source / "same.jpg").write_bytes(fixture("red"))
+        ids = {}
+        for slug in ("workshop", event):
+            album.import_batch(slug, self.source)
+            ids[slug] = self.request(f"/{slug}/photos")[1]["ids"]
+        self.assertNotEqual(ids[event], ids["workshop"])
+        album.authorize_album_search("workshop", "test-workshop")
+        self.request("/workshop/consent", b"", HTTP_X_ALBUM_CONSENT=album.CONSENT_VERSION)
+        headers = {"HTTP_X_ALBUM_ACTOR": self.actor(event)}
+        search = f"/{event}/search"
+        consent = f"/{event}/consent"
+        self.assertEqual(self.request(search, fixture("red"), **headers)[1]["error"], "consent_required")
+        self.request(consent, b"", HTTP_X_ALBUM_CONSENT=album.CONSENT_VERSION, **headers)
+        self.assertEqual(self.request(search, fixture("red"), **headers)[1]["error"], "not_enrolled")
+        album.authorize_album_search(event, "test-out-of-office")
+        self.assertEqual(self.request(search, fixture("red"), **headers), (200, {"ids": ids[event]}))
+        self.assertEqual(self.request("/workshop/saved"), (200, {"ids": []}))
+        self.request(consent, REQUEST_METHOD="DELETE", **headers)
+        self.assertEqual(self.request(search, fixture("red"), **headers)[1]["error"], "consent_required")
+        self.assertEqual(self.request(f"/{event}/saved", **headers), (200, {"ids": ids[event]}))
+        self.assertEqual(self.request("/workshop/search", fixture("red")), (200, {"ids": ids["workshop"]}))
+
     def test_album_search_is_disabled_without_facial_scope_and_only_scans_approved_photos(self):
         self.seed()
         (self.source / "crowd.jpg").write_bytes(fixture("lime"))

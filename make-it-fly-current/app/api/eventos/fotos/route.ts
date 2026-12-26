@@ -1,6 +1,6 @@
 import { applicationOrigin } from "@/lib/members/mail";
 import { RequestBodyError, UPLOAD_BODY_TIMEOUT_MS, readRequestBody } from "@/lib/request-body";
-import { MAX_SELFIE_BYTES, SELFIE_CONSENT } from "@/lib/eventos/catalogo";
+import { MAX_SELFIE_BYTES, SELFIE_CONSENT, WORKSHOP } from "@/lib/eventos/catalogo";
 import { PRIVATE, requestAlbum, albumError, albumIdentity, albumMember, albumWorker, photoLinks } from "@/lib/eventos/fotos";
 
 const SEARCH_TIMEOUT_MS = 195_000;
@@ -33,7 +33,11 @@ export async function POST(request: Request) {
     if (request.headers.get("x-apogee-consent") !== SELFIE_CONSENT) return albumError("consent_required", 400);
     const type = request.headers.get("content-type");
     if (type !== "image/jpeg" && type !== "image/png") return albumError("invalid_format", 415);
-    const validateOnly = new URL(request.url).searchParams.get("modo") === "validar";
+    const modes = new URL(request.url).searchParams.getAll("modo");
+    if (modes.length && (modes.length !== 1 || modes[0] !== "validar" || config.slug !== WORKSHOP.slug)) {
+      return albumError("not_found", 404);
+    }
+    const validateOnly = modes.length === 1;
     const body = await readRequestBody(request, MAX_SELFIE_BYTES, UPLOAD_BODY_TIMEOUT_MS);
     if (!body.length) return albumError("invalid_size", 400);
 

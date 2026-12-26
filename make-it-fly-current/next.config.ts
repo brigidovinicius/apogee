@@ -2,7 +2,7 @@ import { guestPresentationHeaders, presentationHeaders } from "./lib/deliverable
 import { teamLessonHeaders, teamLessonPath } from "./lib/deliverables/team-lesson";
 import type { NextConfig } from "next";
 import { UNSUBSCRIBE_HEADERS } from "./lib/recommendations/types";
-import { WORKSHOP_MEDIA_PATH, WORKSHOP_REFERENCES_PATH } from "./lib/eventos/catalogo";
+import { OUT_OF_OFFICE_PHOTOS, WORKSHOP_MEDIA_PATH, WORKSHOP_REFERENCES_PATH } from "./lib/eventos/catalogo";
 import { FIRST_DEPLOY_GUIDE } from "./lib/deliverables/first-deploy-guide";
 
 const guideRoutes = [FIRST_DEPLOY_GUIDE.href, FIRST_DEPLOY_GUIDE.memberHref];
@@ -45,9 +45,9 @@ const nextConfig: NextConfig = {
       ],
     })), ...guideRoutes.map(source => ({ source, headers: [
       { key: "Cache-Control", value: "private, no-store" },
-    ] })), { source: WORKSHOP_MEDIA_PATH, headers: [
+    ] })), ...[WORKSHOP_MEDIA_PATH, OUT_OF_OFFICE_PHOTOS.href].map(source => ({ source, headers: [
       { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
-    ] }, ...["/api/comunidade/assinatura/retorno", "/comunidade/ativar", "/membros/ativar-assinatura", "/colecoes/:path*", "/membros/colecoes/:path*", "/membros/esqueci-senha", "/membros/redefinir-senha", "/api/auth/reset-password/:path*", "/api/auth/verify-email", "/api/integracoes/google-agenda/callback", "/membros/integracoes/mcp/:path*", "/api/auth/oauth2/:path*"].map(source => ({
+    ] })), ...["/api/comunidade/assinatura/retorno", "/comunidade/ativar", "/membros/ativar-assinatura", "/colecoes/:path*", "/membros/colecoes/:path*", "/membros/esqueci-senha", "/membros/redefinir-senha", "/api/auth/reset-password/:path*", "/api/auth/verify-email", "/api/integracoes/google-agenda/callback", "/membros/integracoes/mcp/:path*", "/api/auth/oauth2/:path*"].map(source => ({
       source, headers: [
         { key: "Referrer-Policy", value: "no-referrer" },
         { key: "Cache-Control", value: "no-store" },

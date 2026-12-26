@@ -34,12 +34,15 @@ export const OUT_OF_OFFICE_PHOTOS = {
 export const mediaEvents = [OUT_OF_OFFICE, WORKSHOP];
 
 export const PHOTO_API = "/api/eventos/fotos";
-export function photoUrl(slug: string, path = "") {
-  return PHOTO_API + path + (slug === WORKSHOP.slug ? "" : `?evento=${encodeURIComponent(slug)}`);
+export function photoUrl(slug: string, path = "", mode?: "validar") {
+  const params = new URLSearchParams();
+  if (slug !== WORKSHOP.slug) params.set("evento", slug);
+  if (mode) params.set("modo", mode);
+  const query = params.toString();
+  return PHOTO_API + path + (query ? `?${query}` : "");
 }
 
 export const VIDEO_API = "/api/eventos/video";
-export const PHOTO_CONSENT_API = "/api/eventos/fotos/consentimento";
 export const PHOTO_OPT_IN = "opt-in-v1";
 export type PhotoOptIn = { granted: boolean; indexed: boolean };
 

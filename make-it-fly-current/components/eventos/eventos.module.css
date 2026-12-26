@@ -61,6 +61,11 @@
 .searchPanel {
   width: 100%;
 }
+.searchPanel,
+.gallery {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
 .form,
 .gallery {
   display: grid;
