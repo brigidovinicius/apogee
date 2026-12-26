@@ -20,7 +20,7 @@ import { LiveCatalogueRefresh } from "./live-refresh";
 import Link from "next/link";
 import { opportunityIntro } from "@/lib/opportunities/editorial";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpRight, BriefcaseBusiness, ChevronDown, GraduationCap, MapPin, SlidersHorizontal, Ticket, X, type LucideIcon } from "lucide-react";
+import { Award, FlaskConical, Globe2, Trophy, Wallet, ArrowRight, CalendarDays, LayoutGrid, List, Search, ArrowUpRight, BriefcaseBusiness, ChevronDown, GraduationCap, MapPin, SlidersHorizontal, Ticket, X, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import {
   EMPTY_OPPORTUNITY_FILTERS,
@@ -86,6 +86,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   const memberControls = pathname === "/membros/oportunidades";
   const searchParams = useSearchParams();
   const linkToCard = !management && (publicCatalogue || memberControls);
+  const [listView, setListView] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [updating, startTransition] = useTransition();
   const [visibleLimit, setVisibleLimit] = useState(24);
@@ -279,6 +280,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   return (
     <section data-ap-radar-board={management ? undefined : ""} className={memberControls ? `${styles.board} ${styles.memberBoard}` : styles.board} data-public-catalogue={publicCatalogue || undefined} aria-labelledby="mural-title">
       <LiveCatalogueRefresh />
+      <div className={linkToCard ? styles.finder : undefined}>
       <div className={styles.boardHeading}>
         <div>
           {!publicCatalogue && !memberControls && <p className={styles.kicker}>Catálogo de oportunidades</p>}
@@ -302,7 +304,8 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
             updateFilters({ ...filters, query: query.trim().slice(0, 100) || null });
           }}>
             <label htmlFor="opportunity-query">Buscar oportunidade, emprego ou instituição</label>
-            <input ref={searchField} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={appliedQuery} placeholder="Ex.: IA" />
+            {linkToCard && <Search size={20} aria-hidden className={styles.searchIcon} />}
+            <input ref={searchField} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={appliedQuery} placeholder={linkToCard ? "Ex.: IA, emprego ou instituição…" : "Ex.: IA"} autoComplete="off" />
             <OpportunitySearchSuggestions id="opportunity-search-suggestions" />
             <button data-ap-button="primary" type="submit">Buscar</button>
           </form>
@@ -338,7 +341,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
             </span>
           ) : null}
         </button>
-        {showCalendarLink && <Link href="/calendarios">Ver calendários</Link>}
+        {showCalendarLink && <Link href="/calendarios"><CalendarDays size={16} aria-hidden />Ver calendários</Link>}
         <p className={styles.filterSummary}>
           {activeFilterCount === 0
             ? editorialFeed ? "Experiências extracurriculares primeiro" : "Mostrando oportunidades disponíveis"
@@ -346,6 +349,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
         </p>
       </div>
 
+      </div>
       <div
         data-ap-panel="" id="opportunity-filter-panel"
         className={styles.filterPanel}
@@ -530,10 +534,19 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
 
       {!management && !editorialFeed ? <p className={styles.previewCount}><Link href="/membros/entrar?next=%2Fmembros%2Foportunidades">Entre na comunidade para continuar explorando o Radar.</Link></p> : null}
       {memberControls && locationNotice}
+      {linkToCard && total > 0 && <div className={styles.presentation}>
+        <h3>Oportunidades</h3>
+        <div role="group" aria-label="Visualização dos resultados">
+          <button type="button" data-ap-button="secondary" aria-label="Exibir em grade" title="Exibir em grade"
+            aria-pressed={!listView} onClick={() => setListView(false)}><LayoutGrid size={18} aria-hidden /></button>
+          <button type="button" data-ap-button="secondary" aria-label="Exibir em lista" title="Exibir em lista"
+            aria-pressed={listView} onClick={() => setListView(true)}><List size={19} aria-hidden /></button>
+        </div>
+      </div>}
       <div id="opportunity-results" ref={resultsRef} className={styles.results} tabIndex={-1} role="region"
         aria-label="Resultados do Radar" aria-busy={updating || undefined}>
       {entries.length > 0 ? (
-        <div className={styles.grid}>
+        <div className={styles.grid} data-list={listView || undefined}>
           {calendarSave ? <CalendarSaveProvider key={JSON.stringify(calendarSave)} {...calendarSave}>
             {cards}
           </CalendarSaveProvider> : cards}
@@ -573,6 +586,16 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
   );
 }
 
+const categoryIcons: Record<string, React.ReactNode> = {
+  formacao: <GraduationCap size={16} aria-hidden />,
+  bolsas: <Wallet size={16} aria-hidden />,
+  intercambios: <Globe2 size={16} aria-hidden />,
+  competicoes: <Trophy size={16} aria-hidden />,
+  pesquisa: <FlaskConical size={16} aria-hidden />,
+  carreira: <BriefcaseBusiness size={16} aria-hidden />,
+  eventos: <Ticket size={16} aria-hidden />,
+};
+
 export function OpportunityCard({ opportunity, anchorId, management = false, detailed = management, detailHref, detailLabel = "Ver detalhes", showTitle = true, recommendation }: {
   opportunity: StudentOpportunity;
   anchorId?: string;
@@ -584,12 +607,13 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
   recommendation?: React.ReactNode;
 
 }) {
+  const category = primaryOpportunityCategory(opportunity);
   const actionLabel = detailed ? "Ver página oficial e inscrição" : detailLabel;
   const titleId = anchorId && showTitle ? "title-" + anchorId : undefined;
   return (
-    <article data-ap-card="" id={anchorId} tabIndex={anchorId ? -1 : undefined} aria-labelledby={titleId} className={`${styles.card} ${detailed ? styles.detailedCard : ""}`}>
+    <article data-ap-card="" data-radar-item={management ? undefined : detailed ? "detail" : "summary"} id={anchorId} tabIndex={anchorId ? -1 : undefined} aria-labelledby={titleId} className={`${styles.card} ${detailed ? styles.detailedCard : ""}`}>
       <div className={styles.cardTopline}>
-        <span className={styles.kind}>{OPPORTUNITY_CATEGORIES.find(category => category.id === primaryOpportunityCategory(opportunity))?.label ?? opportunity.kind}{opportunity.opportunityStatus === "upcoming" ? " · Em breve" : ""}</span>
+        <span className={styles.kind}>{!management && (categoryIcons[category ?? ""] ?? <Award size={16} aria-hidden />)}{OPPORTUNITY_CATEGORIES.find(item => item.id === category)?.label ?? opportunity.kind}{opportunity.opportunityStatus === "upcoming" ? " · Em breve" : ""}</span>
         <span>{opportunity.kind === "Emprego" ? "Emprego" : opportunityIntro(opportunity)?.audience ?? opportunity.level}</span>
       </div>
       <div className={styles.cardMain}>
@@ -601,7 +625,7 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
       </div>
       <dl className={styles.details}>
         {!/^(?:não informado|não informada)/iu.test(opportunity.location) && <div>
-          <dt>Localização</dt>
+          <dt>{!management && <MapPin size={15} aria-hidden />}Localização</dt>
           <dd>{interfaceText(opportunity.location)}</dd>
         </div>}
       </dl>
@@ -622,7 +646,6 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
         </dl>
       </details> : null}
       <div className={styles.launchWindow}>
-
         <OpportunityDates opportunity={opportunity} detailed={detailed} />
       </div>
       <OpportunityCountdown opportunity={opportunity} />
@@ -633,15 +656,15 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
           href={detailed ? opportunity.officialUrl : detailHref ?? opportunityDetailPath(opportunity.id)}
           data-behavior-action={detailed ? "official_link" : undefined}
           prefetch={false}
-          data-ap-button={detailed || !showTitle ? "primary" : "secondary"} className={`${styles.externalLink} ${styles.detailButton}`}
+          data-ap-button="primary" className={`${styles.externalLink} ${styles.detailButton}`}
           target={detailed ? "_blank" : undefined}
           rel={detailed ? "noopener noreferrer" : undefined}
           aria-label={`${actionLabel}: ${interfaceText(displayOpportunityTitle(opportunity.title))}`}
         >
-          {actionLabel}{detailed && <ArrowUpRight size={16} aria-hidden="true" />}
+          {actionLabel}{detailed ? <ArrowUpRight size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden />}
         </Link>
-        {!management&&!detailed&&<SaveOpportunityButton id={opportunity.id} title={opportunity.title}/>}
-        <ShareButton title={interfaceText(displayOpportunityTitle(opportunity.title))} path={publicOpportunityPath(opportunity)} compact />
+        {!management&&!detailed&&<SaveOpportunityButton id={opportunity.id} title={opportunity.title} compact />}
+        <ShareButton title={interfaceText(displayOpportunityTitle(opportunity.title))} path={publicOpportunityPath(opportunity)} compact iconOnly={!management && !detailed} />
       </div>
       {management ? <Link data-ap-button="secondary" aria-label={"Editar ou excluir · " + interfaceText(displayOpportunityTitle(opportunity.title))} className={styles.externalLink} href={`/admin/radar?editar=${encodeURIComponent(opportunity.id.replace(/^radar-/, ""))}`}>Editar ou excluir</Link> : null}
     </article>

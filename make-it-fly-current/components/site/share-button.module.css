@@ -10,3 +10,8 @@
 .manual { display: grid; gap: .4rem; width: min(100%, 32rem); font-size: .875rem; }
 .manual input { width: 100%; min-width: 0; min-height: 2.75rem; padding: .65rem; border: 1px solid currentColor; border-radius: var(--apogee-control-radius, .625rem); background: transparent; color: inherit; font: inherit; font-size: 1rem; }
 @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
+
+.compact[data-icon-only] { display: contents; }
+.compact[data-icon-only] .button { padding: 0; inline-size: 44px; }
+.compact[data-icon-only] :is(.feedback,.manual) { flex-basis: 100%; order: 2; }
+.compact[data-icon-only] .feedback:empty { display: none; }

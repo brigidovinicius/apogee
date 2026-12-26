@@ -392,3 +392,22 @@ test("bucket ranking matches the exhaustive greedy reference on mixed organizati
   }
   assert.deepEqual(rankOpportunities(data, logic.EMPTY_OPPORTUNITY_FILTERS, now.getTime()).map(i => i.id), expected);
 });
+
+test("alternância de grade e lista é nomeada e não altera os links do catálogo", () => {
+  const markup = html(page("", [item("Oficina")]), true);
+  assert.match(markup, /role="group" aria-label="Visualização dos resultados"/);
+  assert.match(markup, /aria-label="Exibir em grade"[^>]*aria-pressed="true"/);
+  assert.match(markup, /aria-label="Exibir em lista"[^>]*aria-pressed="false"/);
+  assert.match(markup, /aria-label="Ver resumo: Oficina"/);
+  assert.match(markup, /aria-label="Copiar link de Oficina"/);
+  assert.doesNotMatch(html(page("", []), true), /Visualização dos resultados/);
+});
+
+test("o título longo é preservado na ficha do catálogo, com organização e datas distintas", () => {
+  const name = "Pesquisa em inovação interdisciplinar para iniciativas de estudantes de todo o Brasil";
+  const markup = html(page("", [item(name, {id: "pesquisa", eventStartsAt: "2026-11-20"})]), true);
+  assert.ok(markup.includes(name));
+  assert.match(markup, /Universidade/);
+  assert.match(markup, /Inscrições até/);
+  assert.match(markup, /Data do evento/);
+});

@@ -258,3 +258,23 @@
   font-size: 0.875rem;
   color: var(--ap-text);
 }
+
+.page:has(.recommendations) { row-gap: .4rem; }
+.recommendations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.65rem 1.2rem; }
+.recommendation .reason { padding-block: .65rem; margin: .75rem 0 0; border-top: 1px solid var(--ap-line); color: var(--ap-accent); line-height: 1.55; }
+.recommendation .dismissalForm { justify-items: end; }
+.form[data-radar-preferences] { max-width: none; gap: 1.25rem; }
+.form[data-radar-preferences] .group {
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-card-radius);
+}
+.form[data-radar-preferences] .group legend {
+  float: left;
+  font: 620 1.23rem/1.3 var(--ap-font);
+  letter-spacing: -.025em;
+}
+.form[data-radar-preferences] .options { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%, 16rem), 1fr)); }
+.form[data-radar-preferences] .option { padding: .8rem; min-height: 3.2rem; font-size: .92rem; }
+.form[data-radar-preferences] .option:has(:checked) { background: light-dark(#e0ebf8, #243f64); color: var(--ap-accent); font-weight: 575; }

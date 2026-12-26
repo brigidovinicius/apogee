@@ -3,3 +3,8 @@
 .button[aria-pressed=true] {background:#e2f4e9;color:#174c32;border-color:#94bca3}
 .button:disabled {cursor:wait;opacity:.65}.button:focus-visible {outline:3px solid #2b60a1;outline-offset:3px}
 .message {font-size:.85rem;line-height:1.5;color:inherit;max-width:32ch}.message a{text-decoration:underline}
+
+.inline, .inline .form { display: contents; }
+.inline .button { padding: .6rem .75rem; gap: .4rem; }
+.inline .message { flex: 1 0 100%; order: 1; max-width: none; color: var(--ap-muted); }
+.inline .message a { display: inline-flex; padding-block: .45rem; color: var(--ap-accent); }

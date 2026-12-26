@@ -1,5 +1,6 @@
 "use client";
 
+import { Clock3 } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import type { StudentOpportunity } from "@/lib/opportunities/types";
 import { opportunityCountdown } from "@/lib/opportunities/countdown";
@@ -37,7 +38,7 @@ export function OpportunityCountdown({ opportunity }: { opportunity: StudentOppo
   if (!countdown.target) return null;
   return <div className={styles.countdown} data-tone={countdown.tone ?? undefined}>
     <div>
-      <span>{countdown.label}</span>
+      <span><Clock3 size={15} aria-hidden />{countdown.label}</span>
       <strong role="timer" aria-live="off" aria-label={`${countdown.label}: ${countdown.value}`}>
         {countdown.value}
       </strong>

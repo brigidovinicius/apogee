@@ -1009,3 +1009,28 @@
   .switchAuth [data-ap-button] { width: 100%; }
   .authPanel { padding: 1rem; }
 }
+
+/* Opportunity reading surface. Only one title is needed above the full facts. */
+.container .opportunityDetail { width: min(100%, 57rem); }
+.opportunityDetail > p:first-child { margin-block: 0 1rem; }
+.opportunityDetail > p:first-child a { display: inline-flex; align-items: center; min-height: var(--ap-control-height); color: var(--ap-accent); font-weight: 580; }
+.container .opportunityDetail h1.title {
+  font: 620 clamp(1.95rem, 3.8vw, 3.6rem)/1.08 var(--ap-font);
+  letter-spacing: -.04em;
+  text-wrap: pretty;
+  margin: 0 0 1.4rem;
+}
+.opportunityDetail > section, .opportunityDetail > form {
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--ap-line);
+  margin: 0;
+}
+.opportunityDetail > form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ap-control-gap); }
+.opportunityDetail > section ol { padding-inline-start: 1.3rem; }
+.opportunityDetail > section li { padding-block: .5rem; line-height: 1.6; }
+.opportunityDetail > section :is(select,input) { max-width: 100%; }
+.container[data-radar-activity] > p { margin-block: 1.1rem; color: var(--ap-muted); font-size: .935rem; }
+.container[data-radar-activity] .section { margin: 1.15rem 0; padding: clamp(1rem, 2.5vw, 1.85rem); background: var(--ap-surface); border-radius: var(--ap-card-radius); border: 1px solid var(--ap-line); }
+.container[data-radar-activity] .sectionTitle { margin: 0 0 .85rem; font: 615 1.4rem/1.2 var(--ap-font); letter-spacing: -.03em; }
+.container[data-radar-activity] .panel { padding: 1rem 0; border: none; border-top: 1px solid var(--ap-line); box-shadow: none; border-radius: 0; display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.container[data-radar-activity] .panel p { flex: 1 1 16rem; margin: 0; }

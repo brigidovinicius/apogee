@@ -11,7 +11,7 @@ export const metadata = {title:"Favoritos e participações", robots:{index:fals
 export default async function MyActivity() {
   const member = await requireSignedInMember(ACTIVITY_PATH);
   const { favorites, participations } = await activityFor(member.id);
-  return <MemberWorkspace member={member} current="radar"><div className={styles.container}>
+  return <MemberWorkspace member={member} current="radar"><div className={styles.container} data-radar-activity="">
     <MemberPageHero area="radar" title="Favoritos e participações" summary="Guarde oportunidades e acompanhe as participações que você informou.">
       <Link href="/membros/oportunidades" data-ap-button="secondary">Voltar ao Radar</Link>
     </MemberPageHero>

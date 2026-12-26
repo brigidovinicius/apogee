@@ -15,7 +15,7 @@ export function RadarPreferencesForm({ settings }: {
   settings: RadarPreferences;
 }) {
   const [state, action, pending] = useActionState(saveRadarPreferences, {});
-  return <form className={styles.form} action={action}>
+  return <form data-radar-preferences="" className={styles.form} action={action}>
     <fieldset className={styles.group}>
       <legend>Quais tipos de oportunidade você quer ver?</legend>
       <PreferenceOptions name="categories"

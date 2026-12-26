@@ -5,9 +5,9 @@ import { useId, useRef, useState } from "react";
 import styles from "./share-button.module.css";
 
 // Callers provide a canonical public path, never the current URL (which may contain credentials).
-type ShareButtonProps = { title: string; path: string; compact?: boolean; };
+type ShareButtonProps = { title: string; path: string; compact?: boolean; iconOnly?: boolean; };
 
-export function ShareButton({ title, path, compact = false }: ShareButtonProps) {
+export function ShareButton({ title, path, compact = false, iconOnly = false }: ShareButtonProps) {
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
@@ -38,10 +38,10 @@ export function ShareButton({ title, path, compact = false }: ShareButtonProps) 
     }
   }
 
-  return <div className={`${styles.share}${compact ? ` ${styles.compact}` : ""}`}>
-    <button type="button" className={styles.button} data-ap-button="secondary" onClick={copyLink} disabled={busy} aria-busy={busy} aria-label={`Copiar link de ${title}`} aria-describedby={feedbackId}>
+  return <div data-icon-only={iconOnly || undefined} className={`${styles.share}${compact ? ` ${styles.compact}` : ""}`}>
+    <button type="button" title={iconOnly ? "Copiar link" : undefined} className={styles.button} data-ap-button="secondary" onClick={copyLink} disabled={busy} aria-busy={busy} aria-label={`Copiar link de ${title}`} aria-describedby={feedbackId}>
       {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
-      {busy ? "Copiando…" : copied ? "Link copiado" : "Copiar link"}
+      {!iconOnly && (busy ? "Copiando…" : copied ? "Link copiado" : "Copiar link")}
     </button>
     <p className={styles.feedback} id={feedbackId} role="status" aria-atomic="true">{status}</p>
     {manual ? <label className={styles.manual}>Link público

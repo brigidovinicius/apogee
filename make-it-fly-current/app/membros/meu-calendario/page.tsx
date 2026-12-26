@@ -31,23 +31,38 @@ export default async function MyCalendarPage({searchParams}:{searchParams:Promis
   const presets=await listSavedCalendarFilters(member.id);
   const catalogue=query.catalogo==="1";
   const saved=await savedOpportunities(member.id);
-  const live=await listRadarOpportunities(true);
+  const live=await listRadarOpportunities(true).catch(() => null);
   const active=saved.filter(s=>!s.removedAt);
-  const source=catalogue?live:live.filter(i=>active.some(s=>s.id===i.id));
+  const source = (live ?? []).filter(item => catalogue || active.some(entry => entry.id === item.id));
   const items=filterCalendarItems(source,filters);
   const saveState=await calendarSaveState(items.map(item=>item.id),returnTo);
   return <MemberWorkspace member={member} current="calendario"><div className={styles.page}><div className={styles.main}>
     <MemberPageHero area="calendario" title="Meu calendário" summary="Acompanhe as datas e os prazos que você salvou no Radar."><Link href="/calendarios" data-ap-button="secondary">Explorar calendários</Link></MemberPageHero>
-    <GoogleCalendar status={googleStatus} result={typeof query.google==="string"?query.google:undefined} returnTo={returnTo}/>
-    <nav aria-label="Origem do calendário"><Link data-ap-button="secondary" className={styles.action} href="/membros/meu-calendario">Minhas oportunidades salvas</Link><Link data-ap-button="secondary" className={styles.action} href="/membros/meu-calendario?catalogo=1">Explorar catálogo com filtros</Link></nav>
-    {collectionsEnabled()&&<p><Link className={styles.action} data-ap-button="secondary" href="/membros/colecoes">Minhas coleções</Link></p>}
-    <h2>Minhas combinações de filtros</h2>
+    <details className={styles.integration} open={Boolean(query.google || query.integracao === "google" || googleStatus.error)}>
+      <summary data-ap-button="secondary">Google Agenda</summary>
+      <GoogleCalendar status={googleStatus} result={typeof query.google==="string"?query.google:undefined} returnTo={returnTo}/>
+    </details>
+    <nav className={styles.origins} aria-label="Origem do calendário">
+      <Link aria-current={!catalogue ? "page" : undefined} data-ap-button={!catalogue ? "primary" : "secondary"} className={styles.action} href="/membros/meu-calendario">Minhas oportunidades salvas</Link>
+      <Link aria-current={catalogue ? "page" : undefined} data-ap-button={catalogue ? "primary" : "secondary"} className={styles.action} href="/membros/meu-calendario?catalogo=1">Explorar catálogo com filtros</Link>
+      {collectionsEnabled()&&<Link className={styles.action} data-ap-button="secondary" href="/membros/colecoes">Minhas coleções</Link>}
+    </nav>
+    {!live ? <section className={styles.empty}>
+      <h2 role="alert">Não foi possível atualizar as datas</h2>
+      <p>Suas oportunidades continuam salvas. Tente carregar as próximas etapas novamente.</p>
+      <a href={returnTo} data-ap-button="primary">Tentar novamente</a>
+    </section> : <>
+    <details className={styles.tools} open={Boolean(catalogue || query.filtro || calendarFilterQuery(paramsQuery))}>
+      <summary data-ap-button="secondary">Filtros e combinações salvas ({presets.length})</summary>
+      <h2>Minhas combinações de filtros</h2>
     {presets.length?<ul className={styles.savedFilters}>{presets.map(p=><li key={p.id}><Link href={'/membros/meu-calendario?catalogo=1&'+p.query}>{p.name}</Link><form action={deleteCalendarFilter}><input type="hidden" name="id" value={p.id}/><button data-ap-button="secondary" type="submit" aria-label={'Remover filtro '+p.name}>Remover</button></form></li>)}</ul>:<p>Nenhuma combinação salva.</p>}
     {query.filtro&&<p role="status">{query.filtro==='salvo'?'Combinação salva.':'Não foi possível salvar. Use um nome de até 80 caracteres e mantenha até 20 combinações.'}</p>}
     <CalendarFilters filters={filters} items={source} path="/membros/meu-calendario" hidden={catalogue?{catalogo:'1'}:{}}/>
     <form action={saveCalendarFilter} className={styles.filters}><input type="hidden" name="filters" value={calendarFilterQuery(paramsQuery)}/><label>Nome da combinação<input name="name" maxLength={80} required placeholder="Ex.: Astronomia online"/></label><button data-ap-button="secondary" type="submit">Salvar combinação</button></form>
+    </details>
     <CalendarSaveProvider key={JSON.stringify([returnTo,saveState])} state={saveState} returnTo={returnTo}><CalendarView items={items} filters={filters} query={paramsQuery.toString()}/></CalendarSaveProvider>
     {catalogue&&<p>Salve diretamente nas etapas da agenda. Se o Google Agenda estiver conectado, as oportunidades salvas serão sincronizadas.</p>}
-    <h2>Oportunidades salvas</h2>{active.length ? <ul>{active.map(s=><li key={s.id}>{s.snapshot.title}{!live.some(i=>i.id===s.id)?" · Sem próximas etapas disponíveis":""}<form action={toggleSaved.bind(null,s.id,true)}><button data-ap-button="secondary" className={styles.action}>Remover</button></form></li>)}</ul>:<p>Explore o catálogo e use Salvar na minha agenda.</p>}
+    </>}
+    <h2>Oportunidades salvas</h2>{active.length ? <ul>{active.map(s=><li key={s.id}>{s.snapshot.title}{live && !live.some(i=>i.id===s.id)?" · Sem próximas etapas disponíveis":""}<form action={toggleSaved.bind(null,s.id,true)}><button data-ap-button="secondary" className={styles.action}>Remover</button></form></li>)}</ul>:<p>Explore o catálogo e use Salvar na minha agenda.</p>}
   </div></div></MemberWorkspace>;
 }
