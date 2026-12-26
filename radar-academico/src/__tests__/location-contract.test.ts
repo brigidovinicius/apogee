@@ -1,5 +1,9 @@
 import { readFile } from "node:fs/promises";
-import { describe, expect, it } from "vitest";
+import { load } from "cheerio";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { cityFilter, LocationFilters } from "@/app/admin/ingestoes/location-filters";
 import {
   BRAZILIAN_STATE_CODES,
   normalizeBrazilianLocation,
@@ -7,6 +11,12 @@ import {
 import { normalizeOpportunity } from "@/lib/ingestion/normalize-opportunity";
 import { sourceCoverage, sourceEvidenceUrl, sourceLocation } from "@/lib/ingestion/source-settings";
 import type { OfficialSource } from "@/lib/ingestion/types";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn() }),
+  usePathname: () => "/admin/ingestoes",
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const source: OfficialSource = {
   id: "structured-source", name: "Fonte", institutionName: "Instituição",
@@ -83,7 +93,33 @@ describe("contrato canônico de localização", () => {
     expect(sourceCoverage(form).location).toEqual({ stateCode: "DF", cityName: "Brasília" });
   });
 
-  it("mantém o monitor sanitizado, dependente e sem consulta por texto livre", async () => {
+  it("só oferece cidades da UF aplicada e descarta seleções que não existem mais", () => {
+    const cities = ["Florianópolis"];
+    expect(cityFilter("SC", "SC", cities, "Florianópolis")).toEqual({ options: cities, value: "Florianópolis" });
+    expect(cityFilter("SC", "SP", cities, "Florianópolis")).toEqual({ options: [], value: "" });
+    expect(cityFilter("SC", "", cities, "Florianópolis")).toEqual({ options: [], value: "" });
+    expect(cityFilter("SC", "SC", cities, "Joinville")).toEqual({ options: cities, value: "" });
+  });
+
+  it("habilita o seletor de cidade somente quando há opções para a UF aplicada", () => {
+    function select(stateCode: "SC" | null, cities: string[]) {
+      const html = renderToStaticMarkup(createElement(LocationFilters, {
+        states: ["SC", "SP"], stateCode, cities, cityName: "Florianópolis",
+      }));
+      return load(html)("select#monitor-city");
+    }
+    for (const field of [select(null, ["Florianópolis"]), select("SC", [])]) {
+      expect(field.is(":disabled")).toBe(true);
+      expect(field.find("option")).toHaveLength(1);
+      expect(field.val()).toBe("");
+    }
+    const field = select("SC", ["Florianópolis"]);
+    expect(field.is(":enabled")).toBe(true);
+    expect(field.val()).toBe("Florianópolis");
+    expect(select("SC", ["Joinville"]).val()).toBe("");
+  });
+
+  it("mantém o monitor sanitizado e sem consulta por texto livre", async () => {
     const [page, filters, readModels] = await Promise.all([
       readFile(new URL("../app/admin/ingestoes/page.tsx", import.meta.url), "utf8"),
       readFile(new URL("../app/admin/ingestoes/location-filters.tsx", import.meta.url), "utf8"),
@@ -92,7 +128,6 @@ describe("contrato canônico de localização", () => {
     expect(page).toContain("Cobertura de localização");
     expect(page).toContain("Rejeitados na ingestão");
     expect(filters).toContain("params.delete(\"cidade\")");
-    expect(filters).toContain("disabled={!stateCode || cities.length === 0}");
     expect(readModels).toContain("state_code=$");
     expect(readModels).not.toMatch(/title\s+(?:ilike|like)/i);
   });

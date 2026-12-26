@@ -11,12 +11,19 @@ type LocationFiltersProps = {
   cityName: string | null;
 };
 
+// The list belongs to the applied UF until the next navigation completes.
+export function cityFilter(stateCode: BrazilianStateCode | null, state: string, cities: string[], city: string) {
+  const options = stateCode && state === stateCode ? cities : [];
+  return { options, value: options.includes(city) ? city : "" };
+}
+
 export function LocationFilters({ states, cities, stateCode, cityName }: LocationFiltersProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [state, setState] = useState<string>(stateCode ?? "");
   const [city, setCity] = useState(cityName ?? "");
+  const cityField = cityFilter(stateCode, state, cities, city);
 
   const replace = (nextState: string | null, nextCity: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -31,7 +38,7 @@ export function LocationFilters({ states, cities, stateCode, cityName }: Locatio
   return (
     <form onSubmit={event => {
       event.preventDefault();
-      replace(state || null, state === stateCode ? city || null : null);
+      replace(state || null, cityField.value || null);
     }} className="mt-5 grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
       <label className="grid gap-2 text-sm font-semibold text-slate-700" htmlFor="monitor-state">
         Estado/UF
@@ -51,12 +58,12 @@ export function LocationFilters({ states, cities, stateCode, cityName }: Locatio
         <select
           id="monitor-city"
           className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-normal disabled:cursor-not-allowed disabled:bg-slate-100"
-          value={city && cities.includes(city) ? city : ""}
-          disabled={!stateCode || state !== stateCode || cities.length === 0}
+          value={cityField.value}
+          disabled={cityField.options.length === 0}
           onChange={event => setCity(event.target.value)}
         >
           <option value="">Todas as cidades</option>
-          {cities.map((city) => <option key={`${stateCode}-${city}`} value={city}>{city}</option>)}
+          {cityField.options.map((city) => <option key={`${stateCode}-${city}`} value={city}>{city}</option>)}
         </select>
       </label>
       <div className="flex flex-wrap gap-2">

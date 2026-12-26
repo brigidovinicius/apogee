@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { CNPQ_AUDITED_CALLS, cnpqCallUrl, cnpqDocumentUrl, normalizeCnpqAuditedCall } from "@/lib/ingestion/normalize-cnpq-audited-calls";
 import { programmeCataloguePageCount, programmeSupplementUrl } from "@/lib/ingestion/programme-catalogue";
 import { publicationIssue } from "@/lib/ingestion/publication";
@@ -55,6 +55,27 @@ it.each(CNPQ_AUDITED_CALLS)("withdraws expiry and explicit closure using Brasíl
   const next=new Date(item.deadlineAt+"T00:00:00-03:00");next.setUTCDate(next.getUTCDate()+1);
   expect(normalizeCnpqAuditedCall(f.html,f.document,f.source,next)[0].opportunityStatus).toBe("closed");
   expect(normalizeCnpqAuditedCall(f.html.replace("</div>","<p>Inscrições encerradas.</p></div>"),f.document,f.source,now)[0].opportunityStatus).toBe("closed");
+});
+
+it("uses the evaluation instant even when the server clock is past the MAI/DAI deadline", () => {
+  const f = fixture(CNPQ_AUDITED_CALLS[0]);
+  const statusAt = (instant: string) =>
+    normalizeCnpqAuditedCall(f.html, f.document, f.source, new Date(instant))[0].opportunityStatus;
+  vi.useFakeTimers({ toFake: ["Date"] });
+  try {
+    vi.setSystemTime(new Date("2030-01-01T00:00:00Z"));
+    expect(statusAt("2026-08-19T02:59:59.999Z")).toBe("upcoming");
+    expect(statusAt("2026-08-19T03:00:00Z")).toBe("open");
+    expect(statusAt("2026-12-12T02:59:59.999Z")).toBe("open");
+    expect(statusAt("2026-12-12T03:00:00Z")).toBe("closed");
+    expect(normalizeCnpqAuditedCall(f.html, f.document, f.source)[0].opportunityStatus).toBe("closed");
+    for (const [notice, status] of [["Chamada suspensa", "suspended"], ["Chamada cancelada", "cancelled"]]) {
+      const html = f.html.replace("</div>", "<p>" + notice + "</p></div>");
+      expect(normalizeCnpqAuditedCall(html, f.document, f.source, now)[0].opportunityStatus).toBe(status);
+    }
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("does not treat institutional MAI/DAI as a direct student application", () => {

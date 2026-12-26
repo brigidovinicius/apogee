@@ -60,7 +60,7 @@ export function normalizeCnpqOfficialNotice(
   const [day, month, year] = page.end.split("/");
   const iso = `${year}-${month}-${day}`;
   const midnight = new Date(`${iso}T00:00:00Z`);
-  const status = confirmedTerminalStatus(page.text, page.title) ?? detectOpportunityStatus(page.window, now);
+  const status = confirmedTerminalStatus(page.text, page.title, now) ?? detectOpportunityStatus(page.window, now);
   if (!Number.isFinite(midnight.getTime()) || midnight.toISOString().slice(0, 10) !== iso || status === "unknown") return null;
   const deadlineAt = `${iso}T${time[1].padStart(2, "0")}:${time[2]}:00-03:00`;
   return {

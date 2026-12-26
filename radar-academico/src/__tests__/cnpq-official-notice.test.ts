@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { cnpqNoticePage, normalizeCnpqOfficialNotice } from "@/lib/ingestion/cnpq-official-notice";
 import { publicationIssue } from "@/lib/ingestion/publication";
 import type { OfficialSource } from "@/lib/ingestion/types";
@@ -37,6 +37,18 @@ describe("edital oficial do CNPq", () => {
     });
     expect(publicationIssue(result, source, now)).toBeNull();
     expect(publicationIssue(result, source, new Date("2027-02-01T21:30:01Z"))).toBe("invalid_deadline");
+  });
+
+  it("replays an open registration window independently of the server date", () => {
+    const page = cnpqNoticePage(html, url, source)!;
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2030-01-01T00:00:00Z"));
+      expect(normalizeCnpqOfficialNotice(page, pdfText, url, source, now)?.opportunityStatus).toBe("open");
+      expect(normalizeCnpqOfficialNotice(page, pdfText, url, source)?.opportunityStatus).toBe("closed");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("rejects a different call, conflicting calendar, missing route or unofficial document", () => {
