@@ -57,8 +57,10 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
   const [camera, setCamera] = useState<"off" | "opening" | "preview">("off");
   const [cameraReady, setCameraReady] = useState(false);
   const [consent, setConsent] = useState(false);
-  const [progress, setProgress] = useState("");
-  const busy = Boolean(progress);
+  const [progress, setProgress] = useState<"search" | "validate" | "consent" | null>(null);
+  const busy = progress !== null;
+  const searching = showAlbum && progress === "search";
+  const feedback = useRef<HTMLParagraphElement>(null);
   const [loadingSaved, setLoadingSaved] = useState(showAlbum);
   const [error, setError] = useState("");
   const [results, setResults] = useState<AlbumPhoto[]>([]);
@@ -74,9 +76,17 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
   const photos = mode === "browse" ? album : mode === "saved" ? saved : results;
   const selectedSaved = !!selected && saved.some(photo => photo.id === selected.id);
   const pending = busy || loadingOptIn || loadingSaved;
-  const canCapture = optIn?.granted && (optIn.indexed || eventSlug === WORKSHOP.slug);
-  const selfieAction = optIn?.indexed ? "Buscar com meu rosto" : "Validar selfie";
-  const captureAction = optIn?.indexed ? "Tirar selfie e buscar" : "Tirar selfie";
+  const canCapture = optIn && (optIn.granted ? optIn.indexed || eventSlug === WORKSHOP.slug : showAlbum);
+  const unavailable = showAlbum && expanded && optIn?.granted && !optIn.indexed;
+  const selfieAction = showAlbum ? "Abrir câmera" : optIn?.indexed ? "Buscar com meu rosto" : "Validar selfie";
+  const captureAction = showAlbum || optIn?.indexed ? "Tirar selfie e buscar" : "Tirar selfie";
+
+  useEffect(() => {
+    // Ao fechar a câmera no celular, o aviso pode ficar acima da área visível.
+    if (showAlbum && (searching || error || mode === "results" || unavailable)) {
+      feedback.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }, [showAlbum, searching, error, mode, unavailable]);
 
   useEffect(() => {
     if (!showAlbum) return;
@@ -152,6 +162,9 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       preview.srcObject = next;
       setCamera("preview");
       await preview.play();
+      if (request === cameraRequest.current && preview.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        setCameraReady(true);
+      }
     } catch (error) {
       if (request !== cameraRequest.current) return;
       closeCamera();
@@ -196,17 +209,30 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     setExpanded(false);
   }
 
+  function requestOptIn(grant: boolean) {
+    return fetch(consentUrl, {
+      method: grant ? "POST" : "DELETE",
+      headers: grant ? { "X-Apogee-Consent": PHOTO_OPT_IN } : undefined,
+      cache: "no-store",
+    });
+  }
+
   async function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canCapture || pending || camera === "opening") return;
+    if (!optIn || !canCapture || pending || camera === "opening") return;
     if (camera === "off") {
       await openCamera();
       return;
     }
     const preview = video.current;
-    if (!cameraReady || !preview?.videoWidth || !preview.videoHeight) return;
+    if (!cameraReady || !preview?.videoWidth || !preview.videoHeight) {
+      closeCamera();
+      setError("Não foi possível tirar a selfie. Abra a câmera e tente novamente.");
+      return;
+    }
 
-    setProgress(optIn.indexed ? "Buscando suas fotos… A busca pode levar até 3 minutos." : "Validando a selfie…");
+    setProgress(showAlbum || optIn.indexed ? "search" : "validate");
+    setWithdrawn(false);
     setError("");
     setMode(initialMode);
     setResults([]);
@@ -226,9 +252,12 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       if (!upload) throw new Error();
 
       let validateOnly = !optIn.indexed;
-      // O aceite ou a autorização do álbum pode expirar enquanto a câmera está aberta.
       if (showAlbum || validateOnly) {
-        const availability = await fetch(consentUrl, { cache: "no-store" });
+        // Só o toque em “Tirar selfie e buscar” autoriza a primeira busca.
+        // Se o aceite já existia, confira se continua válido sem renová-lo.
+        const availability = showAlbum && !optIn.granted
+          ? await requestOptIn(true)
+          : await fetch(consentUrl, { cache: "no-store" });
         if (!availability.ok) throw new Error();
         const state: PhotoOptIn = await availability.json();
         setOptIn(state);
@@ -267,7 +296,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       closeCamera();
       setError(failure);
     } finally {
-      setProgress("");
+      setProgress(null);
     }
   }
 
@@ -289,14 +318,10 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
   async function changeOptIn(grant: boolean) {
     if (pending || (grant && !consent)) return;
     closeCamera();
-    setProgress("Atualizando sua autorização…");
+    setProgress("consent");
     setError("");
     try {
-      const response = await fetch(consentUrl, {
-        method: grant ? "POST" : "DELETE",
-        headers: grant ? { "X-Apogee-Consent": PHOTO_OPT_IN } : undefined,
-        cache: "no-store",
-      });
+      const response = await requestOptIn(grant);
       const next = await response.json();
       if (!response.ok || next.granted !== grant) {
         setError(errors[next.error] ?? "Não foi possível atualizar sua autorização. Tente novamente.");
@@ -309,7 +334,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     } catch {
       setError("Não foi possível atualizar sua autorização. Tente novamente.");
     } finally {
-      setProgress("");
+      setProgress(null);
     }
   }
 
@@ -360,36 +385,40 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     {selfieEnabled && <div id="busca-facial-evento" className={styles.searchPanel} hidden={!expanded}>
       {loadingOptIn && <p role="status">Carregando a busca…</p>}
       {withdrawn && <p role="status">Autorização retirada. Suas fotos salvas continuam disponíveis.</p>}
-      {optIn && !optIn.granted && <form className={styles.form} aria-busy={busy}
+      {!showAlbum && optIn && !optIn.granted && <form className={styles.form} aria-busy={busy}
         onSubmit={event => { event.preventDefault(); void changeOptIn(true); }}>
         <label className={styles.consent}><input type="checkbox" name="autorizarBusca" checked={consent} disabled={busy}
           onChange={event => setConsent(event.target.checked)} aria-describedby="busca-facial-privacidade" required />
-          <span>{showAlbum
-            ? "Autorizo o reconhecimento facial por 30 dias para encontrar minhas fotos do Out of Office."
-            : "Autorizo o uso da minha imagem para buscar minhas fotos deste evento."}</span></label>
-        <p id="busca-facial-privacidade">{showAlbum
-          ? "A busca é opcional e usa apenas fotos autorizadas. A Apogee descarta a selfie após a busca e salva os resultados na sua conta. Você pode retirar a autorização aqui."
-          : "A busca usa seu rosto. A selfie é descartada após a consulta e as fotos encontradas ficam salvas na sua conta."}</p>
-        <button type="submit" data-ap-button="secondary" disabled={busy || !consent}>{showAlbum ? "Autorizar busca" : "Continuar"}</button>
+          <span>Autorizo o uso da minha imagem para buscar minhas fotos deste evento.</span></label>
+        <p id="busca-facial-privacidade">A busca usa seu rosto. A selfie é descartada após a consulta e as fotos encontradas ficam salvas na sua conta.</p>
+        <button type="submit" data-ap-button="secondary" disabled={busy || !consent}>Continuar</button>
       </form>}
-      {canCapture && <form className={styles.form} onSubmit={search} aria-busy={busy}>
+      {showAlbum && <div role="status" aria-live="polite" aria-atomic="true">
+        {searching && <p className={styles.searchStatus} ref={feedback}>Estamos buscando suas fotos, aguarde.</p>}
+      </div>}
+      {!searching && optIn && canCapture && <form className={styles.form} onSubmit={search} aria-busy={busy}>
         {camera === "preview" && <p>Apareça sozinho na selfie.</p>}
         <video ref={video} className={styles.cameraPreview} hidden={camera === "off"} autoPlay muted playsInline
           aria-label="Prévia da câmera" onCanPlay={() => { if (stream.current) setCameraReady(true); }} />
         {camera === "opening" && <p role="status">Aguardando acesso à câmera…</p>}
+        {showAlbum && camera === "preview" && <p id="busca-facial-privacidade">
+          {!optIn.granted && "Ao tocar em “Tirar selfie e buscar”, você autoriza o reconhecimento facial neste álbum por 30 dias. "}
+          A selfie é descartada após a busca e as fotos encontradas ficam salvas na sua conta.
+        </p>}
         <div className={styles.actions}>
-          <button type="submit" data-ap-button="secondary" disabled={busy || camera === "opening" || (camera === "preview" && !cameraReady)}>
+          <button type="submit" data-ap-button="secondary" aria-describedby={showAlbum && camera === "preview" ? "busca-facial-privacidade" : undefined}
+            disabled={busy || camera === "opening" || (camera === "preview" && !cameraReady)}>
             {camera === "preview" ? captureAction : selfieAction}
           </button>
           {camera !== "off" && <button type="button" data-ap-button="secondary" onClick={closeCamera}>Cancelar câmera</button>}
         </div>
-        {!optIn.indexed && <p role="status">
+        {!showAlbum && !optIn.indexed && <p role="status">
           {selfieValidated ? "Selfie validada. " : "A validação só confere a selfie. "}
           A busca ainda não está disponível para esta conta neste álbum.
         </p>}
       </form>}
-      {showAlbum && optIn?.granted && <div className={styles.form}>
-        {!optIn.indexed && <p role="status">A busca ainda não está disponível. Você pode continuar em Todas as fotos.</p>}
+      {showAlbum && !searching && optIn?.granted && <div className={styles.form}>
+        {unavailable && <p role="status" ref={!error ? feedback : undefined}>A busca ainda não está disponível. Você pode continuar em Todas as fotos.</p>}
         <p>Retirar a autorização interrompe novas buscas e mantém as fotos já salvas na sua conta.</p>
         <button type="button" data-ap-button="secondary" disabled={pending} aria-busy={pending} onClick={() => void changeOptIn(false)}>
           Retirar autorização
@@ -397,10 +426,12 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       </div>}
     </div>}
     {loadingSaved && <p role="status">Carregando suas fotos salvas…</p>}
-    {busy && <p role="status">{progress}</p>}
-    {error && <p role="alert">{error}</p>}
-    {mode !== "start" && <div className={styles.gallery}>
-      <p role="status">{photos.length
+    {progress === "consent" && <p role="status">Atualizando sua autorização…</p>}
+    {progress === "validate" && <p role="status">Validando a selfie…</p>}
+    {progress === "search" && !showAlbum && <p role="status">Buscando suas fotos… A busca pode levar até 3 minutos.</p>}
+    {error && <p role="alert" ref={feedback}>{error}</p>}
+    {!searching && mode !== "start" && <div className={styles.gallery}>
+      <p role="status" ref={mode === "results" && !expanded && !error ? feedback : undefined}>{photos.length
         ? mode === "browse"
           ? `${photos.length} ${photos.length === 1 ? "foto disponível" : "fotos disponíveis"}`
           : mode === "results"

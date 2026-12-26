@@ -76,6 +76,11 @@
   border-block-start: 1px solid var(--ap-line);
   padding-block-start: 1rem;
 }
+.panel .searchStatus {
+  margin-block: 1rem;
+  color: var(--ap-text);
+  font-weight: 570;
+}
 .cameraPreview {
   width: min(100%, 24rem);
   max-height: 45vh;
