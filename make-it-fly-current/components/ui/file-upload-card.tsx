@@ -100,14 +100,14 @@ export function FileUploadCard({ files, onFilesChange, onFileRemove }: FileUploa
           onDrop={handleDrop}
         >
           <button
-            className={styles.dropzoneButton}
+            data-ap-control="dropzone" className={styles.dropzoneButton}
             type="button"
             onClick={() => fileInputRef.current?.click()}
           >
             <UploadCloud className={styles.dropIcon} aria-hidden strokeWidth={1.25} />
             <strong>Escolha arquivos ou arraste e solte aqui.</strong>
             <span className={styles.formatHint}>JPEG, PNG, WebP, HEIC, AVIF ou GIF, com até 20 MB por foto.</span>
-            <span className={styles.browseButton}>Procurar arquivos</span>
+            <span className={styles.browseButton} data-ap-button="primary">Procurar arquivos</span>
           </button>
         </div>
       </div>

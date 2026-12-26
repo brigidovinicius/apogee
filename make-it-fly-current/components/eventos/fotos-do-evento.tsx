@@ -325,15 +325,15 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     <h2 id="fotos-evento" data-ap-title="">Fotos do evento</h2>
     {expires && <p>O álbum fica disponível até {expires}.</p>}
     <div className={styles.actions}>
-      {selfieEnabled && <button type="button" data-ap-button="primary" disabled={pending} aria-expanded={expanded}
+      {selfieEnabled && <button type="button" data-ap-button="primary" disabled={pending} aria-busy={pending} aria-expanded={expanded}
         aria-controls="busca-facial-workshop" onClick={toggleSearch}>Encontrar minhas fotos</button>}
       {browse && <button type="button" data-ap-button={showAlbum && mode === "browse" ? "primary" : "secondary"}
-        aria-pressed={mode === "browse"} disabled={pending} onClick={() => void openGallery("browse")}>
+        aria-pressed={mode === "browse"} disabled={pending} aria-busy={pending} onClick={() => void openGallery("browse")}>
         {showAlbum ? "Todas as fotos" : "Ver álbum completo"}
       </button>}
       <button type="button" data-ap-button={showAlbum && mode === "saved" ? "primary" : "secondary"}
-        aria-pressed={mode === "saved"} disabled={pending} onClick={() => void openGallery("saved")}>Minhas fotos salvas</button>
-      {mode === "results" && <button type="button" data-ap-button="secondary" disabled={pending} onClick={clear}>Fechar resultados</button>}
+        aria-pressed={mode === "saved"} disabled={pending} aria-busy={pending} onClick={() => void openGallery("saved")}>Minhas fotos salvas</button>
+      {mode === "results" && <button type="button" data-ap-button="secondary" disabled={pending} aria-busy={pending} onClick={clear}>Fechar resultados</button>}
     </div>
     {selfieEnabled && <div id="busca-facial-workshop" className={styles.searchPanel} hidden={!expanded}>
       {loadingOptIn && <p role="status">Carregando a busca…</p>}
@@ -373,7 +373,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
             : "Não encontramos fotos com essa selfie. Tente tirar outra foto."}</p>
       {photos.length > 0 && <ul className={styles.grid} data-portraits={showAlbum || undefined} aria-label="Fotos do evento">
         {photos.slice(0, visible).map((photo, index) => <li key={photo.id}>
-          <button type="button" className={styles.thumbnail} onClick={() => openPhoto(photo)} aria-label={`Visualizar foto ${index + 1}`}>
+          <button type="button" data-ap-control="thumbnail" className={styles.thumbnail} onClick={() => openPhoto(photo)} aria-label={`Visualizar foto ${index + 1}`}>
             {/* Images go through the signed member route without Next image caching. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.thumbnail} alt="" loading="lazy" />
@@ -394,7 +394,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
             disabled={saving || loadingSaved} onClick={() => void changeSavedPhoto(selected)}>
             {saving ? "Atualizando…" : selectedSaved ? "Remover dos salvos" : "Salvar foto"}
           </button>}
-          <button type="button" data-ap-button="secondary" onClick={() => dialog.current?.close()} disabled={saving}>Fechar</button>
+          <button type="button" data-ap-button="secondary" onClick={() => dialog.current?.close()} disabled={saving} aria-busy={saving}>Fechar</button>
         </div>
         {saveError && <p role="alert">{saveError}</p>}
       </>}

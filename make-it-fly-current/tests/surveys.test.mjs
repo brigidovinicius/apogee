@@ -62,7 +62,7 @@ test("the signed-in route shows the full notice before starting and preserves th
   assert.match(markup, /Sim, autorizo/);
   assert.match(markup, /Não autorizo/);
   assert.match(markup, /<dialog[^>]*aria-labelledby="consent-title"[^>]*aria-describedby="consent-summary"/);
-  assert.match(markup, /<details><summary>Como usamos seus dados/);
+  assert.match(markup, /<details><summary data-ap-disclosure="">Como usamos seus dados/);
   assert.match(markup, /<form[^>]*inert=""[^>]*><fieldset[^>]*disabled=""/);
   assert.match(markup, /name="question-q0"/);
   assert.doesNotMatch(markup, /Enviar respostas|name="question-q3"/);

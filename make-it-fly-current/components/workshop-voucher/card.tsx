@@ -30,7 +30,7 @@ export function WorkshopVoucherCard() {
 
         <div className={styles.offerFooter}>
           <div><span className={styles.validity}>Reserva por ordem de check-in</span></div>
-          <Link href={VOUCHER_PATH} prefetch={false} className={styles.offerLink}>Acessar meu voucher</Link>
+          <Link href={VOUCHER_PATH} prefetch={false} data-ap-button="secondary" className={styles.offerLink}>Acessar meu voucher</Link>
         </div>
       </article>
     </details>

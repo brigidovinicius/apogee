@@ -24,7 +24,7 @@ function page(title: string, message: string, confirm = false, status = 200) {
     <h1>${title}</h1>
     <p>${message}</p>
     ${confirm
-      ? '<form method="post"><button data-ap-button="primary" name="List-Unsubscribe" value="One-Click">Cancelar e-mails de recomendações</button></form>'
+      ? '<form method="post"><button type="submit" data-ap-button="primary" name="List-Unsubscribe" value="One-Click">Cancelar e-mails de recomendações</button></form>'
       : `<a data-ap-button="secondary" href="${NOTIFICATION_SETTINGS}">Gerenciar preferências</a>`}
   </main>
 </body>

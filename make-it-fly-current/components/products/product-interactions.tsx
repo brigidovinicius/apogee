@@ -37,7 +37,7 @@ export function ProductSample({ sample, name }: { sample: NonNullable<Product["s
   const last = index === sample.steps.length - 1;
 
   return <>
-    <button type="button" className={styles.preview} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+    <button type="button" className={styles.preview} data-ap-button="secondary" data-ap-size="large" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
       <span><Play size={15} fill="currentColor" aria-hidden="true" /></span> Ver prévia
     </button>
     <dialog className={styles.dialog} ref={dialog} aria-labelledby="sample-title" onClose={() => setIndex(0)}

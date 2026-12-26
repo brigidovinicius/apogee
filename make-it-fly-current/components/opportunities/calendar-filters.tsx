@@ -1,3 +1,4 @@
+import { actionLabels } from "@/lib/action-labels";
 import Link from 'next/link';
 import { OpportunitySearchSuggestions } from './search-suggestions';
 import { AREAS, EDUCATION_LEVELS, OPPORTUNITY_CATEGORIES, OPPORTUNITY_KINDS, dateInBrazil, type StudentOpportunity } from '@/lib/opportunities/types';
@@ -45,7 +46,7 @@ export function CalendarFilters({filters,items,path,hidden={}}:{filters:FilterVa
         {!hidden.calendario&&<label>Calendário<select name="calendario" defaultValue={filters.calendar??''}><option value="">Todos</option>{CALENDARS.map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></label>}
         {fields.map(f=><label key={f.name}>{f.label}<select name={f.name} defaultValue={f.value??''}><option value="">Todas as opções</option>{f.options.map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>)}
       </div></details>
-      <div className={styles.filterActions}><button data-ap-button="primary" type="submit">Aplicar filtros</button><Link data-ap-button="secondary" data-behavior-filter="cleared" href={path+(new URLSearchParams(hidden).size?'?'+new URLSearchParams(hidden):'')}>Limpar filtros</Link></div>
+      <div className={styles.filterActions}><button data-ap-button="primary" type="submit">Aplicar filtros</button><Link data-ap-button="secondary" data-behavior-filter="cleared" href={path+(new URLSearchParams(hidden).size?'?'+new URLSearchParams(hidden):'')}>{actionLabels.clearFilters}</Link></div>
     </form>
     {!!chips.length&&<ul className={styles.filterChips} aria-label="Filtros aplicados">{chips.map(chip=>{
       const params=new URLSearchParams(current);params.delete(chip.name);if(chip.name==='uf')params.delete('cidade');

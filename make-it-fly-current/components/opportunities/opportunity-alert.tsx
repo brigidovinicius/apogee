@@ -5,7 +5,7 @@ import styles from "./opportunities.module.css";
 export function OpportunityAlert({id,title,available}:{id:string;title:string;available:boolean}) {
   const [message,setMessage]=useState(""); const [busy,setBusy]=useState(false);
   if (!available) return <p className={styles.alertHint}>Avisos por e-mail em preparação.</p>;
-  return <details className={styles.alertForm}><summary>Avisar-me sobre mudanças</summary>
+  return <details className={styles.alertForm}><summary data-ap-disclosure="">Avisar-me sobre mudanças</summary>
     <p>Receba novidades desta oportunidade, como prazo definido, mudança nas inscrições ou cancelamento.</p>
     <form data-behavior-action="alert_request" onSubmit={async(event)=>{ event.preventDefault();const form=event.currentTarget;const data=new FormData(form);setBusy(true);setMessage("");
       try { const response=await fetch("/api/radar/alerts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"subscribe",opportunityId:id.replace(/^radar-/,""),email:data.get("email"),consent:data.get("consent")==="on"})});

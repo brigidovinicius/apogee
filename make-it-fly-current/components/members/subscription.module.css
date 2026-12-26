@@ -21,13 +21,11 @@
 .annualTerms { padding-bottom: 1.25rem; border-bottom: 1px solid #b2c5d7; font-size: .8125rem; line-height: 1.6; }
 .annualActivation { margin: 1.25rem 0 .75rem; font-size: .875rem; font-weight: 600; line-height: 1.55; }
 .annualCheckoutNote { font-size: .8125rem; line-height: 1.65; color: #334c63; }
-.annualCard .annualCta { display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 3.25rem; margin-top: 1.25rem; padding: .85rem 1rem; border: 1px solid #07182d; border-radius: 0; background: #07182d; color: #fff; font: inherit; font-size: .9rem; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; }
-.annualCard .annualCta:hover { background: #1a3956; }
-.annualCard .annualCta:focus-visible, .annualSecondary:focus-visible { outline: 3px solid #325b84; outline-offset: 3px; }
+.annualCard .annualCta { width: 100%; margin-top: 1.25rem; }
 .annualTrust { display: flex; justify-content: center; align-items: center; gap: .4rem; margin: .85rem 0 0; color: #334c63; font-size: .75rem; }
 .annualConfirmation { margin-top: 1.25rem; line-height: 1.65; font-size: .875rem; }
 .annualConfirmation p { margin-bottom: 0; }
-.annualSecondary { margin-top: 1rem; min-height: 44px; padding: .6rem .85rem; border: 1px solid #334c63; background: transparent; color: #07182d; font: inherit; cursor: pointer; }
+.annualSecondary { margin-top: 1rem; }
 .annualStatus { padding: 1rem 1.25rem; border: 1px solid #526e89; background: #10263e; margin-bottom: 1.5rem; line-height: 1.6; }
 .annualManage { margin-top: 2rem; }
 .annualLinks { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: 2rem 0 1rem; font-size: .875rem; }
@@ -43,4 +41,3 @@
 .annualCard .annualPrice strong { font-variant-numeric: tabular-nums; letter-spacing: -.035em; white-space: normal; }
 .annualCard .annualConfirmation { font-size: 1rem; }
 .annualPage .annualStatus { border-radius: var(--ap-card-radius); overflow-wrap: anywhere; }
-.annualCard .annualSecondary { background: var(--ap-secondary-fill); color: var(--ap-secondary-ink); border-radius: var(--ap-control-radius); }

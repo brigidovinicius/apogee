@@ -10,6 +10,6 @@ export async function JourneyTracker() {
   const ctaEnabled = process.env.APOGEE_CTA_ENABLED === "true";
   const member = journeyEnabled() && getSessionCookie(await headers()) ? await getCurrentMember().catch(() => null) : null;
   const choice = member?.role === "member" ? await journeyPreference(member.id).catch(() => null) : null;
-  return <BehaviorTracker grokEnabled={process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true"}
-    ctaEnabled={ctaEnabled} manage={Boolean(choice?.eligible)} grant={choice?.eligible ? choice.grant_id : null} />;
+  return <div data-ap-interface="" data-ap-theme="sistema" style={{ display: "contents" }}><BehaviorTracker grokEnabled={process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true"}
+    ctaEnabled={ctaEnabled} manage={Boolean(choice?.eligible)} grant={choice?.eligible ? choice.grant_id : null} /></div>;
 }

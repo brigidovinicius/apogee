@@ -1,4 +1,5 @@
 "use client";
+import { actionLabels } from "@/lib/action-labels";
 import { OpportunitySearchSuggestions } from "./search-suggestions";
 import { trackBehavior } from "@/components/analytics/behavior-client";
 
@@ -523,7 +524,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
               focusPanel();
             }}
           >
-            Limpar filtros
+            {actionLabels.clearFilters}
           </button>
           <button type="button" data-ap-button="primary" onClick={showResults}
             aria-controls="opportunity-results" disabled={updating}>
@@ -537,9 +538,9 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
       {linkToCard && total > 0 && <div className={styles.presentation}>
         <h3>Oportunidades</h3>
         <div role="group" aria-label="Visualização dos resultados">
-          <button type="button" data-ap-button="secondary" aria-label="Exibir em grade" title="Exibir em grade"
+          <button type="button" data-ap-button="secondary" data-ap-icon-only="" aria-label="Exibir em grade" title="Exibir em grade"
             aria-pressed={!listView} onClick={() => setListView(false)}><LayoutGrid size={18} aria-hidden /></button>
-          <button type="button" data-ap-button="secondary" aria-label="Exibir em lista" title="Exibir em lista"
+          <button type="button" data-ap-button="secondary" data-ap-icon-only="" aria-label="Exibir em lista" title="Exibir em lista"
             aria-pressed={listView} onClick={() => setListView(true)}><List size={19} aria-hidden /></button>
         </div>
       </div>}
@@ -568,7 +569,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
           {filters.query ? <p><Link data-ap-button="secondary" href={`/calendarios/eventos?${new URLSearchParams({ busca: filters.query })}`}>Buscar próximas etapas no calendário de eventos</Link></p> : null}
           {activeFilterCount > 0 ? (
             <button type="button" data-ap-button="secondary" onClick={clearFilters}>
-              Limpar filtros
+              {actionLabels.clearFilters}
             </button>
           ) : null}
         </div>
@@ -680,7 +681,7 @@ function FilterSection({ label, icon: Icon, selections, children }: {
   const count = selections.filter(Boolean).length;
   return (
     <details className={styles.filterSection}>
-      <summary>
+      <summary data-ap-disclosure="">
         <Icon size={18} aria-hidden />
         <span>{label}</span>
         {count > 0 && <span className={styles.filterSelection}>{count} {count === 1 ? "ativo" : "ativos"}</span>}

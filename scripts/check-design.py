@@ -24,9 +24,15 @@ CONTRAST_PAIRS = [
 ] + [
     ("on-navy", "navy", 4.5),
     ("destructive", "surface", 4.5),
-    ("checkout-ink", "checkout-fill", 4.5),
-    ("checkout-ink", "checkout-hover", 4.5),
-    ("checkout-ink", "checkout-pressed", 4.5),
+    ("focus", "frost", 3.0),
+] + [
+    pair
+    for role in ("primary", "secondary", "destructive", "checkout")
+    for state in ("fill", "hover", "pressed")
+    for fill in ["destructive" if (role, state) == ("destructive", "fill") else f"{role}-{state}"]
+    for pair in [(role + "-ink", fill, 4.5)] + [
+        (fill, surface, 3.0) for surface in ("canvas", "section", "surface", "card-fill", "frost")
+    ]
 ]
 
 
@@ -57,9 +63,14 @@ def check_tokens(css, sidecar):
             raise ValueError(f"definição duplicada para --ap-{name}")
         values[name] = value.strip()
 
+    def resolve(name, path=()):
+        if name in path or name not in values:
+            raise ValueError(f"referência inválida de cor --ap-{name}")
+        return re.sub(r"var\(--ap-([\w-]+)\)", lambda m: resolve(m[1], (*path, name)), values[name])
+
     errors = []
     for fg, bg, minimum in CONTRAST_PAIRS:
-        for theme, foreground, background in zip(("claro", "escuro"), colors(values[fg]), colors(values[bg])):
+        for theme, foreground, background in zip(("claro", "escuro"), colors(resolve(fg)), colors(resolve(bg))):
             low, high = sorted((luminance(foreground), luminance(background)))
             ratio = (high + 0.05) / (low + 0.05)
             if ratio < minimum:

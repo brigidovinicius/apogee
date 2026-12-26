@@ -277,13 +277,13 @@ export function SurveyForm({ survey, preview = false, guided = false, onStart }:
         aria-labelledby="consent-title" aria-describedby="consent-summary" onCancel={() => closeNotice()}>
         <div className={office.dialogHeader}>
           <h2 id="consent-title" data-ap-title="" tabIndex={-1}>Podemos usar suas respostas?</h2>
-          <button type="button" className={office.dismiss} aria-label="Fechar" onClick={() => closeNotice()}>
+          <button type="button" data-ap-button="secondary" data-ap-icon-only="" aria-label="Fechar aviso" onClick={() => closeNotice()}>
             <X size={18} aria-hidden="true" />
           </button>
         </div>
         <p id="consent-summary">Para melhorar os eventos, a Apogee guarda suas respostas vinculadas à sua conta por {survey.retentionDays} {survey.retentionDays === 1 ? "dia" : "dias"}. Registramos o progresso mesmo sem envio.</p>
         <details>
-          <summary>Como usamos seus dados <ChevronDown size={16} aria-hidden="true" /></summary>
+          <summary data-ap-disclosure="">Como usamos seus dados <ChevronDown size={16} aria-hidden="true" /></summary>
           <div className={office.notice} tabIndex={0} role="region" aria-label="Aviso de privacidade da pesquisa">
             {researchParagraphs(survey, true).map(text => <p key={text}>{text}</p>)}
             <Link href="/privacidade" prefetch={false} target="_blank" rel="noopener noreferrer">Política de Privacidade</Link>
@@ -309,7 +309,7 @@ export function SurveyForm({ survey, preview = false, guided = false, onStart }:
             {message && <p role="alert" className={styles.error}>{message}</p>}
             <div className={office.navigation}>
               <button type="button" data-ap-button="secondary" onClick={() => moveTo(step - 1)}><ArrowLeft size={16} aria-hidden="true" /> Voltar</button>
-              <button type="submit" data-ap-button="primary" data-survey-stage={last ? "envio" : undefined}>
+              <button type="submit" data-ap-button="primary" aria-busy={busy} data-survey-stage={last ? "envio" : undefined}>
                 {busy ? "Enviando…" : !last ? "Continuar" : preview ? "Testar envio" : "Enviar respostas"}
                 {!last && <ArrowRight size={16} aria-hidden="true" />}
               </button>
@@ -363,7 +363,7 @@ export function SurveyForm({ survey, preview = false, guided = false, onStart }:
         </fieldset>
       </div>}
       {message && <p role="alert" className={styles.error}>{message}</p>}
-      <button type="submit" data-ap-button="primary" data-survey-stage="envio">{busy ? "Enviando…" : preview ? "Testar envio" : research === "deny" ? "Concluir" : "Enviar respostas"}</button>
+      <button type="submit" data-ap-button="primary" aria-busy={busy} data-survey-stage="envio">{busy ? "Enviando…" : preview ? "Testar envio" : research === "deny" ? "Concluir" : "Enviar respostas"}</button>
     </fieldset>
   </form>;
 }

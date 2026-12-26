@@ -86,7 +86,7 @@ export default async function AdminUsersPage({
             {result.users.map((account) => (
               <li key={account.id}>
                 <details className={styles.userListItem}>
-                  <summary>
+                  <summary data-ap-disclosure="">
                     <span className={styles.avatar} aria-hidden>{initials(account.name)}</span>
                     <span className={styles.userIdentity}>
                       <strong>{interfaceText(account.name)}</strong>

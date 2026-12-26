@@ -23,5 +23,5 @@ export function CommunityJoinButton({ label = "Criar conta gratuita", secondary 
 }
 
 export function FunnelFaq({ id, title, items }: { id: string; title: string; items: readonly { question: string; answer: string }[] }) {
-  return <section className={[styles.section, styles.faqSection].join(" ")} id={id} aria-labelledby={`${id}-title`}><div><p className={styles.eyebrow}>Perguntas frequentes</p><h2 id={`${id}-title`}>{title}</h2></div><div className={styles.faqList}>{items.map(item => <details key={item.question}><summary>{item.question}<Plus size={18} aria-hidden="true" /></summary><p>{item.answer}</p></details>)}</div></section>;
+  return <section className={[styles.section, styles.faqSection].join(" ")} id={id} aria-labelledby={`${id}-title`}><div><p className={styles.eyebrow}>Perguntas frequentes</p><h2 id={`${id}-title`}>{title}</h2></div><div className={styles.faqList}>{items.map(item => <details key={item.question}><summary data-ap-disclosure="">{item.question}<Plus size={18} aria-hidden="true" /></summary><p>{item.answer}</p></details>)}</div></section>;
 }

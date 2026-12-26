@@ -34,7 +34,7 @@ export function CtaReport({ report }: { report: ReturnType<typeof buildCtaReport
           <span style={{height: d.views / max * 100 + "%"}}/><i style={{height: Math.min(d.views,d.acted) / max * 100 + "%"}}/>
         </div>)}</div>
       <div className={ui.axis}><span>{date(daily[0].day)}</span><span>Azul claro · com clique</span><span>Hoje, parcial</span></div>
-      <details className={styles.dailyValues}><summary>Consultar leituras e cliques por dia</summary>
+      <details className={styles.dailyValues}><summary data-ap-disclosure="">Consultar leituras e cliques por dia</summary>
         <div className={styles.tableScroll}><table className={styles.table + " " + ui.data}>
           <thead><tr><th>Dia</th><th>Leituras</th><th>Com clique</th><th>Taxa</th></tr></thead>
           <tbody>{daily.map(d => <tr key={d.day}><th scope="row">{date(d.day)}</th>

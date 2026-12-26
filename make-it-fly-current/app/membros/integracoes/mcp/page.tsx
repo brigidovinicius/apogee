@@ -28,7 +28,7 @@ export default async function McpConnectionsPage({ searchParams }: { searchParam
         <p>Conexão autorizada em {new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: "America/Sao_Paulo" }).format(new Date(connection.authorizedAt))}.</p>
         <form action={disconnectMcp}>
           <input type="hidden" name="clientId" value={connection.clientId} />
-          <button data-ap-button="secondary" className={styles.linkButton} type="submit">Desconectar aplicativo</button>
+          <button data-ap-button="secondary" type="submit">Desconectar aplicativo</button>
         </form>
       </div>) : <p>Nenhum aplicativo conectado.</p>}
     </div>

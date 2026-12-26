@@ -40,7 +40,7 @@ export function AdminMobileMenu() {
       event.preventDefault();
       closeMobileMenu(event.currentTarget);
     }}>
-      <summary>Menu</summary>
+      <summary data-ap-disclosure="">Menu</summary>
       <AdminNav compact />
     </details>
   );

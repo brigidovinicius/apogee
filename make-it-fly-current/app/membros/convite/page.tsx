@@ -1,3 +1,4 @@
+import { actionLabels } from "@/lib/action-labels";
 import Link from "next/link";
 import type { Metadata } from "next";
 import styles from "@/components/members/members.module.css";
@@ -24,8 +25,8 @@ export default async function InvitationPage({ searchParams }: { searchParams: P
     <div className={`${styles.panel} ${styles.authPanel}`}>
       {invite.status === "revoked" || invite.status === "expired" ? <p>Este convite foi {invite.status === "revoked" ? "revogado" : "expirado"}. Peça um novo convite</p> :
         !member ? <><p>Já tem uma conta? Entre com suas credenciais habituais</p>
-          <Link data-ap-button="primary" href={`/membros/entrar?next=${encodeURIComponent(next)}`}>Entrar</Link>{" "}
-          <Link data-ap-button="secondary" href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>Criar conta</Link></> :
+          <Link data-ap-button="primary" href={`/membros/entrar?next=${encodeURIComponent(next)}`}>{actionLabels.signIn}</Link>{" "}
+          <Link data-ap-button="secondary" href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>{actionLabels.register}</Link></> :
           <InvitationAcceptance token={token} initialName={nameSchema.safeParse(member.name).success && !member.nameNeedsConfirmation ? member.name : ""} />}
     </div>
   </div>;

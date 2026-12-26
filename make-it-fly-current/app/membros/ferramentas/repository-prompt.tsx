@@ -2,15 +2,20 @@
 
 import { useId, useRef, useState } from "react";
 import { Check, Copy, Sparkles, X } from "lucide-react";
+import { ActionButton, IconButton } from "@/components/ui/actions";
+import { actionLabels } from "@/lib/action-labels";
 import styles from "./toolbox.module.css";
 
 export function RepositoryPrompt({ name, prompt, reading }: { name: string; prompt: string; reading: boolean }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const [copying, setCopying] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const [feedback, setFeedback] = useState<"idle" | "copied" | "selected">("idle");
 
   async function copy() {
+    if (copying) return;
+    setCopying(true);
     try {
       await navigator.clipboard.writeText(prompt);
       setFeedback("copied");
@@ -18,6 +23,8 @@ export function RepositoryPrompt({ name, prompt, reading }: { name: string; prom
       field.current?.focus();
       field.current?.select();
       setFeedback("selected");
+    } finally {
+      setCopying(false);
     }
   }
 
@@ -31,9 +38,7 @@ export function RepositoryPrompt({ name, prompt, reading }: { name: string; prom
       <div className={styles.promptHead}>
         <h3 id={id}>{reading ? name : "Experimente " + name + " com sua IA"}</h3>
         <form method="dialog">
-          <button type="submit" data-ap-button="secondary" aria-label="Fechar">
-            <X size={18} aria-hidden="true" />
-          </button>
+          <IconButton type="submit" aria-label={actionLabels.close}><X aria-hidden="true" /></IconButton>
         </form>
       </div>
       <p id={`${id}-help`}>{reading
@@ -44,10 +49,10 @@ export function RepositoryPrompt({ name, prompt, reading }: { name: string; prom
         <textarea ref={field} value={prompt} readOnly rows={9} />
       </label>
       <div className={styles.promptActions}>
-        <button type="button" data-ap-button="primary" onClick={copy}>
+        <ActionButton variant="primary" busy={copying} pendingLabel="Copiando…" onClick={copy}>
           {feedback === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           {feedback === "copied" ? "Copiado" : "Copiar prompt"}
-        </button>
+        </ActionButton>
         <span role="status">{feedback === "copied" ? "Cole no ChatGPT, no Claude ou na IA que você preferir."
           : feedback === "selected" ? "Texto selecionado. Use a opção Copiar do seu dispositivo." : ""}</span>
       </div>

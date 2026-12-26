@@ -43,7 +43,6 @@
   flex-wrap: wrap;
 }
 .course .top { justify-content: space-between; gap: .45rem; font-size: .875rem; letter-spacing: -.015em; }
-.course :is(.top, .hero, .window) [data-ap-button]:hover { transform: translateY(-1px); }
 .course .top a { min-height: var(--ap-control-height); text-decoration: none; }
 .course .top a:not([data-ap-button]) { display: inline-flex; align-items: center; gap: .4rem; color: var(--subtle); }
 .course .top a:is([aria-current], :hover) { color: var(--ink); }
@@ -162,9 +161,6 @@
 .course .request { align-self: flex-end; background: var(--ink); color: var(--paper); }
 .decision { padding: .25rem 0; }
 .decision strong { display: block; font-weight: 540; margin-bottom: .6rem; }
-.decision button[data-ap-button] { font-size: .86rem; padding-inline: 1rem; }
-.decision button[data-ap-button=primary] { background: var(--ink); color: var(--paper); }
-.decision button[data-ap-button=secondary] { border: 1px solid var(--rule); }
 .messages .note, .messages .delivery { margin-top: 1rem; max-width: 60ch; scroll-margin-bottom: 1.5rem; }
 .messages .delivery a { display: inline-flex; min-height: var(--ap-control-height); font-weight: 560; }
 .chat > small { margin-top: auto; padding-top: 1.25rem; }
@@ -202,7 +198,7 @@
   .messages > div, .messages .note { animation: appear var(--ap-settle) var(--ap-ease); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .people button:hover svg, .course :is(.top, .hero, .window) [data-ap-button]:hover { transform: none; }
+  .people button:hover svg { transform: none; }
   .people svg { transition: none; }
 }
 .reading details { border-block-end: 1px solid var(--ap-line); padding-block: .15rem; }
@@ -274,7 +270,6 @@
 .reading section { scroll-margin-block-start: 7rem; }
 .footer { justify-content: space-between; align-items: start; margin-block-start: 2rem; gap: 1rem; }
 .footer p { margin-block-start: .4rem; }
-.footer [data-ap-button] { white-space: normal; }
 @container (min-width: 52rem) {
   .course .top { display: grid; grid-template-columns: 1fr auto 1fr; }
   .top > :first-child { justify-self: start; }
@@ -314,7 +309,6 @@
   .chat .toolbar { margin-bottom: .55rem; }
   .course .request, .course .reply { max-width: 96%; }
   .decision .actions { gap: .45rem; }
-  .decision button[data-ap-button] { font-size: .8rem; padding-inline: .65rem; }
   .course .flow ol { grid-template-columns: 1fr; gap: 1rem; }
   .course .flow, .chart, .prompt { padding: 1.1rem; }
   .course .chart ol { grid-template-columns: repeat(4, minmax(0, 1fr)); }

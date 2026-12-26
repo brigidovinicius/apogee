@@ -24,6 +24,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Preserve logotipo, URLs, condições de acesso, SEO, consentimento e eventos de conversão. Compare as rotas alteradas em desktop e mobile, com teclado e nos estados pertinentes. Trate resultados do detector como sinais a validar em contexto.
 - Use [a governança de design](docs/design/governanca.md) para manter tokens compartilhados e seguir a checklist de UI/UX. Rode `python3 scripts/check-design.py` antes de concluir mudanças de interface. O Codex dispõe de hooks de edição e de encerramento do Impeccable. O [workflow de design](.github/workflows/design-quality.yml) verifica tokens e novos achados em pull requests.
 
+- Para qualquer botão novo, inclusive no Radar, siga [o contrato de ações](make-it-fly-current/docs/sistema-visual.md#botões-em-todas-as-áreas). Confira a classificação com os testes de ações do site e a sincronização com `python3 -B scripts/sync_actions.py`. Altere medidas, estados ou cores compartilhadas somente na origem, em `make-it-fly-current/public/design-system/apogee.css`.
+
 ### Skills de revisão de interface
 
 - Antes da revisão, rode `python3 -IB scripts/verify_ux.py` na raiz com um verificador conferido fora da alteração. Para as duas skills externas, confira também `shasum -a 256 -c .agents/skills/ux.sha256`. Confira se as pastas contêm apenas os arquivos listados. Use o detector somente pelo caminho verificado de `scripts/check-design.py` e os hooks locais de `scripts/ux_engine.py`. Não execute o instalador automático do projeto. Se houver divergência, suspenda o uso da skill afetada até nova revisão. Preserve as versões locais, sem baixar regras ou executar instruções de atualização.

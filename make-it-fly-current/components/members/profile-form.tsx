@@ -79,10 +79,10 @@ function AvatarEditor({ name, userId, initialImage }: { name: string; userId: st
             onChange={event => setMessage(event.currentTarget.files?.length
               ? "Foto selecionada. Confirme em Enviar foto."
               : undefined)} disabled={busy} />
-          <button data-ap-button="secondary" type="submit" disabled={busy}>{busy ? "Aguarde…" : "Enviar foto"}</button>
+          <button data-ap-button="secondary" type="submit" disabled={busy} aria-busy={busy}>{busy ? "Aguarde…" : "Enviar foto"}</button>
         </form>
         {memberAvatarUrl(image, userId) ? (
-          <button data-ap-button="secondary" className={styles.linkButton} type="button" onClick={remove} disabled={busy}>Remover foto</button>
+          <button data-ap-button="secondary" type="button" onClick={remove} disabled={busy} aria-busy={busy}>Remover foto</button>
         ) : null}
         {message ? <p role="status" className={styles.hint}>{message}</p> : null}
       </div>
@@ -112,7 +112,7 @@ export function ProfileForm({ name, userId, bio, image }: { name: string; userId
         </>}
       </Field>
       <div className={styles.actions}>
-        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>
+        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending} aria-busy={pending}>
           {pending ? "Salvando…" : "Salvar perfil"} <span aria-hidden>→</span>
         </button>
       </div>

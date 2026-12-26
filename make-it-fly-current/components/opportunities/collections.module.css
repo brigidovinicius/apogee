@@ -44,13 +44,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  inline-size: 44px;
-  padding: 0;
+  inline-size: var(--ap-control-height);
   list-style: none;
 }
 .addControl[data-compact] > summary::-webkit-details-marker { display: none; }
 .addControl[data-compact][open] { order: 3; flex-basis: 100%; max-width: 100%; }
-.addControl[data-compact][open] > summary[data-ap-button] { inline-size: auto; gap: .5rem; }
+.addControl[data-compact][open] > summary[data-ap-button] { inline-size: auto; }
 .addControl[data-compact][open] > summary::after { content: "Adicionar à coleção"; }
 .addControl[data-compact] label { display: grid; gap: .4rem; min-width: 0; flex: 1 1 10rem; }
 .addControl[data-compact] select { width: 100%; color: var(--ap-text); background: var(--ap-surface); }

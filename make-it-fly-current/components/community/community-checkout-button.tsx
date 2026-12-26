@@ -1,3 +1,4 @@
+import { actionLabels } from "@/lib/action-labels";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { communityBillingEnabled } from "@/lib/billing/community-config";
@@ -17,7 +18,7 @@ export function CommunityCheckoutButton({ preview = false, signedIn = false, sub
   const destination = communityReturnPath(next ?? "/membros");
   if (!signedIn && process.env.COMMUNITY_GUEST_CHECKOUT_ENABLED !== "true") return <div data-annual-checkout>
     <Link data-ap-button="checkout" href={annualSummaryPath(destination)} prefetch={false} data-behavior-action="annual_choose">
-      Assinar plano anual <ArrowRight size={18} aria-hidden="true" />
+      {actionLabels.subscribe} <ArrowRight size={18} aria-hidden="true" />
     </Link>
   </div>;
 

@@ -129,7 +129,7 @@ export function MemberProfileQuestions({ settings, required, onboardingNext }: {
 
     <p className={styles.questionHint}>Para administrar e melhorar a Apogee, gestores verificados podem consultar suas respostas, favoritos, agenda do Radar, itens de coleções privadas e compartilhadas, participações e fotos salvas, inclusive registros anteriores. Esses acessos ficam registrados.</p>
     {error && <p className={styles.error} role="alert">{error}</p>}
-    <button type="submit" data-ap-button="primary" disabled={pending}>
+    <button type="submit" data-ap-button="primary" disabled={pending} aria-busy={pending}>
       {pending ? "Salvando…" : onboardingNext ? "Concluir perfil e entrar" : "Salvar meu perfil"}
     </button>
   </form>;

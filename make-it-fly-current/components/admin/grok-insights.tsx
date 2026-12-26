@@ -99,7 +99,7 @@ export function GrokInsights({ periods }: { periods: GrokReport }) {
           </div>
         </div>
         <details className={styles.details}>
-          <summary>Módulos, dúvidas e acesso de assinantes</summary>
+          <summary data-ap-disclosure="">Módulos, dúvidas e acesso de assinantes</summary>
           <div className={styles.grid}>
             <div><h3>Aberturas por módulo</h3>{ranked(GROK_MODULES)}
               <h3>Link para quem já assina</h3>{ranked(["subscriber"])}</div>

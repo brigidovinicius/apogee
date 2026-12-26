@@ -1,7 +1,8 @@
-import Link from "next/link";
+import { actionLabels } from "@/lib/action-labels";
+import { ActionLink } from "@/components/ui/actions";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
-import { StatePanel, statePanelStyles } from "@/components/ui/state-panel";
+import { StatePanel } from "@/components/ui/state-panel";
 
 export default function NotFound() {
   return <>
@@ -11,8 +12,8 @@ export default function NotFound() {
         eyebrow="Apogee · 404"
         title="Página não encontrada."
         actions={<>
-          <Link className={statePanelStyles.primary} href="/">Voltar ao início</Link>
-          <Link className={statePanelStyles.secondary} href="/galeria">Conhecer a galeria</Link>
+          <ActionLink variant="primary" href="/">{actionLabels.home}</ActionLink>
+          <ActionLink variant="secondary" href="/galeria">Conhecer a galeria</ActionLink>
         </>}
       />
     </main>

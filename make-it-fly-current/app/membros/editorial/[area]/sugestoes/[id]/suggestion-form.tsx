@@ -33,6 +33,6 @@ export function SuggestionForm({ area, location, fields, topics }: {
         {topics.map(topic => <option key={topic.value} value={topic.value}>{topic.label}</option>)}
       </select></label>
     </> : null}
-    <button type="submit" data-ap-button="primary" disabled={pending}>{pending ? "Enviando…" : "Enviar sugestão"}</button>
+    <button type="submit" data-ap-button="primary" disabled={pending} aria-busy={pending}>{pending ? "Enviando…" : "Enviar sugestão"}</button>
   </form>;
 }

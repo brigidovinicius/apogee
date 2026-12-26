@@ -153,7 +153,7 @@
 .setup p { margin: 0; line-height: 1.5; }
 .setup p + p { margin-top: .5rem; }
 .repositoryActions, .promptActions { display: flex; flex-wrap: wrap; gap: .55rem .7rem; align-items: center; }
-.repositoryActions > :is(button, a) { font-size: .85rem; text-decoration: none; max-width: 100%; }
+.repositoryActions > :is(button, a) { max-width: 100%; }
 .useAi svg { flex: none; }
 .promptDialog {
   margin: auto;
@@ -169,7 +169,6 @@
 .promptDialog::backdrop { background: #071428aa; }
 .promptHead { display: flex; gap: .75rem; justify-content: space-between; align-items: start; }
 .catalogue .promptHead h3 { margin: .2rem 0 0; overflow-wrap: anywhere; }
-.promptHead button { padding-inline: .65rem; }
 .promptDialog > p, .promptActions span { color: var(--ap-muted); font-size: .9rem; line-height: 1.55; }
 .promptLabel { display: grid; gap: .45rem; margin: 1rem 0; font-size: .86rem; font-weight: 600; }
 .promptDialog textarea {

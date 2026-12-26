@@ -1,4 +1,5 @@
 "use client";
+import { actionLabels } from "@/lib/action-labels";
 
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { SlidersHorizontal } from "lucide-react";
@@ -82,7 +83,7 @@ export function PublicOpportunitiesPreview({
           <h3>Nenhuma oportunidade com estes filtros.</h3>
           <p>Remova um filtro para voltar à prévia do Radar.</p>
           <button data-ap-button="secondary" type="button" onClick={() => { setKind("Todas"); setLevel("Todas"); }}>
-            Limpar filtros
+            {actionLabels.clearFilters}
           </button>
         </div>
       )}

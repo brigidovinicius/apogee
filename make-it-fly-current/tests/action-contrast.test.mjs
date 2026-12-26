@@ -26,9 +26,9 @@ function contrast(a, b) {
 
 for (const theme of ["light", "dark"]) {
   test("button fill and label contrast on " + theme + " surfaces", () => {
-    for (const state of ["primary-fill", "primary-hover", "primary-pressed", "secondary-fill", "secondary-hover", "secondary-pressed", "checkout-fill", "checkout-hover", "checkout-pressed", "destructive"]) {
+    for (const state of ["primary-fill", "primary-hover", "primary-pressed", "secondary-fill", "secondary-hover", "secondary-pressed", "checkout-fill", "checkout-hover", "checkout-pressed", "destructive", "destructive-hover", "destructive-pressed"]) {
       const fill = color(state, theme);
-      const ink = state === "destructive" ? (theme === "light" ? "#fffdf7" : "#48131a") : color(state.split("-")[0] + "-ink", theme);
+      const ink = color(state.split("-")[0] + "-ink", theme);
       assert.ok(contrast(fill, ink) >= 4.5, state + " label");
       for (const surface of ["canvas", "section", "surface", "frost", "card-fill"]) {
         assert.ok(contrast(fill, color(surface, theme)) >= 3, state + " on " + surface);

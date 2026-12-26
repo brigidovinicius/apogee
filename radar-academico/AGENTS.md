@@ -17,3 +17,6 @@ Este projeto é independente da aplicação imobiliária descrita no AGENTS.md d
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code.
 
 <!-- END:nextjs-agent-rules -->
+
+## Ações do Radar
+Todo botão deve declarar `type` e o papel global descrito em [Sistema visual](../make-it-fly-current/docs/sistema-visual.md#botões-em-todas-as-áreas). Reserve as classes locais à disposição na página. Não edite `src/app/apogee-actions.css` diretamente. Após mudar a folha de origem, rode `python3 -B scripts/sync_actions.py --write` na raiz e `npm run check:actions` no site.

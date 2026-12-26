@@ -85,7 +85,7 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
       </figure> : null}
       {withIndex && <nav className={styles.contents} aria-label="Neste artigo">
         <details>
-          <summary>Neste artigo</summary>
+          <summary data-ap-disclosure="">Neste artigo</summary>
           <ol>{headings.map((heading, index) => heading && <li key={index}>
             <a href={"#secao-" + index}>{interfaceText(heading[1].trimEnd())}</a>
           </li>)}</ol>

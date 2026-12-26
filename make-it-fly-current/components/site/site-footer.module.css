@@ -72,7 +72,7 @@
   .legal { margin-inline-start: 0; }
 }
 
-.footer .brand a[data-ap-button] { margin-top: 1.25rem; gap: 1.1rem; color-scheme: dark; }
+.footer .brand a[data-ap-button] { margin-top: 1.25rem; color-scheme: dark; }
 .footer .group a { line-height: 1.45; min-height: 44px; overflow-wrap: anywhere; }
 .footer .group a:focus-visible, .footer .legal a:focus-visible { outline: 2px solid var(--apogee-sky); outline-offset: 3px; }
 @media (max-width: 38rem) {

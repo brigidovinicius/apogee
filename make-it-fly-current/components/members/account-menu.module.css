@@ -1,5 +1,5 @@
 .menu { position: relative; color: #07182d; font-family: var(--font-inter), sans-serif; }
-.bell[data-ap-button] { position: relative; inline-size: var(--ap-control-height); padding: 0; flex: none; }
+.bell[data-ap-button] { position: relative; inline-size: var(--ap-control-height); flex: none; }
 .bell span {
   position: absolute;
   inset-block-start: -.35rem;

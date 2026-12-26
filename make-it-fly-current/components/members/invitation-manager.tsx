@@ -32,7 +32,7 @@ export function InvitationManager({ initialInvitations, canManageAdmins, mailAva
     <form onSubmit={submit} className={styles.filters}>
       <label className={styles.field}><span>E-mail do destinatário</span><input name="email" type="email" required maxLength={254} /></label>
       <label className={styles.field}><span>Perfil</span><select name="role"><option value="member">Membro</option>{canManageAdmins && <option value="admin">Administrador</option>}</select></label>
-      <button data-ap-button="primary" className={styles.button} disabled={pending || !mailAvailable}>Enviar convite</button>
+      <button type="submit" data-ap-button="primary" className={styles.button} disabled={pending || !mailAvailable}>Enviar convite</button>
     </form>
     {message && <p role="status" aria-live="polite">{message}</p>}
     <p>“Envio aceito pelo provedor” confirma a submissão do e-mail. O recebimento depende da caixa do destinatário. Reenviar invalida o link anterior.</p>
@@ -41,8 +41,10 @@ export function InvitationManager({ initialInvitations, canManageAdmins, mailAva
       <div><strong>{invite.email}</strong><p>{invite.role === "admin" ? "Administrador" : "Membro"} · {statuses[invite.status]}</p>
         <p>{delivery[invite.delivery]} · Validade: {new Date(invite.expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p></div>
       <div>{["pending", "expired"].includes(invite.status) && <>
-        <button data-ap-button="secondary" className={styles.button} disabled={pending || !mailAvailable} onClick={() => operate({ action: "resend", id: invite.id })}>Reenviar</button>{" "}
-        <button data-ap-button="destructive" className={styles.button} disabled={pending} onClick={() => operate({ action: "revoke", id: invite.id })}>Revogar</button>
+        <button type="button" data-ap-button="secondary" className={styles.button} disabled={pending || !mailAvailable} onClick={() => operate({ action: "resend", id: invite.id })}>Reenviar</button>{" "}
+        <button type="button" data-ap-button="destructive" className={styles.button} disabled={pending} aria-busy={pending} onClick={() => {
+          if (window.confirm("Revogar este convite? O link enviado deixará de funcionar.")) void operate({ action: "revoke", id: invite.id });
+        }}>Revogar convite</button>
       </>}</div>
     </li>)}</ul>
     {!invitations.length && <p>Nenhum convite encontrado.</p>}

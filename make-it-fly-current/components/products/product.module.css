@@ -124,7 +124,6 @@
   font-size: 1.0625rem;
   font-weight: 600;
 }
-.primary:focus-visible, .headerAction:hover:focus-visible { outline-color: var(--sky) !important; }
 .primary svg, .headerAction svg { transition: transform .2s; }
 .primary:hover svg, .headerAction:hover svg { transform: translate(2px, -2px); }
 .preview { color: white; gap: .75rem; font-size: 1rem; }
@@ -267,31 +266,9 @@
 .dialog .step h3 { font: 600 1.15rem/1.5 var(--font-inter), sans-serif; margin-bottom: .5rem; }
 .example { padding: 1.25rem 1.25rem .5rem; background: #e3edf7; border-radius: .75rem; margin-top: 1rem; }
 .example blockquote { overflow-wrap: anywhere; user-select: all; }
-.example button {
-  display: flex;
-  align-items: center;
-  gap: .45rem;
-  margin-top: .5rem;
-  font-size: .9rem;
-  font-weight: 600;
-  color: #284d77;
-}
-.example button:hover { text-decoration: underline; }
+.example button { margin-top: .5rem; }
 .example small { display: block; margin-bottom: .5rem; }
 .controls { margin-top: 1.5rem; }
-.controls button:disabled { opacity: .45; }
-.controls button:last-child {
-  display: flex;
-  gap: .5rem;
-  align-items: center;
-  padding-inline: 1.125rem;
-  background: var(--apogee-navy);
-  color: white;
-  border-radius: 99rem;
-}
-.dialogHeader button:hover, .controls button:enabled:hover { color: var(--ink); background: var(--sky); }
-.controls button:last-child:focus-visible { outline-color: var(--apogee-navy) !important; }
-
 @media (max-width: 1150px) {
   .wrap { width: 88%; }
   .facts > div + div { padding-left: calc(3.25rem + 3vw); }
@@ -411,23 +388,7 @@
 .bot .header nav { gap: clamp(1.3rem, 2.3vw, 2rem); }
 .bot .header nav a { font-size: .9rem; }
 .bot .header nav :is(a:first-child, a:hover) { color: var(--ink); }
-.bot :is(.primary, .headerAction, .preview) {
-  font-size: .9rem;
-  font-weight: 500;
-  letter-spacing: -.018em;
-  padding: .6rem 1rem;
-  min-height: 2.5rem;
-  line-height: 1.25;
-  gap: .5rem;
-  border: 1px solid #d5d5d2;
-  background: transparent;
-  color: var(--ink);
-}
 .bot :is(.headerAction svg, .actions .primary svg, .preview span, .kicker svg) { display: none; }
-.bot .primary,
-.bot .headerAction:hover { background: var(--ink); color: white; border-color: var(--ink); }
-.bot .primary:hover { background: #333; }
-.bot .preview:hover { background: #ededeb; }
 .bot .hero { background: inherit; color: inherit; padding-top: 0; }
 .bot .pitch {
   display: grid;
@@ -485,11 +446,6 @@
   border-color: var(--line); font-size: .875rem; text-align: left;
 }
 .measurement > aside p { color: var(--muted); }
-.measurement > aside button { color: var(--ink); background: transparent; border-color: var(--muted); }
-.measurement > button { padding-inline: 0; color: var(--muted); border: 0; text-decoration: underline; text-underline-offset: .2em; }
-.measurement button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.measurement button:hover { text-decoration: underline; }
-.bot .actions .preview { min-height: var(--ap-control-height-large, 3rem); border-radius: var(--ap-radius-control, .8125rem); }
 .bot .header .headerAction[data-ap-button],
 .bot .decision .actions .primary[data-ap-button],
 .bot .offer .purchase .primary[data-ap-button] {
@@ -498,10 +454,8 @@
   text-wrap: balance;
   color-scheme: light;
 }
-.bot .header .headerAction[data-ap-button] { min-block-size: 2.75rem; padding-block: .625rem; }
 .bot[data-course-offer] .decision > [data-ap-button="primary"] {
   margin-block-start: 1rem;
-  padding: .875rem 1.25rem;
 }
 .bot[data-course-offer] [id=oferta] { scroll-margin-top: 5rem; }
 .bot[data-course-offer] :is(.decision, [id=oferta]) .primary[data-ap-button] svg {
@@ -510,19 +464,13 @@
 }
 .bot[data-course-offer] [id=oferta] .primary[data-ap-button] {
   inline-size: 100%;
-  padding-inline: .65rem;
-  gap: .4rem;
-  font-size: .9375rem;
   text-wrap: balance;
 }
-.bot[data-course-offer] [id=oferta] .primary:focus-visible { outline-color: var(--ink) !important; }
 @media (max-width: 365px) {
   .bot[data-course-offer] [id=oferta] .primary[data-ap-button] svg { display: none; }
-  .bot[data-course-offer] [id=oferta] .primary[data-ap-button] { font-size: .875rem; }
 }
 .bot .purchase .primary svg { display: none; }
 .bot .offer .purchase .primary[data-ap-button] { inline-size: 100%; }
-.bot .pitch .primary:focus-visible, .bot .purchase .primary:focus-visible { outline-color: var(--ink) !important; }
 .bot .offer h2, .bot .about h2 { margin-top: 0; }
 .bot .actions { gap: .55rem; margin: 0; }
 .bot .facts { border: none; padding-block: clamp(2.25rem, 4.5vw, 4rem); }
@@ -588,10 +536,6 @@
 @media (max-width: 520px) {
   .bot .decision .actions { width: 100%; }
   .bot .decision .actions .primary[data-ap-button], .bot .decision .actions .preview { inline-size: 100%; }
-  .bot .decision .actions .primary[data-ap-button], .bot .offer .purchase .primary[data-ap-button] {
-    font-size: .9375rem;
-    padding-inline: .75rem;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .bot :is(a, button, svg) { transition: none; }

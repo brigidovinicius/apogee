@@ -32,13 +32,46 @@ Use alvo mínimo de 44 × 44 px CSS, texto de 0,875 rem com peso 600, raio de 0,
 
 A estrela entre as mãos é parte da ilustração interativa. Preserve a silhueta oficial, sem disco, contorno circular ou fundo de botão. A área transparente de toque continua acessível pelo teclado com foco visível.
 
+### Escolha do componente
+
+| Intenção | Elemento | Regra |
+| --- | --- | --- |
+| Executar, confirmar ou enviar | `ActionButton` | O padrão é `type="button"`. Declare `type="submit"` para o envio. Use `busy` e `pendingLabel` para comunicar uma espera e bloquear novo envio. |
+| Abrir um destino | `ActionLink` | Preserve o endereço e a navegação nativa. Links editoriais no corpo de um texto continuam links de texto. |
+| Ação só com ícone | `IconButton` | Informe `aria-label`, contextualizando o item. O ícone decorativo usa `aria-hidden`. |
+| Alternar um filtro | `FilterChip` | Use `selected` com o valor atual. Quando o filtro é um link, use `data-ap-chip` e `aria-current`. |
+| Mostrar detalhes | `ActionSummary` | Use como primeiro filho de `details`. Use `summary data-ap-button="secondary"` para um comando de menu visível. |
+
+Os componentes estão em [ui/actions](../components/ui/actions.tsx). O HTML nativo com os mesmos atributos também é suportado. Botões nativos sempre declaram `type`. Todo `summary` deve ter um papel de ação ou `data-ap-disclosure`. Um card que já é um link pode ter uma legenda visual secundária em `span`, mantendo uma única parada de teclado. Evite dois elementos interativos aninhados.
+
+```tsx
+<div data-ap-actions="">
+  <ActionButton variant="primary" type="submit" busy={pending} pendingLabel="Salvando…">
+    Salvar alterações
+  </ActionButton>
+  <ActionLink variant="secondary" href="/membros">Voltar</ActionLink>
+</div>
+```
+
+Use verbos em português e mantenha o mesmo objeto ao entrar em espera, por exemplo “Enviar convite” e “Enviando convite…”. Reutilize [rótulos recorrentes](../lib/action-labels.ts) para o mesmo destino. “Criar conta gratuita” leva ao cadastro e “Ver planos de acesso” leva à oferta. Para operações irreversíveis, informe a consequência, peça confirmação e ofereça saída segura. Diferencie fechar uma janela, voltar à etapa anterior e cancelar uma operação.
+
+### Alteração global e revisão
+
+1. Edite [apogee.css](../public/design-system/apogee.css). As variáveis `--ap-control-*` governam altura mínima, fonte, raio, ícone, espaçamento e preenchimento interno. As famílias `--ap-primary-*`, `--ap-secondary-*`, `--ap-checkout-*` e `--ap-destructive*` controlam as cores por papel. Use `--ap-focus*` para o foco. As regras compartilhadas ficam entre as marcações `actions:start` e `actions:end`. Preserve as duas faixas ao editar.
+2. Aplique `data-ap-size="large"` no grupo para aumentar alternativas juntas. Deixe largura, posição e quebra do grupo com o layout local. O tamanho padrão usa preenchimento interno de 10 × 16 px e ícone de 18 px. O grande usa 14 × 20 px e ícone de 20 px com fonte raiz de 16 px. O texto pode aumentar a altura.
+3. Na raiz, rode `python3 -B scripts/sync_actions.py --write` e confira a diferença. O Radar independente recebe uma folha gerada. As aulas isoladas recebem as regras compatíveis. E-mail e resposta de sala usam estilos em linha. A apresentação original de Out of Office tem integridade protegida. Os estilos de projeção ficam no player. Mantenha alinhados o DESIGN.md e os exemplos do Impeccable.
+4. Execute `python3 -B scripts/sync_actions.py` e `python3 -B scripts/check-design.py` na raiz. Dentro de `make-it-fly-current`, execute `npm run check:actions`. A suíte normal inclui essas verificações de componentes. A integração contínua verifica as cópias derivadas e os testes do site em cada pedido de integração.
+5. Para a conferência visual, inicie uma prévia de desenvolvimento local com `APOGEE_LOCAL_PREVIEW=1` e abra `/previa/botoes`. A rota exige as duas condições e não executa compras. Verifique 320, 390, 768, 1280 e 1440 px, texto longo, ampliação de 200%, ambos os temas, teclado, movimento reduzido e os cartões reais em que a ação aparece.
+
+Os controles espaciais de imagem, marcação em foto, cartão, avatar, estrela e upload conservam sua geometria. A lista fechada em [action-contract.mjs](../scripts/action-contract.mjs) limita as exceções ao arquivo e uso correspondentes. Antes de aceitar outro tipo, valide a semântica, o alvo de toque, o nome acessível e o foco. A análise estática detecta marcação sem papel, variantes inválidas e personalizações diretas. Estilos herdados e controles gerados a partir de dados ainda exigem revisão na tela.
+
 ## Contraste dos botões
 
 Todo botão precisa de preenchimento diferente do fundo imediatamente atrás dele. Aplique essa regra a ações principais e secundárias, filtros, botões de ícone e controles de detalhes. Em ambos os temas, confira pelo menos 3 para 1 entre preenchimento e superfície e 4,5 para 1 entre rótulo e preenchimento. Repita com foco, cursor sobre o controle, seleção e pressão.
 
 Use os pares de cores do mesmo papel de ação. Em uma seção que permanece marinho, declare `color-scheme: dark` nessa superfície. Em um cartão sempre claro, use `color-scheme: light`. Limite estilos de links de texto com `a:not(:where([data-ap-button], [data-ap-chip]))` para preservar as cores das ações.
 
-O teste `tests/action-contrast.test.mjs` verifica as combinações padrão. Meça também o componente renderizado dentro do cartão ou painel real. Verifique visualmente fotos e degradês em toda a área que o botão ocupa.
+O teste `tests/action-contrast.test.mjs` verifica as combinações padrão. Meça também o componente renderizado dentro do cartão ou painel real. Em ações sobre fotos use `data-ap-on-media` para criar uma faixa sólida de contraste. Verifique visualmente fotos e degradês em toda a área que o botão ocupa.
 
 ## Regras globais de hierarquia e ícones
 

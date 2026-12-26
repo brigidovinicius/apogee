@@ -1,3 +1,5 @@
+import { actionLabels } from "@/lib/action-labels";
+import { CheckoutSubmit } from "@/components/community/checkout-submit";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import { localFunctionalReview } from "@/lib/offer-preview";
 import Link from "next/link";
@@ -51,7 +53,7 @@ export default async function MembershipPage({searchParams}:{searchParams:Promis
       </> : membership.paymentStatus === "refunded" ? <p role="status">A fatura anual foi reembolsada integralmente. O acesso incluído nessa fatura foi encerrado. Seus acessos antigos válidos ao Radar continuam preservados.</p> : ["disputed","fraud"].includes(membership.paymentStatus ?? "") ? <p role="status">O pagamento está em análise. O acesso anual depende da conclusão dessa análise. Seus acessos antigos válidos ao Radar continuam preservados.</p> : membership.subscription?.status === "past_due" || membership.subscription?.status === "unpaid" ? <p role="status">O pagamento anual está pendente. Confira a fatura e a forma de pagamento no portal antes de tentar novamente. Uma renovação não paga não estende o acesso.</p> : awaitingPayment ? <AnnualPaymentConfirmation /> : pending ? <p role="status">Há uma assinatura ou pagamento em andamento. Se uma renovação falhar, o acesso continua somente até o fim do último período pago. Confira o pagamento antes de iniciar outra assinatura.</p> : reviewing ? <p>A contratação anual está implementada e testada com pagamentos sintéticos. A conexão ao checkout Stripe será validada separadamente antes da publicação.</p> : !communityBillingEnabled() ? <p>A contratação anual está em validação. A entrada gratuita continua disponível.</p> : <form data-behavior-action="checkout_start" data-annual-stage="account_ready" action={`/api/comunidade/assinatura/checkout?next=${encodeURIComponent(next)}`} method="post">
         <p className={annual.annualActivation}>O acesso é liberado após a confirmação do pagamento e do e-mail da conta.</p>
         <p className={annual.annualCheckoutNote}>Na próxima etapa, você revisa o total e conclui sua assinatura no checkout seguro da Stripe.</p>
-        <button className={annual.annualCta} data-ap-button="checkout" type="submit">Continuar para pagamento<ArrowRight size={18} aria-hidden="true" /></button>
+        <CheckoutSubmit className={annual.annualCta} label={actionLabels.pay} />
         <p className={annual.annualTrust}><LockKeyhole size={14} aria-hidden="true" />Pagamento seguro com a Stripe</p>
       </form>}
     </section>

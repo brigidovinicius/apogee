@@ -137,7 +137,6 @@
 /* One link per module, including the entire row as a touch target. */
 .modules a { place-self: center end; inline-size: min(100%, 12.75rem); white-space: normal; }
 .modules a::after { content: ""; position: absolute; inset: 0; }
-.modules li a[data-ap-button]:active { transform: none; filter: none; }
 .modules li:focus-within { background: var(--ap-frost); }
 @media (hover: hover) {
   .modules li:hover { background: var(--ap-frost); }

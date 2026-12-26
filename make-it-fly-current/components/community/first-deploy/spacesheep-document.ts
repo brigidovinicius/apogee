@@ -20,18 +20,18 @@ const replacements: Record<string, string> = {
   PROMPT_2: escape(prompts[1].text),
   PROJECT_INSTRUCTIONS: `
     <details class="prompt-card">
-      <summary>Prepare as instruções do projeto</summary>
+      <summary data-ap-disclosure="">Prepare as instruções do projeto</summary>
       <pre id="project-instructions" class="prompt-text">${escape(projectInstructions)}</pre>
-      <button type="button" class="btn btn-secondary" onclick="copyPrompt('project-instructions', this)">Copiar instruções do projeto</button>
+      <button type="button" data-ap-button="secondary" class="btn btn-secondary" onclick="copyPrompt('project-instructions', this)">Copiar instruções do projeto</button>
     </details>`,
   PAYMENTS: `
     <h3>Receber pagamentos com Stripe</h3>
     <p>Comece com Payment Links para usar a página hospedada pela Stripe. Use Checkout Sessions quando a aplicação precisar criar a compra e acompanhar o pedido.</p>
     <details class="prompt-card">
-      <summary>Cadastrar um produto e ativar o checkout</summary>
+      <summary data-ap-disclosure="">Cadastrar um produto e ativar o checkout</summary>
       <ol class="payment-steps">${paymentSteps.map(step => `<li>${escape(step)}</li>`).join("")}</ol>
       <pre id="stripe-prompt" class="prompt-text">${escape(paymentPrompt)}</pre>
-      <button type="button" class="btn btn-secondary" onclick="copyPrompt('stripe-prompt', this)">Copiar prompt de checkout Stripe</button>
+      <button type="button" data-ap-button="secondary" class="btn btn-secondary" onclick="copyPrompt('stripe-prompt', this)">Copiar prompt de checkout Stripe</button>
     </details>`,
   AUDIT: Object.entries(auditTasks).map(([key, [title, description]]) => `
     <li class="check-item"${key === "fictitious" ? "" : " hidden"}>

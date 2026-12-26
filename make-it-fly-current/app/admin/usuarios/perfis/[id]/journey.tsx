@@ -18,7 +18,7 @@ export function MemberJourney({ rows }: { rows: JourneyRow[] }) {
     <div className={styles.history}><h3>Histórico dos últimos 30 dias</h3>
       <p>Até 100 leituras pela atividade mais recente. Abra uma leitura para ver os detalhes.</p></div>
     {rows.map((row, i) => <details key={i} open={i === 0}>
-      <summary>{row.started} · {surfaces[row.page].label} · {time(row.seconds)} em foco</summary>
+      <summary data-ap-disclosure="">{row.started} · {surfaces[row.page].label} · {time(row.seconds)} em foco</summary>
       <dl className={styles.list}>
         <div><dt>Seções em foco, em ordem</dt><dd>{row.path.map(k => zoneNames[k]).join(" → ") || "Sem seção registrada"}</dd></div>
         <div><dt>Pausas de 5 s ou mais</dt><dd>{list(row.pauses,zoneNames) || "Nenhuma registrada"}</dd></div>

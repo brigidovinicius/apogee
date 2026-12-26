@@ -52,7 +52,7 @@ export function SettingsForm({ value, mailAvailable }: { value: NotificationSett
       <p>Desmarque todos os e-mails para cancelar a inscrição. Isso preserva as mensagens de segurança e outros avisos solicitados separadamente.</p>
     </div>
     <div className={styles.actions}>
-      <button type="submit" data-ap-button="primary" disabled={pending}>{pending ? "Salvando…" : "Salvar preferências"}</button>
+      <button type="submit" data-ap-button="primary" disabled={pending} aria-busy={pending}>{pending ? "Salvando…" : "Salvar preferências"}</button>
       <span role="status">{!pending && !dirty && result.saved && "Preferências salvas."}</span>
       {!pending && !dirty && result.error && <span role="alert">{result.error}</span>}
     </div>

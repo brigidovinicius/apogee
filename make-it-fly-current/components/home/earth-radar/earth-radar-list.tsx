@@ -1,4 +1,5 @@
 "use client";
+import { actionLabels } from "@/lib/action-labels";
 
 import Link from "next/link";
 import type { StudentOpportunity } from "@/lib/opportunities/types";
@@ -42,12 +43,12 @@ export function EarthRadarList({ opportunities, capturedAt, classNames }: { oppo
             <OpportunityDates opportunity={item} className={styles["opportunity-dates"]} />
             <span>Local: {interfaceText(item.location)}</span>
           </div>
-          <Link prefetch={false} className={styles["opportunity-action"]} href={opportunityDetailPath(item.id)} aria-label={`Ver detalhes: ${item.title}`}>Ver detalhes</Link>
+          <Link prefetch={false} data-ap-button="secondary" className={styles["opportunity-action"]} href={opportunityDetailPath(item.id)} aria-label={`Ver detalhes: ${item.title}`}>Ver detalhes</Link>
         </article>)}
       </div>
       {!visible.length && <div className={[styles["empty-state"], styles.visible].filter(Boolean).join(" ")}>
         <p>Nenhuma oportunidade em destaque nesta categoria agora. Explore o catálogo completo.</p>
-        <button data-ap-button="secondary" className={styles["reset-filters"]} onClick={() => setCategory("all")}>Limpar filtros</button>
+        <button type="button" data-ap-button="secondary" className={styles["reset-filters"]} onClick={() => setCategory("all")}>{actionLabels.clearFilters}</button>
       </div>}
       <p className={styles["demo-note"]}>Consulte até 10 oportunidades por mês gratuitamente. O Radar completo está incluído na assinatura da comunidade.</p>
       <Link prefetch={false} className={styles["all-link"]} href="/oportunidades">Ver o Radar completo</Link>

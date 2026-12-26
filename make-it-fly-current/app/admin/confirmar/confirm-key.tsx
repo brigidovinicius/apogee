@@ -62,11 +62,11 @@ export function ConfirmKey({username,saved,tested,remaining,pending}:{
         <input type="password" name="approval" autoComplete="off" autoCapitalize="none" spellCheck={false}
           required minLength={64} maxLength={64} aria-describedby="code-hint" disabled={busy}/></label>
       <p id="code-hint">Cole o código desta conta em até dez minutos. Depois, confirme a criação da chave no seu dispositivo.</p>
-      <button disabled={busy} data-ap-button="primary" type="submit">Cadastrar chave</button>
+      <button disabled={busy} aria-busy={busy} data-ap-button="primary" type="submit">Cadastrar chave</button>
     </form>}
     <p role="status" aria-live="polite" className={ui.status}>{message}</p>
-    {count>0 && !formOpen && <button type="button" disabled={busy} data-ap-button="primary" onClick={()=>confirm()}>Testar chave</button>}
-    {count>0 && count<6 && !chosen && <button type="button" disabled={busy} data-ap-button="secondary"
+    {count>0 && !formOpen && <button type="button" disabled={busy} aria-busy={busy} data-ap-button="primary" onClick={()=>confirm()}>Testar chave</button>}
+    {count>0 && count<6 && !chosen && <button type="button" disabled={busy} aria-busy={busy} data-ap-button="secondary"
       onClick={()=>{setFormOpen(!formOpen);setMessage("");}}>{formOpen?"Cancelar":"Cadastrar outra chave"}</button>}
     {confirmed && !formOpen && !chosen && remaining!==null &&
       <Recovery username={username} remaining={remaining} pending={pending} />}

@@ -21,6 +21,10 @@ colors:
   ap-line-dark: "#355179"
   ap-focus-light: "#296497"
   ap-focus-dark: "#92c9ff"
+  ap-secondary-light: "#46648c"
+  ap-secondary-dark: "#a9c9e9"
+  ap-destructive-light: "#9a2630"
+  ap-destructive-dark: "#ffc0c3"
   ap-checkout-light: "#1a3574"
   ap-checkout-dark: "#f8f3e7"
 typography:
@@ -44,10 +48,19 @@ components:
   button-primary:
     rounded: "{rounded.control}"
     height: "2.75rem"
-    padding: ".64rem 1.05rem"
+    padding: ".625rem 1rem"
   button-secondary:
     rounded: "{rounded.control}"
     height: "2.75rem"
+    padding: ".625rem 1rem"
+  button-destructive:
+    rounded: "{rounded.control}"
+    height: "2.75rem"
+    padding: ".625rem 1rem"
+  button-checkout:
+    rounded: "{rounded.control}"
+    height: "3.375rem"
+    padding: ".875rem 1.25rem"
   card:
     rounded: "{rounded.card}"
   panel:
@@ -95,7 +108,8 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 
 | Papel | Contrato atual |
 | --- | --- |
-| Ação | `data-ap-button="primary"`, `"secondary"` ou `"checkout"` no link ou botão que executa a interação. |
+| Ação | `data-ap-button="primary"`, `"secondary"`, `"checkout"` ou `"destructive"` no link ou botão que executa a interação. |
+| Expansor | `summary data-ap-disclosure` dentro de `details`. |
 | Filtro | `data-ap-chip` com estado `aria-pressed` quando o controle é alternável. |
 | Superfície | `data-ap-section`, `data-ap-section="tonal"`, `data-ap-card` e `data-ap-panel` para seus papéis próprios. |
 | Título e assinatura | `data-ap-title` para títulos de interface. `data-ap-signature` no ativo tipográfico da marca. |

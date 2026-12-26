@@ -72,7 +72,7 @@ export function ApogeeHome() {
                 <TypedLetters text={lead} start={titleLineStart(titleLines.length) + 150} pace={38} />
               </p>
               <div className={styles.actions}>
-                <Link href="/makeitfly" className={styles.primaryLink}>
+                <Link href="/makeitfly" data-ap-button="primary" className={styles.primaryLink}>
                   Conheça o Make It Fly <ArrowUpRight size={19} aria-hidden="true" />
                 </Link>
                 <Link href="/galeria" className={styles.textLink}>

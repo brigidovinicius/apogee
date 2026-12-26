@@ -5,7 +5,6 @@ import type { HTMLAttributes, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Frame, Menu, NotebookPen, Orbit, Shirt } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import styles from "./commerce-hero.module.css";
 
@@ -100,17 +99,15 @@ export function CommerceHero({
             <Link className={styles.brand} href={brandHref} aria-label={brandLabel}>{brand}</Link>
             <nav className={styles.navigation} aria-label="Navegação da loja">
               {navigation.map((item) => (
-                <Button key={`${item.name}-${item.href}`} variant="link" asChild className={styles.navigationLink}>
-                  <Link href={item.href}>{item.name}</Link>
-                </Button>
+                <Link key={`${item.name}-${item.href}`} className={styles.navigationLink} href={item.href}>{item.name}</Link>
               ))}
             </nav>
             {onMenuRequest && (
-              <Button
+              <button
                 className={styles.menuButton}
                 type="button"
-                variant="ghost"
-                size="icon"
+                data-ap-button="secondary"
+                data-ap-icon-only=""
                 aria-label="Abrir menu"
                 aria-expanded={menuOpen}
                 aria-haspopup="dialog"
@@ -118,7 +115,7 @@ export function CommerceHero({
                 onClick={onMenuRequest}
               >
                 <Menu aria-hidden="true" size={21} strokeWidth={1.5} />
-              </Button>
+              </button>
             )}
           </div>
           {headerActions && <div className={styles.headerActions}>{headerActions}</div>}

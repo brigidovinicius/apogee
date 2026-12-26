@@ -15,3 +15,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Regras globais da interface Apogee
 
 Para novas páginas e componentes do site e da plataforma, siga [o sistema visual](docs/sistema-visual.md) e reutilize os papéis de botão, card, painel, seção, ícone e assinatura de `public/design-system/apogee.css`. Cores, raios, tipografia e movimento compartilhados têm sua definição nessa folha. Verifique temas claro e escuro, foco e movimento reduzido. Em revisões visuais, preserve a copy, a ordem das seções e a navegação da versão de usabilidade vigente.
+
+### Ações
+Prefira os componentes tipados de `components/ui/actions.tsx` e as frases recorrentes de `lib/action-labels.ts`. Classifique também controles nativos, links que são ações e expansores. CSS local cuida do layout. Não importe modelos históricos nem substitua o preenchimento, texto, foco ou medidas de um botão. Antes de concluir, rode `npm run check:actions` e confira a prévia local descrita em `docs/sistema-visual.md`.

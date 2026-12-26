@@ -34,6 +34,8 @@ Depois do build completo em modo de produção, execute `python3 -IB scripts/che
 
 ## Checks de pull request
 
+O [contrato de botões](../../make-it-fly-current/docs/sistema-visual.md#botões-em-todas-as-áreas) reúne as decisões por papel, dimensões, componentes e o roteiro da prévia local. O comando `npm run check:actions` do site cobre os dois aplicativos. Na raiz, `python3 -B scripts/sync_actions.py` verifica as cópias geradas para os outros contextos.
+
 O [workflow Apogee design quality](../../.github/workflows/design-quality.yml) usa Python 3 e o motor fixado pela skill. Ele verifica contrastes entre tokens de texto, ação, checkout e foco nos pares documentados para os dois temas. Também confere os tokens de movimento e sombra declarados no sidecar. A checagem de fonte cobre `app`, `components` e `public/design-system` do app principal e registra o resultado em JSON.
 
 A [linha de base](../../.impeccable/ci-baseline.json) veio do P2 aprovado. Ela é comparada por regra, caminho e trecho, respeitando a quantidade de ocorrências. Uma linha movida no mesmo arquivo continua sendo o mesmo achado. Ocorrências adicionais, contraste abaixo do limite e falhas de execução reprovam o check. Os achados em aberto permanecem visíveis no relatório. A comparação usa regras primárias sem ignores de projeto ou de arquivo. O hook local usa o contexto de design para a revisão durante a edição.

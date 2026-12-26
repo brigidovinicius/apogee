@@ -1,3 +1,4 @@
+import { actionLabels } from "@/lib/action-labels";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MemberWorkspace } from "@/components/members/member-workspace";
@@ -37,8 +38,8 @@ export default async function WorkshopVoucherPage({ searchParams }: { searchPara
         {!member ? <>
           <h2>Acesse sua reserva pela Apogee</h2>
           <p>Os vouchers são reservados por ordem de check-in no workshop.</p>
-          <p><Link href={`/membros/entrar?next=${next}`} data-ap-button="primary">Entrar na minha conta</Link>{" "}
-            <Link href={`/membros/cadastro?next=${next}`} data-ap-button="secondary">Criar conta gratuita</Link></p>
+          <p><Link href={`/membros/entrar?next=${next}`} data-ap-button="primary">{actionLabels.signIn}</Link>{" "}
+            <Link href={`/membros/cadastro?next=${next}`} data-ap-button="secondary">{actionLabels.register}</Link></p>
         </> : !state ? <p role="alert">A consulta está temporariamente indisponível. Tente novamente em instantes.</p> :
           !state.released ? <p>As reservas ainda estão sendo preparadas. A equipe avisará os contemplados pelo e-mail do ingresso.</p> :
           state.canOpen ? <>

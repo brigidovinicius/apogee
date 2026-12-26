@@ -45,7 +45,7 @@ function ReadySaveButton({context,id,title,compact}:{context:SaveContext;id:stri
   },'');
   const label = pending ? "Salvando…" : saved ? "Salvo · remover" : "Salvar na minha agenda";
   return <div className={compact ? styles.inline : undefined}><form action={action} data-behavior-action={saved?"remove_saved":"save"} className={styles.form}>
-    <button className={styles.button} data-ap-button="secondary" type="submit" disabled={pending} aria-pressed={saved} aria-label={label + (saved && !pending ? " da minha agenda" : "") + " · " + title} title={compact ? label : undefined}>
+    <button className={styles.button} data-ap-button="secondary" type="submit" disabled={pending} aria-busy={pending} aria-pressed={saved} aria-label={label + (saved && !pending ? " da minha agenda" : "") + " · " + title} title={compact ? label : undefined}>
       {compact && (saved ? <BookmarkCheck size={18} aria-hidden /> : <Bookmark size={18} aria-hidden />)}
       {compact && !pending ? saved ? "Salvo" : "Salvar" : label}
     </button>

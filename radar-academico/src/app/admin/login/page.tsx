@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <label className="mt-8 block text-sm font-medium text-slate-700" htmlFor="password">Senha</label>
         <input id="password" name="password" type="password" required className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-3" />
         {erro ? <p className="mt-3 text-sm text-red-700">Senha inválida.</p> : null}
-        <button className="mt-6 w-full rounded-lg bg-blue-700 px-4 py-3 font-semibold text-white">Entrar</button>
+        <button data-ap-button="primary" type="submit" className="mt-6 w-full">Entrar</button>
       </form>
     </main>
   );

@@ -80,7 +80,7 @@ function Editor({initial}: {initial: Library}) {
           <div><strong>{item.position}. {item.title}</strong>
             <p>{item.ready ? (item.track ? "Pronta · Também na trilha" : "Pronta") : "Rascunho"} · {item.captions ? "Com legenda" : "Sem legenda"} · {item.materials.length} {item.materials.length === 1 ? "material" : "materiais"}</p>
           </div>
-          <button type="button" disabled={busy} onClick={() => select(item)} aria-label={"Editar "+item.title} data-ap-button="secondary">Editar</button>
+          <button type="button" disabled={busy} aria-busy={busy} onClick={() => select(item)} aria-label={"Editar "+item.title} data-ap-button="secondary">Editar</button>
         </div>
       </div>)}
     </section>

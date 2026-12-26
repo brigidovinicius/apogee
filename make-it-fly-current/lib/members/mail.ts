@@ -63,7 +63,7 @@ function annualVerificationHtml(target: URL) {
         <tr><td>
           <table role="presentation" cellspacing="0" cellpadding="0" border="0">
             <tr><td bgcolor="#1a3574" align="center" style="border-radius:13px;mso-padding-alt:15px 20px">
-              <a href="${href}" style="display:inline-block;padding:15px 20px;border-radius:13px;background-color:#1a3574;color:#fffdf7;font:bold 16px/24px Arial,sans-serif;text-decoration:none">Confirmar meu e-mail</a>
+              <a href="${href}" style="display:inline-block;padding:15px 20px;border-radius:13px;background-color:#1a3574;color:#fffdf7;font:600 16px/24px Arial,sans-serif;text-decoration:none">Confirmar meu e-mail</a>
             </td></tr>
           </table>
         </td></tr>

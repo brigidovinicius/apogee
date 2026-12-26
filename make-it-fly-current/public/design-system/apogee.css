@@ -29,7 +29,15 @@
   --ap-control-height: max(44px, 2.75rem);
   --ap-control-font: 600 .875rem/1.35 var(--ap-font);
   --ap-control-font-large: 600 1rem/1.35 var(--ap-font);
-  --ap-control-padding-large: .875rem 1.2rem;
+  --ap-control-padding-large: .875rem 1.25rem;
+  --ap-control-icon: 1.125rem;
+  --ap-control-icon-large: 1.25rem;
+  --ap-control-icon-padding: .5rem;
+  --ap-control-border: 1px;
+  --ap-control-tracking: -.012em;
+  --ap-destructive-ink: light-dark(#fffdf7, #48131a);
+  --ap-destructive-hover: light-dark(#821f29, #ffd8da);
+  --ap-destructive-pressed: light-dark(#691722, #ffa5ac);
   --ap-control-height-large: 3.375rem;
   --ap-control-gap: .625rem;
   --ap-control-padding: .625rem 1rem;
@@ -59,7 +67,7 @@
 [data-ap-interface][data-ap-theme=escuro] { color-scheme: dark; }
 [data-ap-interface][data-ap-theme=sistema] { color-scheme: light dark; }
 /* Unstyled controls should remain visible when a screen omits an action role. */
-:where([data-ap-interface]) :where(button, summary):where(:not([data-ap-button], [data-ap-chip], [data-star])) {
+:where([data-ap-interface]) :where(button, summary):where(:not([data-ap-button], [data-ap-chip], [data-ap-disclosure], [data-ap-control], [data-star])) {
   color: var(--ap-secondary-ink);
   background-color: var(--ap-secondary-fill);
   border-radius: var(--ap-control-radius);
@@ -67,26 +75,31 @@
   min-inline-size: var(--ap-control-height);
   touch-action: manipulation;
 }
+/* actions:start */
 /* Keep the same metrics for every role. A size belongs to the whole action group. */
 [data-ap-size="large"], [data-ap-button=checkout] {
   --ap-action-height: var(--ap-control-height-large);
+  --ap-action-icon: var(--ap-control-icon-large);
   --ap-action-font: var(--ap-control-font-large);
   --ap-action-padding: var(--ap-control-padding-large);
 }
 [data-ap-button], [data-ap-chip] { display: inline-flex; }
-html body :is([data-ap-interface], [data-ap-standalone]) :is(a, button, summary, span, label):is([data-ap-button], [data-ap-chip]) {
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is(a, button, summary, span, label):is([data-ap-button], [data-ap-chip], [data-ap-disclosure]) {
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
   gap: var(--ap-control-gap);
   min-block-size: var(--ap-action-height, var(--ap-control-height));
-  min-inline-size: var(--ap-control-height);
+  min-inline-size: var(--ap-action-height, var(--ap-control-height));
   max-inline-size: 100%;
   padding: var(--ap-action-padding, var(--ap-control-padding));
-  border-width: 1px;
+  border-width: var(--ap-control-border);
   border-style: solid;
   font: var(--ap-action-font, var(--ap-control-font));
-  letter-spacing: -.012em;
+  letter-spacing: var(--ap-control-tracking);
+  text-transform: none;
+  min-height: var(--ap-action-height, var(--ap-control-height));
+  height: auto;
   text-decoration: none;
   text-align: center;
   white-space: normal;
@@ -96,31 +109,130 @@ html body :is([data-ap-interface], [data-ap-standalone]) :is(a, button, summary,
   scroll-margin-block: 6rem 1rem;
   transition: background-color var(--ap-quick), border-color var(--ap-quick), transform var(--ap-quick) var(--ap-ease);
 }
-html body :is([data-ap-interface], [data-ap-standalone]) [data-ap-button] {
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-disclosure]) {
   border-radius: var(--ap-control-radius);
 }
-html body [data-ap-interface] [data-ap-button][data-ap-icon-only] {
-  padding: .5rem;
+html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button][data-ap-icon-only] {
+  --ap-action-icon: var(--ap-control-icon-large);
+  padding: var(--ap-control-icon-padding);
+  inline-size: var(--ap-action-height, var(--ap-control-height));
+  aspect-ratio: 1;
 }
-[data-ap-button=primary], [data-ap-chip][aria-pressed=true] {
-  background: var(--ap-primary-fill);
-  color: var(--ap-primary-ink);
-  border-color: var(--ap-primary-edge);
-  box-shadow: var(--ap-primary-shadow);
+html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-chip] { border-radius: 100vmax; }
+html body [data-ap-interface] summary[data-ap-disclosure] {
+  text-align: start;
+  justify-content: flex-start;
 }
-[data-ap-button=secondary], [data-ap-chip] {
+html body [data-ap-interface] summary[data-ap-disclosure] :is(small, strong, span, time, svg) { color: inherit; }
+/* A file picker remains native, including its localized name and input focus. */
+html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]::file-selector-button {
+  min-block-size: var(--ap-control-height);
+  margin-inline-end: var(--ap-control-gap);
+  padding: var(--ap-control-padding);
+  border: var(--ap-control-border) solid var(--ap-control-edge);
+  border-radius: var(--ap-control-radius);
+  font: var(--ap-control-font);
+  letter-spacing: var(--ap-control-tracking);
   background: var(--ap-secondary-fill);
   color: var(--ap-secondary-ink);
-  border-color: var(--ap-control-edge);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]:enabled::file-selector-button:hover { background: var(--ap-secondary-hover); }
+}
+html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]:enabled::file-selector-button:active { background: var(--ap-secondary-pressed); }
+html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]:disabled::file-selector-button {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+/* Spatial interaction targets retain their content geometry and selection affordances. */
+:where([data-ap-interface]) :where(button[data-ap-control]) {
+  min-block-size: var(--ap-control-height);
+  min-inline-size: var(--ap-control-height);
+  touch-action: manipulation;
+}
+html body [data-ap-interface] button[data-ap-control]:is([aria-current=true], [aria-pressed=true]) {
+  outline: var(--ap-focus-width) solid var(--ap-primary-fill);
+  outline-offset: -3px;
+}
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]) > svg {
+  flex: none;
+  inline-size: var(--ap-action-icon, var(--ap-control-icon));
+  block-size: var(--ap-action-icon, var(--ap-control-icon));
+}
+html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-actions] {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: var(--ap-control-gap);
+}
+html :is(body [data-ap-interface], body[data-ap-standalone]) header[data-tone] :is(a,summary)[data-ap-button=secondary],
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is(a,button,summary,span):is([data-ap-button=secondary],[data-ap-chip],[data-ap-disclosure]) {
+  --ap-action-hover: var(--ap-secondary-hover);
+  --ap-action-pressed: var(--ap-secondary-pressed);
+  background: var(--ap-secondary-fill);
+  color: var(--ap-secondary-ink);
+  border: var(--ap-control-border) solid var(--ap-control-edge);
   box-shadow: var(--ap-edge);
 }
-[data-ap-chip] { border-radius: 100vmax; }
-:is([data-ap-button], [data-ap-chip]) > svg { flex: none; }
-[data-ap-button=destructive] {
-  color: light-dark(#fffdf7, #48131a);
-  background: var(--ap-destructive);
-  border-color: var(--ap-destructive);
+/* Separate floating controls from unpredictable light or dark pixels in a photo. */
+html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button][data-ap-on-media] {
+  box-shadow: 0 0 0 3px var(--ap-surface);
 }
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is(a,button,summary,span)[data-ap-button=primary],
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button=secondary],[data-ap-chip],[data-ap-disclosure]):is([aria-pressed=true],[aria-expanded=true],[aria-current=page],[aria-current=step],[aria-current=true]),
+html :is(body [data-ap-interface], body[data-ap-standalone]) header[data-tone] details[open] > summary:is([data-ap-button=secondary],[data-ap-disclosure]),
+html :is(body [data-ap-interface], body[data-ap-standalone]) details[open] > summary:is([data-ap-button=secondary],[data-ap-disclosure]) {
+  --ap-action-hover: var(--ap-primary-hover);
+  --ap-action-pressed: var(--ap-primary-pressed);
+  background: var(--ap-primary-fill);
+  color: var(--ap-primary-ink);
+  border: var(--ap-control-border) solid var(--ap-primary-edge);
+  box-shadow: var(--ap-primary-shadow);
+}
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is(a,button)[data-ap-button=destructive] {
+  --ap-action-hover: var(--ap-destructive-hover);
+  --ap-action-pressed: var(--ap-destructive-pressed);
+  background: var(--ap-destructive);
+  border: var(--ap-control-border) solid var(--ap-destructive);
+  color: var(--ap-destructive-ink);
+}
+@media (hover: hover) {
+  html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]):hover:not([data-ap-button=checkout], :disabled, [aria-disabled=true], [aria-busy=true]) {
+    background: var(--ap-action-hover);
+    border-color: var(--ap-focus);
+  }
+}
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]):active:not([data-ap-button=checkout], :disabled, [aria-disabled=true], [aria-busy=true]) {
+  background: var(--ap-action-pressed);
+  filter: none;
+}
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]):is(:disabled, [aria-disabled=true], [aria-busy=true]) {
+  opacity: 1;
+  outline: 1px dashed currentColor;
+  outline-offset: -5px;
+  box-shadow: none;
+  border-style: dashed;
+  cursor: not-allowed;
+  transform: none;
+}
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure])[aria-busy=true] { cursor: wait; }
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]):focus-visible {
+  outline: var(--ap-focus-width) solid var(--ap-focus);
+  outline-offset: var(--ap-focus-offset);
+  box-shadow: 0 0 0 var(--ap-focus-offset) var(--ap-surface);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]):active:not(:disabled, [aria-disabled=true], [aria-busy=true]) { transform: translateY(1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html :is(body [data-ap-interface], body[data-ap-standalone]) :is(a,button,summary,span,label):is([data-ap-button],[data-ap-chip],[data-ap-disclosure]) { animation:none; transition:none; }
+}
+@media (forced-colors: active) {
+  html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]) { border: 1px solid ButtonText; }
+  html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]):focus-visible { outline-color: Highlight; }
+}
+/* actions:end */
 [data-ap-card-actions] {
   margin-block-start: auto;
   padding-block-start: var(--ap-card-action-gap);
@@ -170,24 +282,14 @@ html body [data-ap-interface] [data-ap-button][data-ap-icon-only] {
   letter-spacing: -.054em;
   color: var(--ap-brand-sky);
 }
-:is([data-ap-button],[data-ap-chip],[data-ap-card], [data-ap-panel] :is(a,button,input,select)):focus-visible {
+:is([data-ap-card], [data-ap-panel] :is(a,button,input,select)):focus-visible {
   outline: var(--ap-focus-width) solid var(--ap-focus);
   outline-offset: var(--ap-focus-offset);
 }
-:is([data-ap-button], [data-ap-chip]):is(:disabled, [aria-disabled=true]) {
-  border-style: dashed;
-  cursor: not-allowed;
-}
-:is([data-ap-button], [data-ap-chip])[aria-busy=true] { cursor: wait; }
 @media (hover: hover) {
-  :is([data-ap-button], [data-ap-chip]):hover:not(:disabled, [aria-disabled=true]) { border-color: var(--ap-focus); }
   a[data-ap-card]:hover { border-color: var(--ap-focus); }
 }
 [data-ap-card]:focus-within { border-color: var(--ap-focus); }
-
-@media (prefers-reduced-motion: no-preference) {
-  :is([data-ap-button], [data-ap-chip]):active:not(:disabled, [aria-disabled=true]) { transform: translateY(1px); }
-}
 @keyframes ap-section-arrive { from { transform: translateY(10px) } to { transform: none } }
 @media (prefers-reduced-motion:no-preference) {
   @supports (animation-timeline: view()) {
@@ -195,50 +297,50 @@ html body [data-ap-interface] [data-ap-button][data-ap-icon-only] {
   }
 }
 @media (prefers-reduced-motion:reduce) {
-  html body [data-ap-interface] :is(a,button,summary,span,label):is([data-ap-button],[data-ap-chip]),
   :is([data-ap-card],[data-ap-reveal],[data-ap-signature]) { animation:none; transition:none; }
 }
 @media (prefers-reduced-transparency: reduce) { [data-ap-panel] { backdrop-filter:none; background:var(--ap-surface); } }
 @media (forced-colors:active) { [data-ap-signature] { color: CanvasText; } }
 
+/* actions:start */
 /* A solid primary action with separate feedback for hover, press and loading. */
 [data-ap-button=checkout] {
-  --ap-checkout-fill: light-dark(#1a3574, #f8f3e7);
-  --ap-checkout-hover: light-dark(#24498a, #fffdf7);
-  --ap-checkout-pressed: light-dark(#0e2747, #eee5d0);
-  --ap-checkout-ink: light-dark(#fffdf7, #0e2747);
-  --ap-checkout-edge: light-dark(#1a3574, #f8f3e7);
+  --ap-checkout-fill: var(--ap-primary-fill);
+  --ap-checkout-hover: var(--ap-primary-hover);
+  --ap-checkout-pressed: var(--ap-primary-pressed);
+  --ap-checkout-ink: var(--ap-primary-ink);
+  --ap-checkout-edge: var(--ap-primary-edge);
   --ap-checkout-shadow: 0 1px 2px #07182d25;
 }
 #plano-anual [data-ap-button=checkout] { color-scheme: dark; }
-html body [data-ap-interface] [data-ap-button=checkout] {
+html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button=checkout] {
   inline-size: 14rem;
   max-inline-size: 100%;
-  border: 1px solid var(--ap-checkout-edge);
+  border: var(--ap-control-border) solid var(--ap-checkout-edge);
   background: var(--ap-checkout-fill);
   color: var(--ap-checkout-ink);
   box-shadow: var(--ap-checkout-shadow);
   transition: background-color var(--ap-quick), transform var(--ap-quick) var(--ap-ease);
 }
 [data-annual-checkout] { margin: 0; }
-html body [data-ap-interface] [data-ap-button=checkout][aria-busy=true] {
+html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button=checkout][aria-busy=true] {
   opacity: 1;
   cursor: wait;
 }
 @media (hover: hover) {
-  html body [data-ap-interface] [data-ap-button=checkout]:hover:not(:disabled, [aria-disabled=true], [aria-busy=true]) {
+  html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button=checkout]:hover:not(:disabled, [aria-disabled=true], [aria-busy=true]) {
     background: var(--ap-checkout-hover);
     border-color: var(--ap-checkout-edge);
     transform: none;
   }
 }
-html body [data-ap-interface] [data-ap-button=checkout]:active:not(:disabled, [aria-disabled=true], [aria-busy=true]) {
+html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button=checkout]:active:not(:disabled, [aria-disabled=true], [aria-busy=true]) {
   background: var(--ap-checkout-pressed);
   filter: none;
   transform: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html body [data-ap-interface] [data-ap-button=checkout]:active:not(:disabled, [aria-disabled=true], [aria-busy=true]) {
+  html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button=checkout]:active:not(:disabled, [aria-disabled=true], [aria-busy=true]) {
     transform: scale(.975);
     transition-duration: 90ms;
   }
@@ -246,20 +348,22 @@ html body [data-ap-interface] [data-ap-button=checkout]:active:not(:disabled, [a
 }
 @keyframes ap-checkout-spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) {
-  html body [data-ap-interface] [data-ap-button=checkout] { transition: none; }
+  html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button=checkout] { transition: none; }
 }
 @media (max-width: 47.5rem) {
   [data-annual-checkout] { width: 100%; }
-  html body [data-ap-interface] [data-annual-checkout] [data-ap-button=checkout] { inline-size: 100%; }
+  html :is(body [data-ap-interface], body[data-ap-standalone]) [data-annual-checkout] [data-ap-button=checkout] { inline-size: 100%; }
 }
 @media (forced-colors: active) {
-  html body [data-ap-interface] [data-ap-button=checkout] {
+  html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button=checkout] {
     color: ButtonText;
     background: ButtonFace;
     border: 2px solid ButtonText;
     box-shadow: none;
   }
 }
+
+/* actions:end */
 
 /* Standalone responses load only the shared design sheet. */
 body[data-ap-standalone] {

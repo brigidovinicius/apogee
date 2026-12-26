@@ -33,7 +33,7 @@ export function AdmissionProcessCard({ group, anchorId, management = false, deta
     {sharedWindow && first.deadline && !first.deadlineAt ? <small>Horário de encerramento não informado.</small> : null}
     {sharedWindow ? <OpportunityCountdown opportunity={first} /> : null}
     <details className={styles.admissionOptions}>
-      <summary>{management ? "Ver cursos e requisitos" : "Ver cursos"} ({group.courses.length})</summary>
+      <summary data-ap-disclosure="">{management ? "Ver cursos e requisitos" : "Ver cursos"} ({group.courses.length})</summary>
       <ul tabIndex={0} aria-label="Cursos, câmpus, vagas e requisitos disponíveis">{group.courses.map((course) => <li key={course.id}>
         <h4>{interfaceText(course.title)}</h4>
         <p>{interfaceText(course.location)} · {course.level}</p>

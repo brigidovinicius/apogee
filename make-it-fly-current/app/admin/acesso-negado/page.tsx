@@ -1,3 +1,4 @@
+import { actionLabels } from "@/lib/action-labels";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { adminStyles as styles } from "@/components/admin/admin-ui";
@@ -16,7 +17,7 @@ export default async function AdminAccessDeniedPage() {
         <p>Sua sessão de membro continua ativa.</p>
         <div className={styles.stateActions}>
           <Link data-ap-button="primary" className={styles.button} href="/membros">Voltar para membros</Link>
-          <Link data-ap-button="secondary" className={styles.secondaryButton} href="/">Ir ao início</Link>
+          <Link data-ap-button="secondary" className={styles.secondaryButton} href="/">{actionLabels.home}</Link>
         </div>
       </div>
     </section>

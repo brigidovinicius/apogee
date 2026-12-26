@@ -1089,7 +1089,6 @@
     }
   }
 
-  .filterPanelFooter { --ap-action-padding: .625rem; }
   .filterPanelFooter > button { flex: 1 1 8.25rem; }
   .filterPanelFooter > .clearFilters { flex-basis: 7.25rem; }
 
@@ -1480,7 +1479,7 @@
   font: 440 1rem/1.35 var(--ap-font);
   border-radius: var(--ap-control-radius);
 }
-.finder .searchBar button[data-ap-button] { min-width: 0; width: auto; height: 100%; margin: 0; }
+.finder .searchBar button[data-ap-button] { width: auto; margin: 0; }
 .board .finder .quickFilters { border: none; min-width: 0; overflow-wrap: anywhere; }
 @container (min-width: 50.01rem) {
   .board .finder .quickFilters:not([open]) { max-width: min(32cqi, 22rem); }
@@ -1489,9 +1488,6 @@
   display: inline-flex;
   align-items: center;
   list-style: none;
-  font: var(--ap-control-font);
-  padding: var(--ap-control-padding);
-  gap: .5rem;
 }
 .finder .quickFilters summary::-webkit-details-marker { display: none; }
 .finder .quickFilters[open] { grid-column: 1 / -1; }
@@ -1543,7 +1539,6 @@
   letter-spacing: -.035em;
 }
 .presentation > div { display: flex; gap: .25rem; }
-.presentation button[data-ap-button] { min-height: 44px; width: 44px; padding: 0; }
 .board .results .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
 .board .results .grid[data-list] { grid-template-columns: minmax(0, 1fr); }
 .board .results .empty {
@@ -1572,10 +1567,7 @@
   .board .finder .boardHeading h2 { font-size: 1.02rem; }
   .board .finder .boardHeading .count { font-size: .78rem; }
   .finder .searchBar input[type=search] { padding-inline-start: .75rem; }
-  .finder .searchBar button[data-ap-button] { padding-inline: .75rem; }
   .finder .searchIcon { display: none; }
-  .board .finder .quickFilters > summary[data-ap-button],
-  .board .finder .filterToolbar .filterTrigger { font-size: .8rem; padding-inline: .6rem; }
   .board .finder .filterToolbar > a, .finder .filterSummary { font-size: .75rem; }
   .board .finder .filterToolbar > a { gap: .25rem; }
   .finder .filterSummary { max-width: 8.5rem; }

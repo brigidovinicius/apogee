@@ -41,7 +41,7 @@ export function RadarPreferencesForm({ settings }: {
       </div>
     </fieldset>
     {state.error && <p className={styles.error} role="alert">{state.error}</p>}
-    <button type="submit" data-ap-button="primary" disabled={pending}>
+    <button type="submit" data-ap-button="primary" disabled={pending} aria-busy={pending}>
       {pending ? "Salvando…" : "Salvar preferências"}
     </button>
   </form>;

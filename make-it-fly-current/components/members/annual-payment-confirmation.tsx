@@ -54,14 +54,14 @@ export function AnnualEmailConfirmation({ next }: { next: string }) {
         : "Para liberar o plano anual, solicite o link de confirmação e abra-o no e-mail da sua conta."}</p>
     </div>
     {error && <p role="alert">{error}</p>}
-    {sent && <button type="button" className={styles.annualCta} data-ap-button="primary" disabled={checking || sending}
+    {sent && <button type="button" className={styles.annualCta} data-ap-button="primary" disabled={checking || sending} aria-busy={checking}
       onClick={() => {
         setError("");
         startCheck(() => { router.refresh(); setChecked(true); });
       }}>{checking ? "Verificando…" : "Já confirmei meu e-mail"}</button>}
     {checked && !checking && <p role="status">Ainda não recebemos a confirmação. Abra o link no seu e-mail ou solicite outro abaixo.</p>}
     <button type="button" className={sent ? styles.annualSecondary : styles.annualCta}
-      data-ap-button={sent ? "secondary" : "primary"} disabled={sending || checking} onClick={sendLink}>
+      data-ap-button={sent ? "secondary" : "primary"} disabled={sending || checking} aria-busy={sending} onClick={sendLink}>
       {sending ? "Enviando…" : sent ? "Reenviar link" : "Confirmar meu e-mail"}
     </button>
   </div>;

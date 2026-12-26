@@ -97,7 +97,7 @@ export function Recovery({username,remaining,pending}:{username:string;remaining
     <label className={styles.field}><span>{label}</span>
       <input type="password" required name="code" autoComplete="off" autoCapitalize="none" spellCheck={false}
         maxLength={64} minLength={32} disabled={busy} /></label>
-    <button data-ap-button="primary" disabled={busy}>{button}</button>
+    <button type="submit" data-ap-button="primary" disabled={busy} aria-busy={busy}>{button}</button>
   </form>;
 
   return <section aria-labelledby="recovery-title" className={ui.recovery}>
@@ -106,9 +106,9 @@ export function Recovery({username,remaining,pending}:{username:string;remaining
       <p>{left===0?"Gere códigos para trocar de dispositivo se perder a chave. Para começar, confirme uma chave já testada."
         :left===1?"Você tem um código de reserva disponível.":"Você tem "+left+" códigos de reserva disponíveis."}</p>
       {left>0 && <p>Ao confirmar uma nova lista, a anterior perde a validade.</p>}
-      <button type="button" data-ap-button="secondary" disabled={busy} onClick={()=>run("issue")}>
+      <button type="button" data-ap-button="secondary" disabled={busy} aria-busy={busy} onClick={()=>run("issue")}>
         {left?"Gerar nova lista":"Gerar códigos de reserva"}</button>
-      {left>0 && <button type="button" data-ap-button="secondary" disabled={busy}
+      {left>0 && <button type="button" data-ap-button="secondary" disabled={busy} aria-busy={busy}
         onClick={()=>{setMessage("");setState("replace");}}>Perdi minha chave</button>}
     </>}
     {state==="show" && <>
@@ -133,10 +133,10 @@ export function Recovery({username,remaining,pending}:{username:string;remaining
     </>}
     {state==="prove" && <>
       <p>Teste a nova chave agora. A confirmação encerra as outras sessões e desativa as chaves anteriores. Se desistir, o cadastro provisório expira em até dez minutos.</p>
-      <button type="button" data-ap-button="primary" disabled={busy} onClick={()=>run("prove")}>Testar e substituir chave</button>
+      <button type="button" data-ap-button="primary" disabled={busy} aria-busy={busy} onClick={()=>run("prove")}>Testar e substituir chave</button>
     </>}
     <p role="status" aria-live="polite" className={ui.status}>{message}</p>
     {state==="done" && <a className={ui.back} href="/admin/confirmar">Conferir minhas chaves</a>}
-    {state!=="start" && state!=="done" && <button type="button" disabled={busy} data-ap-button="secondary" onClick={reset}>Voltar</button>}
+    {state!=="start" && state!=="done" && <button type="button" disabled={busy} aria-busy={busy} data-ap-button="secondary" onClick={reset}>Voltar</button>}
   </section>;
 }
