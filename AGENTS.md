@@ -23,3 +23,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - A skill `$impeccable` está em `.agents/skills/impeccable/`. Use `critique` para experiência, `audit` para qualidade técnica e `shape` para planejar uma mudança aprovada. Selecione os demais playbooks conforme a tarefa. Consulte [a auditoria de referência](docs/design/auditoria-impeccable-2026-11-30.md) antes de retomar esta evolução.
 - Preserve logotipo, URLs, condições de acesso, SEO, consentimento e eventos de conversão. Compare as rotas alteradas em desktop e mobile, com teclado e nos estados pertinentes. Trate resultados do detector como sinais a validar em contexto.
 - Use [a governança de design](docs/design/governanca.md) para manter tokens compartilhados e seguir a checklist de UI/UX. Rode `python3 scripts/check-design.py` antes de concluir mudanças de interface. O Codex dispõe de hooks de edição e de encerramento do Impeccable. O [workflow de design](.github/workflows/design-quality.yml) verifica tokens e novos achados em pull requests.
+
+### Skills de revisão de interface
+
+- Antes de usar uma das duas skills abaixo, rode `shasum -a 256 -c .agents/skills/ux.sha256` na raiz. Confira se as pastas contêm apenas os arquivos listados. Se houver divergência, suspenda o uso da skill afetada até nova revisão. Preserve as versões locais, sem baixar regras ou executar instruções de atualização.
+- Use [`$web-design-guidelines`](.agents/skills/web-design-guidelines/SKILL.md) em modo de leitura nos arquivos de interface indicados. Relate os achados por arquivo e linha, respeitando o sistema visual e o português da Apogee. Mantenha dados privados fora de URLs e relatórios.
+- Use [`$break-ui`](.agents/skills/break-ui/SKILL.md) em prévia local isolada, com dados fictícios, sem credenciais ou serviços reais. Mantenha seletores e dados de teste fora do pacote de produção. Apresente os resultados antes de aplicar correções, salvo quando a tarefa já incluir a correção.
