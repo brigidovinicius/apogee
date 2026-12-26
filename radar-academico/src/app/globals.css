@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./apogee-actions.css";
 
 :root {
   /* Etapa 1 aprovada (e147ddf): mesmo contrato visual para o Radar independente. */
@@ -23,10 +24,6 @@
   --apogee-space-7: 3rem;
   --apogee-space-8: 4rem;
   --apogee-control-min-height: max(44px, 2.75rem);
-  --ap-control-radius: .8125rem;
-  --ap-control-gap: .625rem;
-  --ap-control-padding: .625rem 1rem;
-  --ap-control-font: 600 .875rem/1.35 var(--apogee-font-sans);
   --apogee-radius-sharp: 0;
   --apogee-radius-soft: 0.625rem;
   --font-inter: Inter;
@@ -73,53 +70,6 @@ main :is(input:not([type="checkbox"],[type="radio"],[type="hidden"]), select, te
   border: 1px solid #64748b;
   color: var(--apogee-navy);
   background: var(--apogee-white);
-}
-main button, main a[data-action], nav a {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-height: var(--apogee-control-min-height);
-  min-width: var(--apogee-control-min-height);
-  max-width: 100%;
-  padding: var(--ap-control-padding);
-  gap: var(--ap-control-gap);
-  touch-action: manipulation;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  border: 1px solid #63748a;
-  border-radius: var(--ap-control-radius);
-  background: #46648c;
-  color: var(--apogee-white);
-  font: var(--ap-control-font);
-  letter-spacing: -.012em;
-  text-decoration: none;
-  text-align: center;
-}
-main :is(button, a)[data-action="primary"] {
-  background: #1a3574;
-  border-color: #1a3574;
-  color: var(--apogee-white);
-}
-main :is(button:disabled, [aria-disabled=true], [aria-busy=true]) {
-  opacity: 1;
-  cursor: not-allowed;
-  background: #50617a;
-  border-style: dashed;
-}
-main button[aria-busy=true] { cursor: wait; }
-@media (hover:hover) {
-  :is(main button:enabled, main a[data-action], nav a):hover:not([aria-disabled=true], [aria-busy=true]) { background: #324f78; }
-  main :is(button:enabled, a)[data-action="primary"]:hover:not([aria-disabled=true], [aria-busy=true]) { background: #24498a; }
-}
-:is(main button:enabled, main a[data-action], nav a):active:not([aria-disabled=true], [aria-busy=true]) { background: #223e68; }
-main :is(button:enabled, a)[data-action="primary"]:active:not([aria-disabled=true], [aria-busy=true]) { background: var(--apogee-navy); }
-@media (prefers-reduced-motion: no-preference) {
-  main button, main a[data-action], nav a { transition: background-color 160ms, transform 160ms; }
-  :is(main button:enabled, main a[data-action], nav a):active:not([aria-disabled=true], [aria-busy=true]) { transform: translateY(1px); }
-}
-@media (forced-colors: active) {
-  main button, main a[data-action], nav a { border-color: ButtonText; }
-  :focus-visible { outline-color: Highlight; }
 }
 main :is(h1,h2,p,td,a) { overflow-wrap: anywhere; }
 nav > div { gap: var(--ap-control-gap); }

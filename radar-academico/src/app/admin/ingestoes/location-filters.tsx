@@ -60,10 +60,9 @@ export function LocationFilters({ states, cities, stateCode, cityName }: Locatio
         </select>
       </label>
       <div className="flex flex-wrap gap-2">
-        <button type="submit" data-action="primary">Aplicar filtros</button>
-        <button
+        <button type="submit" data-ap-button="primary">Aplicar filtros</button>
+        <button data-ap-button="secondary"
           type="button"
-          className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
           disabled={!stateCode && !cityName && !state}
           onClick={() => { setState(""); setCity(""); replace(null, null); }}
         >
