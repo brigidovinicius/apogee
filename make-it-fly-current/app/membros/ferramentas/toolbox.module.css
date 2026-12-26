@@ -231,6 +231,29 @@
 .repositoryActions > :is(button,a) { flex: 1 1 auto; }
 .catalogue .tool .open { width: 100%; justify-content: space-between; }
 .catalogue .tool .conditions { font-size: .9rem; }
+.catalogue .domain:has(.open) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.catalogue .tool .domain .open { width: auto; }
+.skillPrompt { margin: 1rem 0 0; font-size: .96rem; line-height: 1.55; }
+.skillPrompt strong { display: block; font-size: .86rem; color: var(--ap-accent); margin-bottom: .3rem; }
+.skillActions, .copyText { display: grid; gap: .55rem; grid-template-columns: minmax(0, 1fr); }
+.skillActions { max-width: 100%; }
+.skillActions button { max-width: 100%; white-space: normal; }
+.copyText :is(label, textarea) { min-width: 0; }
+.copyText textarea { width: 100%; padding: .75rem; border: 1px solid var(--ap-line); border-radius: var(--ap-control-radius); color: var(--ap-text); background: var(--ap-canvas); font: 400 1rem/1.5 var(--ap-font); }
+.copyText textarea:focus-visible { outline: 3px solid var(--ap-focus); outline-offset: 3px; }
+.agentPicker { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1.25rem; }
+.agentPicker button { flex: 1 1 6.75rem; }
+.skillSteps { list-style: decimal; padding-inline-start: 1.4rem; font-size: .96rem; line-height: 1.55; overflow-wrap: anywhere; }
+.skillSteps li::marker { font-weight: 650; color: var(--ap-accent); }
+.skillSteps li + li { margin-top: 1.15rem; }
+.skillSteps code { font-size: .93em; font-weight: 550; color: var(--ap-accent); }
+.skillSteps .copyText { margin-block: .75rem; }
+.skillSteps .copyText + p { font-size: .88rem; color: var(--ap-muted); }
+.skillSteps :is(.installText, .usage) { white-space: pre-wrap; padding: .8rem; background: var(--ap-section); border-radius: var(--ap-control-radius); margin-top: .55rem; font-size: .9rem; }
+.skillSteps details { margin-top: .75rem; }
+.skillSteps summary { width: 100%; }
+.skillSteps details > p { margin-top: .6rem; font-size: .9rem; }
+.skillSteps a { color: var(--ap-accent); text-decoration: underline; text-underline-offset: .18em; }
 .catalogue .empty { background: var(--ap-surface); color: var(--ap-text); }
 .catalogue .empty p { max-width: 54ch; }
 .catalogue[data-ap-toolbox] [role=search] { background: var(--ap-section); box-shadow: none; }

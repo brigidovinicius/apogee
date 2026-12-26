@@ -12,6 +12,8 @@ import navigation from "@/components/members/resource-header.module.css";
 import memberStyles from "@/components/members/members.module.css";
 import { toolboxReturnPath } from "@/lib/billing/community-navigation";
 import { memberToolbox } from "@/lib/toolbox/store";
+import { reviewedSkill, skillContent } from "@/lib/toolbox/skill-content";
+import { SkillActions } from "./skill-actions";
 import { repositoryEditorial } from "@/lib/toolbox/repository-editorial";
 import { isGitHubRepository, isRepositoryCategory, repositoryModes, repositoryPrompt, repositoryReadingScope, repositorySetup } from "@/lib/toolbox/repositories.mjs";
 import { RepositoryPrompt } from "./repository-prompt";
@@ -130,12 +132,20 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
                 </li>;
               }
               const domain = productDomain(t.url);
-              return <li id={`ferramenta-${t.id}`} tabIndex={-1} data-ap-card="" className={styles.tool} key={t.id}>
-              <div><p className={styles.domain}>{new URL(t.url).hostname.replace(/^www\./, "")}</p><h3 data-ap-heading=""><ProductMark name={t.name} brand={skills ? undefined : toolBrand(t.name, t.url)} fallbackSrc={domain ? `/api/marcas?site=${encodeURIComponent(domain)}` : undefined} />{t.name}</h3><p className={styles.description}>{t.description}</p>{t.conditions && <p className={styles.conditions}>{t.conditions}</p>}</div>
-              <a data-ap-button="secondary" className={styles.open} href={t.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+              const content = skills ? skillContent(t.description) : null;
+              const link = <a data-ap-button="secondary" className={styles.open} href={t.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
                 {skills ? "Abrir skill" : "Abrir aplicativo"}<ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> {t.name} (abre em nova aba)</span>
-              </a>
-            </li>;
+              </a>;
+              return <li id={`ferramenta-${t.id}`} tabIndex={-1} data-ap-card="" className={styles.tool} key={t.id}>
+                <div>
+                  <div className={styles.domain}>{new URL(t.url).hostname.replace(/^www\./, "")}{content?.prompt && link}</div>
+                  <h3 data-ap-heading=""><ProductMark name={t.name} brand={skills ? undefined : toolBrand(t.name, t.url)} fallbackSrc={domain ? `/api/marcas?site=${encodeURIComponent(domain)}` : undefined} />{t.name}</h3>
+                  <p className={styles.description}>{content?.example ?? t.description}</p>
+                  {content?.prompt && <p className={styles.skillPrompt}><strong>Prompt sugerido</strong> “{content.prompt}”</p>}
+                  {t.conditions && <p className={styles.conditions}>{t.conditions}</p>}
+                </div>
+                {content?.prompt ? <SkillActions name={t.name} prompt={content.prompt} skill={reviewedSkill(t.url)} /> : link}
+              </li>;
             })}</ul>
           </section>;
         })}</div>

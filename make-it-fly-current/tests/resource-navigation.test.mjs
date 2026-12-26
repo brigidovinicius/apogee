@@ -19,7 +19,7 @@ const video = { slug: "video", name: "Vídeo", count: 1 };
 const skills = { slug: "skills", name: "Skills", count: 1 };
 const entries = [
   { id: "a", categorySlug: "video", categoryName: "Vídeo", name: "Editor", description: "Edição de cenas", url: "https://example.test/video" },
-  { id: "b", categorySlug: "skills", categoryName: "Skills", name: "Revisar texto", description: "Instruções para revisar", url: "https://example.test/skill" },
+  { id: "b", categorySlug: "skills", categoryName: "Skills", name: "Revisar texto", description: "Instruções para revisar. Prompt sugerido — “Confira a ortografia.”", url: "https://example.test/skill" },
 ];
 async function toolbox(params, allowed = true, categories = [video, skills]) {
   const load = opportunityLoader({
@@ -46,7 +46,10 @@ test("tool query and category combine, ignoring case and accents", async () => {
 test("skills are reachable with an empty catalogue and private entries stay behind the gate", async () => {
   const html = await toolbox({ categoria: "skills" });
   assert.match(html, /Abrir skill/);
+  assert.match(html, /Copiar prompt/);
+  assert.match(await toolbox({ categoria: "skills", q: "ortografia" }), /Copiar prompt/);
+  assert.doesNotMatch(html, /Como instalar e usar/);
   assert.doesNotMatch(html, /example.test\/video/);
   assert.match(await toolbox({ categoria: "skills" }, true, []), /Skills em preparação/);
-  assert.doesNotMatch(await toolbox({ categoria: "skills" }, false), /example.test|Abrir skill|role="search"/);
+  assert.doesNotMatch(await toolbox({ categoria: "skills" }, false), /example.test|Abrir skill|Copiar prompt|ortografia|role="search"/);
 });
