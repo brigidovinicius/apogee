@@ -8,7 +8,7 @@ function discoveryHref(value: string) {
 
 export function SourceDiscoveryDetails({ discovery, className }: { discovery: SourceDiscovery; className?: string }) {
   return (
-    <details className={className}><summary>Referências descobertas e sugestões de imagem</summary>
+    <details className={className}><summary data-ap-disclosure="">Referências descobertas e sugestões de imagem</summary>
           <p>Encontradas nas páginas consultadas, sem chamada de IA. Cadastro e popularidade não confirmam fatos; a comparação de 90% e a revisão continuam obrigatórias.</p>
           <ul>{discovery.registered?.slice(0, 6).map(r => <li key={r.url}><a href={discoveryHref(r.url)} target="_blank" rel="noopener noreferrer">{r.name} ↗</a> · {r.kind === "primary" ? "Referência primária cadastrada" : "Veículo cadastrado; conferir independência"}</li>)}</ul>
           {discovery.unregistered?.length ? <><h4>Indicações para avaliar</h4><p>Sites ainda não cadastrados: não foram acessados nem aprovados automaticamente.</p><ul>{discovery.unregistered.slice(0, 5).map(r => <li key={r.url}><a href={discoveryHref(r.url)} target="_blank" rel="noopener noreferrer">{r.host} ↗</a> · cadastro e avaliação pendentes</li>)}</ul></> : null}

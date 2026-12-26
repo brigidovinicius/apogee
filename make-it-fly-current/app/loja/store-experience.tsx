@@ -20,14 +20,14 @@ function ProductGallery({ product, onBuy }: { product: StoreProduct; onBuy: () =
   return (
     <article className={styles.product} aria-labelledby={`title-${product.slug}`}>
       <div>
-        <button className={styles.mainPhoto} type="button" onClick={() => dialog.current?.showModal()} aria-label={`Ampliar foto de ${product.name}`} aria-haspopup="dialog">
+        <button data-ap-control="photo" className={styles.mainPhoto} type="button" onClick={() => dialog.current?.showModal()} aria-label={`Ampliar foto de ${product.name}`} aria-haspopup="dialog">
           <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw" loading="lazy" />
           <span className={styles.enlarge} aria-hidden="true">Ampliar</span>
         </button>
         {product.photos.length > 1 && (
           <div className={styles.thumbnails} role="group" aria-label={`Fotos de ${product.name}`}>
             {product.photos.map((item, index) => (
-              <button type="button" key={item.src} onClick={() => setActive(index)} aria-pressed={index === active} aria-label={item.alt}>
+              <button type="button" data-ap-control="thumbnail" key={item.src} onClick={() => setActive(index)} aria-pressed={index === active} aria-label={item.alt}>
                 <Image src={item.src} alt="" width={80} height={80} sizes="64px" />
               </button>
             ))}
@@ -98,7 +98,7 @@ function DropSignup({ product }: { product: StoreProduct }) {
         <div className={styles.honeypot} aria-hidden="true"><label>Site<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
         <label className={styles.consent}><input name="consent" type="checkbox" required /><span>{DROP_CONSENT_TEXT}</span></label>
         <button data-ap-button="primary" className={styles.submit} type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>{status === "sending" ? "Cadastrando…" : "Quero receber novidades"}</button>
-        <p className={styles.feedback} role={status === "error" ? "alert" : "status"} data-state={status}>{message}</p>
+        <p data-ap-notice="" className={styles.feedback} role={status === "error" ? "alert" : "status"} data-state={status}>{message}</p>
       </form>
     </section>
   );

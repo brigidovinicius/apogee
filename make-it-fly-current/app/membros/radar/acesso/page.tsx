@@ -35,7 +35,7 @@ export default async function RadarAccessPage({ searchParams }: { searchParams: 
       {needsVerification ? <p className={styles.lead}>Sua compra anterior foi identificada. Abra o e-mail de confirmação da Apogee para liberar seu acesso, sem comprar novamente.</p> : params.payment !== "received" ? <RadarCommunityGate next={next} verificationHref="#acesso-anterior" /> : null}
       {params.payment === "received" ? <PaymentConfirmation /> : params.payment === "cancelled" ? <p>O checkout foi encerrado. Confira seu acesso antes de continuar.</p> : null}
       <p id="acesso-anterior" tabIndex={-1}>Já adquiriu acesso ao Radar? Entre com o mesmo e-mail da compra e confirme seu e-mail para vincular o acesso.</p>
-      {radarBillingEnabled() ? <form action={`/api/radar/verify-email${returnQuery ? `?${returnQuery}` : ""}`} method="post"><button data-ap-button="secondary" type="submit" className={styles.linkButton}>{needsVerification ? "Reenviar confirmação" : "Confirmar meu e-mail"}</button></form> : null}
+      {radarBillingEnabled() ? <form action={`/api/radar/verify-email${returnQuery ? `?${returnQuery}` : ""}`} method="post"><button data-ap-button="secondary" type="submit">{needsVerification ? "Reenviar confirmação" : "Confirmar meu e-mail"}</button></form> : null}
       {params.verification === "sent" ? <p role="status">Confira o e-mail de confirmação na sua caixa de entrada.</p> : null}
     </>}
     <p><Link data-ap-button={active ? "secondary" : "primary"} href={`${RADAR_ACCESS_PATH}${returnQuery ? `?${returnQuery}` : ""}`}>Verificar meu acesso</Link></p>

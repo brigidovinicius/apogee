@@ -1,3 +1,4 @@
+import { actionLabels } from "@/lib/action-labels";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -16,6 +17,7 @@ export const metadata: Metadata = { title: "Entrar" };
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; senha?: string }> }) {
   const params = await searchParams;
   const next = safeNextPath(params.next);
+  const registration = registrationEntryPath(next);
   const event = next.startsWith("/sala/");
   const course = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
   const annual = isAnnualPurchasePath(next);
@@ -41,14 +43,14 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         {params.senha === "redefinida" && <p role="status">Senha redefinida. Entre com sua nova senha.</p>}
         <div className={course ? styles.form : undefined}>
           {(course || event) && <>
-            <Link data-ap-button="secondary" href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>Criar conta gratuita</Link>
+            <Link data-ap-button="secondary" href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>{actionLabels.register}</Link>
             <div className={styles.oauthDivider}><span aria-hidden="true" />Já tenho conta<span aria-hidden="true" /></div>
           </>}
           <SignInForm next={next} googleError={googleOAuthErrorMessage(params.error)} />
         </div>
       </div>
       {!course && !event && <p className={styles.switchAuth}>
-        Ainda não tem conta? <Link data-ap-button="secondary" href={registrationEntryPath(next)}>Criar conta</Link>
+        Ainda não tem conta? <Link data-ap-button="secondary" href={registration}>{registration.startsWith("/comunidade") ? actionLabels.plans : actionLabels.register}</Link>
       </p>}
       <p className={styles.switchAuth}><Link data-ap-button="secondary" href="/membros/suporte">Preciso de ajuda para entrar</Link></p>
     </div>

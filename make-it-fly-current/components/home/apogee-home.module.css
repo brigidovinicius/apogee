@@ -99,16 +99,19 @@
 
 .actions { display: flex; align-items: flex-start; flex-direction: column; gap: .7rem; }
 
+.textLink, .eventLink, .exploreLink, .primaryLink:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
+  min-height: 44px;
+  gap: 1.5rem;
+}
+
 .primaryLink, .textLink, .eventLink, .exploreLink {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
-  gap: 1.5rem;
   text-decoration: none;
 }
 
-.primaryLink {
+.primaryLink:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   padding: .8rem 1.25rem;
   border: 1px solid var(--apogee-navy);
   border-radius: 999px;
@@ -116,10 +119,13 @@
   background: var(--apogee-navy);
   font-size: .8rem;
   font-weight: 500;
+}
+
+.primaryLink {
   transition: background 180ms ease, color 180ms ease;
 }
 
-.primaryLink:hover { color: #fffdf7; background: #1a3574; }
+.primaryLink:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: #fffdf7; background: #1a3574; }
 .textLink { gap: .8rem; color: inherit; font-size: .78rem; }
 .textLink:hover { text-decoration: underline; text-underline-offset: 5px; }
 
@@ -205,7 +211,7 @@
   .intro h1 { font-size: clamp(3.1rem, 13.7vw, 5.3rem); line-height: .95; }
   .lead { margin: 1rem 0 1.1rem; font-size: .84rem; }
   .actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .1rem 1.2rem; }
-  .primaryLink { padding: .75rem 1.1rem; font-size: .75rem; gap: 1rem; }
+  .primaryLink:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { padding: .75rem 1.1rem; font-size: .75rem; gap: 1rem; }
   .textLink { font-size: .75rem; }
   .mascot { width: 115%; margin: -.9rem -7.5% 0; }
   .heroBottom { width: calc(100% - 3rem); min-height: 3.5rem; }

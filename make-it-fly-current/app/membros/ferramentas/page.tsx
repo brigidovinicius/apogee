@@ -1,3 +1,4 @@
+import { actionLabels } from "@/lib/action-labels";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -83,12 +84,12 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
           {repositoryModes.map(value => <option key={value} value={value}>{value}</option>)}
         </select></label>}
         <button data-ap-button="primary" type="submit">Buscar</button>
-        {filtered && matches.length > 0 && <Link href={sectionPath} data-ap-button="secondary">Limpar filtros</Link>}
+        {filtered && matches.length > 0 && <Link href={sectionPath} data-ap-button="secondary">{actionLabels.clearFilters}</Link>}
       </form>}
       {matches.length > 0 ? <>
         <p role="status" className={styles.count}>{matches.length} {noun}{matches.length === 1 ? "" : "s"}{query && ` para “${query}”`}</p>
         {visibleGroups.length > 1 && <details className={styles.index} id="categorias">
-          <summary>Ir para uma categoria</summary>
+          <summary data-ap-disclosure="">Ir para uma categoria</summary>
           <nav aria-label="Categorias com resultados">
             {visibleGroups.map(({ category, items }) => <a key={category.slug} href={"#category-" + category.slug}>
               {category.name} <span>{items.length}</span>
@@ -115,7 +116,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
                       {mode && <span>{mode}</span>}
                     </p>}
                     <details className={styles.setup}>
-                      <summary>Como começar<span className="sr-only"> com {t.name}</span></summary>
+                      <summary data-ap-disclosure="">Como começar<span className="sr-only"> com {t.name}</span></summary>
                       {reading && details && <p>{details}</p>}
                       {reading
                         ? <p>Para fazer a atividade com ajuda, escolha <strong>Usar na minha IA</strong>. Copie o texto e cole na conversa com sua IA.</p>
@@ -153,7 +154,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
       </> : <section className={styles.empty}>
         <h2 data-ap-heading="">{filtered ? "Nenhum resultado para esses filtros" : repositories ? "Projetos em preparação" : skills ? "Skills em preparação" : "Aplicativos em preparação"}</h2>
         {filtered && <p>Tente outro termo ou escolha outra tarefa.</p>}
-        <Link href={filtered ? sectionPath : skills || repositories ? appsPath : "/membros"}>{filtered ? "Limpar filtros" : skills || repositories ? "Explorar aplicativos" : "Voltar para a comunidade"}</Link>
+        <Link data-ap-button="secondary" href={filtered ? sectionPath : skills || repositories ? appsPath : "/membros"}>{filtered ? actionLabels.clearFilters : skills || repositories ? "Explorar aplicativos" : "Voltar para a comunidade"}</Link>
       </section>}
     </>}
   </div></MemberWorkspace>;

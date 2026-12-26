@@ -25,7 +25,6 @@
 .side > span { display: block; font-size: .9rem; font-weight: 550; color: #bfcee4; margin: 0 .8rem 1.05rem; }
 .side button { display: flex; width: 100%; margin-block-end: .6rem; }
 .side button span:first-child { font-variant-numeric: tabular-nums; }
-.side button[aria-current] { box-shadow: inset 0 0 0 2px currentColor; }
 .slide { display: flex; min-width: 0; flex-direction: column; min-height: clamp(25rem, 40cqi, 34rem); }
 .body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 1.4rem; padding: clamp(1.5rem,4cqi,3.2rem); }
 @media (prefers-reduced-motion:no-preference) {
@@ -38,14 +37,14 @@
 .instruction p { font-size: clamp(1.075rem,1.85cqi,1.42rem); line-height: 1.48; max-width: 60ch; }
 .instruction blockquote { font-size: clamp(1rem,1.55cqi,1.18rem); line-height: 1.5; border-inline-start: 3px solid #95c0ff; padding: .75rem 1rem; background: #182435; color: #deeaff; white-space: pre-line; }
 .instruction :is(button,a), .controls :is(a,button,select) { box-sizing: border-box; display: inline-flex; justify-content: center; align-items: center; gap: .5rem; font-weight: 550; text-decoration: none; font-size: 1rem; color: inherit; border-radius: var(--ap-control-radius); background: transparent; min-height: 46px; border: 1px solid #657289; padding: .62rem 1rem; }
-.instruction a, .controls .forward { background: #b6d5ff; color: #071b38; border-color: transparent; }
+.instruction a, .controls .forward:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { background: #b6d5ff; color: #071b38; border-color: transparent; }
 .instruction :is(button,a):hover, .controls :is(button:enabled,a):hover { background: white; color: #071b38; }
 .confirm { padding-block: 1rem .15rem; border-top: 1px solid #364253; font-size: clamp(1rem,1.55cqi,1.16rem); line-height: 1.4; gap: .75rem; cursor: pointer; }
 .confirm input { width: 1.3rem; height: 1.3rem; flex: none; margin: 0; accent-color: #a9d5ff; }
 .controls { border-top: 1px solid #303b4d; padding: .8rem 1.2rem; }
-.controls button { min-width: 46px; padding: .6rem; }
-.controls .forward { padding-inline: 1rem; }
-.controls button:disabled { opacity: .45; cursor: default; }
+.controls button { min-width: 46px; }
+.controls .forward:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { padding-inline: 1rem; }
+.controls button:disabled { cursor: default; }
 .controls select { flex: 1; min-width: 0; background: #172131; border-color: transparent; text-overflow: ellipsis; }
 .controls svg,.actions svg { flex: none; }
 .progress { margin: 1rem 0; gap: .7rem 1rem; font-size: .96rem; }
@@ -58,7 +57,6 @@
 .reading .instruction { padding: 2rem 0; border-top: 1px solid var(--ap-line); }
 .reading .eyebrow { color: var(--ap-muted); }
 .reading .instruction h3 { font-size: clamp(1.6rem,3.1cqi,2.15rem); }
-.reading .instruction button { border-color: currentColor; }
 .reading blockquote { background: var(--ap-frost); color: inherit; }
 .stage[data-deck=true] .slide { min-height: min(72svh, 55rem); }
 .stage[data-expanded=true], .stage:fullscreen { position: fixed; inset: 0; z-index: 100; border-radius: 0; height: 100dvh; width: 100%; overflow: auto; }
@@ -80,7 +78,6 @@
   .controls { padding: .65rem; gap: .5rem; flex-wrap: wrap; }
   .controls select { font-size: .9rem; padding-inline: .45rem; }
   .controls .forward span { display: none; }
-  .controls button.forward { padding-inline: .6rem; }
   .controls a.forward { flex-basis: 100%; }
   .progress progress { order: 3; flex-basis: 100%; }
   .progress { justify-content: space-between; font-size: .88rem; }

@@ -107,7 +107,7 @@ export function Simulation({ storageKey, configure, directory }: {
         <a href={directory} aria-label="Buscar nos 27 agentes" title="Buscar nos 27 agentes"><Search size={17} /></a>
       </div>
       <div className={styles.people} role="group" aria-label="Trocar agente">
-        {examples.map(({ name, summary }, i) => <button key={name} aria-pressed={active === i}
+        {examples.map(({ name, summary }, i) => <button data-ap-control="avatar" key={name} aria-pressed={active === i}
           aria-label={name} title={name} type="button" onClick={() => save(String(i))}>
           <Avatar index={i} /><span>{name}{i > 2 && <small>{summary}</small>}</span>
         </button>)}

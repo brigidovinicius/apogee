@@ -18,7 +18,7 @@ export default async function CommunityContactsPage({ searchParams }: { searchPa
     {rows.length ? <div className={styles.list}>{rows.map(row => <article className={styles.contact} key={row.id}>
       <div><h2>{row.name}</h2><p>{row.email}</p></div>
       <time dateTime={row.consented_at.toISOString()}>{dateTime.format(row.consented_at)}</time>
-      {row.goal && <details><summary>O que quer fazer com IA</summary><p>{row.goal}</p></details>}
+      {row.goal && <details><summary data-ap-disclosure="">O que quer fazer com IA</summary><p>{row.goal}</p></details>}
     </article>)}</div> : <div><p>Nenhum cadastro recebido.</p>
       <Link data-ap-button="primary" href="/admin">Voltar ao painel</Link>
     </div>}

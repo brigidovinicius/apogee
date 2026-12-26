@@ -29,7 +29,7 @@ export function McpSetup({ resource }: { resource: string }) {
       <label>Endereço da Apogee<input type="url" readOnly value={resource} onFocus={event => event.currentTarget.select()} /></label>
       <button data-ap-button="primary" type="button" onClick={copyAddress} aria-describedby={feedbackId}>Copiar endereço</button>
     </div>
-    <p className={styles.feedback} id={feedbackId} role="status" aria-atomic="true">{feedback}</p>
+    <p data-ap-notice="" className={styles.feedback} id={feedbackId} role="status" aria-atomic="true">{feedback}</p>
     <h3>No ChatGPT</h3><ol className={styles.steps}>
       <li>No ChatGPT, abra <strong>Plugins</strong>, toque em <strong>+</strong> e escolha <strong>Add custom MCP server</strong>.</li>
       <li>Use o nome <strong>Apogee</strong>, cole o endereço acima em <strong>Server URL</strong> e escolha <strong>OAuth</strong> na autenticação.</li>

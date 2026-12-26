@@ -1,3 +1,4 @@
+import { actionLabels } from "@/lib/action-labels";
 import { LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import type { OpportunityPreview } from "@/lib/opportunities/types";
@@ -27,9 +28,7 @@ export function OpportunitiesPreview({ opportunities }: OpportunitiesPreviewProp
           <p>Cadastre-se para ver critérios, apoio, prazos e links oficiais de cada oportunidade.</p>
         </div>
         <div className={styles.previewActions}>
-          <Link data-ap-button="primary" className={styles.previewPrimary} href={`/comunidade?next=${memberNext}#planos`}>
-            Criar conta
-          </Link>
+          <Link data-ap-button="primary" className={styles.previewPrimary} href={`/comunidade?next=${memberNext}#planos`}>{actionLabels.plans}</Link>
           <Link data-ap-button="secondary" className={styles.previewLogin} href={`/membros/entrar?next=${memberNext}`}>
             Entrar
           </Link>

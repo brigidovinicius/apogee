@@ -25,8 +25,8 @@ export function JourneyChoice({ active, session }: { active: boolean; session: s
       </div>
       <input type="hidden" name="session" value={session} />
       <div className={styles.actions}>
-        {active ? <button data-ap-button="destructive" name="choice" value="remove">Desativar e apagar histórico</button>
-          : <button data-ap-button="secondary" name="choice" value="allow" disabled={!allowed}>Autorizar jornada vinculada</button>}
+        {active ? <button type="submit" data-ap-button="destructive" name="choice" value="remove">Desativar e apagar histórico</button>
+          : <button type="submit" data-ap-button="secondary" name="choice" value="allow" disabled={!allowed}>Autorizar jornada vinculada</button>}
         {!allowed && !refused && measurement !== "pending" &&
           <button type="button" data-ap-button="secondary" onClick={() => setBehaviorChoice("allow")}>Permitir medição neste navegador</button>}
         {pending ? <span role="status">Salvando…</span>

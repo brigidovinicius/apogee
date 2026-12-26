@@ -53,9 +53,8 @@ export function LocationFilters({ states, cities, stateCode, cityName }: Locatio
           {cities.map((city) => <option key={`${stateCode}-${city}`} value={city}>{city}</option>)}
         </select>
       </label>
-      <button
+      <button data-ap-button="secondary"
         type="button"
-        className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
         disabled={!stateCode && !cityName}
         onClick={() => replace(null, null)}
       >

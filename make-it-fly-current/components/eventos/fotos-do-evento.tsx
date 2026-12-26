@@ -347,15 +347,15 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     {expires && <p>O álbum fica disponível até {expires}.</p>}
     <div className={styles.actions}>
       {selfieEnabled && <button type="button" data-ap-button={showAlbum && mode === "saved" && !expanded ? "secondary" : "primary"}
-        disabled={pending} aria-expanded={expanded}
+        disabled={pending} aria-busy={pending} aria-expanded={expanded}
         aria-controls="busca-facial-evento" onClick={toggleSearch}>Encontrar minhas fotos</button>}
       {browse && <button type="button" data-ap-button={showAlbum && mode === "browse" && !selfieEnabled ? "primary" : "secondary"}
-        aria-pressed={mode === "browse"} disabled={pending} onClick={() => void openGallery("browse")}>
+        aria-pressed={mode === "browse"} disabled={pending} aria-busy={pending} onClick={() => void openGallery("browse")}>
         {showAlbum ? "Todas as fotos" : "Ver álbum completo"}
       </button>}
       <button type="button" data-ap-button={showAlbum && mode === "saved" && !expanded ? "primary" : "secondary"}
-        aria-pressed={mode === "saved"} disabled={pending} onClick={() => void openGallery("saved")}>Minhas fotos salvas</button>
-      {mode === "results" && <button type="button" data-ap-button="secondary" disabled={pending} onClick={clear}>Fechar resultados</button>}
+        aria-pressed={mode === "saved"} disabled={pending} aria-busy={pending} onClick={() => void openGallery("saved")}>Minhas fotos salvas</button>
+      {mode === "results" && <button type="button" data-ap-button="secondary" disabled={pending} aria-busy={pending} onClick={clear}>Fechar resultados</button>}
     </div>
     {selfieEnabled && <div id="busca-facial-evento" className={styles.searchPanel} hidden={!expanded}>
       {loadingOptIn && <p role="status">Carregando a busca…</p>}
@@ -391,7 +391,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       {showAlbum && optIn?.granted && <div className={styles.form}>
         {!optIn.indexed && <p role="status">A busca ainda não está disponível. Você pode continuar em Todas as fotos.</p>}
         <p>Retirar a autorização interrompe novas buscas e mantém as fotos já salvas na sua conta.</p>
-        <button type="button" data-ap-button="secondary" disabled={pending} onClick={() => void changeOptIn(false)}>
+        <button type="button" data-ap-button="secondary" disabled={pending} aria-busy={pending} onClick={() => void changeOptIn(false)}>
           Retirar autorização
         </button>
       </div>}
@@ -411,7 +411,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
             : "Não encontramos fotos com essa selfie. Tente tirar outra foto."}</p>
       {photos.length > 0 && <ul className={styles.grid} data-portraits={showAlbum || undefined} aria-label="Fotos do evento">
         {photos.slice(0, visible).map((photo, index) => <li key={photo.id}>
-          <button type="button" className={styles.thumbnail} disabled={busy} onClick={() => openPhoto(photo)} aria-label={`Visualizar foto ${index + 1}`}>
+          <button type="button" data-ap-control="thumbnail" className={styles.thumbnail} disabled={busy} onClick={() => openPhoto(photo)} aria-label={`Visualizar foto ${index + 1}`}>
             {/* Images go through the signed member route without Next image caching. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.thumbnail} alt="" loading="lazy" />
@@ -432,7 +432,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
             disabled={saving || loadingSaved} onClick={() => void changeSavedPhoto(selected)}>
             {saving ? "Atualizando…" : selectedSaved ? "Remover dos salvos" : "Salvar foto"}
           </button>}
-          <button type="button" data-ap-button="secondary" onClick={() => dialog.current?.close()} disabled={saving}>Fechar</button>
+          <button type="button" data-ap-button="secondary" onClick={() => dialog.current?.close()} disabled={saving} aria-busy={saving}>Fechar</button>
         </div>
         {saveError && <p role="alert">{saveError}</p>}
       </>}

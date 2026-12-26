@@ -42,6 +42,15 @@ class DesignQualityTest(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             design.scan()
 
+    def test_action_feedback_must_contrast_with_text_and_surfaces(self):
+        css = design.TOKENS.read_text(encoding="utf-8")
+        sidecar = json.loads(design.SIDECAR.read_text(encoding="utf-8"))
+        for role in ("primary-hover", "secondary-pressed", "destructive-hover"):
+            changed = re.sub(r"--ap-" + role + r":[^;]+;", "--ap-" + role + ": var(--ap-canvas);", css)
+            issues = design.check_tokens(changed, sidecar)
+            self.assertTrue(any(f"--ap-{role}/--ap-canvas" in issue for issue in issues))
+            self.assertTrue(any(f"-ink/--ap-{role}" in issue for issue in issues))
+
     def test_dark_mode_contrast_is_checked_independently(self):
         css = design.TOKENS.read_text(encoding="utf-8")
         sidecar = json.loads(design.SIDECAR.read_text(encoding="utf-8"))

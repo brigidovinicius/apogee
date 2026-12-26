@@ -65,7 +65,10 @@ test("shell keeps keyboard focus and mobile motion behavior in shared styles", a
   const styles = await source("components/site/site-shell.module.css");
 
   assert.match(styles, /\.header a:focus-visible/);
-  assert.match(styles, /\.mobileNavigation summary:focus-visible/);
+  const actions = await source("public/design-system/apogee.css");
+  assert.match(await source("components/site/site-mobile-navigation.tsx"), /<summary data-ap-button="secondary" aria-controls=/);
+  assert.match(actions, /\[data-ap-button\][^{]*:focus-visible\s*\{[^}]*outline: var\(--ap-focus-width\) solid var\(--ap-focus\)/);
+  assert.match(actions, /--ap-focus-width: 3px;/);
   assert.match(styles, /@media \(max-width: 700px\)/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(styles, /--apogee-control-min-height/);

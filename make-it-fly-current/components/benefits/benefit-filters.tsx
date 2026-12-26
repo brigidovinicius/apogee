@@ -1,3 +1,4 @@
+import { actionLabels } from "@/lib/action-labels";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { BENEFIT_AUDIENCES } from "@/lib/benefits/types";
@@ -39,6 +40,6 @@ export function BenefitFilters({ action, label = "Buscar oferta", placeholder, q
         <button data-ap-button="secondary" type="submit">Aplicar filtros</button>
       </div>
     </details>
-    {canClear && <Link data-ap-button="secondary" href={action}>Limpar filtros</Link>}
+    {canClear && <Link data-ap-button="secondary" href={action}>{actionLabels.clearFilters}</Link>}
   </form>;
 }

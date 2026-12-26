@@ -16,7 +16,8 @@ test("a prévia pública filtra somente a DTO segura e anuncia resultados recupe
   assert.match(filters, /aria-pressed=\{value === option\}/);
   assert.match(filters, /aria-controls="public-opportunity-results"/);
   assert.match(filters, /aria-live="polite"/);
-  assert.match(filters, /Limpar filtros/);
+  assert.match(filters, /actionLabels\.clearFilters/);
+  assert.match(await source("lib/action-labels.ts"), /clearFilters: "Limpar filtros"/);
   assert.match(access, /^import "server-only";/m);
 
   for (const privateField of ["summary", "eligibility", "benefit", "deadline", "officialUrl", "verifiedAt"]) {

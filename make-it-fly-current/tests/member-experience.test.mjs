@@ -460,7 +460,7 @@ test("Private workbooks preserve the earlier written program independently of ac
   const first = await view(1);
   for (const label of ["Auto Review", "195×", "OpenClaw", "Gemini", "Software 3.0"]) assert.ok(first.includes(label));
   assert.doesNotMatch(first.split("O que é um agente?")[0], /congresso|passe geral|ingresso|saturn-v/i);
-  assert.match(first, /<details><summary>Outro exemplo · inscrição em um congresso<\/summary>/);
+  assert.match(first, /<details><summary data-ap-disclosure="">Outro exemplo · inscrição em um congresso<\/summary>/);
   assert.doesNotMatch(first, /saturn-v|Congresso Espacial/);
   const intro = first.match(/<header[^>]*data-reading="0"[^>]*>(.*?)<\/header>/)?.[1];
   assert.match(intro, /Aprenda a delegar com o Grok Bot/);

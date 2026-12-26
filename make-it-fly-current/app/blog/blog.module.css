@@ -23,7 +23,8 @@
 .cardText p { margin: 0 0 1rem; color: var(--editorial-muted); font-size: 1.0625rem; line-height: 1.65; }
 .cardArt { margin-block: .35rem .5rem; }
 .coverImage { display: block; width: 100%; height: auto; border-radius: 2px; }
-.readMore { display: inline-flex; align-items: center; align-self: start; gap: .5rem; min-height: var(--ap-control-height); margin-top: auto; font-size: .875rem; font-weight: 600; }
+.readMore:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: .5rem; min-height: var(--ap-control-height); font-size: .875rem; font-weight: 600; }
+.readMore { display: inline-flex; align-items: center; align-self: start; margin-top: auto; }
 .secondary { display: grid; align-content: start; gap: 1.5rem; }
 .leadCard { padding: 0 2rem 0 0; border-bottom: 0; border-right: 1px solid var(--editorial-rule); }
 .leadCard .cardText { flex: 0; }
@@ -65,7 +66,6 @@
 .articleLead { max-width: 68ch; margin: 1.25rem 0; color: var(--editorial-muted); font-size: clamp(1.125rem, 2vw, 1.375rem); line-height: 1.55; }
 .articleByline { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; color: var(--editorial-muted); font-size: .875rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .shareRow { margin-bottom: 1.5rem; }
-.shareRow button { min-height: 2.75rem; color: var(--editorial-ink); background: transparent; border: 1px solid var(--editorial-rule); border-radius: var(--apogee-control-radius); font-size: .875rem; }
 .coverFigure { margin: 0; }
 .coverFigure img { display: block; width: 100%; height: auto; border-radius: 2px; }
 .coverFigure figcaption, .inlineFigure figcaption { margin-top: .7rem; color: var(--editorial-muted); font-size: .8125rem; line-height: 1.6; }
@@ -114,7 +114,7 @@
 }
 :global(html [data-ap-interface]) .page[data-member-blog] { border-radius: var(--ap-panel-radius); }
 :global(html [data-ap-interface]) .cardArt { overflow: hidden; border-radius: var(--ap-control-radius); }
-:global(html [data-ap-interface]) .readMore { color: var(--ap-accent); }
+:global(html [data-ap-interface]) .readMore:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: var(--ap-accent); }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   :global(html [data-ap-interface]) .coverImage,
   :global(html [data-ap-interface]) .readMore svg { transition: transform var(--ap-settle) var(--ap-ease); }
@@ -126,11 +126,10 @@
 .practice table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: clamp(.875rem, 1.6vw, 1rem); line-height: 1.45; }
 .practice caption { color: var(--editorial-muted); text-align: left; padding-bottom: .75rem; }
 .practice th, .practice td { text-align: start; vertical-align: top; padding: .75rem .35rem; border-bottom: 1px solid var(--editorial-rule); hyphens: auto; }
-.practice summary { min-height: 44px; padding-block: .6rem; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
-.practice summary:focus-visible, .practice button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.practice summary { cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
 .practice label { display: flex; align-items: center; gap: .7rem; min-height: 44px; }
 .practice input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: var(--editorial-ink); }
-.practice button { min-height: 44px; background: var(--ap-primary-fill); border: 1px solid var(--ap-primary-edge); font: inherit; padding: .5rem .85rem; color: var(--ap-primary-ink); cursor: pointer; }
+.practice button { cursor: pointer; }
 
 .page .categories { gap: .55rem; padding-block: 1.25rem; border-color: var(--editorial-rule); }
 .page .categories a {
@@ -146,7 +145,8 @@
 .page .cardMeta { justify-content: space-between; align-items: center; font-size: .87rem; }
 .cardText h3 { text-wrap: pretty; overflow-wrap: anywhere; }
 .page .cardMeta span { color: var(--ap-accent); }
-.cardLink .readMore { justify-content: space-between; gap: 1.1rem; }
+.cardLink .readMore:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: 1.1rem; }
+.cardLink .readMore { justify-content: space-between; }
 .cardLink .readMore::after { content: "→"; font-size: 1.1rem; }
 .page .cardArt, .articleBody .inlineFigure img { border-radius: var(--ap-card-radius); overflow: hidden; }
 .contents, .page .sources {
@@ -158,7 +158,7 @@
   color: var(--ap-text);
   border: 1px solid var(--ap-line);
 }
-.contents summary { background: var(--ap-secondary-fill); color: var(--ap-secondary-ink); font-size: 1.08rem; font-weight: 620; cursor: pointer; min-height: 44px; padding: .6rem .9rem; }
+.contents summary { cursor: pointer; }
 .contents ol { margin: .5rem 0; padding-inline-start: 1.3rem; }
 .contents a, .page .sources a { display: inline-block; padding-block: .65rem; min-height: 44px; color: var(--ap-accent); text-underline-offset: .2em; overflow-wrap: anywhere; }
 .contents li + li { border-top: 1px solid var(--ap-line); }

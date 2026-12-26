@@ -140,7 +140,7 @@ export function SurveyEditor({ initial, existing }: { initial: SurveyDefinition;
         </fieldset>;
       })}
       {error && <p role="alert" className={styles.error}>{error}</p>}
-      {notice && <p role="status">{notice}</p>}
+      {notice && <p data-ap-notice="" role="status">{notice}</p>}
       <div className={styles.actions}>
         <button type="button" data-ap-button="secondary" disabled={questions.length >= 12} onClick={() => setQuestions(items => [
           ...items, { id: crypto.randomUUID(), label: "", kind: "text", required: false, optionsText: "" },

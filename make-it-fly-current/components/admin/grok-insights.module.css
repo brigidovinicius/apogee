@@ -3,7 +3,7 @@
 .totals dt { font-size: .875rem; }
 .totals dd { margin: .35rem 0 0; font: inherit; font-size: clamp(1.85rem, 3vw, 2.6rem); line-height: 1.1; letter-spacing: -.03em; }
 .totals dd, .map, .bands, .ranking { font-variant-numeric: tabular-nums; }
-.totals > :last-child dd, .warning, .details summary { color: var(--behavior-line); }
+.totals > :last-child dd, .warning { color: var(--behavior-line); }
 .empty, .warning { margin: 1rem 0 0; font-size: .875rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: 0 clamp(1.25rem, 3vw, 2.5rem); }
 .grid > div { min-width: 0; }
@@ -23,15 +23,13 @@
 .track { height: .42rem; border-radius: .2rem; background: var(--apogee-border-subtle); }
 .track i { display: block; height: 100%; background: var(--behavior-line); border-radius: inherit; }
 .details { margin-top: 1.25rem; border-block: 1px solid var(--apogee-border-subtle); }
-.details summary { padding-block: .9rem; cursor: pointer; font-size: .9rem; }
-.details summary:focus-visible { outline: 3px solid var(--apogee-focus-ring, var(--behavior-line)); outline-offset: 3px; }
+.details summary { cursor: pointer; }
 .details h3:first-child { margin-top: .75rem; }
 .ranking { padding: 0; margin: .5rem 0 1.5rem; list-style: none; font-size: .875rem; }
 .ranking li { display: flex; gap: 1rem; justify-content: space-between; padding: .55rem 0; border-bottom: 1px solid var(--apogee-border-subtle); }
 @media (max-width: 560px) {
   .filters > div { width: 100%; grid-template-columns: 1fr 1fr; gap: .4rem; }
   .filters > div:first-child { grid-template-columns: 1fr 1fr 1.4fr; }
-  .filters button { padding-inline: .1rem; font-size: .78rem; }
   .totals { display: grid; gap: 1rem .6rem; grid-template-columns: repeat(2, minmax(0,1fr)); }
   .totals > :last-child { grid-column: 1 / -1; }
   .totals dt { font-size: .8rem; }

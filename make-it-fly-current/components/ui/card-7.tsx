@@ -182,7 +182,7 @@ export function InteractiveProductCard({
           <button
             type="button"
             className={styles.action}
-            data-card-action
+            data-ap-control="card-overlay" data-card-action
             aria-label={actionLabel ?? title}
             aria-describedby={descriptionId}
             aria-haspopup={actionHasPopup}

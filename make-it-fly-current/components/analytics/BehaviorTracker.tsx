@@ -117,7 +117,7 @@ export function BehaviorTracker({ grokEnabled = false, ctaEnabled = false, manag
   return <>
     {page !== "grok_offer" && <BehaviorPreferences key={pathname} extended={ctaEnabled}
       docked={ctaEnabled && (page === "home" || page === "annual_offer")} />}
-    {manage && <a className={styles.settings} href="/membros/notificacoes/preferencias#jornada">
+    {manage && <a data-ap-button="secondary" data-measurement-choice="" className={styles.settings} href="/membros/notificacoes/preferencias#jornada">
       {grant && allowed ? "Jornada vinculada à conta · Gerenciar" : "Preferências de jornada da conta"}
     </a>}
   </>;
@@ -130,13 +130,15 @@ export function BehaviorPreferences({ course = false, extended = false, docked =
   const [editing, setEditing] = useState(false);
   if (snapshot === "pending") return null;
   if (snapshot === "refused") return <span className={styles.status}>Medição de uso desativada pelo navegador</span>;
-  if (snapshot !== "ask" && !editing) return <button type="button" className={styles.settings} onClick={() => setEditing(true)}>Preferências de medição</button>;
+  if (snapshot !== "ask" && !editing) return <button type="button" data-ap-button="secondary" data-measurement-choice="" className={styles.settings} onClick={() => setEditing(true)}>Preferências de medição</button>;
 
   const choose = (value: "allow" | "deny") => { setBehaviorChoice(value); setEditing(false); };
-  return <aside data-measurement-choice={course ? undefined : ""} className={styles.panel}
+  return <aside data-ap-consent="" data-measurement-choice={course ? undefined : ""} className={styles.panel}
     data-docked={docked && snapshot === "ask" ? "" : undefined} aria-label="Preferências de medição de uso">
     <details>
-      <summary>Medir o uso do site?</summary>
+      <summary data-ap-disclosure="" aria-label="Medir o uso do site?">
+        Medir o uso do site?
+      </summary>
       <p>{extended
         ? "Somamos visualizações, cliques, rolagem e tempo em foco para melhorar a Apogee. Vincular a jornada à conta exige outra autorização."
         : course ? "Somamos visualizações, cliques, rolagem e tempo de leitura para melhorar a oferta. Não gravamos sua tela nem o que você digita."
@@ -145,8 +147,8 @@ export function BehaviorPreferences({ course = false, extended = false, docked =
       </p>
     </details>
     <div>
-      <button type="button" onClick={() => choose("deny")}>Recusar</button>
-      <button type="button" aria-label="Permitir medição" onClick={() => choose("allow")}>Permitir</button>
+      <button type="button" data-ap-button="secondary" onClick={() => choose("deny")}>Recusar</button>
+      <button type="button" data-ap-button="secondary" aria-label="Permitir medição" onClick={() => choose("allow")}>Permitir</button>
     </div>
   </aside>;
 }

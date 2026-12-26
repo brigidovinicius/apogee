@@ -21,8 +21,12 @@ colors:
   ap-line-dark: "#355179"
   ap-focus-light: "#296497"
   ap-focus-dark: "#92c9ff"
-  ap-checkout-light: "#1a3574"
-  ap-checkout-dark: "#f8f3e7"
+  ap-secondary-light: "#46648c"
+  ap-secondary-dark: "#a9c9e9"
+  ap-destructive-light: "#ac2724"
+  ap-destructive-dark: "#ff7463"
+  ap-checkout-light: "#007a45"
+  ap-checkout-dark: "#47e58b"
 typography:
   interface-title:
     fontFamily: "Inter, Arial, sans-serif"
@@ -36,18 +40,28 @@ typography:
     letterSpacing: "-.054em"
 rounded:
   control: ".8125rem"
+  action: "999px"
   card: "1.125rem"
   panel: "1.375rem"
 spacing:
   control-gap: ".625rem"
 components:
   button-primary:
-    rounded: "{rounded.control}"
+    rounded: "{rounded.action}"
     height: "2.75rem"
-    padding: ".64rem 1.05rem"
+    padding: ".625rem 1rem"
   button-secondary:
-    rounded: "{rounded.control}"
+    rounded: "{rounded.action}"
     height: "2.75rem"
+    padding: ".625rem 1rem"
+  button-destructive:
+    rounded: "{rounded.action}"
+    height: "2.75rem"
+    padding: ".625rem 1rem"
+  button-checkout:
+    rounded: "{rounded.action}"
+    height: "3.375rem"
+    padding: ".875rem 1.25rem"
   card:
     rounded: "{rounded.card}"
   panel:
@@ -65,7 +79,7 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 ## Colors
 
 - Marinho e azul-claro ancoram a identificação da Apogee. O sistema usa papéis semânticos para fundo, seção tonal, superfície, texto, texto auxiliar, borda, foco e ação. A folha compartilhada resolve as variantes claro e escuro via `light-dark()` e `color-scheme`.
-- A ação principal e a compra usam azul sobre bege ou bege sobre azul. O botão de compra identifica o compromisso no próprio rótulo. Todo botão deve ter preenchimento distinto da superfície imediatamente atrás dele, inclusive dentro de cartões e nos estados de foco, seleção e interação. O contorno sozinho não basta. Usar azul médio sobre fundos claros e azul-claro sobre fundos escuros nas ações secundárias. Verificar contraste mínimo de 3 para 1 entre botão e superfície e de 4,5 para 1 entre rótulo e preenchimento. Estados de alerta, validação, prazo e confirmação têm cores funcionais. Preserve também o rótulo e o feedback do estado.
+- Reserve o verde para comprar ou assinar, o vermelho para ações destrutivas e o azul ou bege para ações principais. Os botões secundários, filtros, ícones e expansores usam tons de azul. No Liquid Glass, verifique contraste mínimo de 3 para 1 entre a borda ou preenchimento e a superfície, e de 4,5 para 1 entre texto e preenchimento. O modo de transparência reduzida usa as cores sólidas. Teste foco, seleção, pressão, espera e indisponibilidade nos dois temas.
 - Na Home, tokens `--journal-*` dão ritmo às superfícies editoriais. Leia os estilos computados ao comparar componentes que recebem regras da folha compartilhada e de CSS Modules.
 
 ## Typography
@@ -89,13 +103,14 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 ## Shapes
 
 - Use os três raios de controle, card e painel conforme a função já definida na folha compartilhada. Filtros compactos aparecem como pílulas. Algumas rotas editoriais mantêm formas próprias.
-- Os controles compartilhados usam `--ap-control-height`, `--ap-control-gap` e `--ap-control-padding`. A altura de 44 px é a referência interna de conforto. Preserve foco visível, estados pressionados e espaço para rótulos em telas estreitas.
+- Os controles compartilhados usam `--ap-control-height`, `--ap-control-gap` e `--ap-control-padding`. Use 44 px com texto de 14 px ou 54 px com texto de 16 px como mínimos de referência. Use o raio de ação para botões e mantenha o raio de controle nos campos. Preserve foco visível, estados pressionados e espaço para rótulos em telas estreitas.
 
 ## Components
 
 | Papel | Contrato atual |
 | --- | --- |
-| Ação | `data-ap-button="primary"`, `"secondary"` ou `"checkout"` no link ou botão que executa a interação. |
+| Ação | `data-ap-button="primary"`, `"secondary"`, `"checkout"` ou `"destructive"` no link ou botão que executa a interação. |
+| Expansor | `summary data-ap-disclosure` dentro de `details`. |
 | Filtro | `data-ap-chip` com estado `aria-pressed` quando o controle é alternável. |
 | Superfície | `data-ap-section`, `data-ap-section="tonal"`, `data-ap-card` e `data-ap-panel` para seus papéis próprios. |
 | Título e assinatura | `data-ap-title` para títulos de interface. `data-ap-signature` no ativo tipográfico da marca. |

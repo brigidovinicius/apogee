@@ -16,6 +16,6 @@ export function PitchForm({ draft, pitch }: {
     <label className={styles.field}>Título da pauta <input name="title" required minLength={5} maxLength={140} defaultValue={state.values?.title ?? pitch?.title} /></label>
     <label className={styles.field}>Link da fonte <input name="source" type="url" maxLength={2000} defaultValue={state.values?.source ?? pitch?.source} /></label>
     <label className={styles.field}>O que devemos apurar? <textarea name="rationale" required minLength={10} maxLength={4000} rows={8} defaultValue={state.values?.rationale ?? pitch?.rationale} /></label>
-    <button type="submit" data-ap-button="primary" disabled={pending}>{pending ? "Salvando…" : "Salvar pauta"}</button>
+    <button type="submit" data-ap-button="primary" disabled={pending} aria-busy={pending}>{pending ? "Salvando…" : "Salvar pauta"}</button>
   </form>;
 }

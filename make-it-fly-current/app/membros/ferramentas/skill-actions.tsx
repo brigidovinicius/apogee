@@ -3,10 +3,13 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { BookOpen, Check, Copy, X } from "lucide-react";
 import { skillInstructions, type Agent, type ReviewedSkill } from "@/lib/toolbox/skill-instructions";
+import { ActionButton, FilterChip, IconButton } from "@/components/ui/actions";
+import { actionLabels } from "@/lib/action-labels";
 import styles from "./toolbox.module.css";
 
 function CopyText({ text, label, name }: { text: string; label: string; name: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
+  const [copying, setCopying] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -21,20 +24,24 @@ function CopyText({ text, label, name }: { text: string; label: string; name: st
   }, [status]);
 
   async function copy() {
+    if (copying) return;
+    setCopying(true);
     try {
       await navigator.clipboard.writeText(text);
       setStatus("copied");
     } catch {
       setStatus("manual");
       field.current?.select();
+    } finally {
+      setCopying(false);
     }
   }
 
   return <div className={styles.copyText}>
-    <button type="button" data-ap-button="primary" onClick={copy}>
+    <ActionButton variant="primary" busy={copying} pendingLabel="Copiando…" onClick={copy}>
       {status === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
       {status === "copied" ? "Copiado" : label}<span className="sr-only"> · {name}</span>
-    </button>
+    </ActionButton>
     <span role="status" className="sr-only">{status === "copied" && "Texto copiado."}</span>
     {status === "manual" && <label className={styles.promptLabel}>
       Use a opção Copiar do seu dispositivo no texto selecionado.
@@ -99,17 +106,14 @@ export function SkillActions({ name, prompt, skill }: { name: string; prompt: st
         <div className={styles.promptHead}>
           <h3 id={title}>Como instalar e usar {skill.slug}</h3>
           <form method="dialog">
-            <button type="submit" data-ap-button="secondary" aria-label="Fechar" data-ap-icon-only="">
-              <X size={18} aria-hidden="true" />
-            </button>
+            <IconButton type="submit" aria-label={actionLabels.close}><X aria-hidden="true" /></IconButton>
           </form>
         </div>
         <div role="group" aria-label="Escolha seu agente" className={styles.agentPicker}>
           {(["Codex", "Claude Code"] as const).map(option =>
-            <button key={option} type="button" aria-pressed={agent === option}
-              onClick={() => setAgent(option)} data-ap-button={agent === option ? "primary" : "secondary"}>
+            <FilterChip key={option} selected={agent === option} onClick={() => setAgent(option)}>
               {option}
-            </button>)}
+            </FilterChip>)}
         </div>
         {open && <Guide key={agent} skill={skill} agent={agent} prompt={prompt} />}
       </dialog>

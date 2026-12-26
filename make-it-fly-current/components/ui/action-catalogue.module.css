@@ -1,0 +1,33 @@
+.page {
+  color-scheme: light dark;
+  background: var(--ap-canvas);
+  color: var(--ap-text);
+  min-height: 100svh;
+  padding: clamp(1rem, 4vw, 4rem);
+}
+.frame { max-width: 78rem; margin-inline: auto; }
+.frame h1, .pair h2 { font-family: var(--ap-display); line-height: 1.1; margin: 0 0 1.5rem; }
+.frame h1 { font-size: clamp(2.4rem, 6vw, 5rem); }
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  gap: 1.25rem;
+  margin-block-start: 2rem;
+  scroll-margin-top: 2rem;
+}
+.pair section {
+  container-type: inline-size;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  color: var(--ap-text);
+  border-radius: var(--ap-panel-radius);
+  border: 1px solid var(--ap-line);
+}
+.day { color-scheme: light; background: var(--ap-canvas); }
+.night { color-scheme: dark; background: var(--ap-navy); }
+.pair h2 { font-size: 2.25rem; }
+.pair h3 { font: 600 1rem/1.5 var(--ap-font); margin: 2rem 0 .75rem; }
+.pair p { color: var(--ap-muted); font-size: .9375rem; margin: .75rem 0 1.5rem; }
+@container (max-width: 23rem) {
+  .pair section > div > a, .pair section > div:has([data-ap-button=checkout]) > button { inline-size: 100%; }
+  .pair section > div > button:not([data-ap-icon-only]) { flex-grow: 1; }
+}

@@ -10,9 +10,10 @@
 .tool h3 { margin: 0 0 .5rem; font: 600 1.2rem/1.35 var(--font-inter), sans-serif; }
 .description { margin: 0; line-height: 1.55; }
 .conditions { margin: .8rem 0 0; color: #486078; font-size: .84rem; line-height: 1.5; }
-.tool a.open { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: .5rem .9rem; border-radius: .4rem; background: #193f63; color: #fff; font-size: .85rem; font-weight: 600; text-decoration: none; }
-.tool a.open:hover { background: #275781; }
-.tool a.open:focus-visible { outline: 2px solid #244b73; outline-offset: 3px; }
+.tool a.open:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: .55rem; min-height: 44px; padding: .5rem .9rem; border-radius: .4rem; background: #193f63; color: #fff; font-size: .85rem; font-weight: 600; }
+.tool a.open { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.tool a.open:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { background: #275781; }
+.tool a.open:focus-visible:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { outline: 2px solid #244b73; outline-offset: 3px; }
 .footer { margin: 1.5rem 0 0; }
 .empty { padding: clamp(1.2rem,3vw,2rem); border: 1px solid #536b83; border-radius: .65rem; background: #10263d; }
 .empty h2 { margin: 0; color: #fff; font: 400 clamp(1.5rem,4vw,2rem)/1.2 var(--font-instrument-serif), serif; }
@@ -148,12 +149,12 @@
   .showcase { grid-template-columns: minmax(0, 1fr); }
 }
 .setup { margin-top: .2rem; color: var(--ap-muted); font-size: .86rem; }
-.setup summary { width: fit-content; padding-block: .7rem; min-height: 44px; cursor: pointer; color: var(--ap-accent); font-weight: 560; }
-.setup summary:focus-visible, .promptDialog textarea:focus-visible { outline: 3px solid var(--ap-focus); outline-offset: 3px; }
+.setup summary { width: fit-content; cursor: pointer; }
+.promptDialog textarea:focus-visible { outline: 3px solid var(--ap-focus); outline-offset: 3px; }
 .setup p { margin: 0; line-height: 1.5; }
 .setup p + p { margin-top: .5rem; }
 .repositoryActions, .promptActions { display: flex; flex-wrap: wrap; gap: .55rem .7rem; align-items: center; }
-.repositoryActions > :is(button, a) { font-size: .85rem; text-decoration: none; max-width: 100%; }
+.repositoryActions > :is(button, a) { max-width: 100%; }
 .useAi svg { flex: none; }
 .promptDialog {
   margin: auto;
@@ -169,7 +170,6 @@
 .promptDialog::backdrop { background: #071428aa; }
 .promptHead { display: flex; gap: .75rem; justify-content: space-between; align-items: start; }
 .catalogue .promptHead h3 { margin: .2rem 0 0; overflow-wrap: anywhere; }
-.promptHead button { padding-inline: .65rem; }
 .promptDialog > p, .promptActions span { color: var(--ap-muted); font-size: .9rem; line-height: 1.55; }
 .promptLabel { display: grid; gap: .45rem; margin: 1rem 0; font-size: .86rem; font-weight: 600; }
 .promptDialog textarea {
@@ -198,14 +198,8 @@
   border-radius: var(--ap-control-radius);
 }
 .catalogue .index summary, .repositoryCopy .setup summary {
-  min-height: 44px;
-  padding: .72rem 1rem;
   cursor: pointer;
-  background: var(--ap-secondary-fill);
-  color: var(--ap-secondary-ink);
-  font-weight: 600;
 }
-.catalogue .index summary { padding-inline: .85rem; }
 .index nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .5rem; padding-block: .35rem 1rem; }
 .catalogue .index nav a {
   min-height: 44px;

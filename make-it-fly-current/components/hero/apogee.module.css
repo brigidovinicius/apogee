@@ -51,7 +51,7 @@
   .subtitle { max-width:19ch; font-size:clamp(2.3rem,10vw,3rem); margin-top:.85rem; }
   .description { max-width:38ch; font-size:.86rem; line-height:1.55; }
   .footer { grid-template-columns:1fr; gap:.8rem; margin-top:1rem; padding-top:.85rem; }
-  .cta { grid-row:1; min-height:3.3rem; font-size:.83rem; }
+  .cta { grid-row:1; }
   .footer ul { font-size:.51rem; gap:.35rem .9rem; }
   .scrollCue { display:none; }
   .scrim { background:linear-gradient(90deg,rgb(11 13 14 / 62%),transparent 95%),linear-gradient(0deg,#0b0d0e 0%,rgb(11 13 14 / 75%) 37%,transparent 78%); }

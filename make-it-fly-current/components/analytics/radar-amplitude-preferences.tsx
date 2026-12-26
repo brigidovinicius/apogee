@@ -82,19 +82,19 @@ export function RadarAmplitudePreferences({ view, initialGrant }: { view: RadarA
 
   return (
     <details className={styles.preferences}>
-      <summary>Preferências de medição do Radar</summary>
+      <summary data-ap-disclosure="">Preferências de medição do Radar</summary>
       <p>Se você permitir, a Apogee envia ao Amplitude as visualizações da lista e dos detalhes, os salvamentos confirmados e os cliques em links oficiais. Usamos um código que representa sua conta para entender como as pessoas usam o Radar. Os eventos ficam no projeto europeu do Amplitude por três meses.</p>
       <p>Você pode recusar e continuar usando o Radar. Para revogar a permissão, volte a estas preferências a qualquer momento.</p>
       <p><Link href={`/privacidade#${radarAmplitudePrivacyAnchor}`} className={styles.policyLink}>Saiba mais na Política de Privacidade</Link></p>
       <div className={styles.actions}>
         {grant
-          ? <button type="button" data-ap-button="secondary" disabled={busy} onClick={() => void choose("deny")}>Revogar permissão</button>
+          ? <button type="button" data-ap-button="secondary" disabled={busy} aria-busy={busy} onClick={() => void choose("deny")}>Revogar permissão</button>
           : <>
-            <button type="button" data-ap-button="secondary" disabled={busy} onClick={() => void choose("allow")}>Permitir medição do Radar</button>
-            <button type="button" data-ap-button="secondary" disabled={busy} onClick={() => void choose("deny")}>Recusar medição do Radar</button>
+            <button type="button" data-ap-button="secondary" disabled={busy} aria-busy={busy} onClick={() => void choose("allow")}>Permitir medição do Radar</button>
+            <button type="button" data-ap-button="secondary" disabled={busy} aria-busy={busy} onClick={() => void choose("deny")}>Recusar medição do Radar</button>
           </>}
       </div>
-      <span role="status">{message}</span>
+      <span data-ap-notice="" role="status">{message}</span>
     </details>
   );
 }

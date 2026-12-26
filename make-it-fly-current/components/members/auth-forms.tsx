@@ -68,7 +68,7 @@ function GoogleAuth({ next, errorMessage, requestSignUp = false }: GoogleAuthPro
   return (
     <>
       <FormMessage message={message ?? errorMessage} />
-      <button className={styles.googleButton} data-ap-button="secondary" type="button" disabled={pending} onClick={continueWithGoogle}>
+      <button className={styles.googleButton} data-ap-button="secondary" type="button" disabled={pending} aria-busy={pending} onClick={continueWithGoogle}>
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M21.35 12.24c0-.71-.06-1.39-.18-2.04H12v3.86h5.24a4.48 4.48 0 0 1-1.94 2.94v2.5h3.14c1.84-1.7 2.91-4.2 2.91-7.26Z" />
           <path fill="#34A853" d="M12 21.75c2.63 0 4.84-.87 6.46-2.36L15.32 17a5.82 5.82 0 0 1-8.67-3.06H3.4v2.58A9.76 9.76 0 0 0 12 21.75Z" />
@@ -111,7 +111,7 @@ export function SignInForm({ next, googleError, survey = false }: { next: string
       </Field>
       {!survey && <div className={styles.actions}>{recovery}</div>}
       <div className={styles.actions}>
-        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={!hydrated || pending}>
+        <button className={styles.primary} data-ap-button="primary" type="submit" disabled={!hydrated || pending} aria-busy={pending}>
           {pending ? "Entrando…" : "Entrar"} <span aria-hidden>→</span>
         </button>
       </div>
@@ -182,11 +182,11 @@ export function SignUpForm({ next, googleError, course = false, annual = false, 
           )}
         </Field>
         <div className={styles.actions}>
-          <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending}>
+          <button className={styles.primary} data-ap-button="primary" type="submit" disabled={pending} aria-busy={pending}>
             {pending ? "Criando conta…" : annual || course ? "Criar conta e continuar" : "Criar conta gratuita"} <span aria-hidden>→</span>
           </button>
         </div>
-        {!course && !survey && <details className={styles.hint}><summary>Já comprei o Radar anteriormente</summary><p>Use o mesmo e-mail da compra. Ao criar a conta com e-mail e senha, enviaremos a confirmação automaticamente. Confirme esse e-mail para liberar seu acesso vitalício.</p></details>}
+        {!course && !survey && <details className={styles.hint}><summary data-ap-disclosure="">Já comprei o Radar anteriormente</summary><p>Use o mesmo e-mail da compra. Ao criar a conta com e-mail e senha, enviaremos a confirmação automaticamente. Confirme esse e-mail para liberar seu acesso vitalício.</p></details>}
       </form>
     </div>
   );

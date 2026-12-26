@@ -75,10 +75,10 @@ export function PhotoGrid({ photos, photoOffset = 0, loading, error, hasMore, lo
             ))}
           </div>
           {(previousPageHref || nextPageHref) && <nav aria-label="Páginas da galeria" className={styles.pagination}>
-            {previousPageHref && <Link className={styles.loadMore} href={previousPageHref}>Página anterior</Link>}
-            {nextPageHref && <Link className={styles.loadMore} href={nextPageHref}>Ver mais fotos</Link>}
+            {previousPageHref && <Link data-ap-button="secondary" className={styles.loadMore} href={previousPageHref}>Página anterior</Link>}
+            {nextPageHref && <Link data-ap-button="secondary" className={styles.loadMore} href={nextPageHref}>Ver mais fotos</Link>}
           </nav>}
-          {hasMore && !error && !nextPageHref && !previousPageHref && <button data-ap-button="secondary" className={styles.loadMore} type="button" disabled={busy} onClick={onLoadMore}>{loadingMore ? "Carregando…" : "Ver mais fotos"}</button>}
+          {hasMore && !error && !nextPageHref && !previousPageHref && <button data-ap-button="secondary" className={styles.loadMore} type="button" disabled={busy} aria-busy={busy} onClick={onLoadMore}>{loadingMore ? "Carregando…" : "Ver mais fotos"}</button>}
           {error && <div className={styles.moreError}>
             <p role="status">{busy ? "Tentando atualizar a galeria…" : "Não foi possível atualizar a galeria. As fotos exibidas continuam disponíveis."}</p>
             <button data-ap-button="secondary" className={styles.loadMore} type="button" aria-disabled={busy || undefined} onClick={tryAgain}>{retryLabel}</button>

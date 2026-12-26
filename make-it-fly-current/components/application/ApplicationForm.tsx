@@ -160,7 +160,7 @@ export function ApplicationForm() {
       <div role="status" aria-live="polite">
         <p className={styles.resultNote}>Se sua participação for aprovada, enviaremos o link do ingresso pelo contato informado. O envio desta aplicação ainda não garante uma vaga.</p>
       </div>
-      <Link href="/makeitfly" className={styles.secondary}>Voltar ao evento <span aria-hidden="true"><ArrowUpRight aria-hidden="true" size="1em" style={{ display: "inline-block", verticalAlign: "middle" }} /></span></Link>
+      <Link href="/makeitfly" data-ap-button="secondary" className={styles.secondary}>Voltar ao evento <span aria-hidden="true"><ArrowUpRight aria-hidden="true" size="1em" style={{ display: "inline-block", verticalAlign: "middle" }} /></span></Link>
       <p className={styles.resultSignature}>Give your ideas wings.</p>
     </section>
   );
@@ -193,7 +193,7 @@ export function ApplicationForm() {
           <div className={styles.honeypot} aria-hidden="true"><label htmlFor="website">Deixe este campo em branco</label><input id="website" name="website" tabIndex={-1} autoComplete="off" value={values.website} onChange={e => change("website", e.target.value)} /></div>
           <div className={styles.actions}>
             {step > 0 && <button data-ap-button="secondary" type="button" className={styles.backButton} onClick={() => { setStep(step - 1); setErrors({}); setErrorMessage(""); }}><span aria-hidden="true">←</span> Voltar</button>}
-            <button data-ap-button="primary" type="submit" className={styles.primary}>{submitting ? "Enviando sua aplicação…" : step === 2 ? "Enviar aplicação" : "Continuar"}<span aria-hidden="true">{submitting ? "…" : <ArrowUpRight aria-hidden="true" size="1em" style={{ display: "inline-block", verticalAlign: "middle" }} />}</span></button>
+            <button data-ap-button="primary" type="submit" className={styles.primary} aria-busy={submitting}>{submitting ? "Enviando sua aplicação…" : step === 2 ? "Enviar aplicação" : "Continuar"}<span aria-hidden="true">{submitting ? "…" : <ArrowUpRight aria-hidden="true" size="1em" style={{ display: "inline-block", verticalAlign: "middle" }} />}</span></button>
           </div>
         </fieldset>
         <p className={styles.privacy}>Seus dados serão usados pela Apogee para avaliar sua participação, organizar esta edição e manter contato sobre próximas experiências. Se você permitir a medição de uso, contamos as etapas e os erros técnicos sem copiar suas respostas nem vincular os eventos à inscrição. Não exibimos suas respostas publicamente. O envio não reserva uma vaga.</p>

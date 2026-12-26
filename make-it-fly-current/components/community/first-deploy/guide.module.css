@@ -13,16 +13,19 @@
   margin-block-end: .6rem;
 }
 
-.back {
-  display: inline-flex;
+.back:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   min-height: 44px;
-  align-items: center;
   color: var(--ap-text);
   font-weight: 600;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
   text-underline-offset: .2em;
 }
 
-.back:focus-visible {
+.back:focus-visible:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   outline: 2px solid var(--ap-focus);
   outline-offset: 3px;
 }

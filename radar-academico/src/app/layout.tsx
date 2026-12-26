@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { ActionLight } from "./action-light";
 
 export const metadata: Metadata = {
   title: "Radar Acadêmico",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body data-ap-standalone="" style={{ colorScheme: "light" }}><ActionLight />{children}</body>
     </html>
   );
 }

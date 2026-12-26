@@ -1,8 +1,6 @@
 .filters { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.75rem; }
 .filters label { display:grid; gap:.35rem; min-width:0; font-size:.875rem; color:var(--apogee-sky); }
 .filters :is(select,button) { min-height:2.75rem; min-width:0; padding:.45rem .8rem; border:1px solid var(--apogee-sky); border-radius:var(--apogee-control-radius); color:var(--apogee-white); background:var(--apogee-navy); font-size:.9rem; cursor:pointer; }
-.filters button { color:var(--apogee-navy); background:var(--apogee-sky); font-weight:600; }
-.filters button:hover { background:var(--apogee-white); }
 .filters :focus-visible { outline:3px solid var(--apogee-sky); outline-offset:3px; }
 .title { margin:1.6rem 0 .55rem; font-size:1.125rem; font-weight:550; }
 .total { font-size:.95rem; font-variant-numeric:tabular-nums; }

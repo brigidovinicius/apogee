@@ -26,9 +26,9 @@ function contrast(a, b) {
 
 for (const theme of ["light", "dark"]) {
   test("button fill and label contrast on " + theme + " surfaces", () => {
-    for (const state of ["primary-fill", "primary-hover", "primary-pressed", "secondary-fill", "secondary-hover", "secondary-pressed", "checkout-fill", "checkout-hover", "checkout-pressed", "destructive"]) {
+    for (const state of ["primary-fill", "primary-hover", "primary-pressed", "secondary-fill", "secondary-hover", "secondary-pressed", "checkout-fill", "checkout-hover", "checkout-pressed", "destructive", "destructive-hover", "destructive-pressed"]) {
       const fill = color(state, theme);
-      const ink = state === "destructive" ? (theme === "light" ? "#fffdf7" : "#48131a") : color(state.split("-")[0] + "-ink", theme);
+      const ink = color(state.split("-")[0] + "-ink", theme);
       assert.ok(contrast(fill, ink) >= 4.5, state + " label");
       for (const surface of ["canvas", "section", "surface", "frost", "card-fill"]) {
         assert.ok(contrast(fill, color(surface, theme)) >= 3, state + " on " + surface);
@@ -70,3 +70,16 @@ test("fixed surfaces keep their button scheme regardless of the device theme", (
   assert.match(sheet("interface"), /header\[data-tone\] nav a:not\(\[data-ap-button\]\)/);
   assert.doesNotMatch(css("components/home/journal-home"), /\.integrationStrip button\s*\{[^}]*background:/);
 });
+
+for (const theme of ["light", "dark"]) {
+  test("glass tints preserve text and edge contrast in " + theme, () => {
+    for (const role of ["secondary", "chip", "icon", "disclosure"]) {
+      assert.ok(contrast(color("glass-ink", theme), color("glass-" + role, theme)) >= 4.5);
+    }
+    for (const layer of ["canvas", "section", "surface", "frost"]) {
+      assert.ok(contrast(color("glass-edge", theme), color(layer, theme)) >= 3);
+    }
+    const [r, g, b] = color("checkout-fill", theme).slice(1).match(/../g).map(value => parseInt(value, 16));
+    assert.ok(g > r && g > b);
+  });
+}

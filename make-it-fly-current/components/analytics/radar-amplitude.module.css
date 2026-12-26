@@ -4,7 +4,6 @@
 }
 
 .preferences summary {
-  min-height: 44px;
   align-content: center;
   width: fit-content;
   cursor: pointer;

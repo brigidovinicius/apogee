@@ -1,3 +1,4 @@
+import { actionLabels } from "@/lib/action-labels";
 import { communityPlansPath } from "@/lib/billing/community-navigation";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import { PartnerMark } from "@/components/benefits/partner-mark";
@@ -24,7 +25,7 @@ export async function BenefitPreviewCatalogue({ params, userId }: { params: Bene
     {userId ? <MemberPageHero area="beneficios" title="Benefícios" summary="Encontre descontos e créditos de parceiros e confira as condições de cada oferta." /> :
       <header className={styles.header}><h1>Benefícios</h1><p>Consulte as condições de até 10 ofertas por mês com a conta gratuita.</p></header>}
     {userId && <WorkshopVoucherCard />}
-    {quota ? <MonthlyQuota quota={quota} area="Benefícios" next={listHref} /> : <p className={styles.createAccount}><Link data-ap-button={catalogue ? "secondary" : "primary"} href={communityPlansPath(listHref)} prefetch={false}>Criar conta</Link></p>}
+    {quota ? <MonthlyQuota quota={quota} area="Benefícios" next={listHref} /> : <p className={styles.createAccount}><Link data-ap-button={catalogue ? "secondary" : "primary"} href={communityPlansPath(listHref)} prefetch={false}>{actionLabels.plans}</Link></p>}
     {catalogue ? <section aria-labelledby="preview-benefit-heading">
       <h2 data-ap-heading="" id="preview-benefit-heading" className={styles.offerHeading}>Ofertas da Apogee</h2>
       <BenefitFilters action={base} placeholder="Ex.: IA" query={query} category={category} audience={audience}

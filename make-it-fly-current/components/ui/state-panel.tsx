@@ -23,9 +23,7 @@ export function StatePanel({
       {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
       <h1 className={styles.title}>{title}</h1>
       {description && <p className={styles.description}>{description}</p>}
-      {actions ? <div className={styles.actions}>{actions}</div> : null}
+      {actions ? <div data-ap-actions="">{actions}</div> : null}
     </section>
   );
 }
-
-export const statePanelStyles = styles;

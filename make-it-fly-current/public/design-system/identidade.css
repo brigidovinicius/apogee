@@ -40,12 +40,6 @@ html [data-ap-identity="home"] :is(#home-title, #home-collection-title, #home-ex
   font-weight: 610;
 }
 
-html [data-ap-identity="home"] section[aria-labelledby="home-title"] [data-ap-button="primary"] {
-  --ap-primary-fill: var(--ap-identity-cobalt);
-  --ap-primary-ink: var(--ap-identity-paper);
-  --ap-primary-edge: var(--ap-identity-cobalt);
-}
-
 [data-ap-identity="home"] #comunidade {
   background-image: linear-gradient(var(--ap-identity-ink), #0c213e);
   color: var(--ap-identity-paper);
@@ -96,20 +90,6 @@ html [data-ap-identity="community"] :is(#community-title, #inside-title, #plans-
 [data-ap-identity="community"] #plano-anual {
   --ap-navy: var(--ap-identity-ink);
   --ap-on-navy: var(--ap-identity-paper);
-}
-
-[data-ap-identity="community"] #plano-anual [data-ap-button="checkout"] {
-  --ap-checkout-fill: var(--ap-identity-cream);
-  --ap-checkout-hover: var(--ap-identity-paper);
-  --ap-checkout-pressed: var(--ap-identity-sand);
-  --ap-checkout-ink: var(--ap-identity-ink);
-  --ap-checkout-edge: var(--ap-identity-cream);
-}
-
-[data-ap-identity="community"] #plano-anual [data-ap-button="primary"] {
-  --ap-primary-fill: var(--ap-identity-cream);
-  --ap-primary-edge: var(--ap-identity-cream);
-  --ap-primary-ink: var(--ap-identity-ink);
 }
 
 :is([data-ap-identity="radar"], [data-ap-identity="members"]) aside:has(> #navegacao-membro) {

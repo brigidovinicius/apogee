@@ -142,7 +142,7 @@ function RegionForm({ memberId, photo, position }: { memberId: string; photo: st
 
   return <form className={styles.editor} onSubmit={change} aria-busy={busy || (!loaded && !error)}>
     <p id="orientacao-marcacao">Clique em dois cantos opostos para delimitar apenas o rosto da pessoa selecionada ou informe os limites em porcentagem.</p>
-    <button type="button" className={styles.preview} onClick={pickCorner} disabled={!loaded || !imageReady || busy}
+    <button type="button" data-ap-control="photo-mark" className={styles.preview} onClick={pickCorner} disabled={!loaded || !imageReady || busy}
       aria-label={`Marcar o rosto na foto ${position}`} aria-describedby="orientacao-marcacao">
       {/* A miniatura autenticada usa as mesmas coordenadas relativas do original. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -172,7 +172,7 @@ function RegionForm({ memberId, photo, position }: { memberId: string; photo: st
     </label>
     <div className={styles.controls}>
       <button type="submit" data-ap-button="primary" disabled={!box || !confirmed || !loaded || !imageReady || busy || !!corner}>Salvar marcação</button>
-      {saved && <button type="button" data-ap-button="destructive" disabled={busy} onClick={() => change()}>Remover marcação</button>}
+      {saved && <button type="button" data-ap-button="destructive" disabled={busy} aria-busy={busy} onClick={() => change()}>Remover marcação</button>}
       {!loaded && error && <button type="button" data-ap-button="secondary" onClick={() => {
         setError("");
         setStatus("Carregando a marcação…");

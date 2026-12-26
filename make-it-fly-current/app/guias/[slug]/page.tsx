@@ -46,9 +46,9 @@ function Agent() {
     <p>“Separe mudança de preço, fim das inscrições e entrega. Para cada etapa, cite a frase que justifica a data. Se faltar o horário, escreva ‘não informado’. Aguarde minha confirmação antes de agir.”</p>
     <section className={styles.practice}>
       <h2>Compare com a revisão humana</h2>
-      <details><summary>8 de março de 2027</summary><p>Último dia por R$ 20. A frase “De 9 a 22 de março, custa R$ 30” confirma que ainda será possível se inscrever.</p></details>
-      <details><summary>22 de março de 2027</summary><p>Fim da última faixa anunciada, por R$ 30. É o último dia de inscrição indicado no trecho. Em um edital real, confirme se há outro lote ou uma prorrogação.</p></details>
-      <details><summary>5 de abril de 2027</summary><p>Entrega do projeto. A organização “recebe os projetos até 5 de abril”. O horário não foi informado. Não invente 23h59.</p></details>
+      <details><summary data-ap-disclosure="">8 de março de 2027</summary><p>Último dia por R$ 20. A frase “De 9 a 22 de março, custa R$ 30” confirma que ainda será possível se inscrever.</p></details>
+      <details><summary data-ap-disclosure="">22 de março de 2027</summary><p>Fim da última faixa anunciada, por R$ 30. É o último dia de inscrição indicado no trecho. Em um edital real, confirme se há outro lote ou uma prorrogação.</p></details>
+      <details><summary data-ap-disclosure="">5 de abril de 2027</summary><p>Entrega do projeto. A organização “recebe os projetos até 5 de abril”. O horário não foi informado. Não invente 23h59.</p></details>
     </section>
     <p>Agora troque apenas o preço de R$ 30 por R$ 35 e repita. As datas devem permanecer iguais. Depois remova a data de entrega e confira se o agente pede a informação. Se ele reutilizar a resposta anterior, mantenha a revisão manual.</p>
     <p>Este exercício simula a leitura de um documento. Ele não executa ações no Radar. Para continuar, <Link href="/guias/prototipo-hackathon-ia">teste uma tela de conferência antes do envio</Link>.</p>

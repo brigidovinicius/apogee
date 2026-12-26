@@ -1,6 +1,8 @@
 /* Keep the first choice clear of the opening. On short screens it stays in the footer. */
-.panel, .settings, .status {
+.panel, .status, .settings:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   font: 400 .8125rem/1.45 var(--font-inter), sans-serif;
+}
+.panel, .settings, .status {
   overflow-wrap: anywhere;
 }
 
@@ -9,7 +11,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0 1rem;
+  gap: .5rem 1rem;
   color-scheme: light dark;
   color: var(--ap-muted, CanvasText);
   background: var(--ap-canvas, Canvas);
@@ -31,77 +33,25 @@
 }
 
 .panel details { min-width: 0; max-width: 58ch; }
-.panel summary, .panel button, .settings {
-  cursor: pointer;
-  min-height: var(--ap-control-height, 2.75rem);
-  min-width: var(--ap-control-height, 2.75rem);
-  font: var(--ap-control-font, 600 .875rem/1.35 var(--font-inter), sans-serif);
-  touch-action: manipulation;
-}
 .panel summary {
   display: flex;
   width: fit-content;
   align-items: center;
-  gap: .55rem;
   list-style: none;
 }
-.panel :is(button,summary):active { background: var(--ap-secondary-pressed, #223e68); }
-.settings:active { background: #89b0da; }
 .panel summary::-webkit-details-marker { display: none; }
-.panel summary::after {
-  content: "";
-  width: .45rem;
-  height: .45rem;
-  border: solid currentColor;
-  border-width: 0 1px 1px 0;
-  transform: translateY(-.1rem) rotate(45deg);
-}
-.panel details[open] summary::after { transform: translateY(.1rem) rotate(225deg); }
 .panel p { margin: 0 0 .65rem; line-height: 1.55; }
-.panel div { display: flex; gap: .5rem; }
-.panel button {
-  padding: 0 .55rem;
-  color: var(--ap-secondary-ink, #fffdf7);
-  background: var(--ap-secondary-fill, #46648c);
-  border: 1px solid var(--ap-control-edge, currentColor);
-  border-radius: var(--ap-control-radius, .75rem);
-}
+.panel div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; min-width: min(100%, 14rem); }
 .panel a {
   text-decoration: underline;
   text-underline-offset: .22em;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
-.panel :is(a, summary, button):hover, .settings:hover {
-  text-decoration: underline;
-  text-underline-offset: .22em;
-}
-.panel :focus-visible, .settings:focus-visible { outline: 3px solid var(--ap-focus, Highlight); outline-offset: 3px; }
-
-.settings {
-  align-self: center;
-  margin: .5rem;
-  min-height: 2.75rem;
-  padding: .5rem .9rem;
-  border: 1px solid currentColor;
-  border-radius: var(--ap-control-radius, .75rem);
-  background: #a9c9e9;
-  color: #0e2747;
-}
-
+.settings { align-self: center; margin: .5rem; }
 @media (max-width: 36rem) {
-  .panel { justify-content: space-between; column-gap: .5rem; }
-  .panel div { margin-left: auto; }
-  .panel button { padding-inline: .35rem; }
-}
-
-.panel summary {
-  padding-inline: .45rem;
-  background: var(--ap-secondary-fill, #46648c);
-  color: var(--ap-secondary-ink, #fffdf7);
-  border-radius: var(--ap-control-radius, .75rem);
-}
-@media (max-width: 22rem) {
-  .panel { padding-inline: .375rem; column-gap: .125rem; }
-  .panel summary { padding-inline: .25rem; gap: .5rem; }
-  .panel button { padding-inline: .25rem; }
+  .panel { justify-content: center; gap: .5rem; padding-block-start: .5rem; }
+  .panel summary { margin-inline: auto; }
+  .panel div { width: min(100%, 25rem); }
+  :global(body):has(.panel[data-docked]) { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+  :global(html):has(.panel[data-docked]) { scroll-padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
 }

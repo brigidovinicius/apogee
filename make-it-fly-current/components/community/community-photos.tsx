@@ -75,17 +75,17 @@ export function CommunityPhotos() {
         ))}
       </div>
       <div className={styles.photoControls}>
-        <button data-ap-button="secondary" data-ap-icon-only="" type="button" onClick={() => show(current - 1)} aria-controls="community-photos" aria-label="Foto anterior">
+        <button data-ap-button="secondary" data-ap-icon-only="" data-ap-on-media="" type="button" onClick={() => show(current - 1)} aria-controls="community-photos" aria-label="Foto anterior">
           <ArrowLeft size={19} aria-hidden="true" />
         </button>
         {photos.map((photo, index) => (
-          <button key={photo.src} type="button" className={styles.photoThumb}
+          <button data-ap-control="thumbnail" key={photo.src} type="button" className={styles.photoThumb}
             aria-label={`Ver foto ${index + 1} de ${photos.length}`} aria-current={current === index ? "true" : undefined}
             aria-controls="community-photos" onClick={() => show(index)}>
             <Image src={photo.src} alt="" width={60} height={44} draggable={false} />
           </button>
         ))}
-        <button data-ap-button="secondary" data-ap-icon-only="" type="button" onClick={() => show(current + 1)} aria-controls="community-photos" aria-label="Próxima foto">
+        <button data-ap-button="secondary" data-ap-icon-only="" data-ap-on-media="" type="button" onClick={() => show(current + 1)} aria-controls="community-photos" aria-label="Próxima foto">
           <ArrowRight size={19} aria-hidden="true" />
         </button>
       </div>

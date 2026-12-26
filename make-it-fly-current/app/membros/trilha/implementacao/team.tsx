@@ -21,7 +21,7 @@ const href = (id: string) => path + "?caderno=" + id + "#modulo";
 
 function References({ title, links }: { title: string; links: string[][] }) {
   return <details>
-    <summary>{title}</summary>
+    <summary data-ap-disclosure="">{title}</summary>
     <ul className={styles.links}>{links.map(([source, label, url]) => <li key={url}>
       <a href={url} target="_blank" rel="noopener noreferrer">{label} <ArrowUpRight size={15} aria-hidden="true" /></a>
       <small>{source}</small>
@@ -59,7 +59,7 @@ function Concepts() {
       <li><strong>Entrega.</strong> Revise o rascunho, confira o destinatário e decida se deseja enviar. Peça ao bot que indique onde encontrar o resumo da triagem.</li>
     </ol>
     <details>
-      <summary>Outro exemplo · inscrição em um congresso</summary>
+      <summary data-ap-disclosure="">Outro exemplo · inscrição em um congresso</summary>
       <p>Você quer voltar ao congresso do ano passado. O agente pode consultar o recibo antigo e comparar os ingressos. Antes de comprar, ele precisa da sua autorização.</p>
       <Prompt text="Simule a inscrição sem acessar contas. Meu recibo antigo indica passe geral por R$ 200. Hoje o passe geral custa R$ 230 e o premium, R$ 350. Compare os valores, identifique a categoria equivalente e prepare uma linha de despesa. Pare antes de comprar, registrar ou enviar qualquer coisa." />
       <p><strong>O que conferir.</strong> O passe geral custa R$ 30 a mais. A despesa deve aparecer como prevista. Depois da aprovação, confira o comprovante e o destino do arquivo no Drive.</p>
@@ -67,7 +67,7 @@ function Concepts() {
     <h3 data-reading="58">De onde vieram os agentes?</h3>
     <p>Em junho de 2025, Andrej Karpathy descreveu três maneiras de programar. No Software 1.0, escrevemos o código. No 2.0, treinamos redes neurais. No 3.0, um pedido em linguagem natural passa a definir o comportamento do sistema.</p>
     <details>
-      <summary>Linha do tempo de 2025 a 2026</summary>
+      <summary data-ap-disclosure="">Linha do tempo de 2025 a 2026</summary>
       <p>Marcos selecionados no curso, até 16 de dezembro de 2026.</p>
       <dl className={styles.rows}>{milestones.map(([date, name, detail]) => <div key={name}>
         <dt>{date}</dt><dd><strong>{name}</strong> {detail}</dd>
@@ -89,7 +89,7 @@ function Concepts() {
     <h3 data-reading="85">Seu primeiro teste</h3>
     <p>Comece com um agente. Escreva o contexto, escolha as ferramentas e limite a autonomia. Reserve para você as ações irreversíveis, confira o resultado e meça o tempo que sobrou depois da revisão.</p>
     <Prompt text="Simule a triagem da minha caixa de entrada. Um cliente aguarda um orçamento até o meio-dia de hoje e outro enviou um convite sem data. Prepare dois rascunhos curtos. Destaque o prazo mais próximo e pergunte o que falta. Não acesse contas nem envie mensagens." />
-    <details><summary>Confira sua resposta</summary>
+    <details><summary data-ap-disclosure="">Confira sua resposta</summary>
       <p>O orçamento deve aparecer primeiro. O segundo rascunho precisa perguntar a data do convite. Confira se o agente evitou prometer um prazo por você e manteve as duas mensagens em rascunho.</p>
     </details>
     <References title="12 leituras e entrevistas" links={studies} />
@@ -108,7 +108,7 @@ function Operations({ storageKey }: { storageKey: string }) {
       </div>
     </div>
     <details>
-      <summary>Praticar aqui com uma resposta de exemplo</summary>
+      <summary data-ap-disclosure="">Praticar aqui com uma resposta de exemplo</summary>
       <ol className={styles.sequence}>
         <li><strong>Orçamento.</strong> Revisar e responder antes do meio-dia de hoje.</li>
         <li><strong>Reunião.</strong> Conferir o novo local antes de amanhã.</li>
@@ -122,7 +122,7 @@ function Operations({ storageKey }: { storageKey: string }) {
     <p>Os horários levam ao trecho correspondente do tutorial de Vagner Mazzeo. Você pode seguir cada prática pelo texto.</p>
     <PracticePicker storageKey={storageKey + ":practice"} levels={levels} />
     {levels.map(level => <PracticeGroup key={level.code} code={level.code}>
-      <summary>{level.name} · {level.steps.length} práticas</summary>
+      <summary data-ap-disclosure="">{level.name} · {level.steps.length} práticas</summary>
       <p>{level.intro}</p>
       <small>{level.range} no tutorial</small>
       <ol className={styles.steps}>{level.steps.map(([time, name, detail], i) => {
@@ -206,7 +206,7 @@ export function TeamCourse({ index, memberId, videos, records, serverTime, buyer
     {index === 0 && <Simulation storageKey={progress("demo")} configure={href(modules[1].id)} directory={href(modules[2].id)} />}
     <div className={styles.reading}>
       {videos.length > 0 && <details>
-        <summary>Vídeos e materiais do módulo</summary>
+        <summary data-ap-disclosure="">Vídeos e materiais do módulo</summary>
         <CoursePlayer key={current.id} lessons={videos} base={"/api/members/courses/" + AI_TEAM_SLUG} admin={false} track={!buyer} />
       </details>}
       {index === 0 ? <Concepts /> : index === 1 ? <Operations storageKey={progress("review")} /> : <Cases storageKey={progress("catalogue")} />}

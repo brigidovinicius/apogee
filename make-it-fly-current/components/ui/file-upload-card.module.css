@@ -9,7 +9,6 @@
 @media (max-width: 700px) {
   :global([data-apogee-design]) .cardHeader p,
   :global([data-apogee-design]) .formatHint,
-  :global([data-apogee-design]) .browseButton,
   :global([data-apogee-design]) .fileCount,
   :global([data-apogee-design]) .fileInfo > strong,
   :global([data-apogee-design]) .fileMeta {
@@ -104,16 +103,17 @@
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  color: #fffdf7;
+  color-scheme: light;
+  color: var(--ap-secondary-ink);
   border: 0;
-  background: #46648c;
+  background: var(--ap-secondary-fill);
   cursor: pointer;
   font: inherit;
   text-align: center;
 }
 
 .dropzoneButton:focus-visible {
-  outline: 2px solid #315c88;
+  outline: var(--ap-focus-width) solid var(--ap-secondary-ink);
   outline-offset: -5px;
 }
 
@@ -137,13 +137,8 @@
 
 .browseButton {
   margin-top: 1.3rem;
-  padding: 0.68rem 0.9rem;
-  border: 1px solid rgb(7 24 45 / 28%);
-  font-family: var(--font-dm-mono), monospace;
-  font-size: 0.57rem;
-  font-weight: 500;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  pointer-events: none;
+  color-scheme: dark;
 }
 
 .fileArea {
@@ -235,20 +230,22 @@
   color: #9d2f3d;
 }
 
+.fileActions button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
+  color: rgb(7 24 45 / 60%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
 .fileActions button {
   display: grid;
   width: 2.2rem;
   aspect-ratio: 1;
   place-items: center;
-  color: rgb(7 24 45 / 60%);
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
   cursor: pointer;
 }
 
-.fileActions button:hover,
-.fileActions button:focus-visible {
+.fileActions button:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), .fileActions button:focus-visible:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   color: #07182d;
   outline: 0;
   background: #dceafb;
@@ -294,7 +291,6 @@
   }
 }
 
-.dropzoneButton :is(.dropIcon, .formatHint, strong) { color: #fffdf7; }
-.dropzoneButton .browseButton { color: #0e2747; background: #f8f3e7; border-radius: .65rem; font-size: .8125rem; }
-.dropzoneButton:hover { background: #324f78; }
-.dropzoneButton:focus-visible { outline-color: #fffdf7; }
+.dropzoneButton :is(.dropIcon, .formatHint, strong) { color: inherit; }
+.dropzoneButton:hover { background: var(--ap-secondary-hover); }
+.dropzoneButton:active { background: var(--ap-secondary-pressed); }

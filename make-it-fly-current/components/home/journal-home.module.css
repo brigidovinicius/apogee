@@ -32,8 +32,9 @@
 .page .intro h1 { max-width: 15ch; margin: 0; font-size: clamp(2.875rem, 4.6vw, 4.5rem); font-weight: 550; line-height: 1.06; letter-spacing: -.04em; text-wrap: balance; }
 .introActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .entryNote { margin: .65rem 0 0; color: var(--journal-muted); font-size: .875rem; }
-.heroPrimary, .heroSecondary { display: inline-flex; align-items: center; justify-content: center; gap: .75rem; min-height: 44px; padding: .75rem 1rem; border: 1px solid var(--journal-rule); border-radius: 999px; font-size: .8125rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
-.page main a.heroPrimary { color: #fff; background: var(--journal-ink); border-color: var(--journal-ink); }
+.heroSecondary, .heroPrimary:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: .75rem; min-height: 44px; padding: .75rem 1rem; border: 1px solid var(--journal-rule); border-radius: 999px; font-size: .8125rem; font-weight: 500; }
+.heroPrimary, .heroSecondary { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
+.page main a.heroPrimary:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: #fff; background: var(--journal-ink); border-color: var(--journal-ink); }
 .heroSecondary:hover { background: var(--journal-soft); }
 .page[data-creation-home] .integrationStrip {
   --ap-accent: #fff;
@@ -76,18 +77,16 @@
 .sectionHeading { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 2rem; }
 .page .sectionHeading h2 { margin: 0; font-size: clamp(1.75rem, 2.6vw, 2.375rem); font-weight: 550; line-height: 1.1; letter-spacing: -.05em; }
 .sectionHeading p { margin: .75rem 0 0; color: var(--journal-muted); font-size: .9375rem; }
-.inlineAction, .entryAction { display: inline-flex; align-items: center; gap: 1rem; min-height: 44px; width: fit-content; font-size: .875rem; font-weight: 500; text-decoration: none; }
+.inlineAction, .entryAction:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: 1rem; min-height: 44px; font-size: .875rem; font-weight: 500; }
+.inlineAction, .entryAction { display: inline-flex; align-items: center; width: fit-content; text-decoration: none; }
 .inlineAction, .entryAction { text-decoration: underline; text-underline-offset: .22em; }
 .sectionHeading > a { flex-shrink: 0; }
 .radarToolbar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.25rem; }
 .radarFilters { display: flex; flex-wrap: wrap; gap: .375rem; }
-.radarFilters button { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid transparent; border-radius: 999px; padding: .6rem 1rem; background: transparent; color: var(--journal-muted); font: inherit; font-size: .8125rem; cursor: pointer; }
-.radarFilters button[aria-pressed="true"] { border-color: var(--journal-rule); background: var(--journal-soft); color: var(--journal-ink); }
-.radarFilters button:hover { color: var(--journal-ink); background: var(--journal-soft); }
+.radarFilters button { display: inline-flex; align-items: center; cursor: pointer; }
 .carouselControls { display: flex; gap: .5rem; flex-shrink: 0; }
-.carouselControls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--journal-rule); border-radius: 50%; background: #fff; color: var(--journal-ink); cursor: pointer; }
-.carouselControls button:hover:enabled { background: var(--journal-ink); color: #fff; border-color: var(--journal-ink); }
-.carouselControls button:disabled { color: #a6b0bd; cursor: default; background: #fafbfc; }
+.carouselControls button { display: grid; place-items: center; width: 44px; cursor: pointer; }
+.carouselControls button:disabled { cursor: default; }
 .radarTrack { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3rem) / 3.35); gap: 1rem; margin: 0 -5px; padding: 5px 5px 1rem; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 5px; scrollbar-width: thin; scrollbar-color: #bcc9d6 transparent; }
 /* Event cards retain the paper and ink of the editorial home. */
 .opportunity {
@@ -107,7 +106,8 @@
 .opportunity .opportunityDates { display: grid; grid-template-columns: 1fr; gap: .65rem; margin: auto 0 0; padding: 1.25rem 0; border-top: 1px solid var(--journal-rule); }
 .opportunityDates dt { color: var(--journal-muted); font-size: .6875rem; }
 .opportunityDates dd { color: var(--journal-ink); font-size: .8125rem; line-height: 1.45; }
-.opportunityAction { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; margin-top: .5rem; border-top: 1px solid var(--journal-rule); padding-top: .75rem; font-size: .8125rem; font-weight: 500; text-decoration: none; }
+.opportunityAction:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: 1rem; min-height: 44px; border-top: 1px solid var(--journal-rule); padding-top: .75rem; font-size: .8125rem; font-weight: 500; }
+.opportunityAction { display: flex; align-items: center; justify-content: space-between; margin-top: .5rem; text-decoration: none; }
 .opportunityAction { text-decoration: underline; text-underline-offset: .22em; }
 .radarNote { margin: 1rem 0 0; color: var(--journal-muted); font-size: .8125rem; }
 .catalogueMessage { padding: 1.5rem; border: 1px solid var(--journal-rule); border-radius: .5rem; background: var(--journal-soft); font-size: .9375rem; }
@@ -127,7 +127,8 @@
 .entryMeta { margin: 0 0 1.5rem; color: var(--journal-muted); font-size: .75rem; }
 .page .entryTitle { margin: 0; font-size: 1.5rem; font-weight: 550; line-height: 1.15; letter-spacing: -.045em; }
 .entrySummary { margin: 1rem 0; color: var(--journal-muted); font-size: .875rem; }
-.entryAction { margin-top: auto; font-size: .8125rem; }
+.entryAction:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: .8125rem; }
+.entryAction { margin-top: auto; }
 .experienceSection { width: var(--journal-width); margin-inline: auto; padding-block: var(--journal-section-padding); }
 .experience { position: relative; overflow: hidden; padding: 2rem; border: 1px solid var(--journal-rule); border-radius: .625rem; background: #fff; }
 .experience > img.eventArt { position: absolute; top: -2.5rem; right: -1rem; width: 130px; height: auto; opacity: .1; filter: brightness(0); }
@@ -150,7 +151,7 @@
   .intro { grid-template-columns: 1fr; gap: 1rem; padding-block: 1.75rem 1.25rem; }
   .page .intro h1 { max-width: 18ch; font-size: clamp(2.2rem, 9.6vw, 3.5rem); }
   .introActions { gap: .5rem; }
-  .heroPrimary, .heroSecondary { padding-inline: .75rem; font-size: .8125rem; }
+  .heroSecondary, .heroPrimary:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { padding-inline: .75rem; font-size: .8125rem; }
   .starStage { min-height: 0; }
   .starFigure { width: min(100%, 3.75rem); }
 }
@@ -164,7 +165,7 @@
   .sectionHeading p { max-width: 30ch; font-size: .875rem; }
   .radarToolbar { align-items: end; flex-wrap: wrap; gap: .75rem; }
   .radarFilters { flex-wrap: nowrap; width: 100%; overflow-x: auto; padding: 5px; margin: -5px; scrollbar-width: none; }
-  .radarFilters button { flex-shrink: 0; white-space: nowrap; padding-inline: .85rem; }
+  .radarFilters button { flex-shrink: 0; white-space: nowrap; }
   .carouselControls { margin-left: auto; }
   .radarTrack { grid-auto-columns: 85%; gap: .875rem; }
   .opportunity article { min-height: 350px; padding: 1.25rem; }
@@ -253,22 +254,6 @@
 }
 @media (max-width: 1099px) {
   .benefitHeading .carouselControls { display: flex; }
-  .benefitHeading .carouselControls button {
-    background: var(--journal-sky);
-    border-color: transparent;
-    color: var(--ap-navy);
-  }
-  .benefitHeading .carouselControls button:hover:enabled {
-    background: var(--ap-on-navy);
-    border-color: transparent;
-    color: var(--ap-navy);
-  }
-  .benefitHeading .carouselControls button:disabled {
-    background: transparent;
-    border-color: currentColor;
-    color: var(--journal-sky);
-    opacity: .55;
-  }
   .benefitGrid {
     --benefit-card-padding: clamp(1rem, 4.5vw, 1.375rem);
     --benefit-gap: .75rem;
@@ -412,16 +397,7 @@
   .experienceSection { grid-auto-flow: row; padding-bottom: 9rem; }
   .experience + .experience { border-inline-start: 0; border-top: 1px solid var(--journal-rule); }
 }
-
-.page .benefitHeading .carouselControls button,
-.page .collectionHeading .carouselControls button {
-  color: var(--ap-secondary-ink);
-  background: var(--ap-secondary-fill);
-  border: 1px solid var(--ap-secondary-fill);
-}
 .benefitHeading .carouselControls { color-scheme: dark; }
-.page .carouselControls button:disabled { opacity: .85; border-style: dashed; }
-.page .carouselControls button:hover:enabled { color: var(--ap-primary-ink); background: var(--ap-primary-fill); }
 .page .collectionHeading .entryAction { align-self: start; }
 
 .benefitGrid article { border: 1px solid #344962; border-radius: var(--ap-card-radius); }

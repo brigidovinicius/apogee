@@ -36,7 +36,7 @@ export function NotificationBell({ pathname }: { pathname: string }) {
   const label = unread ? `Notificações, ${unread} ${unread === 1 ? "não lida" : "não lidas"}` : "Notificações";
   return <Link href="/membros/notificacoes" prefetch={false} className={styles.bell}
     aria-current={pathname === "/membros/notificacoes" ? "page" : undefined}
-    aria-label={label} title={label} data-ap-button="secondary">
+    aria-label={label} title={label} data-ap-icon-only="" data-ap-button="secondary">
     <Bell size={20} aria-hidden="true" />
     {unread > 0 && <span aria-hidden="true">{unread > 99 ? "99+" : unread}</span>}
   </Link>;

@@ -21,7 +21,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ conv
   const { convite } = await params;
   if (!eventInvitation(convite)) return new Response(null, { status: 404, headers });
   if (Date.now() >= guestDeadline) {
-    return new Response(`<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Out of Office</title><body style="background:#f8f3e7;color:#0e2747;font:20px system-ui;padding:8vw"><h1>Out of Office</h1><p>O acesso do evento terminou.</p><a href="/membros" style="display:inline-block;padding:14px 20px;background:#1a3574;color:#fffdf7;border-radius:12px;text-decoration:none">Ir para a comunidade</a></body></html>`, { status: 410, headers });
+    return new Response(`<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Out of Office</title><body style="background:#f8f3e7;color:#0e2747;font:20px system-ui;padding:8vw"><h1>Out of Office</h1><p>O acesso do evento terminou.</p><a href="/membros" style="display:inline-block;padding:15px 20px;border-radius:999px;background-color:#1a3574;color:#fffdf7;font:600 16px/24px Arial,sans-serif;text-decoration:none">Ir para a comunidade</a></body></html>`, { status: 410, headers });
   }
   const member = await getMemberFromHeaders(request.headers);
   if (!member) {

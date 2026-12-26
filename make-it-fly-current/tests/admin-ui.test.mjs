@@ -52,7 +52,7 @@ test("admin navigation and records remain keyboard and mobile friendly", async (
 
   assert.match(nav, /aria-current=\{current \? "page" : undefined\}/);
   assert.match(users, /<details/);
-  assert.match(users, /<summary>/);
+  assert.match(users, /<summary data-ap-disclosure="">/);
   assert.match(users, /role="search"/);
   assert.match(css, /@media \(max-width: 760px\)/);
   assert.match(css, /@media \(max-width: 480px\)/);

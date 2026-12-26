@@ -37,6 +37,11 @@ test("Stage 3 keeps the protected Radar path while giving member and opportunity
   assert.match(proxy, /matcher: \["\/membros", "\/membros\/:path\*", "\/admin", "\/admin\/:path\*"\]/);
   assert.match(memberStyles, /@media \(max-width: 640px\)[\s\S]*?\.radarEntryLink \{\s*width: 100%;/);
   assert.match(memberStyles, /\.memberBar > nav a \{[\s\S]*?min-height: var\(--apogee-control-min-height\)/);
-  assert.match(opportunityStyles, /\.filterGroup button,[\s\S]*?\.empty button \{[\s\S]*?min-height: var\(--apogee-control-min-height\)/);
+  const board = await source("components/opportunities/opportunities-board.tsx");
+  const actions = await source("public/design-system/apogee.css");
+  assert.match(board, /<button type="button" data-ap-chip="" aria-pressed=/);
+  assert.match(board, /className=\{styles\.empty\}[\s\S]*?<button data-ap-button="secondary"/);
+  assert.match(actions, /--ap-control-height: max\(44px, 2\.75rem\)/);
+  assert.match(actions, /\[data-ap-button\], \[data-ap-chip\][^{]*\{[^}]*min-block-size: var\(--ap-action-height, var\(--ap-control-height\)\);[^}]*min-inline-size: var\(--ap-action-height, var\(--ap-control-height\)\)/);
   assert.match(opportunityStyles, /@media \(max-width: 760px\)[\s\S]*?\.grid \{\s*grid-template-columns: 1fr;/);
 });

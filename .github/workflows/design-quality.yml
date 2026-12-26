@@ -27,6 +27,8 @@ jobs:
           echo 'c6dc413a2d2009b46fb6bdfecce0506d611e01a925b183b5a624345caa378d5a  scripts/verify_ux.py' | sha256sum --check
           python3 -IB scripts/verify_ux.py
           python3 -IB scripts/test_ux_security.py
+      - name: Check shared actions in Radar, lessons and transactional templates
+        run: python3 -B scripts/sync_actions.py
       - name: Exercise design check failure cases
         run: python3 -B scripts/test_check_design.py
       # Provision only the pinned Linux asset in the ephemeral runner.

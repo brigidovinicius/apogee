@@ -424,39 +424,6 @@
   border: 1px solid var(--apogee-border-subtle);
 }
 
-.button,
-.secondaryButton {
-  display: inline-flex;
-  min-height: var(--apogee-control-min-height);
-  align-items: center;
-  justify-content: center;
-  padding: 0.65rem 1rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-decoration: none;
-  border-radius: var(--apogee-radius-soft);
-}
-
-.button {
-  color: var(--apogee-navy);
-  background: var(--apogee-white);
-  border: 1px solid var(--apogee-white);
-}
-
-.secondaryButton {
-  color: var(--apogee-white);
-  background: transparent;
-  border: 1px solid var(--apogee-border-subtle);
-}
-
-.button:hover {
-  background: var(--apogee-sky);
-}
-
-.secondaryButton:hover {
-  border-color: var(--apogee-sky);
-}
-
 .userResultsTitle {
   scroll-margin-top: 5.5rem;
 }
@@ -484,9 +451,6 @@
   display: grid;
   grid-template-columns: 2.4rem minmax(12rem, 1fr) minmax(7rem, 0.45fr) minmax(8rem, 0.5fr) auto;
   align-items: center;
-  gap: 0.85rem;
-  min-height: 4.5rem;
-  padding: 0.8rem 1rem;
   cursor: pointer;
   list-style: none;
 }
@@ -597,11 +561,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem;
-}
-
-.stateActions .secondaryButton {
-  color: var(--apogee-navy);
-  border-color: var(--apogee-border);
 }
 
 .catalogueGrid {
@@ -960,13 +919,9 @@
 
   .mobileMenu summary {
     display: inline-flex;
-    min-height: var(--apogee-control-min-height);
     align-items: center;
-    padding: 0.55rem 0.75rem;
     cursor: pointer;
     list-style: none;
-    border: 1px solid var(--apogee-border-subtle);
-    border-radius: var(--apogee-radius-soft);
   }
 
   .mobileMenu summary::-webkit-details-marker {
@@ -1102,30 +1057,7 @@
   --apogee-surface-subtle: #1d3b60;
   --apogee-border-subtle: #667e9b;
 }
-.shell :is(.button, .secondaryButton, .textLink) {
-  align-self: center;
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  padding: .65rem 1rem;
-  border: 1px solid #92aecb;
-  border-radius: var(--ap-control-radius);
-  line-height: 1.35;
-  text-align: center;
-  text-decoration: none;
-}
-.shell .button {
-  background: var(--ap-cream);
-  color: var(--ap-navy);
-  border-color: var(--ap-cream);
-}
-.shell :is(.secondaryButton, .textLink) {
-  background: var(--ap-secondary-fill);
-  color: var(--ap-secondary-ink);
-}
-.shell .button:hover { background: var(--ap-brand-sky); }
-.shell :is(.secondaryButton, .textLink):hover { background: var(--ap-secondary-hover); }
+.shell :is(.button, .secondaryButton, .textLink) { align-self: center; }
 .shell :is(input, textarea, select):not([type="checkbox"], [type="radio"]) { border-color: #92aecb; }
 @media (max-width: 40rem) {
   .radarAction > a { flex: 1 1 10rem; }
@@ -1137,15 +1069,6 @@
   color: #0e2747;
   background: #fffdf7;
 }
-.stateCard .button, .shell .stateCard .button {
-  color: var(--ap-primary-ink);
-  background: var(--ap-primary-fill);
-  border-color: var(--ap-primary-fill);
-}
-.stateCard .secondaryButton, .shell .stateCard .secondaryButton {
-  color: var(--ap-secondary-ink);
-  background: var(--ap-secondary-fill);
-}
 .content, .content .field, .content .surface { min-width: 0; }
 .content .surface { color: var(--apogee-white); }
 .content .eyebrow { color: #b9d3ee; }
@@ -1156,20 +1079,7 @@
   color: #fffdf7;
   border-radius: var(--ap-panel-radius);
 }
-.shell summary:not([data-ap-button]) {
-  min-block-size: var(--ap-control-height);
-  font: var(--ap-control-font);
-  touch-action: manipulation;
-  color: #0e2747;
-  background: #a9c9e9;
-  border-radius: var(--ap-control-radius);
-  padding: var(--ap-control-padding);
-  cursor: pointer;
-}
-.shell summary:not([data-ap-button]):hover { background: #cde2f6; }
-.shell .userListItem summary :is(span, time, strong) { color: #0e2747; }
-.shell .userListItem summary .roleBadge { background: #fffdf7; }
-.shell .mobileMenu > summary { padding-inline: .75rem; }
+.shell .userListItem summary .roleBadge { background: transparent; border: 1px solid currentColor; }
 :global([data-ap-member-content]) > .content > a { justify-self: start; }
 :global([data-ap-member-content]) > .content > :is(.surface, .pageHeader) :is(h1, h2, h3, label, p, li, dt, dd) {
   color: #fffdf7;

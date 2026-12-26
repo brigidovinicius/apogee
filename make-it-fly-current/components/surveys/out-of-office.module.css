@@ -144,33 +144,6 @@
   text-wrap: balance;
 }
 .dialogHeader h2:focus { outline: none; }
-.glass .dismiss {
-  display: grid;
-  place-items: center;
-  flex: 0 0 var(--ap-control-height);
-  height: var(--ap-control-height);
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-}
-.dismiss svg {
-  padding: .3125rem;
-  box-sizing: content-box;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--ap-text) 9%, transparent);
-}
-.dismiss:hover svg { background: color-mix(in srgb, var(--ap-text) 17%, transparent); }
-.glass summary {
-  display: flex;
-  margin-top: .25rem;
-  align-items: center;
-  gap: .375rem;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  font: var(--ap-control-font);
-}
 .glass summary::-webkit-details-marker { display: none; }
 .glass details[open] svg { transform: rotate(180deg); }
 .notice {
@@ -184,45 +157,9 @@
   overflow-wrap: anywhere;
 }
 .notice:focus-visible { outline: 2px solid var(--ap-focus); outline-offset: 2px; }
-.glass summary:focus-visible { outline-offset: 0; }
 .glass p { margin: 0; }
 .notice a { justify-self: start; text-decoration: underline; text-underline-offset: .18em; }
 .glass .decisions { margin-top: .5rem; }
-/* Keep the frosted surface on survey actions, separate from the rating scale. */
-.layout button[data-ap-button] {
-  --ap-control-radius: 99rem;
-  --ap-primary-fill: var(--glass-fill, var(--ap-cream));
-  --ap-secondary-fill: var(--ap-primary-fill);
-  --ap-primary-ink: var(--apogee-black);
-  --ap-secondary-ink: var(--apogee-black);
-  --ap-control-edge: rgb(36 46 62 / .58);
-  --ap-primary-edge: var(--ap-control-edge);
-  --ap-primary-hover: var(--ap-on-navy);
-  --ap-secondary-hover: var(--ap-primary-hover);
-  --ap-primary-pressed: color-mix(in srgb, var(--ap-cream) 86%, var(--ap-navy));
-  --ap-secondary-pressed: var(--ap-primary-pressed);
-  --ap-edge: inset 0 1.5px 1px rgb(255 255 255 / .98), inset 0 -2px 3px rgb(92 76 49 / .16),
-    inset 1px 0 1px rgb(255 255 255 / .65), 0 3px 8px rgb(43 35 20 / .12);
-  --ap-primary-shadow: var(--ap-edge), 0 4px 12px rgb(43 35 20 / .08);
-}
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .layout button[data-ap-button] {
-    --glass-fill: linear-gradient(165deg, rgb(255 255 255 / .8), transparent 44%, rgb(201 175 128 / .14) 73%, rgb(255 255 255 / .6)),
-      color-mix(in srgb, var(--ap-cream) 61%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(155%);
-    backdrop-filter: blur(14px) saturate(155%);
-  }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .layout button[data-ap-button] {
-    --glass-fill: var(--ap-cream);
-    --ap-control-edge: var(--ap-navy);
-    --ap-edge: none;
-    --ap-primary-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
 .decisions, .navigation {
   display: flex;
   align-items: center;

@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { StatePanel, statePanelStyles } from "./state-panel";
+import { actionLabels } from "@/lib/action-labels";
+import { ActionLink, ActionButton } from "@/components/ui/actions";
+import { StatePanel } from "./state-panel";
 
 type RouteErrorStateProps = {
   retry: () => void;
@@ -16,12 +17,12 @@ export function RouteErrorState({ retry, homeHref = "/" }: RouteErrorStateProps)
       role="alert"
       actions={
         <>
-          <button data-ap-button="primary" className={statePanelStyles.primary} type="button" onClick={retry}>
-            Tentar novamente
-          </button>
-          <Link className={statePanelStyles.secondary} href={homeHref}>
-            Voltar ao início
-          </Link>
+          <ActionButton variant="primary" type="button" onClick={retry}>
+            {actionLabels.retry}
+          </ActionButton>
+          <ActionLink variant="secondary" href={homeHref}>
+            {actionLabels.home}
+          </ActionLink>
         </>
       }
     />

@@ -11,7 +11,7 @@ type Props = NonNullable<Product["demo"]> & Pick<Product, "references">;
 
 function BotCard({ bot, index, onSelect }: { bot: Props["team"][number]; index: number; onSelect: () => void }) {
   return (
-    <button className={styles.card} type="button" onClick={onSelect} aria-label={`Ver conversa de ${bot.name}`}>
+    <button data-ap-control="preview-card" className={styles.card} type="button" onClick={onSelect} aria-label={`Ver conversa de ${bot.name}`}>
       <span className={styles.cardName}>{bot.name}<small>Bot {String(index + 1).padStart(2, "0")}</small></span>
       <span className={styles.summary}>{bot.summary}</span>
       {index === 0 ? (
@@ -86,7 +86,7 @@ export function BotDemo({ team, references }: Props) {
           </div>
           <div className={styles.team} role="group" aria-label="Escolha um bot">
             {team.map(({ name }, i) => (
-              <button key={i} type="button" aria-pressed={index === i} onClick={() => setIndex(i)}>
+              <button data-ap-control="avatar" key={i} type="button" aria-pressed={index === i} onClick={() => setIndex(i)}>
                 <BotAvatar index={i} size={60} />{name}
               </button>
             ))}

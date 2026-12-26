@@ -39,11 +39,11 @@ export function ShareButton({ title, path, compact = false, iconOnly = false }: 
   }
 
   return <div data-icon-only={iconOnly || undefined} className={`${styles.share}${compact ? ` ${styles.compact}` : ""}`}>
-    <button type="button" title={iconOnly ? "Copiar link" : undefined} className={styles.button} data-ap-button="secondary" onClick={copyLink} disabled={busy} aria-busy={busy} aria-label={`Copiar link de ${title}`} aria-describedby={feedbackId}>
+    <button type="button" title={iconOnly ? "Copiar link" : undefined} data-ap-icon-only={iconOnly ? "" : undefined} data-ap-button="secondary" onClick={copyLink} disabled={busy} aria-busy={busy} aria-label={`Copiar link de ${title}`} aria-describedby={feedbackId}>
       {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
       {!iconOnly && (busy ? "Copiando…" : copied ? "Link copiado" : "Copiar link")}
     </button>
-    <p className={styles.feedback} id={feedbackId} role="status" aria-atomic="true">{status}</p>
+    <p data-ap-notice="" className={styles.feedback} id={feedbackId} role="status" aria-atomic="true">{status}</p>
     {manual ? <label className={styles.manual}>Link público
       <input type="url" readOnly value={url} onFocus={(event) => event.currentTarget.select()} />
     </label> : null}

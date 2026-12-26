@@ -142,7 +142,7 @@ export function VoucherParticipants({ released, revision, stockReady }: {
     </>}
 
     {outside.length > 0 && <details>
-      <summary>{outside.length} liberados fora da lista deste navegador</summary>
+      <summary data-ap-disclosure="">{outside.length} liberados fora da lista deste navegador</summary>
       <ul className={styles.list}>{outside.map(guest => <li key={guest.email} className={styles.row} data-released="">
         <div className={styles.rowMeta}><strong>{guest.email}</strong><span className={styles.status}>{releaseStatus(guest)}</span></div>
         <GuestAction email={guest.email} name="" guest={guest} revision={revision} canRelease={canRelease} />

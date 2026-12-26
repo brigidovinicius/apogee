@@ -31,7 +31,7 @@ export function CourseVerification({ next }: { next: string }) {
     <>
       <div className={styles.actions}>
         <a href={next} data-ap-button="primary">Verificar meu acesso</a>
-        <button data-ap-button="secondary" type="button" disabled={pending} onClick={resend}>
+        <button data-ap-button="secondary" type="button" disabled={pending} aria-busy={pending} onClick={resend}>
           {pending ? "Enviando…" : "Reenviar link de confirmação"}
         </button>
       </div>

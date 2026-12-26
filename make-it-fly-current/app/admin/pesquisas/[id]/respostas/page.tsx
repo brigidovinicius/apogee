@@ -72,7 +72,7 @@ export default async function SurveyResponsesPage({ params, searchParams }: {
             {responses.map(response => (
               <li key={response.id}>
                 <details>
-                  <summary className={styles.responseSummary}>
+                  <summary data-ap-disclosure="" className={styles.responseSummary}>
                     <span className={styles.respondent}>
                       <strong>{response.respondent_name ?? "Sem identificação de conta"}</strong>
                       {response.respondent_email && <span>{response.respondent_email}</span>}
@@ -168,6 +168,7 @@ export default async function SurveyResponsesPage({ params, searchParams }: {
         <p>Remova os envios e os registros de progresso que já passaram do prazo desta pesquisa.</p>
         <form action={purgeSurveyAction}>
           <input name="id" type="hidden" value={id} />
+          <label><input type="checkbox" required /> Confirmo a exclusão definitiva dos registros vencidos.</label>
           <button type="submit" data-ap-button="destructive">Excluir registros vencidos</button>
         </form>
       </details>

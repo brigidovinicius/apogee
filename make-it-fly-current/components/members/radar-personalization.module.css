@@ -98,8 +98,6 @@
 
 .moreInterests summary {
   width: fit-content;
-  min-block-size: var(--ap-control-height);
-  padding-block: .5rem;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 0.2em;

@@ -20,14 +20,14 @@ export default async function MyActivity() {
       {!favorites.length && <p>Use “Favoritar” nos detalhes de uma oportunidade.</p>}
       {favorites.map(f => <form key={f.opportunity_id} className={styles.panel} action={updateActivity.bind(null,f.opportunity_id,"","unfavorite")}>
         <p>{f.title}</p><Link data-ap-button="secondary" href={opportunityDetailPath(f.opportunity_id)} aria-label={`Abrir oportunidade ${f.title}`}>Abrir oportunidade</Link>
-        <button data-ap-button="secondary">Remover dos favoritos</button>
+        <button type="submit" data-ap-button="secondary">Remover dos favoritos</button>
       </form>)}
     </section>
     <section className={styles.section}><h2 className={styles.sectionTitle}>Participações</h2>
       {!participations.length && <p>Use “Participei” nos detalhes do evento ou da oportunidade.</p>}
       {participations.map(p => <form key={p.id} className={styles.panel} action={updateActivity.bind(null,p.item_id,p.edition,"withdraw")}>
         <p>{p.title} · {p.confirmed ? "Presença confirmada pela organização" : "Participação informada por você"}</p>
-        <button data-ap-button="secondary">Retirar participação</button>
+        <button type="submit" data-ap-button="secondary">Retirar participação</button>
       </form>)}
     </section>
   </div></MemberWorkspace>;

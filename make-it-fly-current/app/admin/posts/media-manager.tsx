@@ -36,6 +36,7 @@ export function MediaManager({ postId, initialMedia, coverId, onCover, onInsert 
   }
 
   async function remove(item: MediaItem) {
+    if (!window.confirm("Excluir definitivamente esta imagem do artigo?")) return;
     setBusy(true); setMessage("");
     try {
       const response = await fetch(`/api/admin/posts/${postId}/media?mediaId=${encodeURIComponent(item.id)}`, { method: "DELETE" });
@@ -52,7 +53,7 @@ export function MediaManager({ postId, initialMedia, coverId, onCover, onInsert 
     <label className={styles.field}>Imagem <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" /></label>
     <label className={styles.field}>Texto alternativo <input value={alt} onChange={(event) => setAlt(event.target.value)} minLength={3} maxLength={160} placeholder="Ex.: estudante lendo em uma biblioteca" /></label>
     <label className={styles.field}>Legenda opcional <input value={caption} onChange={(event) => setCaption(event.target.value)} maxLength={300} /></label>
-    <button data-ap-button="secondary" className={styles.mediaButton} type="button" onClick={upload} disabled={busy}>Enviar imagem</button>
+    <button data-ap-button="secondary" className={styles.mediaButton} type="button" onClick={upload} disabled={busy} aria-busy={busy}>Enviar imagem</button>
     {message ? <p className={styles.mediaMessage} role="status">{message}</p> : null}
     {media.length ? <ul className={styles.mediaList}>{media.map((item) => <li key={item.id}>
       {/* The image URL points to this site's authenticated/public image route. */}

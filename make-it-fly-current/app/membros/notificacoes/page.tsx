@@ -31,7 +31,7 @@ export default async function NotificationsPage() {
         <Link href={PROFILE_PREFERENCES} prefetch={false} data-ap-button="primary">Escolher interesses</Link>
       </div> : (inbox.items.length > 0 || !inbox.partial) && <>
         <details className={styles.intro}>
-          <summary>Meu perfil e interesses</summary>
+          <summary data-ap-disclosure="">Meu perfil e interesses</summary>
           <dl>
             {inbox.tags.profiles.length > 0 && <><dt>Como me descrevo</dt>
               <dd>{inbox.tags.profiles.map(tag => <span key={tag.id}>{tag.label}</span>)}</dd></>}

@@ -46,7 +46,7 @@ export function MenuSearch({ items, children, onSelect }: {
           if (event.key === "ArrowDown") { event.preventDefault(); first?.focus(); }
           if (event.key === "Enter" && matches.length === 1) { event.preventDefault(); first?.click(); }
         }} />
-      {value && <button type="button" aria-label="Limpar busca do menu" onClick={reset}><X size={16} aria-hidden="true" /></button>}
+      {value && <button type="button" data-ap-button="secondary" data-ap-icon-only="" aria-label="Limpar busca do menu" onClick={reset}><X size={16} aria-hidden="true" /></button>}
     </div>
     <p role="status" className={styles.status}>{query && (matches.length === 0 ? "Nenhuma seção encontrada." :
       matches.length === 1 ? "1 seção encontrada" : matches.length + " seções encontradas")}</p>
