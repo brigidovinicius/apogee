@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignInForm } from "@/components/members/auth-forms";
+import { isOfficeAlbum } from "@/lib/eventos/catalogo";
 import { isOfficeSurvey, SurveyAccess } from "@/components/members/survey-access";
 import { COURSE_PATH } from "@/lib/billing/course-store";
 import styles from "@/components/members/members.module.css";
@@ -20,7 +21,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const annual = isAnnualPurchasePath(next);
   const activation = next.split(/[?#]/, 1)[0] === "/membros/ativar-assinatura";
   if (await getCurrentMember()) redirect(next);
-  if (isOfficeSurvey(next)) {
+  if (isOfficeSurvey(next) || isOfficeAlbum(next)) {
     return <SurveyAccess next={next} mode="login" googleError={googleOAuthErrorMessage(params.error)}
       passwordReset={params.senha === "redefinida"} />;
   }

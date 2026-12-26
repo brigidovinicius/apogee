@@ -134,3 +134,18 @@ test("a signed-in visitor on signup continues to the selected detail instead of 
     return true;
   });
 });
+
+test("Out of Office signup returns straight to the album, even for accounts with Radar steps pending", async t => {
+  const key = "APOGEE_RADAR_PROFILE_REQUIRED_FROM";
+  const old = process.env[key];
+  process.env[key] = "2026-11-30T00:00:00Z";
+  t.after(() => { if (old === undefined) delete process.env[key]; else process.env[key] = old; });
+  const next = "/membros/eventos/out-of-office";
+  const form = signupForm("buyer@example.test");
+  form.set("next", next);
+  const signUp = signupAction(async ({ body }) => {
+    assert.equal(body.callbackURL, next);
+    return { user: { id: "member", createdAt: new Date("2026-12-26") } };
+  });
+  await assert.rejects(signUp({}, form), error => getURLFromRedirectError(error) === next);
+});

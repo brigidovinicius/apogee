@@ -2,6 +2,13 @@ services:
   web:
     env_file:
       - ${APOGEE_EVENT_PHOTOS_ENV_FILE:?Defina o arquivo privado de ativação do álbum}
+    volumes:
+      - type: bind
+        source: /opt/apogee-event-photos/videos/out-of-office
+        target: /run/apogee/out-of-office
+        read_only: true
+        bind:
+          create_host_path: false
     networks: [event_photos]
 
 networks:

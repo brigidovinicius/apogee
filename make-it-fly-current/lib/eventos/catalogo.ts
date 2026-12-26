@@ -31,6 +31,10 @@ export const OUT_OF_OFFICE_PHOTOS = {
   href: EVENTS_PATH + "/" + OUT_OF_OFFICE.slug,
   label: "Ver fotos do evento",
 };
+export function isOfficeAlbum(next: string) {
+  return next.split(/[?#]/, 1)[0].replace(/\/$/, "") === OUT_OF_OFFICE_PHOTOS.href;
+}
+
 export const mediaEvents = [OUT_OF_OFFICE, WORKSHOP];
 
 export const PHOTO_API = "/api/eventos/fotos";

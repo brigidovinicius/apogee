@@ -1,5 +1,6 @@
 "use server";
 
+import { isOfficeAlbum } from "@/lib/eventos/catalogo";
 import { recordEmailSignup } from "@/lib/behavior";
 
 import { headers } from "next/headers";
@@ -78,7 +79,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   if (!(await consumeRateLimit(`signup:${await clientIp()}`, 5, 3600))) return { message: TOO_MANY, values };
 
   const next = safeNextPath(text(form, "next"));
-  const fromEvent = next.startsWith("/sala/");
+  const fromEvent = next.startsWith("/sala/") || isOfficeAlbum(next);
   const fromCourse = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
   let needsVerification = false;
   let needsRadarProfile = false;
@@ -124,7 +125,7 @@ export async function completeUsername(_: FormState, form: FormData): Promise<Fo
 
   revalidatePath("/membros", "layout");
   const fromCourse = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
-  redirect(member.radarProfileRequired && !fromCourse && next !== "/membros/ativar-assinatura" ? radarSetupPath(next) : next);
+  redirect(member.radarProfileRequired && !isOfficeAlbum(next) && !fromCourse && next !== "/membros/ativar-assinatura" ? radarSetupPath(next) : next);
 }
 
 export async function signIn(_: FormState, form: FormData): Promise<FormState> {

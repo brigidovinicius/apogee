@@ -1,11 +1,13 @@
 import { ActivityActions } from "@/components/members/activity-actions";
 import { notFound } from "next/navigation";
+import { VideosDoEvento } from "@/components/eventos/videos-do-evento";
+import { officeVideos } from "@/lib/eventos/videos";
 import { FotosDoEvento } from "@/components/eventos/fotos-do-evento";
 import styles from "@/components/eventos/eventos.module.css";
 import { MemberWorkspace } from "@/components/members/member-workspace";
 import shared from "@/components/members/members.module.css";
 import { requireSignedInMember } from "@/lib/members/dal";
-import { EVENTS_PATH, mediaEvents, VIDEO_API, WORKSHOP, WORKSHOP_REFERENCES_PATH } from "@/lib/eventos/catalogo";
+import { EVENTS_PATH, mediaEvents, OUT_OF_OFFICE, VIDEO_API, WORKSHOP, WORKSHOP_REFERENCES_PATH } from "@/lib/eventos/catalogo";
 import { albumConfig, canAccessAlbum, readAlbum } from "@/lib/eventos/fotos";
 
 type EventProps = { params: Promise<{ slug: string }> };
@@ -22,11 +24,12 @@ export async function generateMetadata({ params }: EventProps) {
 
 export default async function EventMediaPage({ params }: EventProps) {
   const event = await mediaEvent(params);
-  const member = await requireSignedInMember(`${EVENTS_PATH}/${event.slug}`);
+  const member = await requireSignedInMember(`${EVENTS_PATH}/${event.slug}`, { allowRadarSetup: event === OUT_OF_OFFICE });
   const workshop = event === WORKSHOP;
   const config = albumConfig(event.slug);
   const permitted = config ? canAccessAlbum(member.id, config) : false;
   const album = permitted && config ? await readAlbum(config).catch(() => null) : null;
+  const videos = album && event === OUT_OF_OFFICE ? await officeVideos() : [];
   const expires = album?.expires ? new Intl.DateTimeFormat("pt-BR", {
     dateStyle: "long", timeStyle: "short", timeZone: "America/Sao_Paulo",
   }).format(album.expires * 1000) : null;
@@ -43,6 +46,7 @@ export default async function EventMediaPage({ params }: EventProps) {
       </header>
       {workshop && <ActivityActions userId={member.id} />}
       {workshop && album && <p className={styles.meta}>Gestores verificados da Apogee podem consultar as fotos salvas na sua conta, inclusive as encontradas pela busca. Cada acesso fica registrado.</p>}
+      {videos.length > 0 && <VideosDoEvento videos={videos} />}
       {album ? <FotosDoEvento key={event.slug} eventSlug={event.slug} album={album.photos} browse={album.browse} expires={expires} selfieEnabled={config?.selfie === true} /> :
         <section data-ap-card="" className={styles.panel} aria-labelledby="fotos">
           <h2 id="fotos" data-ap-title="">Fotos do evento</h2>
