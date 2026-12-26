@@ -89,6 +89,9 @@ test("Out of Office • member card switches from tickets to its own media and k
     const html = await render();
     const cards = html.match(/<article\b[^>]*>.*?<\/article>/gs);
     assert.equal(cards.filter(card => card.includes("Out of Office")).length, 1);
+    for (const name of ["Out of Office", "Codex Community Workshop"]) {
+      assert.ok(cards.find(card => card.includes("<h3>" + name + "</h3>")).includes('aria-label="Abrir mídias do evento · ' + name + '"'));
+    }
     const mediaButton = slug => `href="/membros/eventos/${slug}" data-ap-button="primary">Abrir mídias do evento</a>`;
     assert.ok(cards.find(card => card.includes("Out of Office")).includes(mediaButton("out-of-office")));
     assert.ok(cards.find(card => card.includes("Codex Community Workshop")).includes(mediaButton("workshop-codex-community-florianopolis")));

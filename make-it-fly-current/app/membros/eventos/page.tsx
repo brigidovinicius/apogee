@@ -8,9 +8,9 @@ import { PATH, PLACE, eventTiming } from "@/lib/eventos/out-of-office/event";
 
 export const metadata = { title: "Eventos" };
 
-function EventMediaLink({ slug }: { slug: string }) {
+function EventMediaLink({ slug, title }: { slug: string; title: string }) {
   // A política de câmera do workshop exige navegação de documento.
-  return <a href={`${EVENTS_PATH}/${slug}`} data-ap-button="primary">Abrir mídias do evento</a>;
+  return <a aria-label={"Abrir mídias do evento · " + title} href={`${EVENTS_PATH}/${slug}`} data-ap-button="primary">Abrir mídias do evento</a>;
 }
 
 export default async function EventsPage() {
@@ -30,7 +30,7 @@ export default async function EventsPage() {
           <article data-ap-card="" className={styles.panel} key={event.slug}>
             <h3>{event.title}</h3><p>{event.dateLabel} · {event.location}</p>
             {event.slug === OUT_OF_OFFICE.slug && !open
-              ? <EventMediaLink slug={event.slug} />
+              ? <EventMediaLink slug={event.slug} title={event.title} />
               : <a href={event.registration} data-ap-button="primary">{event.slug === OUT_OF_OFFICE.slug ? "Ver ingresso" : "Inscrever-se"}</a>}
           </article>)}</div> : <div className={styles.agendaEmpty}>
           <p>Ainda não há novos eventos anunciados.</p>
@@ -42,7 +42,7 @@ export default async function EventsPage() {
         <div className={styles.cards}>{albums.map(event => <article data-ap-card="" className={styles.panel} key={event.slug}>
           <h3>{event.title}</h3>
           <p className={styles.eventMeta}><time dateTime={event.startsAt}>{event.dateLabel}</time><span>{event.location}</span></p>
-          <EventMediaLink slug={event.slug} />
+          <EventMediaLink slug={event.slug} title={event.title} />
         </article>)}</div>
       </section>
     </div>
