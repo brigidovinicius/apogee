@@ -10,7 +10,7 @@ import { PATH, PLACE, eventTiming } from "@/lib/eventos/out-of-office/event";
 export const metadata = { title: "Eventos" };
 
 function EventMediaLink({ slug, title }: { slug: string; title: string }) {
-  // A política de câmera do workshop exige navegação de documento.
+  // A política de câmera de cada álbum exige navegação de documento.
   return <a aria-label={"Abrir mídias do evento · " + title} href={`${EVENTS_PATH}/${slug}`} data-ap-button="primary">Abrir mídias do evento</a>;
 }
 

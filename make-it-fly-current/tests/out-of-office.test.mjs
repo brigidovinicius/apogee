@@ -41,7 +41,10 @@ test("Out of Office • home links to the private album after closing and preser
   const load = opportunityLoader({
     "@/lib/deliverables/education-tracks": { educationTracks: { implementacao: {} } },
     "better-auth/cookies": {}, "next/headers": {},
-    "next/link": { __esModule: true, default: ({href, children}) => createElement("a", { href }, children) },
+    "next/link": { __esModule: true, default: ({href, children}) => {
+      assert.notEqual(href, "/membros/eventos/out-of-office", "the album needs a new document for its camera policy");
+      return createElement("a", { href }, children);
+    } },
     "next/image": { __esModule: true, default: () => null },
     "@/components/site/site-header": {}, "@/components/site/site-footer": {},
     "@/components/site/mcp-connect-link": {}, "@/components/site/red-bull-support": {},

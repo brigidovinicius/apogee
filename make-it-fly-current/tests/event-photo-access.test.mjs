@@ -1,16 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
-test("a new member can consent and use the Workshop search while visitors and unconsented searches are denied", async t => {
-  const origin = "https://apogee.test";
-  const photoId = "1".repeat(32);
-  let consent = false;
+function albumEnv(t, options) {
   for (const [key, value] of Object.entries({
     APOGEE_WORKSHOP_MEDIA_ENABLED: "true", APOGEE_WORKSHOP_MEDIA_URL: "http://127.0.0.1:8786",
     APOGEE_WORKSHOP_MEDIA_AUDIENCE: "members", APOGEE_WORKSHOP_SELFIE_ENABLED: "true",
+    APOGEE_OUT_OF_OFFICE_SELFIE_ENABLED: "false", APOGEE_WORKSHOP_MEDIA_BROWSE: "true",
     ALBUM_SECRET: "synthetic-album-secret-at-least-32",
-    MEMBERS_SUPERVISED_REGISTRATION_ENABLED: "true",
+    ...options,
   })) {
     const previous = process.env[key];
     process.env[key] = value;
@@ -19,6 +18,13 @@ test("a new member can consent and use the Workshop search while visitors and un
       else process.env[key] = previous;
     });
   }
+}
+
+test("a new member can consent and use the Workshop search while visitors and unconsented searches are denied", async t => {
+  const origin = "https://apogee.test";
+  const photoId = "1".repeat(32);
+  let consent = false;
+  albumEnv(t, { MEMBERS_SUPERVISED_REGISTRATION_ENABLED: "true", APOGEE_WORKSHOP_MEDIA_BROWSE: "false" });
   const load = opportunityLoader({
     "better-auth/cookies": { getSessionCookie: headers => headers.get("cookie") },
     "@/lib/members/dal": { getMemberFromHeaders: async headers => headers.get("cookie") ? { id: "new-member" } : null },
@@ -65,18 +71,7 @@ test("a new member can consent and use the Workshop search while visitors and un
 test("Out of Office • private photos and saves are scoped to this event, without Workshop search", async t => {
   const origin = "https://apogee.test";
   const id = "a".repeat(32);
-  for (const [key, value] of Object.entries({
-    APOGEE_WORKSHOP_MEDIA_ENABLED: "true", APOGEE_WORKSHOP_MEDIA_URL: "http://127.0.0.1:8786",
-    APOGEE_WORKSHOP_MEDIA_AUDIENCE: "members", APOGEE_WORKSHOP_SELFIE_ENABLED: "true",
-    APOGEE_WORKSHOP_MEDIA_BROWSE: "true", ALBUM_SECRET: "synthetic-album-secret-at-least-32",
-  })) {
-    const previous = process.env[key];
-    process.env[key] = value;
-    t.after(() => {
-      if (previous === undefined) delete process.env[key];
-      else process.env[key] = previous;
-    });
-  }
+  albumEnv(t);
   const load = opportunityLoader({
     "better-auth/cookies": { getSessionCookie: headers => headers.get("cookie") },
     "@/lib/members/dal": { getMemberFromHeaders: async () => ({ id: "member" }) },
@@ -127,4 +122,113 @@ test("Out of Office • private photos and saves are scoped to this event, witho
   process.env.APOGEE_WORKSHOP_MEDIA_BROWSE = "false";
   assert.equal(albumConfig("out-of-office"), null);
   assert.equal(albumConfig().selfie, true);
+});
+
+test("Out of Office • consent, search and withdrawal use only the selected album and member", async t => {
+  const origin = "https://apogee.test";
+  albumEnv(t, {
+    APOGEE_WORKSHOP_MEDIA_AUDIENCE: "allowlist", APOGEE_WORKSHOP_MEDIA_MEMBER_IDS: "member",
+    APOGEE_WORKSHOP_SELFIE_ENABLED: "false", APOGEE_OUT_OF_OFFICE_SELFIE_ENABLED: "true",
+  });
+  const load = opportunityLoader({
+    "better-auth/cookies": { getSessionCookie: headers => headers.get("cookie") },
+    "@/lib/members/dal": { getMemberFromHeaders: async headers => ({ id: headers.get("cookie") }) },
+    "@/lib/members/mail": { applicationOrigin: () => origin },
+  });
+  const { OUT_OF_OFFICE, WORKSHOP, PHOTO_OPT_IN, SELFIE_CONSENT, photoUrl } = load("lib/eventos/catalogo.ts");
+  const { albumConfig, albumIdentity } = load("lib/eventos/fotos.ts");
+  const permission = load("app/api/eventos/fotos/consentimento/route.ts");
+  const gallery = load("app/api/eventos/fotos/route.ts");
+  const config = albumConfig(OUT_OF_OFFICE.slug);
+  const actor = albumIdentity(config, "member")["X-Album-Actor"];
+  const id = "b".repeat(32);
+  const consent = photoUrl(config.slug, "/consentimento");
+  const search = photoUrl(config.slug);
+  const req = (path, method, optIn, cookie = "member", host = origin) => new Request(origin + path, {
+    method, headers: { origin: host, cookie, "Content-Type": "image/jpeg", "X-Apogee-Consent": optIn || "" },
+    body: method === "POST" && !path.includes("consentimento") ? "synthetic" : undefined,
+  });
+  const realFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = realFetch; });
+  const calls = [];
+  let granted = false;
+  let indexed = false;
+  globalThis.fetch = async (url, init) => {
+    calls.push(url);
+    assert.equal(init.headers.get("X-Album-Member"), "member");
+    assert.equal(init.headers.get("X-Album-Actor"), actor);
+    if (url === config.base + "/consent") {
+      assert.equal(init.headers.get("X-Album-Consent"), PHOTO_OPT_IN);
+      if (init.method !== "GET") granted = init.method === "POST";
+      return Response.json({ granted, indexed: granted && indexed });
+    }
+    assert.equal(url, config.base + "/search");
+    assert.equal(init.headers.get("X-Album-Consent"), SELFIE_CONSENT);
+    if (!granted) return Response.json({ error: "consent_required" }, { status: 400 });
+    if (!indexed) return Response.json({ error: "not_enrolled" }, { status: 409 });
+    return Response.json({ ids: [id] });
+  };
+  assert.equal(config.selfie, true);
+  assert.equal(albumConfig().selfie, false);
+  assert.equal(photoUrl(WORKSHOP.slug, "", "validar"), "/api/eventos/fotos?modo=validar");
+  assert.equal(consent, "/api/eventos/fotos/consentimento?evento=out-of-office");
+  assert.equal((await permission.GET(req(photoUrl(WORKSHOP.slug, "/consentimento"), "GET"))).status, 404);
+  assert.equal((await permission.GET(req(consent, "GET", "", ""))).status, 403);
+  assert.equal((await permission.POST(req(consent, "POST", PHOTO_OPT_IN, "other"))).status, 403);
+  assert.equal((await permission.POST(req(consent, "POST", SELFIE_CONSENT))).status, 400);
+  assert.equal((await permission.DELETE(req(consent, "DELETE", "", "member", "https://other.test"))).status, 403);
+  assert.equal((await gallery.POST(req(search, "POST", PHOTO_OPT_IN))).status, 400);
+  assert.equal((await gallery.POST(req(search, "POST", SELFIE_CONSENT, "member", "https://other.test"))).status, 403);
+  for (const suffix of ["&evento=out-of-office", "&modo=validar", "&modo=invalid", "&modo=validar&modo=validar"]) {
+    assert.equal((await gallery.POST(req(search + suffix, "POST", SELFIE_CONSENT))).status, 404);
+  }
+  assert.deepEqual(calls, []);
+  const find = () => gallery.POST(req(search, "POST", SELFIE_CONSENT));
+  assert.equal((await find()).status, 400);
+  assert.deepEqual(await (await permission.POST(req(consent, "POST", PHOTO_OPT_IN))).json(), { granted: true, indexed: false });
+  assert.equal((await find()).status, 409);
+  indexed = true;
+  assert.deepEqual(await (await permission.GET(req(consent, "GET"))).json(), { granted: true, indexed: true });
+  const result = await find();
+  assert.equal(result.headers.get("Cache-Control"), "private, no-store");
+  assert.deepEqual(await result.json(), { photos: [{
+    id, thumbnail: photoUrl(config.slug, "/" + id + "/thumb"), download: photoUrl(config.slug, "/" + id + "/download"),
+  }] });
+  assert.deepEqual(await (await permission.DELETE(req(consent, "DELETE"))).json(), { granted: false, indexed: false });
+  assert.equal((await find()).status, 400);
+  delete process.env.APOGEE_OUT_OF_OFFICE_SELFIE_ENABLED;
+  assert.equal(albumConfig(config.slug).selfie, false);
+});
+
+test("camera exceptions are limited to the two private album documents", async () => {
+  const load = opportunityLoader();
+  const { OUT_OF_OFFICE_PHOTOS, WORKSHOP_MEDIA_PATH } = load("lib/eventos/catalogo.ts");
+  const rules = await load("next.config.ts").default.headers();
+  const camera = rules.filter(rule => rule.headers.some(header => header.key === "Permissions-Policy" && header.value.includes("camera=(self)")));
+  assert.deepEqual(camera.map(rule => rule.source).sort(), [WORKSHOP_MEDIA_PATH, OUT_OF_OFFICE_PHOTOS.href].sort());
+});
+
+test("Out of Office • the optional search keeps all photos visible and Workshop management separate", async t => {
+  albumEnv(t);
+  const load = opportunityLoader({
+    "better-auth/cookies": {},
+    "next/navigation": {},
+    "@/lib/members/dal": { requireSignedInMember: async () => ({ id: "admin", role: "admin" }) },
+    "@/components/members/activity-actions": { ActivityActions: () => null },
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+  });
+  const realFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = realFetch; });
+  globalThis.fetch = async () => Response.json({ ids: ["a".repeat(32)], expires: null });
+  const page = load("app/membros/eventos/[slug]/page.tsx").default;
+  const { OUT_OF_OFFICE, WORKSHOP } = load("lib/eventos/catalogo.ts");
+  const render = async slug => renderToStaticMarkup(await page({ params: Promise.resolve({ slug }) }));
+  assert.doesNotMatch(await render(OUT_OF_OFFICE.slug), /Encontrar minhas fotos/);
+  process.env.APOGEE_OUT_OF_OFFICE_SELFIE_ENABLED = "true";
+  const html = await render(OUT_OF_OFFICE.slug);
+  assert.match(html, /Encontrar minhas fotos/);
+  assert.match(html, /Todas as fotos/);
+  assert.match(html, /thumb\?evento=out-of-office/);
+  assert.doesNotMatch(html, /Gerenciar marcações autorizadas|Vídeos do evento|<video/);
+  assert.match(await render(WORKSHOP.slug), /Gerenciar marcações autorizadas/);
 });

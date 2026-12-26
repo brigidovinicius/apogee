@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { getSessionCookie } from "better-auth/cookies";
 import { getMemberFromHeaders } from "@/lib/members/dal";
-import { mediaEvents, photoUrl, WORKSHOP, type AlbumPhoto } from "./catalogo";
+import { mediaEvents, OUT_OF_OFFICE, photoUrl, WORKSHOP, type AlbumPhoto } from "./catalogo";
 
 export const PRIVATE = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 export const PHOTO_ID = /^[a-f0-9]{32}$/;
@@ -26,7 +26,8 @@ export function albumConfig(slug = WORKSHOP.slug) {
   if (slug !== WORKSHOP.slug && !browse) return null;
   return {
     slug, base: `${base}/${slug}`, secret, allowed, members, browse,
-    selfie: slug === WORKSHOP.slug && process.env.APOGEE_WORKSHOP_SELFIE_ENABLED === "true",
+    selfie: (slug === WORKSHOP.slug && process.env.APOGEE_WORKSHOP_SELFIE_ENABLED === "true") ||
+      (slug === OUT_OF_OFFICE.slug && process.env.APOGEE_OUT_OF_OFFICE_SELFIE_ENABLED === "true"),
   };
 }
 

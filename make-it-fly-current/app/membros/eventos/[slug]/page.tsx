@@ -37,7 +37,7 @@ export default async function EventMediaPage({ params }: EventProps) {
         <a href={EVENTS_PATH} data-ap-button="secondary" className={styles.support}>Voltar para Eventos</a>
         <h1 className={shared.title}>{event.title}</h1>
         <p className={styles.meta}><time dateTime={event.startsAt}>{event.dateLabel}</time> · {event.location}</p>
-        {member.role === "admin" && config?.selfie && <a href={WORKSHOP_REFERENCES_PATH} data-ap-button="secondary" className={styles.support}>
+        {workshop && member.role === "admin" && config?.selfie && <a href={WORKSHOP_REFERENCES_PATH} data-ap-button="secondary" className={styles.support}>
           Gerenciar marcações autorizadas
         </a>}
       </header>
