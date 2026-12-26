@@ -15,15 +15,18 @@ Ao alterar um papel compartilhado, verifique seus usos e atualize CSS, documenta
 
 ## Hooks do Codex
 
-O [manifesto do projeto](../../.codex/hooks.json) chama o launcher versionado para `PostToolUse` após `Edit`, `Write` ou `apply_patch` e para `Stop`. A configuração compartilhada está em [.impeccable/config.json](../../.impeccable/config.json). A decisão de confiança e o cache da sessão ficam no ambiente local.
+O [manifesto do projeto](../../.codex/hooks.json) encaminha edições e o encerramento ao verificador local `scripts/ux_engine.py`. O verificador permite operações específicas e confere os bytes do motor 0.1.32 antes da execução. No Mac, o processo do detector fica sem rede e sem gravação. O estado entre chamadas do detector pode ficar indisponível, então a revisão completa continua obrigatória. Os demais sistemas precisam de isolamento externo de rede. O executor local exige binário já provisionado. Em caso de falha, não recorra ao instalador automático.
+
+Antes da revisão, confira o verificador contra uma revisão aprovada fora do conjunto de mudanças. No diretório raiz, use Python 3.9 ou posterior.
 
 ```sh
-.agents/skills/impeccable/scripts/impeccable hooks status
-.agents/skills/impeccable/scripts/impeccable engine-probe
-python3 scripts/check-design.py --report /tmp/apogee-design-report.json
+python3 -IB scripts/verify_ux.py
+python3 -IB scripts/test_ux_security.py
+python3 -IB scripts/test_check_design.py
+python3 -IB scripts/check-design.py
 ```
 
-Quando precisa baixar o motor, o launcher usa a versão em `VERSION` e verifica o SHA-256 registrado na skill. Use **Configurações → Hooks** ou `/hooks` para revisar e confiar nos dois comandos do projeto. O Codex pede nova revisão quando as definições de hooks mudam. Use a checagem manual também após edições por shell ou por outros editores. [Hooks do Impeccable](https://impeccable.style/docs/hooks/) · [Hooks do Codex](https://developers.openai.com/codex/hooks)
+O estado de confiança nas automações depende do ambiente do Codex. Mudanças de comando podem solicitar nova revisão. O diagnóstico original do Impeccable pode não reconhecer o wrapper da Apogee. Confira o manifesto e eventos sintéticos, sem permitir reparo automático. A checagem de design no CI mantém o provisionamento de uma versão fixa no executor Linux temporário e valida o hash antes de habilitar a execução. O workflow e os verificadores exigem revisão independente quando mudarem.
 
 ## Checks de pull request
 

@@ -93,12 +93,12 @@ def compare(baseline, findings):
 
 
 def scan():
-    launcher = str(SKILL / "impeccable")
-    version = subprocess.check_output([launcher, "engine-probe"], cwd=ROOT, text=True, timeout=90).strip()
+    launcher = [sys.executable, "-IB", str(ROOT / "scripts/ux_engine.py")]
+    version = subprocess.check_output([*launcher, "engine-probe"], cwd=ROOT, text=True, timeout=90).strip()
     if version != f"impeccable-engine {ENGINE}":
         raise ValueError(f"motor esperado {ENGINE}, recebido {version!r}")
     result = subprocess.run(
-        [launcher, "detect", "--json", "--no-config", "--no-advisory", *map(str, TARGETS)],
+        [*launcher, "detect", "--json", "--no-config", "--no-advisory", *map(str, TARGETS)],
         cwd=ROOT, text=True, stdout=subprocess.PIPE, timeout=90,
     )
     if result.returncode not in (0, 2):
