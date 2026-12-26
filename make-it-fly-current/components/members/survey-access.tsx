@@ -1,3 +1,4 @@
+import { isOfficeAlbum } from "@/lib/eventos/catalogo";
 import Link from "next/link";
 import { SignInForm, SignUpForm } from "./auth-forms";
 import styles from "./members.module.css";
@@ -15,13 +16,16 @@ type SurveyAccessProps = {
 };
 
 export function SurveyAccess({ next, mode, googleError, passwordReset }: SurveyAccessProps) {
+  const album = isOfficeAlbum(next);
   const signup = mode === "signup";
   const query = `?next=${encodeURIComponent(next)}`;
   return (
     <div className={styles.surveyAccess}>
       <header className={styles.surveyIntro}>
-        <h1>Pesquisa <span>Out of Office</span></h1>
-        <p>Suas respostas ficam vinculadas à sua conta da Apogee.</p>
+        <h1>{album ? "Fotos e vídeos" : "Pesquisa"} <span>Out of Office</span></h1>
+        <p>{album
+          ? signup ? "Depois do cadastro, você volta ao álbum para ver e baixar os arquivos." : "Entre ou crie uma conta gratuita para ver e baixar as fotos e os vídeos do evento."
+          : "Suas respostas ficam vinculadas à sua conta da Apogee."}</p>
         {signup ? (
           <p className={styles.surveyReturn}>
             Já tem conta? <Link href={`/membros/entrar${query}`}>Entrar</Link>

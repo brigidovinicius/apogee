@@ -103,6 +103,12 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
 
   useEffect(() => {
     if (!selfieEnabled) return;
+    // O login pode chegar por navegação interna e manter a política sem câmera.
+    const entry = performance.getEntriesByType("navigation")[0];
+    if (showAlbum && entry && new URL(entry.name).pathname !== window.location.pathname) {
+      window.location.reload();
+      return;
+    }
     // A permissão vale para o documento. Saia do álbum com uma nova navegação.
     const leave = (event: MouseEvent) => {
       if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
@@ -120,7 +126,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       window.removeEventListener("pagehide", closeCamera);
       releaseCamera();
     };
-  }, [closeCamera, releaseCamera, selfieEnabled]);
+  }, [closeCamera, releaseCamera, selfieEnabled, showAlbum]);
 
   async function openCamera() {
     setError("");

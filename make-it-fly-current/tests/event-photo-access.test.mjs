@@ -232,3 +232,74 @@ test("Out of Office • the optional search keeps all photos visible and Worksho
   assert.doesNotMatch(html, /Gerenciar marcações autorizadas|Vídeos do evento|<video/);
   assert.match(await render(WORKSHOP.slug), /Gerenciar marcações autorizadas/);
 });
+
+test("Out of Office videos require an active session and album on each play, seek and download", async t => {
+  albumEnv(t, { APOGEE_WORKSHOP_MEDIA_AUDIENCE: "allowlist", APOGEE_WORKSHOP_MEDIA_MEMBER_IDS: "member" });
+  const files = new Map([["legendado",375830844], ["sem-legenda",379973503], ["compilado",586587847], ["sunset-party",207572113]]);
+  const { Readable } = await import("node:stream");
+  let expired = false;
+  const reads = [];
+  const load = opportunityLoader({
+    "better-auth/cookies": { getSessionCookie: headers => headers.get("cookie") },
+    "@/lib/members/dal": {
+      getMemberFromHeaders: async headers => headers.get("cookie") === "expired" ? null : { id: headers.get("cookie") },
+      requireSignedInMember: async (_, options) => { assert.equal(options.allowRadarSetup, true); return { id: "member" }; },
+    },
+    "@/components/members/activity-actions": {},
+    "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
+    "node:fs/promises": { lstat: async path => {
+      reads.push(path);
+      const slug = path.match(/^\/run\/apogee\/out-of-office\/([a-z-]+)\.mp4$/)[1];
+      return { isFile: () => true, size: files.get(slug) };
+    } },
+    "node:fs": { createReadStream: (path, { start, end }) => {
+      assert.equal(path, "/run/apogee/out-of-office/legendado.mp4");
+      assert.deepEqual([start, end], [4, 7]);
+      return Readable.from([Buffer.from("ftyp")]);
+    } },
+  });
+  const realFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = realFetch; });
+  globalThis.fetch = async url => {
+    if (url.endsWith("/workshop-codex-community-florianopolis/video")) return new Response("Codex", { headers: { "Content-Type": "video/mp4" } });
+    assert.match(url, /\/out-of-office\/photos$/);
+    return Response.json({ ids: [], expires: expired ? 1 : null });
+  };
+  const { GET } = load("app/api/eventos/video/route.ts");
+  const url = "https://apogee.test/api/eventos/video";
+  const query = "?evento=out-of-office&video=";
+  function get(params, cookie = "member", range, method = "GET") {
+    return GET(new Request(url + params, { method, headers: { ...(cookie && { cookie }), ...(range && { range }) } }));
+  }
+  for (const cookie of ["", "expired", "other"]) {
+    for (const suffix of ["", "&baixar=1"]) assert.equal((await get(query + "legendado" + suffix, cookie, "bytes=4-7")).status, 403);
+  }
+  for (const params of ["?video=compilado", "?evento=out-of-office", query + "../outro", query + "legendado&video=compilado", query + "compilado&evento=out-of-office"]) {
+    assert.equal((await get(params)).status, 404);
+  }
+  expired = true;
+  assert.equal((await get(query + "legendado")).status, 404);
+  assert.equal(reads.length, 0);
+  expired = false;
+  for (const [slug, size] of files) {
+    const r = await get(query + slug + "&baixar=1", "member", null, "HEAD");
+    assert.equal(r.headers.get("content-length"), String(size));
+    assert.equal(r.headers.get("content-disposition"), `attachment; filename="out-of-office-${slug}.mp4"`);
+    assert.equal(r.headers.get("cache-control"), "private, no-store");
+    assert.equal(r.body, null);
+  }
+  const part = await get(query + "legendado", "member", "bytes=4-7");
+  assert.equal(part.status, 206);
+  assert.equal(part.headers.get("content-range"), "bytes 4-7/375830844");
+  assert.match(part.headers.get("content-disposition"), /^inline/);
+  assert.equal(await part.text(), "ftyp");
+  assert.equal((await get(query + "legendado", "member", "bytes=999999999-")).status, 416);
+  assert.equal(await (await get("")).text(), "Codex");
+  const page = load("app/membros/eventos/[slug]/page.tsx").default;
+  const html = renderToStaticMarkup(await page({ params: Promise.resolve({ slug: "out-of-office" }) }));
+  assert.match(html, /Vídeos do evento \(4\)/);
+  assert.doesNotMatch(html, /drive.google.com|<video|\/run\/apogee/);
+  for (const slug of files.keys()) assert.ok(html.includes("video=" + slug + "&amp;baixar=1"));
+  files.clear();
+  assert.equal((await get(query + "legendado")).status, 404);
+});
