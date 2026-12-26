@@ -64,6 +64,14 @@ test("Radar leads with area and deadline and reports selections in the collapsed
   assert.match(markup, /id="opportunity-results"[^>]*role="region" aria-label="Resultados do Radar"/);
 });
 
+test("selected deadline and benefit stay readable outside narrow native selectors", () => {
+  const htmlWithFilters = html(page("prazo=30dias&beneficio=premiacao"));
+  assert.match(htmlWithFilters, /aria-describedby="opportunity-deadline-hint"/);
+  assert.match(htmlWithFilters, /Prazo selecionado · Fim em até 30 dias/);
+  assert.match(htmlWithFilters, /Seleção · Com premiação financeira/);
+  assert.doesNotMatch(html(page()), /id="opportunity-deadline-hint"/);
+});
+
 test("Radar handles one result and an empty catalogue without offering unavailable locations", () => {
   const one = html(page("", [item("Única")]));
   assert.match(one, /Ver 1 resultado<\/button>/);
@@ -361,7 +369,7 @@ test("management keeps closed calendar records editable with matching counts and
     const output = renderToStaticMarkup(React.createElement(OpportunitiesBoard, { opportunities: data, management: true })).replace(/<!--.*?-->/g, "");
     assert.match(output, /Prova futura/);
     assert.doesNotMatch(output, /Resultado futuro/);
-    assert.match(output, /Editar ou excluir/);
+    assert.match(output, /aria-label="Editar ou excluir · Prova futura"/);
     assert.match(output, /1 oportunidade visível/);
     assert.match(output, /aria-label="Formação: Pós-graduação" aria-pressed="true"/);
     assert.match(output, /Competições e hackathons.*?\(1\)/s);

@@ -37,3 +37,4 @@
   color: var(--ap-text); background: var(--ap-surface); border-color: var(--ap-line); border-radius: var(--ap-control-radius);
 }
 :global(html [data-ap-interface]) .page button { background: var(--ap-primary-fill); color: var(--ap-primary-ink); border-color: var(--ap-primary-edge); border-radius: var(--ap-control-radius); }
+.searchHeading { scroll-margin-block-start: 6rem; }

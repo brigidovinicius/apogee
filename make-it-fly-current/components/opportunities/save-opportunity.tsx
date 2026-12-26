@@ -42,9 +42,10 @@ function ReadySaveButton({context,id,title}:{context:SaveContext;id:string;title
     if('redirect' in result){router.push(result.redirect);return '';}
     return result.error;
   },'');
+  const label = pending ? "Salvando…" : saved ? "Salvo · remover" : "Salvar na minha agenda";
   return <div><form action={action} data-behavior-action={saved?"remove_saved":"save"} className={styles.form}>
-    <button className={styles.button} data-ap-button="secondary" type="submit" disabled={pending} aria-pressed={saved} aria-label={(saved?'Remover ':'Salvar ')+title+(saved?' da minha agenda':' na minha agenda')}>{pending?'Salvando…':saved?'Salvo · remover':'Salvar na minha agenda'}</button>
+    <button className={styles.button} data-ap-button="secondary" type="submit" disabled={pending} aria-pressed={saved} aria-label={label + (saved && !pending ? " da minha agenda" : "") + " · " + title}>{label}</button>
     {message&&<span role="status" className={styles.message}>{message}</span>}
     {saved&&<span className={styles.message} data-ap-prose=""><Link href="/membros/meu-calendario">Ver minha agenda</Link>{' · '}<Link href={googleCalendarReturnPath(context.returnTo)}>Configurar Google Agenda</Link></span>}
-  </form>{context.state.kind==='ready'&&context.state.collections&&<AddToCollection id={id} collections={context.state.collections}/>}</div>;
+  </form>{context.state.kind==='ready'&&context.state.collections&&<AddToCollection id={id} title={title} collections={context.state.collections}/>}</div>;
 }

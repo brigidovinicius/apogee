@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import styles from "@/components/opportunities/opportunities.module.css";
 import { listPublicOpportunityPage } from "@/lib/opportunities/access";
-import { memberRadarLoginHref, memberRadarPath } from "@/lib/opportunities/navigation";
+import { memberRadarLoginHref, memberRadarPath, radarCatalogueDetailQuery } from "@/lib/opportunities/navigation";
 import { RadarAmplitude } from "@/components/analytics/radar-amplitude";
 import { getSessionCookie } from "better-auth/cookies";
 import { headers } from "next/headers";
@@ -69,7 +69,13 @@ export default async function OpportunitiesPage({ searchParams }: {
         </section>
 
         {catalogue ? <RadarAmplitude view="radar_list_viewed" /> : null}
-        {catalogue ? <OpportunitiesBoard opportunities={catalogue.opportunities} catalogue={catalogue} calendarSave={{ state: saveState, returnTo }} showCalendarLink editorialFeed publicCatalogue /> : <p role="alert">Catálogo temporariamente indisponível. Tente novamente em instantes</p>}
+        {catalogue ? <OpportunitiesBoard opportunities={catalogue.opportunities} catalogue={catalogue} calendarSave={{ state: saveState, returnTo }} showCalendarLink editorialFeed publicCatalogue /> : (
+          <section data-ap-panel="" aria-labelledby="catalogue-error">
+            <h2 id="catalogue-error" role="alert">Catálogo temporariamente indisponível</h2>
+            <p>Tente novamente sem perder sua busca e os filtros.</p>
+            <a data-ap-button="primary" href={"/oportunidades" + radarCatalogueDetailQuery(params)}>Tentar novamente</a>
+          </section>
+        )}
         <RadarOfferIntro next={memberPath} />
       </main>
 

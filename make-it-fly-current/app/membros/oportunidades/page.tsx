@@ -11,7 +11,7 @@ import styles from "@/components/members/members.module.css";
 import { RadarTabs } from "@/components/opportunities/radar-tabs";
 import { requireSignedInMember } from "@/lib/members/dal";
 import { listMemberOpportunityPage } from "@/lib/opportunities/access";
-import { memberRadarPath } from "@/lib/opportunities/navigation";
+import { memberRadarPath, radarCatalogueQuery } from "@/lib/opportunities/navigation";
 import { RadarAmplitude } from "@/components/analytics/radar-amplitude";
 import Link from "next/link";
 import { RADAR_FOR_YOU } from "@/lib/opportunities/radar-preferences";
@@ -50,7 +50,8 @@ export default async function MemberOpportunitiesPage({ searchParams }: {
       {catalogue ? <RadarAmplitude view="radar_list_viewed" memberId={member.id} /> : null}
       {catalogue ? <OpportunitiesBoard opportunities={catalogue.opportunities} catalogue={catalogue} calendarSave={{ state: saveState, returnTo }} showCalendarLink editorialFeed /> : <section className={styles.panel}>
         <h2 role="alert">Catálogo temporariamente indisponível</h2>
-        <p>Tente abrir o catálogo novamente em instantes.</p>
+        <p>Tente novamente sem perder sua busca e os filtros.</p>
+        <a data-ap-button="primary" href={"/membros/oportunidades" + radarCatalogueQuery(params)}>Tentar novamente</a>{" "}
         <Link href={RADAR_FOR_YOU} data-ap-button="secondary">Ir para Para você</Link>
       </section>}
     </div></MemberWorkspace>

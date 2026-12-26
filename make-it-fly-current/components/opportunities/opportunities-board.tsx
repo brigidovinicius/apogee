@@ -21,7 +21,7 @@ import Link from "next/link";
 import { opportunityIntro } from "@/lib/opportunities/editorial";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpRight, BriefcaseBusiness, ChevronDown, GraduationCap, MapPin, SlidersHorizontal, Ticket, X, type LucideIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import {
   EMPTY_OPPORTUNITY_FILTERS,
   OPPORTUNITY_CATEGORIES,
@@ -45,6 +45,21 @@ import type { BrazilianStateCode } from "@/lib/opportunities/location";
 import styles from "./opportunities.module.css";
 
 import type { OpportunityPage } from "@/lib/opportunities/catalogue";
+
+const deadlineLabels: Record<NonNullable<OpportunityFilters["deadlineWindow"]>, string> = {
+  abertas: "Inscrições abertas",
+  "7dias": "Fim em até 7 dias",
+  "30dias": "Fim em até 30 dias",
+  continuo: "Fluxo contínuo",
+  "nao-informado": "Prazo não informado",
+};
+
+const benefitLabels: Record<NonNullable<OpportunityFilters["benefit"]>, string> = {
+  remunerado: "Com benefício financeiro",
+  "nao-remunerado": "Não remunerado",
+  premiacao: "Com premiação financeira",
+  gratuito: "Gratuito",
+};
 
 type OpportunityBoardProps = {
   catalogue?: OpportunityPage;
@@ -87,14 +102,17 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     () => catalogue?.filterOptions ?? getOpportunityFilterOptions(opportunities, today, initialNow, management),
     [catalogue, opportunities, today, initialNow, management],
   );
-  const filters = useMemo(
+  const appliedFilters = useMemo(
     () => catalogue?.filters ?? sanitizeOpportunityFilters(
       opportunityFiltersFromSearchParams(new URLSearchParams(searchParams.toString())),
       filterOptions,
     ),
     [catalogue, filterOptions, searchParams],
   );
-  const appliedQuery = filters.query ?? "";
+  // Keep the latest selections together while the server is still filtering.
+  // A completed navigation (including Back) remains the source of truth.
+  const [filters, showPendingFilters] = useOptimistic(appliedFilters);
+  const appliedQuery = appliedFilters.query ?? "";
   useEffect(() => {
     const field = searchField.current;
     const submitted = lastSubmittedValue.current;
@@ -153,7 +171,10 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
     );
     params.delete("pagina");
     const query = params.toString();
-    startTransition(() => router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false }));
+    startTransition(() => {
+      showPendingFilters(nextFilters);
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    });
   };
   const clearFilters = () => {
     if (searchField.current) searchField.current.value = "";
@@ -364,14 +385,13 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
           </div>
           <div className={styles.locationField}>
             <label htmlFor="opportunity-deadline">Prazo e inscrições</label>
-            <select id="opportunity-deadline" value={filters.deadlineWindow ?? ""} onChange={event => updateFilters({ ...filters, deadlineWindow: event.target.value as OpportunityFilters["deadlineWindow"] || null })}>
+            <select id="opportunity-deadline" aria-describedby={filters.deadlineWindow ? "opportunity-deadline-hint" : undefined} value={filters.deadlineWindow ?? ""} onChange={event => updateFilters({ ...filters, deadlineWindow: event.target.value as OpportunityFilters["deadlineWindow"] || null })}>
               <option value="">Todos</option>
-              <option value="abertas">Inscrições abertas</option>
-              <option value="7dias">Fim em até 7 dias</option>
-              <option value="30dias">Fim em até 30 dias</option>
-              <option value="continuo">Fluxo contínuo</option>
-              <option value="nao-informado">Prazo não informado</option>
+              {Object.entries(deadlineLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
+            {filters.deadlineWindow && <span id="opportunity-deadline-hint" className={styles.fieldHint}>
+              Prazo selecionado · {deadlineLabels[filters.deadlineWindow]}
+            </span>}
           </div>
         </div>
         <div className={styles.filterSections}>
@@ -405,9 +425,13 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
             <div className={styles.locationField}>
               <label htmlFor="opportunity-benefit">Benefício ou participação confirmados</label>
               <select id="opportunity-benefit" aria-describedby="opportunity-benefit-hint" value={filters.benefit ?? ""} onChange={event => updateFilters({ ...filters, benefit: event.target.value as OpportunityFilters["benefit"] || null })}>
-                <option value="">Todas as condições</option><option value="remunerado">Com benefício financeiro</option><option value="nao-remunerado">Não remunerado</option><option value="premiacao">Com premiação financeira</option><option value="gratuito">Gratuito</option>
+                <option value="">Todas as condições</option>
+                {Object.entries(benefitLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
-              <span id="opportunity-benefit-hint" className={styles.fieldHint}>Condições não informadas ficam fora destes filtros específicos.</span>
+              <span id="opportunity-benefit-hint" className={styles.fieldHint}>
+                {filters.benefit ? "Seleção · " + benefitLabels[filters.benefit] + ". " : ""}
+                Condições não informadas ficam fora destes filtros específicos.
+              </span>
             </div>
           </FilterSection>
           <FilterSection label="Localização" icon={MapPin} selections={[filters.scope, filters.stateCode, filters.cityName]}>
@@ -619,7 +643,7 @@ export function OpportunityCard({ opportunity, anchorId, management = false, det
         {!management&&!detailed&&<SaveOpportunityButton id={opportunity.id} title={opportunity.title}/>}
         <ShareButton title={interfaceText(displayOpportunityTitle(opportunity.title))} path={publicOpportunityPath(opportunity)} compact />
       </div>
-      {management ? <Link className={styles.externalLink} href={`/admin/radar?editar=${encodeURIComponent(opportunity.id.replace(/^radar-/, ""))}`}>Editar ou excluir</Link> : null}
+      {management ? <Link data-ap-button="secondary" aria-label={"Editar ou excluir · " + interfaceText(displayOpportunityTitle(opportunity.title))} className={styles.externalLink} href={`/admin/radar?editar=${encodeURIComponent(opportunity.id.replace(/^radar-/, ""))}`}>Editar ou excluir</Link> : null}
     </article>
   );
 }

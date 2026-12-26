@@ -1,5 +1,5 @@
 'use client';
-import { useActionState,type ReactNode } from 'react';
+import { useActionState, useEffect, useRef, type ReactNode } from 'react';
 import { COLLECTION_COVERS,type CalendarCollection } from '@/lib/opportunities/collection-types';
 import { saveCollectionAction,type CollectionActionState } from '@/app/membros/colecoes/actions';
 import styles from './collections.module.css';
@@ -15,7 +15,49 @@ export function CollectionForm({collection}:{collection?:CalendarCollection}) {
    {state.error&&<p role="alert">{state.error}</p>}{state.success&&<p role="status">{state.success}</p>}
  </form>;
 }
-export function CollectionMutationForm({action,children,label,primary=false}:{primary?:boolean;action:(state:CollectionActionState,form:FormData)=>Promise<CollectionActionState>;children:ReactNode;label:string}) {
- const [state,formAction,pending]=useActionState(action,{});
- return <form action={formAction} className={styles.mutation}>{children}<button data-ap-button={primary ? "primary" : "secondary"} type="submit" disabled={pending}>{pending?'Aguarde…':label}</button>{state.error&&<p role="alert">{state.error}</p>}{state.success&&<p role="status">{state.success}</p>}</form>;
+const searchAnchor = "adicionar-eventos";
+
+export function CollectionSearch({ path, search, empty }: { path: string; search: string; empty: boolean }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const destination = path + "#" + searchAnchor;
+  useEffect(() => {
+    // The section can stream in after native fragment navigation has already run.
+    const target = heading.current;
+    if (!target || window.location.hash !== "#" + searchAnchor) return;
+    if (document.activeElement !== document.body && document.activeElement !== target) return;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [path, search]);
+
+  return <>
+    <h2 data-ap-heading="" ref={heading} id={searchAnchor} className={styles.searchHeading} tabIndex={-1}>
+      Adicionar eventos
+    </h2>
+    <form action={destination} method="get" className={styles.toolbar}>
+      <label>Buscar no catálogo<input key={search} type="search" name="busca" maxLength={100} defaultValue={search} /></label>
+      <button data-ap-button="secondary" type="submit">Buscar eventos</button>
+    </form>
+    {empty && <div>
+      <p role="status">{search ? "Nenhum evento disponível para adicionar nesta busca." : "Nenhum outro evento disponível para adicionar."}</p>
+      {search && <a data-ap-button="secondary" href={destination}>Limpar busca</a>}
+    </div>}
+  </>;
+}
+
+export function CollectionMutationForm({ action, children, label, itemTitle, primary = false }: {
+  action: (state: CollectionActionState, form: FormData) => Promise<CollectionActionState>;
+  children: ReactNode;
+  label: string;
+  itemTitle?: string;
+  primary?: boolean;
+}) {
+  const [state, formAction, pending] = useActionState(action, {});
+  const text = pending ? "Aguarde…" : label;
+  return <form action={formAction} className={styles.mutation}>
+    {children}
+    <button data-ap-button={primary ? "primary" : "secondary"} type="submit"
+      disabled={pending} aria-label={itemTitle ? text + " · " + itemTitle : undefined}>{text}</button>
+    {state.error && <p role="alert">{state.error}</p>}
+    {state.success && <p role="status">{state.success}</p>}
+  </form>;
 }
