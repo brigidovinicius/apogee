@@ -68,6 +68,39 @@ class UXSecurity(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(self.root)
 
+    def test_changed_local_matrix(self):
+        matrix = self.skills / "apogee-ux-review/references/percursos.md"
+        matrix.write_text("changed")
+        with self.assertRaisesRegex(ValueError, "conteúdo"):
+            verify(self.root)
+
+    def test_hardlink(self):
+        os.link(self.catalogue, self.root / "alias")
+        with self.assertRaises(ValueError):
+            verify(self.root)
+
+    def test_review_markers_in_build(self):
+        inspect = runpy.run_path(str(HERE / "check_ux_bundle.py"))["inspect"]
+        build = self.root / ".next"
+        build.mkdir()
+        with self.assertRaises(ValueError):
+            inspect(build)
+        (build / "BUILD_ID").write_text("local")
+        for name in ("static", "server", "standalone"):
+            (build / name).mkdir()
+            (build / name / "entry.js").write_text("export default 1")
+        self.assertEqual(inspect(build), 3)
+        for name, content in (("server/demo.js", "review-event-1"),
+                              ("standalone/offer-preview.tsx", "example"),
+                              ("static/view.js", "apogee-ux-review"),
+                              ("standalone/.env", "synthetic")):
+            path = build / name
+            path.write_text(content)
+            with self.assertRaises(ValueError) as failure:
+                inspect(build)
+            self.assertNotIn(content, str(failure.exception))
+            path.unlink()
+
     def test_unapproved_engine_override(self):
         binary = self.root / "fake"
         binary.write_bytes(b"not an engine")

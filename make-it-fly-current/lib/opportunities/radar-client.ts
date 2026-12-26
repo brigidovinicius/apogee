@@ -1,5 +1,4 @@
 import { localFunctionalReview, localStripeSandboxReview } from "@/lib/offer-preview";
-import { REVIEW_EVENTS } from "./review-catalogue";
 import { readDiscovery, stageEnd } from "./discovery";
 import "server-only";
 import { readEmployment } from "@/contracts/employment";
@@ -197,7 +196,9 @@ export function toOpportunity(value: unknown): StudentOpportunity | null {
  * or credentials are exposed to browsers. Failures remain explicit.
  */
 export async function listRadarOpportunities(calendar = false): Promise<StudentOpportunity[]> {
-  if (localFunctionalReview() || localStripeSandboxReview()) return REVIEW_EVENTS;
+  if (process.env.NODE_ENV === "development" && (localFunctionalReview() || localStripeSandboxReview())) {
+    return (await import("./review-catalogue")).REVIEW_EVENTS;
+  }
   if (!radarApiUrl || !radarApiToken) throw new Error("Catálogo indisponível");
 
   // Share only in-flight reads of the same view. Later calls still read fresh data.

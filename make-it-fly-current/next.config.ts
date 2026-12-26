@@ -61,6 +61,10 @@ const nextConfig: NextConfig = {
   // Gera um servidor Node enxuto para o container da VPS. Os assets públicos
   // são copiados pelo Dockerfile conforme a documentação de self-hosting.
   output: "standalone",
+  // The tracer also follows development imports that webpack prunes in production.
+  outputFileTracingExcludes: {
+    "/*": ["./lib/opportunities/review-catalogue.ts", "./components/community/offer-preview.tsx"],
+  },
   outputFileTracingIncludes: {
     [teamLessonPath]: ["./content/learning/equipe-ia.html"],
     "/api/membros/trilha/equipe/apresentacao": [

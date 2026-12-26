@@ -1,5 +1,4 @@
 import { localStaticOfferPreview } from "@/lib/offer-preview";
-import { OfferPreviewPage } from "@/components/community/offer-preview";
 import { RadarOfferIntro } from "@/components/community/radar-offer-intro";
 import { calendarSaveState } from "@/lib/opportunities/personal-calendar";
 import { calendarReturnPath } from "@/lib/opportunities/calendar-navigation";
@@ -37,7 +36,10 @@ export const metadata: Metadata = {
 export default async function OpportunitiesPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  if (localStaticOfferPreview()) return <OfferPreviewPage screen="radar" />;
+  if (process.env.NODE_ENV === "development" && localStaticOfferPreview()) {
+    const { OfferPreviewPage } = await import("@/components/community/offer-preview");
+    return <OfferPreviewPage screen="radar" />;
+  }
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams)) {
     if (typeof value === "string") params.set(key, value);

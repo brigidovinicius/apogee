@@ -5,7 +5,7 @@ import styles from "@/components/members/members.module.css";
 export const dynamic="force-dynamic";
 export const metadata={title:"Validação Stripe em teste | Apogee",robots:{index:false,follow:false}};
 export default function StripeReviewPage() {
-  if(!localStripeSandboxReview())notFound();
+  if(process.env.NODE_ENV !== "development" || !localStripeSandboxReview())return notFound();
   return <main style={{colorScheme:"dark",color:"#fffdf7",background:"#0e2747",padding:"1.25rem"}} className={styles.container} id="experiencia"><h1 className={styles.title}>Checkout anual em teste.</h1>
     <p>Ambiente de teste da Stripe e banco local exclusivo. Não use cartão ou dados pessoais reais. Eventos do catálogo e contas da aplicação são fictícios; checkout, faturas e webhooks usam a API de teste da Stripe.</p>
     <p>Senha das contas locais: <code>RevisaoLocal2026!</code>.</p>

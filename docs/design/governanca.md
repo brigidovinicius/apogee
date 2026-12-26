@@ -28,6 +28,10 @@ python3 -IB scripts/check-design.py
 
 O estado de confiança nas automações depende do ambiente do Codex. Mudanças de comando podem solicitar nova revisão. O diagnóstico original do Impeccable pode não reconhecer o wrapper da Apogee. Confira o manifesto e eventos sintéticos, sem permitir reparo automático. A checagem de design no CI mantém o provisionamento de uma versão fixa no executor Linux temporário e valida o hash antes de habilitar a execução. O workflow e os verificadores exigem revisão independente quando mudarem.
 
+## Inspeção do pacote de UX
+
+Depois do build completo em modo de produção, execute `python3 -IB scripts/check_ux_bundle.py` na raiz. O comando local examina arquivos de texto de `.next/static`, `.next/server` e `.next/standalone`. Procura arquivos de prévia, identificadores de cenários fictícios, conteúdo de skills e alguns formatos conhecidos de credenciais. Mostra somente caminhos em caso de falha. O modo de prévia que desativa `standalone` é insuficiente para este teste. Verifique separadamente as permissões e os fluxos no aplicativo. A busca por marcadores tem cobertura limitada.
+
 ## Checks de pull request
 
 O [workflow Apogee design quality](../../.github/workflows/design-quality.yml) usa Python 3 e o motor fixado pela skill. Ele verifica contrastes entre tokens de texto, ação, checkout e foco nos pares documentados para os dois temas. Também confere os tokens de movimento e sombra declarados no sidecar. A checagem de fonte cobre `app`, `components` e `public/design-system` do app principal e registra o resultado em JSON.
