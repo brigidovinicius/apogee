@@ -8,8 +8,11 @@ from pathlib import Path
 # the reviewed folders and take it from the trusted base when reviewing changes.
 MANIFEST = "277fb9e76c4a36a052a7474e15360fa707b175728532db4e3b5ce1ba265d09c2"
 PREFIX = ".agents/skills/"
-LOCAL = {}
-FOLDERS = {"break-ui", "web-design-guidelines"}
+LOCAL = {
+    "apogee-ux-review/SKILL.md": "90f91ca2c2eda7cbe79da8cd6d03697678e54921a30c15fe9ccb3cf18caee210",
+    "apogee-ux-review/references/percursos.md": "d200eb014b1acb0dbc92c29ac18b4a44f95797c933fd3b7b81a6b8de85b708ce",
+}
+FOLDERS = {"apogee-ux-review", "break-ui", "web-design-guidelines"}
 
 
 def read_file(path):

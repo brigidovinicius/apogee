@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - name: Verify reviewed skills and rejection cases
         run: |
-          echo '9246e195857dc17c30d68f47f75c08b63c3fed3ef6c8ef87cc828e4cf1754f09  scripts/verify_ux.py' | sha256sum --check
+          echo 'c6dc413a2d2009b46fb6bdfecce0506d611e01a925b183b5a624345caa378d5a  scripts/verify_ux.py' | sha256sum --check
           python3 -IB scripts/verify_ux.py
           python3 -IB scripts/test_ux_security.py
       - name: Exercise design check failure cases
