@@ -33,3 +33,16 @@ it("counts full independent courses and preserves stable identity across distinc
  const listing=`<div class="courseboxes"><div class="card" id="curso1604"><h3 class="card-title"><a href="${url}">Investigações</a></h3><a href="https://www.escolavirtual.gov.br/secretaria/inscricao/51547">Inscrever-se</a></div></div><a href="https://www.escolavirtual.gov.br/curso/1572">Curso relacionado</a>`;
  expect(parseEvgListing(listing).map(x=>x.url)).toEqual([url]);expect(()=>parseEvgListing("Manutenção")).toThrow();
 });
+
+it("validates the new EV.G public pages and rejects empty shells or unavailable registration",()=>{
+ const fee = normalizeEvgPolicy('<main>Todos os cursos online da Escola Virtual de Governo (EV.G) são <b>gratuitos</b>, assim como a emissão dos certificados.</main>');
+ expect(()=>normalizeEvgPolicy('<div id="q-app"></div>')).toThrow('evg_render_required');
+ const card='<main><div class="catalogo-publico__grid"><div class="ui-course-card__wrapper"><a class="ui-course-card__link" href="/cursos/curso-teste?origem_inscricao=catalogo"></a><h3 class="ui-course-card__title">Curso teste</h3></div></div></main>';
+ const page="https://www.escolavirtual.gov.br/cursos/curso-teste";
+ expect(parseEvgListing(card)[0]?.url).toBe(page);
+ expect(()=>parseEvgListing(card.replace('/cursos/', 'https://example.org/cursos/'))).toThrow();
+ const detail='<main><button>Inscreva-se</button><span class="ui-status-badge">Inscrições abertas</span><div class="detalhe-curso__summary"><h1>Curso teste</h1><p class="detalhe-curso__author">Conteudista: Enap</p></div><div class="detalhe-curso__meta"><strong>Certificado EV.G</strong><strong>Português</strong></div><article class="detalhe-curso__detail-block"><h2>Para quem é este curso</h2><p>Curso aberto e com certificado.</p></article><article class="detalhe-curso__detail-block"><h2>Outras informações</h2><li>Você pode se inscrever a qualquer momento e iniciar em seguida.</li></article></main>';
+ expect(normalizeEvgCourse(detail,page,source,fee)?.opportunityStatus).toBe("open");
+ expect(normalizeEvgCourse(detail,page,source)).toBeNull();
+ for(const invalid of [detail.replace('abertas','encerradas'),detail.replace('Curso aberto','Somente servidores. Curso aberto'),detail.replace('<button>', '<button disabled>')]) expect(normalizeEvgCourse(invalid,page,source,fee)).toBeNull();
+});

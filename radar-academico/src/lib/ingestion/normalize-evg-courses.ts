@@ -9,12 +9,15 @@ export type EvgPolicy = { source_url: string; excerpt: string };
 export function normalizeEvgPolicy(html: string): EvgPolicy {
   const $ = cheerio.load(html); $("script,style,nav,footer,header").remove();
   const text = clean($("body").text());
-  const sentence = /Todos os cursos da Escola Virtual de Governo \(EV\.G\) são de autoinstrução, sem tutoria, com certificado e gratuitos\./.exec(text)?.[0];
+  if ($("#q-app").length && !clean($("#q-app").text())) throw new Error("evg_render_required");
+  const current = "Todos os cursos online da Escola Virtual de Governo (EV.G) são gratuitos, assim como a emissão dos certificados.";
+  const sentence = text.includes(current) ? current : /Todos os cursos da Escola Virtual de Governo \(EV\.G\) são de autoinstrução, sem tutoria, com certificado e gratuitos\./.exec(text)?.[0];
   if (!sentence) throw new Error("Gratuidade da oferta EV.G não confirmada");
   return { source_url: EVG_POLICY_URL, excerpt: sentence };
 }
 export const EVG_SOURCE_ID = "evg-enap-open-courses";
-export const isEvgCourseUrl = (url: string) => /^https:\/\/www\.escolavirtual\.gov\.br\/curso\/\d+$/.test(url);
+const currentCourse = /^https:\/\/www\.escolavirtual\.gov\.br\/cursos\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const isEvgCourseUrl = (url: string) => currentCourse.test(url) || /^https:\/\/www\.escolavirtual\.gov\.br\/curso\/\d+$/.test(url);
 const clean = (text: string) => text.replace(/\s+/g, " ").trim();
 export function isIndependentEvgCourse(title: string) {
   return !/[-–]\s*M\d{1,2}\s*[-–]|^(?:eixo|módulo|trilha|programa)\b|\b(?:nova versão|reedição)\b|\b(?:eixo|módulo)\s+\d+\b|\bversão\s*[:–-]?\s*(?:\d|atualizada)|\b\d+[ªa]\s*edição\b|\bedição\s*[:–-]?\s*20\d{2}/i.test(title);
@@ -24,6 +27,7 @@ export function isIndependentEvgCourse(title: string) {
 export function normalizeEvgCourse(html: string, url: string, source: OfficialSource, policy?: EvgPolicy): OpportunityCandidate | null {
   if (source.id !== EVG_SOURCE_ID || !isEvgCourseUrl(url) || /\/curso\/(?:318|627)$/.test(url)) return null;
   const $ = cheerio.load(html), main = $("main.curso-detalhe"), intro = main.find(".box-curso-intro");
+  if (currentCourse.test(url) || (!main.length && $("main .detalhe-curso__summary").length)) return normalizeRenderedCourse($, url, source, policy);
   const rawTitle = clean(intro.find("h2").text()), offer = main.find("#collapseOferta");
   if (main.length !== 1 || intro.length !== 1 || !rawTitle || offer.length !== 1 || !offer.find("dl").length) throw new Error("Detalhe EV.G indisponível ou estrutura alterada");
   if (!isIndependentEvgCourse(rawTitle)) return null;
@@ -64,6 +68,16 @@ export function normalizeEvgCourse(html: string, url: string, source: OfficialSo
 
 export function parseEvgListing(html: string) {
   const $ = cheerio.load(html), cards = $(".courseboxes .card[id^='curso']");
+  const modern = $("main .catalogo-publico__grid .ui-course-card__wrapper");
+  if (modern.length && modern.length <= 60) return modern.toArray().flatMap(node => {
+    const item = $(node), link = item.find("a.ui-course-card__link[href]");
+    const title = clean(item.find(".ui-course-card__title").text());
+    if (!title || link.length !== 1) throw new Error("Curso oficial EV.G não confirmado");
+    const page = new URL(link.attr("href")!, EVG_POLICY_URL);
+    page.hash = ""; page.searchParams.delete("origem_inscricao");
+    if (!currentCourse.test(page.href)) throw new Error("URL fora da EV.G");
+    return isIndependentEvgCourse(title) ? [{ title, url: page.href, excerpt: title }] : [];
+  });
   if (cards.length < 1 || cards.length > 12) throw new Error("Catálogo EV.G indisponível ou estrutura alterada");
   return cards.toArray().flatMap(node => {
     const title = clean($(node).find(".card-title a").text()), url = $(node).find(".card-title a[href]").attr("href");
@@ -71,4 +85,35 @@ export function parseEvgListing(html: string) {
     if (!isIndependentEvgCourse(title) || /\/curso\/(?:318|627)$/.test(url)) return [];
     return [{ title, url, excerpt: title }];
   });
+}
+
+function normalizeRenderedCourse($: cheerio.CheerioAPI, url: string, source: OfficialSource, policy?: EvgPolicy): OpportunityCandidate | null {
+  const main = $("main"), summary = main.find(".detalhe-curso__summary");
+  const block = (name: string) => main.find("article.detalhe-curso__detail-block").filter((_, el) => clean($(el).find("h2").text()) === name);
+  const rawTitle = clean(summary.find("h1").text());
+  const provider = clean(summary.find(".detalhe-curso__author").text()).replace(/^Conteudista:\s*/, "");
+  const audience = clean(block("Para quem é este curso").find("p").text());
+  const info = clean(block("Outras informações").find("li").toArray().map(el => $(el).text()).join(" "));
+  const meta = main.find(".detalhe-curso__meta strong").toArray().map(el => clean($(el).text()));
+  const status = clean(main.find(".ui-status-badge").first().text());
+  const enrollment = main.find("button").filter((_, el) => clean($(el).text()) === "Inscreva-se");
+  const proofText = [status, audience, info, clean(main.find("[role=alert]").text())].join(" ");
+  const limit = detectDeadline(proofText);
+  if (!policy || policy.source_url !== EVG_POLICY_URL || summary.length !== 1 || !rawTitle || !provider || !isIndependentEvgCourse(rawTitle) ||
+    !meta.includes("Certificado EV.G") || !meta.includes("Português") || !audience || status !== "Inscrições abertas" ||
+    enrollment.length !== 1 || enrollment.is(":disabled,[aria-disabled=true]") || !/curso aberto/i.test(audience) ||
+    !info.includes("Você pode se inscrever a qualquer momento e iniciar em seguida.") || limit.stated || limit.deadlineAt ||
+    confirmedTerminalStatus(proofText, rawTitle) || /não (?:é |será )?gratuit|taxa de inscrição|cobrança|restrit[oa]|exclusiv|somente|apenas para/i.test(proofText)) return null;
+  const proof = { source_url: url, excerpt: proofText };
+  const title = rawTitle + " — " + provider + " (EV.G)";
+  const requirementsText = [audience, info, meta.join(" · "), clean(block("Conteúdo programático").find("li").text()).slice(0,1800)].join(" ");
+  return { officialSourceId: source.id, title, institution: "Escola Virtual de Governo / Enap; conteúdo: " + provider,
+    sourcePageUrl: url, applicationUrl: url, applicantType: "mixed", applicationRoute: "direct_student_application",
+    benefitType: "other", categories: ["formacao"], isCourse: true, nationallyEligible: false,
+    countryCode: null, stateCode: null, cityName: null, geographicScopeKind: "unknown", deadlinePrecision: "continuous_flow",
+    opportunityStatus: "open", reviewStatus: "needs_information", extractionMethod: "html", requirementsText,
+    amountText: "Curso gratuito com certificado. Bolsa, auxílio financeiro e remuneração não informados na oferta.",
+    evidenceJson: { fees: policy, deadline_at: proof, opportunity_status: proof, requirements: proof,
+      organizer: { source_url: url, excerpt: "Conteudista: " + provider + "; Certificado EV.G" } },
+    contentHash: crypto.createHash("sha256").update(JSON.stringify({title,requirementsText,url,status})).digest("hex") };
 }

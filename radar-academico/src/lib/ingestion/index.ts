@@ -233,9 +233,20 @@ async function runIngestion(options: OfficialSourceIngestionOptions = {}) {
     let contextPages = 0;
     if (source.id === EVG_SOURCE_ID) {
       if (budget.remaining < 3) throw new Error("Orçamento EV.G insuficiente para confirmar política e oferta");
-      const policy = await fetchOfficialResource(EVG_POLICY_URL, source);
-      evgPolicy = normalizeEvgPolicy(policy.body.toString("utf8"));
-      budget.remaining -= 1; contextPages = 1;
+      budget.remaining -= 1;
+      try {
+        const policy = await fetchOfficialResource(EVG_POLICY_URL, source);
+        contextPages = 1;
+        evgPolicy = normalizeEvgPolicy(policy.body.toString("utf8"));
+      } catch (error) {
+        const reason = error instanceof Error && error.message === "evg_render_required"
+          ? "evg_render_required" : ingestionFailureReason(error);
+        const failed: IngestionResult = { sourceId: source.id, pagesChecked: contextPages, discovered: [], ignored: 0,
+          failed: 1, locationRejected: 0, warnings: [`Política da EV.G não confirmada. Registros preservados. Motivo: ${reason}.`] };
+        const saved = await saveReviewItems(source, failed);
+        report.push({ ...failed, ...saved });
+        continue;
+      }
     }
     const cataloguePages = programmeCataloguePageCount(source.id);
     // Catalogue records share evidence pages. Recheck the complete edition using

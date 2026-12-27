@@ -55,3 +55,22 @@ it("audits same-URL changes, retains baselines and never revives dismissed or co
  const audit=(await state.db!.query<{execution_metadata:{changed:boolean;previous_hash:string}}>("select execution_metadata from ingestion_runs where execution_metadata->>'target_id'=$1 and execution_metadata->>'hash'='open'",[targetId])).rows[0].execution_metadata;
  expect(audit).toMatchObject({changed:true,previous_hash:'closed'});
 });
+
+it("avoids unchanged blocked links but rechecks new evidence and preserves dismissals",async()=>{
+ const {saveDiscoveryLeads}=await import("@/lib/discovery/watchlist");
+ const db=state.db!,id="exp-recheck-test";
+ await db.query("insert into discovery_targets(id,name,organizer,kind,official_url,evidence_url) values ($1,'Editais','Universidade','site','https://example.edu.br/','https://example.edu.br/')",[id]);
+ const lead={url:"https://example.edu.br/edital",title:"Edital 2026",excerpt:"Sem prazo"};
+ expect(await saveDiscoveryLeads(id,[lead])).toBe(1);
+ await db.query("update discovery_leads set processing_status='blocked',processing_reason='invalid_deadline',processed_at=now()-interval '2 days' where target_id=$1",[id]);
+ const current=async()=> (await db.query("select title,processing_status from discovery_leads where target_id=$1",[id])).rows;
+ await recordDiscoveryObservationChanged(id);
+ expect(await saveDiscoveryLeads(id,[lead])).toBe(0);
+ expect(await current()).toEqual([{title:lead.title,processing_status:"blocked"}]);
+ const fresh={...lead,title:"Edital 2027",excerpt:"Inscrições abertas até 31/01/2027"};
+ expect(await saveDiscoveryLeads(id,[fresh])).toBe(0);
+ expect(await current()).toEqual([{title:fresh.title,processing_status:"pending"}]);
+ await db.query("update discovery_leads set status='dismissed',processing_status='ignored' where target_id=$1",[id]);
+ await saveDiscoveryLeads(id,[lead]);
+ expect(await current()).toEqual([{title:fresh.title,processing_status:"ignored"}]);
+});

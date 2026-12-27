@@ -137,7 +137,7 @@ export async function saveDiscoveryLeads(targetId: string, leads: { url: string;
         const existing = await client.query<{ id: string }>(`update discovery_leads set last_seen_at=now(),
           discovery_path=case when processing_status='processing' then discovery_path else $3 end
           where target_id=$1 and url=$2 returning id`, [targetId, lead.url, lead.discoveryPath ?? []]);
-        if (existing.rows[0]) await requeueDiscoveryLeads(client, { leadId: existing.rows[0].id, reason: "rediscovered" });
+        if (existing.rows[0]) await requeueDiscoveryLeads(client, { leadId: existing.rows[0].id, reason: "rediscovered", observed: lead });
       }
     }
     return added;
@@ -147,24 +147,32 @@ export async function saveDiscoveryLeads(targetId: string, leads: { url: string;
 /** Re-evaluation is audited and never revives a dismissal or an active lease. */
 export async function requeueDiscoveryLeads(client: PoolClient, options: {
   leadId?: string; targetId?: string;
-  reason: "manual_recheck" | "configuration_changed" | "rediscovered";
+  reason: "manual_recheck" | "configuration_changed" | "rediscovered" | "listing_changed";
+  observed?: { title: string; excerpt: string };
 }) {
   if (Boolean(options.leadId) === Boolean(options.targetId)) throw new Error("Escolha um link ou um alvo");
   const field = options.leadId ? "id" : "target_id";
   const result = await client.query(
     `with reset as (
        update discovery_leads set processing_status='pending',processing_next_at=now(),
+         title=coalesce($3::text,title),excerpt=coalesce($4::text,excerpt),
          processing_attempts=0,processing_reason=null,processed_at=null,
          processing_lease_until=null,processing_lease_token=null
        where ${field}=$1 and status in ('new','reviewing') and processing_status in ('blocked','retry')
+         -- A change to the listing is not evidence that every linked call changed.
+         and ($2::text<>'listing_changed' or (processing_status='blocked' and processing_reason is null))
          and ($2::text<>'rediscovered' or (processing_status='blocked'
            and processing_reason is distinct from 'retry_exhausted'
-           and processed_at<=now()-interval '24 hours'))
+           and processed_at<=now()-interval '24 hours'
+           and (($3::text is not null and (title is distinct from $3 or excerpt is distinct from $4))
+             or processing_reason='scope_unverified'
+             or processed_at<=now()-case when first_seen_at>=now()-interval '30 days'
+               then interval '7 days' else interval '30 days' end)))
        returning id
      ) insert into ingestion_runs(started_at,finished_at,status,execution_metadata)
        select now(),now(),'skipped',jsonb_build_object('component','discovery-requeue','lead_id',id,'reason',$2::text)
        from reset`,
-    [options.leadId ?? options.targetId, options.reason],
+    [options.leadId ?? options.targetId, options.reason, options.observed?.title ?? null, options.observed?.excerpt ?? null],
   );
   return result.rowCount ?? 0;
 }
@@ -185,5 +193,5 @@ export async function recordDiscoveryObservation(targetId: string, observation: 
   });
 }
 export async function recordDiscoveryObservationChanged(targetId: string) {
-  return withAdminTransaction(client => requeueDiscoveryLeads(client, { targetId, reason: "configuration_changed" }));
+  return withAdminTransaction(client => requeueDiscoveryLeads(client, { targetId, reason: "listing_changed" }));
 }
