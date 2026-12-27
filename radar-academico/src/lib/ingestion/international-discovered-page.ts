@@ -1,3 +1,4 @@
+import {ufscStudyEvent} from './ufsc-study-events';
 import * as cheerio from 'cheerio';
 import { createHash } from 'node:crypto';
 import { fetchOfficialResource } from './fetch-source';
@@ -44,6 +45,8 @@ function documentText(html: string) {
 
 /** One additional rules page, within the same audited host/path and request budget. */
 export async function prepareDiscoveredPage(html: string, source: OfficialSource, reserveRulePage: () => boolean = () => true): Promise<{ candidate: OpportunityCandidate } | { reason: string }> {
+  const local=ufscStudyEvent(html,source);
+  if(local)return local;
   const fellowship = prepareNedFellowship(html, source);
   if (fellowship) return fellowship;
   let proof: { source_url: string; excerpt: string; supporting_url?: string; supporting_sha256?: string } | undefined;

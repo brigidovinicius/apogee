@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { OfficialSource } from './types';
 
+export const EFA_2027='https://encontro-pgfsc.ufsc.br/2027/';
 const targetId = 'xlsx-20261014-001-ufsc';
 const roots = new Set(['https://noticias.ufsc.br', 'https://noticias.ufsc.br/']);
 export const UFSC_ENSUS_URL = 'https://joinville.ufsc.br/2026/10/28/ensus-2027-abre-inscricoes-e-submissao-de-trabalhos-cientificos/';
@@ -21,14 +22,14 @@ export function auditedUfscChild(lead: Parameters<typeof auditedUfscTarget>[0] &
   try {
     const url = new URL(lead.url);
     return auditedUfscTarget(lead) && url.protocol === 'https:' && !url.port &&
-      !url.username && !url.password && hosts.has(url.hostname);
+      !url.username && !url.password && (hosts.has(url.hostname)||lead.url===EFA_2027);
   } catch { return false; }
 }
 
 export function auditedUfscPage(source: OfficialSource) {
   try {
     const url = new URL(source.baseUrl);
-    return source.institutionName === 'UFSC' && hosts.has(url.hostname) &&
+    return source.institutionName === 'UFSC' && (hosts.has(url.hostname)||source.baseUrl===EFA_2027) &&
       source.id === `auto-page-${createHash('sha256').update(source.baseUrl).digest('hex').slice(0, 32)}` &&
       /^radar:discovery-page:v1; target=xlsx-20261014-001-ufsc; authority=https:\/\/noticias\.ufsc\.br\/?$/.test(source.notes ?? '');
   } catch { return false; }
