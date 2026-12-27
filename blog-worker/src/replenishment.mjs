@@ -15,7 +15,7 @@ for(const word of ('the and are for our out not but you its can all any will may
 for(const word of ['could','should','would','must','might','also','just','still','some','much','many','each','another','other'])STOP.add(word);
 // Course/site labels and broad disciplines cannot identify an editorial question.
 for(const word of 'machine learning model models training course courses crash introduction overview documentation docs tutorial tutorials basic basics advanced'.split(' '))STOP.add(word);
-for(const word of 'enterprise custom template templates plan plans'.split(' '))STOP.add(word);
+for(const word of 'enterprise custom template templates plan plans getting started difference differences between managing manage github create creating project projects featuring example examples'.split(' '))STOP.add(word);
 const DISTINCT_CONCEPTS=new Set('kubernetes container serverless hypervisor virtualization cryptography cybersecurity concurrency database tokenization embedding tokenizador criptografia ciberseguranca escalabilidade observabilidade computacao virtualizacao aprendizado iaas paas saas microservice transformer observability budget budgeting bookkeeping'.split(' '));
 for(const word of ['websocket','oauth','compression','franchise','patent'])DISTINCT_CONCEPTS.add(word);
 const normalize=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
@@ -86,11 +86,17 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
   const url=canonical(d.url),ref=url&&referenceForUrl(url);
   if(!url||seen.has(url)||blocked.has(url)||blocked.has(canonical(d.requested_url))||!ref||!(fresh(d,at)||allowRefresh&&planningGuide(d,at,30*DAY))||!d.rights_reference||!substantiveGuide(d))continue;
   const topic=topicFor(d);if(!topic||!topicAvailable(policy,usage,topic,at)
-    ||replenishmentDesks&&!replenishmentDesks.includes(focusPool(topic))||(referenceCounts.get(ref.id)??0)>=80)continue;
+    ||replenishmentDesks&&!replenishmentDesks.includes(focusPool(topic))||(referenceCounts.get(ref.id)??0)>=(allowRefresh?380:80))continue;
   referenceCounts.set(ref.id,(referenceCounts.get(ref.id)??0)+1);
-  seen.add(url);rows.push({...d,url,ref,current:current(d),tokens:words(subjectTitle(d)),normalizedText:normalize(d.text),fingerprint:fingerprint(d.text),topic});if(rows.length===800)break;
+  seen.add(url);rows.push({...d,url,ref,current:current(d),tokens:words(subjectTitle(d)),normalizedText:normalize(d.text),fingerprint:fingerprint(d.text),topic});if(rows.length===(allowRefresh?2400:800))break;
  }
- const frequencies=new Map();for(const d of rows)for(const t of d.tokens)frequencies.set(t,(frequencies.get(t)??0)+1);
+ // Index titles once. A seed only needs candidates sharing a meaningful term.
+ const index=new Map();
+ for(const d of rows)for(const t of d.tokens){
+  if(!index.has(t))index.set(t,[]);
+  index.get(t).push(d);
+ }
+ const frequencies=new Map([...index].map(([term,docs])=>[term,docs.length]));
  const byKey=new Map(existing.map(c=>[c.explainer_key,c])),plans=[],paired=new Set(),subjects=new Set(existing.map(c=>c.artifact?.research?.plan?.terms).filter(Boolean).map(t=>[...t].sort().join('|')));
  for(const seed of rows){
   if(plans.length>=Math.min(30,limit))break;
@@ -98,20 +104,26 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
   const topic=seed.topic;if(!topic||!topicAvailable(policy,usage,topic,at))continue;
   const key='auto-'+hash(seed.url).slice(0,40);
   if(byKey.has(key))continue; // No new identity after a hold, failure, restart or publication.
-  const peers=rows.filter(d=>d.ref.publisher!==seed.ref.publisher&&(primaryReference(d.ref)||independentReference(d.ref))
+  const matches=new Set(seed.tokens.flatMap(token=>index.get(token)??[]));
+  const peers=[...matches].filter(d=>d.ref.publisher!==seed.ref.publisher&&(primaryReference(d.ref)||independentReference(d.ref))
     &&d.fingerprint!==seed.fingerprint&&focusPool(d.topic)===focusPool(topic))
     .map(d=>({d,common:seed.tokens.filter(t=>d.tokens.includes(t)&&seed.normalizedText.includes(t)&&d.normalizedText.includes(t))}))
     .filter(p=>p.common.length>=2||p.common.length===1&&DISTINCT_CONCEPTS.has(p.common[0])&&frequencies.get(p.common[0])<=10)
-    .filter(p=>p.common.length/seed.tokens.length>=0.5&&p.common.length/p.d.tokens.length>=0.5)
+    .filter(p=>p.common.length/seed.tokens.length>=0.5&&p.common.length/p.d.tokens.length>=0.5
+      ||allowRefresh&&p.common.length>=2&&p.common.every(w=>w.length>=4)
+        &&p.common.some(w=>frequencies.get(w)<=12)
+        &&[seed,p.d].every(d=>d.normalizedText.includes(p.common.slice(0,2).join(' '))))
     .map(p=>({...p,score:p.common.reduce((n,t)=>n+Math.min(t.length,12)/(frequencies.get(t)??1),0)}))
     .sort((a,b)=>Number(b.d.current)-Number(a.d.current)||b.score-a.score);
   if(!peers.length)continue;
   const peer=peers[0],terms=peer.common.slice(0,6);
+  if(terms.join(' ')==='large language'&&[seed,peer.d].every(d=>d.normalizedText.includes('large language model')))terms.push('model');
   const subjectKey=[...terms].sort().join('|');if(subjects.has(subjectKey))continue;
   if(primaryDocument(peer.d,peer.d.ref)&&/educacao/.test(peer.d.ref.role)&&!usedSeeds.has(peer.d.url)
     &&!usedSeeds.has(canonical(peer.d.requested_url))&&peer.d.url.localeCompare(seed.url)<0)continue;
-  const subject=terms.join(' · ').slice(0,120);
-  const plan={key,...topic,question:`O que as fontes explicam sobre “${subject}” e quais limites estão documentados?`,terms,
+  const subject=terms.join(' ').slice(0,120);
+  const plan={key,...topic,question:`Como funciona “${subject}” e em que situação é útil para quem está aprendendo?`,terms,
+    writing_brief:'Escreva para estudantes e profissionais em início de carreira que precisam aplicar o conceito em um projeto. Responda em português logo no início. Use o nome técnico por extenso no título e um exemplo apoiado pelas fontes. Diferencie conceitos próximos e explique limites. Não invente editais, links, vagas, datas ou resultados.',
     urls:[seed.url,peer.d.url],provenance:[
       {kind:'primary',origin_url:seed.url,independence_note:'Página primária pública capturada; a comparação deve verificar o assunto e preservar datas, contexto e limitações.'},
       {kind:'independent',origin_url:peer.d.url,independence_note:'Outra autoria sobre o assunto, selecionada apenas para pesquisa. Confirmar independência real; cópia de release não é corroboradora.'}],

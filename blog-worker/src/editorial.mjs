@@ -134,7 +134,9 @@ export function cmsDraft(candidate,article) {
     +article.paragraphs.map(p=>p.text.trim()+' '+p.sourceIds.map(id=>'['+refs.get(id)+']').join(' ')).join('\n\n')
     +'\n\nFontes:\n'+candidate.evidence.map(e=>'['+refs.get(e.id)+'] '+e.title+' — '+e.url+(e.published_at?' ('+e.published_at.slice(0,10)+')':explainer?' (data de publicação não informada)':'')
       +(explainer&&e.consulted_at?' · consulta em '+new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo'}).format(new Date(e.consulted_at)):'')).join('\n');
-  const readable=article.title.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,65).replace(/-$/,'')||'artigo';
+  const normalizedTitle=article.title.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'artigo';
+  const end=normalizedTitle.length>65?normalizedTitle.lastIndexOf('-',65):normalizedTitle.length;
+  const readable=normalizedTitle.slice(0,end>0?end:65);
   return {slug:readable+'-'+candidate.id.slice(0,24),title:article.title,excerpt:article.excerpt,body,
     category:CATEGORIES[candidate.editoria],seo_title:article.seoTitle,seo_description:article.seoDescription};
 }

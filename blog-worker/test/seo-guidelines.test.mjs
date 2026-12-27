@@ -17,7 +17,7 @@ test('new drafts have descriptive stable URLs and retain independently credited 
   assert.match(draft.slug,/^ciencia-e-ia-proximos-passos-para-a-pesquisa-[a-f0-9]{24}$/);
   assert.equal(cmsDraft(c,a).slug,draft.slug);
   assert.notEqual(cmsDraft({...c,id:'b'.repeat(64)},a).slug,draft.slug);
-  const long=cmsDraft(c,{...a,title:'Título informativo longo '.repeat(8)}).slug;assert.ok(long.length<=90);assert.ok(long.endsWith(c.id.slice(0,24)));
+  const long=cmsDraft(c,{...a,title:'Título informativo longo '.repeat(8)}).slug;assert.ok(long.length<=90);assert.ok(long.startsWith('titulo-informativo-longo-titulo-informativo-longo-titulo-'));assert.ok(!long.includes('titulo-informati-'));assert.ok(long.endsWith(c.id.slice(0,24)));
   assert.match(draft.body,/Fontes:/);
   assert.equal(draft.body.includes(c.evidence[0].url),true);
 });

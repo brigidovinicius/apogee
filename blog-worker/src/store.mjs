@@ -327,9 +327,11 @@ export class Store {
       and d.document->>'extraction_method'='public_article' order by d.url,d.captured_at desc,d.id
     ), ranked as (
       select id,captured_at,row_number() over(partition by source_id order by captured_at desc,id) as source_rank from latest
-      order by source_rank,captured_at desc,id limit 1200
+      order by source_rank,captured_at desc,id limit ${discoveryOnly?1200:3200}
     )
-    select d.id as capture_id,d.candidate_id,d.source_id,d.document,d.captured_at
+    select d.id as capture_id,d.candidate_id,d.source_id,
+      case when ${discoveryOnly} then d.document else
+        (d.document-'related_urls'-'text')||jsonb_build_object('text',left(d.document->>'text',3000)) end as document,d.captured_at
     from ranked join blog_worker.captured_document d on d.id=ranked.id
     order by ranked.source_rank,ranked.captured_at desc,ranked.id`;
     const captures=rows.map(r=>({...r.document,capture_id:r.capture_id,candidate_id:r.candidate_id,source_id:r.source_id,captured_at:r.captured_at}));
@@ -342,7 +344,10 @@ export class Store {
       where c.explainer_key like 'auto-%' and c.post_id is null and v.assessment->>'eligible'='false'
         and exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison' and a.day=${periodKeys(at).day}::date and a.state='confirmed' and not coalesce(a.usage->>'not_generated'='true',false)) group by 1`;
     const options={blockedUrls:held.map(r=>r.url),seedBlockedUrls:blocked.map(r=>r.url),existing,usage,failedTopics,policy,at,replenishmentDesks,approvedReferenceIds:approved.map(r=>r.id)};
-    const plans=[...storedExplainerPlans(stored),...renewableExplainerPlans(captures,{...options,allowRefresh:true})].filter(p=>p.urls.every(url=>permitted(url)&&substantiveGuide(captures.find(d=>d.url===url||d.requested_url===url)??{url,title:''})))
+    // These previews are for matching only. prepareAutomaticExplainer reads the
+    // full approved snapshots separately and rechecks freshness before drafting.
+    // Never let stale failed plans starve fresh, independently sourced topics.
+    const plans=discoveryOnly?[]:[...renewableExplainerPlans(captures,{...options,allowRefresh:true}),...storedExplainerPlans(stored)].filter(p=>p.urls.every(url=>permitted(url)&&substantiveGuide(captures.find(d=>d.url===url||d.requested_url===url)??{url,title:''})))
       .map(p=>({...p,...(p.additional_sources?{additional_sources:p.additional_sources.filter(s=>permitted(s.url))}:{})}));
     if(!discoveryOnly&&explainerWindowOpen(policy,at)&&plans.length){const result=await this.prepareAutomaticExplainer(policy,{read,plans,at,replenishmentDesks});if(result)return {...result,renewable:true};}
     if(!allowDiscovery)return null;
@@ -490,7 +495,14 @@ export class Store {
         ||history.some(h=>h.topic.category===p.category&&h.topic.subcategory===p.subcategory&&h.researched>=1)));
       // A cached failure is not a consumed HTTP cycle. Continue to fresh news
       // when a fallback did neither preparation nor a network request.
+      // During recovery try unconsumed guide pairs before repeating failed research.
+      const recovering=preferNews&&await this.recoveryCapacity()>10;
+      if(recovering){
+        const fresh=await this.prepareRenewableResearch(policy,{read,at,allowDiscovery:false,replenishmentDesks});
+        if(fresh?.prepared||fresh?.requests)return fresh;
+      }
       const explainer=await this.prepareAutomaticExplainer(policy,{read,plans:eligible,at,replenishmentDesks});if(explainer?.prepared||explainer?.requests)return explainer;
+      if(recovering)return null;
       const renewed=await this.prepareRenewableResearch(policy,{read,at,allowDiscovery:false,replenishmentDesks});if(renewed?.prepared||renewed?.requests)return renewed;
       return null;
     };
@@ -991,7 +1003,7 @@ export class Store {
       weekly_tokens_cap:config.policy.google_weekly_tokens_cap??0,automatic_access_validation:config.policy.google_automatic_access_validation_enabled===true,
       model:config.policy.model_id,image_model:config.policy.image_model_id??null,
     };
-    const limit=await capacity(tx);
+      const limit=await capacity(tx);
       const snapshot={operation:control.snapshot?.operation??null,automatic_publication:publication,renewable_explainers:config.policy.automatic_explainers_enabled===true,
         ...provider,generation_enabled:config.policy.generation_enabled,images_enabled:config.policy.automatic_image_generation_enabled,
         automatic_explainers:config.policy.automatic_explainers_enabled===true,explainer_after_local_hour:config.policy.explainer_after_local_hour??null,operator_commands_only:config.policy.operator_commands_only===true,

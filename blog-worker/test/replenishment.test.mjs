@@ -189,3 +189,14 @@ test('registered technical education can classify a concept-only title and an ex
  assert.equal(renewableExplainerPlans([generic,forests[1]],{policy,at})[0]?.subcategory,'ia','a site-wide course title must not hide its authored subject path');
  assert.equal(generic.title,'Machine Learning | Google for Developers','the discovery label never rewrites captured metadata');
 });
+
+test('additional recovery matches require a concrete subject shared across authors',()=>{
+ const [first,second]=pair('Container registry');
+ const a={...first,title:'Container registry security permissions checklist'},
+       b={...second,title:'Container registry availability deployment reliability'};
+ const result=renewableExplainerPlans([a,b],{at,policy,allowRefresh:true});
+ assert.equal(result.length,1);
+ assert.ok(result[0].writing_brief.includes('estudantes'));
+ assert.equal(renewableExplainerPlans([a,{...b,text:'Overview of software patterns. '.repeat(40)}],{at,policy,allowRefresh:true}).length,0);
+ assert.equal(renewableExplainerPlans(pair('Getting started with GitHub'),{at,policy,allowRefresh:true}).length,0);
+});
