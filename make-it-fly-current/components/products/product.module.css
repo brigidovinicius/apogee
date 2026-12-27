@@ -40,26 +40,19 @@
   letter-spacing: -.015em;
 }
 .header nav a:hover, .footer nav a:hover, .preview:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: var(--sky); }
-.headerAction, .primary, .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), .jump:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
+.preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), .jump:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   gap: .875rem;
   min-height: 2.875rem;
   font-weight: 550;
   letter-spacing: -.02em;
   border-radius: 99rem;
 }
-.headerAction, .primary, .preview, .jump {
+.preview, .jump {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.headerAction {
-  justify-self: end;
-  padding: .65rem 1.25rem;
-  border: 1px solid rgb(255 255 255 / 56%);
-  background: rgb(0 5 16 / 38%);
-  font-size: .9375rem;
-}
-.headerAction:hover, .primary:hover { color: var(--ink); background: white; }
+.headerAction { justify-self: end; }
 
 .hero {
   isolation: isolate;
@@ -116,18 +109,8 @@
   letter-spacing: -.02em;
   text-wrap: pretty;
 }
+.decision, .actions { inline-size: 100%; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2rem; margin-top: 2.375rem; }
-.primary {
-  min-height: 3.625rem;
-  padding: .875rem 1.625rem;
-  background: var(--sky);
-  color: #041223;
-  gap: 1.25rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-.primary svg, .headerAction svg { transition: transform .2s; }
-.primary:hover svg, .headerAction:hover svg { transform: translate(2px, -2px); }
 .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { color: white; gap: .75rem; font-size: 1rem; }
 .preview span {
   height: 2.75rem;
@@ -278,8 +261,7 @@
 }
 @media (max-width: 960px) {
   .header nav { gap: 1.25rem; }
-  .header a { font-size: .875rem; }
-  .headerAction { padding-inline: 1rem; gap: .625rem; }
+  .header a:not([data-ap-button]) { font-size: .875rem; }
   .backdrop img { object-position: 57% center; }
   .pitch::before {
     content: "";
@@ -292,8 +274,7 @@
   .pitch h1 { margin-block: 1.25rem; }
   .pitch > p { font-size: 1.0625rem; }
   .actions { gap: 1.125rem; }
-  .primary, .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: .9375rem; gap: .625rem; }
-  .primary { padding-inline: 1.25rem; min-height: 3.375rem; }
+  .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: .9375rem; gap: .625rem; }
   .facts > div { padding-left: 2.5rem; }
   .facts > div + div { padding-left: calc(2.5rem + 2vw); }
   .facts svg { left: -2.5rem; width: 1.5rem; top: .5rem; }
@@ -309,7 +290,6 @@
   .pitch::before { content: none; }
   .logo img { width: 6.75rem; }
   .logo { margin-left: -.75rem; }
-  .headerAction { min-height: 2.75rem; }
   .hero { background: #02060e; }
   .backdrop { bottom: auto; top: 2rem; height: clamp(16rem, 80vw, 25rem); }
   .backdrop img { object-position: 99% center; }
@@ -324,7 +304,6 @@
   .pitch .kicker { font-size: .6875rem; }
   .actions { margin-top: 1.75rem; gap: clamp(.75rem, 5vw, 1.75rem); }
   .preview span { width: 2.25rem; height: 2.25rem; }
-  .primary { min-height: 3.25rem; padding-inline: 1.125rem; }
   .facts { grid-template-columns: 1fr 1fr; row-gap: 1.5rem; padding-block: 1.75rem 2.25rem; }
   .facts > div:nth-child(odd) { border: none; padding-left: 2.375rem; }
   .facts > div:nth-child(even) { padding-left: calc(2.375rem + 4vw); }
@@ -340,8 +319,7 @@
 }
 @media (max-width: 389px) {
   .wrap { width: calc(100% - 2rem); }
-  .primary, .headerAction, .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: .875rem; gap: .5rem; }
-  .primary, .headerAction { padding-inline: .875rem; }
+  .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: .875rem; gap: .5rem; }
   .actions { gap: .75rem; }
   .preview span { width: 1.875rem; height: 1.875rem; }
   .facts dd { font-size: .9375rem; }
@@ -353,9 +331,7 @@
 }
 @media (max-width: 345px) {
   .actions { width: 100%; gap: .5rem; }
-  .actions .primary { padding-inline: .625rem; gap: .375rem; }
   .preview:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { gap: .375rem; }
-  .primary svg { width: 1.0625rem; }
 }
 
 /* Light product theme for courses with a conversation demo. */

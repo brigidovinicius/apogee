@@ -42,3 +42,36 @@ test("a new route may arrange actions but may not restyle them", () => {
   }
   assert.deepEqual(inspectStyles("app/nova/page.module.css", ".confirm { width: 100% }", classes), []);
 });
+
+test("payment actions on new pages require the green checkout variant", () => {
+  for (const markup of [
+    '<button type="button" data-ap-button="primary">Comprar agora</button>',
+    '<button type="submit" data-ap-button="primary">{paid ? "Ir para pagamento" : "Ver detalhes"}</button>',
+    '<ActionLink variant="secondary" href="/checkout">{actionLabels.subscribe}</ActionLink>',
+    '<a href="/curso" data-ap-button="primary">Adquirir treinamento Grok Bot</a>',
+    '<Link href="/form"><span>Assinar plano anual</span></Link>',
+    '<a href="https://checkout.stripe.com/c/pay/example">Continuar</a>',
+    '<ActionButton variant="primary" aria-label="Finalizar compra"><Cart /></ActionButton>',
+    'import { ActionButton as Submit } from "@/components/ui/actions"; <Submit variant="primary">Pagar agora</Submit>',
+  ]) assert.match(inspectMarkup("app/nova/page.tsx", markup).join("\n"), /checkout/, markup);
+  for (const markup of [
+    '<ActionButton variant="checkout">Comprar agora</ActionButton>',
+    '<ActionButton variant="secondary">Assinar newsletter</ActionButton>',
+    '<Link href="/ajuda">Como comprar o curso</Link>',
+    '<button type="button" data-ap-button="primary">Ver planos</button>',
+  ]) assert.deepEqual(inspectMarkup("app/nova/page.tsx", markup), [], markup);
+});
+
+test("aliases and empty icon names cannot bypass new-page checks", () => {
+  for (const markup of [
+    'import { ActionLink as Buy } from "@/components/ui/actions"; <Buy variant="ghost" href="/">Ir</Buy>',
+    'import * as UI from "@/components/ui/actions"; <UI.ActionButton variant="primary" size="tiny">Ir</UI.ActionButton>',
+    '<IconButton aria-label={""}><X /></IconButton>',
+    '<IconButton aria-label={"   "}><X /></IconButton>',
+    '<IconButton aria-label={undefined}><X /></IconButton>',
+    '<ActionButton variant="secondary">{" "}</ActionButton>',
+    '<ActionButton variant="secondary" children={null} />',
+    '<button type="button" data-ap-button="secondary" aria-labelledby=""><X /></button>',
+    '<button type="button" data-ap-button="primary" className="size-6">Ir</button>',
+  ]) assert.ok(inspectMarkup("app/nova/page.tsx", markup).length, markup);
+});
