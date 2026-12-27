@@ -2779,5 +2779,61 @@
     ],
     "writing_brief": "Explique a leitura do resultado do período pela combinação de receitas e despesas. Distinga lucro de faturamento sem afirmar regras fiscais ou recomendações para um país.",
     "priority": true
+  },
+  {
+    "key": "git-email-autoria-portifolio",
+    "category": "tecnologia",
+    "subcategory": "software-ferramentas",
+    "question": "Qual e-mail o Git registra nos commits e como escolher o endereço para um projeto no GitHub?",
+    "terms": [
+      "email",
+      "commit",
+      "git config",
+      "user.email"
+    ],
+    "urls": [
+      "https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup",
+      "https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address"
+    ],
+    "priority": true,
+    "writing_brief": "Ajude quem está montando seu primeiro portfólio. Comece com uma resposta direta sobre autoria. Separe a configuração do Git das opções do GitHub. Não inclua endereços pessoais reais."
+  },
+  {
+    "key": "matriz-confusao-falsos-positivos",
+    "category": "tecnologia",
+    "subcategory": "ia",
+    "question": "Como ler uma matriz de confusão e localizar falsos positivos e falsos negativos?",
+    "terms": [
+      "false positives",
+      "false negatives",
+      "true positives",
+      "confusion matrix",
+      "classification"
+    ],
+    "urls": [
+      "https://developers.google.com/machine-learning/crash-course/classification/thresholding",
+      "https://learn.microsoft.com/en-us/azure/ai-services/language-service/custom-text-classification/concepts/evaluation-metrics"
+    ],
+    "priority": true,
+    "writing_brief": "Mostre ao estudante que está avaliando um classificador como interpretar os erros por classe. Explique onde verificar os rótulos dos eixos antes de tirar conclusões. Evite repetir o guia geral sobre precisão e recall."
+  },
+  {
+    "key": "segmentacao-clientes-projeto-inicial",
+    "category": "negocios",
+    "subcategory": "marketing",
+    "question": "Como dividir um mercado em segmentos e escolher o primeiro grupo de clientes para testar uma ideia?",
+    "terms": [
+      "market",
+      "segments",
+      "customers",
+      "segmentation",
+      "target market"
+    ],
+    "urls": [
+      "https://business.gov.au/marketing-and-advertising/identify-your-target-market",
+      "https://www.bdc.ca/en/articles-tools/marketing-sales-export/marketing/key-successful-target-marketing-segmentation"
+    ],
+    "priority": true,
+    "writing_brief": "Oriente uma equipe que está preparando um projeto de empreendedorismo. Explique os critérios de segmentação presentes nas fontes e como comparar grupos antes de escolher. Não afirme que a demanda já foi validada."
   }
 ]

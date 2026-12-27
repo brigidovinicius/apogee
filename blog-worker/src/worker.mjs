@@ -124,7 +124,10 @@ export async function tick({store,config,identity,provider,apiProvider,api,apiSe
   const command=store.claimCommand?await store.claimCommand():null;
   const storage=await store.maintenance();
   const collection=storage.capture_allowed?await collect({store,sources,download}):{sources:0,created:0,duplicate:0,failed:0,reason:'storage_cap'};
-  const generationOpen=()=>!apiOnly||!!command||!generationWindow||generationWindow.isOpen();
+  // Expand preparation time only while the dated, owner-enabled recovery has capacity.
+  const recovery=apiOnly&&!command&&focusedEditorial(config.policy)&&store.recoveryCapacity&&await store.recoveryCapacity()>10;
+  const recoveryWindow=recovery?apiGenerationWindow('06:00-23:55'):null;
+  const generationOpen=()=>!apiOnly||!!command||!generationWindow||generationWindow.isOpen()||!!recoveryWindow?.isOpen();
   let research={prepared:0};
   let replenishmentDesks=null;
   async function generate(){

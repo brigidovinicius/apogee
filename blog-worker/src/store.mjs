@@ -1,3 +1,4 @@
+import {room,capacity} from './recovery.mjs';
 import {automaticDossier,balancedResearchCandidates,nextResearchCandidate} from './automatic-research.mjs';
 import {enrichResearch,enrichSelectedEvidence,researchPriority,defaultArticleReader} from './research-service.mjs';
 import {timelyTechNews} from './source-discovery.mjs';
@@ -22,7 +23,7 @@ function recheckFacts(document) {
 }
 
 export async function migrate(sql) {
-  const sources=await Promise.all(['001-initial.sql','002-editorial-images.sql','003-google-subscription.sql','004-multisource.sql','005-automatic-research.sql','006-google-access.sql','007-article-research.sql','008-primary-corporate-references.sql','009-marketing-startups-references.sql','010-hybrid-explainers.sql','011-complete-reference-guides.sql','012-research-recovery.sql','013-hourly-publication.sql','014-ste-editorial-references.sql','015-research-provenance-kinds.sql','016-autonomous-evidence-recovery.sql','017-capped-openai-text.sql','018-renewable-editorial-queue.sql','019-resilient-free-credit-pipeline.sql','020-human-md-references.sql','021-curated-sources.sql','022-daily-morning-publication.sql','023-editorial-discovery-feeds.sql'].map(f=>readFile(new URL('../sql/'+f,import.meta.url),'utf8')));
+  const sources=await Promise.all(['001-initial.sql','002-editorial-images.sql','003-google-subscription.sql','004-multisource.sql','005-automatic-research.sql','006-google-access.sql','007-article-research.sql','008-primary-corporate-references.sql','009-marketing-startups-references.sql','010-hybrid-explainers.sql','011-complete-reference-guides.sql','012-research-recovery.sql','013-hourly-publication.sql','014-ste-editorial-references.sql','015-research-provenance-kinds.sql','016-autonomous-evidence-recovery.sql','017-capped-openai-text.sql','018-renewable-editorial-queue.sql','019-resilient-free-credit-pipeline.sql','020-human-md-references.sql','021-curated-sources.sql','022-daily-morning-publication.sql','023-editorial-discovery-feeds.sql','024-bounded-recovery.sql'].map(f=>readFile(new URL('../sql/'+f,import.meta.url),'utf8')));
   return sql.begin(async tx=>{
     await tx`select pg_advisory_xact_lock(174911,601)`;
     const [{exists}]=await tx`select to_regclass('blog_worker.migration') is not null as exists`;
@@ -541,6 +542,7 @@ export class Store {
       order by a.finished_at desc, c.id`;
     return rows.find(row=>desks.includes(focusPool(row.document)))??null;
   }
+  async recoveryCapacity(){return capacity(this.sql);}
   async nextAutomaticWork(policy,{reserve=null,allowText=true,publicationReadyCovers=false,preferNews=false}={}){
     const [image]=await this.sql`select j.candidate_id from blog_worker.image_job j join blog_worker.candidate c on c.id=j.candidate_id
       where j.state='pending' and c.status='draft' and c.reason is distinct from 'source_changed_after_reservation'
@@ -556,7 +558,9 @@ export class Store {
     if(policy.automatic_image_generation_enabled&&image)return {method:'reserveImage',candidateId:image.candidate_id};
     const at=new Date(),usage=await this.productionUsage(this.sql,at,policy);
     const replenishmentDesks=reserve?desksToReplenish(reserve.stock):null;
-    const atDraftCap=reserve&&(usage.reduce((sum,row)=>sum+row.day,0)>=dailyDraftCap(policy,at)
+    const cap=reserve&&publicationReadyCovers?await this.recoveryCapacity():10;
+    const recovering=cap>10;
+    const atDraftCap=reserve&&!recovering&&(usage.reduce((sum,row)=>sum+row.day,0)>=dailyDraftCap(policy,at)
       ||usage.reduce((sum,row)=>sum+row.week,0)>=policy.new_drafts_per_week_cap);
     const rows=await this.sql`select c.id,c.status,c.reason,c.first_attempt_day,c.content_kind,c.title,c.published_at,v.document,v.assessment,
       v.actor_id='automatic_research_recovery' and exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison' and a.dossier_revision<v.revision) as refreshed_research,
@@ -574,7 +578,7 @@ export class Store {
     let oldest=null;
     for(const c of rows){
       if(reserve&&c.pending)continue;
-      const topicOpen=topicAvailable(policy,usage,c.document,at);
+      const topicOpen=recovering?room(cap,usage,c.document):topicAvailable(policy,usage,c.document,at);
       const counted=c.attempt_history.filter(a=>!a.not_generated);
       if(counted.length>=editorialAttemptLimit(policy,c.document,counted))continue;
       if(c.status==='ready'&&c.assessment.eligible&&c.assessment.comparison_verified){
@@ -582,10 +586,11 @@ export class Store {
         if(!reserve)return {method:'reserve',candidateId:c.id};
         const topic=approved.get(c.id);
         const rank=preferNews&&c.content_kind==='news'?-1-timelyTechNews(c,at):0;
-        if(allowText&&!atDraftCap&&topic&&canUseApprovedTopic(reserve.stock,topic)
+        if((allowText||recovering)&&!atDraftCap&&topic&&(recovering||canUseApprovedTopic(reserve.stock,topic))
           &&(!oldest||rank<oldest.rank||rank===oldest.rank&&topic.expires_at<oldest.expires_at))oldest={...topic,rank};
         continue;
       }
+      if(recovering&&oldest)return {method:'reserve',candidateId:oldest.id};
       if(reserve?!replenishmentDesks.includes(focusPool(c.document)):!topicOpen)continue;
       const comparison={method:'reserveComparison',candidateId:c.id};
       if(!counted.length&&!c.assessment.comparison_verified&&c.document.documents.length>=2&&scopeVerified(c.document))return comparison;
@@ -652,6 +657,7 @@ export class Store {
       const {day,week}=periodKeys(at);
       const manageReserve=protectReserve&&multisource&&focusedEditorial(editorial);
       const replenishing=manageReserve&&kind==='comparison';
+      const recoveryCap=manageReserve&&hybrid(policy)?await capacity(tx):10;
       if(manageReserve){
         const reserve=await this.editorialReserve(at,tx);
         const desk=focusPool(version.document);
@@ -659,7 +665,7 @@ export class Store {
           const desks=desksToReplenish(reserve.stock);
           if(!desks.includes(desk))fail('editorial_reserve_full');
           if(reserveRecheck&&(!hybrid(policy)||!await this.reserveRecheckCandidate(tx,at,desks,candidate.id)))fail('research_evidence_unchanged');
-        }else if(!reserve.topics.some(topic=>topic.id===candidate.id)||!canUseApprovedTopic(reserve.stock,version.document)){
+        }else if(!reserve.topics.some(topic=>topic.id===candidate.id)||(recoveryCap<=10&&!canUseApprovedTopic(reserve.stock,version.document))){
           fail('editorial_reserve_refilling');
         }
       }
@@ -668,12 +674,12 @@ export class Store {
       if(multisource&&editorial.schema_version===3){
         const usage=await this.productionUsage(tx,at,editorial);
         counts={day:usage.reduce((n,u)=>n+u.day,0),week:usage.reduce((n,u)=>n+u.week,0)};
-        if(!replenishing&&!topicAvailable(policy,usage,version.document,at))fail('topic_frequency');
+        if(!replenishing&&!(recoveryCap>10?room(recoveryCap,usage,version.document):topicAvailable(policy,usage,version.document,at)))fail('topic_frequency');
         const [duplicate]=await tx`select a.id from blog_worker.attempt a join blog_worker.dossier_version v on v.candidate_id=a.candidate_id and v.revision=a.dossier_revision
           where a.candidate_id<>${candidate.id} and (v.document->>'event_key'=${version.document.event_key} or (${!isExplainer(version.document)} and coalesce(v.document->'editorial'->>'kind','news')='news' and exists(select 1 from jsonb_array_elements(v.document->'documents') old_doc join jsonb_array_elements(${tx.json(version.document.documents)}::jsonb) new_doc on old_doc->>'url'=new_doc->>'url'))) limit 1`;
         if(duplicate)fail('duplicate_research_event');
       }else [counts]=await tx`select count(*) filter(where first_attempt_day=${day}::date)::int as day,count(*) filter(where first_attempt_week=${week}::date)::int as week from blog_worker.candidate`;
-      if(!replenishing&&(multisource||!candidate.first_attempt_day)&&(counts.day>=dailyDraftCap(policy,at)||counts.week>=policy.new_drafts_per_week_cap))fail('draft_frequency');
+      if(!replenishing&&recoveryCap<=10&&(multisource||!candidate.first_attempt_day)&&(counts.day>=dailyDraftCap(policy,at)||counts.week>=policy.new_drafts_per_week_cap))fail('draft_frequency');
 
       const allAttempts=await tx`select * from blog_worker.attempt where candidate_id=${candidate.id} and kind in ('text','comparison')`;
       const attempts=allAttempts.filter(a=>!(hybrid(a.policy)&&a.state==='confirmed'&&n(a.charged_micro_usd)===0&&a.usage?.not_generated===true));
@@ -985,14 +991,15 @@ export class Store {
       weekly_tokens_cap:config.policy.google_weekly_tokens_cap??0,automatic_access_validation:config.policy.google_automatic_access_validation_enabled===true,
       model:config.policy.model_id,image_model:config.policy.image_model_id??null,
     };
-    const snapshot={operation:control.snapshot?.operation??null,automatic_publication:publication,renewable_explainers:config.policy.automatic_explainers_enabled===true,
+    const limit=await capacity(tx);
+      const snapshot={operation:control.snapshot?.operation??null,automatic_publication:publication,renewable_explainers:config.policy.automatic_explainers_enabled===true,
         ...provider,generation_enabled:config.policy.generation_enabled,images_enabled:config.policy.automatic_image_generation_enabled,
         automatic_explainers:config.policy.automatic_explainers_enabled===true,explainer_after_local_hour:config.policy.explainer_after_local_hour??null,operator_commands_only:config.policy.operator_commands_only===true,
         organization_id:identity?.organization_id??null,project_id:identity?.project_id??null,
         article_cap:config.policy.article_budget_micro_usd_cap_including_all_attempts,daily_cap:config.policy.daily_budget_micro_usd_cap,
         cycle_cap:config.policy.cycle_budget_micro_usd_cap,cycle_fraction:config.policy.cycle_grant_fraction_cap_basis_points,openai:api,
         editorial_focus:config.policy.editorial_focus??null,extra_batch:extraBatch(config.policy),
-        per_day:dailyDraftCap(config.policy),per_week:config.policy.new_drafts_per_week_cap};
+        per_day:limit>10?limit:dailyDraftCap(config.policy),per_week:limit>10?105:config.policy.new_drafts_per_week_cap};
       await tx`update blog_worker.control set snapshot=${tx.json(snapshot)},heartbeat_at=now() where singleton=true`;
       // A crash during an operator command never silently dispatches it again.
       await tx`update blog_worker.command set state='blocked',result='{"reason":"worker_interrupted"}'::jsonb,finished_at=now()
