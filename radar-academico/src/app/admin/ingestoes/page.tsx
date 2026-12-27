@@ -51,7 +51,7 @@ export default async function IngestionsPage({
       <AdminNav />
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Rastreabilidade</p>
-        <h1 className="mt-2 text-3xl font-bold">Execuções de ingestão</h1>
+        <h1 id="experiencia" tabIndex={-1} className="mt-2 text-3xl font-bold">Execuções de ingestão</h1>
         <p className="mt-3 max-w-3xl text-slate-600">
           Cobertura agregada de campos estruturados. Localizações ausentes permanecem ausentes; esta tela não interpreta títulos, editais ou endereços.
         </p>

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR">
-      <body data-ap-standalone="" style={{ colorScheme: "light" }}><ActionLight />{children}</body>
+      <body data-ap-standalone="" style={{ colorScheme: "light" }}><a href="#experiencia" className="skip-link">Pular para o conteúdo</a><ActionLight />{children}</body>
     </html>
   );
 }

@@ -1,6 +1,20 @@
 @import "tailwindcss";
 @import "./apogee-actions.css";
 
+.skip-link {
+  position: fixed;
+  inset-block-start: .5rem;
+  inset-inline-start: .5rem;
+  z-index: 100;
+  background: var(--apogee-navy);
+  color: var(--apogee-white);
+  padding: .75rem 1rem;
+  border-radius: .75rem;
+  transform: translateY(-160%);
+}
+.skip-link:focus { transform: none; }
+#experiencia { scroll-margin-top: 1rem; }
+
 :root {
   /* Etapa 1 aprovada (e147ddf): mesmo contrato visual para o Radar independente. */
   --apogee-navy: #0e2747;

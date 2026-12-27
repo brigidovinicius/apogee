@@ -13,9 +13,12 @@ type SourceDetail = {
   crawl_interval_hours: number; last_crawled_at: string | null; next_crawl_at: string | null; geographic_scope: string[];
 };
 
-export default async function SourceDetailPage({ params }: { params: Promise<{ id: string }> }) {
+import { sourceNavigation, type SourceFilters } from "@/lib/source-navigation";
+
+export default async function SourceDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SourceFilters> }) {
   await requireAdmin();
   const id = (await params).id;
+  const { search } = sourceNavigation(await searchParams);
   const [source] = await adminRows<SourceDetail>(
     "select id,name,institution_name,institution_acronym,allowed_domains,listing_urls,extraction_mode,categories,state_code,city_name,geographic_scope,crawl_interval_hours,last_crawled_at,next_crawl_at,audit_evidence_url,verification_status,audited_at,active from official_sources where id=$1",
     [id],
@@ -25,9 +28,10 @@ export default async function SourceDetailPage({ params }: { params: Promise<{ i
   return (
     <main className="min-h-screen bg-slate-50">
       <AdminNav />
+      <div className="mx-auto max-w-5xl px-6 pt-6"><a data-ap-button="secondary" href={"/admin/fontes" + search + "#fonte-" + encodeURIComponent(id)}>Voltar às fontes</a></div>
       <section className="mx-auto max-w-5xl px-6 py-10">
         <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">{source.institution_acronym}</p>
-        <h1 className="mt-2 text-3xl font-bold text-slate-950">{source.name}</h1>
+        <h1 id="experiencia" tabIndex={-1} className="mt-2 text-3xl font-bold text-slate-950">{source.name}</h1>
         <p className="mt-2 text-slate-600">{source.institution_name} · {source.state_code ?? (source.geographic_scope.includes("Brasil") ? "Brasil" : "UF não informada")}{source.city_name ? ` · ${source.city_name}` : ""}</p>
         <div className="mt-8 grid gap-6 rounded-2xl border border-slate-200 bg-white p-7 md:grid-cols-2">
           <div><h2 className="font-semibold">Domínios autorizados</h2><ul className="mt-3 space-y-2 text-sm text-slate-600">{source.allowed_domains.map((domain) => <li key={domain}>{domain}</li>)}</ul></div>

@@ -18,3 +18,6 @@ Este projeto é independente da aplicação imobiliária descrita no AGENTS.md d
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code.
 
 <!-- END:nextjs-agent-rules -->
+## Navegação do Radar
+
+Registre o modelo de página em `contracts/navigation.json`, com área e destino de referência. Preserve o atalho global para `#experiencia`, o foco no título, a sessão independente e os redirecionamentos históricos. Use `AdminNav` e `await requireAdmin()` no painel. Verifique consulta, filtros, retorno ao registro e sessão ausente. Execute `npm run check:navigation` antes da revisão. O prebuild repete a verificação. O login de ensaio só pode usar credenciais fictícias na cópia local.

@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export default async function CataloguePage() {
   await requireAdmin();
   const items = await listLiveCatalogue();
-  return <><AdminNav /><main className="mx-auto max-w-5xl p-8"><h1 className="text-3xl font-bold">Catálogo ao vivo</h1>
+  return <><AdminNav /><main className="mx-auto max-w-5xl p-8"><h1 id="experiencia" tabIndex={-1} className="text-3xl font-bold">Catálogo ao vivo</h1>
     <p>Crie, edite e exclua oportunidades no painel da Apogee. As fichas válidas coletadas entram automaticamente.</p>
     <a className="mt-4" data-ap-button="primary" href="https://apogee.community/oportunidades">Consultar catálogo público</a>
     <ul>{items.map((item) => <li key={String(item.id)} className="my-4"><a data-ap-button="secondary" href={String(item.officialUrl)}>{String(item.title)}</a></li>)}</ul>
