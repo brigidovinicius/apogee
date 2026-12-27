@@ -1,3 +1,4 @@
+import {readSignals,orderByInterest,searchIntent} from './search-console.mjs';
 import {room,capacity} from './recovery.mjs';
 import {automaticDossier,balancedResearchCandidates,nextResearchCandidate} from './automatic-research.mjs';
 import {enrichResearch,enrichSelectedEvidence,researchPriority,defaultArticleReader} from './research-service.mjs';
@@ -246,6 +247,7 @@ export class Store {
     });
   }
   async prepareAutomaticExplainer(policy,{read=defaultArticleReader,plans=explainerCatalog,at=new Date(),replenishmentDesks=null}={}){
+    plans=orderByInterest(plans,readSignals(at));
     if(replenishmentDesks)plans=plans.filter(plan=>replenishmentDesks.includes(focusPool(plan)));
     if(!plans.length||!explainerWindowOpen(policy,at))return null;
     const [control]=await this.sql`select paused from blog_worker.control where singleton=true`;
@@ -452,7 +454,11 @@ export class Store {
       where (s.definition->>'enabled'='true' and s.definition->>'feed_content_approved'='true' or r.definition->>'enabled'='true' and r.definition->>'content_approved'='true')
       and d.captured_at>now()-interval '7 days' order by (d.document->>'extraction_method'='public_article') desc nulls last,d.captured_at desc limit 2000`;
     const captures=rows.map(r=>({...r.document,capture_id:r.capture_id,source_id:r.source_id,captured_at:r.captured_at}));
-    const ranked=candidates.map((candidate,index)=>({candidate,index,priority:researchPriority(candidate,at,preferNews)})).filter(v=>v.priority>=0).sort((a,b)=>b.priority-a.priority||a.index-b.index).map(v=>v.candidate);
+    const signals=readSignals(at);
+    const ranked=candidates.map((candidate,index)=>{
+      const base=researchPriority(candidate,at,preferNews);
+      return {candidate,index,priority:base<0?base:base+searchIntent(candidate.title,signals).score};
+    }).filter(v=>v.priority>=0).sort((a,b)=>b.priority-a.priority||a.index-b.index).map(v=>v.candidate);
     const plan=balancedResearchCandidates(ranked,usage,1000,policy,at)
       .filter(({topic})=>!replenishmentDesks||replenishmentDesks.includes(focusPool(topic)));
     if(preferNews){
@@ -700,6 +706,10 @@ export class Store {
       if(kind==='comparison'&&attempts.filter(a=>a.kind==='comparison').length>=2&&editorialAttemptLimit(editorial,version.document,attempts)!==4)fail('comparison_attempt_limit');
       const comparisonRepair=kind==='comparison'&&attempts.some(a=>a.kind==='comparison'&&a.dossier_revision===version?.revision);
       const comparisonDocument=reserveRecheck?{...version.document,previous_critical_claims:recheckFacts(version.document)}:version?.document;
+      if(kind==='text'&&effective.corroboration) {
+        const guide=searchIntent(effective.editorial?.question??effective.title,readSignals(at));
+        if(guide.score) effective={...effective,searchGuide:guide.hint};
+      }
       const body=kind==='comparison'?buildComparisonRequest(comparisonDocument,policy,comparisonRepair):buildRequest(effective,policy,attempts.some(a=>a.kind==='text'));
       const key=kind==='comparison'?comparisonCacheKey(comparisonDocument,policy,comparisonRepair):cacheKey(effective,policy);
       const reserve=google?0:usageCost(price,policy.input_tokens_cap_including_overhead,policy.billed_output_tokens_cap_including_reasoning);

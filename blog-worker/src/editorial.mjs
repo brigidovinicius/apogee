@@ -1,3 +1,4 @@
+import {selectionOutcome} from './search-console.mjs';
 import {CATEGORIES,fail,hash} from './policy.mjs';
 import {allowedUrl} from './http.mjs';
 import {canonicalResearchUrl} from './research-links.mjs';
@@ -16,7 +17,7 @@ export function normalizeItem(item,source,at) {
   const title=cleanText(item.title),published=new Date(item.isoDate??item.pubDate);
   if(!title || title.length>220 || !Number.isFinite(+published) || +published>+at+900000 || +at-+published>7*86400000)return null;
   // Price alerts and shopping roundups are blocked at ingestion for every feed.
-  if(dealTitle(title))return null;
+  if(dealTitle(title)||(/^PRIMARY_BR_/.test(source.id)&&selectionOutcome(title)))return null;
   let url;try{url=canonicalUrl(item.link,source.article_hosts);}catch{return null;}
   const content=cleanText(item['content:encodedSnippet']??item.contentSnippet??item.content);
   const terms=(source.keywords??[]).map(x=>x.toLocaleLowerCase('pt-BR'));
@@ -72,6 +73,10 @@ export function buildRequest(candidate,policy,repair=false) {
     }else{
       body.instructions+=' FORMATO NOTÍCIA: abra com o acontecimento específico e seu impacto confirmado. Para lançamentos e mudanças de ferramentas, diga o que mudou e quem pode usar, conforme as fontes. Para incidentes de segurança, apresente o impacto documentado e orientações defensivas confirmadas. Omita instruções de exploração ou reprodução de ataques.';
     }
+    if(candidate.searchGuide){
+      const directed=body.instructions+' Use apenas fatos comprovados. '+candidate.searchGuide;
+      if(Buffer.byteLength(JSON.stringify({...body,instructions:directed}))+1024<=policy.input_tokens_cap_including_overhead)body.instructions=directed;
+    }
     if(Buffer.byteLength(JSON.stringify(body))+1024>policy.input_tokens_cap_including_overhead)fail('input_limit');
     return body;
   }
@@ -91,7 +96,7 @@ export function buildRequest(candidate,policy,repair=false) {
   return body;
 }
 export function cacheKey(candidate,policy) {
-  return hash({evidence:candidate.evidence_hash,model:policy.model_id,prompt:PROMPT_VERSION,policy:hash(policy),...(candidate.corroboration?{dossier_hash:candidate.corroboration.hash}:{})});
+  return hash({evidence:candidate.evidence_hash,model:policy.model_id,prompt:PROMPT_VERSION,policy:hash(policy),...(candidate.searchGuide?{guide:hash(candidate.searchGuide)}:{}),...(candidate.corroboration?{dossier_hash:candidate.corroboration.hash}:{})});
 }
 const textValid=(value,min,max)=>typeof value==='string' && value.trim().length>=min && value.length<=max && !/[<>]|https?:\/\//i.test(value);
 // One or two fractional digits are unambiguous decimals. Preserve grouping and

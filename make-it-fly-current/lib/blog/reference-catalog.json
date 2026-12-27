@@ -1965,5 +1965,143 @@
       "Mano Deyvin / Blog"
     ],
     "collection_enabled": false
+  },
+  {
+    "id": "PRIMARY_BR_UFSC",
+    "name": "Notícias da UFSC",
+    "publisher": "ufsc",
+    "url": "https://noticias.ufsc.br/",
+    "hosts": [
+      "noticias.ufsc.br"
+    ],
+    "categories": [
+      "tecnologia",
+      "ciencia",
+      "negocios"
+    ],
+    "subcategories": [],
+    "role": "institucional_pesquisa",
+    "access": "rss_publico_verificado_20261226",
+    "aliases": [
+      "Notícias da UFSC",
+      "UFSC"
+    ],
+    "collection_enabled": false,
+    "collection_approval_reference": "Apogee, ampliação editorial autorizada em 26/12/2026. Feed público da instituição para pautas e leitura de páginas públicas com atribuição e verificação independente."
+  },
+  {
+    "id": "PRIMARY_BR_FAPESC",
+    "name": "Fapesc",
+    "publisher": "fapesc",
+    "url": "https://fapesc.sc.gov.br/",
+    "hosts": [
+      "fapesc.sc.gov.br"
+    ],
+    "categories": [
+      "tecnologia",
+      "ciencia",
+      "negocios"
+    ],
+    "subcategories": [],
+    "role": "institucional_pesquisa",
+    "access": "rss_publico_verificado_20261226",
+    "aliases": [
+      "Fapesc",
+      "FAPESC"
+    ],
+    "collection_enabled": false,
+    "collection_approval_reference": "Apogee, ampliação editorial autorizada em 26/12/2026. Feed público da instituição para pautas e leitura de páginas públicas com atribuição e verificação independente."
+  },
+  {
+    "id": "PRIMARY_BR_UNB",
+    "name": "Notícias da UnB",
+    "publisher": "unb",
+    "url": "https://noticias.unb.br/",
+    "hosts": [
+      "noticias.unb.br"
+    ],
+    "categories": [
+      "tecnologia",
+      "ciencia",
+      "negocios"
+    ],
+    "subcategories": [],
+    "role": "institucional_pesquisa",
+    "access": "rss_publico_verificado_20261226",
+    "aliases": [
+      "Notícias da UnB",
+      "UNB"
+    ],
+    "collection_enabled": false,
+    "collection_approval_reference": "Apogee, ampliação editorial autorizada em 26/12/2026. Feed público da instituição para pautas e leitura de páginas públicas com atribuição e verificação independente."
+  },
+  {
+    "id": "PRIMARY_BR_UFSM",
+    "name": "Notícias da UFSM",
+    "publisher": "ufsm",
+    "url": "https://www.ufsm.br/",
+    "hosts": [
+      "ufsm.br"
+    ],
+    "categories": [
+      "tecnologia",
+      "ciencia",
+      "negocios"
+    ],
+    "subcategories": [],
+    "role": "institucional_pesquisa",
+    "access": "rss_publico_verificado_20261226",
+    "aliases": [
+      "Notícias da UFSM",
+      "UFSM"
+    ],
+    "collection_enabled": false,
+    "collection_approval_reference": "Apogee, ampliação editorial autorizada em 26/12/2026. Feed público da instituição para pautas e leitura de páginas públicas com atribuição e verificação independente."
+  },
+  {
+    "id": "PRIMARY_BR_UFRJ",
+    "name": "Notícias da UFRJ",
+    "publisher": "ufrj",
+    "url": "https://ufrj.br/",
+    "hosts": [
+      "ufrj.br"
+    ],
+    "categories": [
+      "tecnologia",
+      "ciencia",
+      "negocios"
+    ],
+    "subcategories": [],
+    "role": "institucional_pesquisa",
+    "access": "rss_publico_verificado_20261226",
+    "aliases": [
+      "Notícias da UFRJ",
+      "UFRJ"
+    ],
+    "collection_enabled": false,
+    "collection_approval_reference": "Apogee, ampliação editorial autorizada em 26/12/2026. Feed público da instituição para pautas e leitura de páginas públicas com atribuição e verificação independente."
+  },
+  {
+    "id": "PRIMARY_BR_UFABC",
+    "name": "Notícias da UFABC",
+    "publisher": "ufabc",
+    "url": "https://www.ufabc.edu.br/",
+    "hosts": [
+      "ufabc.edu.br"
+    ],
+    "categories": [
+      "tecnologia",
+      "ciencia",
+      "negocios"
+    ],
+    "subcategories": [],
+    "role": "institucional_pesquisa",
+    "access": "rss_publico_verificado_20261226",
+    "aliases": [
+      "Notícias da UFABC",
+      "UFABC"
+    ],
+    "collection_enabled": false,
+    "collection_approval_reference": "Apogee, ampliação editorial autorizada em 26/12/2026. Feed público da instituição para pautas e leitura de páginas públicas com atribuição e verificação independente."
   }
 ]
