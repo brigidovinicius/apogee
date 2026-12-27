@@ -200,3 +200,28 @@ test('additional recovery matches require a concrete subject shared across autho
  assert.equal(renewableExplainerPlans([a,{...b,text:'Overview of software patterns. '.repeat(40)}],{at,policy,allowRefresh:true}).length,0);
  assert.equal(renewableExplainerPlans(pair('Getting started with GitHub'),{at,policy,allowRefresh:true}).length,0);
 });
+
+test('recovery can find a literal subject in a second guide with a different title',()=>{
+ const [a,b]=pair('Private cloud');
+ const peer={...b,title:'Dedicated infrastructure options',text:'Private cloud deployments. '+('A private cloud is dedicated to one organization. '.repeat(14))};
+ const opts={at,policy,allowRefresh:true,expandSubjects:true};
+ assert.equal(renewableExplainerPlans([a,peer],{...opts,expandSubjects:false}).length,0);
+ const [p]=renewableExplainerPlans([a,peer],opts);
+ assert.deepEqual(p.urls,[a.url,peer.url]);assert.deepEqual(p.terms,['private','cloud']);
+ assert.equal(renewableExplainerPlans([a,peer],{...opts,blockedUrls:[peer.url]}).length,0);
+ assert.equal(renewableExplainerPlans([a,peer],{...opts,seedBlockedUrls:[a.url]}).length,0);
+ assert.equal(renewableExplainerPlans([a,peer],{...opts,existing:[{explainer_key:p.key}]}).length,0);
+ assert.equal(renewableExplainerPlans([a,peer],{...opts,replenishmentDesks:['negocios']}).length,0);
+});
+
+test('one mention, wrong subject, same publisher, stale or identical evidence never supply the fallback',()=>{
+ const [a,b]=pair('Cloud migration');
+ const peer={...b,title:'Infrastructure strategy',text:'A cloud migration. '+('How to plan a cloud migration for workloads. '.repeat(15))};
+ const opts={at,policy,allowRefresh:true,expandSubjects:true};
+ assert.equal(renewableExplainerPlans([a,peer],opts).length,1);
+ for(const bad of [{...peer,text:'Cloud migration. '+('An unrelated subject. '.repeat(35))},
+  {...peer,text:peer.text.replaceAll('migration','storage')},{...peer,url:a.url+'-another',source_id:a.source_id},
+  {...peer,checked_at:new Date(+at-31*86400000).toISOString()},{...peer,text:a.text}]){
+  assert.equal(renewableExplainerPlans([a,bad],opts).length,0);
+ }
+});

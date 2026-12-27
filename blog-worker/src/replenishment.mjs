@@ -76,7 +76,73 @@ export function storedExplainerPlans(existing){
  return plans.slice(0,200);
 }
 
-export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls=blockedUrls,existing=[],usage=[],failedTopics=[],policy=null,at=new Date(),limit=30,allowRefresh=false,replenishmentDesks=null}={}){
+
+// A planning signal only. Keep the full concept (including words like
+// "learning" and "business") when two independent guides use different titles.
+const guidePhrases=new Map();
+for(const [desk,terms] of Object.entries({
+ tecnologia:
+ 'disaster recovery|load balancer|virtual network|virtual machine|private cloud|public cloud|cloud migration|cloud storage|cloud architecture|'+
+ 'domain name|command line|environment variable|version control|continuous integration|pull request|code review|merge conflict|release branch|'+
+ 'container registry|node pool|network policy|control plane|data warehouse|query language|web server|unit testing|'+
+ 'screen reader|color contrast|responsive design|accessibility tree|local storage|cache control|event listener|request header|'+
+ 'status code|memory management|database table|virtual desktop|virtual environment|dependency tree|package manager',
+ ia:'generative ai|ai agent|large language model|natural language processing|neural network|hidden layer|deep learning|linear regression|'+
+ 'logistic regression|training dataset|model evaluation|validation set|feature selection|loss function|learning rate|decision tree|'+
+ 'supervised learning|unsupervised learning|feature engineering|model training|computer vision|object detection|image classification|'+
+ 'text classification|machine translation|speech recognition|model deployment|model inference|vector search|prompt engineering|fine tuning',
+ negocios:'business continuity|competitive advantage|market analysis|business strategy|supply chain|target market|social media marketing|'+
+ 'market research|marketing strategy|sales forecast|sales funnel|customer service|customer feedback|value proposition|cash flow|'+
+ 'digital marketing|email marketing|brand identity|search engine optimization|customer experience|customer relationship management|'+
+ 'market segmentation|product development|risk management|staff training|business growth|venture capital|business location|project management'
+}))for(const term of terms.split('|'))guidePhrases.set(term,desk);
+const phraseTokens=value=>normalize(value).replace(/[^a-z0-9]+/g,' ').trim().split(' ');
+function guideConcepts(title,text){
+ const tokens=phraseTokens(title),body=' '+phraseTokens(text).join(' ')+' ',hits=new Set();
+ for(let i=0;i<tokens.length;i++)for(const width of [3,2]){
+  if(i+width>tokens.length)continue;
+  const phrase=tokens.slice(i,i+width).join(' ');
+  const term=guidePhrases.has(phrase)?phrase:phrase.endsWith('s')?phrase.slice(0,-1):'';
+  if(guidePhrases.has(term)&&(body.includes(' '+term+' ')||body.includes(' '+term+'s ')))hits.add(term);
+ }
+ return [...hits];
+}
+function crossTitlePeers(rows){
+ const index=new Map(),bySeed=new Map();
+ for(const row of rows){
+  if(!/educacao/.test(row.ref.role)||!primaryReference(row.ref))continue;
+  const heading=guideConcepts(subjectTitle(row),row.text).filter(term=>guidePhrases.get(term)===focusPool(row.topic));
+  for(const phrase of heading){
+   if(!index.has(phrase))index.set(phrase,[]);
+   index.get(phrase).push(row);
+  }
+  bySeed.set(row,heading);
+ }
+ // Only exact, recurrent phrases are usable as context. Never infer a
+ // shared subject from one incidental occurrence or an unrelated category.
+ const peers=new Map();
+ for(const row of bySeed.keys()){
+  const words=phraseTokens(row.text),found=new Map();
+  for(let i=0;i<words.length-1;i++){
+   for(const phrase of [words[i]+' '+words[i+1],i+2<words.length?words[i]+' '+words[i+1]+' '+words[i+2]:'']){
+    const key=index.has(phrase)?phrase:phrase.endsWith('s')?phrase.slice(0,-1):'';
+    if(key&&index.has(key))found.set(key,(found.get(key)??0)+1);
+   }
+  }
+  for(const [term,n] of found){
+   if(n<2&&!bySeed.get(row).includes(term))continue;
+   for(const seed of index.get(term)){
+    if(seed.ref.publisher===row.ref.publisher||seed.fingerprint===row.fingerprint||focusPool(seed.topic)!==focusPool(row.topic))continue;
+    if(!peers.has(seed))peers.set(seed,[]);
+    peers.get(seed).push({d:row,common:term.split(' '),score:n+(bySeed.get(row).includes(term)?10:0),phrase:true});
+   }
+  }
+ }
+ return peers;
+}
+
+
+export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls=blockedUrls,existing=[],usage=[],failedTopics=[],policy=null,at=new Date(),limit=30,expandSubjects=false,allowRefresh=false,replenishmentDesks=null}={}){
  const blocked=new Set(blockedUrls.map(canonical).filter(Boolean)),seen=new Set(),rows=[],referenceCounts=new Map();
  const usedSeeds=new Set(seedBlockedUrls.map(canonical).filter(Boolean));
  const current=d=>d.extraction_version===ARTICLE_EXTRACTION_VERSION&&planningGuide(d,at,DAY);
@@ -87,6 +153,7 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
   if(!url||seen.has(url)||blocked.has(url)||blocked.has(canonical(d.requested_url))||!ref||!(fresh(d,at)||allowRefresh&&planningGuide(d,at,30*DAY))||!d.rights_reference||!substantiveGuide(d))continue;
   const topic=topicFor(d);if(!topic||!topicAvailable(policy,usage,topic,at)
     ||replenishmentDesks&&!replenishmentDesks.includes(focusPool(topic))||(referenceCounts.get(ref.id)??0)>=(allowRefresh?380:80))continue;
+  if(expandSubjects&&focusPool(topic)==='negocios'&&!ref.categories.includes('negocios'))continue;
   referenceCounts.set(ref.id,(referenceCounts.get(ref.id)??0)+1);
   seen.add(url);rows.push({...d,url,ref,current:current(d),tokens:words(subjectTitle(d)),normalizedText:normalize(d.text),fingerprint:fingerprint(d.text),topic});if(rows.length===(allowRefresh?2400:800))break;
  }
@@ -97,7 +164,10 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
   index.get(t).push(d);
  }
  const frequencies=new Map([...index].map(([term,docs])=>[term,docs.length]));
+ const extraPeers=expandSubjects&&allowRefresh?crossTitlePeers(rows):new Map();
  const byKey=new Map(existing.map(c=>[c.explainer_key,c])),plans=[],paired=new Set(),subjects=new Set(existing.map(c=>c.artifact?.research?.plan?.terms).filter(Boolean).map(t=>[...t].sort().join('|')));
+ const fullTerms=terms=>[...terms].map(t=>t.length>5&&t.endsWith('s')&&!t.endsWith('ss')&&!t.endsWith('us')?t.slice(0,-1):t).sort().join('|');
+ const covered=new Set([...subjects].map(s=>fullTerms(s.split('|'))));
  for(const seed of rows){
   if(plans.length>=Math.min(30,limit))break;
   if(!primaryDocument(seed,seed.ref)||!/educacao/.test(seed.ref.role)||usedSeeds.has(seed.url)||usedSeeds.has(canonical(seed.requested_url))||paired.has(seed.url))continue;
@@ -115,11 +185,20 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
         &&[seed,p.d].every(d=>d.normalizedText.includes(p.common.slice(0,2).join(' '))))
     .map(p=>({...p,score:p.common.reduce((n,t)=>n+Math.min(t.length,12)/(frequencies.get(t)??1),0)}))
     .sort((a,b)=>Number(b.d.current)-Number(a.d.current)||b.score-a.score);
+  // Keep the curated, literal concepts ahead of loose token matches. If a
+  // seed is unavailable, a later cycle can use another untried source.
+  const extra=(extraPeers.get(seed)??[]).filter(p=>!paired.has(p.d.url)&&!covered.has(fullTerms(p.common)))
+    .sort((a,b)=>b.score-a.score||Number(b.d.current)-Number(a.d.current));
+  if(extra.length)peers.splice(0,peers.length,...extra.filter(p=>p.common.join(' ')===extra[0].common.join(' ')));
   if(!peers.length)continue;
   const peer=peers[0],terms=peer.common.slice(0,6);
   if(terms.join(' ')==='large language'&&[seed,peer.d].every(d=>d.normalizedText.includes('large language model')))terms.push('model');
-  const subjectKey=[...terms].sort().join('|');if(subjects.has(subjectKey))continue;
-  if(primaryDocument(peer.d,peer.d.ref)&&/educacao/.test(peer.d.ref.role)&&!usedSeeds.has(peer.d.url)
+  if(expandSubjects){
+   const concept=terms.join(' '),desk=guidePhrases.get(concept)??guidePhrases.get(concept.replace(/s$/,''));
+   if(desk&&desk!==focusPool(topic))continue;
+  }
+  const subjectKey=[...terms].sort().join('|');if(subjects.has(subjectKey)||expandSubjects&&covered.has(fullTerms(terms)))continue;
+  if((!peer.phrase||extraPeers.get(peer.d)?.some(p=>p.d===seed&&p.common.join(' ')===terms.join(' ')))&&primaryDocument(peer.d,peer.d.ref)&&/educacao/.test(peer.d.ref.role)&&!usedSeeds.has(peer.d.url)
     &&!usedSeeds.has(canonical(peer.d.requested_url))&&peer.d.url.localeCompare(seed.url)<0)continue;
   const subject=terms.join(' ').slice(0,120);
   const plan={key,...topic,question:`Como funciona “${subject}” e em que situação é útil para quem está aprendendo?`,terms,
@@ -129,7 +208,7 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
       {kind:'independent',origin_url:peer.d.url,independence_note:'Outra autoria sobre o assunto, selecionada apenas para pesquisa. Confirmar independência real; cópia de release não é corroboradora.'}],
     additional_sources:peers.slice(1).filter((v,i,a)=>a.findIndex(x=>x.d.ref.publisher===v.d.ref.publisher)===i&&v.d.ref.publisher!==peer.d.ref.publisher).slice(0,3)
       .map(v=>({url:v.d.url,kind:'independent',origin_url:v.d.url,terms:v.common.slice(0,6),independence_note:'Outra referência pública do mesmo assunto para reapuração. A comparação verifica dependência, fatos críticos e divergências.'}))};
-  try{validateExplainerCatalog([plan]);plans.push({plan,current:Number(seed.current)+Number(peer.d.current)});subjects.add(subjectKey);paired.add(seed.url);paired.add(peer.d.url);}catch{/* Discovery cannot relax the approved catalog contract. */}
+  try{validateExplainerCatalog([plan]);plans.push({plan,current:Number(seed.current)+Number(peer.d.current)+(peer.phrase?3:0)});subjects.add(subjectKey);covered.add(fullTerms(terms));paired.add(seed.url);paired.add(peer.d.url);}catch{/* Discovery cannot relax the approved catalog contract. */}
  }
  // Prior failed identities stay blocked above. A different subject can still
  // use its native article/day budget; two bad pairs must not black out a focus.

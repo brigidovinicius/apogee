@@ -310,7 +310,7 @@ export class Store {
       ...(recovering?{recovery_day:day,recovery_tries:candidate.artifact?.research?.recovery_day===day?Number(candidate.artifact.research.recovery_tries??0)+1:1}:{}),next_at:new Date(+at+3600000).toISOString()});
     return {prepared:0,kind:'explainer',reason,requests:budget.used};
   }
-  async prepareRenewableResearch(policy,{read=defaultArticleReader,at=new Date(),discoveryOnly=false,allowDiscovery=true,replenishmentDesks=null}={}){
+  async prepareRenewableResearch(policy,{read=defaultArticleReader,at=new Date(),discoveryOnly=false,allowDiscovery=true,replenishmentDesks=null,expandSubjects=false}={}){
     if(!policy.automatic_explainers_enabled)return null;
     const [control]=await this.sql`select paused from blog_worker.control where singleton=true`;if(control?.paused)return null;
     const usage=replenishmentDesks?[]:await this.productionUsage(this.sql,at,policy);
@@ -345,7 +345,7 @@ export class Store {
       from blog_worker.candidate c join lateral(select document,assessment from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
       where c.explainer_key like 'auto-%' and c.post_id is null and v.assessment->>'eligible'='false'
         and exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison' and a.day=${periodKeys(at).day}::date and a.state='confirmed' and not coalesce(a.usage->>'not_generated'='true',false)) group by 1`;
-    const options={blockedUrls:held.map(r=>r.url),seedBlockedUrls:blocked.map(r=>r.url),existing,usage,failedTopics,policy,at,replenishmentDesks,approvedReferenceIds:approved.map(r=>r.id)};
+    const options={expandSubjects,blockedUrls:held.map(r=>r.url),seedBlockedUrls:blocked.map(r=>r.url),existing,usage,failedTopics,policy,at,replenishmentDesks,approvedReferenceIds:approved.map(r=>r.id)};
     // These previews are for matching only. prepareAutomaticExplainer reads the
     // full approved snapshots separately and rechecks freshness before drafting.
     // Never let stale failed plans starve fresh, independently sourced topics.
@@ -504,7 +504,7 @@ export class Store {
       // During recovery try unconsumed guide pairs before repeating failed research.
       const recovering=preferNews&&await this.recoveryCapacity()>10;
       if(recovering){
-        const fresh=await this.prepareRenewableResearch(policy,{read,at,allowDiscovery:false,replenishmentDesks});
+        const fresh=await this.prepareRenewableResearch(policy,{read,at,allowDiscovery:false,replenishmentDesks,expandSubjects:true});
         if(fresh?.prepared||fresh?.requests)return fresh;
       }
       const explainer=await this.prepareAutomaticExplainer(policy,{read,plans:eligible,at,replenishmentDesks});if(explainer?.prepared||explainer?.requests)return explainer;
