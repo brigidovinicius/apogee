@@ -1,3 +1,4 @@
+import { accessIntent } from "@/lib/navigation/access";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -19,6 +20,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   const course = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
   const annual = isAnnualPurchasePath(next);
   const activation = next.split(/[?#]/, 1)[0] === "/membros/ativar-assinatura";
+  const intent = accessIntent(next);
   if (await getCurrentMember()) redirect(next);
   if (isOfficeSurvey(next) || isOfficeAlbum(next)) {
     return <SurveyAccess next={next} mode="signup" googleError={googleOAuthErrorMessage(params.error)} />;
@@ -28,6 +30,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
     <div className={`${styles.narrow} ${styles.signup}`}>
       <header className={styles.authIntro}>
         <h1 className={styles.title}>{activation ? "Crie sua conta para ativar a assinatura" : annual ? "Crie sua conta para continuar a assinatura" : "Crie sua conta gratuita"}</h1>
+        {intent && !course && !annual && <p className={styles.lead}>Crie sua conta para {intent}.</p>}
         <p className={styles.lead}>{next.startsWith("/sala/") ? "Cadastre-se para acompanhar o Out of Office. O acesso à apresentação é gratuito." : course ? "Use o e-mail da compra. Depois do cadastro, abra o link de confirmação que enviaremos para liberar “Crie sua equipe de funcionários IA”." : activation ? "Use o mesmo e-mail informado no checkout. Sua compra será vinculada após a confirmação desse e-mail." : annual ? "R$ 1.438,80 por ano, com renovação automática. Revise o total antes de pagar." : "Sem cartão. Até 10 consultas por mês no Radar e 10 em Benefícios."}</p>
       </header>
       <div className={`${styles.panel} ${styles.authPanel}`}>

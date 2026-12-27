@@ -78,11 +78,11 @@ export default async function MemberHomePage() {
           <div className={styles.next}>
             <div>
               <h3>{showTeam ? teamChapterTitle : "Escolha uma ferramenta"}</h3>
-              <p>{showTeam ? "Instale o Grok Bot, configure o Big Boss e valide sua primeira rotina." :
+              <p>{showTeam ? "Abra o capítulo 2 para começar ou retomar o último módulo estudado." :
                 "Encontre projetos, skills e aplicativos para a tarefa que você quer resolver."}</p>
             </div>
             <Link href={showTeam ? implementationChapterHref(2) : "/membros/ferramentas"} data-ap-button="primary">
-              {showTeam ? "Abrir capítulo 2" : "Abrir ferramentas"} <ArrowRight size={16} aria-hidden="true" />
+              {showTeam ? "Continuar no capítulo 2" : "Abrir ferramentas"} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         </section>}

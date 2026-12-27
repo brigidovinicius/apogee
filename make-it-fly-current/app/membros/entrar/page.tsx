@@ -1,3 +1,4 @@
+import { accessIntent } from "@/lib/navigation/access";
 import { actionLabels } from "@/lib/action-labels";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -18,6 +19,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const params = await searchParams;
   const next = safeNextPath(params.next);
   const registration = registrationEntryPath(next);
+  const intent = accessIntent(next);
   const event = next.startsWith("/sala/");
   const course = next === COURSE_PATH && Boolean(process.env.STRIPE_GROK_PAYMENT_LINK_ID);
   const annual = isAnnualPurchasePath(next);
@@ -33,6 +35,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       <header className={styles.authIntro}>
         <p className={styles.eyebrow}>{annual ? "Comunidade Apogee · Plano anual" : "Área de membros"}</p>
         <h1 className={styles.title}>{event ? "Out of Office" : course ? "Acesse seu curso" : activation ? "Entre para ativar a assinatura" : annual ? "Entre para continuar a assinatura" : "Entrar"}</h1>
+        {intent && !course && !annual && <p className={styles.lead}>Entre para {intent}.</p>}
         {event && <p className={styles.lead}>Entre ou crie uma conta gratuita para acompanhar a apresentação.</p>}
         {course && <p className={styles.lead}>Use o e-mail da compra de “Crie sua equipe de funcionários IA”.</p>}
         {annual && <p className={styles.lead}>{activation
@@ -50,7 +53,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         </div>
       </div>
       {!course && !event && <p className={styles.switchAuth}>
-        Ainda não tem conta? <Link data-ap-button="secondary" href={registration}>{registration.startsWith("/comunidade") ? actionLabels.plans : actionLabels.register}</Link>
+        Ainda não tem conta? <Link data-ap-button="secondary" href={registration}>{actionLabels.register}</Link>
       </p>}
       <p className={styles.switchAuth}><Link data-ap-button="secondary" href="/membros/suporte">Preciso de ajuda para entrar</Link></p>
     </div>

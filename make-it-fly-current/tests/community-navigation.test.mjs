@@ -31,11 +31,11 @@ test('functional and Stripe review use real public forms, production never expos
   } finally { for(const k of Object.keys(process.env)) if(!(k in saved))delete process.env[k];Object.assign(process.env,saved); }
 });
 
-test("general sign-up compares plans and purpose-specific registration preserves its destination", () => {
+test("registration goes straight to the form with the validated return destination", () => {
   const { registrationEntryPath, communityPlansPath } = load("lib/billing/community-navigation.ts");
-  assert.equal(registrationEntryPath("/membros"), "/comunidade#planos");
+  assert.equal(registrationEntryPath("/membros"), "/membros/cadastro?next=%2Fmembros");
   for (const next of ["/membros/beneficios?q=IA", "/membros/oportunidades/event-1"]) {
-    assert.equal(registrationEntryPath(next), "/comunidade?next=" + encodeURIComponent(next) + "#planos");
+    assert.equal(registrationEntryPath(next), "/membros/cadastro?next=" + encodeURIComponent(next));
   }
   for (const next of ["/membros/ativar-assinatura", "/membros/convite?token=example", "/sala/example"]) {
     assert.equal(registrationEntryPath(next), "/membros/cadastro?next=" + encodeURIComponent(next));

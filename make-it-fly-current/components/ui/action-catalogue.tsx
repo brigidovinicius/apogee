@@ -68,7 +68,7 @@ function Samples({ dark, long }: { dark: boolean; long: boolean }) {
 
 export function ActionCatalogue() {
   const [long, setLong] = useState(false);
-  return <main className={styles.page}>
+  return <main id="experiencia" tabIndex={-1} className={styles.page}>
     <div className={styles.frame}>
       <h1>Botões da Apogee</h1>
       <div data-ap-actions="">

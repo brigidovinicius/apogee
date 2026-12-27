@@ -165,6 +165,9 @@ test("member navigation makes Events and entitled Radar resources directly reach
   };
   assert.deepEqual((await links()).map(link => link.href), ["/membros", "/membros/notificacoes", "/membros/oportunidades", "/membros/beneficios", "/membros/eventos"]);
   radarActive = true;
+  const settings = await MemberBar({ member, current: "radar", accountPage: "preferencias" });
+  const active = nodes(settings, node => node.type === "Link" && node.props["aria-current"] === "page");
+  assert.deepEqual(active.map(node => node.props.href), ["/membros/oportunidades/preferencias"]);
   const direct = await links();
   assert.deepEqual(direct.slice(-2).map(link => link.href), ["/membros/meu-calendario", "/membros/colecoes"]);
   assert.equal(direct.at(-2)["aria-current"], "page");
@@ -181,7 +184,7 @@ test("shared navigation marks only a defined current section and preserves the c
   const tree = SiteHeader({ memberHref });
   const entries = nodes(tree, node => node.type?.name === "CommunityEntryLink");
   assert.deepEqual(entries.map(node => node.props.href), [memberHref]);
-  const exploreDestinations = ["/eventos/out-of-office", "/blog", "/comunidade#participar", "/galeria", "/loja"];
+  const exploreDestinations = ["/comunidade#participar", "/blog", "/galeria", "/loja"];
   const menus = nodes(tree, node => node.type === "MobileNavigation");
   assert.equal(menus.length, 2);
   for (const menu of menus) {
@@ -206,7 +209,9 @@ test("every mobile admin destination closes the persistent details menu and rest
   });
   const { AdminNav } = adminLoad("components/admin/admin-nav.tsx");
   const links = nodes(AdminNav({ compact: true }), (node) => node.type === "Link");
-  assert.equal(links.length, 15);
+  assert.equal(links.length, 17);
+  assert.ok(links.some(link => link.props.href === "/admin/eventos/fotos"));
+  assert.ok(links.some(link => link.props.href === "/gerenciar-galeria"));
   assert.equal(links.filter(link => link.props.href === "/admin/cursos").length, 1);
   assert.ok(links.some(link => link.props.href === "/admin/comportamento"));
   assert.ok(links.some(link => link.props.href === "/admin/ferramentas"));

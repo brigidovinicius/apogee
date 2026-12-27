@@ -10,7 +10,7 @@ export default async function NewSourcePage() {
   return (
     <main className="min-h-screen bg-slate-50"><AdminNav /><section className="mx-auto max-w-3xl px-6 py-10">
       <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Cadastro controlado</p>
-      <h1 className="mt-2 text-3xl font-bold">Nova fonte oficial</h1>
+      <h1 id="experiencia" tabIndex={-1} className="mt-2 text-3xl font-bold">Nova fonte oficial</h1>
       <p className="mt-3 text-slate-600">A fonte será criada inativa e pendente de validação administrativa.</p>
       <form action={createSource} className="mt-8 grid gap-5 rounded-2xl border border-slate-200 bg-white p-7">
         <label className="grid gap-2 text-sm font-medium">Identificador<input name="id" required placeholder="ufpr-propesq" className="rounded-lg border border-slate-300 px-4 py-3" /></label>

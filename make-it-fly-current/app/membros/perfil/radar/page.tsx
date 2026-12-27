@@ -35,5 +35,5 @@ export default async function ProfileInterestsPage({ searchParams }: { searchPar
         required={member.radarProfileRequired} onboardingNext={next} />
     </div>
   );
-  return onboarding ? content : <MemberWorkspace member={member} current="perfil" showProfilePrompt={false}>{content}</MemberWorkspace>;
+  return onboarding ? content : <MemberWorkspace member={member} accountPage="interesses" current="perfil" showProfilePrompt={false}>{content}</MemberWorkspace>;
 }

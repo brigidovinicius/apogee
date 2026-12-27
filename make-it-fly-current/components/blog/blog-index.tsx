@@ -1,6 +1,8 @@
+import { blogSelection } from "@/lib/blog/navigation";
 import { guides } from "@/lib/blog/guides";
 import { MemberPageHero } from "@/components/members/member-page-hero";
 import { interfaceText } from "@/lib/presentation-text.mjs";
+import { ResultFocus } from "@/components/site/result-focus";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -18,9 +20,7 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
   const basePath = member ? "/membros/blog" : "/blog";
   const Content = member ? "div" : "main";
   const query = await searchParams;
-  const category = BLOG_CATEGORIES.find((item) => item.value === query.tema)?.value ?? null;
-  const requestedPage = Number(query.pagina);
-  const page = Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= 10_000 ? requestedPage : 1;
+  const { category, page, articleSearch } = blogSelection(query);
   const { posts, total, pages } = await listPublicPosts(category, page);
   const pageUnavailable = total > 0 && page > pages;
   const coverRows = await getCoverMedia(posts.flatMap((post) => post.coverMediaId ? [post.coverMediaId] : []));
@@ -32,8 +32,8 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
     const cover = post.coverMediaId ? covers.get(post.coverMediaId) : null;
     const lead = index === 0;
     const showCover = (lead || index >= 3) && cover?.postId === post.id;
-    return <article className={`${styles.card} ${lead ? styles.leadCard : ""}`} key={post.id}>
-      <Link href={`${basePath}/${post.slug}`} className={styles.cardLink} aria-label={`Ler ${interfaceText(post.title)}`}>
+    return <article id={`artigo-${post.slug}`} tabIndex={-1} className={`${styles.card} ${lead ? styles.leadCard : ""}`} key={post.id}>
+      <Link href={`${basePath}/${post.slug}${articleSearch}`} className={styles.cardLink} aria-label={`Ler ${interfaceText(post.title)}`}>
         <div className={styles.cardText}>
           <div className={styles.cardMeta}><span>{categoryLabel(post.category)}</span>{date ? <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time> : null}</div>
           <h3 data-ap-heading="">{interfaceText(post.title)}</h3>
@@ -60,6 +60,7 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
         <Link href={basePath} aria-current={!category ? "page" : undefined}>Todos os temas</Link>
         {BLOG_CATEGORIES.map((item) => <Link key={item.value} href={`${basePath}?tema=${item.value}`} aria-current={category === item.value ? "page" : undefined}>{item.label}</Link>)}
       </nav>
+      <ResultFocus key={articleSearch} />
       <div data-ap-reveal="" className={styles.sectionHeading}><h2 data-ap-heading="" data-ap-title="">{category ? categoryLabel(category) : page === 1 ? "Em destaque" : "Publicações"}</h2><span>{total} artigo{total === 1 ? "" : "s"}</span></div>
       {posts.length ? <>
         <div className={styles.frontGrid} data-count={Math.min(posts.length, 3)}>

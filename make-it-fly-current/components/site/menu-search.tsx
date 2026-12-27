@@ -7,6 +7,24 @@ import styles from "./menu-search.module.css";
 
 type Destination = { label: string; href: string; current?: boolean };
 
+const alternatives: Readonly<Record<string, string>> = {
+  "/membros/assinatura": "fatura pagamento cobrança renovar plano cancelar recibo",
+  "/membros/suporte": "senha ajuda acesso contato",
+  "/membros/trilha/implementacao": "aulas cursos capítulos equipe IA",
+  "/membros/trilha/aprendizagem": "aulas cursos fundamentos IA",
+  "/membros/notificacoes/preferencias": "e-mail emails avisos alertas",
+  "/membros/oportunidades/preferencias": "filtros localização recomendações para você",
+  "/membros/perfil/radar": "temas personalização",
+  "/membros/ferramentas": "skills aplicativos projetos",
+  "/membros/meu-calendario": "agenda prazos google",
+  "/admin/eventos/fotos": "álbuns upload imagens",
+  "/gerenciar-galeria": "fotos imagens make it fly",
+  "/admin/assinaturas": "fatura cobrança pagamentos",
+  "/admin/usuarios": "membros pessoas",
+  "/admin/posts": "artigo publicações",
+  "/admin/comportamento": "métricas indicadores",
+};
+
 function normalize(text: string) {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
@@ -22,7 +40,7 @@ export function MenuSearch({ items, children, onSelect }: {
   const results = useRef<HTMLDivElement>(null);
   const query = normalize(value);
   const words = query.split(/\s+/);
-  const matches = query ? items.filter(item => words.every(word => normalize(item.label).includes(word))) : [];
+  const matches = query ? items.filter(item => words.every(word => normalize(item.label + " " + (alternatives[item.href] ?? "")).includes(word))) : [];
   function reset() {
     setValue("");
     field.current?.focus();

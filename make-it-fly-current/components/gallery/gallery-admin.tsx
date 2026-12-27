@@ -58,7 +58,7 @@ export function GalleryAdmin() {
   }
 
   return (
-    <main className={styles.page}>
+    <main id="experiencia" tabIndex={-1} className={styles.page}>
       <header className={styles.header}>
         <nav className={styles.navigation} aria-label="Navegação da galeria">
           <Link data-ap-button="secondary" href="/admin">Voltar ao painel</Link>

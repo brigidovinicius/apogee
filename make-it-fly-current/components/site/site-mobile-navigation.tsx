@@ -19,20 +19,32 @@ export function SiteMobileNavigation({ children, more = false }: { children: Rea
       element.open = false;
       element.querySelector("summary")?.focus();
     };
+    const positionMenu = () => {
+      const panel = element.querySelector("nav");
+      if (!panel || !element.open || more) return;
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      const remaining = height - panel.getBoundingClientRect().top - 12;
+      panel.style.setProperty("--menu-space", `${Math.max(80, Math.floor(remaining))}px`);
+    };
+    element.addEventListener("toggle", positionMenu);
+    window.visualViewport?.addEventListener("resize", positionMenu);
     const dismissHidden = () => {
       if (!element.getClientRects().length) element.open = false;
+      else positionMenu();
     };
     document.addEventListener("pointerdown", dismissOutside);
     document.addEventListener("focusin", dismissOutside);
     document.addEventListener("keydown", dismissWithEscape);
     window.addEventListener("resize", dismissHidden);
     return () => {
+      element.removeEventListener("toggle", positionMenu);
+      window.visualViewport?.removeEventListener("resize", positionMenu);
       document.removeEventListener("pointerdown", dismissOutside);
       document.removeEventListener("focusin", dismissOutside);
       document.removeEventListener("keydown", dismissWithEscape);
       window.removeEventListener("resize", dismissHidden);
     };
-  }, []);
+  }, [more]);
 
   return <details ref={details} suppressHydrationWarning className={more ? styles.moreNavigation : styles.mobileNavigation}>
     <summary data-ap-button="secondary" aria-controls={navigationId}>{more ? "Explorar" : "Menu"}</summary>

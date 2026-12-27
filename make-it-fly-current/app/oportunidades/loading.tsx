@@ -3,7 +3,7 @@ import styles from "@/components/opportunities/opportunities.module.css";
 
 export default function OpportunitiesLoading() {
   return (
-    <main className={styles.loadingPage}>
+    <main id="experiencia" tabIndex={-1} className={styles.loadingPage}>
       <StatePanel
         eyebrow="Radar de oportunidades"
         title="Atualizando o Radar"

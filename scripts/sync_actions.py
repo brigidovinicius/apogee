@@ -113,7 +113,8 @@ def outputs():
         raise ValueError("Faltam regras compartilhadas de ações.")
     yield ROOT / "radar-academico/src/app/apogee-actions.css", HEADER + "\n" + tokens_for(shared).rstrip() + "\n"
 
-    for src, dst in [("scripts/action-contract.mjs", "scripts/action-contract.mjs"),
+    for src, dst in [("scripts/navigation-contract.mjs", "scripts/navigation-contract.mjs"),
+                     ("scripts/action-contract.mjs", "scripts/action-contract.mjs"),
                      ("components/ui/action-light.tsx", "src/app/action-light.tsx")]:
         yield ROOT / "radar-academico" / dst, HEADER + "\n" + (WEB / src).read_text()
 

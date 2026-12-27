@@ -39,7 +39,9 @@ test("a navegação responsiva do membro só expõe os destinos já implementado
 
   assert.match(bar, /href: "\/membros"/);
   assert.match(bar, /href: "\/membros\/oportunidades"/);
-  assert.doesNotMatch(bar, /Minha conta|Meu perfil/);
+  assert.match(bar, /id="member-account-nav">Minha conta/);
+  assert.match(bar, /href: "\/membros\/assinatura"/);
+  assert.doesNotMatch(bar, /Meu perfil/);
   assert.match(account, /Meu perfil/);
   assert.doesNotMatch(bar, /\/membros\/(?:salvos|alertas|onboarding)/);
   assert.match(styles, /\.navigation\[data-open="true"\]/);

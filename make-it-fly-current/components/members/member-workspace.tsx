@@ -13,12 +13,12 @@ async function ProfileInvitation({ member }: Pick<MemberBarProps, "member">) {
     : null;
 }
 
-export function MemberWorkspace({ member, current, children, showProfilePrompt = true }: Omit<MemberBarProps, "member"> & {
+export function MemberWorkspace({ member, current, accountPage, children, showProfilePrompt = true }: Omit<MemberBarProps, "member"> & {
   member: MemberBarProps["member"] | null; children: ReactNode; showProfilePrompt?: boolean;
 }) {
   if (!member) return children;
   return <div className={styles.workspace}>
-    <MemberBar member={member} current={current} />
+    <MemberBar member={member} current={current} accountPage={accountPage} />
     <div className={styles.content} id="conteudo-membro" data-ap-member-area="" data-ap-art={current ?? "home"} tabIndex={-1}>
       {children}
       {current === "home" && showProfilePrompt && !member.radarProfileRequired && <Suspense fallback={null}>

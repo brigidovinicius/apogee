@@ -1,0 +1,11 @@
+{
+  "/": {"area": "atalho", "to": "https://apogee.community/oportunidades"},
+  "/admin/descoberta": {"area": "painel", "back": "/admin/fontes"},
+  "/admin/fontes": {"area": "painel", "back": "/"},
+  "/admin/fontes/[id]": {"area": "painel", "back": "/admin/fontes"},
+  "/admin/fontes/nova": {"area": "painel", "back": "/admin/fontes"},
+  "/admin/ingestoes": {"area": "painel", "back": "/admin/fontes"},
+  "/admin/login": {"area": "login", "back": "/"},
+  "/admin/revisao": {"area": "painel", "back": "/admin/fontes"},
+  "/oportunidades/[id]": {"area": "atalho", "to": "https://apogee.community/membros/oportunidades"}
+}

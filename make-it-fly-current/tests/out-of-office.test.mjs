@@ -55,7 +55,7 @@ test("Out of Office • home links to the private album after closing and preser
   const clock = t.mock.method(Date, "now", () => Date.parse("2026-12-15T15:00:00Z"));
   const render = () => renderToStaticMarkup(HomeEvents());
   assert.match(render(), /href="\/eventos\/out-of-office">Ver programação e ingresso/);
-  assert.match(render(), /href="\/evento-openai">Conhecer o evento/);
+  assert.match(render(), /href="\/evento-openai">Acessar gravação/);
   assert.equal(render().match(/<article/g).length, 2);
   clock.mock.mockImplementation(() => Date.parse("2026-12-18T13:00:00Z"));
   assert.doesNotMatch(render(), /e ingresso|Evento encerrado/);
@@ -67,7 +67,7 @@ test("Out of Office • home links to the private album after closing and preser
     assert.match(html, /Evento encerrado.*<h2>Out of Office<\/h2>/);
     assert.match(html, photoLink);
     assert.doesNotMatch(html, /Ver programação/);
-    assert.match(html, /href="\/evento-openai">Conhecer o evento/);
+    assert.match(html, /href="\/evento-openai">Acessar gravação/);
     assert.doesNotMatch(html, /ingresso/i);
   }
 });

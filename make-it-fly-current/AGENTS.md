@@ -18,3 +18,7 @@ Para novas páginas e componentes do site e da plataforma, siga [o sistema visua
 
 ### Ações
 Prefira os componentes tipados de `components/ui/actions.tsx` e as frases recorrentes de `lib/action-labels.ts`. Classifique também controles nativos, links que são ações e expansores. CSS local cuida do layout. Não importe modelos históricos nem substitua o preenchimento, texto, foco ou medidas de um botão. Antes de concluir, rode `npm run check:actions` e confira a prévia local descrita em `docs/sistema-visual.md`.
+
+### Navegação
+
+Siga [Navegação global e novas páginas](docs/sistema-visual.md#navegação-global-e-novas-páginas). Registre o modelo de rota, área e saída em `contracts/navigation.json`. Mantenha o salto de teclado, a navegação compartilhada, os destinos antigos e a autorização no servidor. Valide filtros e retorno ao item. Rode `npm run check:navigation` antes da revisão.

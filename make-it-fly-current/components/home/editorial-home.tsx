@@ -10,6 +10,7 @@ import { McpConnectionStrip } from "@/components/site/mcp-connect-link";
 import { RedBullSupport } from "@/components/site/red-bull-support";
 import { OUT_OF_OFFICE_PHOTOS } from "@/lib/eventos/catalogo";
 import { PATH as eventPath, START, eventTiming } from "@/lib/eventos/out-of-office/event";
+import { actionLabels } from "@/lib/action-labels";
 import { COMMUNITY_PLANS_PATH } from "@/content/community-offer";
 import { products } from "@/lib/store/products";
 import { getCurrentMember } from "@/lib/members/dal";
@@ -70,10 +71,10 @@ export function HomeEvents() {
     },
     {
       href: "/evento-openai",
-      label: "Evento gratuito",
+      label: "Gravação gratuita",
       title: "Codex Community",
       description: "Um encontro para colocar a inteligência artificial em prática.",
-      action: "Conhecer o evento",
+      action: "Acessar gravação",
     },
   ];
   return (
@@ -99,8 +100,8 @@ export function HomeEvents() {
 export async function EditorialHome() {
   const hasSessionCookie = Boolean(getSessionCookie(await headers()));
   const member = hasSessionCookie ? await getCurrentMember() : null;
-  const entryHref = member ? "/membros" : COMMUNITY_PLANS_PATH;
-  const entryLabel = member ? "Minha comunidade" : "Criar conta";
+  const entryHref = member ? "/membros" : "/membros/cadastro";
+  const entryLabel = member ? "Minha comunidade" : actionLabels.register;
   return <div className={styles.page} data-creation-home="">
     <SiteHeader current="home" prefetch={false} adaptive tone="light" />
     <main id="experiencia" tabIndex={-1}>
@@ -116,6 +117,7 @@ export async function EditorialHome() {
             >
               {entryLabel}<ArrowUpRight aria-hidden="true" size={16} />
             </Link>
+            {!member && <Link data-ap-button="secondary" href={COMMUNITY_PLANS_PATH} prefetch={false}>Comparar planos</Link>}
           </div>
         </div>
         <CreationScene />

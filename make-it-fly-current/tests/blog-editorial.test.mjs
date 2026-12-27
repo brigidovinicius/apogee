@@ -58,7 +58,7 @@ test('member blog keeps filters, pagination and article links within the member 
   } });
   const tree = await load('components/blog/blog-index.tsx').BlogIndex({ searchParams: Promise.resolve({ tema: 'ciencias', pagina: '2' }), member: true });
   const html = renderToStaticMarkup(tree);
-  assert.match(html, /href="\/membros\/blog\/teste"/);
+  assert.match(html, /href="\/membros\/blog\/teste\?tema=ciencias&amp;pagina=2&amp;origem=lista"/);
   assert.match(html, /href="\/membros\/blog\?tema=ciencias&amp;pagina=3"/);
   assert.doesNotMatch(html, /<main|href="\/blog/);
 });

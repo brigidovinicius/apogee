@@ -15,9 +15,14 @@ import { EVENTS_PATH } from "@/lib/eventos/catalogo";
 import styles from "./member-navigation.module.css";
 
 export type MemberSection = "home" | "forum" | "perfil" | "radar" | "calendario" | "colecoes" | "protecao" | "ferramentas" | "beneficios" | "trilha" | EducationTrack | "assinatura" | "suporte" | "blog" | "integracoes" | "eventos" | "notificacoes";
-export type MemberBarProps = { member: CurrentMember; current?: MemberSection };
+export type MemberBarProps = {
+  member: CurrentMember;
+  current?: MemberSection;
+  accountPage?: "cadastro" | "interesses" | "preferencias" | "avisos" | "atividade";
+};
 
-export async function MemberBar({ member, current }: MemberBarProps) {
+export async function MemberBar({ member, current, accountPage }: MemberBarProps) {
+  const selected = accountPage ?? current;
   const calendar = personalCalendarEnabled(), collections = collectionsEnabled();
   const [resources, radar] = await Promise.all([
     memberResourceAvailability(member.id, member.role),
@@ -40,19 +45,36 @@ export async function MemberBar({ member, current }: MemberBarProps) {
     { key: "forum", href: "/membros/forum", label: "Fórum" },
     ...(mcpEnabled() ? [{ key: "integracoes", href: "/membros/integracoes/mcp", label: "Integrações de IA" }] : []),
   ];
+  const account = [
+    { key: "cadastro", href: "/membros/perfil/editar", label: "Editar cadastro" },
+    { key: "interesses", href: "/membros/perfil/radar", label: "Perfil e interesses" },
+    { key: "preferencias", href: "/membros/oportunidades/preferencias", label: "Preferências do Radar" },
+    { key: "avisos", href: "/membros/notificacoes/preferencias", label: "Preferências de notificações" },
+    { key: "atividade", href: "/membros/minha-atividade", label: "Minha atividade" },
+    { key: "assinatura", href: "/membros/assinatura", label: "Minha assinatura" },
+    { key: "suporte", href: "/membros/suporte", label: "Ajuda e suporte" },
+  ];
   return <MemberNavigation>
     {member.role === "admin" ? <AdminModeSwitcher mode="user" compact /> : null}
-    <MenuSearch items={[...links, ...more].map(({ key, href, label }) => ({ href, label, current: key === current }))}>
+    <MenuSearch items={[...links, ...more, ...account].map(({ key, href, label }) => ({ href, label, current: key === selected }))}>
       <nav aria-label="Navegação da área de membros" className={styles.links}>
-        {links.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false} aria-current={current === key ? "page" : undefined}>
+        <p className={styles.resourceLabel}>Início e descoberta</p>
+        {links.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false} aria-current={selected === key ? "page" : undefined}>
           {key === "notificacoes" ? <Bell size={20} className={styles.bell} aria-hidden="true" /> : <AreaIcon area={key} />}
           <span>{label}</span>
         </Link>)}
       </nav>
       <nav aria-labelledby="member-resource-nav" className={styles.resources}>
-        <p className={styles.resourceLabel} id="member-resource-nav">Recursos</p>
+        <p className={styles.resourceLabel} id="member-resource-nav">Aprender e participar</p>
         <div className={styles.links}>
-          {more.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false} aria-current={current === key ? "page" : undefined}><AreaIcon area={key} />{label}</Link>)}
+          {more.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false} aria-current={selected === key ? "page" : undefined}><AreaIcon area={key} />{label}</Link>)}
+        </div>
+      </nav>
+      <nav aria-labelledby="member-account-nav" className={styles.resources}>
+        <p className={styles.resourceLabel} id="member-account-nav">Minha conta</p>
+        <div className={styles.links}>
+          {account.map(({ key, href, label }) => <Link key={key} href={href} prefetch={false}
+            aria-current={selected === key ? "page" : undefined}>{label}</Link>)}
         </div>
       </nav>
     </MenuSearch>

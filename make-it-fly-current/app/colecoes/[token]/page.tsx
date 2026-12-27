@@ -10,7 +10,7 @@ export default async function SharedCollectionPage({params,searchParams}:{params
  const {token}=await params;const collection=await sharedCollection(token);if(!collection)notFound();
  const items=await collectionPublicItems(collection.id).catch(()=>null);
  const query=await searchParams;const q=new URLSearchParams(Object.entries(query).flatMap(([k,v])=>typeof v==='string'?[[k,v]]:[]));
- return <main className={styles.page}><Link data-ap-button="secondary" href="/calendarios">Apogee · Calendários</Link><div className={styles.cover+' '+styles[collection.cover]}/><span className={styles.badge}>Coleção compartilhada por link</span><h1>{collection.name}</h1><p>{collection.description}</p>
+ return <main id="experiencia" tabIndex={-1} className={styles.page}><Link data-ap-button="secondary" href="/calendarios">Apogee · Calendários</Link><div className={styles.cover+' '+styles[collection.cover]}/><span className={styles.badge}>Coleção compartilhada por link</span><h1>{collection.name}</h1><p>{collection.description}</p>
  {collectionFollowingEnabled()&&<p><Link data-ap-button="primary" href={'/membros/colecoes/seguir/'+token}>Acompanhar coleção</Link></p>}
  {items?<CalendarView items={items} filters={readCalendarFilters(q)} path={'/colecoes/'+token} query={q.toString()}/>:<p role="alert">Catálogo temporariamente indisponível. Tente novamente em instantes.</p>}
  </main>;

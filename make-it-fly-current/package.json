@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
-    "prebuild": "node scripts/action-contract.mjs web",
+    "prebuild": "node scripts/action-contract.mjs web && node scripts/navigation-contract.mjs web",
+    "check:navigation": "node scripts/navigation-contract.mjs web",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",

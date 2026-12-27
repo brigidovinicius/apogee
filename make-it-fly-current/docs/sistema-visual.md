@@ -128,3 +128,19 @@ O [arquivo de design no Figma](https://www.figma.com/design/SKTQ8K0Lr0OMGn0YeXcN
 O contêiner de interface das páginas públicas e de membros carrega `apogee.css` e `interface.css` antes da primeira pintura. Os componentes públicos e de membros declaram seus papéis no próprio HTML. A folha `interface.css` integra esses papéis às superfícies editoriais existentes. Páginas novas usam os atributos diretamente. A barra de comparação funciona apenas na prévia de oferta em loopback. O site continua responsável pelas permissões, filtros, destinos e estados.
 
 Ao alterar o padrão, revise um controle em claro, escuro, teclado e movimento reduzido, além da tela em largura de celular. Compare textos, links e ordem de leitura com a versão de usabilidade em andamento.
+
+## Navegação global e novas páginas
+
+Uma URL pública, privada, condicional ou de desenvolvimento precisa de uma entrada em `contracts/navigation.json` do serviço. A verificação `npm run check:navigation` roda também no `prebuild`. Registre a área e uma rota estática de saída (`back`), ou o destino exato (`to`) de um atalho. O registro descreve o destino de referência para revisão. Cada fluxo deve renderizar a saída no contexto certo e continuar validando autorização no servidor.
+
+- O layout raiz conserva o salto para o conteúdo e o sistema global de ações. Use `SiteHeader` ou `EditorialPageShell` no site, `MemberWorkspace` para contas conectadas, `AdminShell` na administração e `AdminNav` no painel de fontes. O conteúdo recebe foco programático sem entrar na ordem de Tab. Exceções imersivas devem oferecer uma saída clara. Preserve URLs, slugs, atalhos antigos e URLs canônicas.
+- O texto descreve o destino imediato. Criar conta abre o cadastro, Comparar planos abre a seção de preços e comprar usa o papel de checkout. Só ofereça inscrição em edição vigente. Na edição encerrada, indique data, gravação e álbum disponíveis.
+- Pesquisa de menu só filtra destinos já autorizados. Coloque sinônimos em `components/site/menu-search.tsx`. Um item atual por região. Escape devolve foco ao acionador. Verifique teclado e toque em 320, 390, 768 e 1280 px, texto a 200% e as duas preferências de tema.
+- A lista valida somente o estado de que precisa. No Blog, use `blogSelection` e `blogReturn`. Em catálogos, filtre antes de `resultWindow`, mantenha a contagem total, os destaques e o primeiro cartão novo. Ao voltar, recupere página, filtros, lote e foco. Sem item, explique a ausência e ofereça saída. Links compartilhados funcionam sem origem. Em ações protegidas use `safeNextPath` e texto genérico na entrada e na recuperação.
+- A lista do mapa público deve excluir contas, ações privadas, prévias, administração e identificadores pessoais. Para cada rota nova revise sitemap, indexação e consentimento. Preserve a separação de cadastro e planos nas métricas agregadas. Consultas de pesquisa, identificadores privados e tokens ficam fora dos eventos.
+
+### Antes de publicar
+
+1. Rode o contrato, testes de navegação e de ações, lint, tipos e build em sequência pela fila. O verificador de destinos literais não avalia links calculados, fragmentos dinâmicos ou permissões em execução.
+2. Cubra ida, Voltar do navegador e volta explícita. Verifique também lista vazia, item ausente, link direto, sessão ausente, perfil pendente, acesso gratuito, anual, compra avulsa, editor e administrador. Use dados fictícios. Abra o painel técnico somente na cópia local autorizada.
+3. Compare cadastros concluídos e assinaturas iniciadas por visita com a linha de base agregada por dispositivo. Faça ensaios de reencontro de item, tempo de busca e busca sem resultado com dados sintéticos. A medição de resultado real exige período comparável e publicação autorizada.

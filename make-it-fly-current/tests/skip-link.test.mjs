@@ -12,6 +12,7 @@ function setupSkipLink(href, target) {
     URL,
     window: { location: { href }, history: { pushState: (...args) => navigation.push(args) } },
     document: {
+      querySelector: () => null,
       getElementById: id => id === link.props.id ? {
         addEventListener(type, callback) {
           assert.equal(type, "click");
