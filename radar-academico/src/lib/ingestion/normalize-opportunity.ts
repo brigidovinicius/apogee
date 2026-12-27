@@ -1,3 +1,4 @@
+import { normalizePrpi28, PRPI_28 } from "./normalize-ufpr-prpi";
 import { confirmedTerminalStatus, detectOpportunityStatus } from "./publication";
 import crypto from "node:crypto";
 import { classifyAudience } from "./classify-audience";
@@ -46,6 +47,7 @@ export function normalizeOpportunity(input: {
   url: string;
   source: OfficialSource;
 }): OpportunityCandidate | null {
+  if (input.source.id === "ufpr-prpi-editais" && input.url === PRPI_28) return normalizePrpi28(input);
   if (input.source.id === "nasa-space-apps-2026") return normalizeSpaceApps(input);
   if (input.source.id === "minc-intercambio-audiovisual-2026") return normalizeMinCIntercambio(input);
   if (input.source.id === "fapesp-open-fellowships") return normalizeFapesp(input);
