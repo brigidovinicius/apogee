@@ -59,3 +59,17 @@ test("the component preview stays unavailable outside explicit development", asy
     else process.env.APOGEE_LOCAL_PREVIEW = flag;
   }
 });
+
+test("the no-script fallback separates a checkout from a free detail action", () => {
+  const { AutomaticDetailOpening } = opportunityLoader({
+    "@/components/analytics/behavior-client": {},
+  })("components/opportunities/automatic-detail-opening.tsx");
+  const render = checkout => renderToStaticMarkup(h(AutomaticDetailOpening, { action: "/test", checkout }));
+  const pay = render(true);
+  const detail = render(false);
+  assert.match(pay, /<noscript><button[^>]*data-ap-button="checkout"[^>]*>Continuar para pagamento<\/button>/);
+  assert.match(pay, /type="submit"/);
+  for (const html of [pay, detail]) assert.match(html, /data-ap-notice="" role="status"><\/p>/);
+  assert.match(detail, /<noscript><button[^>]*data-ap-button="primary"[^>]*>Ver detalhes<\/button>/);
+  assert.doesNotMatch(detail, /data-ap-button="checkout"/);
+});

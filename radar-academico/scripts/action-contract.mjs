@@ -22,7 +22,7 @@ const controls = {
 };
 const variants = ["primary", "secondary", "checkout", "destructive"];
 const components = new Set(["ActionButton", "IconButton", "ActionLink", "FilterChip", "ActionSummary"]);
-const utility = /(?:^|["'\s:\x60])!?(?:bg-|text-|border(?:-|\b)|rounded|font-|shadow|p[xytrblse]?-|h-|min-h-|gap-|leading-|tracking-|outline-|opacity-)/;
+const utility = /(?:^|["'\s:\x60])!?(?:bg-|text-|border(?:-|\b)|rounded|font-|shadow|p[xytrblse]?-|size-|h-|min-h-|max-h-|gap-|leading-|tracking-|outline-|opacity-)/;
 const visual = /^(?:background|border|color$|box-shadow|(?:-webkit-)?backdrop-filter|filter$|font|letter-spacing|line-height|padding|gap|opacity|outline|text-transform|(?:min-|max-)?(?:height|block-size)$)/;
 
 function values(node) {
@@ -33,13 +33,46 @@ function values(node) {
   return [ts.isStringLiteralLike(node) ? node.text : null];
 }
 
+// Check only explicit purchase intent. Support, billing history and newsletter
+// subscriptions remain ordinary actions, even if their text mentions a purchase.
+const paymentLabel = /^(?:comprar\b|adquirir (?:treinamento|curso|acesso)\b|assinar(?:$|\s+(?:agora|plano|o plano|por|a comunidade)\b)|(?:ir|continuar|prosseguir) para (?:o )?pagamento\b|finalizar (?:a )?compra\b|pagar(?:$| agora\b| R\$))/i;
+function paymentText(node) {
+  if (!node) return false;
+  if (ts.isJsxText(node) || ts.isStringLiteralLike(node)) return paymentLabel.test(node.text.trim());
+  if (ts.isJsxExpression(node) || ts.isParenthesizedExpression(node)) return paymentText(node.expression);
+  if (ts.isJsxElement(node)) return node.children.some(paymentText);
+  if (ts.isConditionalExpression(node)) return paymentText(node.whenTrue) || paymentText(node.whenFalse);
+  if (ts.isPropertyAccessExpression(node)) return node.expression.getText() === "actionLabels" && ["pay", "subscribe"].includes(node.name.text);
+  return false;
+}
+
+function hasName(node) {
+  if (!node) return false;
+  if (ts.isJsxExpression(node) || ts.isParenthesizedExpression(node)) return hasName(node.expression);
+  if (ts.isConditionalExpression(node)) return hasName(node.whenTrue) && hasName(node.whenFalse);
+  if (ts.isStringLiteralLike(node)) return Boolean(node.text.trim());
+  return !["undefined", "null", "false", "true"].includes(node.getText());
+}
+
 export function inspectMarkup(file, source, classes = new Map()) {
   if (archived.has(file)) return [];
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const errors = [];
   const modules = new Map();
+  const aliases = new Map();
   for (const stmt of tree.statements) {
-    if (ts.isImportDeclaration(stmt) && stmt.importClause?.name && stmt.moduleSpecifier.text.endsWith(".css")) {
+    if (!ts.isImportDeclaration(stmt)) continue;
+    const imports = stmt.importClause?.namedBindings;
+    if (imports && /(?:^|\/)ui\/actions(?:\.tsx)?$/.test(stmt.moduleSpecifier.text)) {
+      if (ts.isNamespaceImport(imports)) {
+        for (const name of components) aliases.set(imports.name.text + "." + name, name);
+      } else {
+        for (const item of imports.elements) {
+          if (item.propertyName && components.has(item.propertyName.text)) aliases.set(item.name.text, item.propertyName.text);
+        }
+      }
+    }
+    if (stmt.importClause?.name && stmt.moduleSpecifier.text.endsWith(".css")) {
       const path = stmt.moduleSpecifier.text;
       modules.set(stmt.importClause.name.text, path.startsWith("@/") ? path.slice(2) : join(dirname(file), path));
     }
@@ -58,7 +91,8 @@ export function inspectMarkup(file, source, classes = new Map()) {
       return;
     }
     if (!ts.isJsxOpeningElement(node) && !ts.isJsxSelfClosingElement(node)) return;
-    const tag = node.tagName.getText(tree);
+    const localTag = node.tagName.getText(tree);
+    const tag = aliases.get(localTag) ?? localTag;
     const attrs = new Map(node.attributes.properties.filter(ts.isJsxAttribute).map(a => [a.name.getText(tree), a.initializer]));
     const has = key => attrs.has(key);
     const raw = key => attrs.get(key)?.getText(tree) ?? "";
@@ -81,6 +115,14 @@ export function inspectMarkup(file, source, classes = new Map()) {
     const link = ["a", "Link", "ActionLink"].includes(tag);
     const action = roles.length || wrapper || tag === "button" || tag === "summary";
     if (wrapper && has("size") && !allowed("size", ["standard", "large"])) warn("Tamanho fora do padrão.");
+    const children = ts.isJsxElement(node.parent) ? node.parent.children.filter(c => !ts.isJsxText(c) || c.text.trim()) : [];
+    if (action || link) {
+      const checkout = values(attrs.get("href")).some(url => /^https:\/\/(?:buy|checkout)\.stripe\.com\//i.test(url ?? ""));
+      if ((checkout || paymentText(attrs.get("aria-label")) || paymentText(attrs.get("children")) || children.some(paymentText))
+          && !allowed(wrapper ? "variant" : "data-ap-button", ["checkout"])) {
+        warn("Compras e assinaturas exigem a variante checkout.");
+      }
+    }
     if (!action) {
       if (link && (/(?:^|\.|\s|["'])(?:\w*Button|\w*Cta|button|primary|secondary|cta|btn)\b/.test(raw("className")) ||
           /\bbg-/.test(raw("className")) || /background|borderRadius/.test(raw("style")))) warn("Link de ação sem variante.");
@@ -101,10 +143,9 @@ export function inspectMarkup(file, source, classes = new Map()) {
       const options = variants.filter(v => !(link && v === "destructive") && !(tag === "IconButton" && v === "checkout"));
       if (!allowed(key, options) && !(file === "components/members/auth-forms.tsx" && link && raw(key) === '{survey ? undefined : "secondary"}')) warn("Variante inválida.");
     }
-    const children = ts.isJsxElement(node.parent) ? node.parent.children.filter(c => !ts.isJsxText(c) || c.text.trim()) : [];
     const icons = children.length && children.every(c => ts.isJsxSelfClosingElement(c) || ts.isJsxElement(c) && c.openingElement.tagName.getText() === "svg");
-    if ((has("data-ap-icon-only") || tag === "IconButton" || icons || !children.length && !has("children")) &&
-        !raw("aria-label").replace(/["'\s]/g, "") && !raw("aria-labelledby")) warn("Ação sem nome acessível.");
+    if ((has("data-ap-icon-only") || tag === "IconButton" || icons || !children.some(hasName) && !hasName(attrs.get("children"))) &&
+        !hasName(attrs.get("aria-label")) && !hasName(attrs.get("aria-labelledby"))) warn("Ação sem nome acessível.");
     const remember = (sheet, name) => {
       if (!classes.has(sheet)) classes.set(sheet, new Set());
       classes.get(sheet).add(name);
