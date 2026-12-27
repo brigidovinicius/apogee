@@ -13,7 +13,7 @@ export function normalizePrpi28(input: {source:OfficialSource; text:string; url:
   const region=normalizeBrazilianLocation(input.source.location??{});
   if (region.status==="invalid") return null;
   const text=input.text.normalize("NFC").replace(/\s+/g," ").trim();
-  const call=/Edital nº 28\/2026 [–—-] UPAI\/NIT\/PRPI.{0,90}dois bolsistas Técnico II \(nível superior\).{0,90}empreendedorismo e inovação/i.exec(text);
+  const call=/Edital nº 28\/2026 [–—-] UPAI\/NIT\/PRPI.{0,90}dois bolsistas Técnico II \(nível superior\).{0,90}empreendedorismo e (?:à )?inovação/i.exec(text);
   const pay=/bolsa mensal de R\$\s*2\.500,00, com vigência de 14 meses.{0,120}carga horária será de 40 horas semanais/i.exec(text);
   const eligible=/profissionais com formação superior em qualquer área do conhecimento, que possuam vínculo atual com uma instituição pública de ensino superior, não tenham vínculo empregatício celetista e atendam aos demais requisitos previstos no edital/i.exec(text);
   const period=/inscrições deverão ser realizadas entre os dias 21 de dezembro de 2026 e 31 de janeiro de 2027, exclusivamente por meio de formulário eletrônico/i.exec(text);
