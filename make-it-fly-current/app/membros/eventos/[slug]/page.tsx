@@ -60,9 +60,9 @@ export default async function EventMediaPage({ params }: EventProps) {
         </div>
         {!album?.video && <p>Download de vídeo indisponível.</p>}
       </section>}
-      <a data-ap-button="secondary" className={styles.support} href={`mailto:contato@apogee.community?subject=Excluir%20foto%20do%20${workshop ? "Workshop%20Codex" : encodeURIComponent(event.title)}`}>
+      {workshop && <a data-ap-button="secondary" className={styles.support} href="mailto:contato@apogee.community?subject=Excluir%20foto%20do%20Workshop%20Codex">
         Solicitar exclusão de fotos ou dados do álbum
-      </a>
+      </a>}
     </div>
   </MemberWorkspace>;
 }

@@ -6,10 +6,10 @@ import { videoRange } from "@/lib/deliverables/private-media";
 import { albumError, PRIVATE } from "./fotos";
 
 const videos = [
-  { slug: "legendado", title: "Com legenda", duration: "1:08", bytes: 375830844 },
-  { slug: "sem-legenda", title: "Sem legenda", duration: "1:08", bytes: 379973503 },
-  { slug: "compilado", title: "Compilado", duration: "1:26", bytes: 586587847 },
-  { slug: "sunset-party", title: "Sunset Party", duration: "0:37", bytes: 207572113 },
+  { slug: "legendado", title: "Out of Office V1 Com Legenda", duration: "1:08", bytes: 375830844 },
+  { slug: "sem-legenda", title: "Out of Office V2 Sem legenda", duration: "1:08", bytes: 379973503 },
+  { slug: "compilado", title: "Out of Office Compilado", duration: "1:26", bytes: 586587847 },
+  { slug: "sunset-party", title: "Out of Office Sunset Party", duration: "0:37", bytes: 207572113 },
 ];
 
 type Video = typeof videos[number];
@@ -34,7 +34,7 @@ export async function officeVideoResponse(request: Request, slug: string, downlo
   const { bytes } = video;
   const headers = new Headers({
     ...PRIVATE, "Content-Type": "video/mp4", "X-Content-Type-Options": "nosniff",
-    "Accept-Ranges": "bytes", "Content-Disposition": `${download ? "attachment" : "inline"}; filename="out-of-office-${video.slug}.mp4"`,
+    "Accept-Ranges": "bytes", "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${video.title}.mp4"`,
   });
   const range = request.headers.get("range");
   const bounds = range === null ? { start: 0, end: bytes - 1 } : videoRange(range, bytes);

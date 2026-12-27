@@ -230,12 +230,21 @@ test("Out of Office • the optional search keeps all photos visible and Worksho
   assert.match(html, /Todas as fotos/);
   assert.match(html, /thumb\?evento=out-of-office/);
   assert.doesNotMatch(html, /Gerenciar marcações autorizadas|Vídeos do evento|<video/);
-  assert.match(await render(WORKSHOP.slug), /Gerenciar marcações autorizadas/);
+  assert.doesNotMatch(html, /Solicitar exclusão de fotos ou dados do álbum|mailto:contato@apogee.community\?subject=Excluir/);
+  const workshop = await render(WORKSHOP.slug);
+  assert.match(workshop, /Gerenciar marcações autorizadas/);
+  assert.match(workshop, /Solicitar exclusão de fotos ou dados do álbum/);
 });
 
 test("Out of Office videos require an active session and album on each play, seek and download", async t => {
   albumEnv(t, { APOGEE_WORKSHOP_MEDIA_AUDIENCE: "allowlist", APOGEE_WORKSHOP_MEDIA_MEMBER_IDS: "member" });
   const files = new Map([["legendado",375830844], ["sem-legenda",379973503], ["compilado",586587847], ["sunset-party",207572113]]);
+  const titles = new Map([
+    ["legendado", "Out of Office V1 Com Legenda"],
+    ["sem-legenda", "Out of Office V2 Sem legenda"],
+    ["compilado", "Out of Office Compilado"],
+    ["sunset-party", "Out of Office Sunset Party"],
+  ]);
   const { Readable } = await import("node:stream");
   let expired = false;
   const reads = [];
@@ -284,7 +293,7 @@ test("Out of Office videos require an active session and album on each play, see
   for (const [slug, size] of files) {
     const r = await get(query + slug + "&baixar=1", "member", null, "HEAD");
     assert.equal(r.headers.get("content-length"), String(size));
-    assert.equal(r.headers.get("content-disposition"), `attachment; filename="out-of-office-${slug}.mp4"`);
+    assert.equal(r.headers.get("content-disposition"), `attachment; filename="${titles.get(slug)}.mp4"`);
     assert.equal(r.headers.get("cache-control"), "private, no-store");
     assert.equal(r.body, null);
   }
@@ -299,7 +308,12 @@ test("Out of Office videos require an active session and album on each play, see
   const html = renderToStaticMarkup(await page({ params: Promise.resolve({ slug: "out-of-office" }) }));
   assert.match(html, /Vídeos do evento \(4\)/);
   assert.doesNotMatch(html, /drive.google.com|<video|\/run\/apogee/);
-  for (const slug of files.keys()) assert.ok(html.includes("video=" + slug + "&amp;baixar=1"));
+  assert.deepEqual([...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map(match => match[1]), [...titles.values()]);
+  for (const [slug, title] of titles) {
+    assert.ok(html.includes("video=" + slug + "&amp;baixar=1"));
+    assert.ok(html.includes('aria-label="Baixar · ' + title + '"'));
+    assert.ok(html.includes('aria-label="Assistir · ' + title + '"'));
+  }
   files.clear();
   assert.equal((await get(query + "legendado")).status, 404);
 });
