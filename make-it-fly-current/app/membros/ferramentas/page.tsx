@@ -111,7 +111,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
                 const entry = repositoryEditorial(t.url);
                 const featured = showcase && entry?.featured;
                 return <li id={`ferramenta-${t.id}`} tabIndex={-1} data-ap-card="" className={styles.repository} data-featured={featured || undefined} key={t.id}>
-                  <RepositoryPreview project={t} media={entry?.media} />
+                  <RepositoryPreview project={t} reading={reading} media={entry?.media} />
                   <div className={styles.repositoryCopy}>
                     <h3 data-ap-heading="">{entry?.title ?? t.name}</h3>
                     <p className={styles.description}>{t.description}</p>

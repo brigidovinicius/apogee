@@ -4,7 +4,7 @@ import type { RepositoryMedia } from "@/lib/toolbox/repository-editorial";
 import type { MemberTool } from "@/lib/toolbox/types";
 import styles from "./repository-preview.module.css";
 
-type Project = Pick<MemberTool, "categorySlug" | "description" | "name">;
+type Project = Pick<MemberTool, "categorySlug" | "description" | "name" | "url">;
 type Sample =
   | { kind: "frame"; title: string; text: string; format: "Legenda" | "Título" }
   | { kind: "flow"; title: string; steps: [string, string, string] }
@@ -108,7 +108,7 @@ function SampleContent({ sample }: { sample: Sample }) {
   }
 }
 
-export function RepositoryPreview({ project, media }: { project: Project; media?: RepositoryMedia }) {
+export function RepositoryPreview({ project, media, reading }: { project: Project; media?: RepositoryMedia; reading: boolean }) {
   if (media) {
     const path = `/toolbox/previews/${media.file}`;
     return <figure className={styles.preview} data-repository-preview="official">
@@ -129,6 +129,22 @@ export function RepositoryPreview({ project, media }: { project: Project; media?
             Ver demo <ArrowUpRight size={13} aria-hidden="true" />
           </a>}
         </div>
+      </figcaption>
+    </figure>;
+  }
+
+  if (reading) {
+    const [, owner, repository] = new URL(project.url).pathname.split("/");
+    return <figure className={styles.preview} data-repository-preview="reading">
+      <div className={styles.canvas}>
+        <div className={styles.reading}>
+          <span><FileText size={16} aria-hidden="true" /> GitHub</span>
+          <p>{owner} / <strong>{repository}</strong></p>
+        </div>
+      </div>
+      <figcaption className={styles.caption}>
+        <span>Guia de leitura</span>
+        <small>Sem instalação</small>
       </figcaption>
     </figure>;
   }
