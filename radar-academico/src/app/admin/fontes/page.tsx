@@ -37,7 +37,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
   return (
     <main className="min-h-screen bg-slate-50">
       <AdminNav />
-      <section className="mx-auto max-w-7xl px-6 py-10">
+      <section className="radar-rail py-8">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div><p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Administração</p><h1 id="experiencia" tabIndex={-1} className="mt-2 text-3xl font-bold text-slate-950">Fontes oficiais</h1><p className="mt-2 max-w-2xl text-slate-600">Cada fonte passa por evidência oficial, confirmação da UF e ativação manual antes de qualquer coleta.</p></div>
           <Link data-ap-button="primary" href="/admin/fontes/nova">Nova fonte</Link>

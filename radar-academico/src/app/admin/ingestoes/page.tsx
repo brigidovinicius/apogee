@@ -49,7 +49,7 @@ export default async function IngestionsPage({
   return (
     <main className="min-h-screen bg-slate-50">
       <AdminNav />
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <section className="radar-rail py-8">
         <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Rastreabilidade</p>
         <h1 id="experiencia" tabIndex={-1} className="mt-2 text-3xl font-bold">Execuções de ingestão</h1>
         <p className="mt-3 max-w-3xl text-slate-600">
