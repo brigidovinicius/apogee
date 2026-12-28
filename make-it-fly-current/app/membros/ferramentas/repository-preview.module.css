@@ -23,6 +23,10 @@
   color: #eef7ff;
   font: 500 .76rem/1.4 var(--ap-font);
 }
+.reading { min-width: 0; overflow-wrap: anywhere; }
+.reading > span { display: flex; align-items: center; gap: .38rem; }
+.reading p { margin: .45rem 0 0; font-size: .9rem; }
+.reading strong { display: block; font-size: 1.12rem; line-height: 1.3; }
 .caption {
   display: flex;
   align-items: center;
