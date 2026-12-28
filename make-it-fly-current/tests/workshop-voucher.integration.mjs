@@ -93,7 +93,8 @@ test("the workshop links to the voucher page when it is configured", t => {
   process.env.WORKSHOP_VOUCHER_KEY = "8c".repeat(32);
   const html = renderToStaticMarkup(createElement(EventRecordingPage));
   assert.ok(html.includes(`href="${VOUCHER_PATH}">Acessar meu voucher na Apogee`));
-  assert.ok(html.includes("https://luma.com/embed/event/"));
+  assert.doesNotMatch(html, /luma\.com|lista de espera/i);
+  assert.match(html, /Evento encerrado/);
 });
 
 test("one batch and one link per person, including concurrent claims and retryable notices", async t => {

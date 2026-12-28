@@ -17,7 +17,7 @@ export default async function NotificationPreferencesPage() {
   const settings = await notificationSettings(member.id).catch(() => null);
   const showJourney = journeySettingsAvailable();
   const preference = showJourney ? await journeyPreference(member.id).catch(() => null) : null;
-  return <MemberWorkspace member={member} current="notificacoes" showProfilePrompt={false}>
+  return <MemberWorkspace member={member} accountPage="avisos" current="notificacoes" showProfilePrompt={false}>
     <section className={styles.page}>
       <Link data-ap-button="secondary" href={NOTIFICATIONS} prefetch={false}>Voltar às notificações</Link>
       <h1 data-ap-title="">Preferências de notificações</h1>

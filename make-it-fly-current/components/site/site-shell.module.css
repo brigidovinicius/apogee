@@ -150,7 +150,9 @@ body:has(.header) { min-width: 0; }
   right: 0;
   display: grid;
   min-width: min(18rem, calc(100vw - 2rem));
-  max-height: calc(100svh - 7rem);
+  max-height: calc(100svh - 9rem);
+  max-height: var(--menu-space, calc(100dvh - 9rem));
+  scroll-padding-block: .5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.5rem;
@@ -348,6 +350,11 @@ body:has(.header) { min-width: 0; }
 .moreNavigation:not([open]) > nav { display: none; }
 .header[data-tone] .desktopNavigation .moreNavigation nav a { display:flex; align-items:center; min-height:44px; padding:.5rem .8rem; color:#07182d; }
 .mobileExplore { display: grid; border-top: 1px solid currentColor; margin-top: .35rem; padding-top: .25rem; }
+@media (max-height: 640px) {
+  .header[data-tone] .mobileNavigation nav a { min-height: 2.75rem; padding-block: .5rem; }
+  .header[data-tone] .mobileExplore { margin-top: 0; padding-top: 0; }
+  .header[data-tone] .mobileExplore p { margin-block: .2rem; }
+}
 .mobileExplore p { margin: .5rem .75rem .15rem; font-size: .8125rem; font-weight: 650; }
 .header[data-tone] .headerActions .memberLink { display:inline-flex; align-items:center; min-height:44px; }
 @media(max-width:1100px) {

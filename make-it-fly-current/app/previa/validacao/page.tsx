@@ -6,7 +6,7 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Validação local por conta | Apogee",robots:{index:false,follow:false}};
 export default function FunctionalReviewPage() {
   if(process.env.NODE_ENV !== "development" || !localFunctionalReview()) return notFound();
-  return <main style={{colorScheme:"dark",color:"#fffdf7",background:"#0e2747",padding:"1.25rem"}} className={styles.container}><h1 className={styles.title}>Valide o acesso real por conta.</h1>
+  return <main id="experiencia" tabIndex={-1} style={{colorScheme:"dark",color:"#fffdf7",background:"#0e2747",padding:"1.25rem"}} className={styles.container}><h1 className={styles.title}>Valide o acesso real por conta.</h1>
     <p>Estas contas e os 12 eventos são fictícios. A autenticação, a gravação das consultas e as regras de acesso usam o código real e um PostgreSQL exclusivo desta prévia.</p>
     <p>Senha de todas as contas locais: <code>RevisaoLocal2026!</code>. Entre com o e-mail abaixo. Para trocar de conta, use Sair na área de membros.</p>
     <ul><li><strong>revisaopendente@example.test</strong>: conta gratuita com e-mail e conferência pendentes. Conhece a plataforma com prévias bloqueadas, sem ler conteúdo privado.</li>

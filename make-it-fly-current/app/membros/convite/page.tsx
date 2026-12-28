@@ -21,9 +21,15 @@ export default async function InvitationPage({ searchParams }: { searchParams: P
   const next = `/membros/convite?token=${encodeURIComponent(token)}`;
   return <div className={styles.narrow}>
     <header className={styles.authIntro}><p className={styles.eyebrow}>Apogee</p><h1 className={styles.title}>Seu convite de {invite.role === "admin" ? "administrador" : "membro"}</h1>
-      <p className={styles.lead}>Entre com o e-mail destinatário e confirme seu nome para aceitar. Verificar o e-mail confirma o controle dessa caixa</p></header>
+      {invite.status === "pending" && <p className={styles.lead}>Entre com o e-mail que recebeu o convite e confirme seu nome para aceitar.</p>}</header>
     <div className={`${styles.panel} ${styles.authPanel}`}>
-      {invite.status === "revoked" || invite.status === "expired" ? <p>Este convite foi {invite.status === "revoked" ? "revogado" : "expirado"}. Peça um novo convite</p> :
+      {invite.status === "accepted" ? <>
+        <p>Este convite já foi aceito. Acesse a comunidade com a conta que recebeu o convite.</p>
+        <Link data-ap-button="primary" href={member ? "/membros" : "/membros/entrar"}>{member ? "Minha comunidade" : actionLabels.signIn}</Link>
+      </> : invite.status === "revoked" || invite.status === "expired" ? <>
+        <p>Este convite {invite.status === "revoked" ? "foi revogado" : "expirou"}. Solicite um novo convite à administração.</p>
+        <Link data-ap-button="secondary" href="/membros/suporte">Pedir ajuda</Link>
+      </> :
         !member ? <><p>Já tem uma conta? Entre com suas credenciais habituais</p>
           <Link data-ap-button="primary" href={`/membros/entrar?next=${encodeURIComponent(next)}`}>{actionLabels.signIn}</Link>{" "}
           <Link data-ap-button="secondary" href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>{actionLabels.register}</Link></> :

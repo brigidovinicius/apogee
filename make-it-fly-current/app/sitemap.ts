@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await listPublicPostUrls();
   const opportunities = await listRadarOpportunities(true).catch(()=>[]);
   return [
-    ...["/", "/oportunidades", "/galeria", "/loja", "/comunidade", "/evento-openai", "/eventos/out-of-office", "/blog"].map(
+    ...["/", "/oportunidades", "/beneficios", "/competicoes", "/galeria", "/loja", "/comunidade", "/evento-openai", "/eventos/out-of-office", "/blog"].map(
       (path) => ({ url: new URL(path, origin).toString() }),
     ),
     ...guides.map(({slug}) => ({url: new URL("/guias/" + slug, origin).toString()})),

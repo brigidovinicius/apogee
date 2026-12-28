@@ -21,3 +21,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Ações do Radar
 Todo botão deve declarar `type` e o papel global descrito em [Sistema visual](../make-it-fly-current/docs/sistema-visual.md#botões-em-todas-as-áreas). Reserve as classes locais à disposição na página. Não edite `src/app/apogee-actions.css` diretamente. Após mudar a folha de origem, rode `python3 -B scripts/sync_actions.py --write` na raiz e `npm run check:actions` no site.
+
+## Navegação do Radar
+
+Registre o modelo de página em `contracts/navigation.json`, com área e destino de referência. Preserve o atalho global para `#experiencia`, o foco no título, a sessão independente e os redirecionamentos históricos. Use `AdminNav` e `await requireAdmin()` no painel. Verifique consulta, filtros, retorno ao registro e sessão ausente. Execute `npm run check:navigation` antes da revisão. O prebuild repete a verificação. O login de ensaio só pode usar credenciais fictícias na cópia local.

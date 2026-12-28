@@ -1,4 +1,3 @@
-import { PATH as eventPath } from "@/lib/eventos/out-of-office/event";
 import { areaForPath } from "./design-scope.mjs";
 import { AreaIcon } from "./area-icon";
 import Image from "next/image";
@@ -27,9 +26,8 @@ const navigation: readonly SiteNavItem[] = [
 ];
 
 const explore: readonly SiteNavItem[] = [
-  { href: eventPath, label: "Out of Office", area: "eventos", section: "out-of-office" },
-  { href: "/blog", label: "Blog", section: "blog" },
   { href: "/comunidade#participar", label: "Eventos", area: "eventos" },
+  { href: "/blog", label: "Blog e guias", section: "blog" },
   { href: "/galeria", label: "Galeria Make It Fly", section: "gallery" },
   { href: "/loja", label: "Loja", section: "store" },
 ];

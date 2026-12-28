@@ -22,7 +22,9 @@
 }
 .dashboardRow section:only-child { grid-column: 1 / -1; }
 .dashboardRow section:has(.next) { background: var(--ap-frost); }
-.dashboardRow:has(> section:first-child .next) { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); }
+@media (width > 44rem) {
+  .dashboardRow:has(> section:first-child .next) { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); }
+}
 .dashboardRow h2 { color: inherit; margin: 0; font: inherit; letter-spacing: inherit; }
 .rowTitle {
   margin-bottom: 1rem;

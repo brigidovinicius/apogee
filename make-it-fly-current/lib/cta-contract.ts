@@ -18,7 +18,7 @@ export const zoneNames: Record<string, string> = {
   photos: "Galeria", body: "Conteúdo da página",
 };
 export const actionNames: Record<string, string> = {
-  home_join: "Criar conta · ver planos", home_signup: "Criar conta grátis", home_member: "Minha comunidade",
+  home_join: "Comparar planos", home_signup: "Criar conta grátis", home_member: "Minha comunidade",
   star: "Ativar a estrela", toolbox: "Caixa de Ferramentas", track: "Trilha de Implementação",
   radar: "Abrir Radar", perks: "Explorar benefícios", hackathons: "Explorar hackathons",
   sample: "Ver exemplo da trilha", connect: "Conectar IA", copy_prompt: "Copiar instruções",

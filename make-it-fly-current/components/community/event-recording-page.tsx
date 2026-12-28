@@ -12,8 +12,6 @@ import { RecordingCaptureForm } from "./recording-capture-form";
 import styles from "./community-sales-page.module.css";
 
 const workshopTitle = "Codex Community Workshop: Florianópolis";
-const workshopUrl = "https://luma.com/praotcz3";
-const workshopEmbedUrl = "https://luma.com/embed/event/evt-jWqDrNqr3QQDoBd/simple";
 
 export function EventRecordingPage({ preview = false, registered = false }: { preview?: boolean; registered?: boolean }) {
   const watchHref = registered ? EVENT_LIVE_PATH : "#inscricao";
@@ -29,7 +27,7 @@ export function EventRecordingPage({ preview = false, registered = false }: { pr
           <p className={styles.recordingAvailability}><CirclePlay size={18} aria-hidden="true" /> 1h09 de gravação · acesso gratuito após a inscrição.</p>
           <div className={styles.eventOptions} role="group" aria-label="Gravação e workshop presencial">
             <Link data-ap-button="primary" className={styles.primary} href={watchHref} prefetch={false} data-behavior-action="event_online_selected">{watchLabel}</Link>
-            <Link data-ap-button="secondary" className={styles.secondary} href="#workshop-florianopolis" data-behavior-action="event_workshop_selected">Lista de espera presencial</Link>
+            <Link data-ap-button="secondary" className={styles.secondary} href="#workshop-florianopolis">Sobre o encontro presencial</Link>
           </div>
           <div className={styles.recordingArtwork} aria-hidden="true"><Image src="/brand/apogee-star.svg" alt="" width={703} height={870} /></div>
         </div>
@@ -47,10 +45,12 @@ export function EventRecordingPage({ preview = false, registered = false }: { pr
           <div className={styles.sectionHeading}>
             <p className={styles.eyebrow}>Workshop presencial</p>
             <h2 id="workshop-title">{workshopTitle}</h2>
-            <p><time dateTime="2026-11-21T18:00:00-03:00">21 de novembro de 2026, às 18h</time> · Florianópolis, SC · Participação gratuita</p>
-            <p>Entrar na lista de espera do Luma não garante vaga.</p>
+            <p><time dateTime="2026-11-21T18:00:00-03:00">21 de novembro de 2026, às 18h</time> · Florianópolis, SC · Evento encerrado</p>
+            <p>As inscrições presenciais terminaram. A gravação é gratuita após o cadastro.</p>
           </div>
-          <a data-ap-button="primary" className={`${styles.primary} ${styles.workshopOnline}`} href={watchHref}>
+        </div>
+        <div className={styles.workshopRegistration}>
+          <a data-ap-button="primary" className={styles.primary} href={watchHref}>
             {watchLabel}
           </a>
           {!preview && <p><a href={WORKSHOP_MEDIA_PATH} data-ap-button="secondary" className={styles.subtleLink}>Ver fotos e vídeos do workshop</a></p>}
@@ -59,19 +59,6 @@ export function EventRecordingPage({ preview = false, registered = false }: { pr
               Acessar meu voucher na Apogee
             </Link>
           </p>}
-        </div>
-        <div className={styles.workshopRegistration}>
-          <iframe
-            className={styles.workshopEmbed}
-            src={workshopEmbedUrl}
-            title={`Lista de espera no Luma para ${workshopTitle}`}
-            width={600}
-            height={450}
-            loading="lazy"
-          />
-          <a data-ap-button="secondary" className={styles.subtleLink} href={workshopUrl} data-behavior-action="event_luma_opened">
-            Abrir lista de espera no Luma
-          </a>
         </div>
       </section>
       <section id="como-funciona" className={styles.section} aria-labelledby="recording-steps-title"><div className={styles.sectionHeading}><p className={styles.eyebrow}>O que você vai aprender</p><h2 id="recording-steps-title">Conhecimento para colocar<br />em prática.</h2></div>

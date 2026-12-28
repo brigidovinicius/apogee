@@ -48,7 +48,7 @@ test("separate daily counts, no segmentation leakage or inferred purchases", () 
     row("reading_start","view","90",{page:"event_page"}),row("page_view","view","400"),
   ],{dias:"7",dispositivo:"mobile",pagina:"__proto__"});
   assert.equal(report.page,"home");assert.equal(report.views,10);assert.equal(report.acted,3);
-  assert.deepEqual(report.buttons,[{name:"Criar conta · ver planos",views:6,clicks:2}]);
+  assert.deepEqual(report.buttons,[{name:"Comparar planos",views:6,clicks:2}]);
   assert.equal(report.daily.length,7);assert.equal(report.zones[0].quiet,2);
   assert.equal(report.zones[0].pauses,5);
 });

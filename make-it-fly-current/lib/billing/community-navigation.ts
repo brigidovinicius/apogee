@@ -1,3 +1,4 @@
+import { batchNumber } from "@/lib/navigation/result-window";
 import { educationTracks } from "@/lib/deliverables/education-tracks";
 import { FIRST_DEPLOY_GUIDE } from "@/lib/deliverables/first-deploy-guide";
 import { radarDetailReturnPath } from "@/lib/opportunities/detail-path";
@@ -20,6 +21,8 @@ export function communityReturnPath(value: unknown): string {
         const value = u.searchParams.get(name);
         if (value && value.length <= 100 && !/[\\\u0000-\u001f]/.test(value)) filters.set(name, value);
       }
+      const batch = batchNumber(u.searchParams.get("lote"));
+      if (batch > 1) filters.set("lote", String(batch));
       return u.pathname + (filters.size ? `?${filters}` : "");
     }
     if (u.pathname === "/membros/ferramentas") {
@@ -70,7 +73,5 @@ export function communityPlansPath(resource: string) {
 }
 
 export function registrationEntryPath(next: string) {
-  return communityReturnPath(next) === next
-    ? communityPlansPath(next)
-    : `/membros/cadastro?next=${encodeURIComponent(next)}`;
+  return `/membros/cadastro?next=${encodeURIComponent(next)}`;
 }

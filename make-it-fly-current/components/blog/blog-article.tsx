@@ -3,6 +3,7 @@ import { ArticlePractice } from "./article-practice";
 import { articleContent } from "@/lib/blog/editorial-review";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { blogReturn, type BlogQuery } from "@/lib/blog/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -45,8 +46,9 @@ export async function generateArticleMetadata({ params }: { params: Promise<{ sl
   };
 }
 
-export async function BlogArticle({ params, member = false }: { params: Promise<{ slug: string }>; member?: boolean }) {
+export async function BlogArticle({ params, searchParams, member = false }: { params: Promise<{ slug: string }>; searchParams?: Promise<BlogQuery>; member?: boolean }) {
   const basePath = member ? "/membros/blog" : "/blog";
+  const back = blogReturn(basePath, await searchParams ?? {}, (await params).slug);
   const Content = member ? "div" : "main";
   const { slug } = await params;
   const post = await getPublicPost(slug);
@@ -75,7 +77,7 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
   return <div className={styles.page} data-member-blog={member || undefined}>
     {!member && <SiteHeader current="blog" />}
     <Content id={member ? undefined : "experiencia"} tabIndex={-1} className={styles.articleMain}>
-      <nav className={styles.breadcrumb} aria-label="Localização"><Link href={basePath}>Blog</Link><span aria-hidden>/</span><span>{categoryLabel(post.category)}</span></nav>
+      <nav className={styles.breadcrumb} aria-label="Localização"><Link href={back}>Blog</Link><span aria-hidden>/</span><span>{categoryLabel(post.category)}</span></nav>
       <header className={styles.articleHeader}><p className={styles.eyebrow}>{categoryLabel(post.category)} / Apogee</p><h1>{interfaceText(post.title)}</h1><p className={styles.articleLead}>{interfaceText(post.excerpt)}</p><div className={styles.articleByline}><span>Por {interfaceText(post.authorName)}</span>{date ? <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time> : null}</div></header>
       <div className={styles.shareRow}><ShareButton title={`${interfaceText(post.title)} | Apogee`} path={`/blog/${encodeURIComponent(post.slug)}`} /></div>
       {cover ? <figure className={styles.coverFigure}>
@@ -121,7 +123,7 @@ export async function BlogArticle({ params, member = false }: { params: Promise<
           </li>;
         })}</ul>
       </section> : null}
-      <div className={styles.articleEnd}><span><BrandMark /></span><p>Mais ideias para seguir em frente</p><Link data-ap-button="primary" href={basePath}>← Voltar ao blog</Link></div>
+      <div className={styles.articleEnd}><span><BrandMark /></span><p>Mais ideias para seguir em frente</p><Link data-ap-button="primary" href={back}>← Voltar ao blog</Link></div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </Content>
     {!member && <SiteFooter />}

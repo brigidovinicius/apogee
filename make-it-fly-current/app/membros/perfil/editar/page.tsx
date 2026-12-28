@@ -17,7 +17,7 @@ export default async function EditProfilePage() {
   if (!profile) redirect("/membros/entrar");
 
   return (
-    <MemberWorkspace member={member} current="perfil" showProfilePrompt={false}><div className={styles.container}>
+    <MemberWorkspace member={member} accountPage="cadastro" current="perfil" showProfilePrompt={false}><div className={styles.container}>
 
       <ol className={styles.breadcrumbs}>
         <li>

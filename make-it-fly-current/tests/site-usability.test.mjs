@@ -32,6 +32,19 @@ test("menu searches only the given destinations, ignoring case, accents and word
   assert.doesNotMatch(denied, /<a\b/);
 });
 
+test("sinônimos respeitam a lista de seções visíveis e mantêm o indicador de página", () => {
+  const items = [
+    { href: "/membros/assinatura", label: "Minha assinatura", current: true },
+    { href: "/membros/suporte", label: "Ajuda e suporte" },
+    { href: "/membros/trilha/implementacao", label: "Trilha de Implementação" },
+  ];
+  assert.match(search("FATURA", items), /href="\/membros\/assinatura" aria-current="page"/);
+  assert.match(search("senha", items), /href="\/membros\/suporte"/);
+  assert.match(search("aulas IA", items), /href="\/membros\/trilha\/implementacao"/);
+  assert.doesNotMatch(search("fatura", items.slice(1)), /<a\b|admin/);
+  assert.doesNotMatch(search("álbuns", items), /\/admin\/eventos\/fotos/);
+});
+
 test("password starts concealed, preserves validation and never submits from its visibility button", () => {
   const { PasswordInput } = opportunityLoader()("components/members/password-input.tsx");
   const html = renderToStaticMarkup(React.createElement(PasswordInput, {

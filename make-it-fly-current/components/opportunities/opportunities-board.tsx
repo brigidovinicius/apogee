@@ -342,7 +342,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
             </span>
           ) : null}
         </button>
-        {showCalendarLink && <Link href="/calendarios"><CalendarDays size={16} aria-hidden />Ver calendários</Link>}
+        {showCalendarLink && <><Link href="/calendarios"><CalendarDays size={16} aria-hidden />Ver calendários</Link><Link href="/competicoes">Competições</Link></>}
         <p className={styles.filterSummary}>
           {activeFilterCount === 0
             ? editorialFeed ? "Experiências extracurriculares primeiro" : "Mostrando oportunidades disponíveis"

@@ -46,6 +46,7 @@ export function SiteFooter({ editorial = false, description = "Comunidade e expe
               <ul>
                 <li><Link href="/membros" prefetch={false}>Área de membros</Link></li>
                 <li><Link href={COMMUNITY_PLANS_PATH} prefetch={false}>Planos da comunidade</Link></li>
+                <li><Link href="/membros/suporte" prefetch={false}>Ajuda e suporte</Link></li>
                 <McpConnectLink label="Integrações de IA" listItem />
               </ul>
             </div>

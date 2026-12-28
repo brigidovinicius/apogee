@@ -89,17 +89,21 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
       {matches.length > 0 ? <>
         <p role="status" className={styles.count}>{matches.length} {noun}{matches.length === 1 ? "" : "s"}{query && ` para “${query}”`}</p>
         {visibleGroups.length > 1 && <details className={styles.index} id="categorias">
-          <summary data-ap-disclosure="">Ir para uma categoria</summary>
+          <summary data-ap-disclosure="">Ir para uma categoria ({visibleGroups.length})</summary>
           <nav aria-label="Categorias com resultados">
             {visibleGroups.map(({ category, items }) => <a key={category.slug} href={"#category-" + category.slug}>
               {category.name} <span>{items.length}</span>
             </a>)}
           </nav>
         </details>}
-        <div className={styles.groups}>{visibleGroups.map(({ category: c, items }) => {
+        <div className={styles.groups}>{visibleGroups.map(({ category: c, items }, index) => {
           const showcase = repositories && c.slug === dataCategory && !filtered;
-          return <section key={c.slug} aria-labelledby={`category-${c.slug}`} className={styles.group}>
-            <div className={styles.groupHead}><h2 data-ap-heading="" id={`category-${c.slug}`} tabIndex={-1}>{c.name}</h2>{c.description && <p>{c.description}</p>}</div>
+          return <details key={c.slug + ":" + filtered} open={filtered || index === 0 || matches.length <= 24}
+            className={styles.group}>
+            <summary data-ap-disclosure="">
+              <h2 data-ap-heading="" id={`category-${c.slug}`} tabIndex={-1}>{c.name} ({items.length})</h2>
+            </summary>
+            {c.description && <p className={styles.description}>{c.description}</p>}
             <ul className={repositories ? `${styles.repositoryGrid}${showcase ? ` ${styles.showcase}` : ""}` : styles.tools}>{items.map(t => {
               if (repositories) {
                 const { mode, details } = repositorySetup(t.conditions);
@@ -148,7 +152,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
                 {content?.prompt ? <SkillActions name={t.name} prompt={content.prompt} skill={reviewedSkill(t.url)} /> : link}
               </li>;
             })}</ul>
-          </section>;
+          </details>;
         })}</div>
         {!repositories && <p className={styles.footer}>Os links abrem em uma nova aba. Planos e créditos seguem as condições de cada fornecedor.</p>}
       </> : <section className={styles.empty}>

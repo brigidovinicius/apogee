@@ -94,18 +94,19 @@ export function CommunitySalesPage({
             </div>
           </section>
 
-          <section id="participar" className={`${styles.wrap} ${styles.section} ${styles.events}`} aria-labelledby="join-title">
+          <section id="participar" tabIndex={-1} className={`${styles.wrap} ${styles.section} ${styles.events}`} aria-labelledby="join-title">
             <div>
               <h2 id="join-title">Encontros da Apogee</h2>
-              <p className={styles.lead}>Às vezes, uma conversa muda o rumo de um projeto. A Apogee surgiu pra fazer esses encontros acontecerem com mais frequência.</p>
+              <p className={styles.lead}>Reveja os encontros da comunidade. Acesse as gravações e os álbuns disponíveis.</p>
             </div>
             <div>
               <ul className={styles.eventLinks}>
-                <li><Link data-ap-button="secondary" href="/evento-openai#workshop-florianopolis" prefetch={false}>Conhecer o workshop de Florianópolis</Link></li>
+                <li><Link data-ap-button="secondary" href="/eventos/out-of-office" prefetch={false}>Out of Office · fotos e programação</Link></li>
+                <li><Link data-ap-button="secondary" href="/evento-openai#workshop-florianopolis" prefetch={false}>Codex Community · gravação</Link></li>
                 {!preview && <li><a data-ap-button="secondary" href={WORKSHOP_MEDIA_PATH}>{signedIn ? "Ver fotos e vídeos do workshop" : "Entrar para ver fotos e vídeos do workshop"}</a></li>}
                 <li><Link data-ap-button="secondary" href="/galeria" prefetch={false}>Ver fotos do Make It Fly</Link></li>
               </ul>
-              <p className={styles.note}>A inscrição no <Link href="/evento-openai" prefetch={false}>Codex Community</Link> é independente da assinatura e do cadastro. Cada encontro tem suas próprias regras de participação.</p>
+              <p className={styles.note}>O acesso à gravação do <Link href="/evento-openai" prefetch={false}>Codex Community</Link> é gratuito e independente da assinatura. Use o formulário do workshop para assistir.</p>
             </div>
           </section>
 
