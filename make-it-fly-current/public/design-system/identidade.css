@@ -30,12 +30,14 @@ html [data-ap-identity="home"] :is(section[aria-labelledby="home-title"], #colec
   color: var(--ap-identity-ink);
 }
 
-[data-ap-identity="home"] :has(> #home-title) {
-  background-image: var(--ap-identity-texture);
-  background-size: 5px 5px;
+html [data-ap-identity="home"] #home-title {
+  color: var(--ap-identity-ink);
+  font-family: var(--ap-display);
+  font-weight: 400;
+  font-synthesis: none;
 }
 
-html [data-ap-identity="home"] :is(#home-title, #home-collection-title, #home-experience-title) {
+html [data-ap-identity="home"] :is(#home-collection-title, #home-experience-title) {
   color: var(--ap-identity-ink);
   font-weight: 610;
 }

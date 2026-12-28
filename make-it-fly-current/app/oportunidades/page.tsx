@@ -52,7 +52,7 @@ export default async function OpportunitiesPage({ searchParams }: {
   const saveState=await calendarSaveState(catalogue?.opportunities.map(item=>item.id)??[],returnTo);
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-ap-layout="radar">
       <SiteHeader
         current="opportunities"
         adaptive
@@ -61,7 +61,7 @@ export default async function OpportunitiesPage({ searchParams }: {
       />
 
       <main id="experiencia" className={styles.main} tabIndex={-1}>
-        <section data-ap-radar-hero="" className={`${styles.hero} ${styles.catalogueHero}`} aria-labelledby="opportunities-title">
+        <section data-ap-radar-hero="" data-ap-art="radar" className={`${styles.hero} ${styles.catalogueHero}`} aria-labelledby="opportunities-title">
           <h1 id="opportunities-title">Radar de oportunidades</h1>
           <p className={styles.lead}>
             Encontre empregos, eventos, bolsas e programas com fontes oficiais.

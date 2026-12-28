@@ -78,3 +78,5 @@
 @media (max-width: 38rem) {
   .footer .group { border-top: 1px solid rgb(185 211 238 / 30%); padding-top: 1.2rem; }
 }
+
+:global([data-ap-layout]) .footer .inner { width: var(--ap-rail); }

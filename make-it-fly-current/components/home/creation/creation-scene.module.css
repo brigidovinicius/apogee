@@ -122,3 +122,59 @@
 .dust i:nth-child(3) { --ray: 112deg; }
 .dust i:nth-child(4) { --ray: 162deg; }
 .dust i:nth-child(5) { --ray: 224deg; }
+
+/* The survey shares the artwork and keeps its own stage height and caption. */
+.layers { position: absolute; inset: 0; }
+:global([data-ap-layout="home"]) .journey,
+:global([data-ap-layout="home"]) .journey > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+:global([data-ap-layout="home"]) .stage {
+  flex: 1;
+  height: auto;
+  min-height: clamp(190px, 25vw, 530px);
+  background: transparent;
+}
+:global([data-ap-layout="home"]) .stage::after { height: min(17%, 4.5rem); }
+:global([data-ap-layout="home"]) .star svg {
+  filter: drop-shadow(0 0 1px var(--ap-navy)) drop-shadow(0 0 3px #0e274766);
+}
+:global([data-ap-layout="home"]) .paper { display: none; }
+:global([data-ap-layout="home"]) .layers {
+  inset-block: -8% 8%;
+  transform: translateY(calc(var(--layer-shift, 0) * 1px));
+}
+:global([data-ap-layout="home"]) .dusk { inset-block: -25%; }
+:global([data-ap-layout="home"]) .credits {
+  grid-template-columns: var(--ap-tracks);
+  column-gap: var(--ap-gutter);
+  padding-block: .7rem max(1.125rem, env(safe-area-inset-bottom));
+}
+:global([data-ap-layout="home"]) .signatureBox { grid-column: 1 / -1; }
+:global([data-ap-layout="home"]) .signature {
+  font-size: clamp(1.8rem, min(3.5vw, 5svh), 3.1rem);
+  line-height: .92;
+}
+@media (min-width: 1101px) and (aspect-ratio > 8/5) {
+  :global([data-ap-layout="home"]) .stage { min-height: min(24.5vw, 49svh); }
+  :global([data-ap-layout="home"]) .layers { inset-block: -11% 11%; }
+  :global([data-ap-layout="home"]) .credits { padding-block: .55rem max(.75rem, env(safe-area-inset-bottom)); }
+  :global([data-ap-layout="home"]) .signature { font-size: clamp(1.65rem, 4.4svh, 3rem); }
+}
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  :global([data-ap-layout="home"]) .plane { width: 134%; }
+  :global([data-ap-layout="home"]) .star > span { width: 2.75rem; }
+}
+@media (max-width: 760px) {
+  :global([data-ap-layout="home"]) .stage { min-height: clamp(194px, 58vw, 280px); }
+  :global([data-ap-layout="home"]) .plane { width: max(113%, min(197vw, 915px), 560px); }
+  :global([data-ap-layout="home"]) .star > span { width: 2rem; }
+  :global([data-ap-layout="home"]) .signature { font-size: 1.65rem; }
+}
+@media (max-height: 625px) {
+  :global([data-ap-layout="home"]) .stage { min-height: max(180px, min(24vw, 49svh)); }
+  :global([data-ap-layout="home"]) .credits { padding-block: .5rem max(.65rem, env(safe-area-inset-bottom)); }
+}

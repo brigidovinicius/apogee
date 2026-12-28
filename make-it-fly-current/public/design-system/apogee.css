@@ -82,6 +82,26 @@
   --ap-quick: 160ms;
   --ap-settle: 340ms;
 }
+
+/* Opt in at the page boundary. Full-bleed artwork stays outside the rail. */
+[data-ap-layout] {
+  --ap-columns: 12;
+  --ap-gutter: 24px;
+  --ap-grid-margin: 40px;
+  --ap-inset: max(var(--ap-grid-margin), env(safe-area-inset-left), env(safe-area-inset-right));
+  --ap-rail: min(1320px, 100% - 2 * var(--ap-inset));
+  --ap-tracks: repeat(var(--ap-columns), minmax(0, 1fr));
+}
+@media (max-width: 1100px) {
+  [data-ap-layout] { --ap-columns: 8; --ap-gutter: 20px; --ap-grid-margin: 24px; }
+}
+@media (max-width: 760px) {
+  [data-ap-layout] { --ap-columns: 4; --ap-gutter: 16px; --ap-grid-margin: 20px; }
+}
+@media (max-width: 359px) {
+  [data-ap-layout] { --ap-gutter: 12px; --ap-grid-margin: 16px; }
+}
+
 [data-ap-interface][data-ap-theme=claro] { color-scheme: light; }
 [data-ap-interface][data-ap-theme=escuro] { color-scheme: dark; }
 [data-ap-interface][data-ap-theme=sistema] { color-scheme: light dark; }

@@ -43,6 +43,8 @@ function setNumber(element: HTMLElement, property: string, value: number) {
 export function mountCreation(journey: HTMLDivElement) {
   const home = journey.closest<HTMLElement>("[data-creation-home]")!;
   const stage = journey.querySelector<HTMLElement>("[data-stage]")!;
+  const layers = stage.querySelector<HTMLElement>("[data-creation-layers]")!;
+  const paper = home.querySelector<HTMLElement>("[data-opening-paper]");
   const plane = stage.querySelector<HTMLElement>("[data-plane]")!;
   const skin = plane.querySelector<HTMLElement>("[data-skin]")!;
   const metal = plane.querySelector<HTMLElement>("[data-metal]")!;
@@ -60,6 +62,7 @@ export function mountCreation(journey: HTMLDivElement) {
   }));
   let frame = 0, inView = false, dirtyLayout = true, lastScroll = NaN, lastTime = 0;
   let stageTop = 0, stageLeft = 0, start = 0, finish = 1, viewportHeight = 1, starHalfWidth = 0;
+  let layerTop = 0, layerShift = 0;
   let layout = { width: 1, height: 1, left: 0, top: 0, scale: 1 };
   let pointer: { clientX: number; clientY: number } | null = null;
   let x = 0, y = 0, light = 0, targetX = 0, targetY = 0, targetLight = 0;
@@ -72,13 +75,16 @@ export function mountCreation(journey: HTMLDivElement) {
   }
   function measure(scroll: number) {
     const rect = stage.getBoundingClientRect(), art = plane.getBoundingClientRect();
+    const bounds = layers.getBoundingClientRect();
+    layerTop = layers.offsetTop;
     stageTop = rect.top + scroll;
     stageLeft = rect.left;
     viewportHeight = window.innerHeight;
     start = Math.max(0, stageTop - viewportHeight * .62);
-    // Complete the exit while the star is still visible in the scrolling artwork.
-    finish = stageTop + rect.height * .45;
-    layout = { width: rect.width, height: rect.height, left: art.left - rect.left, top: art.top - rect.top, scale: art.width / 1536 };
+    // The survey retains its short exit. Home uses the whole first screen.
+    finish = paper ? stageTop + rect.height : stageTop + rect.height * .45;
+    // Canvas, fingertips and star share a moving origin, including after a resize.
+    layout = { width: bounds.width, height: bounds.height, left: art.left - bounds.left, top: art.top - bounds.top, scale: art.width / 1536 };
     starHalfWidth = star.querySelector<HTMLElement>("[data-star-mark]")!.offsetWidth / 2;
     for (const scene of sections) {
       const box = scene.node.getBoundingClientRect();
@@ -135,7 +141,7 @@ export function mountCreation(journey: HTMLDivElement) {
     inView = visible;
     if (inView && pointer) {
       targetX = (pointer.clientX - stageLeft) / layout.width * 2 - 1;
-      targetY = (pointer.clientY + scroll - stageTop) / layout.height * 2 - 1;
+      targetY = (pointer.clientY + scroll - stageTop - layerTop - layerShift) / layout.height * 2 - 1;
       targetLight = ease(1 - Math.hypot(targetX, targetY * layout.height / layout.width) / .59);
       pointer = null;
     }
@@ -144,6 +150,13 @@ export function mountCreation(journey: HTMLDivElement) {
     if (!inView) return;
     const quiet = reduced.matches;
     const progress = quiet ? 0 : clamp((scroll - start) / Math.max(1, finish - start));
+    const depth = paper ? progress * (layout.width <= 760 ? .5 : 1) : 0;
+    // Also clear stale offsets when motion was disabled off screen.
+    if (paper && (moved || (quiet && layerShift !== 0))) {
+      layerShift = 48 * depth;
+      setNumber(layers, "--layer-shift", layerShift);
+      setNumber(paper, "--paper-shift", 100 * depth);
+    }
     if (openedAt === null && (painted || quiet || progress > .04)) {
       openedAt = quiet || progress > .04 ? -Infinity : now;
     }
@@ -169,15 +182,15 @@ export function mountCreation(journey: HTMLDivElement) {
     light += (targetLight - light) * factor;
     const energy = Math.max(light, pulse * (quiet ? .45 : 1)) * fade;
     const spread = Math.min(118, Math.max(36, layout.width * .09));
-    const travel = (layout.width * .56 + 26) * end;
+    const travel = paper ? 0 : (layout.width * .56 + 26) * end;
     const pull = (1 - intro) * spread * (1 - end);
     const drift = quiet ? 0 : x * (1 - end);
     // The painted tips are at x=718 and x=809. Land on the edges of the official star.
-    const contact = quiet ? 0 : intro * (1 - end);
+    const contact = paper ? intro : quiet ? 0 : intro * (1 - end);
     const reachLeft = Math.max(0, 50 * layout.scale - starHalfWidth * .94) * contact;
     const reachRight = Math.max(0, 41 * layout.scale - starHalfWidth * .94) * contact;
-    const sx = -travel - pull + reachLeft + drift * 2, sy = quiet ? 0 : -y * 2;
-    const mx = travel + pull - reachRight + drift * 6, my = quiet ? 0 : y * 3;
+    const sx = -travel - 80 * depth - pull + reachLeft + drift * 2, sy = quiet ? 0 : -y * 2;
+    const mx = travel + 112 * depth + pull - reachRight + drift * 6, my = quiet ? 0 : y * 3;
     const wrist = drift * 1.1, angle = quiet ? 0 : -light * 1.2;
     skin.style.transform = `translate3d(${sx}px,${sy}px,0) rotate(${-drift * .5}deg)`;
     metal.style.transform = `translate3d(${mx}px,${my}px,0) rotate(${wrist}deg)`;
@@ -208,6 +221,7 @@ export function mountCreation(journey: HTMLDivElement) {
   function resetPointer() { pointer = null; targetX = 0; targetY = 0; targetLight = 0; schedule(); }
   const resize = new ResizeObserver(() => { dirtyLayout = true; schedule(); });
   for (const node of [home, journey, stage, plane, ...sections.map(s => s.node)]) resize.observe(node);
+  if (paper) resize.observe(paper);
   if (!early.length) {
     Promise.all(Array.from(stage.querySelectorAll("img"), img => img.decode().catch(() => {})))
       .then(() => { painted = true; schedule(); });

@@ -102,12 +102,12 @@ export async function EditorialHome() {
   const member = hasSessionCookie ? await getCurrentMember() : null;
   const entryHref = member ? "/membros" : "/membros/cadastro";
   const entryLabel = member ? "Minha comunidade" : actionLabels.register;
-  return <div className={styles.page} data-creation-home="">
+  return <div className={styles.page} data-creation-home="" data-ap-layout="home">
     <SiteHeader current="home" prefetch={false} adaptive tone="light" />
     <main id="experiencia" tabIndex={-1}>
       <section className={styles.intro} aria-labelledby="home-title">
         <div className={styles.introHeading}>
-          <h1 id="home-title">Uma comunidade para quem cria com IA.</h1>
+          <h1 id="home-title"><span>Uma comunidade</span>{" "}<span>para quem cria com IA.</span></h1>
           <div className={styles.introActions}>
             <Link
               data-ap-button="primary"
@@ -121,6 +121,7 @@ export async function EditorialHome() {
           </div>
         </div>
         <CreationScene />
+        <div className={styles.paper} aria-hidden="true"><div data-opening-paper="" /></div>
       </section>
       <section id="comunidade" className={styles.communitySummary} aria-labelledby="home-community-title">
         <BenefitsCarousel>

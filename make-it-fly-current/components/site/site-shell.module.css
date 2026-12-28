@@ -416,3 +416,33 @@ body:has(.header) { min-width: 0; }
   .header[data-compact]:has([data-account-menu]) .headerInner { grid-template-columns: auto 1fr; }
   .header[data-compact]:has([data-account-menu]) .memberLabel { display: none; }
 }
+
+:global([data-ap-layout]) .header[data-tone] .headerInner,
+:global([data-ap-layout]) .header[data-editorial][data-tone] .desktopNavigation {
+  width: var(--ap-rail);
+  margin-inline: auto;
+}
+:global(html [data-ap-layout="home"]) .header[data-tone][data-adaptive] {
+  color-scheme: light;
+  background: transparent;
+  backdrop-filter: none;
+  border: 0;
+  padding-top: env(safe-area-inset-top);
+}
+:global([data-ap-layout="home"]) .header[data-adaptive] .headerInner {
+  min-height: var(--opening-bar);
+  border-bottom: 1px solid var(--ap-line);
+  padding-block: .25rem;
+}
+:global([data-ap-layout="home"]) .header[data-adaptive] .brand img {
+  width: clamp(4.75rem, 7.5vw, 6.6rem);
+  max-height: calc(var(--opening-bar) - .5rem - 1px);
+  object-fit: contain;
+}
+/* The logo stays on the light artwork in both system themes. */
+:global(html [data-ap-interface] [data-ap-layout="home"]) .header[data-adaptive][data-tone] .brand img {
+  filter: none;
+}
+@media (max-width: 359px) {
+  :global([data-ap-layout="home"]) .header[data-adaptive] .brand img { width: 4rem; }
+}

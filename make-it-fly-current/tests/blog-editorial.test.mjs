@@ -27,6 +27,23 @@ test('artigo sem capa preserva o texto escapado e oferece as referências HTTPS 
   assert.ok(!html.includes('<script>alert'));
 });
 
+test('a abertura do piloto só aparece no artigo selecionado do blog público', async () => {
+  const pilot = 'como-apresentar-uma-ideia-de-negocio-em-um-pitch-curto-2dcec859e40f82f002ae1c4d';
+  const load = opportunityLoader({ ...frame, '@/lib/blog/data': {
+    getPublicPost: async slug => ({ ...post, slug }),
+    listPostMedia: async () => [],
+  } });
+  const { BlogArticle } = load('components/blog/blog-article.tsx');
+  for (const [slug, member, selected] of [[pilot, false, true], [pilot, true, false], [post.slug, false, false]]) {
+    const markup = renderToStaticMarkup(await BlogArticle({ params: Promise.resolve({ slug }), member }));
+    assert.equal(markup.includes('data-ap-layout="article"'), selected);
+    assert.equal(markup.includes('class="eyebrow"'), !selected);
+    assert.equal(markup.match(/<h1>/g)?.length, 1);
+    assert.match(markup, /<article\b/);
+    assert.match(markup, /application\/ld\+json/);
+  }
+});
+
 test('artigo indisponível continua em 404 e não busca mídia', async () => {
   let mediaCalls = 0;
   const load = opportunityLoader({ ...frame, '@/lib/blog/data': { getPublicPost: async () => null, listPostMedia: async () => { mediaCalls++; return []; } } });

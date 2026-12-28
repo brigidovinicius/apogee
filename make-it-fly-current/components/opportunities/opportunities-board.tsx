@@ -306,7 +306,7 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
           }}>
             <label htmlFor="opportunity-query">Buscar oportunidade, emprego ou instituição</label>
             {linkToCard && <Search size={20} aria-hidden className={styles.searchIcon} />}
-            <input ref={searchField} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={appliedQuery} placeholder={linkToCard ? "Ex.: IA, emprego ou instituição…" : "Ex.: IA"} autoComplete="off" />
+            <input ref={searchField} id="opportunity-query" name="busca" type="search" maxLength={100} list="opportunity-search-suggestions" defaultValue={appliedQuery} placeholder={linkToCard ? "Ex.: IA, bolsas" : "Ex.: IA"} autoComplete="off" />
             <OpportunitySearchSuggestions id="opportunity-search-suggestions" />
             <button data-ap-button="primary" type="submit">Buscar</button>
           </form>
@@ -342,7 +342,12 @@ export function OpportunitiesBoard({ opportunities, management = false, showCale
             </span>
           ) : null}
         </button>
-        {showCalendarLink && <><Link href="/calendarios"><CalendarDays size={16} aria-hidden />Ver calendários</Link><Link href="/competicoes">Competições</Link></>}
+        {showCalendarLink && (
+          <div className={styles.catalogueLinks}>
+            <Link href="/calendarios"><CalendarDays size={16} aria-hidden />Ver calendários</Link>
+            <Link href="/competicoes">Competições</Link>
+          </div>
+        )}
         <p className={styles.filterSummary}>
           {activeFilterCount === 0
             ? editorialFeed ? "Experiências extracurriculares primeiro" : "Mostrando oportunidades disponíveis"

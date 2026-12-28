@@ -40,7 +40,7 @@ export default async function MemberOpportunitiesPage({ searchParams }: {
   const saveState=await calendarSaveState(catalogue?.opportunities.map(item=>item.id)??[],returnTo);
 
   return (
-    <MemberWorkspace member={member} current="radar"><div className={styles.container}>
+    <MemberWorkspace member={member} current="radar"><div className={styles.container} data-ap-layout="radar">
 
       <MemberPageHero area="radar" title="Radar de oportunidades" summary="Vagas, eventos e programas com fontes oficiais." />
       {quota ? <MonthlyQuota quota={quota} area="Radar" next={returnTo} /> : <p className={styles.radarAccess}>Radar completo ativo.</p>}

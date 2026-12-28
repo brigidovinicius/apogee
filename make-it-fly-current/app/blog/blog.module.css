@@ -168,3 +168,59 @@
   .page .cardLink .readMore { width: 100%; }
   .page .articleBody { font-size: 1.08rem; line-height: 1.7; }
 }
+
+/* Only the selected public article uses this opening. Keep the text measure
+   independent of the artwork, including on articles without a cover. */
+.page[data-ap-layout="article"] .articleMain {
+  display: grid;
+  grid-template-columns: var(--ap-tracks);
+  column-gap: var(--ap-gutter);
+  width: var(--ap-rail);
+}
+.page[data-ap-layout] .articleMain > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page[data-ap-layout] .breadcrumb { padding-block: .5rem; }
+.page[data-ap-layout] .articleHeader { padding-bottom: .5rem; }
+.page[data-ap-layout] .articleHeader h1 {
+  font-family: var(--ap-display);
+  font-size: clamp(2.25rem, 5.25vw, 4.75rem);
+  line-height: 1.07;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.page[data-ap-layout] .articleLead { max-width: 56ch; font-size: clamp(1.0625rem, 1.5vw, 1.3rem); }
+.page[data-ap-layout] :is(.contents, .articleBody, .sources, .articleEnd) {
+  width: min(100%, var(--editorial-reading-width));
+  margin-inline: auto;
+}
+.page[data-ap-layout] .contents { margin-bottom: 0; }
+.page[data-ap-layout] .articleBody h2 { font-size: clamp(1.75rem, 2.8vw, 2.35rem); }
+@media (width > 1100px) {
+  .page[data-ap-layout] .articleMain > :is(.articleHeader, .shareRow) { grid-column: 2 / -2; }
+  .page[data-ap-layout] .articleMain > :is(.contents, .articleBody, .sources, .articleEnd) { grid-column: 3 / -3; }
+  .page[data-ap-layout] .articleMain:has(.coverFigure) > .articleHeader {
+    grid-area: 2 / 1 / 3 / 7;
+    align-self: end;
+    padding-right: var(--ap-gutter);
+  }
+  .page[data-ap-layout] .articleMain:has(.coverFigure) .articleHeader h1 {
+    font-size: clamp(3rem, 4.55vw, 4.15rem);
+  }
+  .page[data-ap-layout] .articleMain:has(.coverFigure) > .shareRow {
+    grid-area: 3 / 1 / 4 / 7;
+    align-self: start;
+    margin-bottom: 2.5rem;
+  }
+  .page[data-ap-layout] .articleMain > .coverFigure {
+    grid-area: 2 / 7 / 4 / -1;
+    margin-block: 2.5rem;
+    align-self: center;
+  }
+}
+@media (max-width: 760px) {
+  .page[data-ap-layout] .articleHeader h1 { font-size: clamp(2rem, 9.7vw, 3.5rem); }
+  .page[data-ap-layout] .articleByline { display: flex; gap: .25rem 1rem; }
+}
