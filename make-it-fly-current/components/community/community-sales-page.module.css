@@ -213,3 +213,12 @@
 .page :is(input:not([type="checkbox"]), textarea) { border-color: #92aecb; }
 .page :is(a,button,summary,input):focus-visible { outline: 3px solid #b9d3ee; outline-offset: 3px; }
 .page .faqList details { padding-block: .35rem; }
+
+.page :is(.header, .section, .recordingHero) { width: var(--ap-rail); }
+.page .recordingCopy h1 { text-wrap: balance; overflow-wrap: anywhere; }
+@media (min-width: 1101px) {
+  .recordingHero { grid-template-columns: var(--ap-tracks); column-gap: var(--ap-gutter); }
+  .recordingCopy { grid-column: span 7; }
+  .recordingHero > .captureCard { grid-column: span 5; min-width: 0; }
+  .recordingSteps { gap: var(--ap-gutter); }
+}

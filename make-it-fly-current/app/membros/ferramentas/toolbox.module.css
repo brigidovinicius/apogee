@@ -254,3 +254,11 @@
   .catalogue[data-ap-toolbox] { padding-inline: 0; }
   .catalogue [role=search] :is(button,a) { flex: 1 1 8rem; }
 }
+
+.tools, .repositoryGrid { gap: var(--ap-gutter); }
+@container workspace (min-width: 64rem) {
+  .tools, .repositoryGrid:not(.showcase) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container workspace (max-width: 40rem) {
+  .showcase { grid-template-columns: minmax(0, 1fr); }
+}

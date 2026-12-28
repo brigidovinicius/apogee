@@ -1,6 +1,6 @@
 .page {
   color-scheme: dark;
-  width: min(100% - 2.5rem, 70rem);
+  width: var(--ap-rail);
   margin-inline: auto;
   padding-block: clamp(1.5rem, 5vw, 4rem) 6rem;
   color: var(--ap-on-navy);
@@ -27,7 +27,8 @@
 .page h1 {
   margin: .25rem 0 .5rem;
   font-family: var(--ap-display);
-  font-size: clamp(2.5rem, 6vw, 4.75rem);
+  font-size: var(--ap-display-size);
+  text-wrap: balance;
   font-weight: 400;
   line-height: 1.06;
   letter-spacing: -.025em;
@@ -47,7 +48,7 @@
 }
 
 .page p {
-  max-width: 70ch;
+  max-width: min(70ch, var(--ap-reading));
   margin: 0 0 1em;
 }
 
@@ -133,3 +134,10 @@
 .contents a:is(:focus-visible,:hover) { text-decoration: underline; text-underline-offset: .2em; }
 .sections section { scroll-margin-block-start: 2rem; }
 .sections section:target h2 { color: var(--ap-brand-sky); text-decoration: underline; text-underline-offset: .3em; }
+
+.sections, .page > section { max-width: var(--ap-reading); }
+@media (min-width: 1101px) {
+  .document { grid-template-columns: var(--ap-tracks); column-gap: var(--ap-gutter); }
+  .contents { grid-column: span 3; }
+  .sections { grid-column: 5 / -1; }
+}

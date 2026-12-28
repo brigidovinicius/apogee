@@ -509,3 +509,16 @@
 @media (prefers-reduced-motion: reduce) {
   .bot :is(a, button, svg) { transition: none; }
 }
+
+.bot .wrap { width: var(--ap-rail); }
+.bot .pitch h1 {
+  font: 400 clamp(2.65rem, 6.2vw, 5.5rem)/1.06 var(--ap-display);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1101px) {
+  .bot .pitch { grid-template-columns: var(--ap-tracks); column-gap: var(--ap-gutter); }
+  .bot .pitch h1 { grid-column: span 7; }
+  .bot .pitch > p, .bot .pitch > h1 + .decision { grid-column: span 5; }
+}

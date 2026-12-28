@@ -92,8 +92,8 @@
 
 /* Reviewed collection composition, scoped to /loja. Existing dialogs and signup remain. */
 .page { --store-navy:#07182d; --store-sky:#b9d3ee; }
-.intro, .showcase, .collection { width:calc(100% - var(--editorial-gutter)*2); max-width:1440px; margin-inline:auto; }
-.intro { display:grid; grid-template-columns:1.35fr 1fr; align-items:center; gap:64px; padding:96px 0 48px; }
+.intro, .showcase, .collection { width:var(--ap-rail); margin-inline:auto; }
+.intro { display:grid; grid-template-columns:1.35fr 1fr; align-items:center; gap:64px; padding:var(--ap-section-space) 0; }
 .eyebrow { margin:0 0 24px!important; font-size:13px!important; font-weight:500; line-height:1.5; letter-spacing:.06em; text-transform:uppercase; }
 .page .intro h1 { margin:0; font:400 clamp(56px,6.8vw,104px)/1.06 var(--editorial-display); letter-spacing:-.045em; }
 .introCopy { font-size:clamp(18px,1.55vw,22px)!important; line-height:1.55; letter-spacing:-.025em; max-width:35ch; color:var(--ap-text, #07182d); padding:0; }
@@ -122,7 +122,7 @@
 .purchaseDialog { border-radius:6px; }
 @media(max-width:1100px) { .intro { gap:32px; }.showcase { gap:48px; } }
 @media(max-width:760px) {
-  .intro { grid-template-columns:1fr; align-items:start; gap:24px; padding:64px 0 48px; }
+  .intro { grid-template-columns:1fr; align-items:start; gap:24px; padding:var(--ap-section-space) 0; }
   .page .intro h1 { font-size:clamp(48px,9vw,68px); }
   .introCopy { max-width:44ch; font-size:18px!important; }
   .showcase { grid-template-columns:1fr; gap:32px; padding-bottom:64px; }
@@ -169,3 +169,10 @@
 .signup .feedback { overflow-wrap: anywhere; }
 .purchaseDialog .form :is(button,input:not([type=checkbox])) { min-height: 46px; font-size: 1rem; }
 @media (max-width: 38rem) { .signup .submit { width: 100%; } }
+
+.page .collection { column-gap: var(--ap-gutter); }
+@media (min-width: 1101px) {
+  .intro, .showcase { grid-template-columns: var(--ap-tracks); column-gap: var(--ap-gutter); }
+  .intro h1, .showcasePhoto { grid-column: span 7; }
+  .introDetails, .showcaseCopy { grid-column: span 5; }
+}

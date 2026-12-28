@@ -1,4 +1,4 @@
-.pageHeader, .formWrap { margin-inline: var(--apogee-page-margin); }
+.pageHeader, .formWrap { width: var(--ap-rail); margin-inline: auto; }
 .pageHeader { position: relative; isolation: isolate; padding-block: clamp(1.75rem, 4.5vw, 3.5rem); }
 .eventIdentity {
   display: flex;
@@ -36,7 +36,7 @@
   padding-block: clamp(1.25rem, 3vw, 2rem) var(--apogee-section-space);
   border-block-start: 1px solid var(--ap-line);
 }
-.formWrap { max-width: 67rem; }
+.pageHeader, .formWrap { max-width: 67rem; }
 
 .panel {
   margin-block: 1rem;

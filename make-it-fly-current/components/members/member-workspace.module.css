@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: 14.5rem minmax(0, 1fr);
   align-items: start;
-  width: min(100%, 100rem);
+  width: min(100%, calc(1320px + 2 * var(--ap-inset)));
   min-block-size: 68vh;
   margin-inline: auto;
   color: var(--ap-text);
@@ -10,7 +10,8 @@
 
 .content {
   min-width: 0;
-  padding: clamp(1.15rem, 2.7vw, 2.6rem) clamp(1.15rem, 3vw, 3rem) 3rem;
+  container: workspace / inline-size;
+  padding: var(--ap-gutter) var(--ap-inset) 3rem var(--ap-gutter);
 }
 
 .content > div[class] { width: 100%; max-width: none; min-height: 0; margin: 0; }
@@ -25,6 +26,6 @@
 
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }
-  .content { padding-inline: 1rem; padding-block-start: .6rem; }
+  .content { padding-inline: var(--ap-inset); padding-block-start: .6rem; }
   .radarLoading { grid-column: 1; }
 }

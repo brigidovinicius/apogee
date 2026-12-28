@@ -28,8 +28,8 @@ export default async function SourceDetailPage({ params, searchParams }: { param
   return (
     <main className="min-h-screen bg-slate-50">
       <AdminNav />
-      <div className="mx-auto max-w-5xl px-6 pt-6"><a data-ap-button="secondary" href={"/admin/fontes" + search + "#fonte-" + encodeURIComponent(id)}>Voltar às fontes</a></div>
-      <section className="mx-auto max-w-5xl px-6 py-10">
+      <div className="radar-rail radar-record pt-6"><a data-ap-button="secondary" href={"/admin/fontes" + search + "#fonte-" + encodeURIComponent(id)}>Voltar às fontes</a></div>
+      <section className="radar-rail radar-record py-8">
         <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">{source.institution_acronym}</p>
         <h1 id="experiencia" tabIndex={-1} className="mt-2 text-3xl font-bold text-slate-950">{source.name}</h1>
         <p className="mt-2 text-slate-600">{source.institution_name} · {source.state_code ?? (source.geographic_scope.includes("Brasil") ? "Brasil" : "UF não informada")}{source.city_name ? ` · ${source.city_name}` : ""}</p>

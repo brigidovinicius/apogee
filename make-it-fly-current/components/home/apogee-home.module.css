@@ -243,3 +243,8 @@
 .page .eventLink { background: #a9c9e9; color: #0e2747; }
 .page .eventLink:hover { background: #cde2f6; }
 .destination > svg { color: #fffdf7; background: #46648c; padding: .7rem; width: 44px; height: 44px; border-radius: 50%; }
+
+.heroBottom { width: var(--ap-rail); }
+@media (min-width: 701px) {
+  .heroInner { width: var(--ap-rail); gap: var(--ap-gutter); grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+}

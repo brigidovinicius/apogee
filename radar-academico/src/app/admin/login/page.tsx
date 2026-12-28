@@ -4,8 +4,8 @@ import { login } from "./actions";
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const { erro } = await searchParams;
   return (
-    <main className="mx-auto flex min-h-screen max-w-md items-center px-6">
-      <form action={login} className="w-full rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <main className="radar-rail radar-login flex min-h-screen items-center">
+      <form action={login} className="w-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
         <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Área restrita</p>
         <h1 id="experiencia" tabIndex={-1} className="mt-2 text-3xl font-semibold text-slate-950">Administração do Radar</h1>
         <p className="mt-2 text-sm">Acesso da equipe de fontes. <Link href="/" prefetch={false} className="underline">Ver oportunidades públicas</Link></p>

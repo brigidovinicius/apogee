@@ -255,3 +255,9 @@
   .resumable .resume { margin-inline: 1rem; }
   .directory .choice [data-ap-button], .modules li a { grid-column: 1 / -1; }
 }
+
+.banner { gap: var(--ap-gutter); }
+@container workspace (min-width: 45rem) {
+  .banner { grid-template-columns: minmax(0, 9fr) minmax(0, 3fr); }
+  .banner h1 { font-size: clamp(2rem, 4.5cqi, 3.25rem); text-wrap: balance; }
+}

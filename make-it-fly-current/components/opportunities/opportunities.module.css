@@ -1151,7 +1151,7 @@
 .organization { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 /* Shared homepage design system. Scoped to preserve Make It Fly. */
-:global([data-apogee-design]) .main { width: calc(100% - 2 * var(--apogee-page-margin)); }
+:global([data-apogee-design]) .main { width: var(--ap-rail); }
 :global([data-apogee-design]) .hero { padding-block: clamp(4rem, 7vw, 7rem); }
 :global([data-apogee-design]) .hero::before { display: none; }
 :global([data-apogee-design]) .hero h1 { font-size: clamp(3.5rem, 9vw, 9rem); line-height: .98; letter-spacing: -.025em; }
@@ -1660,7 +1660,7 @@
 }
 
 /* Keep the catalogue aligned with the site, including when filters expand. */
-.page[data-ap-layout="radar"] .main { width: var(--ap-rail); }
+
 .page[data-ap-layout] .catalogueHero[data-ap-radar-hero] {
   display: grid;
   grid-template-columns: var(--ap-tracks);

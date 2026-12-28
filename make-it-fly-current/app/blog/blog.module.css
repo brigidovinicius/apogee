@@ -169,8 +169,7 @@
   .page .articleBody { font-size: 1.08rem; line-height: 1.7; }
 }
 
-/* Only the selected public article uses this opening. Keep the text measure
-   independent of the artwork, including on articles without a cover. */
+/* Keep the reading measure independent of the public cover. */
 .page[data-ap-layout="article"] .articleMain {
   display: grid;
   grid-template-columns: var(--ap-tracks);
@@ -223,4 +222,40 @@
 @media (max-width: 760px) {
   .page[data-ap-layout] .articleHeader h1 { font-size: clamp(2rem, 9.7vw, 3.5rem); }
   .page[data-ap-layout] .articleByline { display: flex; gap: .25rem 1rem; }
+}
+
+.indexPage:not([data-member-blog]) .main { width: var(--ap-rail); }
+.indexPage .hero { padding-block: var(--ap-section-space); }
+.indexPage .hero h1 { font-size: var(--ap-display-size); }
+.indexPage .grid { column-gap: var(--ap-gutter); }
+.page[data-member-blog] { container-type: inline-size; }
+.page[data-member-blog] :is(.articleBody, .contents, .sources, .articleEnd) {
+  max-width: var(--ap-reading);
+  margin-inline: auto;
+}
+@media (min-width: 1101px) {
+  .indexPage .hero, .indexPage:not([data-member-blog]) .frontGrid:not([data-count="1"]) {
+    grid-template-columns: var(--ap-tracks);
+    column-gap: var(--ap-gutter);
+  }
+  .indexPage .hero { align-items: baseline; }
+  .indexPage .hero h1 { grid-column: span 4; }
+  .indexPage .hero > p:last-child { grid-column: span 8; max-width: none; }
+  .indexPage:not([data-member-blog]) .frontGrid:not([data-count="1"]) > :first-child {
+    grid-column: span 8;
+    min-width: 0;
+  }
+  .indexPage:not([data-member-blog]) .frontGrid:not([data-count="1"]) .leadCard {
+    padding-right: var(--ap-gutter);
+  }
+  .indexPage:not([data-member-blog]) .secondary { grid-column: span 4; }
+}
+@container (min-width: 54rem) {
+  .page[data-member-blog] .frontGrid:not([data-count="1"]) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--ap-gutter);
+  }
+}
+@container (max-width: 38rem) {
+  .page[data-member-blog] .grid { grid-template-columns: minmax(0, 1fr); }
 }

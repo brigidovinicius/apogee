@@ -22,7 +22,7 @@
   margin-inline: auto;
 }
 
-.memberFooter { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1.25rem clamp(1rem, 3vw, 3rem); background: #07182d; color: #c4d3e1; border-top: 1px solid #31465b; font-size: .8125rem; }
+.memberFooter { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1.25rem calc((100% - var(--ap-rail)) / 2); background: #07182d; color: #c4d3e1; border-top: 1px solid #31465b; font-size: .8125rem; }
 .memberFooter a[data-ap-button] { color-scheme: dark; }
 .memberFooter nav { display: flex; flex-wrap: wrap; gap: 1.5rem; }
 .memberFooter a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
@@ -784,7 +784,7 @@
 }
 
 /* Shared homepage design system. Scoped to preserve Make It Fly. */
-:global([data-apogee-design]) .page { padding: clamp(3rem, 6vw, 6rem) var(--apogee-page-margin); background: var(--apogee-navy); }
+:global([data-apogee-design]) .page { padding: var(--ap-section-space) var(--ap-inset); background: var(--apogee-navy); }
 :global([data-apogee-design]) .container { max-width: 80rem; }
 :global([data-apogee-design]) .narrow { max-width: 32rem; }
 :global([data-apogee-design]) .title { font-size: clamp(3.5rem, 7vw, 7rem); line-height: .95; letter-spacing: -.025em; }
@@ -869,7 +869,7 @@
   background: var(--ap-canvas);
 }
 :global(html [data-ap-interface]) .activation {
-  width: min(calc(100% - 2.5rem), 32rem);
+  width: min(var(--ap-rail), 30rem);
   padding-block: clamp(2rem, 6vw, 4rem);
 }
 :global(html [data-ap-interface]) .activation .form { margin-block: 1.5rem; gap: .75rem; }
@@ -877,7 +877,11 @@
 :global(html [data-ap-interface]) :is(.narrow, .container, .panel) :is(.lead, .eyebrow, .hint, .switchAuth, .oauthDivider) {
   color: var(--ap-muted);
 }
-:global(html [data-ap-interface]) .narrow .title { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.06; }
+:global(html [data-ap-interface]) .narrow .title {
+  font: 400 clamp(2.25rem, 5vw, 3.25rem)/1.08 var(--ap-display);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 :global(html [data-ap-interface]) .narrow .authPanel {
   color: var(--ap-text);
   background: var(--ap-surface);
@@ -886,6 +890,8 @@
   margin-top: 1.25rem;
 }
 :global(html [data-ap-interface]) .field :is(input, textarea, select) {
+  min-width: 0;
+  font-size: 1rem;
   background: var(--ap-surface);
   color: var(--ap-text);
 }

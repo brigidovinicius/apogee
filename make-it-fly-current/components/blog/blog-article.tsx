@@ -19,7 +19,6 @@ import { categoryLabel, postDate } from "@/lib/blog/shared";
 import { parseVideoUrl } from "@/lib/blog/video";
 import styles from "@/app/blog/blog.module.css";
 
-const pilotArticleSlug = "como-apresentar-uma-ideia-de-negocio-em-um-pitch-curto-2dcec859e40f82f002ae1c4d";
 
 const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "long", year: "numeric", timeZone: "America/Sao_Paulo" });
 function ReferenceText({text,references}:{text:string;references:{url:string}[]}){
@@ -74,13 +73,12 @@ export async function BlogArticle({ params, searchParams, member = false }: { pa
     image: cover ? `https://www.apogee.community${blogMediaUrl(cover.id)}` : undefined,
   };
 
-  const pilot = !member && post.slug === pilotArticleSlug;
-  return <div className={styles.page} data-member-blog={member || undefined} data-ap-layout={pilot ? "article" : undefined}>
+  return <div className={styles.page} data-member-blog={member || undefined} data-ap-layout={member ? undefined : "article"}>
     {!member && <SiteHeader current="blog" />}
     <Content id={member ? undefined : "experiencia"} tabIndex={-1} className={styles.articleMain}>
       <nav className={styles.breadcrumb} aria-label="Localização"><Link href={back}>Blog</Link><span aria-hidden>/</span><span>{categoryLabel(post.category)}</span></nav>
       <header className={styles.articleHeader}>
-        {!pilot && <p className={styles.eyebrow}>{categoryLabel(post.category)} / Apogee</p>}
+        {member && <p className={styles.eyebrow}>{categoryLabel(post.category)} / Apogee</p>}
         <h1>{interfaceText(post.title)}</h1>
         <p className={styles.articleLead}>{interfaceText(post.excerpt)}</p>
         <div className={styles.articleByline}>
@@ -89,7 +87,7 @@ export async function BlogArticle({ params, searchParams, member = false }: { pa
         </div>
       </header>
       <div className={styles.shareRow}>
-        <ShareButton title={`${interfaceText(post.title)} | Apogee`} path={`/blog/${encodeURIComponent(post.slug)}`} compact={pilot} />
+        <ShareButton title={`${interfaceText(post.title)} | Apogee`} path={`/blog/${encodeURIComponent(post.slug)}`} compact={!member} />
       </div>
       {cover ? <figure className={styles.coverFigure}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -5,7 +5,7 @@
 }
 
 .wrap {
-  width: min(100% - 2 * clamp(1rem, 4.6vw, 4.5rem), 74rem);
+  width: var(--ap-rail);
   margin-inline: auto;
 }
 
@@ -34,7 +34,8 @@
 }
 
 .heroCopy h1 {
-  font-size: clamp(2.25rem, 4.7vw, 4.25rem);
+  font-size: clamp(2.25rem, 4.9vw, 4.625rem);
+  overflow-wrap: anywhere;
 }
 
 .section h2 {
@@ -606,4 +607,10 @@
   .page .resourceImage img { max-height: 11.5rem; object-fit: contain; }
   .page .resourceCopy { padding: 1.25rem; }
   .guide .sample { padding: 1rem; }
+}
+
+@media (min-width: 1101px) {
+  .heroLayout { grid-template-columns: var(--ap-tracks); gap: var(--ap-gutter); }
+  .heroCopy { grid-column: span 7; padding-inline-end: var(--ap-gutter); }
+  .heroPhoto { grid-column: span 5; }
 }

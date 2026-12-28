@@ -37,7 +37,7 @@ export default async function DiscoveryPage() {
   const { targets, leads, events } = await listDiscoveryWatchlist();
   return <main className="min-h-screen bg-slate-50">
     <AdminNav />
-    <section className="mx-auto max-w-7xl px-6 py-10">
+    <section className="radar-rail py-8">
       <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Radar Acadêmico</p>
       <h1 id="experiencia" tabIndex={-1} className="mt-2 text-3xl font-bold text-slate-950">Fontes em observação e agenda anual</h1>
       <p className="mt-3 max-w-3xl text-slate-600">A busca diária consulta somente páginas oficiais verificadas do organizador ou da instituição. Páginas propostas ficam pausadas até a conferência da autoria e das condições de consulta. Links encontrados não viram fichas públicas sem fonte oficial e inscrição vigente.</p>

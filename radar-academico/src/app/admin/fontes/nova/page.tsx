@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function NewSourcePage() {
   await requireAdmin();
   return (
-    <main className="min-h-screen bg-slate-50"><AdminNav /><section className="mx-auto max-w-3xl px-6 py-10">
+    <main className="min-h-screen bg-slate-50"><AdminNav /><section className="radar-rail radar-form py-8">
       <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Cadastro controlado</p>
       <h1 id="experiencia" tabIndex={-1} className="mt-2 text-3xl font-bold">Nova fonte oficial</h1>
       <p className="mt-3 text-slate-600">A fonte será criada inativa e pendente de validação administrativa.</p>

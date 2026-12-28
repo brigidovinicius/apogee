@@ -64,3 +64,27 @@ body {
 a { text-underline-offset: 3px; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--apogee-focus-ring); outline-offset: var(--apogee-focus-offset); }
+
+/* The standalone admin keeps its own stylesheet and action contract. */
+.radar-rail {
+  --radar-inset: 40px;
+  width: min(1320px, 100% - 2 * max(var(--radar-inset), env(safe-area-inset-left), env(safe-area-inset-right)));
+  margin-inline: auto;
+}
+.radar-record { max-width: 68rem; }
+.radar-form { max-width: 46rem; }
+.radar-login { max-width: 26rem; }
+.radar-rail h1 {
+  font-size: clamp(1.875rem, 3vw, 2.625rem);
+  line-height: 1.1;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.radar-login h1 { font-size: 1.875rem; }
+.radar-rail :is(form, fieldset, label, input, select, textarea) { min-width: 0; max-width: 100%; }
+@media (max-width: 1100px) { .radar-rail { --radar-inset: 24px; } }
+@media (max-width: 760px) {
+  .radar-rail { --radar-inset: 20px; }
+  .radar-rail :is(input, select, textarea) { font-size: 1rem; }
+}
+@media (max-width: 359px) { .radar-rail { --radar-inset: 16px; } }

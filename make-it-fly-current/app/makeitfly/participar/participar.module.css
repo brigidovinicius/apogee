@@ -270,3 +270,10 @@
     transition: none;
   }
 }
+
+.main { width: var(--ap-rail); padding-inline: 0; }
+@media (min-width: 1101px) {
+  .main { grid-template-columns: var(--ap-tracks); gap: var(--ap-gutter); }
+  .main > .intro { grid-column: span 5; }
+  .main > :not(.intro) { grid-column: span 7; min-width: 0; }
+}

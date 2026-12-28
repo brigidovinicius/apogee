@@ -9,7 +9,7 @@ import styles from "./apogee-design-system.module.css";
 type Identity = "home" | "community" | "radar" | "members";
 
 export function ApogeeInterface({ children, editorial = false, area, identity, theme = "sistema" }: { children: ReactNode; editorial?: boolean; area?: string; identity?: Identity; theme?: "sistema" | "escuro" | "claro" }) {
-  return <div className={editorial ? styles.interface : styles.scope} data-ap-interface="" data-ap-art={area} data-ap-identity={identity} data-ap-theme={theme} data-apogee-design={editorial ? undefined : true}>
+  return <div className={editorial ? styles.interface : styles.scope} data-ap-interface="" data-ap-layout="site" data-ap-art={area} data-ap-identity={identity} data-ap-theme={theme} data-apogee-design={editorial ? undefined : true}>
     <link id="ap-interface" rel="stylesheet" href="/design-system/interface.css" precedence="apogee" />
     {identity ? <link id="ap-identity" rel="stylesheet" href="/design-system/identidade.css" precedence="apogee-identity" /> : null}
     {children}

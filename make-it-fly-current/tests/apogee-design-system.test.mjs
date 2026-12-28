@@ -38,6 +38,7 @@ test('route changes preserve server children and render no theme DOM on event ro
   for (pathname of ['/', '/admin', '/membros', '/galeria', '/blog']) {
     const html = render();
     assert.ok(html.includes('data-apogee-design'));
+    assert.match(html, /data-ap-layout="site"/);
     assert.ok(html.includes(original), 'existing form and server-rendered children remain intact');
   }
   for (pathname of ['/membros', '/membros/beneficios', '/membros/oportunidades/para-voce', '/membros/perfil/editar']) {

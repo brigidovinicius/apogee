@@ -83,7 +83,7 @@
   --ap-settle: 340ms;
 }
 
-/* Opt in at the page boundary. Full-bleed artwork stays outside the rail. */
+/* Page rails line up with navigation. Artwork may extend to the viewport edges. */
 [data-ap-layout] {
   --ap-columns: 12;
   --ap-gutter: 24px;
@@ -91,6 +91,9 @@
   --ap-inset: max(var(--ap-grid-margin), env(safe-area-inset-left), env(safe-area-inset-right));
   --ap-rail: min(1320px, 100% - 2 * var(--ap-inset));
   --ap-tracks: repeat(var(--ap-columns), minmax(0, 1fr));
+  --ap-section-space: clamp(2rem, 4.5vw, 4rem);
+  --ap-display-size: clamp(2.5rem, 6vw, 5.5rem);
+  --ap-reading: 42.5rem;
 }
 @media (max-width: 1100px) {
   [data-ap-layout] { --ap-columns: 8; --ap-gutter: 20px; --ap-grid-margin: 24px; }

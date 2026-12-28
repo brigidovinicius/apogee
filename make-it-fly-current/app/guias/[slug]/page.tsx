@@ -57,7 +57,7 @@ function Agent() {
 
 export default async function GuidePage({params}: Props) {
   const guide = findGuide((await params).slug);
-  return <div className={styles.page}>
+  return <div className={styles.page} data-ap-layout="article">
     <SiteHeader current="blog" />
     <main className={styles.articleMain} id="experiencia" tabIndex={-1}>
       <nav className={styles.breadcrumb} aria-label="Localização"><Link href="/blog">Blog</Link> / Guias práticos</nav>

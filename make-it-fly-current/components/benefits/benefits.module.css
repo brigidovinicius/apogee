@@ -258,3 +258,37 @@
   .root .catalogueSearch { grid-template-columns: minmax(0, 1fr); }
   .catalogueSearch button { width: 100%; }
 }
+
+.root[data-ap-benefits] { container: benefits / inline-size; }
+.root[data-ap-benefits][data-public-catalogue] {
+  width: var(--ap-rail);
+  max-width: none;
+  padding: 0 0 var(--ap-section-space);
+}
+.root[data-public-catalogue] > .header {
+  padding: var(--ap-section-space) 0;
+  border: 0;
+  border-bottom: 1px solid var(--ap-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.root[data-public-catalogue] .header h1 {
+  font: 400 var(--ap-display-size)/1.05 var(--ap-display);
+  letter-spacing: -.025em;
+}
+.root[data-ap-benefits] .cards { gap: var(--ap-gutter); grid-template-columns: minmax(0, 1fr); }
+@container benefits (min-width: 42rem) {
+  .root[data-ap-benefits] .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container benefits (min-width: 65rem) {
+  .root[data-ap-benefits] .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .root[data-public-catalogue] .header {
+    display: grid;
+    grid-template-columns: var(--ap-tracks);
+    column-gap: var(--ap-gutter);
+    align-items: baseline;
+  }
+  .header h1 { grid-column: span 5; }
+  .header p { grid-column: span 7; }
+}

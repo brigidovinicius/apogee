@@ -1666,3 +1666,6 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+.sectionInner { width: var(--ap-rail); padding-inline: 0; }
+.topbar, .hero { padding-inline: calc((100% - var(--ap-rail)) / 2); }

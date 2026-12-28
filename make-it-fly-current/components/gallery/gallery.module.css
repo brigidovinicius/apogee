@@ -744,7 +744,7 @@
   .heroActions { column-gap: .875rem; }
 }
 
-.gallerySection .photoGrid { margin-block-start: clamp(2rem,4vw,4rem); gap: clamp(.65rem,1.2vw,1.25rem); }
+.gallerySection .photoGrid { margin-block-start: clamp(2rem,4vw,4rem); gap: var(--ap-gutter); }
 .photoGrid .photoCard { min-width: 0; border-radius: .85rem; }
 .photoGrid .photoCard figcaption {
   background: linear-gradient(transparent, rgb(7 24 45 / 92%));
@@ -764,4 +764,14 @@
 @media (max-width: 38rem) {
   .gallerySection .photoGrid .photoCard { grid-column: 1 / -1; }
   .formFooter button { width: 100%; }
+}
+
+.heroContent, .galleryHeading, .photoGrid { width: min(100%, 1320px); }
+
+:global([data-apogee-design]) .galleryHero h1 {
+  font-family: var(--ap-display);
+  font-weight: 400;
+  font-size: clamp(3.25rem, 12vw, 10rem);
+  line-height: 1;
+  text-wrap: balance;
 }
