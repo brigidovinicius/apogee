@@ -236,9 +236,37 @@ test("Out of Office • the optional search keeps all photos visible and Worksho
   assert.match(workshop, /Solicitar exclusão de fotos ou dados do álbum/);
 });
 
+test("Assistir starts playback in the click handler and only retries muted if sound is blocked", async () => {
+  const ref = { current: null };
+  const attempts = [];
+  const player = {
+    muted: false,
+    scrollIntoView() {},
+    async play() {
+      attempts.push(this.muted);
+      if (!this.muted) throw new DOMException("Sound blocked", "NotAllowedError");
+    },
+  };
+  const load = opportunityLoader({
+    react: { useRef: () => ref, useState: value => [value, () => {}] },
+    "react-dom": { flushSync: update => { update(); ref.current = player; } },
+  });
+  const { VideosDoEvento } = load("components/eventos/videos-do-evento.tsx");
+  const tree = VideosDoEvento({ videos: [{ slug: "legendado", title: "V1", duration: "1:08", bytes: 375830844 }] });
+  function findButton(node) {
+    if (node?.type === "button") return node;
+    return [node?.props?.children].flat().filter(Boolean).map(findButton).find(Boolean);
+  }
+  findButton(tree).props.onClick();
+  assert.deepEqual(attempts, [false]);
+  await Promise.resolve();
+  assert.deepEqual(attempts, [false, true]);
+});
+
 test("Out of Office videos require an active session and album on each play, seek and download", async t => {
   albumEnv(t, { APOGEE_WORKSHOP_MEDIA_AUDIENCE: "allowlist", APOGEE_WORKSHOP_MEDIA_MEMBER_IDS: "member" });
   const files = new Map([["legendado",375830844], ["sem-legenda",379973503], ["compilado",586587847], ["sunset-party",207572113]]);
+  const previews = new Map([["legendado",16165938], ["sem-legenda",16394048], ["compilado",20959897], ["sunset-party",9059263]]);
   const titles = new Map([
     ["legendado", "Out of Office V1 Com Legenda"],
     ["sem-legenda", "Out of Office V2 Sem legenda"],
@@ -248,6 +276,7 @@ test("Out of Office videos require an active session and album on each play, see
   const { Readable } = await import("node:stream");
   let expired = false;
   const reads = [];
+  const streams = [];
   const load = opportunityLoader({
     "better-auth/cookies": { getSessionCookie: headers => headers.get("cookie") },
     "@/lib/members/dal": {
@@ -258,11 +287,11 @@ test("Out of Office videos require an active session and album on each play, see
     "@/components/members/member-workspace": { MemberWorkspace: ({ children }) => children },
     "node:fs/promises": { lstat: async path => {
       reads.push(path);
-      const slug = path.match(/^\/run\/apogee\/out-of-office\/([a-z-]+)\.mp4$/)[1];
-      return { isFile: () => true, size: files.get(slug) };
+      const [, slug, preview] = path.match(/^\/run\/apogee\/out-of-office\/([a-z-]+?)(-720p)?\.mp4$/);
+      return { isFile: () => true, size: (preview ? previews : files).get(slug) };
     } },
     "node:fs": { createReadStream: (path, { start, end }) => {
-      assert.equal(path, "/run/apogee/out-of-office/legendado.mp4");
+      streams.push(path);
       assert.deepEqual([start, end], [4, 7]);
       return Readable.from([Buffer.from("ftyp")]);
     } },
@@ -296,17 +325,27 @@ test("Out of Office videos require an active session and album on each play, see
     assert.equal(r.headers.get("content-disposition"), `attachment; filename="${titles.get(slug)}.mp4"`);
     assert.equal(r.headers.get("cache-control"), "private, no-store");
     assert.equal(r.body, null);
+    const small = await get(query + slug, "member", null, "HEAD");
+    assert.equal(small.headers.get("content-length"), String(previews.get(slug)));
+    assert.equal(small.headers.get("content-disposition"), `inline; filename="${titles.get(slug)} 720p.mp4"`);
+    assert.equal(small.body, null);
+    for (const download of [false, true]) {
+      const part = await get(query + slug + (download ? "&baixar=1" : ""), "member", "bytes=4-7");
+      assert.equal(part.status, 206);
+      assert.equal(part.headers.get("content-range"), `bytes 4-7/${download ? size : previews.get(slug)}`);
+      assert.equal(part.headers.get("cache-control"), "private, no-store");
+      assert.equal(await part.text(), "ftyp");
+      assert.equal(streams.at(-1), `/run/apogee/out-of-office/${slug}${download ? "" : "-720p"}.mp4`);
+    }
+    assert.equal((await get(query + slug, "member", `bytes=${previews.get(slug)}-`)).status, 416);
   }
-  const part = await get(query + "legendado", "member", "bytes=4-7");
-  assert.equal(part.status, 206);
-  assert.equal(part.headers.get("content-range"), "bytes 4-7/375830844");
-  assert.match(part.headers.get("content-disposition"), /^inline/);
-  assert.equal(await part.text(), "ftyp");
-  assert.equal((await get(query + "legendado", "member", "bytes=999999999-")).status, 416);
+  assert.equal(streams.length, 8);
+  assert.equal((await get(query + "legendado-720p&baixar=1")).status, 404);
   assert.equal(await (await get("")).text(), "Codex");
   const page = load("app/membros/eventos/[slug]/page.tsx").default;
   const html = renderToStaticMarkup(await page({ params: Promise.resolve({ slug: "out-of-office" }) }));
   assert.match(html, /Vídeos do evento \(4\)/);
+  assert.match(html, /Assistir 720p · Baixar 4K/);
   assert.doesNotMatch(html, /drive.google.com|<video|\/run\/apogee/);
   assert.deepEqual([...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map(match => match[1]), [...titles.values()]);
   for (const [slug, title] of titles) {
@@ -314,6 +353,10 @@ test("Out of Office videos require an active session and album on each play, see
     assert.ok(html.includes('aria-label="Baixar · ' + title + '"'));
     assert.ok(html.includes('aria-label="Assistir · ' + title + '"'));
   }
+  previews.set("legendado", 10);
+  assert.equal((await get(query + "legendado")).status, 404);
+  assert.equal((await get(query + "legendado&baixar=1", "member", null, "HEAD")).status, 200);
   files.clear();
+  assert.equal((await get(query + "compilado")).status, 404);
   assert.equal((await get(query + "legendado")).status, 404);
 });

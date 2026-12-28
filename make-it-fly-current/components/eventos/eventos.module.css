@@ -267,6 +267,7 @@
 }
 .videos video {
   width: 100%;
+  aspect-ratio: 16 / 9;
   max-height: 65svh;
   object-fit: contain;
   border-radius: var(--ap-control-radius);

@@ -182,6 +182,30 @@ Na validação local de 18/12, o importador processou 84 JPEGs (147.093.674 byte
 
 O web lê apenas a pasta `/opt/apogee-event-photos/videos/out-of-office`, montada em `/run/apogee/out-of-office` em modo somente leitura pelo Compose do álbum. Antes da troca do web, conferir a existência do diretório privado (raiz e grupo 1001, modo 0750) e dos MP4 (0640), sem links simbólicos. O diretório pai permanece exclusivo da administração. O catálogo em `lib/eventos/videos.ts` só oferece arquivos regulares com o tamanho esperado. Validar o SHA-256 de cada cópia contra a origem antes de liberar e após restaurar um backup. Não incluir os arquivos no repositório, na imagem ou no diretório público.
 
-A rota `/api/eventos/video?evento=out-of-office&video=legendado` aceita também os identificadores `sem-legenda`, `compilado` e `sunset-party`. Use `&baixar=1` para obter o anexo. Cada solicitação verifica a sessão, o público e a vigência do álbum. O player usa intervalos de bytes. O vídeo do Codex continua em `/api/eventos/video` sem parâmetros.
+A rota `/api/eventos/video?evento=out-of-office&video=legendado` aceita também os identificadores `sem-legenda`, `compilado` e `sunset-party`. Cada solicitação verifica a sessão, o público e a vigência do álbum. O vídeo do Codex continua em `/api/eventos/video` sem parâmetros.
+
+- **Assistir** solicita `<identificador>-720p.mp4` no primeiro clique. O player usa intervalos de bytes para avançar e retroceder.
+- **Baixar** acrescenta `&baixar=1` e entrega o original `<identificador>.mp4` em 4K, com o título do vídeo como nome do anexo.
+- Se a cópia leve estiver indisponível, o download em 4K continua funcionando. Se o original for retirado, as duas opções ficam indisponíveis.
+
+Instale as quatro cópias ao lado dos originais antes de ativar o web. Confira os oito arquivos no volume somente leitura e no backup. Valide as cópias em 720p com estes SHA-256.
+
+```text
+cbc79e6b7908e7d52bc477bf157113fa6d731354058eb4ee452993add64b4df7  legendado-720p.mp4
+c1fba38be77631f401a76cb831e3b46a0d58a01c08431062b43681ec9526053c  sem-legenda-720p.mp4
+31d33f9bd9c4162a4dcbe4d5a1656c1a5b8d5bf8770d7530d03c829f548454d4  compilado-720p.mp4
+7c3578e8b55c27793db379c870afe455616e75a18168880974a2b53970318618  sunset-party-720p.mp4
+```
+
+Para refazer uma cópia, use o original 4K em uma área privada de preparação. Confira resolução, duração, quadros, áudio, tamanho e SHA-256. Se o resultado mudar, atualize os tamanhos do catálogo, os testes e os hashes antes da publicação.
+
+```sh
+ffmpeg -n -threads 2 -filter_threads 2 -i "$original" \
+  -map 0:v:0 -map 0:a:0 -map_metadata -1 -map_chapters -1 \
+  -vf scale=1280:720:flags=lanczos,setsar=1 -c:v libx264 -threads 3 \
+  -preset medium -profile:v high -level:v 3.1 -crf 21 -maxrate 1800k \
+  -bufsize 2250k -pix_fmt yuv420p -force_key_frames 'expr:gte(t,n_forced*2)' \
+  -c:a aac -b:a 128k -ac 2 -movflags +faststart "${identificador}-720p.mp4"
+```
 
 Esses MP4 estão fora do armazenamento e da busca facial do serviço de fotos. Inclua a pasta privada na rotina de backup e, em uma eventual retirada do evento, trate também os MP4. Desativar o álbum impede o acesso pelo site, mas preserva os arquivos em disco.
