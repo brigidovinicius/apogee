@@ -20,7 +20,7 @@
 }
 
 @media (min-height: 34rem) {
-  .panel[data-docked] {
+  .panel[data-docked]:not([data-inline]) {
     position: fixed;
     inset-inline: 0;
     bottom: 0;
@@ -28,8 +28,11 @@
     max-height: 45svh;
     overflow: auto;
   }
-  :global(body):has(.panel[data-docked]) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
-  :global(html):has(.panel[data-docked]) { scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+  :global(body):has(.panel[data-docked]:not([data-inline])) {
+    --ap-fixed-notice: var(--ap-notice-height, 45svh);
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  :global(html):has(.panel[data-docked]:not([data-inline])) { scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
 }
 
 .panel details { min-width: 0; max-width: 58ch; }
@@ -51,7 +54,10 @@
 @media (max-width: 36rem) {
   .panel { justify-content: center; gap: .5rem; padding-block-start: .5rem; }
   .panel summary { margin-inline: auto; }
-  .panel div { width: min(100%, 25rem); }
-  :global(body):has(.panel[data-docked]) { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
-  :global(html):has(.panel[data-docked]) { scroll-padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+  .panel div {
+    width: min(100%, 25rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  }
+  :global(body):has(.panel[data-docked]:not([data-inline])) { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+  :global(html):has(.panel[data-docked]:not([data-inline])) { scroll-padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
 }

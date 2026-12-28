@@ -19,15 +19,27 @@ export function SiteMobileNavigation({ children, more = false }: { children: Rea
       element.open = false;
       element.querySelector("summary")?.focus();
     };
+    const panel = element.querySelector("nav");
+    if (!panel) return;
     const positionMenu = () => {
-      const panel = element.querySelector("nav");
-      if (!panel || !element.open || more) return;
-      const height = window.visualViewport?.height ?? window.innerHeight;
-      const remaining = height - panel.getBoundingClientRect().top - 12;
-      panel.style.setProperty("--menu-space", `${Math.max(80, Math.floor(remaining))}px`);
+      if (!element.open) return;
+      const viewport = window.visualViewport;
+      const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+      const remaining = bottom - panel.getBoundingClientRect().top - 12;
+      panel.style.setProperty("--menu-space", `${Math.max(0, Math.floor(remaining))}px`);
     };
-    element.addEventListener("toggle", positionMenu);
+    const header = element.closest("header");
+    const resize = new ResizeObserver(positionMenu);
+    if (header) resize.observe(header);
+    // Native toggle can fire after paint, leaving a stale height on rotation.
+    const opening = new MutationObserver(() => {
+      if (element.open) positionMenu();
+      else panel.style.removeProperty("--menu-space");
+    });
+    opening.observe(element, { attributes: true, attributeFilter: ["open"] });
+    positionMenu();
     window.visualViewport?.addEventListener("resize", positionMenu);
+    window.visualViewport?.addEventListener("scroll", positionMenu);
     const dismissHidden = () => {
       if (!element.getClientRects().length) element.open = false;
       else positionMenu();
@@ -36,15 +48,19 @@ export function SiteMobileNavigation({ children, more = false }: { children: Rea
     document.addEventListener("focusin", dismissOutside);
     document.addEventListener("keydown", dismissWithEscape);
     window.addEventListener("resize", dismissHidden);
+    window.addEventListener("scroll", positionMenu, { passive: true });
     return () => {
-      element.removeEventListener("toggle", positionMenu);
+      resize.disconnect();
+      opening.disconnect();
       window.visualViewport?.removeEventListener("resize", positionMenu);
+      window.visualViewport?.removeEventListener("scroll", positionMenu);
       document.removeEventListener("pointerdown", dismissOutside);
       document.removeEventListener("focusin", dismissOutside);
       document.removeEventListener("keydown", dismissWithEscape);
       window.removeEventListener("resize", dismissHidden);
+      window.removeEventListener("scroll", positionMenu);
     };
-  }, [more]);
+  }, []);
 
   return <details ref={details} suppressHydrationWarning className={more ? styles.moreNavigation : styles.mobileNavigation}>
     <summary data-ap-button="secondary" aria-controls={navigationId}>{more ? "Explorar" : "Menu"}</summary>
