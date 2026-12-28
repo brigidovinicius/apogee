@@ -123,6 +123,32 @@ export function BehaviorTracker({ grokEnabled = false, ctaEnabled = false, manag
   </>;
 }
 
+// The disclosure, translated text and bottom safe area all affect the space available to menus.
+function measureNotice(panel: HTMLElement | null) {
+  if (!panel) return;
+  const style = panel.ownerDocument.body.style;
+  const prompt = panel.querySelector("summary");
+  const actions = panel.querySelector("div");
+  const measure = () => {
+    // Keep oversized controls together in the footer, as on short screens.
+    // Expanding the explanatory text must not change the docking decision.
+    const controls = (prompt?.offsetHeight ?? 0) + (actions?.offsetHeight ?? 0);
+    panel.toggleAttribute("data-inline", controls > window.innerHeight * 0.45);
+    style.setProperty("--ap-notice-height", `${panel.offsetHeight}px`);
+  };
+  measure();
+  const observer = new ResizeObserver(measure);
+  observer.observe(panel, { box: "border-box" });
+  if (prompt) observer.observe(prompt);
+  if (actions) observer.observe(actions);
+  window.addEventListener("resize", measure);
+  return () => {
+    window.removeEventListener("resize", measure);
+    observer.disconnect();
+    style.removeProperty("--ap-notice-height");
+  };
+}
+
 export function BehaviorPreferences({ course = false, extended = false, docked = false }: {
   course?: boolean; extended?: boolean; docked?: boolean;
 }) {
@@ -133,8 +159,10 @@ export function BehaviorPreferences({ course = false, extended = false, docked =
   if (snapshot !== "ask" && !editing) return <button type="button" data-ap-button="secondary" data-measurement-choice="" className={styles.settings} onClick={() => setEditing(true)}>Preferências de medição</button>;
 
   const choose = (value: "allow" | "deny") => { setBehaviorChoice(value); setEditing(false); };
+  const firstChoice = docked && snapshot === "ask";
   return <aside data-ap-consent="" data-measurement-choice={course ? undefined : ""} className={styles.panel}
-    data-docked={docked && snapshot === "ask" ? "" : undefined} aria-label="Preferências de medição de uso">
+    ref={firstChoice ? measureNotice : undefined}
+    data-docked={firstChoice ? "" : undefined} aria-label="Preferências de medição de uso">
     <details>
       <summary data-ap-disclosure="" aria-label="Medir o uso do site?">
         Medir o uso do site?

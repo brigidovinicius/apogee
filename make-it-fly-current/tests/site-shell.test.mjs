@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
 const source = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -73,4 +74,58 @@ test("shell keeps keyboard focus and mobile motion behavior in shared styles", a
   assert.match(styles, /@media \(max-width: 700px\)/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(styles, /--apogee-control-min-height/);
+});
+
+test("the first choice reserves its measured height and releases it when dismissed", (t) => {
+  const load = opportunityLoader({
+    react: { useState: () => [false, () => {}], useSyncExternalStore: () => "ask" },
+    "next/navigation": {}, "./behavior-client": {}, "./cta-observer": {}, "./grok-behavior": {},
+  });
+  const { BehaviorPreferences } = load("components/analytics/BehaviorTracker.tsx");
+  assert.equal(BehaviorPreferences({}).props.ref, undefined);
+  let resize, disconnected = false;
+  const previous = { window: globalThis.window, ResizeObserver: globalThis.ResizeObserver };
+  t.after(() => {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete globalThis[name];
+      else globalThis[name] = value;
+    }
+  });
+  globalThis.window = Object.assign(new EventTarget(), { innerHeight: 568 });
+  globalThis.ResizeObserver = class {
+    constructor(callback) { resize = callback; }
+    observe() {}
+    disconnect() { disconnected = true; }
+  };
+  const values = new Map();
+  const style = { setProperty: values.set.bind(values), removeProperty: values.delete.bind(values) };
+  const buttons = { offsetHeight: 44 };
+  const panel = {
+    ownerDocument: { body: { style } }, offsetHeight: 109,
+    querySelector: name => name === "summary" ? { offsetHeight: 44 } : buttons,
+    toggleAttribute(name, enabled) { this[name] = enabled; },
+  };
+  const unmount = BehaviorPreferences({ docked: true }).props.ref(panel);
+  assert.equal(values.get("--ap-notice-height"), "109px");
+  panel.offsetHeight = 255;
+  resize();
+  assert.equal(values.get("--ap-notice-height"), "255px");
+  assert.equal(panel["data-inline"], false);
+  buttons.offsetHeight = 230;
+  resize();
+  assert.equal(panel["data-inline"], true);
+  window.innerHeight = 844;
+  window.dispatchEvent(new Event("resize"));
+  assert.equal(panel["data-inline"], false);
+  unmount();
+  window.dispatchEvent(new Event("resize"));
+  assert.equal(values.size, 0);
+  assert.ok(disconnected);
+});
+
+test("both dropdowns reserve only a fixed notice and keep all links scrollable", async () => {
+  const consent = await source("components/analytics/behavior.module.css");
+  const shell = await source("components/site/site-shell.module.css");
+  assert.match(consent, /@media \(min-height: 34rem\)[\s\S]*?body\):has\(\.panel\[data-docked\]:not\(\[data-inline\]\)\)\s*\{\s*--ap-fixed-notice: var\(--ap-notice-height,/);
+  assert.match(shell, /\.mobileNavigation nav, \.moreNavigation nav\s*\{[^}]*--menu-space[^}]*- var\(--ap-fixed-notice, 0px\)[^}]*overflow-y: auto/);
 });

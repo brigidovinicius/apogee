@@ -143,6 +143,15 @@ body:has(.header) { min-width: 0; }
   display: none;
 }
 
+.mobileNavigation nav, .moreNavigation nav {
+  max-height: calc(100svh - 9rem);
+  max-height: calc(var(--menu-space, 100dvh - 9rem) - var(--ap-fixed-notice, 0px));
+  scroll-padding-block: .5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  grid-auto-rows: max-content;
+}
+
 .mobileNavigation nav {
   position: absolute;
   z-index: 1;
@@ -150,11 +159,8 @@ body:has(.header) { min-width: 0; }
   right: 0;
   display: grid;
   min-width: min(18rem, calc(100vw - 2rem));
-  max-height: calc(100svh - 9rem);
-  max-height: var(--menu-space, calc(100dvh - 9rem));
-  scroll-padding-block: .5rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  max-width: calc(100vw - 2rem);
+  overflow-wrap: anywhere;
   padding: 0.5rem;
   background: var(--apogee-navy);
   border: 1px solid var(--apogee-border-subtle);
@@ -356,6 +362,10 @@ body:has(.header) { min-width: 0; }
   .header[data-tone] .mobileExplore p { margin-block: .2rem; }
 }
 .mobileExplore p { margin: .5rem .75rem .15rem; font-size: .8125rem; font-weight: 650; }
+@media (max-height: 600px) {
+  .mobileNavigation nav { padding-block: .25rem; }
+  .mobileExplore p { display: none; }
+}
 .header[data-tone] .headerActions .memberLink { display:inline-flex; align-items:center; min-height:44px; }
 @media(max-width:1100px) {
   .header[data-adaptive] .desktopNavigation { display:none; }
@@ -370,9 +380,13 @@ body:has(.header) { min-width: 0; }
   .header[data-adaptive] .headerInner {
     display: flex;
     flex-wrap: wrap;
+    width: auto;
+    margin-inline: min(1rem, 4vw);
     row-gap: .25rem;
+    column-gap: .5rem;
   }
-  .header[data-adaptive] .headerActions { margin-inline-start: auto; max-width: 100%; }
+  .header[data-adaptive] .brand img { max-width: min(6rem, 30vw); }
+  .header[data-adaptive] .headerActions { margin-inline-start: auto; max-width: 100%; gap: min(.5rem, 2vw); }
   .header[data-tone] .headerActions .memberLink { padding-inline: .75rem; }
   .headerActions .memberLink [data-ap-nav-icon] { display: none; }
 }
