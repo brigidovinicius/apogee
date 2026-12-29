@@ -49,7 +49,7 @@ export function CommunitySalesPage({
                     </Link>
                   ) : (
                     <a data-ap-button="primary" href="#planos">
-                      Escolher meu acesso <ArrowUpRight size={17} aria-hidden="true" />
+                      Fazer Parte <ArrowUpRight size={17} aria-hidden="true" />
                     </a>
                   )}
                 </div>
