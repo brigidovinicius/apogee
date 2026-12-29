@@ -2,5 +2,6 @@
 !album.py
 !cli.py
 !service.py
+!searches.py
 !vision.py
 !requirements.txt

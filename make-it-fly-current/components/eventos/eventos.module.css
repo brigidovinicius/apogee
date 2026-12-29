@@ -61,6 +61,19 @@
 .searchPanel {
   width: 100%;
 }
+.photoAnchor {
+  scroll-margin-block-start: 6rem;
+}
+.receipt:empty {
+  display: none;
+}
+.receipt p:first-child {
+  color: var(--ap-text);
+  font-weight: 570;
+}
+.receipt p + p {
+  margin-block-start: .25rem;
+}
 .searchPanel,
 .gallery {
   min-inline-size: 0;

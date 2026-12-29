@@ -54,3 +54,36 @@ export const SELFIE_CONSENT = "selfie-v1";
 export const MAX_SELFIE_BYTES = 8 * 1024 * 1024;
 
 export type AlbumPhoto = { id: string; thumbnail: string; download: string };
+
+export type PhotoSearch = { state: "idle" } | {
+  state: "queued" | "processing" | "ready" | "failed";
+  ticket: string;
+  processed: number;
+  total: number;
+  found: number;
+  added: number;
+  unread: boolean;
+  updated: number;
+  issue?: "no_face" | "multiple_faces" | "invalid_image";
+};
+
+export function searchMessage(search: PhotoSearch) {
+  switch (search.state) {
+    case "idle": return "";
+    case "queued": return "Recebemos sua selfie. A busca está na fila.";
+    case "processing": return `Estamos buscando suas fotos. Já verificamos ${search.processed} de ${search.total}.`;
+    case "failed": {
+      if (search.issue === "no_face") return "Não encontramos um rosto. Tente uma selfie de frente, com boa iluminação.";
+      if (search.issue === "multiple_faces") return "Encontramos mais de um rosto. Tire uma selfie em que apareça só você.";
+      if (search.issue === "invalid_image") return "Não foi possível ler a imagem. Tire outra selfie.";
+      return "A busca foi interrompida. Tire outra selfie para tentar de novo.";
+    }
+    case "ready": {
+      if (!search.found) return "Busca concluída. Não encontramos fotos com essa selfie. Tente de frente e com boa iluminação.";
+      const matches = search.found === 1 ? "1 foto" : `${search.found} fotos`;
+      if (!search.added) return `Busca concluída. Encontramos ${matches}. ${search.found === 1 ? "Ela já estava salva" : "Todas já estavam salvas"} na sua conta.`;
+      if (search.found === search.added) return `Busca concluída. Salvamos ${matches} em Minhas fotos.`;
+      return `Busca concluída. Encontramos ${matches} e salvamos ${search.added === 1 ? "1 foto nova" : `${search.added} fotos novas`} em Minhas fotos.`;
+    }
+  }
+}

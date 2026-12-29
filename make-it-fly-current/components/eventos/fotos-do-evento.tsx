@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { OUT_OF_OFFICE, photoUrl, PHOTO_OPT_IN, SELFIE_CONSENT, WORKSHOP, type AlbumPhoto, type PhotoOptIn } from "@/lib/eventos/catalogo";
+import { OUT_OF_OFFICE, photoUrl, PHOTO_OPT_IN, SELFIE_CONSENT, WORKSHOP, searchMessage, type AlbumPhoto, type PhotoOptIn } from "@/lib/eventos/catalogo";
+import { usePhotoSearch } from "./use-photo-search";
 import styles from "./eventos.module.css";
 
 const errors: Record<string, string> = {
@@ -60,9 +61,13 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
   const [progress, setProgress] = useState<"search" | "validate" | "consent" | null>(null);
   const busy = progress !== null;
   const searching = showAlbum && progress === "search";
+  const fromNotification = useRef(false);
   const feedback = useRef<HTMLParagraphElement>(null);
+  const receiptPanel = useRef<HTMLDivElement>(null);
+  const waitingForReceipt = useRef(false);
   const [loadingSaved, setLoadingSaved] = useState(showAlbum);
   const [error, setError] = useState("");
+  const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
   const [results, setResults] = useState<AlbumPhoto[]>([]);
   const [saved, setSaved] = useState<AlbumPhoto[]>([]);
   const [visible, setVisible] = useState(PAGE_SIZE);
@@ -73,31 +78,6 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
   const stream = useRef<MediaStream>(null);
   const cameraRequest = useRef(0);
   const dialog = useRef<HTMLDialogElement>(null);
-  const photos = mode === "browse" ? album : mode === "saved" ? saved : results;
-  const selectedSaved = !!selected && saved.some(photo => photo.id === selected.id);
-  const pending = busy || loadingOptIn || loadingSaved;
-  const canCapture = optIn && (optIn.granted ? optIn.indexed || eventSlug === WORKSHOP.slug : showAlbum);
-  const unavailable = showAlbum && expanded && optIn?.granted && !optIn.indexed;
-  const selfieAction = showAlbum ? "Abrir câmera" : optIn?.indexed ? "Buscar com meu rosto" : "Validar selfie";
-  const captureAction = showAlbum || optIn?.indexed ? "Tirar selfie e buscar" : "Tirar selfie";
-
-  useEffect(() => {
-    // Ao fechar a câmera no celular, o aviso pode ficar acima da área visível.
-    if (showAlbum && (searching || error || mode === "results" || unavailable)) {
-      feedback.current?.scrollIntoView({ block: "center", behavior: "instant" });
-    }
-  }, [showAlbum, searching, error, mode, unavailable]);
-
-  useEffect(() => {
-    if (!showAlbum) return;
-    let active = true;
-    savedPhotos(eventSlug)
-      .then(photos => { if (active) setSaved(photos); })
-      .catch(() => { if (active) setError("Não foi possível abrir suas fotos salvas. Tente novamente."); })
-      .finally(() => { if (active) setLoadingSaved(false); });
-    return () => { active = false; };
-  }, [eventSlug, showAlbum]);
-
   const releaseCamera = useCallback(() => {
     cameraRequest.current++;
     stopStream(stream.current);
@@ -110,6 +90,55 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     setCamera("off");
     setCameraReady(false);
   }, [releaseCamera]);
+
+  const { job, setJob, pending: processing, offline, acknowledge, retry } =
+    usePhotoSearch(showAlbum && selfieEnabled, busy, closeCamera);
+  const completed = job.state === "ready" ? job.ticket : null;
+  const photos = mode === "browse" ? album : mode === "saved" ? saved : results;
+  const selectedSaved = !!selected && saved.some(photo => photo.id === selected.id);
+  const pending = busy || loadingOptIn || loadingSaved;
+  const canCapture = !processing && optIn && (optIn.granted ? optIn.indexed || eventSlug === WORKSHOP.slug : showAlbum);
+  const unavailable = showAlbum && expanded && optIn?.granted && !optIn.indexed;
+  const selfieAction = showAlbum ? "Abrir câmera" : optIn?.indexed ? "Buscar com meu rosto" : "Validar selfie";
+  const captureAction = showAlbum || optIn?.indexed ? "Tirar selfie e buscar" : "Tirar selfie";
+  const receipt = job.state === "idle" ? "" : job.ticket;
+  const showError = error && (job.state !== "failed" || searchMessage(job) !== error);
+
+  useEffect(() => {
+    if (mode === "saved" && !loadingSaved && !error && !document.hidden) void acknowledge();
+  }, [mode, loadingSaved, error, acknowledge]);
+
+  useEffect(() => {
+    if (!waitingForReceipt.current || searching) return;
+    waitingForReceipt.current = false;
+    receiptPanel.current?.focus({ preventScroll: true });
+    receiptPanel.current?.scrollIntoView({ block: "center", behavior: "instant" });
+  }, [searching]);
+
+  useEffect(() => {
+    // Ao fechar a câmera no celular, o aviso pode ficar acima da área visível.
+    if (showAlbum && (searching || error || mode === "results" || unavailable)) {
+      feedback.current?.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+  }, [showAlbum, searching, error, mode, unavailable]);
+
+  useEffect(() => {
+    if (!showAlbum) return;
+    let active = true;
+    savedPhotos(eventSlug)
+      .then(photos => {
+        if (!active) return;
+        setSaved(photos);
+        if (!fromNotification.current && window.location.hash === "#minhas-fotos") {
+          fromNotification.current = true;
+          setMode("saved");
+          document.getElementById("minhas-fotos")?.scrollIntoView({ block: "start" });
+        }
+      })
+      .catch(() => { if (active) setError("Não foi possível abrir suas fotos salvas. Tente novamente."); })
+      .finally(() => { if (active) setLoadingSaved(false); });
+    return () => { active = false; };
+  }, [eventSlug, showAlbum, completed]);
 
   useEffect(() => {
     if (!selfieEnabled) return;
@@ -232,11 +261,13 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     }
 
     setProgress(showAlbum || optIn.indexed ? "search" : "validate");
+    setUnconfirmed(null);
     setWithdrawn(false);
     setError("");
     setMode(initialMode);
     setResults([]);
     setSelfieValidated(false);
+    let sent = false;
     try {
       const canvas = document.createElement("canvas");
       const scale = Math.min(1, SELFIE_EDGE / Math.max(preview.videoWidth, preview.videoHeight));
@@ -258,7 +289,11 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
         const availability = showAlbum && !optIn.granted
           ? await requestOptIn(true)
           : await fetch(consentUrl, { cache: "no-store" });
-        if (!availability.ok) throw new Error();
+        if (!availability.ok) {
+          const issue = await availability.json();
+          setError(errors[issue.error] ?? "Não foi possível verificar sua autorização. A selfie não foi enviada.");
+          return;
+        }
         const state: PhotoOptIn = await availability.json();
         setOptIn(state);
         if (!state.granted) {
@@ -269,8 +304,10 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
         validateOnly = !state.indexed;
       }
 
+      sent = true;
       const response = await fetch(photoUrl(eventSlug, "", validateOnly ? "validar" : undefined), {
-        method: "POST", headers: { "Content-Type": upload.type, "X-Apogee-Consent": SELFIE_CONSENT },
+        method: "POST", headers: { "Content-Type": upload.type, "X-Apogee-Consent": SELFIE_CONSENT,
+          ...(showAlbum ? { Prefer: "respond-async" } : {}) },
         body: upload, cache: "no-store",
       });
       const payload = await response.json();
@@ -278,6 +315,12 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
         if (payload.error === "consent_required") setOptIn({ granted: false, indexed: false });
         if (payload.error === "not_enrolled") setOptIn({ granted: true, indexed: false });
         setError(errors[payload.error] ?? failure);
+        return;
+      }
+      if (showAlbum && response.status === 202) {
+        waitingForReceipt.current = true;
+        setJob(payload.search);
+        setExpanded(false);
         return;
       }
       if (validateOnly) {
@@ -294,7 +337,8 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       setExpanded(false);
     } catch {
       closeCamera();
-      setError(failure);
+      if (showAlbum && sent) setUnconfirmed(receipt);
+      else setError(failure);
     } finally {
       setProgress(null);
     }
@@ -329,6 +373,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       }
       clear();
       setOptIn(next);
+      if (!grant) setJob({ state: "idle" });
       setWithdrawn(!grant);
       setExpanded(true);
     } catch {
@@ -368,18 +413,36 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
   }
 
   return <section data-ap-card="" className={styles.panel} aria-labelledby="fotos-evento">
-    <h2 id="fotos-evento" data-ap-title="">Fotos do evento</h2>
+    <h2 id="fotos-evento" data-ap-title=""><span id={showAlbum ? "minhas-fotos" : undefined} className={styles.photoAnchor}>Fotos do evento</span></h2>
     {expires && <p>O álbum fica disponível até {expires}.</p>}
+    {showAlbum && selfieEnabled && !searching && <div role="status" aria-live="polite" aria-atomic="true"
+      ref={receiptPanel} tabIndex={-1} className={styles.receipt}>
+      {job.state !== "idle" && <>
+        <p>{searchMessage(job)}</p>
+        {processing ? <p>Você pode sair desta página. Vamos avisar em Notificações quando a busca terminar.</p>
+          : <p>Última busca em {new Date(job.updated * 1000).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}.</p>}
+      </>}
+    </div>}
+    {(offline || unconfirmed === receipt) && <div className={styles.actions}>
+      <p role="alert">{offline ? "Não foi possível atualizar o andamento da busca." :
+        "Não recebemos a confirmação do envio. Confira o andamento antes de tirar outra selfie."}</p>
+      <button type="button" data-ap-button="secondary" onClick={retry}>Atualizar andamento</button>
+    </div>}
     <div className={styles.actions}>
-      {selfieEnabled && <button type="button" data-ap-button={showAlbum && mode === "saved" && !expanded ? "secondary" : "primary"}
+      {selfieEnabled && <button type="button" data-ap-button={showAlbum && (processing || (saved.length > 0 && !expanded)) ? "secondary" : "primary"}
         disabled={pending} aria-busy={pending} aria-expanded={expanded}
-        aria-controls="busca-facial-evento" onClick={toggleSearch}>Encontrar minhas fotos</button>}
+        aria-controls="busca-facial-evento" onClick={toggleSearch}>{processing ? "Gerenciar busca" : "Encontrar minhas fotos"}</button>}
       {browse && <button type="button" data-ap-button={showAlbum && mode === "browse" && !selfieEnabled ? "primary" : "secondary"}
         aria-pressed={mode === "browse"} disabled={pending} aria-busy={pending} onClick={() => void openGallery("browse")}>
         {showAlbum ? "Todas as fotos" : "Ver álbum completo"}
       </button>}
       <button type="button" data-ap-button={showAlbum && mode === "saved" && !expanded ? "primary" : "secondary"}
-        aria-pressed={mode === "saved"} disabled={pending} aria-busy={pending} onClick={() => void openGallery("saved")}>Minhas fotos salvas</button>
+        aria-pressed={mode === "saved"} disabled={pending} aria-busy={pending} onClick={() => void openGallery("saved")}>
+        {showAlbum ? `Minhas fotos${loadingSaved || (processing && !saved.length) ? "" : ` (${saved.length})`}` : "Minhas fotos salvas"}
+      </button>
+      {job.state !== "idle" && job.unread && !(job.state === "ready" && job.found > 0) && <button type="button" data-ap-button="secondary" onClick={() => void acknowledge()}>
+        Marcar aviso como lido
+      </button>}
       {mode === "results" && <button type="button" data-ap-button="secondary" disabled={pending} aria-busy={pending} onClick={clear}>Fechar resultados</button>}
     </div>
     {selfieEnabled && <div id="busca-facial-evento" className={styles.searchPanel} hidden={!expanded}>
@@ -394,7 +457,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
         <button type="submit" data-ap-button="secondary" disabled={busy || !consent}>Continuar</button>
       </form>}
       {showAlbum && <div role="status" aria-live="polite" aria-atomic="true">
-        {searching && <p className={styles.searchStatus} ref={feedback}>Estamos buscando suas fotos, aguarde.</p>}
+        {searching && <p className={styles.searchStatus} ref={feedback}>Enviando a selfie… Aguarde a confirmação antes de sair.</p>}
       </div>}
       {!searching && optIn && canCapture && <form className={styles.form} onSubmit={search} aria-busy={busy}>
         {camera === "preview" && <p>Apareça sozinho na selfie.</p>}
@@ -419,7 +482,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       </form>}
       {showAlbum && !searching && optIn?.granted && <div className={styles.form}>
         {unavailable && <p role="status" ref={!error ? feedback : undefined}>A busca ainda não está disponível. Você pode continuar em Todas as fotos.</p>}
-        <p>Retirar a autorização interrompe novas buscas e mantém as fotos já salvas na sua conta.</p>
+        <p>Retirar a autorização interrompe a busca e mantém as fotos já salvas na sua conta.</p>
         <button type="button" data-ap-button="secondary" disabled={pending} aria-busy={pending} onClick={() => void changeOptIn(false)}>
           Retirar autorização
         </button>
@@ -429,7 +492,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     {progress === "consent" && <p role="status">Atualizando sua autorização…</p>}
     {progress === "validate" && <p role="status">Validando a selfie…</p>}
     {progress === "search" && !showAlbum && <p role="status">Buscando suas fotos… A busca pode levar até 3 minutos.</p>}
-    {error && <p role="alert" ref={feedback}>{error}</p>}
+    {showError && <p role="alert" ref={feedback}>{error}</p>}
     {!searching && mode !== "start" && <div className={styles.gallery}>
       <p role="status" ref={mode === "results" && !expanded && !error ? feedback : undefined}>{photos.length
         ? mode === "browse"

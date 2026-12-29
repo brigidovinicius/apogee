@@ -109,3 +109,20 @@ test("a mark-all form from a previous session cannot mark another member's inbox
   assert.deepEqual(await changeNotification(null, form), { ok: true });
   assert.deepEqual(writes, [[member.id, "all", ""]]);
 });
+
+test("a finished album search links straight to the saved view even without recommendations", async () => {
+  const render = opportunityLoader({
+    ...ui,
+    "@/lib/members/dal": { requireSignedInMember: async () => member },
+    "@/lib/recommendations/inbox": { memberInbox: async () => ({ ...details, items: [], hasProfile: true }) },
+    "@/lib/eventos/busca": { officeSearch: async id => {
+      assert.equal(id, member.id);
+      return { state: "ready", unread: true, found: 3, added: 1 };
+    } },
+  })("app/membros/notificacoes/page.tsx").default;
+  const html = renderToStaticMarkup(await render());
+  assert.match(html, /Fotos do Out of Office/);
+  assert.match(html, /Encontramos 3 fotos/);
+  assert.match(html, /href="\/membros\/eventos\/out-of-office#minhas-fotos"/);
+  assert.doesNotMatch(html, /Nenhuma notificação/);
+});

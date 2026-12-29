@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Settings2 } from "lucide-react";
 import { MemberWorkspace } from "@/components/members/member-workspace";
+import { officeSearch } from "@/lib/eventos/busca";
+import { OUT_OF_OFFICE_PHOTOS, searchMessage } from "@/lib/eventos/catalogo";
 import { requireSignedInMember } from "@/lib/members/dal";
 import { PROFILE_PREFERENCES } from "@/lib/opportunities/radar-preferences";
 import { memberInbox } from "@/lib/recommendations/inbox";
@@ -12,7 +14,10 @@ export const metadata = { title: "Notificações", robots: { index: false, follo
 
 export default async function NotificationsPage() {
   const member = await requireSignedInMember(NOTIFICATIONS);
-  const inbox = await memberInbox(member.id).catch(() => null);
+  const [inbox, search] = await Promise.all([
+    memberInbox(member.id).catch(() => null), officeSearch(member.id).catch(() => null),
+  ]);
+  const photoNotice = search && search.state !== "idle" && (search.unread || search.state === "queued" || search.state === "processing");
   return <MemberWorkspace member={member} current="notificacoes" showProfilePrompt={false}>
     <section aria-labelledby="inbox-title" className={styles.inbox}>
       <header className={styles.header}>
@@ -21,6 +26,16 @@ export default async function NotificationsPage() {
           <Settings2 aria-hidden="true" size={17} />Preferências
         </Link>
       </header>
+      {photoNotice &&
+        <section className={styles.row} aria-labelledby="aviso-fotos">
+          <h2 id="aviso-fotos" className={search.unread ? styles.unread : undefined}>Fotos do Out of Office</h2>
+          <p>{searchMessage(search)}</p>
+          <div className={styles.actions}>
+            <a href={OUT_OF_OFFICE_PHOTOS.href + (search.state === "ready" && search.found ? "#minhas-fotos" : "#fotos-evento")} data-ap-button="primary">
+              {search.state === "ready" && search.found ? "Ver minhas fotos" : "Abrir álbum"}
+            </a>
+          </div>
+        </section>}
       {(!inbox || inbox.partial) && <p className={styles.notice} role="alert">
         {inbox ? "Algumas recomendações estão temporariamente indisponíveis." : "Não foi possível carregar suas notificações."}
         {" "}<a data-ap-button="primary" href={NOTIFICATIONS}>Tentar novamente</a>
@@ -43,7 +58,9 @@ export default async function NotificationsPage() {
           </dl>
           <Link data-ap-button="secondary" prefetch={false} href={PROFILE_PREFERENCES}>Editar perfil, interesses e idiomas</Link>
         </details>
-        <NotificationList key={member.radarPromptSession} items={inbox.items} sessionKey={member.radarPromptSession} />
+        {photoNotice && inbox.items.length > 0 && <h2>Recomendações</h2>}
+        {(!photoNotice || inbox.items.length > 0) &&
+          <NotificationList key={member.radarPromptSession} items={inbox.items} sessionKey={member.radarPromptSession} />}
       </>)}
     </section>
   </MemberWorkspace>;

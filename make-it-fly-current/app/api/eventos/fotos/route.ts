@@ -1,6 +1,7 @@
 import { applicationOrigin } from "@/lib/members/mail";
 import { RequestBodyError, UPLOAD_BODY_TIMEOUT_MS, readRequestBody } from "@/lib/request-body";
-import { MAX_SELFIE_BYTES, SELFIE_CONSENT, WORKSHOP } from "@/lib/eventos/catalogo";
+import { MAX_SELFIE_BYTES, OUT_OF_OFFICE, SELFIE_CONSENT, WORKSHOP } from "@/lib/eventos/catalogo";
+import { parseSearch } from "@/lib/eventos/busca";
 import { PRIVATE, requestAlbum, albumError, albumIdentity, albumMember, albumWorker, photoLinks } from "@/lib/eventos/fotos";
 
 const SEARCH_TIMEOUT_MS = 195_000;
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
       return albumError("not_found", 404);
     }
     const validateOnly = modes.length === 1;
+    const background = config.slug === OUT_OF_OFFICE.slug && request.headers.get("prefer") === "respond-async";
     const body = await readRequestBody(request, MAX_SELFIE_BYTES, UPLOAD_BODY_TIMEOUT_MS);
     if (!body.length) return albumError("invalid_size", 400);
 
@@ -45,6 +47,7 @@ export async function POST(request: Request) {
     try {
       response = await albumWorker(config, validateOnly ? "/validate" : "/search", { method: "POST", body, headers: {
         ...albumIdentity(config, member.id), "Content-Type": type, "X-Album-Consent": SELFIE_CONSENT,
+        ...(background ? { Prefer: "respond-async" } : {}),
       } }, validateOnly ? 95_000 : SEARCH_TIMEOUT_MS);
     } finally {
       body.fill(0);
@@ -53,6 +56,11 @@ export async function POST(request: Request) {
     if (!response.ok) return SEARCH_ERRORS.has(result.error)
       ? albumError(result.error, response.status) : albumError("unavailable", 503);
 
+    if (background && response.status === 202) {
+      const search = parseSearch(result);
+      if (search.state !== "queued" && search.state !== "processing") return albumError("unavailable", 503);
+      return Response.json({ search }, { status: 202, headers: PRIVATE });
+    }
     if (validateOnly) return result.validated === true
       ? Response.json({ validated: true }, { headers: PRIVATE }) : albumError("unavailable", 503);
     return Response.json({ photos: photoLinks(result.ids, config.slug) }, { headers: PRIVATE });

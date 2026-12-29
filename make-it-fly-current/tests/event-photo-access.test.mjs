@@ -360,3 +360,72 @@ test("Out of Office videos require an active session and album on each play, see
   assert.equal((await get(query + "compilado")).status, 404);
   assert.equal((await get(query + "legendado")).status, 404);
 });
+
+test("Out of Office • asynchronous receipt, progress and acknowledgement are private and tied to the current account", async t => {
+  albumEnv(t, { APOGEE_OUT_OF_OFFICE_SELFIE_ENABLED: "true", APOGEE_WORKSHOP_MEDIA_AUDIENCE: "allowlist",
+    APOGEE_WORKSHOP_MEDIA_MEMBER_IDS: "member" });
+  const origin = "https://apogee.test";
+  const load = opportunityLoader({
+    "better-auth/cookies": { getSessionCookie: h => h.get("cookie") },
+    "@/lib/members/dal": { getMemberFromHeaders: async h => ({ id: h.get("cookie") }) },
+    "@/lib/members/mail": { applicationOrigin: () => origin },
+    "@/lib/recommendations/inbox": { unreadCount: async () => 2 },
+  });
+  const search = load("app/api/eventos/fotos/busca/route.ts");
+  const gallery = load("app/api/eventos/fotos/route.ts");
+  const bell = load("app/api/membros/notificacoes/route.ts");
+  const { SELFIE_CONSENT, photoUrl, searchMessage } = load("lib/eventos/catalogo.ts");
+  const { albumConfig, albumIdentity } = load("lib/eventos/fotos.ts");
+  const config = albumConfig("out-of-office");
+  const actor = albumIdentity(config, "member")["X-Album-Actor"];
+  const state = { ticket: "f".repeat(32), state: "queued", processed: 0, total: 0, found: 0, added: 0, updated: 1798600000, unread: false };
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push(init.method);
+    assert.equal(url, config.base + "/search");
+    assert.equal(init.headers.get("X-Album-Member"), "member");
+    assert.equal(init.headers.get("X-Album-Actor"), actor);
+    if (init.method === "POST") {
+      assert.equal(init.headers.get("Prefer"), "respond-async");
+      return Response.json(state, { status: 202 });
+    }
+    if (init.method === "PATCH") {
+      assert.equal(init.headers.get("X-Album-Ticket"), state.ticket);
+      state.unread = false;
+    }
+    return Response.json({ ...state, private: "not forwarded" });
+  };
+  const path = photoUrl(config.slug, "/busca");
+  const req = (method, headers = {}, route = path) => new Request(origin + route, {
+    method, headers: { origin, cookie: "member", ...headers },
+    body: method === "POST" ? "synthetic" : undefined,
+  });
+  assert.equal((await search.GET(req("GET", { cookie: "" }))).status, 403);
+  assert.equal((await search.GET(req("GET", { cookie: "other" }))).status, 403);
+  assert.equal((await search.GET(req("GET", {}, path + "&evento=out-of-office"))).status, 404);
+  assert.equal((await search.GET(req("GET", {}, "/api/eventos/fotos/busca"))).status, 404);
+  assert.equal((await search.PATCH(req("PATCH", { origin: "https://other.test", "x-apogee-ticket": state.ticket }))).status, 403);
+  assert.equal((await search.PATCH(req("PATCH"))).status, 403);
+  assert.deepEqual(calls, []);
+  const receipt = await gallery.POST(req("POST", { "Content-Type": "image/jpeg",
+    "X-Apogee-Consent": SELFIE_CONSENT, Prefer: "respond-async" }, photoUrl(config.slug)));
+  assert.equal(receipt.status, 202);
+  assert.deepEqual(await receipt.json(), { search: state });
+  const count = async () => (await bell.POST(req("POST", { "X-Apogee-Notifications": "1" }))).json();
+  assert.deepEqual(await count(), { unread: 2, photoPending: true });
+  Object.assign(state, { state: "ready", processed: 345, total: 345, found: 5, unread: true });
+  const done = await search.GET(req("GET"));
+  assert.match(done.headers.get("cache-control"), /no-store/);
+  assert.deepEqual(await done.json(), state);
+  assert.match(searchMessage(state), /já estavam salvas/);
+  assert.deepEqual(await count(), { unread: 3 });
+  assert.equal((await search.PATCH(req("PATCH", { "X-Apogee-Ticket": state.ticket }))).status, 200);
+  assert.deepEqual(await count(), { unread: 2 });
+  state.found = 0;
+  assert.match(searchMessage(state), /Não encontramos/);
+  state.total = 900;
+  assert.equal((await search.GET(req("GET"))).status, 503);
+  assert.deepEqual(await count(), { unread: 2 });
+});

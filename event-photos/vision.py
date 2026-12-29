@@ -34,6 +34,7 @@ cv2.setNumThreads(1)
 FACE_DETECTION_SCORE = 0.84
 ALBUM_DETECTION_SCORE = 0.75
 ALBUM_DETECTION_EDGE = 832
+DETAIL_EDGE = 1280
 
 
 class InvalidImage(Exception):
@@ -68,16 +69,20 @@ def models(download=False):
 
 
 def decode(data, formats, max_pixels=MAX_PIXELS):
+    return decode_file(io.BytesIO(data), formats, max_pixels, ANALYSIS_EDGE)
+
+
+def decode_file(source, formats, max_pixels=MAX_PIXELS, edge=DETAIL_EDGE):
     try:
-        with Image.open(io.BytesIO(data), formats=formats) as image:
+        with Image.open(source, formats=formats) as image:
             if (min(image.size) < 32 or image.width * image.height > max_pixels
                     or getattr(image, "n_frames", 1) != 1):
                 raise InvalidImage("invalid_image")
-            if image.format == "JPEG" and max(image.size) > ANALYSIS_EDGE:
-                scale = ANALYSIS_EDGE / max(image.size)
+            if image.format == "JPEG" and max(image.size) > edge:
+                scale = edge / max(image.size)
                 image.draft("RGB", tuple(max(1, round(axis * scale)) for axis in image.size))
             oriented = ImageOps.exif_transpose(image)
-            oriented.thumbnail((ANALYSIS_EDGE, ANALYSIS_EDGE), Image.Resampling.LANCZOS)
+            oriented.thumbnail((edge, edge), Image.Resampling.LANCZOS)
             return oriented.convert("RGB")
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
         raise InvalidImage("invalid_image") from error
@@ -90,6 +95,8 @@ class Vision:
         self.recognizer = cv2.FaceRecognizerSF.create(recognizer, "")
 
     def album_features(self, image):
+        if max(image.size) > ALBUM_DETECTION_EDGE:
+            return self.features(image, detection_score=ALBUM_DETECTION_SCORE)
         # Enlarging the existing thumbnail helps YuNet detect smaller faces in group photos.
         scale = min(1.3, ALBUM_DETECTION_EDGE / max(image.size))
         if scale == 1:

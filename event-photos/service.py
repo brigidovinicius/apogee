@@ -15,6 +15,7 @@ from album import (
     index_opt_in, paths, purge, region_crop, remove_opt_in_region, search_guard, upgrade, video_path,
 )
 from vision import MAX_SELFIE, THRESHOLD, InvalidImage, Vision, decode
+from searches import OFFICE, Searches, recover_searches, rejected_selfie, status
 
 MAX_SEARCH_SECONDS = 80
 MAX_ALBUM_SEARCH_SECONDS = 180
@@ -33,6 +34,8 @@ class Service:
         self.secret = secret
         self.vision = vision
         self.search_slot = threading.Lock()
+        self.vision_lock = threading.Lock()
+        self.searches = Searches(self.album_score, ALBUM_MATCH_THRESHOLD)
         self.attempts = {}
 
     def __call__(self, env, respond):
@@ -61,6 +64,13 @@ class Service:
                 return self.media(db, event, route[0], route[1], respond, env)
             if self.vision and route == ["consent"]:
                 return self.consent(db, event, env, respond, method)
+            if self.vision and event == OFFICE and method in {"GET", "PATCH"} and route == ["search"]:
+                if not self.member(event, env):
+                    return result(respond, "403 Forbidden", {"error": "forbidden"})
+                seen = env.get("HTTP_X_ALBUM_TICKET", "") if method == "PATCH" else None
+                if seen is not None and not PHOTO_RE.fullmatch(seen):
+                    return result(respond, "400 Bad Request", {"error": "invalid_ticket"})
+                return result(respond, "200 OK", status(db, env["HTTP_X_ALBUM_ACTOR"], seen))
             if self.vision and route[:1] == ["references"]:
                 if method == "GET" and len(route) == 1:
                     members = db.execute("""
@@ -160,6 +170,8 @@ class Service:
             try:
                 if not change_consent(event, actor, method == "POST", member_id):
                     return result(respond, "404 Not Found", {"error": "not_found"})
+                if event == OFFICE and method == "DELETE":
+                    self.searches.cancel(actor)
             except BlockingIOError:
                 return result(respond, "429 Too Many Requests", {"error": "busy"})
             return result(respond, "200 OK", consent_state(db, event, actor))
@@ -231,7 +243,7 @@ class Service:
         try:
             if len(data) != length:
                 raise InvalidImage("invalid_image")
-            with decode(data, formats, max_pixels=16_000_000) as image:
+            with decode(data, formats, max_pixels=16_000_000) as image, self.vision_lock:
                 vectors = self.vision.features(image, selfie=True)
             if not vectors:
                 raise InvalidImage("no_face")
@@ -247,6 +259,13 @@ class Service:
             return result(respond, "429 Too Many Requests", {"error": "rate_limit"})
         self.attempts[key] = self.attempts.get(key, 0) + 1
         scope = None if validate_only else active_album_scope(db, event)
+        background = event == OFFICE and not validate_only and env.get("HTTP_PREFER") == "respond-async"
+        if background:
+            if not scope:
+                return result(respond, "409 Conflict", {"error": "not_enrolled"})
+            current = status(db, actor)
+            if current["state"] in ("queued", "processing"):
+                return result(respond, "202 Accepted", current)
         consent = active_consent(db, event, actor)
         album = active(db, event)
         if not consent:
@@ -261,10 +280,17 @@ class Service:
         try:
             query = self.query_vector(env["wsgi.input"], length, formats)
         except InvalidImage as error:
+            if background:
+                rejected_selfie(db, actor, str(error))
             return result(respond, "422 Unprocessable Content", {"error": str(error)})
         try:
             if validate_only:
                 return result(respond, "200 OK", {"validated": True})
+            if background:
+                receipt = self.searches.submit(db, actor, member, query)
+                if receipt["state"] == "idle":
+                    return result(respond, "409 Conflict", {"error": "consent_required"})
+                return result(respond, "202 Accepted", receipt)
             scores = self.match_regions(db, event, actor, query, deadline)
             if scope:
                 self.match_album(db, event, query, deadline, scores)
@@ -299,7 +325,8 @@ class Service:
                 with region_crop(photo_id, box) as crop:
                     if min(crop.size) < 32:
                         continue
-                    candidates = self.vision.features(crop, selfie=True)
+                    with self.vision_lock:
+                        candidates = self.vision.features(crop, selfie=True)
             except (InvalidImage, FileNotFoundError):
                 continue
             score = self.best_score(query, candidates)
@@ -322,14 +349,18 @@ class Service:
             _, thumbnail = paths(photo_id)
             try:
                 with decode(thumbnail.read_bytes(), ["JPEG"]) as image:
-                    candidates = self.vision.album_features(image)
+                    score = self.album_score(query, image)
             except (InvalidImage, FileNotFoundError):
                 continue
-            score = self.best_score(query, candidates)
             if score >= ALBUM_MATCH_THRESHOLD:
                 scores[photo_id] = score
         if time.monotonic() >= deadline:
             raise TimeoutError()
+
+    def album_score(self, query, image):
+        # YuNet and SFace mutate shared input buffers during inference.
+        with self.vision_lock:
+            return self.best_score(query, self.vision.album_features(image))
 
     @staticmethod
     def best_score(query, candidates):
@@ -372,6 +403,7 @@ def janitor():
 
 def create_app():
     upgrade()
+    recover_searches()
     app = Service(os.environ["ALBUM_SECRET"], Vision() if os.getenv("ALBUM_SELFIE_ENABLED") == "true" else None)
     threading.Thread(target=janitor, daemon=True).start()
     return app

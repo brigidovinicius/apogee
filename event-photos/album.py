@@ -63,6 +63,15 @@ CREATE TABLE IF NOT EXISTS saved_photo (
     saved_at INTEGER NOT NULL,
     PRIMARY KEY(event, member_id, photo)
 );
+CREATE TABLE IF NOT EXISTS album_search (
+    event TEXT NOT NULL, actor TEXT NOT NULL, ticket TEXT NOT NULL UNIQUE,
+    state TEXT NOT NULL CHECK(state IN ('queued','processing','ready','failed')),
+    processed INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0,
+    found INTEGER NOT NULL DEFAULT 0, added INTEGER NOT NULL DEFAULT 0,
+    unread INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL, issue TEXT,
+    PRIMARY KEY(event, actor),
+    FOREIGN KEY(event, actor) REFERENCES opt_in(event, actor) ON DELETE CASCADE
+);
 """
 
 
@@ -229,7 +238,10 @@ def consent_state(db, event, actor):
 
 
 def change_consent(event, actor, granted, member_id=None):
-    with writer(), connect() as db:
+    # An album scan must not prevent another member from opting in, or its owner
+    # from cancelling. The scan checks its ticket before writing any matches.
+    with (search_guard() if event == "out-of-office" else writer()), connect() as db:
+        db.execute("BEGIN IMMEDIATE")
         if not active(db, event):
             return False
         if granted:
