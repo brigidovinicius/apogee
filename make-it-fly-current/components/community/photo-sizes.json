@@ -1,0 +1,157 @@
+{
+  "/media/community/out-of-office-oculos.webp": {
+    "width": 1280,
+    "height": 1920,
+    "variants": {
+      "160": "out-of-office-oculos-160-83c507ce1385.avif",
+      "512": "out-of-office-oculos-512-04a2557731a5.avif",
+      "768": "out-of-office-oculos-768-42be57e6fe08.avif",
+      "1080": "out-of-office-oculos-1080-9bfc59e0fcb8.avif"
+    }
+  },
+  "/media/community/workshop-apresentacao.webp": {
+    "width": 1600,
+    "height": 1202,
+    "variants": {
+      "160": "workshop-apresentacao-160-b46bab51bad9.avif",
+      "512": "workshop-apresentacao-512-a8f800ed5b65.avif",
+      "768": "workshop-apresentacao-768-3423960e1912.avif",
+      "1080": "workshop-apresentacao-1080-21d0dd1d828f.avif"
+    }
+  },
+  "/media/community/out-of-office-baia.webp": {
+    "width": 1280,
+    "height": 853,
+    "variants": {
+      "160": "out-of-office-baia-160-ee275a24a324.avif",
+      "512": "out-of-office-baia-512-296381701cdb.avif",
+      "768": "out-of-office-baia-768-fba1e7c71b8e.avif",
+      "1080": "out-of-office-baia-1080-3b0cf116ae81.avif"
+    }
+  },
+  "/media/community/workshop-notebook.avif": {
+    "width": 1920,
+    "height": 1441,
+    "variants": {
+      "160": "workshop-notebook-160-aef9f84d7e08.avif",
+      "512": "workshop-notebook-512-1701cb93aabf.avif",
+      "768": "workshop-notebook-768-59aaa4e07da3.avif",
+      "1080": "workshop-notebook-1080-b5e4b8417f62.avif"
+    }
+  },
+  "/media/community/out-of-office-brinde.webp": {
+    "width": 840,
+    "height": 1260,
+    "variants": {
+      "160": "out-of-office-brinde-160-e44c47868a60.avif",
+      "512": "out-of-office-brinde-512-be59e9ecba65.avif",
+      "768": "out-of-office-brinde-768-acf7786808ee.avif"
+    }
+  },
+  "/media/community/workshop-palestrante.avif": {
+    "width": 1920,
+    "height": 1440,
+    "variants": {
+      "160": "workshop-palestrante-160-d050ed8855a1.avif",
+      "512": "workshop-palestrante-512-8e5fe5e6480e.avif",
+      "768": "workshop-palestrante-768-904f1abcf847.avif",
+      "1080": "workshop-palestrante-1080-2a5e7b99158a.avif"
+    }
+  },
+  "/media/community/out-of-office-conversa.webp": {
+    "width": 1280,
+    "height": 853,
+    "variants": {
+      "160": "out-of-office-conversa-160-6b8f1ece5335.avif",
+      "512": "out-of-office-conversa-512-3f0d463dd00e.avif",
+      "768": "out-of-office-conversa-768-5fa441bcceda.avif",
+      "1080": "out-of-office-conversa-1080-4d0fd49bb646.avif"
+    }
+  },
+  "/media/community/workshop-participantes.webp": {
+    "width": 1600,
+    "height": 1202,
+    "variants": {
+      "160": "workshop-participantes-160-b1db808316ff.avif",
+      "512": "workshop-participantes-512-13f16c1ad319.avif",
+      "768": "workshop-participantes-768-8675c6ad1500.avif",
+      "1080": "workshop-participantes-1080-3f6abca7f6f6.avif"
+    }
+  },
+  "/media/community/out-of-office-dupla.webp": {
+    "width": 1280,
+    "height": 853,
+    "variants": {
+      "160": "out-of-office-dupla-160-73bf9f3062e4.avif",
+      "512": "out-of-office-dupla-512-6026fee27ae0.avif",
+      "768": "out-of-office-dupla-768-7859aceb3187.avif",
+      "1080": "out-of-office-dupla-1080-7a5562de12a2.avif"
+    }
+  },
+  "/media/community/workshop-plateia.avif": {
+    "width": 1920,
+    "height": 1440,
+    "variants": {
+      "160": "workshop-plateia-160-02d692c9c176.avif",
+      "512": "workshop-plateia-512-e8f3379b739f.avif",
+      "768": "workshop-plateia-768-f39e5a0e645b.avif",
+      "1080": "workshop-plateia-1080-4b4ce8082605.avif"
+    }
+  },
+  "/media/community/workshop-palco.avif": {
+    "width": 1920,
+    "height": 1441,
+    "variants": {
+      "160": "workshop-palco-160-287432dab12f.avif",
+      "512": "workshop-palco-512-abf7993fff14.avif",
+      "768": "workshop-palco-768-63db5e4baa2e.avif",
+      "1080": "workshop-palco-1080-8553227f1730.avif"
+    }
+  },
+  "/media/community/out-of-office-grupo.avif": {
+    "width": 1920,
+    "height": 1280,
+    "variants": {
+      "160": "out-of-office-grupo-160-03f8448807f3.avif",
+      "512": "out-of-office-grupo-512-79c70da37e34.avif",
+      "768": "out-of-office-grupo-768-ac7653394005.avif",
+      "1080": "out-of-office-grupo-1080-b88df419a937.avif"
+    }
+  },
+  "/media/community/workshop-colaboracao.webp": {
+    "width": 1600,
+    "height": 1202,
+    "variants": {
+      "512": "workshop-colaboracao-512-d0d2e7771be3.avif",
+      "768": "workshop-colaboracao-768-e01351b4081c.avif",
+      "1080": "workshop-colaboracao-1080-48d42e7e9c13.avif"
+    }
+  },
+  "/media/community/out-of-office-palestra.webp": {
+    "width": 1280,
+    "height": 1920,
+    "variants": {
+      "240": "out-of-office-palestra-240-55913c844a9e.avif",
+      "480": "out-of-office-palestra-480-e8ff00c3c020.avif",
+      "720": "out-of-office-palestra-720-791ec861dee6.avif"
+    }
+  },
+  "/media/community/workshop-pratica.webp": {
+    "width": 1600,
+    "height": 1202,
+    "variants": {
+      "240": "workshop-pratica-240-7991b5dd3183.avif",
+      "480": "workshop-pratica-480-00de2f728147.avif",
+      "720": "workshop-pratica-720-6e5cb01f377d.avif"
+    }
+  },
+  "/media/community/out-of-office-mesa.webp": {
+    "width": 1280,
+    "height": 1920,
+    "variants": {
+      "240": "out-of-office-mesa-240-ce3b9fe56209.avif",
+      "480": "out-of-office-mesa-480-bbda69ddb6c9.avif",
+      "720": "out-of-office-mesa-720-9affb16f82fb.avif"
+    }
+  }
+}

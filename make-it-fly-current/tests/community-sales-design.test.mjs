@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -76,6 +78,37 @@ test("community photos give equal space to both events and show a numeric counte
   assert.doesNotMatch(hero, /Out of Office|Codex Community|\/rosa\//);
 });
 
+test("only the visible slide is urgent and the other slides share their previews with the controls", () => {
+  const page = render();
+  const hero = page.slice(page.indexOf('id="inicio"'), page.indexOf('id="comunidade"'));
+  const pictures = [...hero.matchAll(/<picture>(.*?)<\/picture>/g)].map(match => match[1]);
+  assert.equal(pictures.length, 12);
+  assert.match(pictures[0], /loading="eager".*fetchPriority="high"/);
+  assert.doesNotMatch(pictures[0], /<source/);
+  for (const slide of pictures.slice(1)) {
+    const preview = slide.match(/<source media="\(scripting: enabled\)" srcSet="([^"]+)"/)?.[1];
+    assert.match(preview, /-160-[a-f0-9]+\.avif$/);
+    assert.ok(hero.includes(`src="${preview}"`));
+    assert.match(slide, /loading="lazy".*fetchPriority="low"/);
+  }
+  const card = page.slice(page.indexOf('id="experiencias"'), page.indexOf('id="ferramentas"'));
+  assert.equal((card.match(/<img [^>]*srcSet="[^"]*workshop-colaboracao-768-[^"]*"[^>]*loading="lazy"/g) ?? []).length, 2);
+});
+
+test("public photo variants match their cache keys and keep thumbnails small", () => {
+  const photos = JSON.parse(readFileSync("components/community/photo-sizes.json", "utf8"));
+  for (const [src, { width, variants }] of Object.entries(photos)) {
+    const original = readFileSync(`public${src}`);
+    for (const [size, name] of Object.entries(variants)) {
+      const bytes = readFileSync(`public/media/community/optimized/${name}`);
+      const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+      assert.ok(name.endsWith(`-${size}-${hash}.avif`), name);
+      assert.ok(Number(size) < width && bytes.length < original.length, name);
+      if (size === "160") assert.ok(bytes.length < 6000, name);
+    }
+  }
+});
+
 test("annual sales link is enabled only by the commercial switch and never by preview", () => {
   const next = "/membros/ferramentas?categoria=video";
   const active = render({ next }, true);
@@ -95,7 +128,7 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.equal((hero.match(/data-ap-button="primary"/g) ?? []).length, 1);
   assert.doesNotMatch(hero, /Comece na Comunidade Apogee|A assinatura anual inclui|Já tem conta\?/);
   const directory = active.slice(active.indexOf('id="comunidade"'), active.indexOf('id="planos"'));
-  assert.match(directory, /id="experiencias".*Workshops e encontros.*gravação gratuita.*href="#participar".*Ver os encontros/);
+  assert.match(directory, /id="experiencias".*Workshops e encontros.*Experienciar no mundo real.*Participe de eventos e experiências com a comunidade na vida real\. Vamos além do online\..*href="#participar".*Ver os encontros/);
   assert.match(directory, /Caixa de Ferramentas.*aplicativos, repositórios de código e skills.*href="#plano-anual"/);
   assert.match(directory, /Radar de Oportunidades.*até 10 oportunidades por mês na conta gratuita.*href="\/oportunidades"/);
   assert.match(directory, /Benefícios e parcerias.*Assinantes da Apogee podem resgatar.*href="\/beneficios"/);

@@ -52,7 +52,11 @@ const nextConfig: NextConfig = {
         { key: "Referrer-Policy", value: "no-referrer" },
         { key: "Cache-Control", value: "no-store" },
       ],
-    })), ...["mobile", "desktop"].map(device => ({
+    })), {
+      // Only the generated public derivatives have content hashes in their filenames.
+      source: "/media/community/optimized/:file",
+      headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+    }, ...["mobile", "desktop"].map(device => ({
       // Versioned clips are never overwritten after publication.
       source: `/media/earth-v2/earth-${device}-scroll-v3.mp4`,
       headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],

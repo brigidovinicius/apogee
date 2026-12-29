@@ -1,12 +1,12 @@
 import { annualSummaryPath } from "@/lib/billing/community-navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { ApogeeInterface } from "@/components/site/apogee-design-system";
 import { EditorialPageShell } from "@/components/site/editorial-page-shell";
 import { RedBullSupport } from "@/components/site/red-bull-support";
 import { WORKSHOP_MEDIA_PATH } from "@/lib/eventos/catalogo";
 import { CommunityPhotos } from "./community-photos";
+import { CommunityPicture } from "./community-picture";
 import { CommunityPlans } from "./community-plans";
 import { CommunityDirectory } from "./community-directory";
 import styles from "./community-editorial.module.css";
@@ -17,7 +17,7 @@ const eventPhotos = [
   { src: "/media/community/out-of-office-palestra.webp", position: "50% 29%" },
   { src: "/media/community/workshop-pratica.webp", position: "50% 45%" },
   { src: "/media/community/out-of-office-mesa.webp", position: "50% 56%" },
-];
+] as const;
 
 export function CommunitySalesPage({
   preview = false, signedIn = false, subscribed = false, requiresEmailVerification = false, next = "/membros", hasBenefits, resources, checkoutStatus,
@@ -77,8 +77,8 @@ export function CommunitySalesPage({
             <div>
               <div className={styles.film} aria-hidden="true">
                 {eventPhotos.map(photo => (
-                  <Image key={photo.src} src={photo.src} alt="" style={{ objectPosition: photo.position }}
-                    width={320} height={240} sizes="(max-width: 760px) 30vw, 200px" />
+                  <CommunityPicture key={photo.src} src={photo.src} alt="" style={{ objectPosition: photo.position }}
+                    fetchPriority="low" sizes="(max-width: 760px) 30vw, min(14vw, 188px)" />
                 ))}
               </div>
               <h2 id="join-title">Encontros da <em>Apogee</em></h2>

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRef, useState, type KeyboardEvent } from "react";
+import { CommunityPicture, thumbnail } from "./community-picture";
 import styles from "./community-editorial.module.css";
 
 const photos = [
@@ -66,7 +67,7 @@ const photos = [
     alt: "Participantes se reúnem ao redor de um notebook junto à janela.",
     position: "42% 40%",
   },
-];
+] as const;
 
 const thumbnailCount = 5;
 
@@ -80,7 +81,8 @@ export function CommunityPhotos() {
     const row = track.current;
     if (!row) return;
     const target = (index + photos.length) % photos.length;
-    row.scrollTo({ left: row.clientWidth * target });
+    // Skip intermediate full-size downloads when wrapping or jumping via thumbnails.
+    row.scrollTo({ left: row.clientWidth * target, behavior: Math.abs(target - current) > 1 ? "instant" : "auto" });
   }
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
@@ -99,8 +101,8 @@ export function CommunityPhotos() {
       aria-label="Fotos da Apogee" onKeyDown={navigate}>
       <div className={styles.prints} aria-hidden="true">
         {[1, 2].map(offset => (
-          <Image key={offset} src={photos[(current + offset) % photos.length].src}
-            alt="" width={360} height={270} draggable={false} sizes="360px" />
+          <Image key={offset} src={thumbnail(photos[(current + offset) % photos.length].src)}
+            alt="" width={160} height={120} draggable={false} unoptimized fetchPriority="low" />
         ))}
       </div>
       <div id="community-photos" ref={track} className={styles.photoTrack}
@@ -122,9 +124,12 @@ export function CommunityPhotos() {
         onLostPointerCapture={() => { dragStart.current = null; }}>
         {photos.map((photo, index) => (
           <div key={photo.src} className={styles.photoSlide} aria-hidden={index !== current}>
-            <Image src={photo.src} alt={photo.alt} fill preload={index === 0} draggable={false}
+            <CommunityPicture src={photo.src} alt={photo.alt}
+              loading={index === current ? "eager" : "lazy"}
+              fetchPriority={index === current ? "high" : "low"}
+              preview={index === current ? undefined : thumbnail(photo.src)}
               style={{ objectPosition: photo.position }}
-              sizes="(max-width: 760px) 92vw, (max-width: 1240px) 44vw, 550px" />
+              sizes="(max-width: 760px) calc(90vw - 36px), (max-width: 1100px) 41vw, min(37vw, 510px)" />
           </div>
         ))}
       </div>
@@ -137,7 +142,7 @@ export function CommunityPhotos() {
             hidden={index < firstThumbnail || index >= firstThumbnail + thumbnailCount}
             aria-label={`Ver foto ${index + 1} de ${photos.length}`} aria-current={current === index ? "true" : undefined}
             aria-controls="community-photos" onClick={() => show(index)}>
-            <Image src={photo.src} alt="" width={120} height={88} sizes="60px" draggable={false}
+            <Image src={thumbnail(photo.src)} alt="" width={160} height={120} unoptimized fetchPriority="low" draggable={false}
               style={{ objectPosition: photo.position }} />
           </button>
         ))}

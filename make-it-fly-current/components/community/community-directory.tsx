@@ -6,13 +6,15 @@ import { ArrowUpRight, Mail, Plus, Send, X } from "lucide-react";
 import { useEffect } from "react";
 import { ActionSummary, IconButton } from "@/components/ui/actions";
 import { availableDeliverables, type PublishedResources } from "./community-deliverables";
+import { CommunityPicture } from "./community-picture";
 import styles from "./community-editorial.module.css";
 
 type Resource = ReturnType<typeof availableDeliverables>[number];
 
 function ResourceArt({ entry }: { entry: Resource }) {
   if (entry.id === "experiencias") {
-    return <Image className={styles.workshop} loading="eager" src={entry.image} alt={entry.imageAlt} width={1600} height={1202} unoptimized />;
+    return <CommunityPicture className={styles.workshop} src={entry.image} alt={entry.imageAlt}
+      sizes="(max-width: 62rem) calc(100vw - 40px), min(56vw, 768px)" />;
   }
 
   return (
@@ -161,7 +163,7 @@ export function CommunityDirectory({
                 </div>
                 {empty ? null : "examples" in entry ? <ResourceExamples entry={entry} /> : (
                   <div className={styles.media}>
-                    <Image src={entry.image} alt={entry.imageAlt} width={1600} height={1202} unoptimized />
+                    <CommunityPicture src={entry.image} alt={entry.imageAlt} sizes="min(36rem, 100vw - 2rem)" />
                   </div>
                 )}
                 <div className={styles.resourceCopy}>
