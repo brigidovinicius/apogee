@@ -100,12 +100,11 @@ export function HomeEvents() {
 export async function EditorialHome() {
   const hasSessionCookie = Boolean(getSessionCookie(await headers()));
   const member = hasSessionCookie ? await getCurrentMember() : null;
-  const annual = member && member.role !== "admin"
+  const annual = member
     ? await communityAccess(member.id, process.env.STRIPE_MODE !== "test").catch(() => null)
     : null;
   // Quem já pagou confirma o e-mail na área de membros.
-  const entryHref = member?.role === "admin" || annual?.active || annual?.requiresEmailVerification
-    ? "/membros" : "/comunidade";
+  const entryHref = annual?.active || annual?.requiresEmailVerification ? "/membros" : "/comunidade";
   return <div className={styles.page} data-creation-home="" data-ap-layout="home">
     <SiteHeader current="home" prefetch={false} adaptive tone="light" />
     <main id="experiencia" tabIndex={-1}>

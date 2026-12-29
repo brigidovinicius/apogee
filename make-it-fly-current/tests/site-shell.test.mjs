@@ -93,7 +93,8 @@ test("home sends visitors and free accounts to the community offer and keeps pai
     ["valid", member, { active: false, requiresEmailVerification: false }, "/comunidade"],
     ["valid", member, { active: true }, "/membros"],
     ["valid", member, { active: false, requiresEmailVerification: true }, "/membros"],
-    ["valid", { ...member, role: "admin" }, null, "/membros"],
+    ["valid", { ...member, role: "admin" }, { active: false }, "/comunidade"],
+    ["valid", { ...member, role: "admin" }, { active: true }, "/membros"],
     ["valid", member, new Error("unavailable"), "/comunidade"],
   ]) {
     cookie = token;
