@@ -104,7 +104,9 @@ export async function EditorialHome() {
     ? await communityAccess(member.id, process.env.STRIPE_MODE !== "test").catch(() => null)
     : null;
   // Quem já pagou confirma o e-mail na área de membros.
-  const entryHref = annual?.active || annual?.requiresEmailVerification ? "/membros" : "/comunidade";
+  const entry = annual?.active || annual?.requiresEmailVerification
+    ? { href: "/membros", label: "Minha comunidade" }
+    : { href: "/comunidade", label: "Fazer Parte" };
   return <div className={styles.page} data-creation-home="" data-ap-layout="home">
     <SiteHeader current="home" prefetch={false} adaptive tone="light" />
     <main id="experiencia" tabIndex={-1}>
@@ -115,10 +117,10 @@ export async function EditorialHome() {
             <Link
               data-ap-button="primary"
               className={styles.heroPrimary}
-              href={entryHref}
+              href={entry.href}
               prefetch={false}
             >
-              Minha comunidade<ArrowUpRight aria-hidden="true" size={16} />
+              {entry.label}<ArrowUpRight aria-hidden="true" size={16} />
             </Link>
             {!member && <Link data-ap-button="secondary" href={COMMUNITY_PLANS_PATH} prefetch={false}>Comparar planos</Link>}
           </div>

@@ -27,7 +27,7 @@ test("institutional shell is reused by the first public and member routes", asyn
   const editorial = await source("components/home/editorial-home.tsx");
   assert.match(editorial, /<CreationScene \/>/);
   assert.match(editorial, /<McpConnectionStrip\b/);
-  assert.doesNotMatch(editorial, /Fazer Parte|COMMUNITY_SIGNUP_PATH/);
+  assert.doesNotMatch(editorial, /COMMUNITY_SIGNUP_PATH/);
   assert.doesNotMatch(editorial, /href="\/calendarios\/hackathons"|href="\/comunidade#trilha"/);
   assert.match(editorial, /\/loja#title-\$\{product\.slug\}/);
   const scene = await source("components/home/creation/creation-scene.tsx");
@@ -60,7 +60,7 @@ test("institutional shell is reused by the first public and member routes", asyn
   assert.match(opportunities, /memberHref=\{memberRadarLoginHref\(params\)\}/);
 });
 
-test("home sends visitors and free accounts to the community offer and keeps paid members in their workspace", async () => {
+test("home pairs Fazer Parte with the offer and Minha comunidade with the paid member workspace", async () => {
   const empty = () => null;
   const member = { id: "demo", role: "member" };
   const lookups = [];
@@ -103,8 +103,9 @@ test("home sends visitors and free accounts to the community offer and keeps pai
     const html = renderToStaticMarkup(await EditorialHome());
     assert.deepEqual(lookups.splice(0), plan ? [[member.id, process.env.STRIPE_MODE !== "test"]] : []);
     const intro = html.split('aria-labelledby="home-title"')[1].split("</section>")[0];
-    const primary = intro.match(/<a [^>]*data-ap-button="primary"[^>]*>Minha comunidade/);
+    const primary = intro.match(/<a [^>]*data-ap-button="primary"[^>]*>([^<]*)/);
     assert.ok(primary, `missing community button for ${token}`);
+    assert.equal(primary[1].trim(), destination === "/membros" ? "Minha comunidade" : "Fazer Parte");
     assert.ok(primary[0].includes(`href="${destination}"`), primary[0]);
     assert.equal(intro.includes('href="/comunidade#planos">Comparar planos'), !account);
   }
