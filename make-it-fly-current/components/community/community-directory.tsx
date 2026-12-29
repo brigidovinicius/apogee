@@ -2,26 +2,58 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { ArrowUpRight, Mail, Plus, Send, X } from "lucide-react";
+import { useEffect } from "react";
 import { ActionSummary, IconButton } from "@/components/ui/actions";
 import { availableDeliverables, type PublishedResources } from "./community-deliverables";
 import styles from "./community-editorial.module.css";
 
-const wideLayout = "(min-width: 60rem)";
+type Resource = ReturnType<typeof availableDeliverables>[number];
 
-function subscribeToLayout(notify: () => void) {
-  const media = window.matchMedia(wideLayout);
-  media.addEventListener("change", notify);
-  return () => media.removeEventListener("change", notify);
-}
+function ResourceArt({ entry }: { entry: Resource }) {
+  if (entry.id === "experiencias") {
+    return <Image className={styles.workshop} loading="eager" src={entry.image} alt={entry.imageAlt} width={1600} height={1202} unoptimized />;
+  }
 
-function revealExample(id: string, fromLink = false) {
-  requestAnimationFrame(() => {
-    const wide = window.matchMedia(wideLayout).matches;
-    const target = document.getElementById(wide ? "community-directory" : `choice-${id}`);
-    target?.scrollIntoView({ block: wide && !fromLink ? "nearest" : "start" });
-  });
+  return (
+    <div className={styles.illustration} aria-hidden="true">
+      {entry.id === "ferramentas" && (
+        <div className={styles.toolbox}>
+          <Image src={`/design-system/recursos/${entry.artwork}.webp`} alt="" width={384} height={256} unoptimized />
+          <span><Image src="/brand/tools/github.webp" alt="" width={48} height={48} unoptimized /></span>
+          <span><Image src="/brand/tools/capcut.webp" alt="" width={48} height={48} unoptimized /></span>
+        </div>
+      )}
+      {entry.id === "radar" && (
+        <div className={styles.radar}>
+          <div className={styles.sweep} />
+          <i /><i /><i />
+          <Image src={`/design-system/recursos/${entry.artwork}.webp`} alt="" width={240} height={160} unoptimized />
+        </div>
+      )}
+      {entry.id === "perks" && (
+        <div className={styles.vouchers}>
+          <span className={styles.ticket}><Image src="/brand/apogee-star.svg" alt="" width={80} height={99} unoptimized /></span>
+          <span className={styles.ticket}>%</span>
+        </div>
+      )}
+      {entry.id === "trilha" && (
+        <div className={styles.workflow}>
+          <svg className={styles.orbits} viewBox="0 0 400 180" fill="none" aria-hidden="true">
+            <g transform="rotate(-18 200 90)" stroke="currentColor" strokeWidth=".7">
+              <ellipse cx="200" cy="90" rx="189" ry="54" />
+              <ellipse cx="200" cy="90" rx="150" ry="44" />
+              <circle cx="75" cy="49.5" r="3" fill="currentColor" />
+              <circle cx="306" cy="121" r="2.5" fill="currentColor" />
+            </g>
+          </svg>
+          <span><Mail /></span>
+          <span><Image src="/brand/apogee-star.svg" alt="" width={80} height={99} unoptimized /></span>
+          <span><Send /></span>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function AgentExample() {
@@ -39,6 +71,13 @@ function AgentExample() {
   );
 }
 
+function showExample(id: string) {
+  const dialog = document.getElementById(`preview-${id}`);
+  if (!(dialog instanceof HTMLDialogElement) || dialog.open) return;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
 export function CommunityDirectory({
   resources, subscribed, hasBenefits,
 }: {
@@ -47,71 +86,80 @@ export function CommunityDirectory({
   hasBenefits?: boolean | null;
 }) {
   const entries = availableDeliverables(resources);
-  const wide = useSyncExternalStore(subscribeToLayout, () => window.matchMedia(wideLayout).matches, () => true);
-  const [selection, setSelection] = useState<string | null>(null);
-  const active = selection ?? (wide ? "experiencias" : null);
 
   useEffect(() => {
     function followAnchor() {
-      const entry = availableDeliverables(resources).find(item => item.id === location.hash.slice(1));
-      if (!entry) return;
-      setSelection(entry.id);
-      revealExample(entry.id, true);
+      const id = location.hash.slice(1);
+      const entry = availableDeliverables(resources).find(item => item.id === id);
+      const current = document.querySelector<HTMLDialogElement>("#community-directory dialog[open]");
+      if (current && current.id !== `preview-${id}`) current.close();
+      if (entry) showExample(id);
     }
     followAnchor();
     window.addEventListener("hashchange", followAnchor);
     return () => window.removeEventListener("hashchange", followAnchor);
   }, [resources]);
 
-  function select(id: string) {
-    const next = !wide && id === active ? null : id;
-    setSelection(next);
-    window.history.replaceState(null, "", `#${next ?? "comunidade"}`);
-    if (next) revealExample(next);
-  }
-
   return (
     <div className={styles.directory} id="community-directory">
       {entries.map(entry => {
-        const selected = entry.id === active;
         const action = subscribed && "member" in entry ? entry.member : entry;
+        const actionLabel = <>{action.action} <ArrowUpRight size={16} aria-hidden="true" /></>;
         const empty = entry.id === "perks" && hasBenefits === false;
         const titleId = entry.id === "trilha" ? "guide-title" : `title-${entry.id}`;
-
         return (
-          <article id={entry.id} key={entry.id} className={styles.resource} aria-labelledby={titleId}>
-            <h3 aria-labelledby={titleId} className={styles.choice} id={`choice-${entry.id}`}>
-              <label htmlFor={`show-${entry.id}`} className={styles.choiceLabel}>
-                <Image src={`/design-system/recursos/${entry.artwork}.webp`} alt="" width={120} height={80} unoptimized />
-                <span>
-                  <span id={titleId} className={styles.resourceTitle}>{entry.label}</span>
-                  <span className={styles.description}>{empty ? "Sem ofertas vigentes no momento." : entry.description}</span>
-                </span>
-              </label>
-              <IconButton id={`show-${entry.id}`} aria-label={entry.label}
-                aria-pressed={wide ? selected : undefined} aria-expanded={wide ? undefined : selected}
-                aria-controls={`preview-${entry.id}`} onClick={() => select(entry.id)}>
-                <ArrowRight aria-hidden="true" />
+          <article id={entry.id} key={entry.id} className={styles.resource} data-ap-card="" aria-labelledby={titleId}>
+            <div className={styles.cover}>
+              <ResourceArt entry={entry} />
+              <div className={styles.caption}>
+                <h3 id={titleId}><label htmlFor={`show-${entry.id}`}>{entry.label}</label></h3>
+                <p>{empty ? "Sem ofertas vigentes no momento." : entry.description}</p>
+              </div>
+              <IconButton id={`show-${entry.id}`} aria-label={`Ver detalhes de ${entry.label}`} aria-haspopup="dialog"
+                aria-controls={`preview-${entry.id}`} onClick={() => {
+                  window.history.replaceState(null, "", `#${entry.id}`);
+                  showExample(entry.id);
+                }}>
+                <Plus aria-hidden="true" />
               </IconButton>
-            </h3>
-            <div className={styles.preview} data-selected={selected} id={`preview-${entry.id}`} role="region" aria-labelledby={titleId}>
-              {entry.id === "trilha" ? <AgentExample /> : (
-                <div className={styles.media}>
-                  <Image src={empty ? "/design-system/recursos/carteira.webp" : entry.image}
-                    alt={empty ? "" : entry.imageAlt} width={entry.id === "experiencias" ? 1600 : 600}
-                    height={entry.id === "experiencias" ? 1202 : 400} unoptimized />
+            </div>
+            <dialog className={styles.preview} id={`preview-${entry.id}`} aria-labelledby={`example-${entry.id}`}
+              onClose={() => {
+                if (location.hash === `#${entry.id}`) window.history.replaceState(null, "", "#comunidade");
+              }}
+              onClick={event => {
+                const target = event.target;
+                if (target === event.currentTarget || (target instanceof Element && target.closest("a"))) {
+                  event.currentTarget.close();
+                }
+              }}>
+              <div>
+                <div className={styles.sheetHeader}>
+                  <p>{entry.label}</p>
+                  <IconButton aria-label="Fechar detalhes" onClick={event => event.currentTarget.closest("dialog")?.close()}>
+                    <X aria-hidden="true" />
+                  </IconButton>
                 </div>
-              )}
-              <div className={styles.resourceCopy}>
-                <p className={styles.example}>{empty ? "Catálogo de benefícios" : entry.example}</p>
-                <p>{empty ? "Confira o catálogo para acompanhar a chegada de novas ofertas." : entry.access}</p>
-                <div data-ap-card-actions="">
-                  <Link data-ap-button="primary" href={action.href} prefetch={false}>
-                    {action.action} <ArrowUpRight size={16} aria-hidden="true" />
-                  </Link>
+                {entry.id === "trilha" ? <AgentExample /> : (
+                  <div className={styles.media}>
+                    <Image src={empty ? "/design-system/recursos/carteira.webp" : entry.image}
+                      alt={empty ? "" : entry.imageAlt} width={entry.id === "experiencias" ? 1600 : 600}
+                      height={entry.id === "experiencias" ? 1202 : 400} unoptimized />
+                  </div>
+                )}
+                <div className={styles.resourceCopy}>
+                  <h4 id={`example-${entry.id}`}>{empty ? "Catálogo de benefícios" : entry.example}</h4>
+                  <p>{empty ? "Confira o catálogo para acompanhar a chegada de novas ofertas." : entry.access}</p>
+                  <div data-ap-card-actions="">
+                    {action.href.startsWith("#") ? (
+                      <a data-ap-button="primary" href={action.href}>{actionLabel}</a>
+                    ) : (
+                      <Link data-ap-button="primary" href={action.href} prefetch={false}>{actionLabel}</Link>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            </dialog>
           </article>
         );
       })}

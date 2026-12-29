@@ -50,6 +50,12 @@ export function CommunityPhotos() {
   return (
     <div className={styles.heroPhoto} role="group" aria-roledescription="carrossel"
       aria-label="Fotos da Apogee" onKeyDown={navigate}>
+      <div className={styles.prints} aria-hidden="true">
+        {[1, 2].map(offset => (
+          <Image key={offset} src={photos[(current + offset) % photos.length].src}
+            alt="" width={360} height={270} draggable={false} sizes="360px" />
+        ))}
+      </div>
       <div id="community-photos" ref={track} className={styles.photoTrack}
         role="group" aria-label="Fotos" tabIndex={0}
         onScroll={({ currentTarget: row }) => {
@@ -82,7 +88,7 @@ export function CommunityPhotos() {
           <button data-ap-control="thumbnail" key={photo.src} type="button" className={styles.photoThumb}
             aria-label={`Ver foto ${index + 1} de ${photos.length}`} aria-current={current === index ? "true" : undefined}
             aria-controls="community-photos" onClick={() => show(index)}>
-            <Image src={photo.src} alt="" width={60} height={44} draggable={false} />
+            <Image src={photo.src} alt="" width={120} height={88} sizes="60px" draggable={false} />
           </button>
         ))}
         <button data-ap-button="secondary" data-ap-icon-only="" data-ap-on-media="" type="button" onClick={() => show(current + 1)} aria-controls="community-photos" aria-label="Próxima foto">

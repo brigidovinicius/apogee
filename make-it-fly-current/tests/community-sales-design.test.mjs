@@ -40,7 +40,7 @@ test("the community page omits the FAQ and its return link for every access leve
     assert.ok(main);
     const summaries = [...main.matchAll(/<summary\b[^>]*>(.*?)<\/summary>/g)];
     assert.deepEqual(summaries.map(match => match[1]), ["Ver resposta do agente"]);
-    assert.match(html, /id="planos".*id="participar".*Encontros da Apogee/);
+    assert.match(html.replace(/<\/?em>/g, ""), /id="planos".*id="participar".*Encontros da Apogee/);
   }
 });
 
@@ -65,7 +65,7 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   const hero = active.slice(active.indexOf('id="inicio"'), active.indexOf('id="comunidade"'));
   assert.match(hero, /data-ap-button="primary" href="#planos">\s*Escolher meu acesso/);
   assert.doesNotMatch(hero, /Criar conta gratuita|Ver plano anual/);
-  assert.match(hero, /Uma comunidade para aprender, criar e conviver com quem constrói com IA<\/h1>/);
+  assert.match(hero.replace(/<\/?em>/g, ""), /Uma comunidade para aprender, criar e conviver com quem constrói com IA<\/h1>/);
   assert.doesNotMatch(hero, /Sem cartão|10 consultas|Na Apogee, você conhece gente|primeiro deploy|primeiro prompt/i);
   // Carousel arrows share the button system without competing with the sales action.
   const arrows = hero.match(/<button\b[^>]*data-ap-button="secondary"[^>]*data-ap-icon-only=""[^>]*aria-controls="community-photos"[^>]*>/g) ?? [];
@@ -168,20 +168,23 @@ test("the toolbox is absent from the offer when it has no published content", ()
   assert.match(html, /Até 10 oportunidades no Radar por mês.*Consulta às condições de até 10 ofertas por mês/);
 });
 
-test("each resource has a named selector, one preview and a next step, with or without the toolbox", () => {
+test("each resource card opens a named dialog with a close control and a next step", () => {
   for (const ferramentas of [true, false]) {
     const html = render({ resources: { ferramentas } });
     const directory = html.match(/<section id="comunidade".*?<\/section>/s)?.[0] ?? "";
     const ids = ["experiencias", ...(ferramentas ? ["ferramentas"] : []), "radar", "perks", "trilha"];
     assert.deepEqual([...directory.matchAll(/<article id="([^"]+)"/g)].map(m => m[1]), ids);
-    assert.equal((directory.match(/data-selected="true"/g) ?? []).length, 1);
+    assert.equal((directory.match(/<dialog /g) ?? []).length, ids.length);
     for (const id of ids) {
       const article = directory.match(new RegExp(`<article id="${id}".*?</article>`, "s"))?.[0] ?? "";
       const button = article.match(/<button [^>]+>/)?.[0] ?? "";
-      assert.match(button, /aria-label="[^"]+"/);
+      assert.ok(article.includes(`<label for="show-${id}">`));
+      assert.match(button, /aria-label="Ver detalhes de [^"]+"/);
       assert.ok(button.includes(`aria-controls="preview-${id}"`));
-      assert.ok(button.includes(`aria-pressed="${id === "experiencias"}"`));
-      assert.ok(article.includes(`id="preview-${id}"`));
+      assert.ok(button.includes('aria-haspopup="dialog"'));
+      assert.ok(article.includes(`id="preview-${id}" aria-labelledby="example-${id}"`));
+      assert.ok(article.includes(`id="example-${id}"`));
+      assert.ok(article.includes('aria-label="Fechar detalhes"'));
       assert.equal((article.match(/data-ap-button="primary"/g) ?? []).length, 1);
     }
     assert.match(directory, /data-annual-stage="guide_sample".*9 de março.*22 de março.*<summary data-ap-disclosure="".*8 de março.*22 de março.*horário.*href="\/guias\/testar-agente-ia"/);

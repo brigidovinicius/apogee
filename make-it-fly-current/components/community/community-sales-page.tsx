@@ -1,5 +1,6 @@
 import { annualSummaryPath } from "@/lib/billing/community-navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { ApogeeInterface } from "@/components/site/apogee-design-system";
 import { EditorialPageShell } from "@/components/site/editorial-page-shell";
@@ -32,7 +33,7 @@ export function CommunitySalesPage({
           <section id="inicio" className={styles.hero} aria-labelledby="community-title">
             <div className={`${styles.wrap} ${styles.heroLayout}`}>
               <div className={styles.heroCopy}>
-                <h1 id="community-title">Uma comunidade para aprender, criar e conviver com quem constrói com IA</h1>
+                <h1 id="community-title">Uma comunidade para <em>aprender, criar e conviver</em> com quem constrói com IA</h1>
                 <div className={styles.heroActions} data-ap-size="large">
                   {verifyHref ? (
                     <Link data-ap-button="primary" href={verifyHref}>Confirmar meu e-mail</Link>
@@ -52,13 +53,13 @@ export function CommunitySalesPage({
           </section>
 
           <section id="comunidade" className={`${styles.wrap} ${styles.section}`} aria-labelledby="inside-title">
-            <h2 id="inside-title">O que você encontra na Apogee</h2>
+            <h2 id="inside-title" className={styles.directoryTitle}>O que você encontra na <em>Apogee</em></h2>
             <CommunityDirectory resources={resources} subscribed={subscribed} hasBenefits={hasBenefits} />
           </section>
 
           <section id="planos" tabIndex={-1} className={`${styles.section} ${styles.plansSection}`} aria-labelledby="plans-title">
             <div className={styles.wrap}>
-              <h2 id="plans-title" data-annual-stage="plans_view">Escolha seu acesso</h2>
+              <h2 id="plans-title" data-annual-stage="plans_view">Escolha seu <em>acesso</em></h2>
               {checkoutStatus === "limited" && <p role="alert" className={styles.note}>Aguarde alguns minutos antes de tentar abrir o checkout novamente.</p>}
               {checkoutStatus === "unavailable" && <p role="alert" className={styles.note}>O checkout não pôde ser aberto agora. Tente novamente em instantes.</p>}
               {checkoutStatus === "cancelled" && <p role="status" className={styles.note}>Você saiu do checkout. Pode retomar a assinatura quando quiser.</p>}
@@ -68,15 +69,21 @@ export function CommunitySalesPage({
 
           <section id="participar" tabIndex={-1} className={`${styles.wrap} ${styles.section} ${styles.events}`} aria-labelledby="join-title">
             <div>
-              <h2 id="join-title">Encontros da Apogee</h2>
+              <div className={styles.film} aria-hidden="true">
+                {["participantes", "pratica", "dupla"].map(photo => (
+                  <Image key={photo} src={`/media/community/workshop-${photo}.webp`} alt=""
+                    width={320} height={240} sizes="(max-width: 760px) 30vw, 200px" />
+                ))}
+              </div>
+              <h2 id="join-title">Encontros da <em>Apogee</em></h2>
               <p className={styles.lead}>Reveja os encontros da comunidade. Acesse as gravações e os álbuns disponíveis.</p>
             </div>
             <div>
               <ul className={styles.eventLinks}>
-                <li><Link data-ap-button="secondary" href="/eventos/out-of-office" prefetch={false}>Out of Office · fotos e programação</Link></li>
-                <li><Link data-ap-button="secondary" href="/evento-openai#workshop-florianopolis" prefetch={false}>Codex Community · gravação</Link></li>
-                {!preview && <li><a data-ap-button="secondary" href={WORKSHOP_MEDIA_PATH}>{signedIn ? "Ver fotos e vídeos do workshop" : "Entrar para ver fotos e vídeos do workshop"}</a></li>}
-                <li><Link data-ap-button="secondary" href="/galeria" prefetch={false}>Ver fotos do Make It Fly</Link></li>
+                <li><Link data-ap-button="secondary" href="/eventos/out-of-office" prefetch={false}>Out of Office · fotos e programação <ArrowUpRight aria-hidden="true" size={17} /></Link></li>
+                <li><Link data-ap-button="secondary" href="/evento-openai#workshop-florianopolis" prefetch={false}>Codex Community · gravação <ArrowUpRight aria-hidden="true" size={17} /></Link></li>
+                {!preview && <li><a data-ap-button="secondary" href={WORKSHOP_MEDIA_PATH}>{signedIn ? "Ver fotos e vídeos do workshop" : "Entrar para ver fotos e vídeos do workshop"} <ArrowUpRight aria-hidden="true" size={17} /></a></li>}
+                <li><Link data-ap-button="secondary" href="/galeria" prefetch={false}>Ver fotos do Make It Fly <ArrowUpRight aria-hidden="true" size={17} /></Link></li>
               </ul>
               <p className={styles.note}>O acesso à gravação do <Link href="/evento-openai" prefetch={false}>Codex Community</Link> é gratuito e independente da assinatura. Use o formulário do workshop para assistir.</p>
             </div>
