@@ -45,10 +45,10 @@ export function CommunityPlans({
           <PlanFeatures label="O que inclui a assinatura">
             <li>Todos os recursos da conta gratuita</li>
             <li>Experiências no mundo real</li>
-            <li>Trilhas de Aprendizagem e Implementação</li>
+            <li>3 módulos de Equipe IA na Trilha de Implementação</li>
             <li>Radar ilimitado</li>
             {resources.ferramentas && <li>Caixa de Ferramentas ilimitada</li>}
-            <li>Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta</li>
+            <li>Consultas ilimitadas e resgate de benefícios conforme as regras de cada parceiro</li>
           </PlanFeatures>
           <div className={styles.planAction} data-ap-size="large" data-ap-card-actions="">
             {verifyHref ? <>

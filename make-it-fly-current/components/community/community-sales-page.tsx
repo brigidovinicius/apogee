@@ -83,7 +83,6 @@ export function CommunitySalesPage({
                 <li><Link data-ap-button="secondary" href="/eventos/out-of-office" prefetch={false}>Out of Office · fotos e programação <ArrowUpRight aria-hidden="true" size={17} /></Link></li>
                 <li><Link data-ap-button="secondary" href="/evento-openai#workshop-florianopolis" prefetch={false}>Codex Community · gravação <ArrowUpRight aria-hidden="true" size={17} /></Link></li>
                 {!preview && <li><a data-ap-button="secondary" href={WORKSHOP_MEDIA_PATH}>{signedIn ? "Ver fotos e vídeos do workshop" : "Entrar para ver fotos e vídeos do workshop"} <ArrowUpRight aria-hidden="true" size={17} /></a></li>}
-                <li><Link data-ap-button="secondary" href="/galeria" prefetch={false}>Ver fotos do Make It Fly <ArrowUpRight aria-hidden="true" size={17} /></Link></li>
               </ul>
               <p className={styles.note}>O acesso à gravação do <Link href="/evento-openai" prefetch={false}>Codex Community</Link> é gratuito e independente da assinatura. Use o formulário do workshop para assistir.</p>
             </div>

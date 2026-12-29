@@ -560,29 +560,15 @@
 }
 .sheetHeader button { flex: none; }
 
-.media {
-  display: grid;
-  place-items: center;
-  background: var(--ap-identity-texture) center / 5px 5px var(--ap-identity-cream);
-  padding: 1.25rem;
-}
-
 .media img {
-  width: min(100%, 28rem);
-  border-radius: var(--ap-card-radius);
-  height: auto;
-}
-
-.resource[id="experiencias"] .media { padding: 0; }
-.resource[id="experiencias"] .media img {
   width: 100%;
-  border-radius: 0;
+  height: auto;
   max-height: 38dvh;
   object-fit: cover;
 }
 
 .resourceCopy,
-.sample {
+.examples {
   padding: clamp(1.25rem, 2.35vw, 2rem);
 }
 
@@ -593,7 +579,7 @@
 }
 
 .resourceCopy p,
-.sample p {
+.examples p {
   max-width: 58ch;
   line-height: 1.5;
   text-wrap: pretty;
@@ -601,7 +587,8 @@
 
 .resourceCopy p { color: var(--ap-brand-sky); }
 
-.resourceCopy h4 {
+.resourceCopy h4,
+.examples h4 {
   margin-block-end: .5rem;
   font: 580 clamp(1.35rem, 2vw, 1.8rem)/1.18 var(--ap-font);
   letter-spacing: -.035em;
@@ -610,21 +597,37 @@
 
 .resourceCopy [data-ap-card-actions] { margin-block-start: .5rem; }
 
-.sample { background: var(--ap-identity-cream); }
-
-.sample blockquote {
-  margin: .75rem 0;
-  font: 550 clamp(1.25rem, 2vw, 1.9rem)/1.25 var(--ap-font);
-  letter-spacing: -.025em;
-  text-wrap: pretty;
+.examples {
+  background: var(--ap-identity-cream);
+  color: var(--ap-navy);
 }
 
-.sample a { display: inline-block; }
-
-.sample details,
-.sample details p {
-  margin-block-start: .85rem;
+.examples ul {
+  margin-block-start: 1rem;
+  list-style: none;
+  padding: 0;
 }
+
+.examples li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .875rem;
+  padding-block: .875rem;
+  border-top: 1px solid color-mix(in srgb, var(--ap-navy) 18%, transparent);
+}
+
+.examples li:last-child { padding-bottom: 0; }
+.examples li svg { margin-block-start: .125rem; }
+.examples li strong { font-weight: 620; }
+.examples li p {
+  margin-block-start: .2rem;
+  font-size: .9375rem;
+  color: color-mix(in srgb, var(--ap-navy) 82%, var(--ap-identity-cream));
+}
+
+.examples details { margin-block: .75rem; }
+.examples details p { margin-block-start: .625rem; }
 
 @media (max-width: 62rem) {
   .directory .resource { grid-column: span 6; }

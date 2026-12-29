@@ -56,17 +56,36 @@ function ResourceArt({ entry }: { entry: Resource }) {
   );
 }
 
-function AgentExample() {
+type ResourceWithExamples = Extract<Resource, { examples: readonly unknown[] }>;
+
+function ResourceExamples({ entry }: { entry: ResourceWithExamples }) {
   return (
-    <div className={styles.sample} data-annual-stage="guide_sample">
-      <p>Exercício com um edital fictício</p>
-      <blockquote>“A taxa aumenta em 9 de março. As inscrições terminam em 22 de março.”</blockquote>
-      <p>Que datas você pediria ao agente para salvar?</p>
-      <details>
-        <ActionSummary>Ver resposta do agente</ActionSummary>
-        <p><strong>8 de março</strong> é o último dia para pagar menos. <strong>22 de março</strong> é o prazo de inscrição. O edital não informa o horário.</p>
-        <p>Confira as datas no edital antes de autorizar o envio. <Link href="/guias/testar-agente-ia" prefetch={false}>Ver o teste completo</Link></p>
-      </details>
+    <div className={styles.examples}>
+      <h4 id={`example-${entry.id}`}>{entry.example}</h4>
+      {"intro" in entry && <p>{entry.intro}</p>}
+      <ul aria-label={entry.id === "trilha" ? "Conteúdo das trilhas" : "Exemplos"}>
+        {entry.examples.map(item => {
+          const Icon = item.icon;
+          return (
+            <li key={item.title}>
+              <Icon aria-hidden="true" size={23} strokeWidth={1.65} />
+              <div>
+                <strong>{item.title}</strong>
+                <p>{item.text}</p>
+                {"modules" in item && <>
+                  <details data-annual-stage="guide_sample">
+                    <ActionSummary>Ver os módulos de Equipe IA</ActionSummary>
+                    {item.modules.map(module => (
+                      <p key={module.title}><strong>{module.title}</strong> · {module.text}</p>
+                    ))}
+                  </details>
+                  <p>{item.upcoming}</p>
+                </>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -140,15 +159,15 @@ export function CommunityDirectory({
                     <X aria-hidden="true" />
                   </IconButton>
                 </div>
-                {entry.id === "trilha" ? <AgentExample /> : (
+                {empty ? null : "examples" in entry ? <ResourceExamples entry={entry} /> : (
                   <div className={styles.media}>
-                    <Image src={empty ? "/design-system/recursos/carteira.webp" : entry.image}
-                      alt={empty ? "" : entry.imageAlt} width={entry.id === "experiencias" ? 1600 : 600}
-                      height={entry.id === "experiencias" ? 1202 : 400} unoptimized />
+                    <Image src={entry.image} alt={entry.imageAlt} width={1600} height={1202} unoptimized />
                   </div>
                 )}
                 <div className={styles.resourceCopy}>
-                  <h4 id={`example-${entry.id}`}>{empty ? "Catálogo de benefícios" : entry.example}</h4>
+                  {(empty || !("examples" in entry)) && (
+                    <h4 id={`example-${entry.id}`}>{empty ? "Sem ofertas vigentes no momento" : entry.example}</h4>
+                  )}
                   <p>{empty ? "Confira o catálogo para acompanhar a chegada de novas ofertas." : entry.access}</p>
                   <div data-ap-card-actions="">
                     {action.href.startsWith("#") ? (

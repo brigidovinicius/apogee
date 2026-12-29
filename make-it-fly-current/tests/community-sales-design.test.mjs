@@ -24,7 +24,9 @@ test("sales page retains the complete offer and honest delivery states with work
   assert.doesNotMatch(plans, /<table\b/);
   assert.doesNotMatch(plans, /Consulte as regras/);
   assert.match(html, /href="\/evento-openai#workshop-florianopolis"/);
-  assert.match(html, /href="\/galeria"[^>]*>Ver fotos do Make It Fly/);
+  const events = html.match(/<section id="participar".*?<\/section>/s)?.[0] ?? "";
+  assert.match(events, /href="\/eventos\/out-of-office".*gravação.*Entrar para ver fotos e vídeos do workshop/);
+  assert.doesNotMatch(events, /href="\/galeria"|Ver fotos do Make It Fly/);
   assert.doesNotMatch(html, /href="\/makeitfly"/);
   assert.match(html, /href="\/evento-openai"/);
   assert.doesNotMatch(html, /href="\/membros\/ferramentas"|href="\/membros\/assinatura"/);
@@ -39,7 +41,7 @@ test("the community page omits the FAQ and its return link for every access leve
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert.ok(main);
     const summaries = [...main.matchAll(/<summary\b[^>]*>(.*?)<\/summary>/g)];
-    assert.deepEqual(summaries.map(match => match[1]), ["Ver resposta do agente"]);
+    assert.deepEqual(summaries.map(match => match[1]), ["Ver os módulos de Equipe IA"]);
     assert.match(html.replace(/<\/?em>/g, ""), /id="planos".*id="participar".*Encontros da Apogee/);
   }
 });
@@ -85,8 +87,8 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.match(directory, /id="experiencias".*Workshops e encontros.*gravação gratuita.*href="#participar".*Ver os encontros/);
   assert.match(directory, /Caixa de Ferramentas.*aplicativos, repositórios de código e skills.*href="#plano-anual"/);
   assert.match(directory, /Radar de Oportunidades.*até 10 oportunidades por mês na conta gratuita.*href="\/oportunidades"/);
-  assert.match(directory, /Benefícios de parceiros.*até 10 ofertas por mês.*resgate exige assinatura.*href="\/beneficios"/);
-  assert.match(directory, /id="trilha".*Curso de agentes de IA.*Grok Bot.*Trilha de Implementação/);
+  assert.match(directory, /Benefícios e parcerias.*Assinantes da Apogee podem resgatar.*href="\/beneficios"/);
+  assert.match(directory, /id="trilha".*Trilhas de Implementação e Aprendizagem.*Trilha de Implementação.*Trilha de Aprendizagem/);
   assert.doesNotMatch(hero, /Assinar plano anual/);
   assert.equal((active.match(/data-behavior-action="annual_choose"/g) ?? []).length, 1);
   assert.match(active, /Assinar plano anual/);
@@ -100,9 +102,10 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.match(annualCard, /Cobrança única anual com renovação automática.*Equivale a R\$ 119,90 por mês.*Assinar plano anual/);
   assert.doesNotMatch(annualCard, /Guia do primeiro deploy/i);
   assert.match(annualCard, /<li>Experiências no mundo real<\/li>/);
-  for (const benefit of ["Trilhas de Aprendizagem e Implementação", "Caixa de Ferramentas ilimitada", "Radar ilimitado", "Encontre benefícios com consultas ilimitadas e resgate-os conforme as condições de cada oferta"]) {
+  for (const benefit of ["3 módulos de Equipe IA na Trilha de Implementação", "Caixa de Ferramentas ilimitada", "Radar ilimitado", "Consultas ilimitadas e resgate de benefícios conforme as regras de cada parceiro"]) {
     assert.ok(annualCard.includes(benefit));
   }
+  assert.doesNotMatch(annualCard, /Trilha de Aprendizagem/);
   assert.match(active, /renovação automática/i);
   assert.doesNotMatch(active, /O catálogo ainda está em preparação|valor proposto|serão apresentados antes da adesão/);
   const preview = render({ preview: true, next }, true);
@@ -130,11 +133,12 @@ test("the public annual card opens the guest checkout when enabled", () => {
 test("benefits availability reflects the real catalogue without promising eligibility", () => {
   const noOffers = render({ hasBenefits: false });
   assert.match(noOffers, /Sem ofertas vigentes no momento/);
-  assert.doesNotMatch(noOffers, /home-beneficios\.webp/);
+  assert.doesNotMatch(noOffers, /Economize em assinaturas|registrar o domínio|Créditos para hospedar/);
+  assert.match(noOffers, /id="example-perks">Sem ofertas vigentes no momento/);
   for (const hasBenefits of [true, null]) {
     assert.doesNotMatch(render({ hasBenefits }), /Sem ofertas vigentes no momento/);
   }
-  assert.match(render({ hasBenefits: true }), /resgate-os conforme as condições de cada oferta/);
+  assert.match(render({ hasBenefits: true }), /resgate de benefícios conforme as regras de cada parceiro/);
 });
 
 test("an unverified buyer goes to the annual email step even when new sales are paused", () => {
@@ -146,12 +150,14 @@ test("an unverified buyer goes to the annual email step even when new sales are 
   }
 });
 
-test("the annual plan advertises the available team course", () => {
+test("the annual plan separates the available implementation chapter from upcoming lessons", () => {
   for (const signedIn of [false, true]) {
     const page = render({ signedIn });
     assert.match(page, /href="#plano-anual">Conhecer o plano anual/);
-    assert.match(page, /plano anual inclui os 3 módulos de Equipe IA, com 40 práticas e 27 exemplos de agentes/);
-    assert.match(page, /assinatura do Grok, cobrada à parte/);
+    assert.match(page, /capítulo Equipe IA, já disponível.*publicar seu primeiro projeto.*notas fiscais com IA estão em preparação/);
+    assert.match(page, /Trilha de Aprendizagem.*preparando os primeiros módulos.*fundamentos da IA.*dar contexto/);
+    assert.match(page, /plano anual inclui os 3 módulos de Equipe IA, com 40 práticas e 27 roteiros de agentes/);
+    assert.match(page, /sem assinar o Grok, cobrado à parte/);
     assert.doesNotMatch(page, /Guia exclusivo|Do primeiro prompt ao projeto no ar/);
     assert.doesNotMatch(page, /href="\/membros\/trilha(?:\/implementacao)?"|home-trilha\.webp/);
   }
@@ -187,10 +193,20 @@ test("each resource card opens a named dialog with a close control and a next st
       assert.ok(article.includes('aria-label="Fechar detalhes"'));
       assert.equal((article.match(/data-ap-button="primary"/g) ?? []).length, 1);
     }
-    assert.match(directory, /data-annual-stage="guide_sample".*9 de março.*22 de março.*<summary data-ap-disclosure="".*8 de março.*22 de março.*horário.*href="\/guias\/testar-agente-ia"/);
-    assert.match(directory, /home-radar\.webp/);
-    assert.equal(directory.includes("home-ferramentas.webp"), ferramentas);
+    assert.match(directory, /data-annual-stage="guide_sample".*<summary data-ap-disclosure="".*Ver os módulos de Equipe IA.*Instalação.*Configuração.*Validação/);
+    assert.doesNotMatch(directory, /Curso de agentes de IA|edital fictício|9 de março|testar-agente-ia/);
+    assert.equal(directory.includes("Curadoria de soluções"), ferramentas);
+    assert.doesNotMatch(directory, /home-(radar|ferramentas|beneficios)\.webp/);
   }
+});
+
+test("resource details show different tasks, eligibility and examples before the next step", () => {
+  const html = render({ hasBenefits: true });
+  const detail = id => html.match(new RegExp(`<dialog [^>]+id="preview-${id}".*?</dialog>`, "s"))?.[0] ?? "";
+  assert.match(detail("ferramentas"), /Curadoria de soluções.*CapCut.*Perspective.*skill.*plano anual.*Ver plano anual/);
+  assert.match(detail("radar"), /fonte oficial.*Bolsa de pesquisa.*Hackathon de IA.*inscrever a equipe.*dia acontece.*Estágio em tecnologia.*Explorar o Radar/);
+  assert.match(detail("perks"), /promoções.*Assinaturas.*Compras.*Serviços de nuvem.*Ver ofertas e condições/);
+  assert.doesNotMatch(detail("perks"), /ofertas por mês|desconto em hospedagem|Explorar Benefícios/);
 });
 
 test("both plan disclosures use visible secondary buttons", () => {
