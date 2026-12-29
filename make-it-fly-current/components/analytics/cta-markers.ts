@@ -39,7 +39,7 @@ const actions: Record<string, Markers> = {
   home: {
     home_join: '[aria-labelledby=home-title] a[href="/comunidade#planos"]',
     home_signup: '[aria-labelledby=home-title] a[href^="/membros/cadastro"]',
-    home_member: '[aria-labelledby=home-title] a[href="/membros"]', star: "[data-star]",
+    home_member: '[aria-labelledby=home-title] a:is([href="/membros"],[href="/comunidade"])', star: "[data-star]",
     toolbox: "[aria-labelledby=home-benefit-ferramentas]", track: "[aria-labelledby=home-benefit-trilha]",
     radar: "[aria-labelledby=home-benefit-radar]", perks: "[aria-labelledby=home-benefit-beneficios]",
     hackathons: '#comunidade a[href="/calendarios/hackathons"]', sample: '#comunidade a[href="/comunidade#trilha"]',

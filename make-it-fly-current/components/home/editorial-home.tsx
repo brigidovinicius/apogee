@@ -10,7 +10,7 @@ import { McpConnectionStrip } from "@/components/site/mcp-connect-link";
 import { RedBullSupport } from "@/components/site/red-bull-support";
 import { OUT_OF_OFFICE_PHOTOS } from "@/lib/eventos/catalogo";
 import { PATH as eventPath, START, eventTiming } from "@/lib/eventos/out-of-office/event";
-import { actionLabels } from "@/lib/action-labels";
+import { communityAccess } from "@/lib/billing/community-store";
 import { COMMUNITY_PLANS_PATH } from "@/content/community-offer";
 import { products } from "@/lib/store/products";
 import { getCurrentMember } from "@/lib/members/dal";
@@ -100,8 +100,12 @@ export function HomeEvents() {
 export async function EditorialHome() {
   const hasSessionCookie = Boolean(getSessionCookie(await headers()));
   const member = hasSessionCookie ? await getCurrentMember() : null;
-  const entryHref = member ? "/membros" : "/membros/cadastro";
-  const entryLabel = member ? "Minha comunidade" : actionLabels.register;
+  const annual = member && member.role !== "admin"
+    ? await communityAccess(member.id, process.env.STRIPE_MODE !== "test").catch(() => null)
+    : null;
+  // Quem já pagou confirma o e-mail na área de membros.
+  const entryHref = member?.role === "admin" || annual?.active || annual?.requiresEmailVerification
+    ? "/membros" : "/comunidade";
   return <div className={styles.page} data-creation-home="" data-ap-layout="home">
     <SiteHeader current="home" prefetch={false} adaptive tone="light" />
     <main id="experiencia" tabIndex={-1}>
@@ -115,7 +119,7 @@ export async function EditorialHome() {
               href={entryHref}
               prefetch={false}
             >
-              {entryLabel}<ArrowUpRight aria-hidden="true" size={16} />
+              Minha comunidade<ArrowUpRight aria-hidden="true" size={16} />
             </Link>
             {!member && <Link data-ap-button="secondary" href={COMMUNITY_PLANS_PATH} prefetch={false}>Comparar planos</Link>}
           </div>

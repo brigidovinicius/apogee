@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
 const source = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -26,10 +27,6 @@ test("institutional shell is reused by the first public and member routes", asyn
   const editorial = await source("components/home/editorial-home.tsx");
   assert.match(editorial, /<CreationScene \/>/);
   assert.match(editorial, /<McpConnectionStrip\b/);
-  assert.match(editorial, /member \? "\/membros" : "\/membros\/cadastro"/);
-  assert.match(editorial, /!member && <Link data-ap-button="secondary" href=\{COMMUNITY_PLANS_PATH\}[^>]+>Comparar planos/);
-  assert.match(editorial, /member \? "Minha comunidade" : actionLabels\.register/);
-  assert.match(editorial, /data-ap-button="primary"[^>]*href=\{entryHref\}/);
   assert.doesNotMatch(editorial, /Fazer Parte|COMMUNITY_SIGNUP_PATH/);
   assert.doesNotMatch(editorial, /href="\/calendarios\/hackathons"|href="\/comunidade#trilha"/);
   assert.match(editorial, /\/loja#title-\$\{product\.slug\}/);
@@ -61,6 +58,55 @@ test("institutional shell is reused by the first public and member routes", asyn
   assert.match(header, /<SiteMobileNavigation>/);
   assert.match(footer, /aria-label="Navegação do rodapé"/);
   assert.match(opportunities, /memberHref=\{memberRadarLoginHref\(params\)\}/);
+});
+
+test("home sends visitors and free accounts to the community offer and keeps paid members in their workspace", async () => {
+  const empty = () => null;
+  const member = { id: "demo", role: "member" };
+  const lookups = [];
+  let session, access, cookie;
+  const load = opportunityLoader({
+    "next/headers": { headers: async () => new Headers() },
+    "better-auth/cookies": { getSessionCookie: () => cookie },
+    "@/lib/members/dal": { getCurrentMember: async () => {
+      assert.ok(cookie);
+      return session;
+    } },
+    "@/lib/billing/community-store": { communityAccess: async (id, live) => {
+      lookups.push([id, live]);
+      if (access instanceof Error) throw access;
+      return access;
+    } },
+    "@/components/site/site-header": { SiteHeader: empty },
+    "@/components/site/site-footer": { SiteFooter: empty },
+    "@/components/site/mcp-connect-link": { McpConnectionStrip: empty },
+    "@/components/site/red-bull-support": { RedBullSupport: empty },
+    "./collection-carousel": { BenefitsCarousel: empty, CollectionCarousel: empty },
+    "./creation/creation-scene": { CreationScene: empty },
+    "@/lib/store/products": { products: [] },
+    "next/image": { default: empty, __esModule: true },
+  });
+  const { EditorialHome } = load("components/home/editorial-home.tsx");
+  for (const [token, account, plan, destination] of [
+    [null, null, null, "/comunidade"],
+    ["expired", null, null, "/comunidade"],
+    ["valid", member, { active: false, requiresEmailVerification: false }, "/comunidade"],
+    ["valid", member, { active: true }, "/membros"],
+    ["valid", member, { active: false, requiresEmailVerification: true }, "/membros"],
+    ["valid", { ...member, role: "admin" }, null, "/membros"],
+    ["valid", member, new Error("unavailable"), "/comunidade"],
+  ]) {
+    cookie = token;
+    session = account;
+    access = plan;
+    const html = renderToStaticMarkup(await EditorialHome());
+    assert.deepEqual(lookups.splice(0), plan ? [[member.id, process.env.STRIPE_MODE !== "test"]] : []);
+    const intro = html.split('aria-labelledby="home-title"')[1].split("</section>")[0];
+    const primary = intro.match(/<a [^>]*data-ap-button="primary"[^>]*>Minha comunidade/);
+    assert.ok(primary, `missing community button for ${token}`);
+    assert.ok(primary[0].includes(`href="${destination}"`), primary[0]);
+    assert.equal(intro.includes('href="/comunidade#planos">Comparar planos'), !account);
+  }
 });
 
 test("shell keeps keyboard focus and mobile motion behavior in shared styles", async () => {
