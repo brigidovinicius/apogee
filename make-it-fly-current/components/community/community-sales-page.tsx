@@ -1,6 +1,4 @@
 import { annualSummaryPath } from "@/lib/billing/community-navigation";
-import { educationTracks } from "@/lib/deliverables/education-tracks";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ApogeeInterface } from "@/components/site/apogee-design-system";
@@ -13,31 +11,6 @@ import { CommunityDirectory } from "./community-directory";
 import styles from "./community-editorial.module.css";
 
 import type { PublishedResources } from "./community-deliverables";
-
-function GuideHighlight({ subscribed }: { subscribed: boolean }) {
-  return (
-    <article id="trilha" className={styles.guide} aria-labelledby="guide-title">
-      <div className={styles.guideArt} aria-hidden="true">
-        <Image src="/design-system/recursos/chave-engrenagem.webp" width={768} height={512} alt=""
-          sizes="(max-width: 639px) 200px, 260px" />
-      </div>
-      <div>
-        <h3 id="guide-title">Crie sua equipe de funcionários IA.</h3>
-        <p>Na Trilha de Implementação, teste uma equipe de agentes, configure o Grok Bot e escolha quais tarefas delegar.</p>
-        <div className={styles.sample} data-annual-stage="guide_sample">
-          <p><strong>Experimente com um edital fictício.</strong> A taxa aumenta em 9 de março. As inscrições terminam em 22 de março. Qual data você salvaria?</p>
-          <p><strong>Resposta do agente.</strong> “Salvar 22 de março para a inscrição. Lembrar em 8 de março se quiser pagar a taxa menor. O edital não informa o horário.”</p>
-          <p>Confira cada data no texto antes de delegar o envio. <Link href="/guias/testar-agente-ia">Ver o teste completo</Link></p>
-        </div>
-        {!subscribed && <p className={styles.guideAccess}>Os três módulos de Equipe IA estão incluídos no plano anual.</p>}
-        <Link data-ap-button="secondary" href={subscribed ? educationTracks.implementacao.href : "#plano-anual"} prefetch={false}>
-          {subscribed ? "Abrir a Trilha de Implementação" : "Conhecer o plano anual"}
-          <ArrowUpRight size={18} aria-hidden="true" />
-        </Link>
-      </div>
-    </article>
-  );
-}
 
 export function CommunitySalesPage({
   preview = false, signedIn = false, subscribed = false, requiresEmailVerification = false, next = "/membros", hasBenefits, resources, checkoutStatus,
@@ -79,9 +52,8 @@ export function CommunitySalesPage({
           </section>
 
           <section id="comunidade" className={`${styles.wrap} ${styles.section}`} aria-labelledby="inside-title">
-            <h2 id="inside-title">O que você quer fazer agora?</h2>
+            <h2 id="inside-title">O que você encontra na Apogee</h2>
             <CommunityDirectory resources={resources} subscribed={subscribed} hasBenefits={hasBenefits} />
-            <GuideHighlight subscribed={subscribed} />
           </section>
 
           <section id="planos" tabIndex={-1} className={`${styles.section} ${styles.plansSection}`} aria-labelledby="plans-title">
