@@ -44,7 +44,12 @@ export default async function EventsPage() {
           <h3>{event.title}</h3>
           <p className={styles.eventMeta}><time dateTime={event.startsAt}><CalendarDays size={17} aria-hidden="true" />{event.dateLabel}</time>
             <span><MapPin size={17} aria-hidden="true" />{event.location}</span></p>
-          <EventMediaLink slug={event.slug} title={event.title} />
+          <div className={styles.actions}>
+            <EventMediaLink slug={event.slug} title={event.title} />
+            {event === OUT_OF_OFFICE && <a href={`${EVENTS_PATH}/${event.slug}#minhas-fotos`} data-ap-button="secondary">
+              Minhas fotos e andamento
+            </a>}
+          </div>
         </article>)}</div>
       </section>
     </div>

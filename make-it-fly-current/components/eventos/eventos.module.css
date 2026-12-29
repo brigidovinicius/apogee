@@ -64,6 +64,10 @@
 .photoAnchor {
   scroll-margin-block-start: 6rem;
 }
+.photoProgress {
+  width: 100%;
+  accent-color: var(--ap-accent);
+}
 .receipt:empty {
   display: none;
 }

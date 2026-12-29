@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { OUT_OF_OFFICE, photoUrl, PHOTO_OPT_IN, SELFIE_CONSENT, WORKSHOP, searchMessage, type AlbumPhoto, type PhotoOptIn } from "@/lib/eventos/catalogo";
 import { usePhotoSearch } from "./use-photo-search";
 import styles from "./eventos.module.css";
@@ -42,8 +42,22 @@ async function savedPhotos(eventSlug: string) {
   return (await response.json()).photos as AlbumPhoto[];
 }
 
-export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled }: {
+function photoGroups(photos: AlbumPhoto[], grouped: boolean, latest: boolean) {
+  if (!grouped || !photos.some(photo => photo.match)) {
+    return [{ label: "", items: photos, offset: 0 }];
+  }
+  const recent = photos.filter(photo => latest && photo.match === "latest");
+  const previous = photos.filter(photo => photo.match === "previous" || (!latest && photo.match === "latest"));
+  return [
+    { label: "Encontradas na última busca", items: recent, offset: 0 },
+    { label: "Encontradas em buscas anteriores", items: previous, offset: recent.length },
+    { label: "Outras fotos salvas", items: photos.filter(photo => !photo.match), offset: recent.length + previous.length },
+  ];
+}
+
+export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled, children }: {
   eventSlug: string;
+  children?: ReactNode;
   album: AlbumPhoto[]; browse: boolean; expires: string | null; selfieEnabled: boolean;
 }) {
   const showAlbum = browse && eventSlug === OUT_OF_OFFICE.slug;
@@ -62,10 +76,12 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
   const busy = progress !== null;
   const searching = showAlbum && progress === "search";
   const fromNotification = useRef(false);
+  const photoHeading = useRef<HTMLHeadingElement>(null);
   const feedback = useRef<HTMLParagraphElement>(null);
   const receiptPanel = useRef<HTMLDivElement>(null);
   const waitingForReceipt = useRef(false);
   const [loadingSaved, setLoadingSaved] = useState(showAlbum);
+  const [loadedTicket, setLoadedTicket] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
   const [results, setResults] = useState<AlbumPhoto[]>([]);
@@ -95,6 +111,8 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     usePhotoSearch(showAlbum && selfieEnabled, busy, closeCamera);
   const completed = job.state === "ready" ? job.ticket : null;
   const photos = mode === "browse" ? album : mode === "saved" ? saved : results;
+  const groups = photoGroups(photos, showAlbum && mode === "saved" && job.state !== "idle",
+    job.state === "ready" && job.found > 0);
   const selectedSaved = !!selected && saved.some(photo => photo.id === selected.id);
   const pending = busy || loadingOptIn || loadingSaved;
   const canCapture = !processing && optIn && (optIn.granted ? optIn.indexed || eventSlug === WORKSHOP.slug : showAlbum);
@@ -105,8 +123,8 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
   const showError = error && (job.state !== "failed" || searchMessage(job) !== error);
 
   useEffect(() => {
-    if (mode === "saved" && !loadingSaved && !error && !document.hidden) void acknowledge();
-  }, [mode, loadingSaved, error, acknowledge]);
+    if (mode === "saved" && loadedTicket === completed && !loadingSaved && !error && !document.hidden) void acknowledge();
+  }, [mode, loadedTicket, completed, loadingSaved, error, acknowledge]);
 
   useEffect(() => {
     if (!waitingForReceipt.current || searching) return;
@@ -129,6 +147,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       .then(photos => {
         if (!active) return;
         setSaved(photos);
+        setLoadedTicket(completed);
         if (!fromNotification.current && window.location.hash === "#minhas-fotos") {
           fromNotification.current = true;
           setMode("saved");
@@ -320,6 +339,8 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       if (showAlbum && response.status === 202) {
         waitingForReceipt.current = true;
         setJob(payload.search);
+        setMode("saved");
+        setVisible(PAGE_SIZE);
         setExpanded(false);
         return;
       }
@@ -351,6 +372,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     setLoadingSaved(true);
     try {
       setSaved(await savedPhotos(eventSlug));
+      setLoadedTicket(completed);
       setMode(view);
     } catch {
       setError("Não foi possível abrir suas fotos salvas. Tente novamente.");
@@ -412,8 +434,32 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
     }
   }
 
-  return <section data-ap-card="" className={styles.panel} aria-labelledby="fotos-evento">
-    <h2 id="fotos-evento" data-ap-title=""><span id={showAlbum ? "minhas-fotos" : undefined} className={styles.photoAnchor}>Fotos do evento</span></h2>
+  function jumpToSaved() {
+    if (pending) return;
+    void openGallery("saved");
+    photoHeading.current?.focus({ preventScroll: true });
+    photoHeading.current?.scrollIntoView({ block: "start" });
+  }
+
+  return <>
+  {showAlbum && children && <div className={styles.section}>
+    {!searching && job.state !== "idle" && <p>{searchMessage(job)}</p>}
+    {job.state === "processing" && job.total > 0 &&
+      <progress className={styles.photoProgress} value={job.processed} max={job.total} aria-label="Fotos verificadas" />}
+    <div className={styles.actions}>
+      <button type="button" data-ap-button="primary" aria-controls="fotos-do-album"
+        disabled={pending} aria-busy={pending} onClick={jumpToSaved}>
+        Ver minhas fotos{saved.length > 0 && ` (${saved.length})`}
+      </button>
+      {offline && <button type="button" data-ap-button="secondary" onClick={retry}>Tentar atualizar a busca</button>}
+    </div>
+    {offline && <p>Sem atualização da busca. Confira sua conexão.</p>}
+    {job.state === "ready" && !job.found && saved.length > 0 &&
+      <p className={styles.meta}>As que você já salvou continuam disponíveis.</p>}
+  </div>}
+  {children}
+  <section id="fotos-do-album" data-ap-card="" className={styles.panel} aria-labelledby="fotos-evento">
+    <h2 id="fotos-evento" ref={photoHeading} tabIndex={-1} className={styles.photoAnchor} data-ap-title=""><span id={showAlbum ? "minhas-fotos" : undefined} className={styles.photoAnchor}>Fotos do evento</span></h2>
     {expires && <p>O álbum fica disponível até {expires}.</p>}
     {showAlbum && selfieEnabled && !searching && <div role="status" aria-live="polite" aria-atomic="true"
       ref={receiptPanel} tabIndex={-1} className={styles.receipt}>
@@ -501,18 +547,26 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
             ? `${photos.length} ${photos.length === 1 ? "foto encontrada e salva" : "fotos encontradas e salvas"} na sua conta`
             : `${photos.length} ${photos.length === 1 ? "foto salva" : "fotos salvas"} na sua conta`
         : mode === "browse" ? "Nenhuma foto foi disponibilizada neste álbum."
-          : mode === "saved" ? "Você ainda não tem fotos salvas deste evento."
+          : mode === "saved" ? processing ? "Quando a busca terminar, as fotos encontradas vão aparecer aqui."
+            : "Você ainda não tem fotos salvas deste evento."
             : "Não encontramos fotos com essa selfie. Tente tirar outra foto."}</p>
-      {photos.length > 0 && <ul className={styles.grid} data-portraits={showAlbum || undefined} aria-label="Fotos do evento">
-        {photos.slice(0, visible).map((photo, index) => <li key={photo.id}>
-          <button type="button" data-ap-control="thumbnail" className={styles.thumbnail} disabled={busy} onClick={() => openPhoto(photo)} aria-label={`Visualizar foto ${index + 1}`}>
+      {showAlbum && mode === "saved" && !loadingSaved && !error && (!processing || saved.length > 0) && <p>
+        {selfieEnabled ? "Aqui ficam as fotos encontradas pela selfie e as que você salva em Todas as fotos." :
+          "Para guardar uma foto aqui, abra Todas as fotos, escolha a imagem e toque em Salvar foto."}
+      </p>}
+      {groups.map(({ label, items, offset }) => items.length > 0 && offset < visible && <Fragment key={label}>
+        {label && <h3>{label} ({items.length})</h3>}
+        <ul className={styles.grid} data-portraits={showAlbum || undefined} aria-label={label || "Fotos do evento"}>
+        {items.slice(0, visible - offset).map((photo, index) => <li key={photo.id}>
+          <button type="button" data-ap-control="thumbnail" className={styles.thumbnail} disabled={busy} onClick={() => openPhoto(photo)} aria-label={`Visualizar foto ${offset + index + 1}`}>
             {/* Images go through the signed member route without Next image caching. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.thumbnail} alt="" loading="lazy" />
           </button>
-          <a href={photo.download} download>Baixar foto <span className="sr-only">{index + 1}</span></a>
+          <a href={photo.download} download>Baixar foto <span className="sr-only">{offset + index + 1}</span></a>
         </li>)}
-      </ul>}
+        </ul>
+      </Fragment>)}
       {visible < photos.length && <button type="button" data-ap-button="secondary" onClick={() => setVisible(visible + PAGE_SIZE)}>Carregar mais fotos</button>}
     </div>}
     <dialog ref={dialog} className={styles.dialog} aria-label="Visualização da foto" onClose={() => setSelected(null)}
@@ -531,5 +585,6 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
         {saveError && <p role="alert">{saveError}</p>}
       </>}
     </dialog>
-  </section>;
+  </section>
+  </>;
 }

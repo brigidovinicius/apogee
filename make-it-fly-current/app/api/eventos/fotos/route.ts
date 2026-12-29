@@ -18,7 +18,16 @@ export async function GET(request: Request) {
     if (response.status === 404) return albumError("not_found", 404);
     if (!response.ok) return albumError("unavailable", 503);
     const result = await response.json();
-    return Response.json({ photos: photoLinks(result.ids, config.slug) }, { headers: PRIVATE });
+    const photos = photoLinks(result.ids, config.slug);
+    if (config.slug === OUT_OF_OFFICE.slug && config.selfie) {
+      const latest = new Set(Array.isArray(result.latest) ? result.latest : []);
+      const previous = new Set(Array.isArray(result.previous) ? result.previous : []);
+      for (const photo of photos) {
+        if (latest.has(photo.id)) photo.match = "latest";
+        else if (previous.has(photo.id)) photo.match = "previous";
+      }
+    }
+    return Response.json({ photos }, { headers: PRIVATE });
   } catch {
     return albumError("unavailable", 503);
   }

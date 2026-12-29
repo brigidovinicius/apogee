@@ -144,6 +144,20 @@ class Service:
         ids = [row["photo"] for row in rows]
         if photo_id and not ids:
             return result(respond, "404 Not Found", {"error": "not_found"})
+        if event == OFFICE and self.vision and photo_id is None:
+            actor = env["HTTP_X_ALBUM_ACTOR"]
+            if active_consent(db, event, actor):
+                groups = db.execute("""
+                    SELECT r.photo, s.ticket IS NOT NULL AS latest
+                    FROM saved_search_result r LEFT JOIN album_search s
+                      ON s.event=r.event AND s.actor=r.actor AND s.ticket=r.ticket AND s.state='ready'
+                    WHERE r.event=? AND r.member_id=? AND r.actor=?
+                """, (event, member, actor)).fetchall()
+                if groups:
+                    return result(respond, "200 OK", {
+                        "ids": ids, "latest": [r["photo"] for r in groups if r["latest"]],
+                        "previous": [r["photo"] for r in groups if not r["latest"]],
+                    })
         return result(respond, "200 OK", {"ids": ids})
 
     def member(self, event, env):

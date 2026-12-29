@@ -119,6 +119,16 @@ test("Out of Office • private photos and saves are scoped to this event, witho
   assert.deepEqual((await (await gallery.GET(req())).json()).photos, album.photos);
   assert.equal((await files.DELETE(req(path + "/salvar"), params("salvar"))).status, 200);
   assert.deepEqual(calls, [["/photos","GET"], [path + "/download","GET"], ["/saved" + path,"PUT"], ["/saved","GET"], ["/saved" + path,"DELETE"]]);
+  const previous = "b".repeat(32), manual = "c".repeat(32), outside = "d".repeat(32);
+  globalThis.fetch = async () => Response.json({
+    ids: [manual, id, previous], latest: [id, outside], previous: [previous, id], actor: "private",
+  });
+  const readSaved = async () => (await (await gallery.GET(req())).json()).photos;
+  assert.deepEqual((await readSaved()).map(photo => photo.match), [undefined, undefined, undefined]);
+  process.env.APOGEE_OUT_OF_OFFICE_SELFIE_ENABLED = "true";
+  const scoped = await readSaved();
+  assert.deepEqual(scoped.map(photo => [photo.id, photo.match]), [[manual, undefined], [id, "latest"], [previous, "previous"]]);
+  assert.ok(scoped.every(photo => !("actor" in photo)));
   process.env.APOGEE_WORKSHOP_MEDIA_BROWSE = "false";
   assert.equal(albumConfig("out-of-office"), null);
   assert.equal(albumConfig().selfie, true);
@@ -345,6 +355,7 @@ test("Out of Office videos require an active session and album on each play, see
   const page = load("app/membros/eventos/[slug]/page.tsx").default;
   const html = renderToStaticMarkup(await page({ params: Promise.resolve({ slug: "out-of-office" }) }));
   assert.match(html, /Vídeos do evento \(4\)/);
+  assert.match(html, /aria-controls="fotos-do-album"[^>]*>Ver minhas fotos<\/button>.*Vídeos do evento.*id="fotos-do-album"/s);
   assert.match(html, /Assistir 720p · Baixar 4K/);
   assert.doesNotMatch(html, /drive.google.com|<video|\/run\/apogee/);
   assert.deepEqual([...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map(match => match[1]), [...titles.values()]);

@@ -120,6 +120,70 @@ class OfficeSearchTest(unittest.TestCase):
         self.assertFalse(self.call("/saved")[1]["ids"])
         self.assertEqual(self.call(member="other")[1]["found"], 2)
 
+    def test_only_large_misses_are_retried_and_saved_once(self):
+        Image.new("RGB", (2400, 1200), "maroon").save(self.source / "group.jpg")
+        Image.new("RGB", (2400, 1200), "red").save(self.source / "portrait.jpg")
+        album.import_batch(self.event, self.source)
+        album.authorize_album_search(self.event, "test")
+        sizes = []
+
+        def score(query, image):
+            sizes.append(image.size)
+            return float(image.width == searches.RETRY_EDGE or
+                         (image.width == searches.DETAIL_EDGE and image.getpixel((0, 0))[0] > 180))
+
+        with patch.object(self.service.searches, "score", side_effect=score):
+            self.submit()
+            self.wait_worker()
+        self.assertEqual(sizes.count((1280, 640)), 2)
+        self.assertEqual(sizes.count((1920, 960)), 1)
+        self.assertEqual(len(sizes), 5)
+        done = self.call()[1]
+        self.assertEqual((done["processed"], done["total"], done["found"], done["added"]), (4, 4, 2, 2))
+        self.assertEqual(len(self.call("/saved")[1]["ids"]), 2)
+
+    def test_existing_saves_survive_upgrade_without_inventing_matches(self):
+        with album.connect() as db:
+            photo = db.execute("SELECT id FROM photo WHERE event=? LIMIT 1", (self.event,)).fetchone()[0]
+            db.execute("DROP TABLE saved_search_result")
+            db.execute("INSERT INTO saved_photo VALUES (?,?,?,?)", (self.event, "fixture", photo, 1))
+        album.upgrade()
+        album.upgrade()
+        self.assertEqual(self.call("/saved")[1], {"ids": [photo]})
+        with album.connect() as db:
+            self.assertFalse(db.execute("PRAGMA foreign_key_check").fetchall())
+
+    def test_saved_groups_follow_matches_and_forget_removed_or_withdrawn_links(self):
+        with album.connect() as db:
+            photos = dict(db.execute("SELECT name,id FROM photo WHERE event=?", (self.event,)))
+        first, second = photos["positive.jpg"], photos["negative.jpg"]
+        self.call("/saved/" + first, REQUEST_METHOD="PUT")
+        self.assertEqual(self.call("/saved")[1], {"ids": [first]})
+        self.submit("red")
+        self.wait_worker()
+        self.assertEqual(self.call()[1]["added"], 0)
+        self.assertEqual(self.call("/saved")[1]["latest"], [first])
+        self.assertEqual(self.call("/saved", member="other")[1], {"ids": []})
+        self.submit("blue")
+        self.wait_worker()
+        saved = self.call("/saved")[1]
+        self.assertEqual((saved["latest"], saved["previous"]), ([second], [first]))
+        self.vision.album_features = lambda image: []
+        self.submit()
+        self.wait_worker()
+        saved = self.call("/saved")[1]
+        self.assertEqual(saved["latest"], [])
+        self.assertCountEqual(saved["previous"], [first, second])
+        self.call("/saved/" + first, REQUEST_METHOD="DELETE")
+        self.call("/saved/" + first, REQUEST_METHOD="PUT")
+        self.assertEqual(self.call("/saved")[1]["previous"], [second])
+        self.call("/consent", REQUEST_METHOD="DELETE")
+        self.grant()
+        self.assertNotIn("previous", self.call("/saved")[1])
+        self.assertCountEqual(self.call("/saved")[1]["ids"], [first, second])
+        with album.connect() as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM saved_search_result").fetchone()[0], 0)
+
     def test_original_resolution_only_for_authorized_photos(self):
         Image.new("RGB", (2000, 1000), "red").save(self.source / "detail.jpg")
         album.import_batch(self.event, self.source)

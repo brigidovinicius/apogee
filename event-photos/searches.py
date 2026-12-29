@@ -6,11 +6,12 @@ import time
 from uuid import uuid4
 
 from album import active, active_album_scope, active_consent, connect, paths, search_guard
-from vision import InvalidImage, decode_file
+from vision import DETAIL_EDGE, InvalidImage, decode_file
 
 OFFICE = "out-of-office"
 MAX_PENDING = 4
 MAX_SECONDS = 15 * 60
+RETRY_EDGE = 1920
 
 
 def recover_searches():
@@ -131,11 +132,20 @@ class Searches:
             original, thumb = paths(photo)
             try:
                 image = decode_file(original, ["JPEG"])
+                can_retry = max(image.size) == DETAIL_EDGE
             except InvalidImage:
                 image = decode_file(thumb, ["JPEG"])
+                can_retry = False
             with image:
-                if self.score(query, image) >= self.threshold:
-                    matches.append(photo)
+                matched = self.score(query, image) >= self.threshold
+            # Small faces in group shots may only be visible at the larger scale.
+            if not matched and can_retry:
+                if not permitted():
+                    raise PermissionError()
+                with decode_file(original, ["JPEG"], edge=RETRY_EDGE) as detail:
+                    matched = self.score(query, detail) >= self.threshold
+            if matched:
+                matches.append(photo)
             if index % 10 == 0:
                 db.execute("UPDATE album_search SET processed=?,updated=? WHERE ticket=?",
                            (index, int(time.time()), ticket))
@@ -148,5 +158,10 @@ class Searches:
         now = int(time.time())
         added = db.executemany("INSERT OR IGNORE INTO saved_photo VALUES (?, ?, ?, ?)",
                                [(OFFICE, member, photo, now) for photo in matches]).rowcount
+        # Keep only the most recent matching receipt for each still-saved photo.
+        db.executemany("""INSERT INTO saved_search_result(event,member_id,photo,actor,ticket)
+                          VALUES (?,?,?,?,?) ON CONFLICT(event,member_id,photo)
+                          DO UPDATE SET actor=excluded.actor, ticket=excluded.ticket""",
+                       [(OFFICE, member, photo, actor, ticket) for photo in matches])
         db.execute("""UPDATE album_search SET state='ready',processed=total,found=?,added=?,unread=1,updated=?
                       WHERE ticket=?""", (len(matches), added, now, ticket))

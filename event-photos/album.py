@@ -72,6 +72,13 @@ CREATE TABLE IF NOT EXISTS album_search (
     PRIMARY KEY(event, actor),
     FOREIGN KEY(event, actor) REFERENCES opt_in(event, actor) ON DELETE CASCADE
 );
+CREATE TABLE IF NOT EXISTS saved_search_result (
+    event TEXT NOT NULL, member_id TEXT NOT NULL, photo TEXT NOT NULL,
+    actor TEXT NOT NULL, ticket TEXT NOT NULL,
+    PRIMARY KEY(event, member_id, photo),
+    FOREIGN KEY(event, member_id, photo) REFERENCES saved_photo(event, member_id, photo) ON DELETE CASCADE,
+    FOREIGN KEY(event, actor) REFERENCES opt_in(event, actor) ON DELETE CASCADE
+);
 """
 
 

@@ -98,6 +98,10 @@ test("Out of Office • member card switches from tickets to its own media and k
     const mediaButton = slug => `href="/membros/eventos/${slug}" data-ap-button="primary">Abrir mídias do evento</a>`;
     assert.ok(cards.find(card => card.includes("Out of Office")).includes(mediaButton("out-of-office")));
     assert.ok(cards.find(card => card.includes("Codex Community Workshop")).includes(mediaButton("workshop-codex-community-florianopolis")));
+    if (instant === "2026-12-19T01:00:00Z") {
+      assert.match(html, /href="\/membros\/eventos\/out-of-office#minhas-fotos"[^>]*>Minhas fotos e andamento/);
+      assert.equal(html.match(/#minhas-fotos/g).length, 1);
+    }
     assert.doesNotMatch(html, /Ver programação|Ver fotos do evento|href="\/eventos\/out-of-office"/);
   }
 });

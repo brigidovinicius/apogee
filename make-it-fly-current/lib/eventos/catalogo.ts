@@ -53,7 +53,7 @@ export type PhotoOptIn = { granted: boolean; indexed: boolean };
 export const SELFIE_CONSENT = "selfie-v1";
 export const MAX_SELFIE_BYTES = 8 * 1024 * 1024;
 
-export type AlbumPhoto = { id: string; thumbnail: string; download: string };
+export type AlbumPhoto = { id: string; thumbnail: string; download: string; match?: "latest" | "previous" };
 
 export type PhotoSearch = { state: "idle" } | {
   state: "queued" | "processing" | "ready" | "failed";

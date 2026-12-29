@@ -46,8 +46,9 @@ export default async function EventMediaPage({ params }: EventProps) {
       </header>
       {workshop && <ActivityActions userId={member.id} />}
       {workshop && album && <p className={styles.meta}>Gestores verificados da Apogee podem consultar as fotos salvas na sua conta, inclusive as encontradas pela busca. Cada acesso fica registrado.</p>}
-      {videos.length > 0 && <VideosDoEvento videos={videos} />}
-      {album ? <FotosDoEvento key={event.slug} eventSlug={event.slug} album={album.photos} browse={album.browse} expires={expires} selfieEnabled={config?.selfie === true} /> :
+      {album ? <FotosDoEvento key={event.slug} eventSlug={event.slug} album={album.photos} browse={album.browse} expires={expires} selfieEnabled={config?.selfie === true}>
+        {videos.length > 0 && <VideosDoEvento videos={videos} />}
+      </FotosDoEvento> :
         <section data-ap-card="" className={styles.panel} aria-labelledby="fotos">
           <h2 id="fotos" data-ap-title="">Fotos do evento</h2>
           <p>{permitted ? "O álbum está indisponível no momento." : "O álbum ainda não está disponível para sua conta."}</p>
