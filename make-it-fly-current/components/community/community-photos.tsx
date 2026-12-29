@@ -22,7 +22,7 @@ const photos = [
     position: "43% 50%",
   },
   {
-    src: "/media/community/workshop-notebook.jpg",
+    src: "/media/community/workshop-notebook.avif",
     alt: "Participante acompanha uma tarefa no notebook, com outra pessoa ao lado.",
     position: "40% 48%",
   },
@@ -32,7 +32,7 @@ const photos = [
     position: "50% 33%",
   },
   {
-    src: "/media/community/workshop-palestrante.jpg",
+    src: "/media/community/workshop-palestrante.avif",
     alt: "Apresentadora sorri com o microfone na mão, diante do notebook.",
     position: "53% 40%",
   },
@@ -52,17 +52,17 @@ const photos = [
     position: "60% 45%",
   },
   {
-    src: "/media/community/workshop-plateia.jpg",
+    src: "/media/community/workshop-plateia.avif",
     alt: "Participante acompanha o workshop sentada à mesa, com um notebook à frente.",
     position: "50% 45%",
   },
   {
-    src: "/media/community/workshop-palco.jpg",
+    src: "/media/community/workshop-palco.avif",
     alt: "Apresentadora entre a tela e o painel de identificação do Codex.",
     position: "54% 45%",
   },
   {
-    src: "/media/community/out-of-office-grupo.jpg",
+    src: "/media/community/out-of-office-grupo.avif",
     alt: "Participantes se reúnem ao redor de um notebook junto à janela.",
     position: "42% 40%",
   },

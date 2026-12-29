@@ -61,7 +61,7 @@ test("community photos give equal space to both events and show a numeric counte
   const page = render();
   const hero = page.slice(page.indexOf('id="inicio"'), page.indexOf('id="comunidade"'));
   function eventCounts(markup) {
-    const images = [...markup.matchAll(/src="\/media\/community\/((?:workshop|out-of-office)-[\w-]+\.(?:webp|jpg))"/g)];
+    const images = [...markup.matchAll(/src="\/media\/community\/((?:workshop|out-of-office)-[\w-]+\.(?:webp|avif))"/g)];
     const files = [...new Set(images.map(match => match[1]))];
     return ["workshop-", "out-of-office-"].map(prefix => files.filter(file => file.startsWith(prefix)).length);
   }
