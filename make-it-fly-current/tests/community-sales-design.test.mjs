@@ -57,6 +57,25 @@ test("sales layout preserves the preview and safe return-destination contract", 
 });
 
 
+test("community photos give equal space to both events and show a numeric counter", () => {
+  const page = render();
+  const hero = page.slice(page.indexOf('id="inicio"'), page.indexOf('id="comunidade"'));
+  function eventCounts(markup) {
+    const images = [...markup.matchAll(/src="\/media\/community\/((?:workshop|out-of-office)-[\w-]+\.(?:webp|jpg))"/g)];
+    const files = [...new Set(images.map(match => match[1]))];
+    return ["workshop-", "out-of-office-"].map(prefix => files.filter(file => file.startsWith(prefix)).length);
+  }
+  assert.deepEqual(eventCounts(hero), [6, 6]);
+  assert.deepEqual(eventCounts(page), [8, 8]);
+  assert.match(hero, /aria-roledescription="carrossel"/);
+  assert.match(hero, /aria-label="Foto anterior"/);
+  assert.match(hero, /aria-label="Próxima foto"/);
+  assert.equal((hero.match(/aria-label="Ver foto \d+ de 12"/g) ?? []).length, 12);
+  assert.equal((hero.match(/<button\b[^>]*data-ap-control="thumbnail"[^>]*\shidden=/g) ?? []).length, 7);
+  assert.match(hero, /<div class="photoCount" aria-hidden="true">1 \/ 12<\/div>/);
+  assert.doesNotMatch(hero, /Out of Office|Codex Community|\/rosa\//);
+});
+
 test("annual sales link is enabled only by the commercial switch and never by preview", () => {
   const next = "/membros/ferramentas?categoria=video";
   const active = render({ next }, true);
@@ -74,14 +93,6 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.equal(arrows.length, 2);
   assert.equal((hero.match(/data-ap-button=/g) ?? []).length - arrows.length, 1);
   assert.equal((hero.match(/data-ap-button="primary"/g) ?? []).length, 1);
-  const photos = [...hero.matchAll(/src="(\/media\/community\/workshop-[a-z]+\.webp)"/g)].map(match => match[1]);
-  assert.equal(new Set(photos).size, 5);
-  assert.doesNotMatch(hero, /\/rosa\//);
-  assert.doesNotMatch(hero, /Workshop Codex Community · Florianópolis/);
-  assert.match(hero, /aria-roledescription="carrossel"/);
-  assert.match(hero, /aria-label="Foto anterior"/);
-  assert.match(hero, /aria-label="Próxima foto"/);
-  assert.equal((hero.match(/aria-label="Ver foto /g) ?? []).length, 5);
   assert.doesNotMatch(hero, /Comece na Comunidade Apogee|A assinatura anual inclui|Já tem conta\?/);
   const directory = active.slice(active.indexOf('id="comunidade"'), active.indexOf('id="planos"'));
   assert.match(directory, /id="experiencias".*Workshops e encontros.*gravação gratuita.*href="#participar".*Ver os encontros/);

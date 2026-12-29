@@ -7,43 +7,90 @@ import styles from "./community-editorial.module.css";
 
 const photos = [
   {
-    src: "/media/community/workshop-apresentacao.webp",
-    alt: "Apresentadora com microfone conduz o workshop para a turma reunida com notebooks.",
+    src: "/media/community/out-of-office-oculos.webp",
+    alt: "Participante sorri enquanto testa um par de óculos com fios.",
+    position: "50% 26%",
   },
   {
-    src: "/media/community/workshop-colaboracao.webp",
-    alt: "Duas pessoas analisam juntas a tela de um notebook durante o workshop.",
+    src: "/media/community/workshop-apresentacao.webp",
+    alt: "Apresentadora conduz o workshop com a turma reunida e notebooks abertos.",
+    position: "50% 50%",
+  },
+  {
+    src: "/media/community/out-of-office-baia.webp",
+    alt: "Dois participantes sorriem junto à janela, com a baía e os veleiros ao fundo.",
+    position: "43% 50%",
+  },
+  {
+    src: "/media/community/workshop-notebook.jpg",
+    alt: "Participante acompanha uma tarefa no notebook, com outra pessoa ao lado.",
+    position: "40% 48%",
+  },
+  {
+    src: "/media/community/out-of-office-brinde.webp",
+    alt: "Participante de vestido rosa ergue uma lata amarela de Red Bull diante do rosto, com o mar ao fundo.",
+    position: "50% 33%",
+  },
+  {
+    src: "/media/community/workshop-palestrante.jpg",
+    alt: "Apresentadora sorri com o microfone na mão, diante do notebook.",
+    position: "53% 40%",
+  },
+  {
+    src: "/media/community/out-of-office-conversa.webp",
+    alt: "Participantes conversam e sorriem ao ar livre.",
+    position: "68% 45%",
   },
   {
     src: "/media/community/workshop-participantes.webp",
     alt: "Participantes acompanham a apresentação da Apogee.",
+    position: "50% 45%",
   },
   {
-    src: "/media/community/workshop-dupla.webp",
-    alt: "Dois participantes lado a lado trabalham nos notebooks.",
+    src: "/media/community/out-of-office-dupla.webp",
+    alt: "Dois participantes no sofá trabalham com um notebook e um celular.",
+    position: "60% 45%",
   },
   {
-    src: "/media/community/workshop-pratica.webp",
-    alt: "Participante testa o projeto no computador durante a atividade prática.",
+    src: "/media/community/workshop-plateia.jpg",
+    alt: "Participante acompanha o workshop sentada à mesa, com um notebook à frente.",
+    position: "50% 45%",
+  },
+  {
+    src: "/media/community/workshop-palco.jpg",
+    alt: "Apresentadora entre a tela e o painel de identificação do Codex.",
+    position: "54% 45%",
+  },
+  {
+    src: "/media/community/out-of-office-grupo.jpg",
+    alt: "Participantes se reúnem ao redor de um notebook junto à janela.",
+    position: "42% 40%",
   },
 ];
+
+const thumbnailCount = 5;
 
 export function CommunityPhotos() {
   const track = useRef<HTMLDivElement>(null);
   const dragStart = useRef<number | null>(null);
   const [current, setCurrent] = useState(0);
+  const firstThumbnail = Math.max(0, Math.min(current - Math.floor(thumbnailCount / 2), photos.length - thumbnailCount));
 
   function show(index: number) {
     const row = track.current;
     if (!row) return;
     const target = (index + photos.length) % photos.length;
-    row.scrollTo({ left: row.getBoundingClientRect().width * target });
+    row.scrollTo({ left: row.clientWidth * target });
   }
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
+    // The focused thumbnail can disappear as the visible range moves.
+    if (event.target instanceof Element && event.target.closest('[data-ap-control="thumbnail"]')) {
+      track.current?.focus({ preventScroll: true });
+    }
     show(current + (event.key === "ArrowLeft" ? -1 : 1));
   }
 
@@ -76,6 +123,7 @@ export function CommunityPhotos() {
         {photos.map((photo, index) => (
           <div key={photo.src} className={styles.photoSlide} aria-hidden={index !== current}>
             <Image src={photo.src} alt={photo.alt} fill preload={index === 0} draggable={false}
+              style={{ objectPosition: photo.position }}
               sizes="(max-width: 760px) 92vw, (max-width: 1240px) 44vw, 550px" />
           </div>
         ))}
@@ -86,15 +134,18 @@ export function CommunityPhotos() {
         </button>
         {photos.map((photo, index) => (
           <button data-ap-control="thumbnail" key={photo.src} type="button" className={styles.photoThumb}
+            hidden={index < firstThumbnail || index >= firstThumbnail + thumbnailCount}
             aria-label={`Ver foto ${index + 1} de ${photos.length}`} aria-current={current === index ? "true" : undefined}
             aria-controls="community-photos" onClick={() => show(index)}>
-            <Image src={photo.src} alt="" width={120} height={88} sizes="60px" draggable={false} />
+            <Image src={photo.src} alt="" width={120} height={88} sizes="60px" draggable={false}
+              style={{ objectPosition: photo.position }} />
           </button>
         ))}
         <button data-ap-button="secondary" data-ap-icon-only="" data-ap-on-media="" type="button" onClick={() => show(current + 1)} aria-controls="community-photos" aria-label="Próxima foto">
           <ArrowRight size={19} aria-hidden="true" />
         </button>
       </div>
+      <div className={styles.photoCount} aria-hidden="true">{current + 1} / {photos.length}</div>
       <span className={styles.photoStatus} aria-live="polite" aria-atomic="true">
         Foto {current + 1} de {photos.length}. {photos[current].alt}
       </span>

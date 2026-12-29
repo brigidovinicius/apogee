@@ -148,6 +148,8 @@
 
 .photoControls button { flex: none; }
 
+.photoControls .photoThumb[hidden] { display: none; }
+
 .photoControls .photoThumb {
   display: grid;
   flex: 0 1 60px;
@@ -194,6 +196,15 @@
 .photoTrack:focus-visible {
   outline: 3px solid var(--ap-focus);
   outline-offset: 5px;
+}
+
+.photoCount {
+  margin-block-start: 1rem;
+  color: var(--ap-muted);
+  font-size: .875rem;
+  font-weight: 510;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .photoStatus {

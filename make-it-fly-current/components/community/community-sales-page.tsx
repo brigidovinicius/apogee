@@ -13,6 +13,12 @@ import styles from "./community-editorial.module.css";
 
 import type { PublishedResources } from "./community-deliverables";
 
+const eventPhotos = [
+  { src: "/media/community/out-of-office-palestra.webp", position: "50% 29%" },
+  { src: "/media/community/workshop-pratica.webp", position: "50% 45%" },
+  { src: "/media/community/out-of-office-mesa.webp", position: "50% 56%" },
+];
+
 export function CommunitySalesPage({
   preview = false, signedIn = false, subscribed = false, requiresEmailVerification = false, next = "/membros", hasBenefits, resources, checkoutStatus,
 }: {
@@ -70,8 +76,8 @@ export function CommunitySalesPage({
           <section id="participar" tabIndex={-1} className={`${styles.wrap} ${styles.section} ${styles.events}`} aria-labelledby="join-title">
             <div>
               <div className={styles.film} aria-hidden="true">
-                {["participantes", "pratica", "dupla"].map(photo => (
-                  <Image key={photo} src={`/media/community/workshop-${photo}.webp`} alt=""
+                {eventPhotos.map(photo => (
+                  <Image key={photo.src} src={photo.src} alt="" style={{ objectPosition: photo.position }}
                     width={320} height={240} sizes="(max-width: 760px) 30vw, 200px" />
                 ))}
               </div>
