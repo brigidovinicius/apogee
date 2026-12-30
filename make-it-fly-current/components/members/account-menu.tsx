@@ -86,6 +86,9 @@ export function AccountMenu({ fallback }: { fallback: ReactNode }) {
       <p className={styles.identity}>{account.name}<span>@{account.username}</span></p>
       <nav aria-label="Minha conta">
         <Link href={account.username ? `/membros/perfil/${encodeURIComponent(account.username)}` : "/membros/perfil/configurar"}><AreaIcon area="perfil" />Meu perfil</Link>
+        <Link href="/membros/ferramentas" prefetch={false} aria-current={pathname === "/membros/ferramentas" ? "page" : undefined}>
+          <AreaIcon area="ferramentas" />Caixa de Ferramentas
+        </Link>
         <Link href="/membros/assinatura"><AreaIcon area="assinatura" />Assinatura e acesso</Link>
         <Link href="/membros/suporte"><AreaIcon area="suporte" />Ajuda e suporte</Link>
         {account.role === "admin" ? <Link href="/admin"><AreaIcon area="protecao" />Administração</Link> : null}

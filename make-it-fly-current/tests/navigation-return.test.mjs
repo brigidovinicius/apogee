@@ -129,7 +129,6 @@ test("member resources link directly to both tracks and select neither on the di
     "next/link": { __esModule: true, default: "Link" },
     "@/lib/opportunities/personal-calendar": { personalCalendarEnabled: () => false },
     "@/lib/opportunities/collections": { collectionsEnabled: () => false },
-    "@/lib/members/resource-availability": { memberResourceAvailability: async () => ({ ferramentas: false }) },
   })("components/members/member-bar.tsx");
   const member = { id: "fixture", role: "member" };
   const education = "/membros/trilha";
@@ -146,6 +145,28 @@ test("member resources link directly to both tracks and select neither on the di
   }
 });
 
+test("member menu and search include the Toolbox once regardless of subscription or role", async () => {
+  const { MemberBar } = opportunityLoader({
+    "next/link": { __esModule: true, default: "Link" },
+    "@/lib/opportunities/personal-calendar": { personalCalendarEnabled: () => false },
+    "@/lib/opportunities/collections": { collectionsEnabled: () => false },
+    "@/lib/members/resource-availability": { memberResourceAvailability: async () => assert.fail("navigation must not query the catalogue") },
+  })("components/members/member-bar.tsx");
+  const href = "/membros/ferramentas";
+  for (const role of ["member", "admin"]) {
+    for (const current of ["home", "ferramentas"]) {
+      const tree = await MemberBar({ member: { id: "fixture", role }, current });
+      const links = nodes(tree, node => node.type === "Link" && node.props.href === href);
+      assert.equal(links.length, 1);
+      assert.equal(links[0].props["aria-current"], current === "ferramentas" ? "page" : undefined);
+      assert.equal(links[0].props.prefetch, false);
+      const [search] = nodes(tree, node => Array.isArray(node.props?.items));
+      assert.deepEqual(search.props.items.filter(item => item.href === href),
+        [{ href, label: "Caixa de Ferramentas", current: current === "ferramentas" }]);
+    }
+  }
+});
+
 test("member navigation makes Events and entitled Radar resources directly reachable", async () => {
   let radarActive = false;
   const loadBar = opportunityLoader({
@@ -153,7 +174,6 @@ test("member navigation makes Events and entitled Radar resources directly reach
     "./member-navigation": { MemberNavigation: "MemberNavigation" },
     "@/lib/opportunities/personal-calendar": { personalCalendarEnabled: () => true },
     "@/lib/opportunities/collections": { collectionsEnabled: () => true },
-    "@/lib/members/resource-availability": { memberResourceAvailability: async () => ({ ferramentas: false }) },
     "@/lib/billing/store": { radarAccess: async () => ({ active: radarActive }) },
   });
   const { MemberBar } = loadBar("components/members/member-bar.tsx");
@@ -163,7 +183,7 @@ test("member navigation makes Events and entitled Radar resources directly reach
     const [nav] = nodes(tree, node => node.props?.["aria-label"] === "Navegação da área de membros");
     return nodes(nav, node => node.type === "Link").map(node => node.props);
   };
-  assert.deepEqual((await links()).map(link => link.href), ["/membros", "/membros/notificacoes", "/membros/oportunidades", "/membros/beneficios", "/membros/eventos"]);
+  assert.deepEqual((await links()).map(link => link.href), ["/membros", "/membros/notificacoes", "/membros/oportunidades", "/membros/ferramentas", "/membros/beneficios", "/membros/eventos"]);
   radarActive = true;
   const settings = await MemberBar({ member, current: "radar", accountPage: "preferencias" });
   const active = nodes(settings, node => node.type === "Link" && node.props["aria-current"] === "page");

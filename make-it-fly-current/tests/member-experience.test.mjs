@@ -325,7 +325,8 @@ test("free accounts see separate track cards on the home and the forum on its ow
   });
   const html = renderToStaticMarkup(await load("app/membros/page.tsx").default());
   assert.equal(forumReads, 0);
-  assert.doesNotMatch(html, /href="\/membros\/ferramentas"/);
+  assert.match(html, /<h3>Caixa de Ferramentas<\/h3><p>[^<]*assinatura anual[^<]*<\/p><a [^>]*href="\/membros\/ferramentas">Conhecer a Caixa<\/a>/);
+  assert.doesNotMatch(html, /Abrir ferramentas|Escolha uma ferramenta/);
   for (const path of ["/membros/beneficios", "/membros/oportunidades", "/membros/assinatura"]) assert.ok(html.includes(`href="${path}"`), path);
   const cards = [...html.matchAll(/<li data-ap-icon="(implementacao|trilha)"[^>]*>(.*?)<\/li>/g)];
   assert.deepEqual(cards.map(card => card[1]), ["implementacao", "trilha"]);
@@ -383,7 +384,8 @@ test("administrator content is visible without inventing a paid subscription in 
   const home = load("app/membros/page.tsx").default;
   const html = renderToStaticMarkup(await home());
   assert.doesNotMatch(html, /Exclusivo da assinatura|Assinatura anual ativa|Prévia administrativa/);
-  assert.match(html, /href="\/membros\/ferramentas"/);
+  assert.match(html, /href="\/membros\/ferramentas">Abrir ferramentas/);
+  assert.doesNotMatch(html, /Conhecer a Caixa/);
   assert.match(html, /<h2 id="member-agenda-title">Minha agenda<\/h2>.*1 oportunidade salva.*href="\/membros\/meu-calendario".*<h2 id="member-next-title">Seu próximo passo<\/h2>/);
   assert.doesNotMatch(html, /Um primeiro resultado com IA|name="activityId"/);
 });
@@ -432,6 +434,7 @@ test("the account menu exposes logout and never offers administration to ordinar
   assert.equal(render(null), '<a href="/membros">Membros</a>');
   const html = render(member);
   assert.match(html, /Minha conta/); assert.match(html, /Sair da conta/);
+  assert.match(html, /href="\/membros\/ferramentas"[^>]*>.*Caixa de Ferramentas<\/a>/);
   assert.ok(html.includes(`href="/membros/perfil/${member.username}"`));
   assert.match(html, /Voltar ao site/);
   assert.doesNotMatch(html, /href="\/admin"|email|synthetic-member/);

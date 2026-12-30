@@ -25,7 +25,8 @@ test("a conta com acesso antigo ao Radar mantém Radar completo e Benefícios na
   assert.match(html,/href="\/membros\/oportunidades"/);
   assert.match(html,/href="\/membros\/beneficios"/);
   assert.match(html,/href="\/membros\/assinatura"/);
-  assert.doesNotMatch(html,/href="\/membros\/ferramentas"|Conversas da comunidade/);
+  assert.match(html,/href="\/membros\/ferramentas">Conhecer a Caixa/);
+  assert.doesNotMatch(html,/Abrir ferramentas|Conversas da comunidade/);
   assert.match(html,/href="\/membros\/trilha\/implementacao"/);
   assert.match(html,/href="\/membros\/trilha\/aprendizagem"/);
   assert.match(html,/Radar completo ativo/);

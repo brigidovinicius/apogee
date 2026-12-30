@@ -8,29 +8,36 @@ export function CommunityResourceCards({ resources, destination }: {
   resources?: PublishedResources;
   destination: "home" | "members" | "preview";
 }) {
+  const directory = destination === "members";
+  const toolboxPreview = directory && !resources?.ferramentas;
   const cards = [
     {
       artwork: "radar",
       name: "Radar",
-      text: destination === "members" ? "Encontre eventos e oportunidades de acordo com seus interesses." : "Oportunidades, requisitos e prazos.",
-      href: destination === "members" ? "/membros/oportunidades" : "/oportunidades",
+      text: directory ? "Encontre eventos e oportunidades de acordo com seus interesses." : "Oportunidades, requisitos e prazos.",
+      href: directory ? "/membros/oportunidades" : "/oportunidades",
       action: destination === "home" ? "Explorar o Radar" : "Abrir o Radar",
     },
     {
       artwork: "perks",
       name: "Benefícios",
       text: "Ofertas vigentes e condições dos parceiros.",
-      href: destination === "members" ? "/membros/beneficios" : "/beneficios",
+      href: directory ? "/membros/beneficios" : "/beneficios",
       action: "Ver benefícios",
     },
-    ...(resources?.ferramentas ? [{
+    ...(directory || resources?.ferramentas ? [{
       artwork: "ferramentas",
       name: "Caixa de Ferramentas",
-      text: destination === "members" ? "Uma curadoria de conteúdo para dar superpoderes à sua IA." : "Ferramentas por categoria, com links oficiais.",
       href: destination === "home" ? "/comunidade#ferramentas" : "/membros/ferramentas",
-      action: destination === "home" ? "Conhecer ferramentas" : "Abrir ferramentas",
+      ...(toolboxPreview ? {
+        text: "Projetos, skills e aplicativos de IA incluídos na assinatura anual.",
+        action: "Conhecer a Caixa",
+      } : {
+        text: directory ? "Uma curadoria de conteúdo para dar superpoderes à sua IA." : "Ferramentas por categoria, com links oficiais.",
+        action: destination === "home" ? "Conhecer ferramentas" : "Abrir ferramentas",
+      }),
     }] : []),
-    ...(destination === "members" ? Object.values(educationTracks) : []),
+    ...(directory ? Object.values(educationTracks) : []),
     ...(destination !== "home" ? [{
       artwork: "eventos",
       name: "Eventos",
@@ -40,7 +47,6 @@ export function CommunityResourceCards({ resources, destination }: {
     }] : []),
   ];
 
-  const directory = destination === "members";
   const memberOrder = ["ferramentas", "perks", "eventos", "radar", "implementacao", "trilha"];
   const displayedCards = directory ? cards.toSorted((first, second) =>
     memberOrder.indexOf(first.artwork) - memberOrder.indexOf(second.artwork)) : cards;

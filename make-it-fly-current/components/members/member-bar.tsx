@@ -7,7 +7,6 @@ import type { CurrentMember } from "@/lib/members/dal";
 import { personalCalendarEnabled } from "@/lib/opportunities/personal-calendar";
 import { collectionsEnabled } from "@/lib/opportunities/collections";
 import { MemberNavigation } from "./member-navigation";
-import { memberResourceAvailability } from "@/lib/members/resource-availability";
 import { radarAccess } from "@/lib/billing/store";
 import { mcpEnabled } from "@/lib/mcp/config";
 import { educationTracks, type EducationTrack } from "@/lib/deliverables/education-tracks";
@@ -24,21 +23,20 @@ export type MemberBarProps = {
 export async function MemberBar({ member, current, accountPage }: MemberBarProps) {
   const selected = accountPage ?? current;
   const calendar = personalCalendarEnabled(), collections = collectionsEnabled();
-  const [resources, radar] = await Promise.all([
-    memberResourceAvailability(member.id, member.role),
-    (calendar || collections) ? radarAccess(member.id, process.env.STRIPE_MODE !== "test", { claimPurchases: false }).catch(() => null) : null,
-  ]);
+  const radar = calendar || collections
+    ? await radarAccess(member.id, process.env.STRIPE_MODE !== "test", { claimPurchases: false }).catch(() => null)
+    : null;
   const links = [
     { key: "home", href: "/membros", label: "Minha comunidade" },
     { key: "notificacoes", href: "/membros/notificacoes", label: "Notificações" },
     { key: "radar", href: "/membros/oportunidades", label: "Radar" },
+    { key: "ferramentas", href: "/membros/ferramentas", label: "Caixa de Ferramentas" },
     { key: "beneficios", href: "/membros/beneficios", label: "Benefícios" },
     { key: "eventos", href: EVENTS_PATH, label: "Eventos" },
     ...(radar?.active && calendar ? [{ key: "calendario", href: "/membros/meu-calendario", label: "Meu calendário" }] : []),
     ...(radar?.active && collections ? [{ key: "colecoes", href: "/membros/colecoes", label: "Minhas coleções" }] : []),
   ];
   const more = [
-    ...(resources.ferramentas ? [{ key: "ferramentas", href: "/membros/ferramentas", label: "Caixa de Ferramentas" }] : []),
     { key: "aprendizagem", href: educationTracks.aprendizagem.href, label: educationTracks.aprendizagem.name },
     { key: "implementacao", href: educationTracks.implementacao.href, label: educationTracks.implementacao.name },
     { key: "blog", href: "/membros/blog", label: "Blog" },
