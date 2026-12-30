@@ -1,7 +1,9 @@
+import { contentPages, isContentSignal } from "@/lib/content-contract";
 import { isPilotEvent, pilotPages, type PilotDevice, type PilotEvent } from "@/lib/pilot-contract";
 
 export function createPilotReading(page: string, device: PilotDevice, send: (event: PilotEvent) => void) {
-  const spec = pilotPages[page];
+  const content = contentPages[page];
+  const spec = content ?? pilotPages[page];
   const sent = new Set<string>();
   let ended = false, last = "", active = 0;
   let center = "", centeredAt = 0;
@@ -9,7 +11,7 @@ export function createPilotReading(page: string, device: PilotDevice, send: (eve
   function emit(event: PilotEvent["event"], target = "page") {
     const row = { page, device, event, target };
     const key = event + "/" + target;
-    if (ended || !isPilotEvent(row) || (event !== "attempt" && sent.has(key))) return false;
+    if (ended || !(content ? isContentSignal(row) : isPilotEvent(row)) || (event !== "attempt" && sent.has(key))) return false;
     sent.add(key);
     send(row);
     return true;
@@ -46,6 +48,7 @@ export function createPilotReading(page: string, device: PilotDevice, send: (eve
     tick(now: number, elapsed: number, sections: string[], primary: string, depth: number | null) {
       if (spec.minimal || ended) return;
       emit("reading");
+      if (content?.finish) emit("goal_seen");
       active += Math.max(0, Math.min(500, elapsed));
       for (const t of [15, 30, 60]) if (active >= t * 1000) emit("focus", String(t));
       if (depth !== null) {
@@ -55,7 +58,7 @@ export function createPilotReading(page: string, device: PilotDevice, send: (eve
       for (const key of starts.keys()) if (!sections.includes(key)) starts.delete(key);
       for (const key of sections) {
         if (!starts.has(key)) starts.set(key, now);
-        if (now - starts.get(key)! >= 500) emit("section", key);
+        if (now - starts.get(key)! >= 500 && emit("section", key) && content?.finish && key === "end") emit("goal");
       }
       if (primary !== center) { center = primary; centeredAt = now; }
       if (center && sent.has("section/" + center)) {

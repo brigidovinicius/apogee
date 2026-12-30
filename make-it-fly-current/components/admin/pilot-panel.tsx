@@ -1,3 +1,4 @@
+import { articlePlaces,contentPages } from "@/lib/content-contract";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { pilotPages } from "@/lib/pilot-contract";
@@ -15,7 +16,7 @@ const date = (d?:string) => d ? d.split("-").reverse().join("/") : "Sem registro
 const rate = (part:number, base:number) => !base || part > base ? "Sem base" :
   (part/base).toLocaleString("pt-BR",{style:"percent",maximumFractionDigits:1});
 const path = "/admin/comportamento?";
-function Table({ title, columns, children }: { title:string; columns:string[]; children:ReactNode }) {
+export function Table({ title, columns, children }: { title:string; columns:string[]; children:ReactNode }) {
   return <div className={ui.scroll} role="region" aria-label={title} tabIndex={0}>
     <table><thead><tr>{columns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>
       <tbody>{children}</tbody></table>
@@ -46,13 +47,20 @@ function Summary({ report }: {report:PilotReport}) {
     <p className={ui.hint}>Cada leitura entra uma vez no objetivo da página, mesmo ao usar várias posições. Entrada, cadastro e recuperação têm somente etapas permitidas. O traço indica ausência de registros ou indicador não aplicável.</p>
   </section>;
 }
-function Detail({ report }: {report:PilotReport}) {
-  const {count:c,list:[row]} = report;
-  const spec = pilotPages[row.id];
+export function Detail({ report,content=false }: {report:PilotReport;content?:boolean}) {
+  const {count:c,list:[first]} = report;
+  // Both Blog screens use identical actions and sections, with independent daily counters.
+  const row=content && report.list.length>1 ? {...first, hasData:report.rows.length>0,
+    views:c("view"),reading:c("reading"),goal:c("goal"),seen:c("goal_seen"),clicked:c("any_click"),
+    comparison:report.combinedComparison} : first;
+  const spec = content ? contentPages[row.id] : pilotPages[row.id];
+  const onlyOpening=row.id==="P045";
+  const finish=content && contentPages[row.id].finish;
+  const labels=content ? articlePlaces : places;
   if (!row.hasData) return <section className={box}><h2>{spec.goal}</h2>
     <p>Sem eventos no recorte. Não é possível avaliar o desempenho desta página.</p></section>;
   const prior = row.comparison;
-  const targets = (event:"arrival"|"navigation") => Object.entries(places)
+  const targets = (event:"arrival"|"navigation") => Object.entries(labels)
     .map(([id,name]) => ({id,name,value:c(event,id)})).filter(r=>r.value).sort((a,b)=>b.value-a.value);
   const signals = Object.entries(spec.signals);
   const actions = Object.entries(spec.actions).filter(([key])=>c("exposure",key) || c("click",key));
@@ -60,17 +68,17 @@ function Detail({ report }: {report:PilotReport}) {
   return <>
     <section className={box} id="objetivo">
       <h2>{spec.goal}</h2>
-      {row.id === "P045" ? <p>Somente a abertura da tela é medida. O resultado da recuperação permanece privado.</p> :
+      {onlyOpening ? <p>Somente a abertura da tela é medida. {row.id==="P045" && "O resultado da recuperação permanece privado."}</p> :
         <p className={styles.goal}><strong>{rate(row.goal,row.seen)}</strong>
-          {n(row.goal)} acionamentos em {n(row.seen)} {spec.minimal ? "aberturas elegíveis" : "leituras com exposição ao objetivo"}</p>}
-      {row.id !== "P045" && <p className={ui.hint}>{report.range.partial
+          {n(row.goal)} {finish ? "chegadas ao final" : "acionamentos"} em {n(row.seen)} {finish ? "leituras em foco" : spec.minimal ? "aberturas elegíveis" : "leituras com exposição ao objetivo"}</p>}
+      {!onlyOpening && <p className={ui.hint}>{report.range.partial
         ? "Escolha dias completos para comparar o objetivo com o período anterior."
         : !prior ? "Comparação indisponível. Os dois períodos precisam ter aberturas registradas todos os dias."
         : <>Período anterior, de {date(prior.start)} a {date(prior.end)} · {n(prior.goal)} de {n(prior.seen)} ({rate(prior.goal,prior.seen)}).
           {Math.min(row.seen,prior.seen) < 30 && " Poucas exposições. Priorize as contagens."}</>}</p>}
-      {spec.minimal && row.id !== "P045" && <p>Somente etapas do formulário. Sem valores preenchidos, mapas de clique, origem ou rolagem.</p>}
+      {spec.minimal && !onlyOpening && <p>Somente etapas do formulário. Sem valores preenchidos, mapas de clique, origem ou rolagem.</p>}
       {["P010","P027"].includes(row.id) && <p><strong>{n(row.attempts)} {row.attempts===1 ? "tentativa" : "tentativas"} de checkout</strong> por envio válido {row.id === "P010" ? "na oferta" : "no resumo"}. Uma leitura pode conter mais de uma tentativa. O envio não comprova a criação de uma sessão nem a aprovação do pagamento.</p>}
-      {row.id === "P024" && <p>O link da compra avulsa indica intenção. A confirmação depende do serviço de pagamento.</p>}
+      {row.id==="P024" && <p>O link da compra avulsa indica intenção. A confirmação depende do serviço de pagamento.</p>}
       {row.id === "P042" && <p>Selecionar a primeira aula ou iniciar o primeiro vídeo conta uma vez para o objetivo. Retomar a trilha e baixar materiais são ações separadas.</p>}
       {signals.length > 0 && <dl className={styles.pairs}>{signals.map(([key,label])=>
         <div key={key}><dt>{label}</dt><dd>{n(c("signal",key))}</dd></div>)}</dl>}
@@ -166,9 +174,8 @@ export function PilotPanel({result}: {result:PilotOverview}) {
     <section className={box}><p role="status">{result.state === "disabled" ? "A série do piloto ainda não está disponível neste ambiente." :
       result.state === "invalid" ? "Confira a página e as datas do piloto." : "Não foi possível consultar as jornadas agora."}</p><div>{back}</div></section></div>;
   const {report,operations} = result;
-  const {filter,range,count:c,list,dayRows,byDevice} = report;
+  const {filter,range,count:c,list} = report;
   const spec = pilotPages[filter.pagina];
-  const maximum = Math.max(1,...dayRows.map(d=>d.views));
   const old = spec?.legacy ?? "all";
   const first = list.map(r=>r.first).filter((d):d is string=>!!d).sort()[0];
   return <div className={shared.content+" "+ui.layout}>
@@ -194,6 +201,24 @@ export function PilotPanel({result}: {result:PilotOverview}) {
       </>}
     </section>
     {spec ? <Detail report={report} /> : <Summary report={report} />}
+    <Daily report={report} />
+    <Results data={operations} page={filter.pagina} />
+    <section className={box}><h2>Cobertura e versões</h2>
+      <p>As aberturas anteriores e as do piloto são séries independentes no mesmo intervalo. A cobertura e as regras de medição podem mudar. Não some as versões nem interprete a diferença como crescimento.</p>
+      <Table title="Séries separadas" columns={["Página","Categoria anterior","Aberturas v1","Aberturas v2","Primeiro registro v2"]}>
+        {list.map(r=><tr key={r.id}><th scope="row">{r.label}</th><td>{pilotPages[r.id].legacy ?? "Sem equivalente"}</td>
+          <td>{r.legacy === null ? "-" : n(r.legacy)}</td><td>{r.hasData ? n(r.views) : "-"}</td><td>{date(r.first)}</td></tr>)}
+      </Table>
+      <p className={ui.hint}>Aberturas podem se repetir. Os indicadores não descrevem visitantes únicos. Os eventos usam o dia do recebimento. Intervalos que cortam uma leitura podem ficar sem base compatível.</p>
+    </section>
+  </div>;
+}
+
+export function Daily({report,content=false}:{report:PilotReport;content?:boolean}){
+  const {filter,range,count:c,dayRows,byDevice}=report;
+  const spec=content ? contentPages[filter.pagina] : pilotPages[filter.pagina];
+  const maximum=Math.max(1,...dayRows.map(d=>d.views));
+  return <>
     {!!report.rows.length && <section className={box} id="serie">
       <h2>Evolução diária</h2>
       <p>Aberturas por dia · máximo de {n(c("view") ? maximum : 0)} no período · {dayRows.filter(d=>d.hasData).length} de {range.days} dias com registros</p>
@@ -214,14 +239,5 @@ export function PilotPanel({result}: {result:PilotOverview}) {
         </Table>
       </details>
     </section>}
-    <Results data={operations} page={filter.pagina} />
-    <section className={box}><h2>Cobertura e versões</h2>
-      <p>As aberturas anteriores e as do piloto são séries independentes no mesmo intervalo. A cobertura e as regras de medição podem mudar. Não some as versões nem interprete a diferença como crescimento.</p>
-      <Table title="Séries separadas" columns={["Página","Categoria anterior","Aberturas v1","Aberturas v2","Primeiro registro v2"]}>
-        {list.map(r=><tr key={r.id}><th scope="row">{r.label}</th><td>{pilotPages[r.id].legacy ?? "Sem equivalente"}</td>
-          <td>{r.legacy === null ? "-" : n(r.legacy)}</td><td>{r.hasData ? n(r.views) : "-"}</td><td>{date(r.first)}</td></tr>)}
-      </Table>
-      <p className={ui.hint}>Aberturas podem se repetir. Os indicadores não descrevem visitantes únicos. Os eventos usam o dia do recebimento. Intervalos que cortam uma leitura podem ficar sem base compatível.</p>
-    </section>
-  </div>;
+  </>;
 }

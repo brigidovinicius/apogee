@@ -1,3 +1,4 @@
+import { contentMarker } from "@/lib/content-store";
 import { practiceMetadata } from "@/lib/blog/practice";
 import { ArticlePractice } from "./article-practice";
 import { articleContent } from "@/lib/blog/editorial-review";
@@ -62,6 +63,8 @@ export async function BlogArticle({ params, searchParams, member = false }: { pa
   const bodyBlocks = paragraphs.flatMap((paragraph) => paragraph.split(/\n(?=##[ \t]+\S)/));
   const headings = bodyBlocks.map(paragraph => /^##[ \t]+(\S[^\n]*)(?:\n([\s\S]+))?$/.exec(paragraph));
   const withIndex = headings.filter(Boolean).length >= 3;
+  const marker = post.seoNoIndex ? {} : await contentMarker(member ? "P035" : "P004",post.id,basePath+"/"+post.slug);
+  const measured = "data-cj-item" in marker;
   const jsonLd = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title,
     description: post.excerpt, datePublished: date?.toISOString(), dateModified: post.updatedAt.toISOString(),
@@ -75,7 +78,7 @@ export async function BlogArticle({ params, searchParams, member = false }: { pa
 
   return <div className={styles.page} data-member-blog={member || undefined} data-ap-layout={member ? undefined : "article"}>
     {!member && <SiteHeader current="blog" />}
-    <Content id={member ? undefined : "experiencia"} tabIndex={-1} className={styles.articleMain}>
+    <Content {...marker} id={member ? undefined : "experiencia"} tabIndex={-1} className={styles.articleMain}>
       <nav className={styles.breadcrumb} aria-label="Localização"><Link href={back}>Blog</Link><span aria-hidden>/</span><span>{categoryLabel(post.category)}</span></nav>
       <header className={styles.articleHeader}>
         {member && <p className={styles.eyebrow}>{categoryLabel(post.category)} / Apogee</p>}
@@ -105,22 +108,26 @@ export async function BlogArticle({ params, searchParams, member = false }: { pa
       <article className={styles.articleBody}>
         <ArticlePractice slug={post.slug} heading={interfaceText(post.title)} basePath={basePath} />
         {bodyBlocks.map((paragraph, index) => {
+        const zone = measured ? {
+          "data-cj-middle": bodyBlocks.length >= 3 && index === Math.floor(bodyBlocks.length/2) ? "" : undefined,
+          "data-cj-last": index === bodyBlocks.length-1 ? "" : undefined,
+        } : {};
         const heading = headings[index];
         if (heading) {
           const [, title, prose] = heading;
           return <Fragment key={index}>
-            <h2 id={withIndex ? "secao-" + index : undefined}><ReferenceText text={title.trimEnd()} references={references} /></h2>
+            <h2 {...zone} id={withIndex ? "secao-" + index : undefined}><ReferenceText text={title.trimEnd()} references={references} /></h2>
             {prose ? <p><ReferenceText text={prose} references={references} /></p> : null}
           </Fragment>;
         }
         const marker = /^\[\[media:([a-f0-9-]{36})\]\]$/.exec(paragraph.trim());
         const image = marker ? mediaById.get(marker[1]) : null;
         const imageCaption = articleMediaCaption(image?.caption);
-        return image ? <figure className={styles.inlineFigure} key={index}>
+        return image ? <figure {...zone} className={styles.inlineFigure} key={index}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={blogMediaUrl(image.id)} alt={interfaceText(image.alt)} width={image.width} height={image.height} loading="lazy" />
           {imageCaption ? <figcaption><ReferenceText text={imageCaption} references={references} /></figcaption> : null}
-        </figure> : <p key={index}><ReferenceText text={paragraph} references={references} /></p>;
+        </figure> : <p {...zone} key={index}><ReferenceText text={paragraph} references={references} /></p>;
       })}{video ? <div className={styles.videoFrame}><iframe src={video.src} title={`Vídeo do artigo no ${video.provider}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div> : null}</article>
       {references.length ? <section className={styles.sources} aria-labelledby="article-sources" data-blog-article-sources>
         <h2 id="article-sources">Fontes</h2>
@@ -132,7 +139,7 @@ export async function BlogArticle({ params, searchParams, member = false }: { pa
           </li>;
         })}</ul>
       </section> : null}
-      <div className={styles.articleEnd}><span><BrandMark /></span><p>Mais ideias para seguir em frente</p><Link data-ap-button="primary" href={back}>← Voltar ao blog</Link></div>
+      <div data-cj-end={measured ? "" : undefined} className={styles.articleEnd}><span><BrandMark /></span><p>Mais ideias para seguir em frente</p><Link data-ap-button="primary" href={back}>← Voltar ao blog</Link></div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </Content>
     {!member && <SiteFooter />}

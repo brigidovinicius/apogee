@@ -32,7 +32,7 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
     const cover = post.coverMediaId ? covers.get(post.coverMediaId) : null;
     const lead = index === 0;
     const showCover = (lead || index >= 3) && cover?.postId === post.id;
-    return <article id={`artigo-${post.slug}`} tabIndex={-1} className={`${styles.card} ${lead ? styles.leadCard : ""}`} key={post.id}>
+    return <article data-cj-post={lead ? "featured" : "list"} id={`artigo-${post.slug}`} tabIndex={-1} className={`${styles.card} ${lead ? styles.leadCard : ""}`} key={post.id}>
       <Link href={`${basePath}/${post.slug}${articleSearch}`} className={styles.cardLink} aria-label={`Ler ${interfaceText(post.title)}`}>
         <div className={styles.cardText}>
           <div className={styles.cardMeta}><span>{categoryLabel(post.category)}</span>{date ? <time dateTime={date.toISOString()}>{dateFormat.format(date)}</time> : null}</div>

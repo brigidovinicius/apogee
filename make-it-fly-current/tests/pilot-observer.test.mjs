@@ -10,7 +10,7 @@ function browser(t) {
   let tick, now = 0, width = 800, trustedFocus = true, invalid = false, control;
   class Element {
     isConnected = true;
-    closest(selector) { return selector.startsWith("a") && this instanceof Anchor ? this : null; }
+    closest(selector) { if(selector==="[data-cj-post]")return this; return selector.startsWith("a") && this instanceof Anchor ? this : null; }
     getBoundingClientRect() {return {top:10,left:10,width:120,height:40,right:130,bottom:50};}
     contains(node) { return node === this; }
     matches(selector) {return selector === "form[data-pilot-auth]" && this instanceof Form;}
@@ -21,7 +21,7 @@ function browser(t) {
       return selector.startsWith("button") ? control : null;
     }
   }
-  class Anchor extends Element {}
+  class Anchor extends Element {getAttribute(name){return name==="data-cj-post" ? "featured" : null;}}
   class Mouse { isTrusted=true; type="click"; button=0; }
   const form = new Form();
   control = new Element();
@@ -51,9 +51,9 @@ function browser(t) {
     t.after(()=>{if(prior)Object.defineProperty(globalThis,key,prior);else delete globalThis[key];});
   }
   const client=load("components/analytics/behavior-client.ts");
-  const {observePilot}=load("components/analytics/pilot-observer.ts");
+  const {observePilot,observeContent,watchArticleEntry}=load("components/analytics/pilot-observer.ts");
   client.configureBehavior(true,true);
-  return {client,observePilot,handlers,location,navigator,window,sent,
+  return {client,observePilot,observeContent,watchArticleEntry,document,handlers,location,navigator,window,sent,
     focus:v=>{trustedFocus=v;},width:v=>{width=v;},invalid:v=>{invalid=v;},
     next:()=>{now+=250;tick?.();},flush:()=>{for(const fn of [...timers.values()])fn();},
     rows:()=>sent.flatMap(r=>JSON.parse(r.body).events),
@@ -152,4 +152,53 @@ test("recovery has no interaction listeners, even while a form is present",t=>{
   for(const name of ["input","click","submit","playing","auxclick"])assert.equal(b.handlers.has(name),false);
   b.next();b.flush();stop();
   assert.deepEqual(b.rows(),[{page:"P045",device:"mobile",event:"view",target:"page"}]);
+});
+test("content collection needs matching server markers and never sends the title, path, filters or item pairs",t=>{
+  const b=browser(t);
+  const source="/blog/original", second="/blog/new-title";
+  b.location.pathname=source;
+  b.location.search="?busca=secret-search";
+  let marker;
+  b.document.querySelectorAll=s=>s==="[data-cj-page]" && marker?[{getAttribute:k=>marker[k],querySelector:()=>null,querySelectorAll:()=>[],contains:()=>true}]:[];
+  const mount=(code,path)=>{
+    marker={"data-cj-page":"P004","data-cj-item":code,"data-cj-path":path};
+    return b.observeContent("P004",b.location.pathname);
+  };
+  b.client.setBehaviorChoice("deny");assert.equal(mount("K0001",source),undefined);
+  b.client.setBehaviorChoice("allow");
+  mount("K0001",second)();mount("anything",source)();b.flush();assert.equal(b.sent.length,0);
+  const end=mount("K0001",source);
+  b.location.search="?tema=personal";
+  b.next();b.link(second);
+  b.location.pathname=second;end();
+  const close=mount("K0002",second);
+  b.next();close();
+  const rows=b.rows();
+  assert.deepEqual(rows.filter(r=>r.event==="view").map(r=>r.item),["K0001","K0002"]);
+  assert.deepEqual(rows.filter(r=>r.event==="arrival").map(r=>r.target),["unknown","other"]);
+  assert.deepEqual(rows.filter(r=>r.event==="navigation").map(r=>r.target),["other"]);
+  for(const request of b.sent){
+    assert.equal(request.headers["X-Apogee-Measurement"],"allow-v3");
+    assert.equal(request.credentials,"omit");assert.equal(request.referrerPolicy,"no-referrer");
+    assert.doesNotMatch(request.body,/original|new-title|busca|secret-search|personal|tema|blog/);
+    assert.equal(new Set(JSON.parse(request.body).events.map(r=>r.item)).size,1);
+  }
+  const before=b.sent.length;
+  const revoke=mount("K0002",second);b.client.setBehaviorChoice("deny");revoke();b.flush();
+  assert.equal(b.sent.length,before);
+});
+test("a trusted same-tab card click labels only the next post opening",t=>{
+  const b=browser(t);
+  b.client.setBehaviorChoice("allow");
+  for(const [extra,expected] of [[{},"featured"],[{ctrlKey:true},"unknown"],[{isTrusted:false},"unknown"]]){
+    b.location.pathname="/blog";
+    const stop=b.watchArticleEntry();
+    b.link("/blog/novo",extra);
+    stop();
+    assert.equal(b.sent.length,0);
+    b.location.pathname="/blog/novo";
+    b.observePilot("P004","K0003")();
+    assert.equal(b.rows().find(e=>e.event==="arrival").target,expected);
+    b.sent.length=0;
+  }
 });

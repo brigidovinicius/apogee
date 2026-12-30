@@ -5,12 +5,13 @@ import { behaviorPage, blogRadarArticle } from "@/lib/behavior-contract";
 import { observeCallsToAction } from "./cta-observer";
 import { observeGrokOffer } from "./grok-behavior";
 import { behaviorDevice, configureBehavior, flushBehavior, getBehaviorSnapshot, setBehaviorChoice, subscribeBehavior, trackBehavior } from "./behavior-client";
+import { contentId } from "@/lib/content-contract";
 import { pilotId } from "@/lib/pilot-contract";
-import { forgetTransition, observePilot } from "./pilot-observer";
+import { forgetTransition, observePilot, observeContent, watchArticleEntry } from "./pilot-observer";
 import styles from "./behavior.module.css";
 
-export function BehaviorTracker({ pilotEnabled = false, grokEnabled = false, ctaEnabled = false, manage = false, grant = null }: {
-  pilotEnabled?: boolean; grokEnabled?: boolean; ctaEnabled?: boolean; manage?: boolean; grant?: string | null;
+export function BehaviorTracker({ contentEnabled = false, pilotEnabled = false, grokEnabled = false, ctaEnabled = false, manage = false, grant = null }: {
+  contentEnabled?: boolean; pilotEnabled?: boolean; grokEnabled?: boolean; ctaEnabled?: boolean; manage?: boolean; grant?: string | null;
 } = {}) {
   const pathname = usePathname();
   const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
@@ -18,12 +19,17 @@ export function BehaviorTracker({ pilotEnabled = false, grokEnabled = false, cta
   const ready = snapshot !== "pending";
   const id = pilotEnabled ? pilotId(pathname) : null;
   const pilot = id === "P024" && !grokEnabled ? null : id;
+  const content = contentEnabled ? contentId(pathname) : null;
   const page = pilot ? null : behaviorPage(pathname, grokEnabled, ctaEnabled);
   useEffect(() => {
-    if (!pilotEnabled) return;
-    if (!pilot || !allowed) { forgetTransition(); return; }
-    return observePilot(pilot);
-  }, [pilotEnabled, pilot, allowed]);
+    if (!pilotEnabled && !contentEnabled) return;
+    if (allowed && contentEnabled && /^\/(membros\/)?blog\/?$/.test(pathname)) {
+      forgetTransition();
+      return watchArticleEntry();
+    }
+    if (!allowed || (!pilot && !content)) { forgetTransition(); return; }
+    return content ? observeContent(content,pathname) : observePilot(pilot!);
+  }, [pilotEnabled,contentEnabled,pilot,content,pathname,allowed]);
   useEffect(() => {
     configureBehavior(true, pilotEnabled);
     return () => configureBehavior(false);
@@ -31,13 +37,41 @@ export function BehaviorTracker({ pilotEnabled = false, grokEnabled = false, cta
 
   useEffect(() => {
     if (!page || !ready || !allowed) return;
+    // Keep the two existing editorial conversion counters independent of the page version.
+    const key=blogRadarArticle(pathname);
+    if (!key) return;
+    trackBehavior("blog_radar_view",key,page);
+    let recorded=false;
+    const conversion=(event:MouseEvent)=>{
+      if (recorded || !event.isTrusted || (event.type==="auxclick" && event.button!==1) ||
+        !(event.target instanceof Element) || !event.target.closest("[data-blog-article-sources]")) return;
+      const link=event.target.closest<HTMLAnchorElement>("a[href]");
+      if(!link) return;
+      try {
+        const destination=new URL(link.href,window.location.origin);
+        if(destination.origin!==window.location.origin)return;
+        const target=behaviorPage(destination.pathname);
+        if(target!=="radar_list" && target!=="radar_detail")return;
+        recorded=true;
+        trackBehavior("blog_radar_click",key,page);
+        void flushBehavior();
+      } catch { /* Invalid destinations are ignored. */ }
+    };
+    document.addEventListener("click",conversion,true);
+    document.addEventListener("auxclick",conversion,true);
+    return ()=>{
+      document.removeEventListener("click",conversion,true);
+      document.removeEventListener("auxclick",conversion,true);
+      void flushBehavior();
+    };
+  }, [pathname,page,ready,allowed]);
+
+  useEffect(() => {
+    if (!page || content || !ready || !allowed) return;
     // One page view per navigation/effective consent change; no pre-consent events.
     const device = page === "grok_offer" || ctaEnabled ? behaviorDevice() : undefined;
     trackBehavior("page_view", "view", page, device);
     const stopOffer = device && page === "grok_offer" ? observeGrokOffer(device) : undefined;
-    const article = blogRadarArticle(pathname);
-    if (article) trackBehavior("blog_radar_view", article, page);
-    let clickedRadar = false;
     const depths = new Set<number>();
     const sections = new Set<string>();
     let visibleSeconds = 0;
@@ -69,15 +103,7 @@ export function BehaviorTracker({ pilotEnabled = false, grokEnabled = false, cta
         const destination = new URL(link.href, window.location.origin);
         const target = destination.origin === window.location.origin ? behaviorPage(destination.pathname) : null;
         if (target) trackBehavior("navigation", target, page);
-        if (article && !clickedRadar && event.isTrusted && (target === "radar_list" || target === "radar_detail") && link.closest("[data-blog-article-sources]")) {
-          clickedRadar = true;
-          trackBehavior("blog_radar_click", article, page);
-          void flushBehavior();
-        }
       } catch { /* Unrecognized links have no measurement. */ }
-    };
-    const auxClick = (event: MouseEvent) => {
-      if (article && event.button === 1 && event.target instanceof Element && event.target.closest("[data-blog-article-sources] a[href]")) click(event);
     };
     const submit = (event: Event) => {
       if (!(event.target instanceof HTMLFormElement)) return;
@@ -105,26 +131,24 @@ export function BehaviorTracker({ pilotEnabled = false, grokEnabled = false, cta
     if (updates) updates.observe(document.body, { childList: true, subtree: true });
     window.addEventListener("scroll", scroll, { passive: true });
     document.addEventListener("click", click); document.addEventListener("submit", submit, true);
-    if (article) document.addEventListener("auxclick", auxClick);
     window.addEventListener("pagehide", hide); document.addEventListener("visibilitychange", visibility);
     scroll();
     return () => {
       stopOffer?.();
       window.clearInterval(tick); observer?.disconnect(); updates?.disconnect();
       window.removeEventListener("scroll", scroll); document.removeEventListener("click", click); document.removeEventListener("submit", submit, true);
-      if (article) document.removeEventListener("auxclick", auxClick);
       window.removeEventListener("pagehide", hide); document.removeEventListener("visibilitychange", visibility);
       void flushBehavior();
     };
-  }, [pathname, page, ready, allowed, ctaEnabled]);
+  }, [pathname, page, ready, allowed, ctaEnabled, content]);
 
   useEffect(() => {
-    if (page && allowed && ctaEnabled) return observeCallsToAction(page, behaviorDevice(), grant);
-  }, [pathname, page, allowed, ctaEnabled, grant]);
+    if (page && !content && allowed && ctaEnabled) return observeCallsToAction(page, behaviorDevice(), grant);
+  }, [pathname, page, allowed, ctaEnabled, grant, content]);
 
-  if (!page && !pilot) return null;
+  if (!page && !pilot && !content) return null;
   return <>
-    {page !== "grok_offer" && pilot !== "P024" && <BehaviorPreferences key={pathname} extended={ctaEnabled}
+    {page !== "grok_offer" && pilot !== "P024" && <BehaviorPreferences key={pathname} extended={ctaEnabled} content={!!content}
       docked={ctaEnabled && (page === "home" || page === "annual_offer" || pilot === "P001" || pilot === "P010")} />}
     {manage && <a data-ap-button="secondary" data-measurement-choice="" className={styles.settings} href="/membros/notificacoes/preferencias#jornada">
       {grant && allowed ? "Jornada vinculada à conta · Gerenciar" : "Preferências de jornada da conta"}
@@ -158,8 +182,8 @@ function measureNotice(panel: HTMLElement | null) {
   };
 }
 
-export function BehaviorPreferences({ course = false, extended = false, docked = false }: {
-  course?: boolean; extended?: boolean; docked?: boolean;
+export function BehaviorPreferences({ course = false, extended = false, docked = false, content = false }: {
+  course?: boolean; extended?: boolean; docked?: boolean; content?:boolean;
 }) {
   const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
   const [editing, setEditing] = useState(false);
@@ -176,7 +200,9 @@ export function BehaviorPreferences({ course = false, extended = false, docked =
       <summary data-ap-disclosure="" aria-label="Medir o uso do site?">
         Medir o uso do site?
       </summary>
-      <p>{extended
+      <p>{content
+        ? "Somamos aberturas, tempo em foco, rolagem e ações por post publicado. Não registramos o que você digita, suas buscas nem sua identidade nesta medição."
+        : extended
         ? "Somamos visualizações, cliques, rolagem e tempo em foco para melhorar a Apogee. Vincular a jornada à conta exige outra autorização."
         : course ? "Somamos visualizações, cliques, rolagem e tempo de leitura para melhorar a oferta. Não gravamos sua tela nem o que você digita."
         : "Contamos visitas, cliques e etapas para melhorar o site, sem identificar você nem registrar o que digita."}

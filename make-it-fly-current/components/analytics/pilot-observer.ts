@@ -1,3 +1,4 @@
+import { contentCode, contentId, contentPages } from "@/lib/content-contract";
 import { pilotId, pilotPages, type PilotEvent } from "@/lib/pilot-contract";
 import { behaviorAllowed, behaviorDevice, setMeasuredForm, subscribeBehavior } from "./behavior-client";
 import { createPilotReading } from "./pilot-reading";
@@ -32,11 +33,52 @@ function visible(el: Element, control: boolean) {
   return el.contains(document.elementFromPoint(x+w/2, y+h/2));
 }
 
-export function observePilot(page: string) {
+// Wait for the approved server-rendered marker, including streamed route transitions.
+// The pathname is compared locally only. It is never part of an event.
+export function observeContent(page:string, pathname:string) {
+  if (!behaviorAllowed() || !pilotLocationAllowed() || contentId(pathname)!==page) return;
+  let stop: (() => void) | undefined;
+  const expected=pathname.replace(/\/$/,"");
+  const waiting=new MutationObserver(start);
+  function start(){
+    if(stop || !behaviorAllowed() || location.pathname.replace(/\/$/,"")!==expected) return;
+    for (const root of document.querySelectorAll("[data-cj-page]")){
+      if (root.getAttribute("data-cj-path")!==expected || root.getAttribute("data-cj-page")!==page)continue;
+      const item=root.getAttribute("data-cj-item");
+      if (!contentCode(item)) continue;
+      waiting.disconnect();
+      stop=observePilot(page,item,root);
+      break;
+    }
+  }
+  waiting.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["data-cj-item","data-cj-path"]});
+  start();
+  return ()=>{waiting.disconnect();stop?.();};
+}
+
+// Classify the entry point in memory only. The list keeps its existing analytics.
+export function watchArticleEntry(){
+  function click(event:MouseEvent){
+    forgetTransition();
+    if(!behaviorAllowed() || !pilotLocationAllowed() || !event.isTrusted || event.button!==0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+    const link=event.target.closest("a[href]");
+    if(!(link instanceof HTMLAnchorElement) || link.origin!==location.origin || (link.target && link.target!=="_self"))return;
+    const to=contentId(link.pathname);
+    const from=link.closest("[data-cj-post]")?.getAttribute("data-cj-post");
+    if(to && (from==="featured" || from==="list"))transition={from,to,until:performance.now()+10000};
+  }
+  document.addEventListener("click",click,true);
+  return ()=>document.removeEventListener("click",click,true);
+}
+
+export function observePilot(page: string, item?:string, root:Document|Element=document) {
   const origin = transition;
   forgetTransition();
-  if (!behaviorAllowed() || !pilotLocationAllowed() || pilotId(location.pathname) !== page) return;
-  const spec = pilotPages[page];
+  const content = item !== undefined;
+  const initial = location.pathname;
+  if (!behaviorAllowed() || !pilotLocationAllowed() || (content ? contentId(initial) : pilotId(initial)) !== page) return;
+  const spec = content ? contentPages[page] : pilotPages[page];
   let pending: PilotEvent[] = [], timer: number | undefined, stopped = false;
   let device = behaviorDevice();
   function bindForm() {
@@ -46,7 +88,7 @@ export function observePilot(page: string) {
   bindForm();
   const permitted = () => !stopped && behaviorAllowed();
   const focused = () => permitted() && document.visibilityState === "visible" && document.hasFocus() &&
-    pilotLocationAllowed() && pilotId(location.pathname) === page;
+    pilotLocationAllowed() && location.pathname === initial;
   function discard() {
     pending = [];
     window.clearTimeout(timer);
@@ -59,9 +101,9 @@ export function observePilot(page: string) {
     while (pending.length) {
       const events = pending.splice(0,20);
       void fetch("/api/behavior", {
-        method:"POST", headers:{"Content-Type":"application/json","X-Apogee-Measurement":"allow-v2"},
+        method:"POST", headers:{"Content-Type":"application/json","X-Apogee-Measurement":content?"allow-v3":"allow-v2"},
         credentials:"omit", referrerPolicy:"no-referrer", cache:"no-store", redirect:"error", keepalive:true,
-        body:JSON.stringify({events}),
+        body:JSON.stringify({events:content ? events.map(row=>({...row,item})) : events}),
       }).catch(() => {});
     }
   }
@@ -79,17 +121,17 @@ export function observePilot(page: string) {
   let dirty = true, previous: number | undefined, suspended = false;
   const onlyOpening = page === "P045";
   const changes = spec.minimal ? null : new MutationObserver(() => { dirty = true; });
-  changes?.observe(document.body,{childList:true,subtree:true,attributes:true,
+  changes?.observe(root===document ? document.body : root,{childList:true,subtree:true,attributes:true,
     attributeFilter:["href","open","disabled","data-tool-list","data-pilot-lesson","data-pilot-signal","data-pilot-start"]});
   function discover() {
     dirty = false;
     controls.clear(); zones = [];
     for (const [key,[,selector]] of Object.entries(spec.sections)) {
-      const el = document.querySelector(selector);
+      const el = root.querySelector(selector);
       if (el) { zones.push([key,el]); reading.present(key); }
     }
     for (const [key,[,selector]] of Object.entries(spec.actions)) {
-      for (const el of document.querySelectorAll(selector)) if (!controls.has(el)) controls.set(el,key);
+      for (const el of root.querySelectorAll(selector)) if (!controls.has(el)) controls.set(el,key);
     }
   }
   function interrupt() { previous = undefined; reading.interrupt(); }
@@ -119,6 +161,7 @@ export function observePilot(page: string) {
     for (const [el,key] of controls) if (!exposed.has(key) && visible(el,true)) {
       reading.expose(key); exposed.add(key);
     }
+    if (content) return;
     for (const el of document.querySelectorAll("[data-pilot-signal]")) {
       if (visible(el,false)) reading.signal(el.getAttribute("data-pilot-signal")!);
     }
@@ -161,6 +204,19 @@ export function observePilot(page: string) {
     const link = el.closest("a[href]");
     if (!(link instanceof HTMLAnchorElement)) return;
     forgetTransition();
+    if(content){
+      const same=link.origin===location.origin;
+      if(same && link.pathname===initial)return;
+      if(!root.contains(link))return;
+      const post=same && contentId(link.pathname);
+      if(!same && link.protocol!=="https:" && link.protocol!=="http:")return;
+      reading.navigate(!same?"external":post?"other":/^\/(membros\/)?blog\/?$/.test(link.pathname)?"index":"internal");
+      if(post && event instanceof MouseEvent && event.button===0 && !event.metaKey && !event.ctrlKey &&
+        !event.shiftKey && !event.altKey && (!link.target || link.target==="_self")){
+        transition={from:"other",to:post,until:performance.now()+10000};
+      }
+      return;
+    }
     const to = destination(link);
     if (!to || to === page || (to === "external" && !marked)) return;
     reading.navigate(to);
@@ -176,11 +232,11 @@ export function observePilot(page: string) {
     if (suspended) return;
     suspended = true;
     if (page === "P036" || page === "P043") setMeasuredForm();
-    if (pilotId(location.pathname) === page) forgetTransition();
+    if (location.pathname === initial) forgetTransition();
     if (permitted()) { reading.end(); flush(); } else discard();
   }
   function resume(event: PageTransitionEvent) {
-    if (!event.persisted || !suspended || !permitted() || !pilotLocationAllowed()) return;
+    if (!event.persisted || !suspended || !permitted() || location.pathname!==initial || !pilotLocationAllowed()) return;
     forgetTransition(); interrupt();
     device = behaviorDevice();
     bindForm();

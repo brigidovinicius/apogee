@@ -1,4 +1,5 @@
 import "server-only";
+import { contentActive,contentBatch,storeContent } from "./content-store";
 import { pilotAccepts, pilotActive, pilotBatch, replacedLegacyPage, storePilot } from "./pilot-store";
 import { ctaEvents, extraPages } from "./cta-contract";
 import { createHmac, randomBytes } from "node:crypto";
@@ -75,19 +76,26 @@ export async function recordDropSignupBehavior(requestHeaders: Headers) {
     // The registration is already saved. An unavailable metric must not turn it into a failed signup.
   }
 }
-type Options = { enabled?: boolean; origin?: string; rateLimit?: (request: Request) => boolean; store?: typeof storeBehavior; storePilot?: typeof storePilot };
+type Options = { enabled?: boolean; origin?: string; rateLimit?: (request: Request) => boolean; store?: typeof storeBehavior; storePilot?: typeof storePilot; storeContent?: typeof storeContent };
 export async function handleBehaviorPost(request: Request, options: Options = {}) {
   try {
     if (!(options.enabled ?? process.env.APOGEE_BEHAVIOR_ENABLED === "true")) return new Response(null, { status: 204, headers });
     if (request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1") return new Response(null, { status: 204, headers });
     if (request.headers.get("origin") !== (options.origin ?? applicationOrigin()) || request.headers.get("sec-fetch-site") === "cross-site") return Response.json({ error: "Origem inválida." }, { status: 403, headers });
+    const content = request.headers.get("x-apogee-measurement") === "allow-v3";
+    if (content && !contentActive()) return new Response(null,{status:204,headers});
     const pilot = request.headers.get("x-apogee-measurement") === "allow-v2";
     if (pilot && !pilotActive()) return new Response(null, { status: 204, headers });
-    if (!pilot && request.headers.get("x-apogee-measurement") !== "allow-v1") return Response.json({ error: "Escolha de medição ausente." }, { status: 400, headers });
+    if (!pilot && !content && request.headers.get("x-apogee-measurement") !== "allow-v1") return Response.json({ error: "Escolha de medição ausente." }, { status: 400, headers });
     if (!(options.rateLimit ?? consumeMeasurement)(request)) return Response.json({ error: "Limite de medição atingido." }, { status: 429, headers });
     if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return Response.json({ error: "Formato inválido." }, { status: 415, headers });
     const parsed: unknown = JSON.parse((await readRequestBody(request, 8192)).toString("utf8"));
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || Object.keys(parsed).length !== 1 || !("events" in parsed) || !Array.isArray(parsed.events) || parsed.events.length < 1 || parsed.events.length > 20) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });
+    if (content) {
+      const rows=contentBatch(parsed.events);
+      if (!rows || !await (options.storeContent ?? storeContent)(rows)) return new Response(null,{status:400,headers});
+      return Response.json({received:true},{status:202,headers});
+    }
     if (pilot) {
       const counts = pilotBatch(parsed.events);
       if (!counts) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });

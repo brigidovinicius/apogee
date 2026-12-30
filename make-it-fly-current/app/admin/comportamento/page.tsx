@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { AdminPageHeader, MetricCard, adminStyles as styles } from "@/components/admin/admin-ui";
+import { ContentPanel } from "@/components/admin/content-panel";
+import { getContentOverview } from "@/lib/admin/content";
+import { contentQuery } from "@/lib/admin/content-report";
 import { PilotPanel } from "@/components/admin/pilot-panel";
 import { getPilotOverview } from "@/lib/admin/pilot";
 import { pilotIds, pilotPages } from "@/lib/pilot-contract";
@@ -112,6 +115,7 @@ function SpecialReports({ report }: { report: BehaviorReport }) {
 
 export default async function BehaviorPage({ searchParams }: { searchParams: Promise<BehaviorParams> }) {
   const params = await searchParams;
+  if (params.versao === "3") return <ContentPanel data={await getContentOverview(params)}/>;
   if (params.versao === "2") return <PilotPanel result={await getPilotOverview(params)} />;
   const report = await getBehaviorOverview(params);
   const header = <AdminPageHeader title="Comportamento" description="Contagens agregadas após permissão, no horário de Brasília. Cada pessoa pode gerar várias ocorrências." />;
@@ -132,9 +136,11 @@ export default async function BehaviorPage({ searchParams }: { searchParams: Pro
     <section id="acoes" className={box} aria-labelledby="scope-heading">
       <h2 id="scope-heading">Seleção do painel</h2>
       <BehaviorFilters key={scopeKey} selection={filter} today={insights.today} />
+      {report.content && <p role="status">As novas aberturas dos posts agora aparecem em Jornadas dos posts. Os dados anteriores continuam agrupados com os guias.</p>}
       {report.pilot && <p role="status">A coleta das páginas do piloto passou para a versão 2. Consulte Jornadas por página para ver os novos registros. O total desta versão tem cobertura parcial.</p>}
       <p className={ui.scope} role="status">{pages[filter.pagina] ?? "Todas as páginas"} · {devices[filter.dispositivo]} · {date(range.start)} a {date(range.end)}{range.partial ? " · Hoje é parcial" : " · Dias completos"}</p>
       <div className={ui.line}>
+        <Link prefetch={false} data-ap-button="secondary" href={"/admin/comportamento?" + contentQuery(filter,"all") + "#acoes"}>Jornadas dos posts</Link>
         <Link prefetch={false} data-ap-button="secondary" href={"/admin/comportamento?" + pilotQuery(filter,
           pilotIds.find(id => pilotPages[id].legacy === filter.pagina) ?? "all") + "#acoes"}>Jornadas por página</Link>
         <a href="#eventos" data-ap-button="secondary">Buscar e exportar eventos</a>
