@@ -295,7 +295,6 @@ test("application-era landing resources remain locked to their approved bytes", 
     "components/landing/make-it-fly-v2.tsx": "abfc6b44580550f381bf02dbe37dd462a969203fe0f2e39a368ef81868c0efac",
     "components/landing/EnergySupport.tsx": "a26cec4e4ac498608f037b82567600c3beb972acd9835400b12ae2a8b11a5812",
     "components/landing/energy-support.module.css": "07be5818f9aea583a15ceac6a93c61295c613c730ae6ea16615e6d330fe910d4",
-    "components/landing/make-it-fly-v2.module.css": "0cb0e0869054f1ff8332901077b55c593b937a8c1a369e393e3f2392e3ea072a",
     "content/site.ts": "e8f0af8677bc4141566c65b836ee5e647f48e9e45f2f27607e7e3f2c378fa42e",
     "public/earth/earth-bump-2k.webp": "4138be78b0d9f7717269748e0349f9c2d5f868aa970cfc92a9221cbcb6464c34",
     "public/earth/earth-clouds-2k.webp": "af30946c260a495e49070f617b693e2167fe6fde88fe785ceaa20a823c7a7da9",
@@ -309,6 +308,16 @@ test("application-era landing resources remain locked to their approved bytes", 
     const bytes = await readFile(new URL(path, root));
     assert.equal(sha256(bytes), hash, path);
   }
+});
+
+test("the Make It Fly landing keeps its original CSS plus only the shared grid from 1b649830", async () => {
+  const css = await readFile(new URL("components/landing/make-it-fly-v2.module.css", root));
+  const grid = Buffer.from(
+    "\n.sectionInner { width: var(--ap-rail); padding-inline: 0; }\n" +
+    ".topbar, .hero { padding-inline: calc((100% - var(--ap-rail)) / 2); }\n"
+  );
+  assert.equal(sha256(css.subarray(0, -grid.length)), "0cb0e0869054f1ff8332901077b55c593b937a8c1a369e393e3f2392e3ea072a");
+  assert.deepEqual(css.subarray(-grid.length), grid);
 });
 
 test("assets stay root-relative and the static Earth fallback remains independent of WebGL", async () => {
