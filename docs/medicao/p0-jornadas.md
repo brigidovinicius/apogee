@@ -1,6 +1,6 @@
 # P0 de medição das jornadas
 
-Revisão local de 30/12/2026 sobre a base `b2a572d6`. A migração e o código desta revisão ainda aguardam publicação. A amostra pública foi consultada sem executar JavaScript. Os ensaios de interação e escrita ocorreram em ambiente isolado.
+Revisão local de 30/12/2026 sobre a base `b2a572d6`. A migração e o código foram [publicados em 30/12/2026](../apogee-routine-vps-deploy.md) com a revisão `e150f46e`. A amostra pública foi consultada sem executar JavaScript. Os ensaios de interação e escrita ocorreram em ambiente isolado.
 
 A [revisão por endereço](p0-cobertura.csv) apresenta 139 fichas. O [mapa de ações](p0-posicoes.csv) identifica as 411 posições por modelo, incluindo as 181 novas. Filtre os dois arquivos pelo código da página. As colunas de evidência distinguem contrato, HTML da versão pública e componente executado no Chrome.
 
@@ -33,7 +33,7 @@ A cobertura ampliada pode elevar o total de leituras com ação e reduzir finais
 
 ## Bots e visualizações
 
-A [revisão seguinte de classificação de tráfego](p0-trafego.md) acrescenta a comparação por página. A ativação em produção continua pendente.
+A [revisão seguinte de classificação de tráfego](p0-trafego.md) acrescenta a comparação por página. A medição começou às 20h13 de Brasília.
 
 A versão dos calendários documentada aqui não classifica as aberturas, leituras, saídas ou cliques por origem humana ou automatizada. O rastreador depende de execução no navegador e consentimento. A API aplica origem, formato, vocabulário, preferência do navegador e limite de frequência. O observador de jornadas exige eventos confiáveis do navegador para os controles. A automação do Chrome passou por essa verificação nos testes isolados.
 

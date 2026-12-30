@@ -1,6 +1,6 @@
 # P0 de classificação do tráfego
 
-Revisão de 30/12/2026 sobre `6eda4eb7`, que inclui o [P0 dos calendários](p0-jornadas.md). O novo recurso começa desligado. Para o estado das publicações, consulte o [registro de implantação](../apogee-routine-vps-deploy.md).
+Revisão de 30/12/2026 sobre `6eda4eb7`, que inclui o [P0 dos calendários](p0-jornadas.md). O recurso vem desligado por padrão. Em produção, a revisão `e150f46e` ativou a [comparação por página](https://www.apogee.community/admin/comportamento?versao=trafego) às 20h13 de Brasília em 30/12/2026. Para o estado das publicações, consulte o [registro de implantação](../apogee-routine-vps-deploy.md).
 
 ## O que o painel responde
 
@@ -53,9 +53,9 @@ Na aplicação, utilize a fila local para `npm test`, `npm run typecheck`, `npm 
 
 O teste de integridade de Make It Fly comparava a folha inteira à versão anterior a `1b649830`. O CSS da revisão ativa `278ae843` contém exatamente a folha original e duas regras da [grade de 28/12](../design/expansao-grade-apogee-2026-12-28.md). Em `tests/deployment-isolation.test.mjs`, o teste confere o hash original e os bytes adicionais separadamente. O CSS foi preservado. O Chrome confirmou o redirecionamento 307 de `/makeitfly` para `/comunidade` e o alinhamento das regras arquivadas em uma amostra HTML isolada nas quatro larguras.
 
-### Implantar somente após revisão e autorização
+### Procedimento de implantação e reversão
 
-1. Verificar a revisão da aplicação, os esquemas de v1 a v4 e o estado das migrações anteriores. Com autorização para banco, aplicar [behavior-interactions.sql](../../make-it-fly-current/sql/behavior-interactions.sql) uma vez se ainda pendente e, depois, [behavior-traffic.sql](../../make-it-fly-current/sql/behavior-traffic.sql). As tabelas copiam os limites do esquema no instante da criação. Mudanças futuras de contrato também devem atualizar os espelhos.
+1. Verificar a revisão da aplicação, os esquemas de v1 a v4 e o estado das migrações anteriores. Em produção, os dois scripts deste P0 já foram aplicados em 30/12/2026. Não os repetir. Com autorização para banco, aplicar [behavior-interactions.sql](../../make-it-fly-current/sql/behavior-interactions.sql) uma vez se ainda pendente e, depois, [behavior-traffic.sql](../../make-it-fly-current/sql/behavior-traffic.sql). As tabelas copiam os limites do esquema no instante da criação. Mudanças futuras de contrato também devem atualizar os espelhos.
 2. Após autorização da versão, conferir o build, a saúde e a configuração de cada série. Habilitar `APOGEE_TRAFFIC_ENABLED=true` somente com o esquema pronto. O web aceita o arquivo privado opcional `/opt/apogee-site/secrets/trafego-agregado.env` com permissão 600. O caminho pode ser definido por `APOGEE_TRAFFIC_ENV_FILE`. Se forem executados testes identificados, manter a chave aleatória de pelo menos 32 caracteres exclusivamente no servidor e no executor confiável. Nunca incluí-la no frontend, em links ou nos relatórios.
 3. Conferir após a ativação os totais agregados em dias completos, com recortes por página e dispositivo. Comparar a soma das quatro classes externas com o total geral no mesmo intervalo, antes do corte de baixo volume e sem os testes. Inspecionar separadamente os inconclusivos e a automação suspeita. Avaliar com amostras controladas antes de tomar decisões sobre conversão.
 4. Para desativar a classificação, voltar `APOGEE_TRAFFIC_ENABLED` para `false` e validar a coleta original. O painel de tráfego fica indisponível e os contadores ficam preservados. Em eventual reversão do P0 dos calendários, observar a compatibilidade com os novos eventos.
