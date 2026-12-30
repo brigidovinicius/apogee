@@ -203,7 +203,11 @@ test("disposable Postgres covers storage, synthetic signup, payment outcomes, ac
     insert into apogee_behavior_daily values((now() at time zone 'America/Sao_Paulo')::date,'home','page_view','view','mobile',91);
     insert into apogee_behavior_pilot_daily values ((now() at time zone 'America/Sao_Paulo')::date-90,'P001','view','page','mobile',99);
   `);
-  const sql = async (strings,...args) => (await db.query(strings.map((s,i)=>i?"$"+i+s:s).join(""),args)).rows;
+  const sql = async (strings,...args) => {
+    // Match postgres.js encoding when a placeholder is inferred as JSONB.
+    const params=args.map((arg,i)=>strings[i+1].startsWith("::jsonb") ? JSON.stringify(arg) : arg);
+    return (await db.query(strings.map((s,i)=>i?"$"+i+s:s).join(""),params)).rows;
+  };
   sql.begin=async fn=>fn(sql);
   const fake=opportunityLoader({"./access":{requireAdmin:async()=>{}}, "@/lib/members/db":{getSql:()=>sql}});
   const {storePilot}=fake("lib/pilot-store.ts");

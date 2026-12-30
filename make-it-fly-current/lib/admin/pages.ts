@@ -58,7 +58,7 @@ export async function getPageOverview(params:BehaviorParams,includeOperations=tr
           and (${pagina}::text='all' or page=${pagina}) and (${dispositivo}::text='all' or device=${dispositivo})
           and (${pagina}::text<>'all' or event in ('view','reading','any_click','goal_seen','goal'))
       ), classified as (
-        select *,openings<5 and page in (select jsonb_array_elements_text(${JSON.stringify(limitedModels)}::jsonb)) as masked
+        select *,openings<5 and page in (select jsonb_array_elements_text(${JSON.stringify(limitedModels)}::text::jsonb)) as masked
         from selected
       ), visible as (
         select day::text,page,device,event,target,count::text as total from classified where not masked

@@ -37,7 +37,7 @@ export async function storeContent(rows:ContentEvent[]){
     await tx`delete from apogee_content_daily where day < (now() at time zone 'America/Sao_Paulo')::date-89`;
     await tx`insert into apogee_content_daily(day,page,item,event,target,device,count)
       select (now() at time zone 'America/Sao_Paulo')::date,page,item,event,target,device,1
-      from jsonb_to_recordset(${JSON.stringify(batch)}::jsonb) as e(page text,item text,event text,target text,device text)
+      from jsonb_to_recordset(${JSON.stringify(batch)}::text::jsonb) as e(page text,item text,event text,target text,device text)
       order by event,target on conflict (page,item,day,device,event,target)
       do update set count=apogee_content_daily.count+1`;
     return true;

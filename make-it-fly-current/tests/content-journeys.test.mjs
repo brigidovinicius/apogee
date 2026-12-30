@@ -79,7 +79,11 @@ test("isolated PostgreSQL checks inventory, publication lifecycle, totals, small
   activate(t);
   const db=new PGlite();
   t.after(()=>db.close());
-  const query=client=>async(strings,...args)=>(await client.query(strings.map((s,i)=>i?"$"+i+s:s).join(""),args)).rows;
+  const query=client=>async(strings,...args)=>{
+    // Match postgres.js encoding when a placeholder is inferred as JSONB.
+    const params=args.map((arg,i)=>strings[i+1].startsWith("::jsonb") ? JSON.stringify(arg) : arg);
+    return (await client.query(strings.map((s,i)=>i?"$"+i+s:s).join(""),params)).rows;
+  };
   const sql=query(db);
   sql.begin=fn=>db.transaction(tx=>fn(query(tx)));
   const data={getSql:()=>sql};
@@ -96,7 +100,7 @@ test("isolated PostgreSQL checks inventory, publication lifecycle, totals, small
   await db.exec(`create table blog_post(id int primary key,slug text unique,title text,status text,seo_noindex boolean default false,
     published_at timestamptz default now(),scheduled_at timestamptz);`);
   await sql`insert into blog_post(id,slug,title,status) select i,slug,'Post '||i,'published'
-    from jsonb_array_elements_text(${JSON.stringify(slugs)}::jsonb) with ordinality as s(slug,i)`;
+    from jsonb_array_elements_text(${JSON.stringify(slugs)}::text::jsonb) with ordinality as s(slug,i)`;
   await db.exec(readFileSync(new URL("../sql/behavior-content.sql",import.meta.url),"utf8"));
   const empty=await report({});
   assert.equal(empty.state,"ready");

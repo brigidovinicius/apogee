@@ -31,9 +31,10 @@ export async function storePilot(counts: (PilotEvent & { count: number })[]) {
   await getSql().begin(async tx => {
     await tx`set local statement_timeout = '3s'`;
     await tx`delete from apogee_behavior_pilot_daily where day < (now() at time zone 'America/Sao_Paulo')::date - 89`;
+    // Bind the serialized batch as text so postgres.js does not encode the JSON a second time.
     await tx`insert into apogee_behavior_pilot_daily(day,page,event,target,device,count)
       select (now() at time zone 'America/Sao_Paulo')::date, page,event,target,device,count
-      from jsonb_to_recordset(${JSON.stringify(counts)}::jsonb)
+      from jsonb_to_recordset(${JSON.stringify(counts)}::text::jsonb)
         as item(page text,event text,target text,device text,count bigint)
       order by page,event,target,device
       on conflict (day,page,event,target,device) do update

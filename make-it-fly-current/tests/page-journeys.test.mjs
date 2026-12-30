@@ -129,7 +129,9 @@ test("PostgreSQL, reporting, prior windows, protected slices, independent source
   const query=client=>async(strings,...args)=>{
     const source=strings.map((s,i)=>i?"$"+i+s:s).join("");
     if(source.includes("workshop_voucher_assignment"))operationReads++;
-    return (await client.query(source,args)).rows;
+    // postgres.js serializes parameters described as JSONB, including strings already encoded as JSON.
+    const params=args.map((arg,i)=>strings[i+1].startsWith("::jsonb") ? JSON.stringify(arg) : arg);
+    return (await client.query(source,params)).rows;
   };
   const sql=query(db);
   sql.begin=fn=>db.transaction(tx=>fn(query(tx)));
