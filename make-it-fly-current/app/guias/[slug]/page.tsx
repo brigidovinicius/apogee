@@ -59,7 +59,7 @@ export default async function GuidePage({params}: Props) {
   const guide = findGuide((await params).slug);
   return <div className={styles.page} data-ap-layout="article">
     <SiteHeader current="blog" />
-    <main className={styles.articleMain} id="experiencia" tabIndex={-1}>
+    <main data-journey-page="P016" className={styles.articleMain} id="experiencia" tabIndex={-1}>
       <nav className={styles.breadcrumb} aria-label="Localização"><Link href="/blog">Blog</Link> / Guias práticos</nav>
       <header className={styles.articleHeader}><h1>{guide.title}</h1><p className={styles.articleLead}>{guide.description}</p></header>
       <article className={styles.articleBody}>

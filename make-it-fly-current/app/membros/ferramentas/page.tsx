@@ -61,13 +61,13 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
   const sectionPath = repositories ? toolboxPath : skills ? skillsPath : appsPath;
   const filtered = Boolean(query || mode || (selected && !skills));
 
-  return <MemberWorkspace member={member} current="ferramentas"><div data-ap-toolbox="" className={`${memberStyles.container} ${styles.catalogue}`}>
+  return <MemberWorkspace member={member} current="ferramentas"><div data-ap-toolbox="" data-pilot-signal={access.allowed ? undefined : "locked"} className={`${memberStyles.container} ${styles.catalogue}`}>
     <ResourceHeader area="ferramentas" />
     {!access.allowed ? <LockedMemberArea kind="ferramentas" next={toolboxReturnPath(selected, section)} /> : <>
       <nav className={navigation.tabs} aria-label="Seções da Caixa de ferramentas">
-        <Link href={toolboxPath} aria-current={repositories ? "page" : undefined}>Superpoderes para sua IA</Link>
-        <Link href={skillsPath} aria-current={skills ? "page" : undefined}>Skills</Link>
-        <Link href={appsPath} aria-current={!skills && !repositories ? "page" : undefined}>Aplicativos</Link>
+        <Link data-pilot-tab="github" href={toolboxPath} aria-current={repositories ? "page" : undefined}>Superpoderes para sua IA</Link>
+        <Link data-pilot-tab="skills" href={skillsPath} aria-current={skills ? "page" : undefined}>Skills</Link>
+        <Link data-pilot-tab="apps" href={appsPath} aria-current={!skills && !repositories ? "page" : undefined}>Aplicativos</Link>
       </nav>
       {repositories && <section className={styles.repositoryHero} aria-labelledby="repository-intro">
         <h2 id="repository-intro">O que você quer fazer com IA?</h2>
@@ -96,7 +96,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
             </a>)}
           </nav>
         </details>}
-        <div className={styles.groups}>{visibleGroups.map(({ category: c, items }, index) => {
+        <div data-pilot-signal="results" data-tool-list={repositories ? "github" : skills ? "skills" : "apps"} className={styles.groups}>{visibleGroups.map(({ category: c, items }, index) => {
           const showcase = repositories && c.slug === dataCategory && !filtered;
           return <details key={c.slug + ":" + filtered} open={filtered || index === 0 || matches.length <= 24}
             className={styles.group}>
@@ -155,7 +155,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
           </details>;
         })}</div>
         {!repositories && <p className={styles.footer}>Os links abrem em uma nova aba. Planos e créditos seguem as condições de cada fornecedor.</p>}
-      </> : <section className={styles.empty}>
+      </> : <section data-pilot-signal="empty" className={styles.empty}>
         <h2 data-ap-heading="">{filtered ? "Nenhum resultado para esses filtros" : repositories ? "Projetos em preparação" : skills ? "Skills em preparação" : "Aplicativos em preparação"}</h2>
         {filtered && <p>Tente outro termo ou escolha outra tarefa.</p>}
         <Link data-ap-button="secondary" href={filtered ? sectionPath : skills || repositories ? appsPath : "/membros"}>{filtered ? actionLabels.clearFilters : skills || repositories ? "Explorar aplicativos" : "Voltar para a comunidade"}</Link>

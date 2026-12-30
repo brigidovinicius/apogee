@@ -44,7 +44,7 @@ export default async function PreviewPage({ params, searchParams }: Props) {
 
   return <div className={styles.page}>
     <SiteHeader current="opportunities" adaptive tone="light" memberHref={`/membros/entrar?next=${encodeURIComponent(detailPath)}`} />
-    <main id="experiencia" className={styles.main} tabIndex={-1}>
+    <main data-journey-page="P020" id="experiencia" className={styles.main} tabIndex={-1}>
       <div className={`${styles.hero} ${styles.previewHero}`}>
         <a data-ap-button="secondary" href={radarCatalogueReturnPath("/oportunidades", filters)}>← Voltar ao Radar</a>
         <h1>{displayOpportunityTitle(item.title)}</h1>

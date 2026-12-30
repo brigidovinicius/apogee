@@ -66,9 +66,9 @@ export function CommunitySalesPage({
           <section id="planos" tabIndex={-1} className={`${styles.section} ${styles.plansSection}`} aria-labelledby="plans-title">
             <div className={styles.wrap}>
               <h2 id="plans-title" data-annual-stage="plans_view">Escolha seu <em>acesso</em></h2>
-              {checkoutStatus === "limited" && <p role="alert" className={styles.note}>Aguarde alguns minutos antes de tentar abrir o checkout novamente.</p>}
-              {checkoutStatus === "unavailable" && <p role="alert" className={styles.note}>O checkout não pôde ser aberto agora. Tente novamente em instantes.</p>}
-              {checkoutStatus === "cancelled" && <p role="status" className={styles.note}>Você saiu do checkout. Pode retomar a assinatura quando quiser.</p>}
+              {checkoutStatus === "limited" && <p data-pilot-signal="failed" role="alert" className={styles.note}>Aguarde alguns minutos antes de tentar abrir o checkout novamente.</p>}
+              {checkoutStatus === "unavailable" && <p data-pilot-signal="failed" role="alert" className={styles.note}>O checkout não pôde ser aberto agora. Tente novamente em instantes.</p>}
+              {checkoutStatus === "cancelled" && <p data-pilot-signal="cancelled" role="status" className={styles.note}>Você saiu do checkout. Pode retomar a assinatura quando quiser.</p>}
               <CommunityPlans verifyHref={verifyHref} preview={preview} signedIn={signedIn} subscribed={subscribed} next={next} resources={resources} />
             </div>
           </section>

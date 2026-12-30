@@ -192,10 +192,14 @@ export async function testJourney({ browser, sql, site, secret, token, output, r
     }
   }
   await go("/admin/comportamento");
-  const panel=page.locator("#acoes");
-  await panel.getByText("Criar conta · ver planos",{exact:true}).waitFor();
-  await panel.locator("select[name=dias]").selectOption("7");
-  await panel.getByRole("button",{name:"Ver resultados"}).press("Enter");
+  const panel=page.locator("#leituras");
+  const filters=page.locator("#acoes");
+  await filters.locator("select[name=pagina]").selectOption("home");
+  await filters.getByRole("button",{name:"Ver resultados"}).click();
+  await page.waitForURL(/pagina=home/);
+  await panel.getByText("Comparar planos",{exact:true}).waitFor();
+  await filters.locator("select[name=dias]").selectOption("7");
+  await filters.getByRole("button",{name:"Ver resultados"}).press("Enter");
   await page.waitForURL(/dias=7/);
   assert.match(await panel.innerText(), /518 leituras em foco/);
   await panel.locator("h2").evaluate(el=>el.textContent="Simulação · Onde a leitura termina");

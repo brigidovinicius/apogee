@@ -32,7 +32,7 @@ test("Grok Bot counts stay separate by device, section, event and period", () =>
 });
 test("Grok panel uses page-level clicks for the headline, and no fabricated rates", () => {
   const { GrokInsights } = load("components/admin/grok-insights.tsx");
-  const render = records => renderToStaticMarkup(createElement(GrokInsights, { periods: buildGrokReport(today,records) }));
+  const render = records => renderToStaticMarkup(createElement(GrokInsights, { data: buildGrokReport(today,records)[30].all }));
   assert.match(render([]),/Ainda não há visualizações/);
   const html = render([row(today,10,{page:"grok_offer"}), ...["buy_header","buy_hero","buy_any"].map(target =>
     row(today,1,{page:"grok_offer",event:"grok_click",target}))]);
@@ -133,7 +133,7 @@ test("DAL authorizes first and fetches only existing aggregate columns in one sn
     assert.equal(authorized, true); calls++;
     const query = strings.join("?");
     assert.match(query, /America\/Sao_Paulo/);
-    assert.match(query, /between reference.today - 29 and reference.today/);
+    assert.match(query, /between reference.today - 89 and reference.today/);
     assert.doesNotMatch(query, /select\s+\*|\buser\b|\bsession\b|\bemail\b|join/i);
     return [{ today, first_day: "2026-10-01", records: [row(today, 4)] }];
   };

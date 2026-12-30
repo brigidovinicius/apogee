@@ -4,6 +4,15 @@ export const BEHAVIOR_CHOICE_KEY = "apogee:behavior-choice:v1";
 export const BEHAVIOR_CHOICE_EVENT = "apogee:behavior-choice";
 let choice: "allow" | "deny" | null = null;
 let enabled = false;
+let authPilot = false;
+type AuthScreen = "P036" | "P043";
+let activeForm: {page: AuthScreen; device: BehaviorEvent["device"]; allowed: () => boolean} | undefined;
+export function setMeasuredForm(scope?: typeof activeForm) { activeForm = scope; }
+export function authMeasurement(page: AuthScreen) {
+  if (!behaviorAllowed()) return;
+  if (!authPilot) return page === "P036" ? behaviorDevice() : undefined;
+  if (activeForm?.page === page && activeForm.allowed()) return "v2-" + activeForm.device;
+}
 let queue: BehaviorEvent[] = [];
 let timer: number | undefined;
 export function browserRefusesBehavior() {
@@ -17,7 +26,9 @@ export function readBehaviorChoice() {
   } catch { /* Choice remains in memory when storage is unavailable. */ }
   return choice;
 }
-export function configureBehavior(value: boolean) {
+export function configureBehavior(value: boolean, pilotEnabled = false) {
+  authPilot = value && pilotEnabled;
+  if (!authPilot) setMeasuredForm();
   const changed = enabled !== value;
   enabled = value;
   if (!value) clearBehaviorQueue();
@@ -36,7 +47,7 @@ export function subscribeBehavior(listener: () => void) {
   return () => { window.removeEventListener(BEHAVIOR_CHOICE_EVENT, notify); window.removeEventListener("storage", storage); };
 }
 export function behaviorAllowed() { return enabled && !browserRefusesBehavior() && readBehaviorChoice() === "allow"; }
-export function behaviorDevice() { return window.matchMedia("(max-width: 800px)").matches ? "mobile" : "desktop"; }
+export function behaviorDevice(): BehaviorEvent["device"] { return window.matchMedia("(max-width: 800px)").matches ? "mobile" : "desktop"; }
 export function clearBehaviorQueue() {
   queue = [];
   if (timer !== undefined && typeof window !== "undefined") window.clearTimeout(timer);
@@ -49,7 +60,7 @@ export function setBehaviorChoice(value: "allow" | "deny") {
   window.dispatchEvent(new Event(BEHAVIOR_CHOICE_EVENT));
 }
 export function trackBehavior(event: BehaviorEventName, target: string, page = typeof window === "undefined" ? null : behaviorPage(window.location.pathname), device?: BehaviorEvent["device"]) {
-  if (!behaviorAllowed() || !page) return;
+  if (!behaviorAllowed() || !page || (authPilot && page === "signup")) return;
   const item = { page, event, target, device: device ?? behaviorDevice() };
   if (!validBehaviorEvent(item) || queue.length >= 40) return;
   queue.push(item);

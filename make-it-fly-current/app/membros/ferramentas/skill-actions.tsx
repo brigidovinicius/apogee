@@ -28,8 +28,10 @@ function CopyText({ text, label, name }: { text: string; label: string; name: st
     setCopying(true);
     try {
       await navigator.clipboard.writeText(text);
+      window.dispatchEvent(new Event("apogee:copied"));
       setStatus("copied");
     } catch {
+      window.dispatchEvent(new Event("apogee:manual"));
       setStatus("manual");
       field.current?.select();
     } finally {
@@ -38,7 +40,7 @@ function CopyText({ text, label, name }: { text: string; label: string; name: st
   }
 
   return <div className={styles.copyText}>
-    <ActionButton variant="primary" busy={copying} pendingLabel="Copiando…" onClick={copy}>
+    <ActionButton data-pilot-copy="skills" variant="primary" busy={copying} pendingLabel="Copiando…" onClick={copy}>
       {status === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
       {status === "copied" ? "Copiado" : label}<span className="sr-only"> · {name}</span>
     </ActionButton>
@@ -69,7 +71,7 @@ function Guide({ skill, prompt, agent }: { skill: ReviewedSkill; prompt: string;
       <CopyText text={install} label="Copiar pedido de instalação" name={skill.slug} />
       <p>Confira se o arquivo principal ficou em <code>{folder}SKILL.md</code>.</p>
       <details>
-        <summary data-ap-button="secondary">Como instalar manualmente</summary>
+        <summary data-ap-button="secondary" data-pilot-manual="">Como instalar manualmente</summary>
         <p>Abra a versão do GitHub do passo 1. Baixe os arquivos da pasta <code>{skill.slug}</code>,
           inclusive os das subpastas. Na raiz do projeto, crie <code>{folder}</code> e coloque o conteúdo ali,
           mantendo a estrutura original. Se a pasta já existir, confira os arquivos antes de substituir qualquer um.</p>

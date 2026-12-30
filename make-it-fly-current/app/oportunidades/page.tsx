@@ -60,7 +60,7 @@ export default async function OpportunitiesPage({ searchParams }: {
         memberHref={memberRadarLoginHref(params)}
       />
 
-      <main id="experiencia" className={styles.main} tabIndex={-1}>
+      <main data-journey-page="P019" id="experiencia" className={styles.main} tabIndex={-1}>
         <section data-ap-radar-hero="" data-ap-art="radar" className={`${styles.hero} ${styles.catalogueHero}`} aria-labelledby="opportunities-title">
           <h1 id="opportunities-title">Radar de oportunidades</h1>
           <p className={styles.lead}>

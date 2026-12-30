@@ -39,7 +39,7 @@ export default async function CalendarPage({params,searchParams}:Props) {
     i.opportunityStatus === "open" && i.deadline === "2027-01-18" && i.deadlineAt && Date.parse(i.deadlineAt) === Date.parse("2027-01-18T19:00:00-03:00"));
   const returnTo=calendarReturnPath('/calendarios/'+slug+'?'+paramsQuery);
   const saveState=await calendarSaveState(visible?.map(item=>item.id)??[],returnTo);
-  return <div className={styles.page}><SiteHeader current="opportunities"/><main id="experiencia" tabIndex={-1} className={styles.main}>
+  return <div className={styles.page}><SiteHeader current="opportunities"/><main data-journey-page="P006" id="experiencia" tabIndex={-1} className={styles.main}>
     <div className={styles.hero}><Link data-ap-button="secondary" href="/calendarios">← Todos os calendários</Link><h1>{calendar.name}</h1><p>{calendarIntro(slug, items)?.description ?? calendar.description}</p>
       {slug === "hackathons" && <>
         {cosmo && <p><strong>Cosmo Hacks 2026.</strong> Estudantes a partir de 13 anos podem participar online, individualmente ou em equipes de até quatro pessoas. A construção começa em 19/12/2026. Inscrição e entrega terminam em 18/01/2027 às 19h de Brasília. Prepare um repositório público e um vídeo de dois a três minutos.</p>}

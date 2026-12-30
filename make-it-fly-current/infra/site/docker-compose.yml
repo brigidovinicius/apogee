@@ -17,6 +17,8 @@ services:
         required: false
       - path: ${APOGEE_TRILHA_ENV_FILE:-/opt/apogee-site/secrets/trilha-spacesheep.env}
         required: false
+      - path: ${APOGEE_MEASUREMENT_ENV_FILE:-/opt/apogee-site/secrets/jornadas-agregadas.env}
+        required: false
     environment:
       NODE_ENV: production
       PORT: 3000

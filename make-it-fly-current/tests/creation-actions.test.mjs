@@ -47,5 +47,5 @@ test("public and private actions share size, shape and wrapping, including both 
   assert.equal(read("components/community/community-plans.tsx").match(/data-ap-size="large"/g)?.length, 2);
   assert.doesNotMatch(read("app/membros/trilha/implementacao/team.module.css"), /--ap-secondary-fill:\s*transparent/);
   assert.match(read("components/site/share-button.tsx"), /data-ap-button="secondary"/);
-  assert.match(read("components/admin/cta-report.tsx"), /data-ap-button="primary"/);
+  assert.match(read("components/admin/behavior-filters.tsx"), /data-ap-button="primary"/);
 });

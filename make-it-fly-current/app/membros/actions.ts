@@ -1,7 +1,7 @@
 "use server";
 
 import { isOfficeAlbum } from "@/lib/eventos/catalogo";
-import { recordEmailSignup } from "@/lib/behavior";
+import { recordEmailSignup, recordFormCompletion } from "@/lib/behavior";
 
 import { headers } from "next/headers";
 import { redirect, RedirectType } from "next/navigation";
@@ -139,7 +139,11 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   if (!allowed) return { message: TOO_MANY, values };
 
   try {
-    await getAuth().api.signInEmail({ body: parsed.data, headers: await headers() });
+    const requestHeaders = await headers();
+    const result = await getAuth().api.signInEmail({ body: parsed.data, headers: requestHeaders });
+    if (result?.token && result.user?.role === "member") {
+      await recordFormCompletion("P043", requestHeaders, form.get("measurementDevice"));
+    }
   } catch (error) {
     return { message: authErrorMessage(error, "Não foi possível entrar agora."), values };
   }
