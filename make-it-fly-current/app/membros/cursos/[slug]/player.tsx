@@ -11,7 +11,7 @@ export function CoursePlayer({ lessons, base, admin, track = false }: { lessons:
     <div className={styles.lesson}>
       <p className={styles.details}>Módulo {lesson.module} · Aula {lesson.position}</p>
       <h3>{lesson.title}</h3>
-      <video key={lesson.video.id} controls playsInline preload="metadata" aria-label={lesson.title}
+      <video data-pilot-lesson={lesson === lessons[0] ? "first" : "other"} key={lesson.video.id} controls playsInline preload="metadata" aria-label={lesson.title}
         src={asset(lesson.video.id)}>
         {lesson.captions && <track kind="captions" label="Português" srcLang="pt-BR" src={asset(lesson.captions.id)} />}
       </video>
@@ -24,7 +24,7 @@ export function CoursePlayer({ lessons, base, admin, track = false }: { lessons:
     <nav className={styles.program} aria-label="Programa do curso">
       {lessons.map((item,i) => <div key={item.id}>
         {lessons[i-1]?.module !== item.module && <h3>Módulo {item.module}</h3>}
-        <button data-ap-button="secondary" type="button" aria-current={lesson.id === item.id ? "step" : undefined} onClick={() => select(item.id)}>
+        <button data-pilot-select={i === 0 ? "first" : "other"} data-ap-button="secondary" type="button" aria-current={lesson.id === item.id ? "step" : undefined} onClick={() => select(item.id)}>
           {item.position}. {item.title}{admin && !item.ready && " · Rascunho"}
         </button>
       </div>)}

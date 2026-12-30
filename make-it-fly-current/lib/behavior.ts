@@ -1,4 +1,5 @@
 import "server-only";
+import { pilotAccepts, pilotActive, pilotBatch, replacedLegacyPage, storePilot } from "./pilot-store";
 import { ctaEvents, extraPages } from "./cta-contract";
 import { createHmac, randomBytes } from "node:crypto";
 import { validBehaviorEvent, type BehaviorEvent } from "./behavior-contract";
@@ -44,11 +45,22 @@ export async function storeBehavior(counts: BehaviorCount[]) {
       on conflict (day, page, event, target, device) do update set count = apogee_behavior_daily.count + excluded.count`;
   });
 }
-// Server-only completion. A public event batch cannot claim an account was created.
-export async function recordEmailSignup(requestHeaders: Headers, device: FormDataEntryValue | null) {
-  if (process.env.APOGEE_BEHAVIOR_ENABLED !== "true" || (device !== "mobile" && device !== "desktop")) return;
+// Only invoked after server-side authentication. Never send an address, user or session ID.
+export async function recordFormCompletion(page: "P036" | "P043", requestHeaders: Headers, device: FormDataEntryValue | null) {
+  if (!pilotAccepts(page) || (device !== "v2-mobile" && device !== "v2-desktop")) return;
   if (requestHeaders.get("dnt") === "1" || requestHeaders.get("sec-gpc") === "1") return;
   try {
+    await storePilot([{page, event:"signal", target:"confirmed",
+      device:device === "v2-mobile" ? "mobile" : "desktop", count:1}]);
+  } catch { /* A metric failure must not change the authentication result. */ }
+}
+
+export async function recordEmailSignup(requestHeaders: Headers, device: FormDataEntryValue | null) {
+  if (process.env.APOGEE_BEHAVIOR_ENABLED !== "true") return;
+  if (requestHeaders.get("dnt") === "1" || requestHeaders.get("sec-gpc") === "1") return;
+  try {
+    if (replacedLegacyPage("signup")) return recordFormCompletion("P036", requestHeaders, device);
+    if (device !== "mobile" && device !== "desktop") return;
     await storeBehavior([{page: "signup", event: "action", target: "signup_confirmed", device, count: 1}]);
   } catch { /* Measurement must never block account creation or redirect. */ }
 }
@@ -63,21 +75,31 @@ export async function recordDropSignupBehavior(requestHeaders: Headers) {
     // The registration is already saved. An unavailable metric must not turn it into a failed signup.
   }
 }
-type Options = { enabled?: boolean; origin?: string; rateLimit?: (request: Request) => boolean; store?: typeof storeBehavior };
+type Options = { enabled?: boolean; origin?: string; rateLimit?: (request: Request) => boolean; store?: typeof storeBehavior; storePilot?: typeof storePilot };
 export async function handleBehaviorPost(request: Request, options: Options = {}) {
   try {
     if (!(options.enabled ?? process.env.APOGEE_BEHAVIOR_ENABLED === "true")) return new Response(null, { status: 204, headers });
     if (request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1") return new Response(null, { status: 204, headers });
     if (request.headers.get("origin") !== (options.origin ?? applicationOrigin()) || request.headers.get("sec-fetch-site") === "cross-site") return Response.json({ error: "Origem inválida." }, { status: 403, headers });
-    if (request.headers.get("x-apogee-measurement") !== "allow-v1") return Response.json({ error: "Escolha de medição ausente." }, { status: 400, headers });
+    const pilot = request.headers.get("x-apogee-measurement") === "allow-v2";
+    if (pilot && !pilotActive()) return new Response(null, { status: 204, headers });
+    if (!pilot && request.headers.get("x-apogee-measurement") !== "allow-v1") return Response.json({ error: "Escolha de medição ausente." }, { status: 400, headers });
     if (!(options.rateLimit ?? consumeMeasurement)(request)) return Response.json({ error: "Limite de medição atingido." }, { status: 429, headers });
     if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return Response.json({ error: "Formato inválido." }, { status: 415, headers });
     const parsed: unknown = JSON.parse((await readRequestBody(request, 8192)).toString("utf8"));
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || Object.keys(parsed).length !== 1 || !("events" in parsed) || !Array.isArray(parsed.events) || parsed.events.length < 1 || parsed.events.length > 20 || !parsed.events.every(validBehaviorEvent)) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || Object.keys(parsed).length !== 1 || !("events" in parsed) || !Array.isArray(parsed.events) || parsed.events.length < 1 || parsed.events.length > 20) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });
+    if (pilot) {
+      const counts = pilotBatch(parsed.events);
+      if (!counts) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });
+      if (!pilotAccepts(counts[0].page)) return new Response(null, { status: 204, headers });
+      await (options.storePilot ?? storePilot)(counts);
+      return Response.json({ received: true }, { status: 202, headers });
+    }
+    if (!parsed.events.every(validBehaviorEvent)) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });
     // A delayed batch from an older tab must respect a runtime shutdown.
     const ctaEnabled = process.env.APOGEE_CTA_ENABLED === "true";
     const events = parsed.events.filter((event: BehaviorEvent) =>
-      (event.page !== "grok_offer" || process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true") &&
+      !replacedLegacyPage(event.page) && (event.page !== "grok_offer" || process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true") &&
       (ctaEnabled || (!Object.hasOwn(ctaEvents, event.event) && !Object.values(extraPages).includes(event.page))));
     if (!events.length) return new Response(null, { status: 204, headers });
     await (options.store ?? storeBehavior)(aggregateBehavior(events));

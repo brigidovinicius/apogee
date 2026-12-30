@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { AdminPageHeader, MetricCard, adminStyles as styles } from "@/components/admin/admin-ui";
+import { PilotPanel } from "@/components/admin/pilot-panel";
+import { getPilotOverview } from "@/lib/admin/pilot";
+import { pilotIds, pilotPages } from "@/lib/pilot-contract";
+import { pilotQuery } from "@/lib/admin/pilot-report";
 import { BehaviorCoverage } from "@/components/admin/behavior-coverage";
 import { BehaviorFilters } from "@/components/admin/behavior-filters";
 import { BehaviorEvents, EventRows } from "@/components/admin/behavior-events";
@@ -107,7 +111,9 @@ function SpecialReports({ report }: { report: BehaviorReport }) {
 }
 
 export default async function BehaviorPage({ searchParams }: { searchParams: Promise<BehaviorParams> }) {
-  const report = await getBehaviorOverview(await searchParams);
+  const params = await searchParams;
+  if (params.versao === "2") return <PilotPanel result={await getPilotOverview(params)} />;
+  const report = await getBehaviorOverview(params);
   const header = <AdminPageHeader title="Comportamento" description="Contagens agregadas após permissão, no horário de Brasília. Cada pessoa pode gerar várias ocorrências." />;
   if (report.state !== "ready") return <div className={styles.content + " " + ui.layout}>
     {header}<section className={box}>
@@ -126,8 +132,11 @@ export default async function BehaviorPage({ searchParams }: { searchParams: Pro
     <section id="acoes" className={box} aria-labelledby="scope-heading">
       <h2 id="scope-heading">Seleção do painel</h2>
       <BehaviorFilters key={scopeKey} selection={filter} today={insights.today} />
+      {report.pilot && <p role="status">A coleta das páginas do piloto passou para a versão 2. Consulte Jornadas por página para ver os novos registros. O total desta versão tem cobertura parcial.</p>}
       <p className={ui.scope} role="status">{pages[filter.pagina] ?? "Todas as páginas"} · {devices[filter.dispositivo]} · {date(range.start)} a {date(range.end)}{range.partial ? " · Hoje é parcial" : " · Dias completos"}</p>
       <div className={ui.line}>
+        <Link prefetch={false} data-ap-button="secondary" href={"/admin/comportamento?" + pilotQuery(filter,
+          pilotIds.find(id => pilotPages[id].legacy === filter.pagina) ?? "all") + "#acoes"}>Jornadas por página</Link>
         <a href="#eventos" data-ap-button="secondary">Buscar e exportar eventos</a>
         {cta && <a href="#leituras" data-ap-button="secondary">Ver seções e botões</a>}
       </div>

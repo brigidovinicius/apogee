@@ -1,0 +1,155 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {opportunityLoader} from "./helpers/load-opportunity-module.mjs";
+
+function browser(t) {
+  const load = opportunityLoader();
+  const {pilotPages} = load("lib/pilot-contract.ts");
+  const handlers = new Map(), values = new Map(), sent = [], timers = new Map();
+  const location = new URL("https://example.test/comunidade");
+  let tick, now = 0, width = 800, trustedFocus = true, invalid = false, control;
+  class Element {
+    isConnected = true;
+    closest(selector) { return selector.startsWith("a") && this instanceof Anchor ? this : null; }
+    getBoundingClientRect() {return {top:10,left:10,width:120,height:40,right:130,bottom:50};}
+    contains(node) { return node === this; }
+    matches(selector) {return selector === "form[data-pilot-auth]" && this instanceof Form;}
+  }
+  class Form extends Element {
+    querySelector(selector) {
+      if (selector === ":invalid") return invalid;
+      return selector.startsWith("button") ? control : null;
+    }
+  }
+  class Anchor extends Element {}
+  class Mouse { isTrusted=true; type="click"; button=0; }
+  const form = new Form();
+  control = new Element();
+  const document = {
+    documentElement:{scrollHeight:1600},body:{},visibilityState:"visible",hidden:false,
+    addEventListener(name,handler){handlers.set(name,handler);},
+    removeEventListener(name){handlers.delete(name);},
+    hasFocus:()=>trustedFocus,
+    querySelector:selector=>selector==="form[data-pilot-auth]"?form:null,
+    querySelectorAll:selector=>["P010","P027"].some(id=>selector===pilotPages[id].actions["annual.pay"][1])?[control]:[],
+    elementFromPoint:()=>control,
+  };
+  const window = Object.assign(new EventTarget(),{
+    location,clearInterval(){tick=null;},setInterval(fn){tick=fn;return 1;},
+    setTimeout(fn){timers.set(fn,fn);return fn;},clearTimeout(fn){timers.delete(fn);},
+    matchMedia:q=>({matches:q==="(max-width: 800px)" && width<=800}),
+  });
+  const navigator = {};
+  const env={window,document,location,navigator,Element,HTMLAnchorElement:Anchor,HTMLFormElement:Form,
+    MouseEvent:Mouse,MutationObserver:class { observe(){} disconnect(){} },performance:{now:()=>now},
+    scrollY:0,innerWidth:800,innerHeight:800,getComputedStyle:()=>({visibility:"visible",opacity:"1"}),
+    localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},
+    fetch:async (url,options)=>{sent.push({url,...options});}};
+  for(const [key,value] of Object.entries(env)){
+    const prior=Object.getOwnPropertyDescriptor(globalThis,key);
+    Object.defineProperty(globalThis,key,{configurable:true,value});
+    t.after(()=>{if(prior)Object.defineProperty(globalThis,key,prior);else delete globalThis[key];});
+  }
+  const client=load("components/analytics/behavior-client.ts");
+  const {observePilot}=load("components/analytics/pilot-observer.ts");
+  client.configureBehavior(true,true);
+  return {client,observePilot,handlers,location,navigator,window,sent,
+    focus:v=>{trustedFocus=v;},width:v=>{width=v;},invalid:v=>{invalid=v;},
+    next:()=>{now+=250;tick?.();},flush:()=>{for(const fn of [...timers.values()])fn();},
+    rows:()=>sent.flatMap(r=>JSON.parse(r.body).events),
+    click:()=>handlers.get("click")(Object.assign(new Mouse(),{target:control})),
+    submit:(extra={})=>handlers.get("submit")({type:"submit",target:form,isTrusted:true,...extra}),
+    link:(path,extra={})=>{
+      control=Object.assign(new Anchor(),{origin:location.origin,pathname:path,protocol:"https:"});
+      handlers.get("click")(Object.assign(new Mouse(),{target:control,...extra}));
+    },
+  };
+}
+
+test("no telemetry before permission, on refusal, sensitive query, DNT, GPC, or withdrawal with a pending batch",t=>{
+  const b=browser(t);
+  assert.equal(b.observePilot("P010"),undefined);
+  b.client.setBehaviorChoice("deny");
+  assert.equal(b.observePilot("P010"),undefined);
+  b.client.setBehaviorChoice("allow");
+  b.navigator.doNotTrack="1";assert.equal(b.observePilot("P010"),undefined);
+  b.navigator.doNotTrack="0";b.navigator.globalPrivacyControl=true;assert.equal(b.observePilot("P010"),undefined);
+  b.navigator.globalPrivacyControl=false;
+  b.location.search="?token=private";assert.equal(b.observePilot("P010"),undefined);
+  b.location.search="";
+  const stop=b.observePilot("P010");
+  b.next(); b.client.setBehaviorChoice("deny"); b.flush(); b.submit(); stop();
+  assert.equal(b.sent.length,0);
+  assert.equal(b.handlers.size,0);
+});
+
+test("both annual forms count one trusted valid submit, pin the device, and start a new reading on restoration",t=>{
+  const b=browser(t);
+  b.client.setBehaviorChoice("allow");
+  b.focus(false);
+  const stop=b.observePilot("P010");
+  b.width(801); b.next(); b.flush();
+  assert.equal(b.rows().some(r=>r.event==="reading"),false);
+  b.focus(true); b.click(); b.submit({isTrusted:false}); b.submit({defaultPrevented:true});
+  b.invalid(true); b.submit(); b.invalid(false); b.flush();
+  assert.equal(b.rows().some(r=>r.event==="attempt"),false);
+  b.submit();
+  assert.equal(b.rows().filter(r=>r.event==="attempt").length,1);
+  assert.ok(b.rows().every(r=>r.device==="mobile"));
+  b.window.dispatchEvent(new Event("pagehide"));
+  b.window.dispatchEvent(Object.assign(new Event("pageshow"),{persisted:true}));
+  b.next(); stop();
+  assert.equal(b.rows().filter(r=>r.event==="reading").length,2);
+  assert.equal(b.rows().filter(r=>r.event==="exposure").length,2);
+  b.location.pathname="/membros/assinatura";
+  const close=b.observePilot("P027");
+  b.click(); b.submit(); close();
+  assert.deepEqual(b.rows().filter(r=>r.event==="attempt").map(r=>[r.page,r.device]),[["P010","mobile"],["P027","desktop"]]);
+  for(const req of b.sent){
+    assert.equal(req.url,"/api/behavior");
+    assert.equal(req.credentials,"omit");assert.equal(req.referrerPolicy,"no-referrer");
+    assert.equal(req.headers["X-Apogee-Measurement"],"allow-v2");
+    assert.doesNotMatch(req.body,/example|private|password|email/i);
+  }
+});
+
+test("an internal arrival requires a matching change in the current document",t=>{
+  const b=browser(t);
+  b.client.setBehaviorChoice("allow");
+  const end=b.observePilot("P010");
+  b.link("/membros"); b.location.pathname="/membros"; end();
+  const stop=b.observePilot("P026");
+  b.link("/membros/ferramentas",{ctrlKey:true}); b.location.pathname="/membros/ferramentas"; stop();
+  b.observePilot("P048")();
+  assert.deepEqual(b.rows().filter(r=>r.event==="arrival").map(r=>r.target),["unknown","P010","unknown"]);
+  assert.deepEqual(b.rows().filter(r=>r.event==="navigation").map(r=>r.target),["P026","P048"]);
+});
+
+test("signup has a submission class only on an eligible, consented screen",t=>{
+  const b=browser(t);
+  b.client.setBehaviorChoice("allow");
+  assert.equal(b.client.authMeasurement("P036"),undefined);
+  b.location.pathname="/membros/cadastro";
+  const stop=b.observePilot("P036");
+  b.width(801); b.submit();
+  assert.equal(b.client.authMeasurement("P036"),"v2-mobile");
+  assert.equal(b.client.authMeasurement("P043"),undefined);
+  b.location.search="?invite=masked";
+  assert.equal(b.client.authMeasurement("P036"),undefined);
+  b.location.search="";
+  b.flush();
+  assert.deepEqual(b.rows().filter(r=>r.event==="signal").map(r=>r.target),["available","start","submit"]);
+  b.client.setBehaviorChoice("deny");
+  assert.equal(b.client.authMeasurement("P036"),undefined);
+  stop();
+  assert.ok(b.rows().every(r=>!["section","reading","navigation","arrival"].includes(r.event)));
+});
+test("recovery has no interaction listeners, even while a form is present",t=>{
+  const b=browser(t);
+  b.client.setBehaviorChoice("allow");
+  b.location.pathname="/membros/esqueci-senha";
+  const stop=b.observePilot("P045");
+  for(const name of ["input","click","submit","playing","auxclick"])assert.equal(b.handlers.has(name),false);
+  b.next();b.flush();stop();
+  assert.deepEqual(b.rows(),[{page:"P045",device:"mobile",event:"view",target:"page"}]);
+});

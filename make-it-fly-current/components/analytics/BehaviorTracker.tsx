@@ -5,20 +5,29 @@ import { behaviorPage, blogRadarArticle } from "@/lib/behavior-contract";
 import { observeCallsToAction } from "./cta-observer";
 import { observeGrokOffer } from "./grok-behavior";
 import { behaviorDevice, configureBehavior, flushBehavior, getBehaviorSnapshot, setBehaviorChoice, subscribeBehavior, trackBehavior } from "./behavior-client";
+import { pilotId } from "@/lib/pilot-contract";
+import { forgetTransition, observePilot } from "./pilot-observer";
 import styles from "./behavior.module.css";
 
-export function BehaviorTracker({ grokEnabled = false, ctaEnabled = false, manage = false, grant = null }: {
-  grokEnabled?: boolean; ctaEnabled?: boolean; manage?: boolean; grant?: string | null;
+export function BehaviorTracker({ pilotEnabled = false, grokEnabled = false, ctaEnabled = false, manage = false, grant = null }: {
+  pilotEnabled?: boolean; grokEnabled?: boolean; ctaEnabled?: boolean; manage?: boolean; grant?: string | null;
 } = {}) {
   const pathname = usePathname();
   const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
   const allowed = snapshot === "allow";
   const ready = snapshot !== "pending";
-  const page = behaviorPage(pathname, grokEnabled, ctaEnabled);
+  const id = pilotEnabled ? pilotId(pathname) : null;
+  const pilot = id === "P024" && !grokEnabled ? null : id;
+  const page = pilot ? null : behaviorPage(pathname, grokEnabled, ctaEnabled);
   useEffect(() => {
-    configureBehavior(true);
+    if (!pilotEnabled) return;
+    if (!pilot || !allowed) { forgetTransition(); return; }
+    return observePilot(pilot);
+  }, [pilotEnabled, pilot, allowed]);
+  useEffect(() => {
+    configureBehavior(true, pilotEnabled);
     return () => configureBehavior(false);
-  }, []);
+  }, [pilotEnabled]);
 
   useEffect(() => {
     if (!page || !ready || !allowed) return;
@@ -113,10 +122,10 @@ export function BehaviorTracker({ grokEnabled = false, ctaEnabled = false, manag
     if (page && allowed && ctaEnabled) return observeCallsToAction(page, behaviorDevice(), grant);
   }, [pathname, page, allowed, ctaEnabled, grant]);
 
-  if (!page) return null;
+  if (!page && !pilot) return null;
   return <>
-    {page !== "grok_offer" && <BehaviorPreferences key={pathname} extended={ctaEnabled}
-      docked={ctaEnabled && (page === "home" || page === "annual_offer")} />}
+    {page !== "grok_offer" && pilot !== "P024" && <BehaviorPreferences key={pathname} extended={ctaEnabled}
+      docked={ctaEnabled && (page === "home" || page === "annual_offer" || pilot === "P001" || pilot === "P010")} />}
     {manage && <a data-ap-button="secondary" data-measurement-choice="" className={styles.settings} href="/membros/notificacoes/preferencias#jornada">
       {grant && allowed ? "Jornada vinculada à conta · Gerenciar" : "Preferências de jornada da conta"}
     </a>}

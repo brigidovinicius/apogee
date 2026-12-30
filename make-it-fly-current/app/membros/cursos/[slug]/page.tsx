@@ -45,7 +45,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
           <p className={lesson.details}>Curso avulso · Grok Bot</p>
           <h1 className={styles.title}>{title}</h1>
         </header>
-        <section className={`${styles.panel} ${styles.authPanel}`}>
+        <section data-pilot-course="" data-pilot-signal={access === "unavailable" ? "unavailable" : undefined} className={`${styles.panel} ${styles.authPanel}`}>
           {access === "granted" ? (
             <>
               <h2 className={styles.panelTitle}>{admin ? "Prévia do administrador" : "Seu acesso está liberado"}</h2>
@@ -54,7 +54,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
                   <p>Capítulo 2 · Instale, configure e teste o Grok Bot. Seu progresso fica salvo na sua conta.</p>
                 </div>
                 <div className={lesson.files}>
-                  <a href={educationTracks.implementacao.href + "?modulo=equipe" + (resume ? "" : "#modulo")} data-ap-button="primary">
+                  <a data-pilot-start={resume ? "resume" : "new"} href={educationTracks.implementacao.href + "?modulo=equipe" + (resume ? "" : "#modulo")} data-ap-button="primary">
                     {resume ? "Continuar no módulo " + resume.module : "Começar curso"}
                   </a>
                   <Link href={implementationChapterHref(2)} prefetch={false} data-ap-button="secondary">Ver os 3 módulos</Link>

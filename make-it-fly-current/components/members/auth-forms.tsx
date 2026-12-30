@@ -1,7 +1,7 @@
 "use client";
 
 import { PasswordInput } from "./password-input";
-import { behaviorAllowed, behaviorDevice, trackBehavior } from "@/components/analytics/behavior-client";
+import { authMeasurement, behaviorAllowed, trackBehavior } from "@/components/analytics/behavior-client";
 import { createAuthClient } from "better-auth/client";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { signIn, signUp, type FormState } from "@/app/membros/actions";
@@ -68,7 +68,7 @@ function GoogleAuth({ next, errorMessage, requestSignUp = false }: GoogleAuthPro
   return (
     <>
       <FormMessage message={message ?? errorMessage} />
-      <button className={styles.googleButton} data-ap-button="secondary" type="button" disabled={pending} aria-busy={pending} onClick={continueWithGoogle}>
+      <button data-pilot-google="" className={styles.googleButton} data-ap-button="secondary" type="button" disabled={pending} aria-busy={pending} onClick={continueWithGoogle}>
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M21.35 12.24c0-.71-.06-1.39-.18-2.04H12v3.86h5.24a4.48 4.48 0 0 1-1.94 2.94v2.5h3.14c1.84-1.7 2.91-4.2 2.91-7.26Z" />
           <path fill="#34A853" d="M12 21.75c2.63 0 4.84-.87 6.46-2.36L15.32 17a5.82 5.82 0 0 1-8.67-3.06H3.4v2.58A9.76 9.76 0 0 0 12 21.75Z" />
@@ -89,7 +89,11 @@ function AuthDivider({ children }: { children: string }) {
 }
 
 export function SignInForm({ next, googleError, survey = false }: { next: string; googleError?: string; survey?: boolean }) {
-  const [state, action, pending] = useActionState(signIn, initial);
+  const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
+    const measurement = authMeasurement("P043");
+    if (measurement) form.set("measurementDevice", measurement);
+    return signIn(previous, form);
+  }, initial);
   const formRef = useFormErrorFocus(state);
   // Native pre-hydration POSTs follow a 303 and keep the login in history.
   // Wait for the client action, which honors RedirectType.replace.
@@ -97,7 +101,7 @@ export function SignInForm({ next, googleError, survey = false }: { next: string
   const google = <GoogleAuth next={next} errorMessage={googleError} />;
   const recovery = <Link data-ap-button={survey ? undefined : "secondary"} href={`/membros/esqueci-senha?next=${encodeURIComponent(next)}`}>Esqueci minha senha</Link>;
   return (
-    <form ref={survey ? formRef : undefined} className={styles.form} action={action} noValidate>
+    <form data-pilot-auth="" ref={survey ? formRef : undefined} className={styles.form} action={action} noValidate>
       {survey && <>{google}<AuthDivider>ou use seu e-mail</AuthDivider></>}
       <FormMessage message={state.message} />
       <input type="hidden" name="next" value={next} />
@@ -129,7 +133,8 @@ export function SignUpForm({ next, googleError, course = false, annual = false, 
   }
   const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
     startSignup();
-    if (behaviorAllowed()) form.set("measurementDevice", behaviorDevice());
+    const measurement = authMeasurement("P036");
+    if (measurement) form.set("measurementDevice", measurement);
     return signUp(previous, form);
   }, initial);
   const formRef = useFormErrorFocus(state);
@@ -140,7 +145,7 @@ export function SignUpForm({ next, googleError, course = false, annual = false, 
         <p className={styles.hint}>Você escolhe seu nome de usuário na próxima etapa.</p>
       </div>
       <AuthDivider>ou use seu e-mail</AuthDivider>
-      <form ref={formRef} onInput={startSignup} className={styles.form} action={action} noValidate>
+      <form data-pilot-auth="" ref={formRef} onInput={startSignup} className={styles.form} action={action} noValidate>
         <input type="hidden" name="next" value={next} />
         <FormMessage message={state.message} />
         <Field name="name" label="Nome" error={state.errors?.name}>

@@ -6,7 +6,7 @@ import { parseBehaviorParams, type BehaviorParams } from "./behavior-scope";
 import { buildBehaviorReport, type BehaviorReport } from "./behavior-report";
 
 export type { BehaviorSummaryRow } from "./behavior-insights";
-type Overview = { state: "disabled" | "unavailable" | "invalid"; rows: [] } | ({ state: "ready" } & BehaviorReport);
+type Overview = { state: "disabled" | "unavailable" | "invalid"; rows: [] } | ({ state: "ready"; pilot: boolean } & BehaviorReport);
 type Snapshot = { today: string; records: BehaviorDailyRow[] };
 
 export async function getBehaviorOverview(params: BehaviorParams = {}): Promise<Overview> {
@@ -31,6 +31,6 @@ export async function getBehaviorOverview(params: BehaviorParams = {}): Promise<
       grok: process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true",
       cta: process.env.APOGEE_CTA_ENABLED === "true",
     });
-    return overview ? { state: "ready", ...overview } : { state: "invalid", rows: [] };
+    return overview ? { state: "ready", pilot: process.env.APOGEE_BEHAVIOR_PILOT_ENABLED === "true" && overview.enabled.cta, ...overview } : { state: "invalid", rows: [] };
   } catch { return { state: "unavailable", rows: [] }; }
 }

@@ -18,8 +18,10 @@ export function RepositoryPrompt({ name, prompt, reading }: { name: string; prom
     setCopying(true);
     try {
       await navigator.clipboard.writeText(prompt);
+      window.dispatchEvent(new Event("apogee:copied"));
       setFeedback("copied");
     } catch {
+      window.dispatchEvent(new Event("apogee:manual"));
       field.current?.focus();
       field.current?.select();
       setFeedback("selected");
@@ -49,7 +51,7 @@ export function RepositoryPrompt({ name, prompt, reading }: { name: string; prom
         <textarea ref={field} value={prompt} readOnly rows={9} />
       </label>
       <div className={styles.promptActions}>
-        <ActionButton variant="primary" busy={copying} pendingLabel="Copiando…" onClick={copy}>
+        <ActionButton data-pilot-copy="github" variant="primary" busy={copying} pendingLabel="Copiando…" onClick={copy}>
           {feedback === "copied" ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           {feedback === "copied" ? "Copiado" : "Copiar prompt"}
         </ActionButton>

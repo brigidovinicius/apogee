@@ -5,15 +5,16 @@ import { devices, pages, periods, type Selection } from "@/lib/admin/behavior-sc
 import { shiftBehaviorDay } from "@/lib/admin/behavior-insights";
 import ui from "./behavior-report.module.css";
 
-export function BehaviorFilters({ selection, today }: { selection: Selection; today: string }) {
+export function BehaviorFilters({ selection, today, pilot }: { selection: Selection; today: string; pilot?: Record<string,string> }) {
   const [period, setPeriod] = useState(selection.dias);
   const dates = period === "intervalo";
   const limits = { min: shiftBehaviorDay(today, -89), max: shiftBehaviorDay(today, -1) };
   return <form className={ui.filters} action="/admin/comportamento#acoes" method="get">
-    <label>Página ou grupo
+    {pilot && <input type="hidden" name="versao" value="2" />}
+    <label>{pilot ? "Página do piloto" : "Página ou grupo"}
       <select name="pagina" defaultValue={selection.pagina}>
-        <option value="all">Todas as páginas</option>
-        {Object.entries(pages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        <option value="all">{pilot ? "Todas as páginas do piloto" : "Todas as páginas"}</option>
+        {Object.entries(pilot ?? pages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select>
     </label>
     <label>Período

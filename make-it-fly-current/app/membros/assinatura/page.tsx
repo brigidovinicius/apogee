@@ -37,12 +37,12 @@ export default async function MembershipPage({searchParams}:{searchParams:Promis
 
     <MemberPageHero area="assinatura" title={verifyEmail ? "Confirme seu e-mail" : membership.active ? "Minha assinatura" : awaitingPayment || pending ? "Situação da assinatura" : "Resumo da assinatura"} />
     {reviewing ? <p role="note">Validação local com contas e pagamentos sintéticos. Nenhuma cobrança ou alteração na Stripe é realizada aqui.</p> : null}
-    {params.billing_error ? <p role="alert">{params.billing_error === "409" ? "Já existe uma assinatura ou um pagamento em andamento. Confira o estado abaixo antes de tentar novamente." : params.billing_error === "429" ? "Muitas tentativas. Aguarde alguns minutos antes de tentar novamente." : "Não foi possível concluir a operação. Confira o estado abaixo antes de tentar novamente."}</p> : null}
-    {params.payment === "received" && membership.active ? <p role="status" data-annual-stage="confirmed_return" className={annual.annualStatus}>Pagamento confirmado. Sua assinatura anual está ativa.</p> : null}
-    {params.payment === "cancelled" && !verifyEmail ? <p role="status">Você voltou do checkout. Confira a situação da assinatura.</p> : null}
+    {params.billing_error ? <p data-pilot-signal="failed" role="alert">{params.billing_error === "409" ? "Já existe uma assinatura ou um pagamento em andamento. Confira o estado abaixo antes de tentar novamente." : params.billing_error === "429" ? "Muitas tentativas. Aguarde alguns minutos antes de tentar novamente." : "Não foi possível concluir a operação. Confira o estado abaixo antes de tentar novamente."}</p> : null}
+    {params.payment === "received" && membership.active ? <p role="status" data-pilot-signal="returned" data-annual-stage="confirmed_return" className={annual.annualStatus}>Pagamento confirmado. Sua assinatura anual está ativa.</p> : null}
+    {params.payment === "cancelled" && !verifyEmail ? <p data-pilot-signal="cancelled" role="status">Você voltou do checkout. Confira a situação da assinatura.</p> : null}
     {params.cancellation === "requested" ? <p role="status">{membership.subscription?.cancelAtPeriodEnd ? "Renovação anual cancelada. O período pago está preservado." : "Solicitação de cancelamento da renovação enviada. Atualize esta página em instantes para conferir a confirmação."}</p> : null}
     <div className={annual.annualLayout}>
-    <section className={annual.annualCard} aria-labelledby="annual-plan-title"><h2 id="annual-plan-title">Comunidade Apogee · Anual</h2>
+    <section data-pilot-signal={awaitingPayment || pending ? "pending" : undefined} className={annual.annualCard} aria-labelledby="annual-plan-title"><h2 id="annual-plan-title">Comunidade Apogee · Anual</h2>
       <p className={annual.annualPrice}><strong>R$ 1.438,80</strong><span>por ano</span></p>
       <p className={annual.annualEquivalent}>Equivalente a R$ 119,90 por mês.</p>
       <p className={annual.annualTerms}>Cobrança integral anual, com renovação automática a cada 12 meses. Não há contratação mensal. Você pode cancelar a renovação antes da próxima cobrança e manter o acesso até o fim do período pago.</p>
