@@ -1,3 +1,4 @@
+import { calendarResults,otherControls } from "@/lib/journey-actions";
 import { getPageOverview } from "@/lib/admin/pages";
 import { modelPlaces,pageModels } from "@/lib/page-contract";
 import { getContentOverview } from "@/lib/admin/content";
@@ -31,7 +32,7 @@ export async function GET(request: Request) {
     const lines=[["Versão","Data","Dia","Página","Modelo","Caminho","Dispositivo","Evento","Alvo","Descrição","Contagem","Cobertura"]];
     for(const row of report.rows){
       const spec=pageModels[row.page];
-      const label=spec.actions[row.target]?.[0] ?? spec.sections[row.target]?.[0] ?? modelPlaces[row.target] ?? "";
+      const label=spec.actions[row.target]?.[0] ?? otherControls[row.target] ?? calendarResults[row.target] ?? spec.sections[row.target]?.[0] ?? modelPlaces[row.target] ?? "";
       lines.push(["v4",row.day,row.day===report.today?"Parcial":"Completo",row.page,spec.label,spec.path,devices[row.device],
         pilotEvents[row.event],row.target,label,row.total,hidden.includes(row.page)?"Volume protegido no período":""]);
     }
@@ -61,7 +62,7 @@ export async function GET(request: Request) {
     const lines=[["Versão","Data","Dia","Tela","Página","Item","Título","Dispositivo","Evento","Alvo","Descrição","Contagem"]];
     for(const row of report.rows){
       const spec=contentPages[row.page];
-      const label=spec.actions[row.target]?.[0] ?? spec.sections[row.target]?.[0] ?? spec.signals[row.target] ??
+      const label=spec.actions[row.target]?.[0] ?? otherControls[row.target] ?? calendarResults[row.target] ?? spec.sections[row.target]?.[0] ?? spec.signals[row.target] ??
         articlePlaces[row.target] ?? "";
       lines.push(["v3",row.day,row.day===report.today?"Parcial":"Completo",row.page,spec.label,
         filter.item || "Blog",chosen?.title ?? "",devices[row.device],row.event==="goal"?"Chegada ao final":row.event==="goal_seen"?"Base de leituras em foco":pilotEvents[row.event],row.target,label,row.total]);
@@ -79,7 +80,7 @@ export async function GET(request: Request) {
       const place = r.target.split(".")[0];
       lines.push(["v2",r.day,range.partial && r.day === range.end ? "Parcial":"Completo",r.page,spec.label,
         pilotEvents[r.event],r.target,spec.sections[place]?.[0] ?? places[r.target] ?? "",
-        spec.actions[r.target]?.[0] ?? spec.signals[r.target] ?? "",devices[r.device],r.total]);
+        spec.actions[r.target]?.[0] ?? otherControls[r.target] ?? spec.signals[r.target] ?? "",devices[r.device],r.total]);
     }
     return new Response("\uFEFF"+lines.map(row=>row.map(cell).join(";")).join("\r\n")+"\r\n",{headers:{
       ...headers,"Content-Type":"text/csv; charset=utf-8",

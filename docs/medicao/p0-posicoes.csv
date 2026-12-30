@@ -1,0 +1,412 @@
+Código;Modelo medido;Página;Código da ação;Ação;Objetivo principal;Versão da posição;Contrato em celular e computador;Encontrada em HTML público;Componente real no Chrome isolado
+P001;/;Página inicial;opening.entry;Fazer parte ou acessar;Não;Existente;Passou;Sim;—
+P001;/;Página inicial;opening.plans;Comparar planos;Não;Existente;Passou;Sim;—
+P001;/;Página inicial;resources.radar;Radar;Sim;Existente;Passou;Sim;—
+P001;/;Página inicial;resources.track;Trilha;Sim;Existente;Passou;Sim;—
+P001;/;Página inicial;resources.tools;Ferramentas;Sim;Existente;Passou;Sim;—
+P001;/;Página inicial;resources.perks;Benefícios;Sim;Existente;Passou;Sim;—
+P001;/;Página inicial;resources.events;Eventos;Sim;Existente;Passou;Sim;—
+P001;/;Página inicial;integrations.connect;Conectar;Sim;Existente;Passou;Ausente na amostra;—
+P001;/;Página inicial;integrations.copy;Copiar instrução;Não;Existente;Passou;Sim;—
+P001;/;Página inicial;collection.store;Loja;Não;Existente;Passou;Sim;—
+P001;/;Página inicial;events.open;Abrir evento;Não;Existente;Passou;Sim;—
+P001;/;Página inicial;menu.entry;Entrar;Não;Existente;Passou;Sim;—
+P001;/;Página inicial;menu.plans;Comunidade;Não;Existente;Passou;Sim;—
+P001;/;Página inicial;footer.entry;Entrar;Não;Existente;Passou;Sim;—
+P002;/beneficios;Benefícios públicos;featured.detail;Consultar destaque;Sim;Existente;Passou;Ausente na amostra;—
+P002;/beneficios;Benefícios públicos;offers.detail;Consultar oferta;Sim;Existente;Passou;Sim;—
+P002;/beneficios;Benefícios públicos;search.apply;Buscar;Não;Existente;Passou;Sim;—
+P002;/beneficios;Benefícios públicos;search.advanced;Abrir filtros;Não;Nova;Passou;Sim;—
+P002;/beneficios;Benefícios públicos;search.clear;Limpar busca;Não;Nova;Passou;Ausente na amostra;—
+P002;/beneficios;Benefícios públicos;search.quick;Selecionar categoria;Não;Nova;Passou;Ausente na amostra;—
+P002;/beneficios;Benefícios públicos;offers.next;Ver mais ofertas;Não;Nova;Passou;Sim;—
+P002;/beneficios;Benefícios públicos;opening.tab;Trocar área de benefícios;Não;Nova;Passou;Ausente na amostra;—
+P002;/beneficios;Benefícios públicos;offers.save;Alternar oferta salva;Não;Existente;Passou;Ausente na amostra;—
+P002;/beneficios;Benefícios públicos;opening.join;Conhecer os planos;Não;Existente;Passou;Sim;—
+P003;/blog;Blog público;featured.read;Abrir destaque;Sim;Existente;Passou;Sim;—
+P003;/blog;Blog público;list.read;Abrir post da lista;Sim;Existente;Passou;Sim;—
+P003;/blog;Blog público;themes.guide;Abrir guia;Não;Nova;Passou;Sim;—
+P003;/blog;Blog público;themes.select;Selecionar tema;Não;Existente;Passou;Sim;—
+P003;/blog;Blog público;list.page;Mudar página;Não;Existente;Passou;Sim;—
+P004;/blog/[slug];Blog público;opening.back;Voltar ao Blog;Não;Existente;Passou;Sim;—
+P004;/blog/[slug];Blog público;opening.share;Compartilhar;Não;Existente;Passou;Sim;—
+P004;/blog/[slug];Blog público;contents.open;Abrir índice;Não;Existente;Passou;Ausente na amostra;—
+P004;/blog/[slug];Blog público;contents.jump;Ir a uma seção;Não;Existente;Passou;Ausente na amostra;—
+P004;/blog/[slug];Blog público;body.read;Ler outro post;Não;Existente;Passou;Sim;—
+P004;/blog/[slug];Blog público;body.internal;Outro link interno;Não;Existente;Passou;Ausente na amostra;—
+P004;/blog/[slug];Blog público;body.reference;Link externo no texto;Não;Existente;Passou;Ausente na amostra;—
+P004;/blog/[slug];Blog público;sources.open;Consultar referência;Não;Existente;Passou;Sim;—
+P004;/blog/[slug];Blog público;end.back;Voltar ao Blog;Não;Existente;Passou;Sim;—
+P005;/calendarios;Calendários;opening.radar;Voltar ao Radar;Não;Nova;Passou;Sim;—
+P005;/calendarios;Calendários;list.open;Abrir calendário;Sim;Existente;Passou;Sim;—
+P005;/calendarios;Calendários;list.personal;Minha agenda;Não;Existente;Passou;Sim;—
+P005;/calendarios;Calendários;list.competitions;Competições;Não;Existente;Passou;Sim;—
+P006;/calendarios/[slug];Calendário público;toolbar.list;Ver lista;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P006;/calendarios/[slug];Calendário público;toolbar.month;Ver mês;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P006;/calendarios/[slug];Calendário público;toolbar.today;Ir para hoje;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P006;/calendarios/[slug];Calendário público;toolbar.prev;Mês anterior;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P006;/calendarios/[slug];Calendário público;toolbar.next;Próximo mês;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P006;/calendarios/[slug];Calendário público;toolbar.day;Selecionar dia;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P006;/calendarios/[slug];Calendário público;toolbar.advanced;Abrir mais filtros;Não;Nova;Passou;Sim;—
+P006;/calendarios/[slug];Calendário público;toolbar.clear;Limpar filtros;Não;Nova;Passou;Sim;—
+P006;/calendarios/[slug];Calendário público;toolbar.chip;Remover um filtro;Não;Nova;Passou;Ausente na amostra;—
+P006;/calendarios/[slug];Calendário público;list.access;Ver acesso à agenda;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P006;/calendarios/[slug];Calendário público;list.login;Entrar para salvar;Não;Nova;Passou;Sim;Toque e Enter
+P006;/calendarios/[slug];Calendário público;list.continueSave;Continuar para salvar;Não;Nova;Passou;Ausente na amostra;—
+P006;/calendarios/[slug];Calendário público;list.save;Pedir salvamento na agenda;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P006;/calendarios/[slug];Calendário público;list.remove;Pedir remoção da agenda;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P006;/calendarios/[slug];Calendário público;list.google;Configurar Google Agenda;Não;Nova;Passou;Ausente na amostra;—
+P006;/calendarios/[slug];Calendário público;list.saved;Abrir minha agenda após salvar;Não;Nova;Passou;Ausente na amostra;—
+P006;/calendarios/[slug];Calendário público;list.collection;Abrir seletor de coleção;Não;Nova;Passou;Ausente na amostra;—
+P006;/calendarios/[slug];Calendário público;list.add;Solicitar inclusão na coleção;Não;Nova;Passou;Ausente na amostra;—
+P006;/calendarios/[slug];Calendário público;list.create;Criar primeira coleção;Não;Nova;Passou;Ausente na amostra;—
+P006;/calendarios/[slug];Calendário público;opening.back;Todos os calendários;Não;Nova;Passou;Sim;—
+P006;/calendarios/[slug];Calendário público;opening.guide;Consultar guia;Não;Nova;Passou;Ausente na amostra;—
+P006;/calendarios/[slug];Calendário público;opening.event;Consultar evento;Não;Nova;Passou;Ausente na amostra;—
+P006;/calendarios/[slug];Calendário público;dates.filters;Ir aos filtros;Não;Nova;Passou;Sim;—
+P006;/calendarios/[slug];Calendário público;dates.open;Ver oportunidade do prazo;Sim;Existente;Passou;Sim;—
+P006;/calendarios/[slug];Calendário público;list.open;Ver oportunidade;Sim;Existente;Passou;Sim;—
+P006;/calendarios/[slug];Calendário público;search.apply;Aplicar filtros;Não;Existente;Passou;Sim;—
+P006;/calendarios/[slug];Calendário público;list.personal;Abrir agenda para salvar a combinação;Não;Existente;Passou;Sim;—
+P009;/competicoes;Competições;search.apply;Buscar competição;Sim;Existente;Passou;Sim;—
+P009;/competicoes;Competições;opening.calendar;Ir aos calendários;Não;Nova;Passou;Sim;—
+P009;/competicoes;Competições;list.details;Ver detalhes;Não;Nova;Passou;Sim;—
+P009;/competicoes;Competições;search.clear;Limpar pesquisa;Não;Nova;Passou;Sim;—
+P009;/competicoes;Competições;list.next;Navegar por edições;Não;Nova;Passou;Sim;—
+P009;/competicoes;Competições;list.alert;Solicitar aviso;Sim;Existente;Passou;Sim;—
+P009;/competicoes;Competições;list.active;Ver inscrições abertas;Não;Existente;Passou;Sim;—
+P010;/comunidade;Oferta anual;annual.pay;Pagar diretamente;Sim;Existente;Passou;Sim;—
+P010;/comunidade;Oferta anual;opening.photo;Escolher foto;Não;Nova;Passou;Sim;—
+P010;/comunidade;Oferta anual;opening.previous;Foto anterior;Não;Nova;Passou;Sim;—
+P010;/comunidade;Oferta anual;opening.next;Próxima foto;Não;Nova;Passou;Sim;—
+P010;/comunidade;Oferta anual;resources.details;Ver detalhes do recurso;Não;Nova;Passou;Sim;—
+P010;/comunidade;Oferta anual;resources.close;Fechar detalhes;Não;Nova;Passou;Sim;—
+P010;/comunidade;Oferta anual;free.features;Alternar detalhes da conta gratuita;Não;Nova;Passou;Sim;—
+P010;/comunidade;Oferta anual;annual.features;Alternar detalhes da assinatura;Não;Nova;Passou;Sim;—
+P010;/comunidade;Oferta anual;resources.modules;Consultar módulos da Equipe IA;Não;Nova;Passou;Sim;—
+P010;/comunidade;Oferta anual;plans.expand;Abrir detalhes do plano;Não;Nova;Passou;Ausente na amostra;—
+P010;/comunidade;Oferta anual;annual.summary;Continuar ao resumo;Não;Existente;Passou;Ausente na amostra;—
+P010;/comunidade;Oferta anual;annual.access;Acessar recursos;Não;Existente;Passou;Ausente na amostra;—
+P010;/comunidade;Oferta anual;opening.plans;Ver planos;Não;Existente;Passou;Sim;—
+P010;/comunidade;Oferta anual;opening.access;Acessar conta;Não;Existente;Passou;Ausente na amostra;—
+P010;/comunidade;Oferta anual;free.signup;Conta gratuita;Não;Existente;Passou;Sim;—
+P010;/comunidade;Oferta anual;resources.open;Abrir recurso;Não;Existente;Passou;Sim;—
+P010;/comunidade;Oferta anual;guide.open;Ver exemplo;Não;Existente;Passou;Ausente na amostra;—
+P010;/comunidade;Oferta anual;events.open;Abrir evento;Não;Existente;Passou;Sim;—
+P010;/comunidade;Oferta anual;menu.plans;Ver planos;Não;Existente;Passou;Sim;—
+P012;/evento-openai;Workshop Codex;opening.watch;Ir à gravação;Sim;Existente;Passou;Sim;—
+P012;/evento-openai;Workshop Codex;registration.submit;Enviar inscrição;Sim;Existente;Passou;Sim;—
+P012;/evento-openai;Workshop Codex;opening.register;Ir à inscrição;Não;Nova;Passou;Sim;—
+P012;/evento-openai;Workshop Codex;opening.meeting;Sobre o encontro;Não;Nova;Passou;Sim;—
+P012;/evento-openai;Workshop Codex;registration.privacy;Consultar política de privacidade;Não;Nova;Passou;Sim;—
+P012;/evento-openai;Workshop Codex;event.voucher;Acessar voucher;Não;Nova;Passou;Sim;—
+P012;/evento-openai;Workshop Codex;event.signup;Criar conta gratuita;Não;Nova;Passou;Sim;—
+P012;/evento-openai;Workshop Codex;event.community;Conhecer planos;Não;Nova;Passou;Sim;—
+P012;/evento-openai;Workshop Codex;registration.account;Acessar conta;Não;Nova;Passou;Ausente na amostra;—
+P012;/evento-openai;Workshop Codex;registration.watch;Assistir;Sim;Existente;Passou;Ausente na amostra;—
+P012;/evento-openai;Workshop Codex;event.watch;Ver gravação do encontro;Sim;Existente;Passou;Ausente na amostra;—
+P012;/evento-openai;Workshop Codex;event.media;Ver mídias;Não;Existente;Passou;Sim;—
+P012;/evento-openai;Workshop Codex;faq.open;Consultar resposta;Não;Existente;Passou;Sim;—
+P013;/evento-openai/ao-vivo;Gravação do workshop;opening.watch;Abrir player externo;Sim;Existente;Passou;Sem amostra;—
+P013;/evento-openai/ao-vivo;Gravação do workshop;opening.join;Conhecer a comunidade;Não;Existente;Passou;Sem amostra;—
+P014;/eventos/out-of-office;Out of Office;opening.ticket;Consultar ingresso;Sim;Existente;Passou;Sim;—
+P014;/eventos/out-of-office;Out of Office;registration.media;Abrir mídias;Sim;Existente;Passou;Sim;—
+P014;/eventos/out-of-office;Out of Office;agenda.see;Consultar programação;Não;Existente;Passou;Sim;—
+P014;/eventos/out-of-office;Out of Office;location.map;Ver mapa;Não;Existente;Passou;Sim;—
+P015;/galeria;Galeria;opening.share;Copiar link;Não;Nova;Passou;Sim;—
+P015;/galeria;Galeria;upload.select;Abrir seletor de arquivos;Não;Nova;Passou;Sim;—
+P015;/galeria;Galeria;opening.view;Ver fotos;Sim;Existente;Passou;Sim;—
+P015;/galeria;Galeria;list.more;Navegar pelo mural;Sim;Existente;Passou;Ausente na amostra;—
+P015;/galeria;Galeria;list.upload;Ir ao envio;Não;Existente;Passou;Sim;—
+P015;/galeria;Galeria;upload.send;Solicitar envio;Sim;Existente;Passou;Sim;—
+P016;/guias/[slug];Guias práticos;opening.blog;Voltar ao Blog;Não;Nova;Passou;Sim;—
+P016;/guias/[slug];Guias práticos;body.button;Usar botão do guia;Não;Nova;Passou;Sim;—
+P016;/guias/[slug];Guias práticos;next.track;Conhecer a trilha;Sim;Existente;Passou;Sim;—
+P016;/guias/[slug];Guias práticos;example.expand;Abrir resposta;Não;Existente;Passou;Ausente na amostra;—
+P016;/guias/[slug];Guias práticos;body.other;Abrir outro guia;Não;Existente;Passou;Sim;—
+P016;/guias/[slug];Guias práticos;body.calendar;Ver calendário;Não;Existente;Passou;Sim;—
+P018;/loja;Loja;opening.browse;Ver coleção;Não;Existente;Passou;Sim;—
+P018;/loja;Loja;products.enlarge;Ampliar foto;Não;Nova;Passou;Sim;—
+P018;/loja;Loja;products.photo;Escolher foto;Não;Nova;Passou;Sim;—
+P018;/loja;Loja;products.close;Fechar foto;Não;Nova;Passou;Sim;—
+P018;/loja;Loja;signup.close;Fechar lista de espera;Não;Nova;Passou;Sim;—
+P018;/loja;Loja;products.interest;Abrir produto da coleção;Sim;Existente;Passou;Sim;—
+P018;/loja;Loja;featured.interest;Abrir destaque;Sim;Existente;Passou;Sim;—
+P018;/loja;Loja;signup.submit;Solicitar cadastro;Não;Existente;Passou;Ausente na amostra;—
+P019;/oportunidades;Radar público;search.apply;Buscar;Não;Existente;Passou;Sim;—
+P019;/oportunidades;Radar público;search.category;Mudar categoria;Não;Existente;Passou;Sim;—
+P019;/oportunidades;Radar público;filter.open;Abrir filtros;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;filter.close;Fechar filtros;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;filter.group;Abrir grupo de filtros;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;search.expand;Abrir categorias;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;results.grid;Exibir em grade;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;results.list;Exibir em lista;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;results.share;Copiar link;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;results.conditions;Abrir requisitos;Não;Nova;Passou;Ausente na amostra;—
+P019;/oportunidades;Radar público;search.signup;Começar gratuitamente;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;search.plan;Ver plano completo;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;search.calendar;Ir aos calendários;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;search.competition;Ir às competições;Não;Nova;Passou;Sim;—
+P019;/oportunidades;Radar público;filter.apply;Ver resultados;Não;Existente;Passou;Sim;—
+P019;/oportunidades;Radar público;results.detail;Abrir ficha;Sim;Existente;Passou;Sim;—
+P019;/oportunidades;Radar público;results.access;Ver acesso à agenda;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P019;/oportunidades;Radar público;results.login;Entrar para salvar;Não;Nova;Passou;Sim;Toque e Enter
+P019;/oportunidades;Radar público;results.continueSave;Continuar para salvar;Não;Nova;Passou;Ausente na amostra;—
+P019;/oportunidades;Radar público;results.save;Pedir salvamento na agenda;Não;Existente;Passou;Ausente na amostra;Toque e Enter
+P019;/oportunidades;Radar público;results.remove;Pedir remoção da agenda;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P019;/oportunidades;Radar público;results.google;Configurar Google Agenda;Não;Nova;Passou;Ausente na amostra;—
+P019;/oportunidades;Radar público;results.saved;Abrir minha agenda após salvar;Não;Nova;Passou;Ausente na amostra;—
+P019;/oportunidades;Radar público;results.collection;Abrir seletor de coleção;Não;Nova;Passou;Ausente na amostra;—
+P019;/oportunidades;Radar público;results.add;Solicitar inclusão na coleção;Não;Nova;Passou;Ausente na amostra;—
+P019;/oportunidades;Radar público;results.create;Criar primeira coleção;Não;Nova;Passou;Ausente na amostra;—
+P019;/oportunidades;Radar público;results.page;Paginar;Não;Existente;Passou;Sim;—
+P020;/oportunidades/[slug];Resumo público do Radar;card.share;Copiar link;Não;Nova;Passou;Sim;—
+P020;/oportunidades/[slug];Resumo público do Radar;card.conditions;Abrir requisitos;Não;Nova;Passou;Ausente na amostra;—
+P020;/oportunidades/[slug];Resumo público do Radar;card.open;Consultar na conta;Sim;Existente;Passou;Sim;—
+P020;/oportunidades/[slug];Resumo público do Radar;card.access;Ver acesso à agenda;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P020;/oportunidades/[slug];Resumo público do Radar;card.login;Entrar para salvar;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P020;/oportunidades/[slug];Resumo público do Radar;card.continueSave;Continuar para salvar;Não;Nova;Passou;Ausente na amostra;—
+P020;/oportunidades/[slug];Resumo público do Radar;card.save;Pedir salvamento na agenda;Não;Existente;Passou;Ausente na amostra;Toque e Enter
+P020;/oportunidades/[slug];Resumo público do Radar;card.remove;Pedir remoção da agenda;Não;Nova;Passou;Ausente na amostra;Toque e Enter
+P020;/oportunidades/[slug];Resumo público do Radar;card.google;Configurar Google Agenda;Não;Nova;Passou;Ausente na amostra;—
+P020;/oportunidades/[slug];Resumo público do Radar;card.saved;Abrir minha agenda após salvar;Não;Nova;Passou;Ausente na amostra;—
+P020;/oportunidades/[slug];Resumo público do Radar;card.collection;Abrir seletor de coleção;Não;Nova;Passou;Ausente na amostra;—
+P020;/oportunidades/[slug];Resumo público do Radar;card.add;Solicitar inclusão na coleção;Não;Nova;Passou;Ausente na amostra;—
+P020;/oportunidades/[slug];Resumo público do Radar;card.create;Criar primeira coleção;Não;Nova;Passou;Ausente na amostra;—
+P020;/oportunidades/[slug];Resumo público do Radar;opening.back;Voltar ao Radar;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;offer.buy;Comprar o curso;Sim;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;offer.included;Acesso incluído;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;opening.offer;Ver oferta;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;about.contents;Ver conteúdo;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;menu.contents;Ver conteúdo;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;demo.preview;Escolher prévia;Não;Nova;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;demo.previous;Bot anterior;Não;Nova;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;demo.next;Próximo bot;Não;Nova;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;demo.avatar;Trocar bot;Não;Nova;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;demo.reference;Abrir referência;Não;Nova;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;demo.continue;Continuar demonstração;Não;Nova;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;menu.offer;Ver oferta pelo menu;Não;Nova;Passou;Ausente na amostra;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;contents.agents;Agentes;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;contents.setup;Configuração;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;contents.examples;Exemplos;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;faq.pricing;Consultar os planos do Grok;Não;Nova;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;faq.delivery;Entrega;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;faq.cost;Custos;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;faq.video;Vídeos;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;faq.coding;Programação;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;faq.membership;Assinatura;Não;Existente;Passou;Sim;—
+P024;/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;faq.access;Acesso;Não;Existente;Passou;Sim;—
+P026;/membros;Área de membros;menu.radar;Radar;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;menu.tools;Ferramentas;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;menu.perks;Benefícios;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;menu.events;Eventos;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;menu.track;Trilha;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;menu.course;Curso;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;menu.calendar;Calendário;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;card.radar;Radar;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;card.tools;Ferramentas;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;card.perks;Benefícios;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;card.events;Eventos;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;card.track;Trilha;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;card.course;Curso;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;card.calendar;Calendário;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;shortcut.radar;Radar;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;shortcut.tools;Ferramentas;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;shortcut.perks;Benefícios;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;shortcut.events;Eventos;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;shortcut.track;Trilha;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;shortcut.course;Curso;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;shortcut.calendar;Calendário;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;opening.radar;Radar;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;opening.tools;Ferramentas;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;opening.perks;Benefícios;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;opening.events;Eventos;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;opening.track;Trilha;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;opening.course;Curso;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;opening.calendar;Calendário;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;footer.radar;Radar;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;footer.tools;Ferramentas;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;footer.perks;Benefícios;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;footer.events;Eventos;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;footer.track;Trilha;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;footer.course;Curso;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;footer.calendar;Calendário;Sim;Existente;Passou;Sem amostra;—
+P026;/membros;Área de membros;opening.verify;Confirmar e-mail;Não;Existente;Passou;Sem amostra;—
+P027;/membros/assinatura;Resumo da assinatura;annual.pay;Pagar pelo resumo;Sim;Existente;Passou;Sem amostra;—
+P027;/membros/assinatura;Resumo da assinatura;annual.continue;Continuar;Não;Existente;Passou;Sem amostra;—
+P027;/membros/assinatura;Resumo da assinatura;benefits.plans;Rever oferta;Não;Existente;Passou;Sem amostra;—
+P027;/membros/assinatura;Resumo da assinatura;help.access;Explorar recursos;Não;Existente;Passou;Sem amostra;—
+P029;/membros/beneficios;Benefícios de membros;featured.detail;Consultar destaque;Sim;Existente;Passou;Sem amostra;—
+P029;/membros/beneficios;Benefícios de membros;offers.detail;Consultar oferta;Sim;Existente;Passou;Sem amostra;—
+P029;/membros/beneficios;Benefícios de membros;search.apply;Buscar;Não;Existente;Passou;Sem amostra;—
+P029;/membros/beneficios;Benefícios de membros;search.advanced;Abrir filtros;Não;Nova;Passou;Sem amostra;—
+P029;/membros/beneficios;Benefícios de membros;search.clear;Limpar busca;Não;Nova;Passou;Sem amostra;—
+P029;/membros/beneficios;Benefícios de membros;search.quick;Selecionar categoria;Não;Nova;Passou;Sem amostra;—
+P029;/membros/beneficios;Benefícios de membros;offers.next;Ver mais ofertas;Não;Nova;Passou;Sem amostra;—
+P029;/membros/beneficios;Benefícios de membros;opening.tab;Trocar área de benefícios;Não;Nova;Passou;Sem amostra;—
+P029;/membros/beneficios;Benefícios de membros;offers.save;Alternar oferta salva;Não;Existente;Passou;Sem amostra;—
+P029;/membros/beneficios;Benefícios de membros;opening.join;Conhecer os planos;Não;Existente;Passou;Sem amostra;—
+P030;/membros/beneficios/[id];Detalhes de benefício;action.consult;Usar consulta gratuita;Sim;Existente;Passou;Sem amostra;—
+P030;/membros/beneficios/[id];Detalhes de benefício;action.request;Solicitar resgate;Sim;Existente;Passou;Sem amostra;—
+P030;/membros/beneficios/[id];Detalhes de benefício;action.partner;Continuar no parceiro;Não;Existente;Passou;Sem amostra;—
+P030;/membros/beneficios/[id];Detalhes de benefício;opening.save;Alternar salvo;Não;Existente;Passou;Sem amostra;—
+P030;/membros/beneficios/[id];Detalhes de benefício;terms.support;Pedir ajuda;Não;Existente;Passou;Sem amostra;—
+P034;/membros/blog;Blog de membros;featured.read;Abrir destaque;Sim;Existente;Passou;Sem amostra;—
+P034;/membros/blog;Blog de membros;list.read;Abrir post da lista;Sim;Existente;Passou;Sem amostra;—
+P034;/membros/blog;Blog de membros;themes.guide;Abrir guia;Não;Nova;Passou;Sem amostra;—
+P034;/membros/blog;Blog de membros;themes.select;Selecionar tema;Não;Existente;Passou;Sem amostra;—
+P034;/membros/blog;Blog de membros;list.page;Mudar página;Não;Existente;Passou;Sem amostra;—
+P035;/membros/blog/[slug];Área de membros;opening.back;Voltar ao Blog;Não;Existente;Passou;Sem amostra;—
+P035;/membros/blog/[slug];Área de membros;opening.share;Compartilhar;Não;Existente;Passou;Sem amostra;—
+P035;/membros/blog/[slug];Área de membros;contents.open;Abrir índice;Não;Existente;Passou;Sem amostra;—
+P035;/membros/blog/[slug];Área de membros;contents.jump;Ir a uma seção;Não;Existente;Passou;Sem amostra;—
+P035;/membros/blog/[slug];Área de membros;body.read;Ler outro post;Não;Existente;Passou;Sem amostra;—
+P035;/membros/blog/[slug];Área de membros;body.internal;Outro link interno;Não;Existente;Passou;Sem amostra;—
+P035;/membros/blog/[slug];Área de membros;body.reference;Link externo no texto;Não;Existente;Passou;Sem amostra;—
+P035;/membros/blog/[slug];Área de membros;sources.open;Consultar referência;Não;Existente;Passou;Sem amostra;—
+P035;/membros/blog/[slug];Área de membros;end.back;Voltar ao Blog;Não;Existente;Passou;Sem amostra;—
+P037;/membros/colecoes;Minhas coleções;list.open;Abrir coleção;Sim;Existente;Passou;Sem amostra;—
+P037;/membros/colecoes;Minhas coleções;create.start;Solicitar criação;Sim;Existente;Passou;Sem amostra;—
+P037;/membros/colecoes;Minhas coleções;list.archived;Ver arquivadas;Não;Nova;Passou;Sem amostra;—
+P037;/membros/colecoes;Minhas coleções;list.manage;Gerenciar coleção;Não;Nova;Passou;Sem amostra;—
+P037;/membros/colecoes;Minhas coleções;opening.followed;Ver acompanhadas;Não;Existente;Passou;Sem amostra;—
+P039;/membros/colecoes/acompanhadas;Coleções acompanhadas;list.open;Abrir coleção;Sim;Existente;Passou;Sem amostra;—
+P039;/membros/colecoes/acompanhadas;Coleções acompanhadas;list.digest;Alterar resumo semanal;Não;Nova;Passou;Sem amostra;—
+P039;/membros/colecoes/acompanhadas;Coleções acompanhadas;list.unfollow;Deixar de acompanhar;Não;Nova;Passou;Sem amostra;—
+P039;/membros/colecoes/acompanhadas;Coleções acompanhadas;opening.back;Minhas coleções;Não;Existente;Passou;Sem amostra;—
+P042;/membros/cursos/sua-equipe-de-funcionarios-ia;Curso Grok Bot;player.first;Iniciar a primeira aula;Sim;Existente;Passou;Sem amostra;—
+P042;/membros/cursos/sua-equipe-de-funcionarios-ia;Curso Grok Bot;program.first;Abrir a primeira aula;Sim;Existente;Passou;Sem amostra;—
+P042;/membros/cursos/sua-equipe-de-funcionarios-ia;Curso Grok Bot;program.next;Selecionar outra aula;Não;Existente;Passou;Sem amostra;—
+P042;/membros/cursos/sua-equipe-de-funcionarios-ia;Curso Grok Bot;course.start;Começar a trilha;Não;Existente;Passou;Sem amostra;—
+P042;/membros/cursos/sua-equipe-de-funcionarios-ia;Curso Grok Bot;course.resume;Retomar a trilha;Não;Existente;Passou;Sem amostra;—
+P042;/membros/cursos/sua-equipe-de-funcionarios-ia;Curso Grok Bot;course.material;Materiais;Não;Existente;Passou;Sem amostra;—
+P042;/membros/cursos/sua-equipe-de-funcionarios-ia;Curso Grok Bot;course.bot;Abrir assistente;Não;Existente;Passou;Sem amostra;—
+P046;/membros/eventos;Eventos de membros;upcoming.open;Ver evento;Sim;Existente;Passou;Sem amostra;—
+P046;/membros/eventos;Eventos de membros;media.open;Abrir álbum;Sim;Existente;Passou;Sem amostra;—
+P046;/membros/eventos;Eventos de membros;media.personal;Acessar minhas fotos;Não;Nova;Passou;Sem amostra;—
+P046;/membros/eventos;Eventos de membros;upcoming.media;Ir para mídias;Não;Existente;Passou;Sem amostra;—
+P047;/membros/eventos/[slug];Mídias de um evento;photos.open;Explorar álbum;Sim;Existente;Passou;Sem amostra;—
+P047;/membros/eventos/[slug];Mídias de um evento;video.download;Baixar gravação;Sim;Existente;Passou;Sem amostra;—
+P047;/membros/eventos/[slug];Mídias de um evento;video.watch;Abrir gravação;Sim;Existente;Passou;Sem amostra;—
+P047;/membros/eventos/[slug];Mídias de um evento;opening.back;Voltar a eventos;Não;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;filter.apply;Buscar;Não;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;filter.clear;Limpar filtros;Não;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;opening.github;GitHub;Não;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;opening.apps;Aplicativos;Não;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;opening.skills;Skills;Não;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;github.open;Abrir no GitHub;Sim;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;github.preview;Ver prévia;Não;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;github.prompt;Ver instruções;Não;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;github.copy;Copiar instruções;Sim;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;apps.open;Abrir aplicativo;Sim;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;skills.open;Abrir skill;Sim;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;skills.prompt;Ver instalação;Não;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;skills.copy;Copiar instruções;Sim;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;skills.download;Baixar;Não;Existente;Passou;Sem amostra;—
+P048;/membros/ferramentas;Caixa de Ferramentas;skills.manual;Ver instalação manual;Não;Existente;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;toolbar.list;Ver lista;Não;Nova;Passou;Sem amostra;Toque e Enter
+P052;/membros/meu-calendario;Meu calendário;toolbar.month;Ver mês;Não;Nova;Passou;Sem amostra;Toque e Enter
+P052;/membros/meu-calendario;Meu calendário;toolbar.today;Ir para hoje;Não;Nova;Passou;Sem amostra;Toque e Enter
+P052;/membros/meu-calendario;Meu calendário;toolbar.prev;Mês anterior;Não;Nova;Passou;Sem amostra;Toque e Enter
+P052;/membros/meu-calendario;Meu calendário;toolbar.next;Próximo mês;Não;Nova;Passou;Sem amostra;Toque e Enter
+P052;/membros/meu-calendario;Meu calendário;toolbar.day;Selecionar dia;Não;Nova;Passou;Sem amostra;Toque e Enter
+P052;/membros/meu-calendario;Meu calendário;toolbar.advanced;Abrir mais filtros;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;toolbar.clear;Limpar filtros;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;toolbar.chip;Remover um filtro;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;agenda.access;Ver acesso à agenda;Não;Nova;Passou;Sem amostra;Toque e Enter
+P052;/membros/meu-calendario;Meu calendário;agenda.login;Entrar para salvar;Não;Nova;Passou;Sem amostra;Toque e Enter
+P052;/membros/meu-calendario;Meu calendário;agenda.continueSave;Continuar para salvar;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;agenda.save;Pedir salvamento na agenda;Não;Nova;Passou;Sem amostra;Toque e Enter
+P052;/membros/meu-calendario;Meu calendário;agenda.remove;Pedir remoção da agenda;Não;Nova;Passou;Sem amostra;Toque e Enter
+P052;/membros/meu-calendario;Meu calendário;agenda.google;Configurar Google Agenda;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;agenda.saved;Abrir minha agenda após salvar;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;agenda.collection;Abrir seletor de coleção;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;agenda.add;Solicitar inclusão na coleção;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;agenda.create;Criar primeira coleção;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;opening.explore;Explorar calendários;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;agenda.removeSaved;Remover da lista de salvos;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;filters.presets;Abrir combinações salvas;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;filters.load;Carregar combinação;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;filters.delete;Excluir combinação;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;filters.save;Salvar combinação;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;google.privacy;Consultar política do Google Agenda;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;google.verify;Confirmar e-mail para o Google Agenda;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;sources.collections;Abrir minhas coleções;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;sources.catalogue;Explorar catálogo com filtros;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;opening.retry;Tentar atualizar datas;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;google.connect;Solicitar conexão Google;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;google.sync;Sincronizar agora;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;google.disconnect;Pedir desconexão;Não;Nova;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;agenda.detail;Abrir oportunidade;Sim;Existente;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;filters.apply;Aplicar filtros;Não;Existente;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;sources.change;Mudar origem;Não;Existente;Passou;Sem amostra;—
+P052;/membros/meu-calendario;Meu calendário;opening.agenda;Abrir opções da agenda;Não;Existente;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;search.apply;Buscar;Não;Existente;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;search.category;Mudar categoria;Não;Existente;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;filter.open;Abrir filtros;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;filter.close;Fechar filtros;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;filter.group;Abrir grupo de filtros;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;search.expand;Abrir categorias;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.grid;Exibir em grade;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.list;Exibir em lista;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.share;Copiar link;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.conditions;Abrir requisitos;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;search.calendar;Ir aos calendários;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;search.competition;Ir às competições;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;filter.apply;Ver resultados;Não;Existente;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.detail;Abrir ficha;Sim;Existente;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.access;Ver acesso à agenda;Não;Nova;Passou;Sem amostra;Toque e Enter
+P054;/membros/oportunidades;Catálogo de membros;results.login;Entrar para salvar;Não;Nova;Passou;Sem amostra;Toque e Enter
+P054;/membros/oportunidades;Catálogo de membros;results.continueSave;Continuar para salvar;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.save;Pedir salvamento na agenda;Não;Existente;Passou;Sem amostra;Toque e Enter
+P054;/membros/oportunidades;Catálogo de membros;results.remove;Pedir remoção da agenda;Não;Nova;Passou;Sem amostra;Toque e Enter
+P054;/membros/oportunidades;Catálogo de membros;results.google;Configurar Google Agenda;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.saved;Abrir minha agenda após salvar;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.collection;Abrir seletor de coleção;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.add;Solicitar inclusão na coleção;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.create;Criar primeira coleção;Não;Nova;Passou;Sem amostra;—
+P054;/membros/oportunidades;Catálogo de membros;results.page;Paginar;Não;Existente;Passou;Sem amostra;—
+P055;/membros/oportunidades/[id];Ficha do Radar de membros;card.copy;Copiar link;Não;Nova;Passou;Sem amostra;—
+P055;/membros/oportunidades/[id];Ficha do Radar de membros;card.conditions;Abrir requisitos;Não;Nova;Passou;Sem amostra;—
+P055;/membros/oportunidades/[id];Ficha do Radar de membros;access.plan;Ver acesso ao Radar;Não;Nova;Passou;Sem amostra;—
+P055;/membros/oportunidades/[id];Ficha do Radar de membros;card.official;Abrir fonte oficial;Sim;Existente;Passou;Sem amostra;—
+P055;/membros/oportunidades/[id];Ficha do Radar de membros;access.request;Usar consulta;Sim;Existente;Passou;Sem amostra;—
+P055;/membros/oportunidades/[id];Ficha do Radar de membros;card.save;Pedir salvamento;Não;Existente;Passou;Sem amostra;—
+P055;/membros/oportunidades/[id];Ficha do Radar de membros;card.remove;Pedir remoção;Não;Nova;Passou;Sem amostra;—
+P055;/membros/oportunidades/[id];Ficha do Radar de membros;opening.back;Voltar ao catálogo;Não;Existente;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;results.access;Ver acesso à agenda;Não;Nova;Passou;Sem amostra;Toque e Enter
+P056;/membros/oportunidades/para-voce;Para você;results.login;Entrar para salvar;Não;Nova;Passou;Sem amostra;Toque e Enter
+P056;/membros/oportunidades/para-voce;Para você;results.continueSave;Continuar para salvar;Não;Nova;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;results.save;Pedir salvamento na agenda;Não;Nova;Passou;Sem amostra;Toque e Enter
+P056;/membros/oportunidades/para-voce;Para você;results.remove;Pedir remoção da agenda;Não;Nova;Passou;Sem amostra;Toque e Enter
+P056;/membros/oportunidades/para-voce;Para você;results.google;Configurar Google Agenda;Não;Nova;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;results.saved;Abrir minha agenda após salvar;Não;Nova;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;results.collection;Abrir seletor de coleção;Não;Nova;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;results.add;Solicitar inclusão na coleção;Não;Nova;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;results.create;Criar primeira coleção;Não;Nova;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;results.open;Consultar recomendação;Sim;Existente;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;results.dismiss;Dispensar recomendação;Não;Nova;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;results.copy;Copiar link;Não;Nova;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;opening.preferences;Ajustar preferências;Não;Nova;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;results.official;Ver fonte oficial;Sim;Existente;Passou;Sem amostra;—
+P056;/membros/oportunidades/para-voce;Para você;opening.explore;Explorar catálogo;Não;Existente;Passou;Sem amostra;—
+P063;/membros/radar/acesso;Acesso ao Radar;options.plan;Conhecer o plano anual;Sim;Existente;Passou;Sem amostra;—
+P063;/membros/radar/acesso;Acesso ao Radar;options.manage;Gerenciar assinatura;Não;Existente;Passou;Sem amostra;—
+P063;/membros/radar/acesso;Acesso ao Radar;options.continue;Continuar após liberar acesso;Sim;Existente;Passou;Sem amostra;—
+P063;/membros/radar/acesso;Acesso ao Radar;options.return;Voltar ao Radar;Sim;Existente;Passou;Sem amostra;—
+P063;/membros/radar/acesso;Acesso ao Radar;options.verify;Solicitar confirmação;Não;Nova;Passou;Sem amostra;—
+P063;/membros/radar/acesso;Acesso ao Radar;options.check;Verificar acesso;Não;Existente;Passou;Sem amostra;—
+P066;/membros/trilha;Educação;tracks.learn;Aprendizagem;Sim;Existente;Passou;Sem amostra;—
+P066;/membros/trilha;Educação;tracks.build;Implementação;Sim;Existente;Passou;Sem amostra;—
+P067;/membros/trilha/aprendizagem;Trilha de aprendizagem;body.home;Voltar à comunidade;Sim;Existente;Passou;Sem amostra;—
+P067;/membros/trilha/aprendizagem;Trilha de aprendizagem;opening.back;Escolher trilha;Não;Existente;Passou;Sem amostra;—
+P068;/membros/trilha/implementacao;Trilha de implementação;material.invoice;Pedir aula de nota fiscal;Sim;Existente;Passou;Sem amostra;—
+P068;/membros/trilha/implementacao;Trilha de implementação;material.team;Pedir aula da equipe IA;Sim;Existente;Passou;Sem amostra;—
+P068;/membros/trilha/implementacao;Trilha de implementação;material.deploy;Abrir o primeiro deploy;Sim;Existente;Passou;Sem amostra;—
+P068;/membros/trilha/implementacao;Trilha de implementação;material.example;Selecionar exemplo;Não;Nova;Passou;Sem amostra;—
+P068;/membros/trilha/implementacao;Trilha de implementação;material.restart;Reiniciar simulação;Não;Nova;Passou;Sem amostra;—
+P068;/membros/trilha/implementacao;Trilha de implementação;chapter.open;Escolher capítulo;Sim;Existente;Passou;Sem amostra;—
+P068;/membros/trilha/implementacao;Trilha de implementação;material.external;Abrir material externo;Não;Existente;Passou;Sem amostra;—
+P069;/membros/trilha/primeiro-deploy;Primeiro deploy;end.go;Ir para conclusão;Não;Existente;Passou;Sem amostra;—
+P069;/membros/trilha/primeiro-deploy;Primeiro deploy;end.complete;Solicitar conclusão;Sim;Existente;Passou;Sem amostra;—
+P069;/membros/trilha/primeiro-deploy;Primeiro deploy;guide.back;Voltar à atividade;Não;Existente;Passou;Sem amostra;—

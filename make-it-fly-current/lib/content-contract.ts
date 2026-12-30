@@ -1,3 +1,4 @@
+import { otherAction } from "./journey-actions";
 import type { PilotEvent, PilotSpec } from "./pilot-contract";
 
 export type ContentSpec = PilotSpec & { finish:true };
@@ -44,7 +45,8 @@ export function isContentSignal(row:PilotEvent){
     case "arrival":return ["unknown","featured","list","other"].includes(target);
     case "navigation":return ["other","index","external","internal"].includes(target);
     case "present":case "section":case "pause":case "last":case "quiet":return Object.hasOwn(spec.sections,target);
-    case "exposure":case "assisted":case "click":return Object.hasOwn(spec.actions,target);
+    case "exposure":case "assisted":return Object.hasOwn(spec.actions,target);
+    case "click":case "repeat":return Object.hasOwn(spec.actions,target)||otherAction(target);
     case "depth":return ["25","50","75","100"].includes(target);
     case "focus":return ["15","30","60"].includes(target);
     default:return false;

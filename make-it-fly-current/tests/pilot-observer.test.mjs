@@ -11,7 +11,7 @@ function browser(t) {
   class Element {
     isConnected = true;
     hasAttribute(){return false;}
-    closest(selector) { if(selector==="[data-cj-post]")return this; return selector.startsWith("a") && this instanceof Anchor ? this : null; }
+    closest(selector) { if(selector==="[data-cj-post]")return this; return selector.startsWith("a[href]") && this instanceof Anchor ? this : null; }
     getBoundingClientRect() {return {top:10,left:10,width:120,height:40,right:130,bottom:50};}
     contains(node) { return node === this; }
     matches(selector) {return selector === "form[data-pilot-auth]" && this instanceof Form;}
@@ -54,7 +54,7 @@ function browser(t) {
   const client=load("components/analytics/behavior-client.ts");
   const {observePilot,observeContent,watchArticleEntry,observeModel,watchModelEntry}=load("components/analytics/pilot-observer.ts");
   client.configureBehavior(true,true);
-  return {client,observePilot,observeContent,watchArticleEntry,observeModel,watchModelEntry,document,handlers,location,navigator,window,sent,
+  return {client,load,form,control,Element,Anchor,Mouse,observePilot,observeContent,watchArticleEntry,observeModel,watchModelEntry,document,handlers,location,navigator,window,sent,
     focus:v=>{trustedFocus=v;},width:v=>{width=v;},invalid:v=>{invalid=v;},
     next:()=>{now+=250;tick?.();},flush:()=>{for(const fn of [...timers.values()])fn();},
     rows:()=>sent.flatMap(r=>JSON.parse(r.body).events),
@@ -230,7 +230,9 @@ test("page journeys scope controls to the screen, track allowed transitions and 
   const targets=key=>b.rows().filter(r=>r.event===key).map(r=>r.target);
   assert.deepEqual(targets("arrival"),["home"]);
   assert.deepEqual(targets("goal"),["page"]);
-  assert.deepEqual(targets("click"),["products.interest"]);
+  assert.deepEqual(targets("click"),["products.interest","other.link"]);
+  assert.deepEqual(targets("repeat"),["products.interest"]);
+  assert.deepEqual(targets("any_click"),["page"]);
   assert.deepEqual(targets("navigation"),[modelId("/beneficios")]);
   assert.ok(b.rows().every(isPageEvent));
   for(const r of b.sent){
@@ -257,4 +259,97 @@ test("opening-only screens have no action handlers and dynamic pages require a s
   assert.equal(b.handlers.has("click"),false);
   b.next();b.next();stop();
   assert.deepEqual(b.rows(),[{page:"P050",device:"mobile",event:"view",target:"page"}]);
+});
+test("calendar access is a monitored action, independent of opening an opportunity and the end position", t=>{
+  const b=browser(t);
+  b.client.setBehaviorChoice("allow");
+  const spec=b.load("lib/page-contract.ts").pageModels.P006;
+  const gate=Object.assign(new b.Anchor(),{pathname:"/membros/radar/acesso",origin:b.location.origin,protocol:"https:"});
+  b.location.pathname="/calendarios/olimpiadas-cientificas";
+  b.document.elementFromPoint=()=>gate;
+  const selectors=[spec.actions["list.access"][1],spec.actions["list.continueSave"][1],spec.sections.list[1]];
+  const root={contains:el=>el===gate,querySelectorAll:s=>selectors.includes(s)?[gate]:[]};
+  b.document.querySelector=()=>root;
+  const stop=b.observeModel("P006",b.location.pathname);
+  b.next();b.next();
+  const click=(props={})=>b.handlers.get("click")(Object.assign(new b.Mouse(),{target:gate,...props}));
+  click({isTrusted:false});click({target:new b.Element()});click();click();
+  stop();
+  const targets=e=>b.rows().filter(r=>r.event===e).map(r=>r.target);
+  assert.deepEqual(targets("click"),["list.access"]);
+  assert.deepEqual(targets("repeat"),["list.access"]);
+  assert.deepEqual(targets("navigation"),["P063"]);
+  assert.deepEqual(targets("last"),["list"]);
+  assert.deepEqual(targets("any_click"),["page"]);
+  for(const e of ["goal","result","quiet"])assert.deepEqual(targets(e),[]);
+  assert.doesNotMatch(JSON.stringify(b.rows()),/olimpiadas|\?|href/);
+});
+
+test("a calendar submit is counted once and only its original reading may receive the outcome", t=>{
+  const b=browser(t);
+  const {takeCalendarReceipt}=b.load("components/analytics/calendar-receipt.ts");
+  const spec=b.load("lib/page-contract.ts").pageModels.P052;
+  const remove=new b.Element();
+  const submitterSelector="form button[type=submit]";
+  for(const el of [b.control,remove])el.closest=s=>s.startsWith(submitterSelector)?el:null;
+  b.document.querySelector=()=>({
+    contains:()=>true,querySelectorAll:s=>s===spec.actions["agenda.save"][1]?[b.control]:s===spec.actions["agenda.remove"][1]?[remove]:[],
+  });
+  b.location.pathname="/membros/meu-calendario";
+  b.client.setBehaviorChoice("allow");
+  const stop=b.observeModel("P052",b.location.pathname);
+  b.click();b.submit({submitter:b.control});
+  const first=takeCalendarReceipt(b.form);
+  assert.equal(takeCalendarReceipt(b.form),undefined);
+  first("ok");first("ok");
+  b.submit({submitter:remove});takeCalendarReceipt(b.form)("error");
+  b.submit({submitter:b.control});takeCalendarReceipt(b.form)("redirect");
+  b.submit({submitter:remove});
+  const pending=takeCalendarReceipt(b.form);
+  b.flush();
+  b.client.setBehaviorChoice("deny");b.client.setBehaviorChoice("allow");
+  pending("ok");stop();
+  const targets=e=>b.rows().filter(r=>r.event===e).map(r=>r.target);
+  assert.deepEqual(targets("result"),["save.ok","remove.error","save.redirect"]);
+  assert.deepEqual(targets("click"),["agenda.save","agenda.remove"]);
+  assert.deepEqual(targets("repeat"),["agenda.save","agenda.remove"]);
+  assert.deepEqual(targets("any_click"),["page"]);
+  assert.deepEqual(targets("goal"),[]);
+});
+
+test("anonymous control kinds ignore text, disabled controls, untrusted events and consent widgets",t=>{
+  const b=browser(t);
+  b.client.setBehaviorChoice("allow");
+  b.location.pathname="/calendarios";
+  b.document.querySelector=()=>({contains:()=>true,querySelectorAll:()=>[]});
+  const stop=b.observeModel("P005",b.location.pathname);
+  const button=new b.Element();
+  button.textContent="private text";
+  button.closest=s=>s.includes("[data-ap-consent]")?button:s.startsWith("button,")?button:null;
+  const click=props=>b.handlers.get("click")(Object.assign(new b.Mouse(),{target:button,...props}));
+  click();
+  button.closest=s=>s.startsWith("button,")?button:null;
+  click({isTrusted:false});click();click();
+  stop();
+  assert.deepEqual(b.rows().filter(r=>r.target==="other.button").map(r=>r.event),["click","repeat"]);
+  assert.doesNotMatch(JSON.stringify(b.rows()),/private text/);
+});
+test("a filter navigation can replace the calendar root without counting another opening", t=>{
+  const b=browser(t);
+  b.client.setBehaviorChoice("allow");
+  b.location.pathname="/calendarios/hackathons";
+  const spec=b.load("lib/page-contract.ts").pageModels.P006;
+  const next=new b.Element();
+  let root={isConnected:true,contains:el=>el===b.control,querySelectorAll:s=>s===spec.actions["toolbar.month"][1]?[b.control]:[]};
+  b.document.querySelector=()=>root;
+  const stop=b.observeModel("P006",b.location.pathname);
+  b.click();
+  root.isConnected=false;
+  root={isConnected:true,contains:el=>el===next,querySelectorAll:s=>s===spec.actions["toolbar.next"][1]?[next]:[]};
+  b.location.search="?mes=2027-03";
+  b.handlers.get("click")(Object.assign(new b.Mouse(),{target:next}));
+  b.click();stop();
+  assert.deepEqual(b.rows().filter(r=>r.event==="click").map(r=>r.target),["toolbar.month","toolbar.next"]);
+  assert.equal(b.rows().filter(r=>r.event==="view").length,1);
+  assert.doesNotMatch(JSON.stringify(b.rows()),/hackathons|2027/);
 });

@@ -56,7 +56,7 @@ export function Recommendations({ items, saveState }: { items: Recommendation[];
           const label = removing ? "Removendo…" : failed ? "Tentar novamente" : "Não é para mim";
           return <div key={id} className={personal.recommendation}>
             {card}
-            <form action={action} onSubmit={event => startDismissal(event, id)} className={personal.dismissalForm} aria-busy={removing || undefined}>
+            <form data-recommendation-dismiss="" action={action} onSubmit={event => startDismissal(event, id)} className={personal.dismissalForm} aria-busy={removing || undefined}>
               <input type="hidden" name="opportunityId" value={id} />
               <button type="submit" data-ap-button="secondary" aria-disabled={pending || undefined}
                 aria-label={`${label}: ${title}`}>{label}</button>

@@ -11,7 +11,7 @@ export function pageBatch(input:unknown[]){
   const keys=new Set<string>();
   for(const e of input){
     const key=e.event+"/"+e.target;
-    if(keys.has(key) || e.page!==input[0].page || e.device!==input[0].device)return null;
+    if((keys.has(key) && e.event!=="repeat" && e.event!=="result") || e.page!==input[0].page || e.device!==input[0].device)return null;
     keys.add(key);
   }
   return input;
@@ -24,10 +24,11 @@ export async function storePages(rows:PilotEvent[]){
     await tx`set local statement_timeout='3s'`;
     await tx`delete from apogee_page_daily where day < (now() at time zone 'America/Sao_Paulo')::date-89`;
     await tx`insert into apogee_page_daily(day,page,event,target,device,count)
-      select (now() at time zone 'America/Sao_Paulo')::date,page,event,target,device,1
+      select (now() at time zone 'America/Sao_Paulo')::date,page,event,target,device,count(*)
       from jsonb_to_recordset(${JSON.stringify(batch)}::text::jsonb) as item(page text,event text,target text,device text)
+      group by page,event,target,device
       order by event,target on conflict (page,day,device,event,target)
-      do update set count=apogee_page_daily.count+1`;
+      do update set count=apogee_page_daily.count+excluded.count`;
   });
   return true;
 }

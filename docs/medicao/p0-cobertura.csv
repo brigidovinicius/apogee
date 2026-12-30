@@ -1,0 +1,140 @@
+Código;Aplicação;Endereço do inventário;Modelo medido;Página;Cobertura;Escopo;Meta;Posições anteriores;Posições P0;Dispositivos no ensaio local;HTML público anterior à publicação;Posições distintas encontradas no HTML;Componente no Chrome isolado;Verificação ou limite
+P001;Apogee;/;/;Página inicial;Jornada v2;Por modelo;Abrir um recurso;14;14;Celular e computador;200 com marcação;13;—;Conferir abertura, objetivo, saída e recusa.
+P002;Apogee;/beneficios;/beneficios;Benefícios públicos;Jornada v4;Por modelo;Consultar uma oferta;5;10;Celular e computador;200 com marcação;5;—;Conferir abertura, objetivo, saída e recusa.
+P003;Apogee;/blog;/blog;Blog público;Jornada v4;Por modelo;Abrir um post;4;5;Celular e computador;200 com marcação;5;—;Conferir abertura, objetivo, saída e recusa.
+P004;Apogee;/blog/[slug];/blog/[slug];Blog público;Jornada v3;Por post;Chegar ao fim do post;9;9;Celular e computador;200, 200, 200 com marcação;5;—;159 códigos exercitados no contrato. Três posts conferidos no HTML público.
+P005;Apogee;/calendarios;/calendarios;Calendários;Jornada v4;Por modelo;Escolher calendário;3;4;Celular e computador;200 com marcação;4;—;Conferir abertura, objetivo, saída e recusa.
+P006;Apogee;/calendarios/[slug];/calendarios/[slug];Calendário público;Jornada v4;Por modelo;Abrir uma oportunidade;4;27;Celular e computador;200 com marcação;9;Cartão e navegação mensal;11 de 11 acessos de login reconhecidos em Olimpíadas Científicas. O acesso não confirma que o item foi salvo.
+P007;Apogee;/colecoes/[token];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P008;Apogee;/colecoes/resumos/cancelar/[token];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P009;Apogee;/competicoes;/competicoes;Competições;Jornada v4;Por modelo;Buscar ou acompanhar uma edição;3;7;Celular e computador;200 com marcação;7;—;Conferir abertura, objetivo, saída e recusa.
+P010;Apogee;/comunidade;/comunidade;Oferta anual;Jornada v2;Por modelo;Acionar o pagamento direto;10;19;Celular e computador;200 com marcação;14;—;Tentativa de checkout não confirma pagamento.
+P011;Apogee;/comunidade/ativar;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P012;Apogee;/evento-openai;/evento-openai;Workshop Codex;Jornada v4;Por modelo;Ir para inscrição ou gravação;6;13;Celular e computador;200 com marcação;10;—;Conferir abertura, objetivo, saída e recusa.
+P013;Apogee;/evento-openai/ao-vivo;/evento-openai/ao-vivo;Gravação do workshop;Jornada v4;Por modelo;Abrir gravação;2;2;Celular e computador;307;;—;A gravação exige acesso. A resposta pública foi um redirecionamento.
+P014;Apogee;/eventos/out-of-office;/eventos/out-of-office;Out of Office;Jornada v4;Por modelo;Consultar ingresso ou mídia;4;4;Celular e computador;200 com marcação;4;—;Conferir abertura, objetivo, saída e recusa.
+P015;Apogee;/galeria;/galeria;Galeria;Jornada v4;Por modelo;Explorar a galeria ou enviar fotos;4;6;Celular e computador;200 com marcação;5;—;Conferir abertura, objetivo, saída e recusa.
+P016;Apogee;/guias/[slug];/guias/[slug];Guias práticos;Jornada v4;Por modelo;Continuar para a trilha;4;6;Celular e computador;200 com marcação;5;—;Conferir abertura, objetivo, saída e recusa.
+P017;Apogee;/home-robonauta;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P018;Apogee;/loja;/loja;Loja;Jornada v4;Por modelo;Demonstrar interesse em um produto;4;8;Celular e computador;200 com marcação;7;—;Conferir abertura, objetivo, saída e recusa.
+P019;Apogee;/oportunidades;/oportunidades;Radar público;Jornada v4;Por modelo;Consultar uma ficha;6;27;Celular e computador;200 com marcação;17;Cartão de agenda;Conferir abertura, objetivo, saída e recusa.
+P020;Apogee;/oportunidades/[slug];/oportunidades/[slug];Resumo público do Radar;Jornada v4;Por modelo;Consultar na conta;3;14;Celular e computador;200 com marcação;3;Cartão de agenda;Conferir abertura, objetivo, saída e recusa.
+P021;Apogee;/oportunidades/avisos;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P022;Apogee;/pesquisas/[slug];;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Verificar respostas vigentes. A pesquisa tem relatório próprio.
+P023;Apogee;/privacidade;/privacidade;Privacidade;Jornada v4;Só abertura;Abertura consentida;0;0;Celular e computador;200 com marcação;;—;Conferir somente os sinais autorizados.
+P024;Apogee;/produtos/[slug];/produtos/sua-equipe-de-funcionarios-ia;Oferta do Grok Bot;Jornada v2;Por modelo;Acionar a compra avulsa;14;22;Celular e computador;200 com marcação;21;—;Somente o produto indicado no endereço efetivo.
+P025;Apogee;/termos;/termos;Termos;Jornada v4;Só abertura;Abertura consentida;0;0;Celular e computador;200 com marcação;;—;Conferir somente os sinais autorizados.
+P026;Apogee;/membros;/membros;Área de membros;Jornada v2;Por modelo;Abrir um módulo;36;36;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P027;Apogee;/membros/assinatura;/membros/assinatura;Resumo da assinatura;Jornada v2;Por modelo;Acionar o pagamento no resumo;4;4;Celular e computador;Sem amostra;;—;Tentativa de checkout não confirma pagamento.
+P028;Apogee;/membros/ativar-assinatura;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P029;Apogee;/membros/beneficios;/membros/beneficios;Benefícios de membros;Jornada v4;Por modelo;Consultar uma oferta;5;10;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P030;Apogee;/membros/beneficios/[id];/membros/beneficios/[id];Detalhes de benefício;Jornada v4;Por modelo;Consultar ou iniciar resgate;5;5;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P031;Apogee;/membros/beneficios/resgates;/membros/beneficios/resgates;Meus resgates;Jornada v4;Só abertura;Abertura consentida;0;0;Celular e computador;Sem amostra;;—;Conferir somente os sinais autorizados.
+P032;Apogee;/membros/beneficios/salvos;/membros/beneficios/salvos;Benefícios salvos;Jornada v4;Só abertura;Abertura consentida;0;0;Celular e computador;Sem amostra;;—;Conferir somente os sinais autorizados.
+P033;Apogee;/membros/beneficios/voucher-openai;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Conferir vínculos na origem. O código do voucher fica fora da medição.
+P034;Apogee;/membros/blog;/membros/blog;Blog de membros;Jornada v4;Por modelo;Abrir um post;4;5;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P035;Apogee;/membros/blog/[slug];/membros/blog/[slug];Área de membros;Jornada v3;Por post;Chegar ao fim do post;9;9;Celular e computador;Sem amostra;;—;159 códigos exercitados no contrato, sem abrir sessões de membros.
+P036;Apogee;/membros/cadastro;/membros/cadastro;Cadastro;Jornada v2;Formulário mínimo;Iniciar cadastro;0;0;Celular e computador;200 com marcação;;—;Sinais de cadastro, sem valores de campos.
+P037;Apogee;/membros/colecoes;/membros/colecoes;Minhas coleções;Jornada v4;Por modelo;Criar ou abrir coleção;3;5;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P038;Apogee;/membros/colecoes/[id];/membros/colecoes/[id];Detalhes de coleção;Jornada v4;Só abertura;Abertura consentida;0;0;Celular e computador;Sem amostra;;—;Conferir somente os sinais autorizados.
+P039;Apogee;/membros/colecoes/acompanhadas;/membros/colecoes/acompanhadas;Coleções acompanhadas;Jornada v4;Por modelo;Abrir coleção acompanhada;2;4;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P040;Apogee;/membros/colecoes/seguir/[token];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P041;Apogee;/membros/convite;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P042;Apogee;/membros/cursos/[slug];/membros/cursos/sua-equipe-de-funcionarios-ia;Curso Grok Bot;Jornada v2;Por modelo;Abrir a primeira aula;7;7;Celular e computador;Sem amostra;;—;Somente o curso indicado no endereço efetivo.
+P043;Apogee;/membros/entrar;/membros/entrar;Entrada;Jornada v2;Formulário mínimo;Tentar entrar;0;0;Celular e computador;200 com marcação;;—;Sinais de entrada, sem valores de campos.
+P044;Apogee;/membros/entrar/google/concluir;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P045;Apogee;/membros/esqueci-senha;/membros/esqueci-senha;Recuperação de acesso;Jornada v2;Só abertura;Abertura permitida;0;0;Celular e computador;200 com marcação;;—;Conferir somente os sinais autorizados.
+P046;Apogee;/membros/eventos;/membros/eventos;Eventos de membros;Jornada v4;Por modelo;Abrir evento ou álbum;3;4;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P047;Apogee;/membros/eventos/[slug];/membros/eventos/[slug];Mídias de um evento;Jornada v4;Por modelo;Consultar mídias;4;4;Celular e computador;Sem amostra;;—;Somente posições permitidas do álbum. Sem categorias genéricas.
+P048;Apogee;/membros/ferramentas;/membros/ferramentas;Caixa de Ferramentas;Jornada v2;Por modelo;Abrir ou copiar uma ferramenta;15;15;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P049;Apogee;/membros/minha-atividade;/membros/minha-atividade;Minha atividade;Jornada v4;Só abertura;Abertura consentida;0;0;Celular e computador;Sem amostra;;—;Conferir somente os sinais autorizados.
+P050;Apogee;/membros/notificacoes;/membros/notificacoes;Notificações;Jornada v4;Só abertura;Abertura consentida;0;0;Celular e computador;Sem amostra;;—;Conferir somente os sinais autorizados.
+P051;Apogee;/membros/notificacoes/preferencias;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Testar permissão, recusa e revogação em conta fictícia.
+P052;Apogee;/membros/meu-calendario;/membros/meu-calendario;Meu calendário;Jornada v4;Por modelo;Consultar uma oportunidade;4;37;Celular e computador;Sem amostra;;Cartão e navegação mensal;Separar intenções da lista de salvos e respostas assíncronas do cartão. Verificar Google Agenda com uma conta de teste.
+P053;Apogee;/membros/meu-calendario/salvar/[id];;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P054;Apogee;/membros/oportunidades;/membros/oportunidades;Catálogo de membros;Jornada v4;Por modelo;Consultar uma ficha;6;25;Celular e computador;Sem amostra;;Cartão de agenda;Conferir abertura, objetivo, saída e recusa.
+P055;Apogee;/membros/oportunidades/[id];/membros/oportunidades/[id];Ficha do Radar de membros;Jornada v4;Por modelo;Consultar detalhes ou fonte oficial;4;8;Celular e computador;Sem amostra;;—;O formulário sinaliza pedido de alteração, sem confirmação assíncrona no cartão.
+P056;Apogee;/membros/oportunidades/para-voce;/membros/oportunidades/para-voce;Para você;Jornada v4;Por modelo;Abrir recomendação;3;16;Celular e computador;Sem amostra;;Cartão de agenda;Conferir abertura, objetivo, saída e recusa.
+P057;Apogee;/membros/oportunidades/preferencias;/membros/oportunidades/preferencias;Preferências do Radar;Jornada v4;Só abertura;Abertura consentida;0;0;Celular e computador;Sem amostra;;—;Conferir somente os sinais autorizados.
+P058;Apogee;/membros/perfil/[username];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P059;Apogee;/membros/perfil/configurar;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Testar configuração inicial sem registrar os campos.
+P060;Apogee;/membros/perfil/editar;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Testar edição e cancelamento em perfil fictício.
+P061;Apogee;/membros/perfil/radar;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Testar atualização e remoção sem registrar interesses.
+P062;Apogee;/membros/protecao;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P063;Apogee;/membros/radar/acesso;/membros/radar/acesso;Acesso ao Radar;Jornada v4;Por modelo;Continuar para o Radar ou assinatura;5;6;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P064;Apogee;/membros/redefinir-senha;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P065;Apogee;/membros/suporte;/membros/suporte;Suporte;Jornada v4;Só abertura;Abertura consentida;0;0;Celular e computador;Sem amostra;;—;Conferir somente os sinais autorizados.
+P066;Apogee;/membros/trilha;/membros/trilha;Educação;Jornada v4;Por modelo;Abrir uma trilha;2;2;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P067;Apogee;/membros/trilha/aprendizagem;/membros/trilha/aprendizagem;Trilha de aprendizagem;Jornada v4;Por modelo;Voltar à comunidade;2;2;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P068;Apogee;/membros/trilha/implementacao;/membros/trilha/implementacao;Trilha de implementação;Jornada v4;Por modelo;Escolher capítulo ou material;5;7;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P069;Apogee;/membros/trilha/primeiro-deploy;/membros/trilha/primeiro-deploy;Primeiro deploy;Jornada v4;Por modelo;Solicitar conclusão da atividade;3;3;Celular e computador;Sem amostra;;—;Conferir abertura, objetivo, saída e recusa.
+P070;Apogee;/membros/forum;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P071;Apogee;/membros/forum/[categoria];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P072;Apogee;/membros/forum/[categoria]/[topico];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P073;Apogee;/membros/forum/[categoria]/novo;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P074;Apogee;/membros/integracoes/mcp;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P075;Apogee;/membros/integracoes/mcp/autorizar;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P076;Apogee;/membros/integracoes/mcp/entrar;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P077;Apogee;/membros/editorial;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P078;Apogee;/membros/editorial/[area];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P079;Apogee;/membros/editorial/[area]/[id];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P080;Apogee;/membros/editorial/[area]/sugestoes;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P081;Apogee;/membros/editorial/[area]/sugestoes/[id];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P082;Apogee;/membros/editorial/acessos;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P083;Apogee;/gravacao;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P084;Apogee;/login;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P085;Apogee;/makeitfly;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P086;Apogee;/makeitfly/participar;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P087;Apogee;/admin/curadoria;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P088;Apogee;/admin/posts/novo;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P089;Apogee;/previa/[screen];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P090;Apogee;/previa/stripe;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P091;Apogee;/previa/validacao;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P092;Apogee;/admin;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P093;Apogee;/admin/acesso-negado;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P094;Apogee;/admin/assinaturas;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P095;Apogee;/admin/beneficios;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P096;Apogee;/admin/beneficios/voucher-openai;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P097;Apogee;/admin/comportamento;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P098;Apogee;/admin/comunidade;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P099;Apogee;/admin/confirmar;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P100;Apogee;/admin/convites;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P101;Apogee;/admin/cursos;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P102;Apogee;/admin/eventos/fotos;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P103;Apogee;/admin/ferramentas;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P104;Apogee;/admin/loja/drops;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P105;Apogee;/admin/pesquisas;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Conferir acesso e totais no painel de pesquisas.
+P106;Apogee;/admin/pesquisas/[id];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P107;Apogee;/admin/pesquisas/[id]/respostas;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P108;Apogee;/admin/pesquisas/nova;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P109;Apogee;/admin/posts;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P110;Apogee;/admin/posts/[id];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P111;Apogee;/admin/posts/pipeline;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P112;Apogee;/admin/posts/pipeline/dossie/[id];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P113;Apogee;/admin/radar;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P114;Apogee;/admin/trilha;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P115;Apogee;/admin/trilha/primeiro-deploy;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P116;Apogee;/admin/usuarios;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P117;Apogee;/admin/usuarios/perfis;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P118;Apogee;/admin/usuarios/perfis/[id];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P119;Apogee;/gerenciar-galeria;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P120;Radar;/;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P121;Radar;/oportunidades/[id];;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P122;Radar;/admin/descoberta;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P123;Radar;/admin/fontes;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P124;Radar;/admin/fontes/[id];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P125;Radar;/admin/fontes/nova;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P126;Radar;/admin/ingestoes;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P127;Radar;/admin/login;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P128;Radar;/admin/revisao;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P129;Apogee;/radar;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P130;Apogee;/participar;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P131;Apogee;/makeitfly/:path*;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P132;Apogee;/membros/trilha/nota-fiscal;;;Atalho;Atalho;;;;—;Fora da coleta direta;;—;Verificar redirecionamento sem contar duas vezes.
+P133;Apogee;/membros/trilha/nota-fiscal/aula;;;Ação na origem;Ação na origem;;;;—;Fora da coleta direta;;—;Somente pedidos de abertura da aula de nota fiscal na Trilha. Origem P068.
+P134;Apogee;/membros/trilha/implementacao/aula-interativa;;;Ação na origem;Ação na origem;;;;—;Fora da coleta direta;;—;Somente pedidos de abertura da aula da equipe IA na Trilha. Origem P068.
+P135;Apogee;/recomendacoes/cancelar;;;Só operação;Só operação;;;;—;Fora da coleta direta;;—;Validar resultado na origem, sem rastrear a tela.
+P136;Apogee;/sala/[convite];;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P137;Apogee;/api/checkout;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P138;Apogee;/api/membros/trilha/equipe/apresentacao;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.
+P139;Apogee;/design-system/revisao.html;;;Teste restrito;Teste restrito;;;;—;Fora da coleta direta;;—;Conferir permissões e ausência de coleta.

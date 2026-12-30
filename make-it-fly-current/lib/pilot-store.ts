@@ -20,7 +20,7 @@ export function pilotBatch(events: unknown[]) {
     const key = row.event + "/" + row.target;
     const prior = counts.get(key);
     if (prior) {
-      if (row.event !== "attempt") return null;
+      if (row.event !== "attempt" && row.event !== "repeat") return null;
       prior.count++;
     } else counts.set(key, { ...row, count: 1 });
   }

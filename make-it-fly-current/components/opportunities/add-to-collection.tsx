@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { FolderPlus } from 'lucide-react';
 import styles from './collections.module.css';
 export function AddToCollection({id,title,collections,compact=false}:{compact?:boolean;id:string;title:string;collections:{id:string;name:string}[]}) {
- return <details className={styles.addControl} data-compact={compact || undefined}>
+ return <details data-agenda-collection="" className={styles.addControl} data-compact={compact || undefined}>
  <summary data-ap-button="secondary" title={compact ? "Adicionar à coleção" : undefined} aria-label={"Adicionar à coleção · " + title}>
    {compact ? <FolderPlus size={18} aria-hidden /> : "Adicionar à coleção"}
  </summary>{collections.length?<CollectionMutationForm action={collectionItemAction} label="Adicionar" itemTitle={title}>

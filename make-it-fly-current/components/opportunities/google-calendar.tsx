@@ -39,9 +39,9 @@ export function GoogleCalendar({status,result,returnTo}: {
       {status.connected && status.paused && <p>As tentativas automáticas foram pausadas. Após o horário indicado, use Sincronizar agora para tentar novamente. Se faltar permissão, reconecte sua conta.</p>}
       {status.connected ? <>
         <p>Conta conectada.{status.lastSync && <> Última atualização: <time dateTime={status.lastSync}>{new Date(status.lastSync).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})} (Brasília).</time></>}</p>
-        {!status.emailVerificationRequired && <form action={syncGoogleCalendarAction}><input type="hidden" name="next" value={destination}/><Submit>Sincronizar agora</Submit></form>}
+        {!status.emailVerificationRequired && <form data-agenda-sync="" action={syncGoogleCalendarAction}><input type="hidden" name="next" value={destination}/><Submit>Sincronizar agora</Submit></form>}
         {!status.emailVerificationRequired && status.error === "permission" && <form data-behavior-action="google_calendar" action={connectGoogleCalendarAction}><input type="hidden" name="next" value={destination}/><Submit>Revisar autorização Google</Submit></form>}
-        <form action={disconnectGoogleCalendarAction}><Submit>Desconectar Google Agenda</Submit></form>
+        <form data-agenda-disconnect="" action={disconnectGoogleCalendarAction}><Submit>Desconectar Google Agenda</Submit></form>
         <p>Ao desconectar, as atualizações param. O calendário já criado permanece no Google e pode ser removido por você.</p>
       </> : !status.emailVerificationRequired && <form data-behavior-action="google_calendar" action={connectGoogleCalendarAction}><input type="hidden" name="next" value={destination}/><Submit>{status.error === "reconnect"?"Reconectar Google Agenda":"Conectar Google Agenda"}</Submit></form>}
     </>}

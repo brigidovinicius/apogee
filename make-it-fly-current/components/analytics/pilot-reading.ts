@@ -13,7 +13,7 @@ export function createPilotReading(page: string, device: PilotDevice, send: (eve
   function emit(event: PilotEvent["event"], target = "page") {
     const row = { page, device, event, target };
     const key = event + "/" + target;
-    if (ended || !(model ? isPageEvent(row) : content ? isContentSignal(row) : isPilotEvent(row)) || (event !== "attempt" && sent.has(key))) return false;
+    if (ended || !(model ? isPageEvent(row) : content ? isContentSignal(row) : isPilotEvent(row)) || (event !== "attempt" && event !== "repeat" && event !== "result" && sent.has(key))) return false;
     sent.add(key);
     send(row);
     return true;
@@ -21,13 +21,14 @@ export function createPilotReading(page: string, device: PilotDevice, send: (eve
   function expose(target: string, assisted = false) {
     if (!emit("exposure", target)) return;
     if (assisted) emit("assisted", target);
-    if (spec.actions[target][2]) emit("goal_seen");
+    if (spec.actions[target]?.[2]) emit("goal_seen");
   }
   function act(target: string) {
-    expose(target, true);
+    if (Object.hasOwn(spec.actions,target)) expose(target, true);
+    if (sent.has("click/" + target)) { emit("repeat", target); return; }
     if (!emit("click", target)) return;
     emit("any_click");
-    if (spec.actions[target][2]) emit("goal");
+    if (spec.actions[target]?.[2]) emit("goal");
   }
   function signal(value: string) {
     if (!emit("signal", value) || !spec.minimal) return;
@@ -41,6 +42,7 @@ export function createPilotReading(page: string, device: PilotDevice, send: (eve
   return {
     open(origin: string) { emit("view"); emit("arrival", origin); },
     expose, act, signal, interrupt,
+    result(key:string) { emit("result",key); },
     present(key: string) { emit("present",key); },
     navigate(destination: string) { emit("navigation", destination); },
     checkout() {

@@ -1,3 +1,4 @@
+import { calendarResults, otherControls } from "@/lib/journey-actions";
 import { modelPlaces, pageModels } from "@/lib/page-contract";
 import { articlePlaces,contentPages } from "@/lib/content-contract";
 import Link from "next/link";
@@ -64,7 +65,9 @@ export function Detail({ report,content=false,models=false }: {report:PilotRepor
   const targets = (event:"arrival"|"navigation") => Object.entries(labels)
     .map(([id,name]) => ({id,name,value:c(event,id)})).filter(r=>r.value).sort((a,b)=>b.value-a.value);
   const signals = Object.entries(spec.signals);
-  const actions = Object.entries(spec.actions).filter(([key])=>c("exposure",key) || c("click",key));
+  const actions = Object.entries(spec.actions).filter(([key])=>c("exposure",key) || c("click",key) || c("repeat",key));
+  const others = Object.entries(otherControls).filter(([key])=>c("click",key) || c("repeat",key));
+  const results = Object.entries(calendarResults).filter(([key])=>c("result",key));
   const quiet = c("quiet"), last = c("last");
   return <>
     <section className={box} id="objetivo">
@@ -116,8 +119,8 @@ export function Detail({ report,content=false,models=false }: {report:PilotRepor
         <h2>Seções e saídas</h2>
         <p>{n(last)} finais conhecidos de {n(row.reading)} leituras ({rate(last,row.reading)}).
           {" "}{last <= row.reading ? n(row.reading-last)+" sem final conhecido." : "Há leituras encerradas fora do intervalo de abertura."}
-          {" "}{n(quiet)} finais sem ação ({rate(quiet,last)} dos finais conhecidos).</p>
-        <Table title="Seções na ordem da página" columns={["Seção","Presente","Viram","Alcance","Pausa de 5 s","Taxa de pausa","Última seção","Final sem ação"]}>
+          {" "}{n(quiet)} finais sem ação monitorada ({rate(quiet,last)} dos finais conhecidos).</p>
+        <Table title="Seções na ordem da página" columns={["Seção","Presente","Viram","Alcance","Pausa de 5 s","Taxa de pausa","Última seção","Final sem ação monitorada"]}>
           {Object.entries(spec.sections).map(([key,[label]])=>{
             const present=c("present",key), seen=c("section",key), pauses=c("pause",key);
             if (!present && !seen && !pauses && !c("last",key) && !c("quiet",key))
@@ -130,15 +133,27 @@ export function Detail({ report,content=false,models=false }: {report:PilotRepor
       </section>
       <section id="posicoes" className={box}>
         <h2>Botões e links por posição</h2>
-        <p>{n(row.clicked)} de {n(row.reading)} leituras tiveram uma ação ({rate(row.clicked,row.reading)}). A soma de posições pode superar esse total.</p>
-        {actions.length ? <Table title="Ações por posição" columns={["Posição","Controle","Exposições","Acionamentos","Taxa","Via interação"]}>
+        <p>{n(row.clicked)} de {n(row.reading)} leituras tiveram uma ação monitorada ({rate(row.clicked,row.reading)}). A soma de posições pode superar esse total.</p>
+        {actions.length ? <Table title="Ações por posição" columns={["Posição","Controle","Exposições","Leituras com ação","Taxa","Repetições","Via interação"]}>
           {actions.map(([key,[label,,primary]]) => <tr key={key}>
             <th scope="row">{spec.sections[key.split(".")[0]]?.[0] ?? "Menu"}</th>
             <td>{label}{primary && <small>Objetivo principal</small>}</td><td>{n(c("exposure",key))}</td><td>{n(c("click",key))}</td>
-            <td><Bar value={c("click",key)} total={c("exposure",key)} /></td><td>{n(c("assisted",key))}</td>
+            <td><Bar value={c("click",key)} total={c("exposure",key)} /></td><td>{n(c("repeat",key))}</td><td>{n(c("assisted",key))}</td>
           </tr>)}
-        </Table> : <p>Nenhum controle registrado.</p>}
-        <p className={ui.hint}>A exposição exige metade do controle visível e o centro desobstruído. “Via interação” identifica a exposição inferida por uso rápido ou teclado. Cada posição conta uma vez por leitura.</p>
+        </Table> : <p>Nenhuma posição registrada.</p>}
+        {others.length>0 && <>
+          <h3>Outros controles da página</h3>
+          <Table title="Ações sem posição específica" columns={["Controle","Leituras com ação","Repetições"]}>
+            {others.map(([key,label])=><tr key={key}><th scope="row">{label}</th><td>{n(c("click",key))}</td><td>{n(c("repeat",key))}</td></tr>)}
+          </Table>
+          <p className={ui.hint}>Os controles sem posição específica são agrupados por tipo. Sem dados de exposição, não calculamos taxa.</p>
+        </>}
+        {results.length>0 && <>
+          <h3>Respostas da agenda</h3>
+          <dl className={styles.pairs}>{results.map(([key,label])=><div key={key}><dt>{label}</dt><dd>{n(c("result",key))}</dd></div>)}</dl>
+          <p className={ui.hint}>A resposta se refere ao pedido no cartão. O estado confirmado pode já existir. Uma saída antes da resposta pode impedir o registro.</p>
+        </>}
+        <p className={ui.hint}>A exposição exige metade do controle visível e o centro desobstruído. “Via interação” identifica a exposição inferida por uso rápido ou teclado. A taxa usa a primeira ação por posição em cada leitura. Repetições são ações adicionais na mesma posição, inclusive em outros cartões. A contagem de repetições e respostas começa com a atualização da medição. Um final sem ação monitorada não comprova abandono.</p>
       </section>
     </>}
   </>;

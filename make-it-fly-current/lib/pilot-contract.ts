@@ -1,3 +1,4 @@
+import { otherAction } from "./journey-actions";
 import { GROK_OFFER_PATH } from "./behavior-contract";
 
 export type PilotDevice = "mobile" | "desktop";
@@ -97,6 +98,15 @@ export const pilotPages: Record<string, PilotSpec> = {
     },
     actions: {
       "annual.pay": ["Pagar diretamente", '#plano-anual form[data-behavior-action=checkout_start] button[type=submit]', true],
+      "opening.photo":["Escolher foto",'button[data-ap-control=thumbnail][aria-controls=community-photos]'],
+      "opening.previous":["Foto anterior",'button[aria-controls=community-photos][aria-label="Foto anterior"]'],
+      "opening.next":["Próxima foto",'button[aria-controls=community-photos][aria-label="Próxima foto"]'],
+      "resources.details":["Ver detalhes do recurso",'button[aria-haspopup=dialog][aria-controls^="preview-"]'],
+      "resources.close":["Fechar detalhes",'dialog[id^="preview-"] button[aria-label^="Fechar"]'],
+      "free.features":["Alternar detalhes da conta gratuita","#plano-gratuito button[aria-expanded]"],
+      "annual.features":["Alternar detalhes da assinatura","#plano-anual button[aria-expanded]"],
+      "resources.modules":["Consultar módulos da Equipe IA","#comunidade article summary"],
+      "plans.expand":["Abrir detalhes do plano","#planos summary"],
       "annual.summary": ["Continuar ao resumo", '#plano-anual a[href^="/membros/assinatura"]'],
       "annual.access": ["Acessar recursos", '#plano-anual a[href="/membros"]'],
       "opening.plans": ["Ver planos", '#inicio a[href^="#plano"]'],
@@ -125,9 +135,17 @@ export const pilotPages: Record<string, PilotSpec> = {
     actions: { "offer.buy": ["Comprar o curso", '#oferta a[data-ap-button=checkout]', true],
       "offer.included": ["Acesso incluído", "[data-grok-subscriber]"], "opening.offer": ["Ver oferta", 'main a[href="#oferta"]'],
       "about.contents": ["Ver conteúdo", '#sobre a[href="#conteudo"]'], "menu.contents": ["Ver conteúdo", 'header a[href="#conteudo"]'],
+      "demo.preview":["Escolher prévia","button[data-ap-control=preview-card]"],
+      "demo.previous":["Bot anterior",'button[aria-label="Bot anterior"]'],
+      "demo.next":["Próximo bot",'button[aria-label="Próximo bot"]'],
+      "demo.avatar":["Trocar bot","button[data-ap-control=avatar]"],
+      "demo.reference":["Abrir referência",'#equipe nav a[target=_blank]'],
+      "demo.continue":["Continuar demonstração","#equipe button[data-ap-button=secondary]:not([aria-label])"],
+      "menu.offer":["Ver oferta pelo menu",'header a[href="#oferta"]'],
       "contents.agents": ["Agentes", "[data-grok-open=module_agents] summary"],
       "contents.setup": ["Configuração", "[data-grok-open=module_setup] summary"],
       "contents.examples": ["Exemplos", "[data-grok-open=module_examples] summary"],
+      "faq.pricing":["Consultar os planos do Grok",'main a[href="https://grok.com/pricing"]'],
       "faq.delivery": ["Entrega", "[data-grok-open=faq_delivery] summary"],
       "faq.cost": ["Custos", "[data-grok-open=faq_cost] summary"],
       "faq.video": ["Vídeos", "[data-grok-open=faq_video] summary"],
@@ -168,8 +186,8 @@ export const destinations: Record<string,string> = {
 };
 export const pilotEvents = {
   view: "Abertura", reading: "Leitura em foco", scrollable: "Página rolável", depth: "Rolagem", focus: "Tempo em foco",
-  present: "Seção disponível", section: "Seção vista", pause: "Pausa", last: "Última seção", quiet: "Última sem clique",
-  exposure: "Exposição", click: "Acionamento", assisted: "Exposição pelo acionamento",
+  present: "Seção disponível", section: "Seção vista", pause: "Pausa", last: "Última seção", quiet: "Última sem ação monitorada",
+  exposure: "Exposição", click: "Primeiro acionamento por leitura", repeat: "Acionamento repetido", result: "Resposta da agenda", assisted: "Exposição pelo acionamento",
   goal_seen: "Objetivo exposto", goal: "Objetivo acionado", any_click: "Leitura com ação",
   navigation: "Intenção de saída", arrival: "Chegada", signal: "Estado", attempt: "Tentativa de checkout",
 };
@@ -192,7 +210,8 @@ export function isPilotRecord(input: unknown): input is PilotEvent {
   switch (event) {
     case "reading": case "any_click": case "scrollable": return target === "page";
     case "present": case "section": case "pause": case "last": case "quiet": return Object.hasOwn(spec.sections, target);
-    case "exposure": case "click": case "assisted": return Object.hasOwn(spec.actions, target);
+    case "exposure": case "assisted": return Object.hasOwn(spec.actions, target);
+    case "click": case "repeat": return Object.hasOwn(spec.actions, target) || otherAction(target);
     case "depth": return ["25","50","75","100"].includes(target);
     case "focus": return ["15","30","60"].includes(target);
     case "arrival": return target === "unknown" || (target !== page && Object.hasOwn(pilotPages, target) && !pilotPages[target].minimal);

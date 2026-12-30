@@ -1,3 +1,5 @@
+import { armCalendarReceipt } from "./calendar-receipt";
+import { acceptsCalendarResult } from "@/lib/journey-actions";
 import { modelId, pageModels } from "@/lib/page-contract";
 import { contentCode, contentId, contentPages } from "@/lib/content-contract";
 import { pilotId, pilotPages, type PilotEvent } from "@/lib/pilot-contract";
@@ -22,7 +24,21 @@ function destination(link: HTMLAnchorElement) {
   } as Record<string,string>)[path];
 }
 function eligible(el: Element) {
-  return el.isConnected && !el.closest(':disabled,[aria-disabled=true],[hidden],[inert],[aria-hidden=true],[data-measurement-choice]');
+  return el.isConnected && !el.closest(':disabled,[aria-disabled=true],[hidden],[inert],[aria-hidden=true],[data-measurement-choice],[data-ap-consent],[data-no-measurement]');
+}
+// Only fixed kinds of semantic controls. Never inspect text, values, coordinates,
+// private link parameters or button IDs. A plain tap on a container is not an action.
+function sharedNavigation(el:Element) {
+  if (!el.closest("a[href],summary,button[aria-expanded]")) return;
+  if (el.closest("header[data-tone]")) return "other.header";
+  if (el.closest('aside[aria-label="Menu de membros"]')) return "other.members";
+  if (el.closest("footer")) return "other.footer";
+}
+function otherControl(el:Element) {
+  const anchor=el.closest("a[href]");
+  if (anchor) return anchor.hasAttribute("download") ? "other.download" : "other.link";
+  if (el.closest("summary")) return el.closest("details[open]") ? "other.close" : "other.open";
+  if (el.closest('button,[role=button],[role=tab],input[type=button]')) return "other.button";
 }
 function visible(el: Element, control: boolean) {
   if (!eligible(el)) return false;
@@ -119,14 +135,14 @@ export function observeModel(page:string,pathname:string){
     const root=document.querySelector(selector);
     if(!root)return;
     waiting.disconnect();
-    stop=observePilot(page,undefined,root);
+    stop=observePilot(page,undefined,root,selector);
   }
   waiting.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["data-journey-page"]});
   start();
   return ()=>{waiting.disconnect();stop?.();};
 }
 
-export function observePilot(page: string, item?:string, root:Document|Element=document) {
+export function observePilot(page: string, item?:string, root:Document|Element=document, selector?:string) {
   const model=pageModels[page];
   const origin = model ? nextModel : transition;
   forgetTransition();
@@ -176,8 +192,20 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
   let dirty = true, previous: number | undefined, suspended = false;
   const onlyOpening = page === "P045" || !!model?.minimal;
   const changes = spec.minimal ? null : new MutationObserver(() => { dirty = true; });
-  changes?.observe(root===document ? document.body : root,{childList:true,subtree:true,attributes:true,
-    attributeFilter:["href","open","disabled","data-journey-complete","data-tool-list","data-pilot-lesson","data-pilot-signal","data-pilot-start"]});
+  function listen() {
+    changes?.observe(root===document ? document.body : root,{childList:true,subtree:true,attributes:true,
+      attributeFilter:["href","open","disabled","aria-pressed","aria-disabled","data-behavior-action","data-behavior-filter","data-calendar-view","data-journey-complete","data-tool-list","data-pilot-lesson","data-pilot-signal","data-pilot-start"]});
+  }
+  listen();
+  // Same-path filter and month changes may replace the main element without remounting
+  // the tracker. Reattach to the same model without generating a second opening.
+  function screenAvailable() {
+    if (!selector || root.isConnected!==false) return true;
+    const replacement=document.querySelector(selector);
+    if (!replacement) return false;
+    changes?.disconnect(); root=replacement; dirty=true; interrupt(); listen();
+    return true;
+  }
   function discover() {
     dirty = false;
     controls.clear(); zones = [];
@@ -193,7 +221,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
   function interrupt() { previous = undefined; reading.interrupt(); }
   function sample() {
     if (onlyOpening) return;
-    if (suspended || !focused()) { interrupt(); return; }
+    if (suspended || !focused() || !screenAvailable()) { interrupt(); return; }
     if (dirty) discover();
     if (spec.minimal) {
       const form = document.querySelector("form[data-pilot-auth]");
@@ -224,7 +252,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
   }
   function action(event: Event) {
     const el = event.target;
-    if (suspended || !event.isTrusted || !(el instanceof Element) || !focused() || !eligible(el)) return;
+    if (suspended || !event.isTrusted || !(el instanceof Element) || !focused() || !eligible(el) || !screenAvailable()) return;
     if (spec.minimal) {
       if (event.type === "input" && el.closest("[data-pilot-auth]")) reading.signal("start");
       if (event.type === "submit" && el.matches("form[data-pilot-auth]")) {
@@ -233,27 +261,54 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
       if (event.type === "click" && el.closest("[data-pilot-google]")) reading.signal("google");
       return;
     }
-    if (event.type === "input") return;
+    if (event.type === "input" || el.closest("form[data-pilot-auth]")) return;
+    const shared = page!=="P047" && (event.type==="click" || event.type==="auxclick") ? sharedNavigation(el) : undefined;
+    if (root!==document && !root.contains(el) && !shared) return;
+    if (event.type === "change") {
+      if (el.matches('form[data-behavior-filter] select,form[data-behavior-filter] input:is([type=checkbox],[type=radio])')) {
+        if (previous === undefined) sample();
+        reading.act("other.filter");
+      }
+      return;
+    }
     // A quick activation after regaining focus can precede the next 250 ms sample.
     if (previous === undefined) sample();
     if (event.type === "auxclick" && ((event as MouseEvent).button !== 1 || !el.closest("a"))) return;
     if (dirty) discover();
     if (event.type === "submit") {
       if (!(el instanceof HTMLFormElement)) return;
-      const submit = el.querySelector('button[type=submit]');
-      if (!submit || !eligible(submit)) return;
-      const key = controls.get(submit);
-      if (model) { if(key && root.contains(submit))reading.act(key);return; }
-      if (key === "annual.pay" && !event.defaultPrevented && !el.querySelector(":invalid")) {
-        reading.checkout(); flush();
-      } else if (key === "filter.apply") reading.act(key);
+      const submit = (event as SubmitEvent).submitter ?? el.querySelector('button[type=submit],input[type=submit],button:not([type])');
+      if (submit && (!eligible(submit) || (root!==document && !root.contains(submit)))) return;
+      const key = (submit && controls.get(submit)) || controls.get(el);
+      if (key === "annual.pay") {
+        if (!event.defaultPrevented && !el.querySelector(":invalid")) { reading.checkout(); flush(); }
+        return;
+      }
+      if (page==="P047" && !key) return;
+      reading.act(key ?? "other.submit");
+      const operation=key?.split(".")[1];
+      if ((operation==="save" || operation==="remove") && acceptsCalendarResult(page,operation+".ok")) {
+        const owner=reading;
+        armCalendarReceipt(el,answer=>{
+          if (!permitted() || suspended || reading!==owner || location.pathname!==initial || !pilotLocationAllowed()) return;
+          owner.result(operation+"."+answer);
+          flush();
+        });
+      }
       return;
     }
+    // Native submit controls also dispatch a submit event (including Enter).
+    // Count an actual submission once, not the click plus the submission.
+    if (el.closest('form button[type=submit], form button:not([type]), form input[type=submit], form input[type=image]')) return;
     let marked: string | undefined;
     for (let node: Element | null = el; node && !marked; node = node.parentElement) marked = controls.get(node);
+    if (event.type!=="playing" && page!=="P047") {
+      // Closing an expander isn't another opening of its primary action.
+      if (el.closest("summary") && el.closest("details[open]")) marked="other.close";
+      marked ??=shared ?? otherControl(el);
+    }
     if (model) {
-      if (!root.contains(el) || event.type==="playing" || (!marked && page==="P047")) return;
-      if (marked && (marked.endsWith(".expand") || marked==="faq.open") && el.closest("details[open]")) return;
+      if (event.type==="playing" || (!marked && page==="P047")) return;
       if (marked) reading.act(marked);
       const link=el.closest("a[href]");
       if (!(link instanceof HTMLAnchorElement) || link.hasAttribute("download") ||
@@ -270,7 +325,6 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
       if (el.closest("[data-pilot-course]")) reading.signal("playing");
       return;
     }
-    if (marked && (marked.startsWith("faq.") || marked.startsWith("contents.")) && el.closest("details[open]")) return;
     if (marked && marked !== "annual.pay" && marked !== "player.first") reading.act(marked);
     const link = el.closest("a[href]");
     if (!(link instanceof HTMLAnchorElement)) return;
@@ -278,7 +332,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     if(content){
       const same=link.origin===location.origin;
       if(same && link.pathname===initial)return;
-      if(!root.contains(link))return;
+      if(!root.contains(link) && !shared)return;
       const post=same && contentId(link.pathname);
       if(!same && link.protocol!=="https:" && link.protocol!=="http:")return;
       reading.navigate(!same?"external":post?"other":/^\/(membros\/)?blog\/?$/.test(link.pathname)?"index":"internal");
@@ -322,7 +376,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
       if (page === "P036" || page === "P043") setMeasuredForm();
     }
   });
-  const events = onlyOpening ? [] : spec.minimal ? ["click","submit","input"] : ["click","submit","auxclick","playing"];
+  const events = onlyOpening ? [] : spec.minimal ? ["click","submit","input"] : ["click","submit","auxclick","playing","change"];
   for (const name of events) document.addEventListener(name, action, true);
   if (page === "P048") {
     window.addEventListener("apogee:copied",copyResult);

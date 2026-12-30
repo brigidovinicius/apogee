@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { Bookmark, BookmarkCheck } from 'lucide-react';
+import { takeCalendarReceipt } from '@/components/analytics/calendar-receipt';
 import { trackBehavior } from '@/components/analytics/behavior-client';
-import { createContext, useActionState, useContext, useState, type ReactNode } from 'react';
+import { createContext, useActionState, useContext, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveOpportunityFromCard } from '@/app/membros/meu-calendario/actions';
 import type { CalendarSaveState } from '@/lib/opportunities/calendar-save-types';
@@ -31,20 +32,24 @@ export function SaveOpportunityButton({id,title,compact=false}:{id:string;title:
 }
 function ReadySaveButton({context,id,title,compact}:{context:SaveContext;id:string;title:string;compact:boolean}) {
   const router=useRouter();
+  const form=useRef<HTMLFormElement>(null);
   const saved=context?.saved.has(id)??false;
   const [message,action,pending]=useActionState(async()=>{
+    const receipt=takeCalendarReceipt(form.current);
     let result;
-    try {result=await saveOpportunityFromCard(id,!saved,context.returnTo);}catch{return 'Não foi possível salvar. Confira sua conexão e tente novamente.';}
+    try {result=await saveOpportunityFromCard(id,!saved,context.returnTo);}catch{receipt?.('error');return 'Não foi possível salvar. Confira sua conexão e tente novamente.';}
     if(result.ok){
+      receipt?.(result.saved===!saved ? 'ok' : 'error');
       context.update(id, result.saved);
-      if (!saved && result.saved) trackBehavior("action", "save_confirmed");
+      if (!receipt && !saved && result.saved) trackBehavior("action", "save_confirmed");
       return result.saved?'Salvo na sua agenda.':'Removido da sua agenda.';
     }
-    if('redirect' in result){router.push(result.redirect);return '';}
+    if('redirect' in result){receipt?.('redirect');router.push(result.redirect);return '';}
+    receipt?.('error');
     return result.error;
   },'');
   const label = pending ? "Salvando…" : saved ? "Salvo · remover" : "Salvar na minha agenda";
-  return <div className={compact ? styles.inline : undefined}><form action={action} data-behavior-action={saved?"remove_saved":"save"} className={styles.form}>
+  return <div className={compact ? styles.inline : undefined}><form ref={form} action={action} data-behavior-action={saved?"remove_saved":"save"} className={styles.form}>
     <button className={styles.button} data-ap-button="secondary" type="submit" disabled={pending} aria-busy={pending} aria-pressed={saved} aria-label={label + (saved && !pending ? " da minha agenda" : "") + " · " + title} title={compact ? label : undefined}>
       {compact && (saved ? <BookmarkCheck size={18} aria-hidden /> : <Bookmark size={18} aria-hidden />)}
       {compact && !pending ? saved ? "Salvo" : "Salvar" : label}

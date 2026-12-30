@@ -21,7 +21,7 @@ export function contentBatch(events:unknown[]){
   const first=events[0];
   for(const e of events){
     const key=e.event+"/"+e.target;
-    if(keys.has(key)||e.page!==first.page||e.device!==first.device||e.item!==first.item)return null;
+    if((keys.has(key) && e.event!=="repeat")||e.page!==first.page||e.device!==first.device||e.item!==first.item)return null;
     keys.add(key);
   }
   return events;
@@ -36,10 +36,11 @@ export async function storeContent(rows:ContentEvent[]){
     if(!approved)return false;
     await tx`delete from apogee_content_daily where day < (now() at time zone 'America/Sao_Paulo')::date-89`;
     await tx`insert into apogee_content_daily(day,page,item,event,target,device,count)
-      select (now() at time zone 'America/Sao_Paulo')::date,page,item,event,target,device,1
+      select (now() at time zone 'America/Sao_Paulo')::date,page,item,event,target,device,count(*)
       from jsonb_to_recordset(${JSON.stringify(batch)}::text::jsonb) as e(page text,item text,event text,target text,device text)
+      group by page,item,event,target,device
       order by event,target on conflict (page,item,day,device,event,target)
-      do update set count=apogee_content_daily.count+1`;
+      do update set count=apogee_content_daily.count+excluded.count`;
     return true;
   });
 }
