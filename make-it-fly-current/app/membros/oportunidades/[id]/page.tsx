@@ -30,7 +30,7 @@ export default async function OpportunityDetailPage({ params, searchParams }: {
   const result = await radarOpportunityDetail(id, false, query);
   const hasCalendar = personalCalendarEnabled() && result.status === "unlimited";
   const saved = hasCalendar ? (await savedOpportunities(result.member.id)).some(s=>s.id===id && !s.removedAt) : false;
-  return <MemberWorkspace member={result.member} current="radar"><div className={styles.container}>
+  return <MemberWorkspace member={result.member} current="radar"><div data-journey-page="P055" className={styles.container}>
 
     <div className={styles.opportunityDetail}>
       <p>{query.get("origem") === "para-voce"

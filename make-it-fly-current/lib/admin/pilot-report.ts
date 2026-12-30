@@ -1,3 +1,4 @@
+import { isPageEvent, modelIds, pageModels } from "../page-contract";
 import { contentIds, contentPages, isContentSignal } from "../content-contract";
 import { destinations, isPilotRecord, pilotIds, pilotPages, type PilotEvent } from "../pilot-contract";
 import { shiftBehaviorDay } from "./behavior-insights";
@@ -19,10 +20,10 @@ export function safeTotal(value: string) {
   if (!/^[0-9]+$/.test(value) || !Number.isSafeInteger(Number(value))) throw new Error("Invalid pilot count");
   return Number(value);
 }
-export function buildPilotReport(today: string, rows: PilotRow[], filter: Selection, previous: LegacyRow[] = [], content=false) {
+export function buildPilotReport(today: string, rows: PilotRow[], filter: Selection, previous: LegacyRow[] = [], content=false, models=false) {
   const range = reportRange(today,filter);
   if (!range) return null;
-  const ids = filter.pagina === "all" ? (content ? contentIds : pilotIds) : [filter.pagina];
+  const ids = filter.pagina === "all" ? (models ? modelIds : content ? contentIds : pilotIds) : [filter.pagina];
   const totals = new Map<string,number>();
   const first = new Map<string,string>();
   const add = (key:string, value:number) => {
@@ -35,7 +36,7 @@ export function buildPilotReport(today: string, rows: PilotRow[], filter: Select
   const priorStart = shiftBehaviorDay(range.start,-range.days);
   const priorEnd = shiftBehaviorDay(range.start,-1);
   for (const {day,total,...row} of rows) {
-    if (!(content ? isContentSignal(row) && ["desktop","mobile"].includes(row.device) : isPilotRecord(row)) || shiftBehaviorDay(day,0) !== day) throw new Error("Invalid pilot dimensions");
+    if (!(models ? isPageEvent(row) : content ? isContentSignal(row) && ["desktop","mobile"].includes(row.device) : isPilotRecord(row)) || shiftBehaviorDay(day,0) !== day) throw new Error("Invalid pilot dimensions");
     if (!ids.includes(row.page) || (filter.dispositivo !== "all" && filter.dispositivo !== row.device)
       || day < earliest || day > today) continue;
     const value = safeTotal(total);
@@ -71,13 +72,13 @@ export function buildPilotReport(today: string, rows: PilotRow[], filter: Select
       goal:get(id,"prior","goal"),seen:get(id,"prior","goal_seen")} : null;
   }
   const list = ids.map(id => {
-    const spec = content ? contentPages[id] : pilotPages[id];
+    const spec = models ? pageModels[id] : content ? contentPages[id] : pilotPages[id];
     const old = previous.find(r => r.page === spec.legacy);
     const views = get(id,"view");
     const comparison=compare(id);
     return { id, comparison, label:spec.label, hasData:get(id,"total") > 0, first:first.get(id), views,
       reading:get(id,"reading"), clicked:get(id,"any_click"), known:get(id,"last"), quiet:get(id,"quiet"),
-      seen:get(id,"goal_seen"), goal:id === "P045" ? views : get(id,"goal"),
+      seen:get(id,"goal_seen"), goal:id === "P045" || (models && spec.minimal) ? views : get(id,"goal"),
       legacy:old ? safeTotal(old.total) : null, attempts:get(id,"attempt") };
   });
   const dayRows = Array.from({length:range.days},(_,i) => {

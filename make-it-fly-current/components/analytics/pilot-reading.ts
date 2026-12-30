@@ -1,9 +1,11 @@
+import { isPageEvent, pageModels } from "@/lib/page-contract";
 import { contentPages, isContentSignal } from "@/lib/content-contract";
 import { isPilotEvent, pilotPages, type PilotDevice, type PilotEvent } from "@/lib/pilot-contract";
 
 export function createPilotReading(page: string, device: PilotDevice, send: (event: PilotEvent) => void) {
   const content = contentPages[page];
-  const spec = content ?? pilotPages[page];
+  const model = pageModels[page];
+  const spec = model ?? content ?? pilotPages[page];
   const sent = new Set<string>();
   let ended = false, last = "", active = 0;
   let center = "", centeredAt = 0;
@@ -11,7 +13,7 @@ export function createPilotReading(page: string, device: PilotDevice, send: (eve
   function emit(event: PilotEvent["event"], target = "page") {
     const row = { page, device, event, target };
     const key = event + "/" + target;
-    if (ended || !(content ? isContentSignal(row) : isPilotEvent(row)) || (event !== "attempt" && sent.has(key))) return false;
+    if (ended || !(model ? isPageEvent(row) : content ? isContentSignal(row) : isPilotEvent(row)) || (event !== "attempt" && sent.has(key))) return false;
     sent.add(key);
     send(row);
     return true;

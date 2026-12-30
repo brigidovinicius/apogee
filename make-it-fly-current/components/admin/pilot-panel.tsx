@@ -1,3 +1,4 @@
+import { modelPlaces, pageModels } from "@/lib/page-contract";
 import { articlePlaces,contentPages } from "@/lib/content-contract";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -47,18 +48,18 @@ function Summary({ report }: {report:PilotReport}) {
     <p className={ui.hint}>Cada leitura entra uma vez no objetivo da página, mesmo ao usar várias posições. Entrada, cadastro e recuperação têm somente etapas permitidas. O traço indica ausência de registros ou indicador não aplicável.</p>
   </section>;
 }
-export function Detail({ report,content=false }: {report:PilotReport;content?:boolean}) {
+export function Detail({ report,content=false,models=false }: {report:PilotReport;content?:boolean;models?:boolean}) {
   const {count:c,list:[first]} = report;
   // Both Blog screens use identical actions and sections, with independent daily counters.
   const row=content && report.list.length>1 ? {...first, hasData:report.rows.length>0,
     views:c("view"),reading:c("reading"),goal:c("goal"),seen:c("goal_seen"),clicked:c("any_click"),
     comparison:report.combinedComparison} : first;
-  const spec = content ? contentPages[row.id] : pilotPages[row.id];
-  const onlyOpening=row.id==="P045";
+  const spec = models ? pageModels[row.id] : content ? contentPages[row.id] : pilotPages[row.id];
+  const onlyOpening=row.id==="P045" || (models && spec.minimal);
   const finish=content && contentPages[row.id].finish;
-  const labels=content ? articlePlaces : places;
+  const labels=models ? modelPlaces : content ? articlePlaces : places;
   if (!row.hasData) return <section className={box}><h2>{spec.goal}</h2>
-    <p>Sem eventos no recorte. Não é possível avaliar o desempenho desta página.</p></section>;
+    <p>{models ? "Sem eventos exibíveis no recorte." : "Sem eventos no recorte."} Não é possível avaliar o desempenho desta página.</p></section>;
   const prior = row.comparison;
   const targets = (event:"arrival"|"navigation") => Object.entries(labels)
     .map(([id,name]) => ({id,name,value:c(event,id)})).filter(r=>r.value).sort((a,b)=>b.value-a.value);
@@ -94,7 +95,7 @@ export function Detail({ report,content=false }: {report:PilotReport;content?:bo
         <div className={styles.split}>{(["arrival","navigation"] as const).map(event =>
           <div key={event}><h3>{event === "arrival" ? "Chegadas à página" : "Cliques de saída"}</h3>
             {!targets(event).length ? <p>Sem registros.</p> : <dl className={styles.pairs}>{targets(event).map(r=>
-              <div key={r.id}><dt>{pilotLabels[r.id] ? <Link prefetch={false} href={path+pilotQuery(report.filter,r.id)+"#acoes"}>{r.name}</Link> : r.name}</dt>
+              <div key={r.id}><dt>{models && pageModels[r.id] ? <Link prefetch={false} href={path+"versao=4&"+reportQuery({...report.filter,pagina:r.id})+"#jornada"}>{r.name}</Link> : pilotLabels[r.id] ? <Link prefetch={false} href={path+pilotQuery(report.filter,r.id)+"#acoes"}>{r.name}</Link> : r.name}</dt>
                 <dd>{n(r.value)}</dd></div>)}</dl>}
           </div>)}</div>
         <p className={ui.hint}>Uma origem interna exige mudança de página observada na mesma aba. Aberturas diretas e novas abas ficam sem origem conhecida. Cliques de saída contam uma vez por destino na leitura e não garantem a chegada.</p>
@@ -216,7 +217,9 @@ export function PilotPanel({result}: {result:PilotOverview}) {
 
 export function Daily({report,content=false}:{report:PilotReport;content?:boolean}){
   const {filter,range,count:c,dayRows,byDevice}=report;
-  const spec=content ? contentPages[filter.pagina] : pilotPages[filter.pagina];
+  const spec=pageModels[filter.pagina] ?? (content ? contentPages[filter.pagina] : pilotPages[filter.pagina]);
+  const onlyOpening=spec?.minimal || (!spec && !!pageModels[report.list[0]?.id] &&
+    !report.list.some(row=>row.hasData && !pageModels[row.id].minimal));
   const maximum=Math.max(1,...dayRows.map(d=>d.views));
   return <>
     {!!report.rows.length && <section className={box} id="serie">
@@ -226,16 +229,16 @@ export function Daily({report,content=false}:{report:PilotReport;content?:boolea
         data-missing={!d.hasData || undefined} title={date(d.day)+" · "+(d.hasData ? n(d.views) : "Sem registro")}>
         <span style={{height:100*d.views/maximum+"%"}} /></div>)}</div>
       <div className={styles.axis}><span>{date(range.start)}</span><span>{date(range.end)}</span></div>
-      <Table title="Dispositivos" columns={spec?.minimal ? ["Dispositivo","Aberturas"] : ["Dispositivo","Aberturas","Em foco","Com ação","Taxa"]}>
+      <Table title="Dispositivos" columns={onlyOpening ? ["Dispositivo","Aberturas"] : ["Dispositivo","Aberturas","Em foco","Com ação","Taxa"]}>
         {byDevice.map(r=><tr key={r.device}><th scope="row">{devices[r.device]}</th>
-          {r.hasData ? <><td>{n(r.views)}</td>{!spec?.minimal && <><td>{n(r.reading)}</td><td>{n(r.clicked)}</td><td>{rate(r.clicked,r.reading)}</td></>}</>
-            : <td colSpan={spec?.minimal ? 1:4}>Sem registro</td>}</tr>)}
+          {r.hasData ? <><td>{n(r.views)}</td>{!onlyOpening && <><td>{n(r.reading)}</td><td>{n(r.clicked)}</td><td>{rate(r.clicked,r.reading)}</td></>}</>
+            : <td colSpan={onlyOpening ? 1:4}>Sem registro</td>}</tr>)}
       </Table>
       <details><summary data-ap-disclosure="">Valores por dia</summary>
-        <Table title="Série diária" columns={spec?.minimal ? ["Dia","Aberturas"] : ["Dia","Aberturas","Em foco","Com ação"]}>
+        <Table title="Série diária" columns={onlyOpening ? ["Dia","Aberturas"] : ["Dia","Aberturas","Em foco","Com ação"]}>
           {dayRows.map(d=><tr key={d.day}><th scope="row">{date(d.day)}</th>
-            {d.hasData ? <><td>{n(d.views)}</td>{!spec?.minimal && <><td>{n(d.reading)}</td><td>{n(d.clicked)}</td></>}</> :
-              <td colSpan={spec?.minimal ? 1:3}>Sem registro</td>}</tr>)}
+            {d.hasData ? <><td>{n(d.views)}</td>{!onlyOpening && <><td>{n(d.reading)}</td><td>{n(d.clicked)}</td></>}</> :
+              <td colSpan={onlyOpening ? 1:3}>Sem registro</td>}</tr>)}
         </Table>
       </details>
     </section>}

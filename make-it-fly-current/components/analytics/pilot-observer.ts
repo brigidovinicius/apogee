@@ -1,3 +1,4 @@
+import { modelId, pageModels } from "@/lib/page-contract";
 import { contentCode, contentId, contentPages } from "@/lib/content-contract";
 import { pilotId, pilotPages, type PilotEvent } from "@/lib/pilot-contract";
 import { behaviorAllowed, behaviorDevice, setMeasuredForm, subscribeBehavior } from "./behavior-client";
@@ -5,7 +6,8 @@ import { createPilotReading } from "./pilot-reading";
 
 // One pending, allowlisted transition in this document only. Never store a route or a visitor key.
 let transition: { from: string; to: string; until: number } | undefined;
-export function forgetTransition() { transition = undefined; }
+let nextModel:typeof transition;
+export function forgetTransition() { transition = undefined; nextModel=undefined; }
 export function pilotLocationAllowed() {
   return ![...new URLSearchParams(location.search).keys()].some(k =>
     /token|invite|convite|secret|password|senha|signature|session|email|code|grant|preview/i.test(k));
@@ -72,13 +74,66 @@ export function watchArticleEntry(){
   return ()=>document.removeEventListener("click",click,true);
 }
 
+function sourceModel(path:string){
+  const id=modelId(path);
+  if(id)return pageModels[id].minimal ? null : id;
+  if(contentId(path))return "post";
+  switch(path.replace(/\/$/,"")){
+    case "":return "home";
+    case "/comunidade":return "community";
+    case "/membros":return "members";
+    default:return null;
+  }
+}
+
+// Keep only a short-lived pair of allowed route categories in this document.
+export function watchModelEntry(pathname:string){
+  const from=sourceModel(pathname);
+  if(!from)return;
+  function click(event:MouseEvent){
+    nextModel=undefined;
+    if(!behaviorAllowed() || location.pathname!==pathname || !pilotLocationAllowed() || !event.isTrusted ||
+      event.button!==0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element))return;
+    const link=event.target.closest("a[href]");
+    if(!(link instanceof HTMLAnchorElement) || link.origin!==location.origin || link.hasAttribute("download") ||
+      (link.target && link.target!=="_self"))return;
+    const to=modelId(link.pathname);
+    if(to && !pageModels[to].minimal && from!==to)nextModel={from:from!,to,until:performance.now()+10000};
+  }
+  document.addEventListener("click",click,true);
+  const unsubscribe=subscribeBehavior(()=>{if(!behaviorAllowed())nextModel=undefined;});
+  return ()=>{document.removeEventListener("click",click,true);unsubscribe();};
+}
+
+export function observeModel(page:string,pathname:string){
+  if(!behaviorAllowed() || !pilotLocationAllowed() || modelId(pathname)!==page)return;
+  const spec=pageModels[page];
+  // These lists share a shell with a loading or error state. Wait for the actual list.
+  const marked=spec.path.includes("[") || ["P003","P019","P034"].includes(page);
+  const selector=marked ? '[data-journey-page="'+page+'"]' :
+    spec.path.startsWith("/membros/") ? "#conteudo-membro" : "main#experiencia";
+  let stop:(()=>void)|undefined;
+  const waiting=new MutationObserver(start);
+  function start(){
+    if(stop || location.pathname!==pathname || !behaviorAllowed() || !pilotLocationAllowed())return;
+    const root=document.querySelector(selector);
+    if(!root)return;
+    waiting.disconnect();
+    stop=observePilot(page,undefined,root);
+  }
+  waiting.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["data-journey-page"]});
+  start();
+  return ()=>{waiting.disconnect();stop?.();};
+}
+
 export function observePilot(page: string, item?:string, root:Document|Element=document) {
-  const origin = transition;
+  const model=pageModels[page];
+  const origin = model ? nextModel : transition;
   forgetTransition();
   const content = item !== undefined;
   const initial = location.pathname;
-  if (!behaviorAllowed() || !pilotLocationAllowed() || (content ? contentId(initial) : pilotId(initial)) !== page) return;
-  const spec = content ? contentPages[page] : pilotPages[page];
+  if (!behaviorAllowed() || !pilotLocationAllowed() || (model ? modelId(initial) : content ? contentId(initial) : pilotId(initial)) !== page) return;
+  const spec = model ?? (content ? contentPages[page] : pilotPages[page]);
   let pending: PilotEvent[] = [], timer: number | undefined, stopped = false;
   let device = behaviorDevice();
   function bindForm() {
@@ -101,7 +156,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     while (pending.length) {
       const events = pending.splice(0,20);
       void fetch("/api/behavior", {
-        method:"POST", headers:{"Content-Type":"application/json","X-Apogee-Measurement":content?"allow-v3":"allow-v2"},
+        method:"POST", headers:{"Content-Type":"application/json","X-Apogee-Measurement":model?"allow-v4":content?"allow-v3":"allow-v2"},
         credentials:"omit", referrerPolicy:"no-referrer", cache:"no-store", redirect:"error", keepalive:true,
         body:JSON.stringify({events:content ? events.map(row=>({...row,item})) : events}),
       }).catch(() => {});
@@ -119,16 +174,17 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
   const exposed = new Set<string>();
   let zones: [string,Element][] = [];
   let dirty = true, previous: number | undefined, suspended = false;
-  const onlyOpening = page === "P045";
+  const onlyOpening = page === "P045" || !!model?.minimal;
   const changes = spec.minimal ? null : new MutationObserver(() => { dirty = true; });
   changes?.observe(root===document ? document.body : root,{childList:true,subtree:true,attributes:true,
-    attributeFilter:["href","open","disabled","data-tool-list","data-pilot-lesson","data-pilot-signal","data-pilot-start"]});
+    attributeFilter:["href","open","disabled","data-journey-complete","data-tool-list","data-pilot-lesson","data-pilot-signal","data-pilot-start"]});
   function discover() {
     dirty = false;
     controls.clear(); zones = [];
     for (const [key,[,selector]] of Object.entries(spec.sections)) {
-      const el = root.querySelector(selector);
-      if (el) { zones.push([key,el]); reading.present(key); }
+      // A results list can span many cards. Keep the same section while scrolling past its first card.
+      const matches = model ? root.querySelectorAll(selector) : [root.querySelector(selector)];
+      for (const el of matches) if (el) { zones.push([key,el]); reading.present(key); }
     }
     for (const [key,[,selector]] of Object.entries(spec.actions)) {
       for (const el of root.querySelectorAll(selector)) if (!controls.has(el)) controls.set(el,key);
@@ -150,7 +206,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     const sections: string[] = [];
     let primary = "", distance = Infinity;
     for (const [key, el] of zones) if (visible(el,false)) {
-      sections.push(key);
+      if (!sections.includes(key)) sections.push(key);
       const r = el.getBoundingClientRect();
       const d = Math.abs((Math.max(0,r.top)+Math.min(innerHeight,r.bottom))/2 - innerHeight*.45);
       if (d <= distance) { primary = key; distance = d; }
@@ -161,7 +217,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     for (const [el,key] of controls) if (!exposed.has(key) && visible(el,true)) {
       reading.expose(key); exposed.add(key);
     }
-    if (content) return;
+    if (content || model) return;
     for (const el of document.querySelectorAll("[data-pilot-signal]")) {
       if (visible(el,false)) reading.signal(el.getAttribute("data-pilot-signal")!);
     }
@@ -187,6 +243,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
       const submit = el.querySelector('button[type=submit]');
       if (!submit || !eligible(submit)) return;
       const key = controls.get(submit);
+      if (model) { if(key && root.contains(submit))reading.act(key);return; }
       if (key === "annual.pay" && !event.defaultPrevented && !el.querySelector(":invalid")) {
         reading.checkout(); flush();
       } else if (key === "filter.apply") reading.act(key);
@@ -194,6 +251,20 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     }
     let marked: string | undefined;
     for (let node: Element | null = el; node && !marked; node = node.parentElement) marked = controls.get(node);
+    if (model) {
+      if (!root.contains(el) || event.type==="playing" || (!marked && page==="P047")) return;
+      if (marked && (marked.endsWith(".expand") || marked==="faq.open") && el.closest("details[open]")) return;
+      if (marked) reading.act(marked);
+      const link=el.closest("a[href]");
+      if (!(link instanceof HTMLAnchorElement) || link.hasAttribute("download") ||
+        !["https:","http:"].includes(link.protocol)) return;
+      if (link.origin!==location.origin) { if(marked)reading.navigate("external");return; }
+      if(link.pathname===initial)return;
+      const to=sourceModel(link.pathname);
+      if(to && to!==page)reading.navigate(to);
+      else if(!to && marked)reading.navigate("internal");
+      return;
+    }
     if (event.type === "playing") {
       if (marked === "player.first") reading.act(marked);
       if (el.closest("[data-pilot-course]")) reading.signal("playing");
@@ -203,7 +274,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     if (marked && marked !== "annual.pay" && marked !== "player.first") reading.act(marked);
     const link = el.closest("a[href]");
     if (!(link instanceof HTMLAnchorElement)) return;
-    forgetTransition();
+    transition=undefined;
     if(content){
       const same=link.origin===location.origin;
       if(same && link.pathname===initial)return;

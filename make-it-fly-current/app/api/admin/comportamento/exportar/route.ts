@@ -1,3 +1,5 @@
+import { getPageOverview } from "@/lib/admin/pages";
+import { modelPlaces,pageModels } from "@/lib/page-contract";
 import { getContentOverview } from "@/lib/admin/content";
 import { articlePlaces,contentPages } from "@/lib/content-contract";
 import { getPilotOverview } from "@/lib/admin/pilot";
@@ -20,6 +22,22 @@ export async function GET(request: Request) {
   for (const key of ["item", "pagina", "dias", "inicio", "fim", "dispositivo", "evento", "busca"]) {
     const values = query.getAll(key);
     params[key] = values.length > 1 ? values : values[0];
+  }
+  if(query.getAll("versao").length===1 && query.get("versao")==="4"){
+    if(query.has("formato"))return new Response(null,{status:400,headers});
+    const data=await getPageOverview(params,false);
+    if(data.state!=="ready")return new Response(null,{status:data.state==="invalid"?400:503,headers});
+    const {report,hidden}=data;
+    const lines=[["Versão","Data","Dia","Página","Modelo","Caminho","Dispositivo","Evento","Alvo","Descrição","Contagem","Cobertura"]];
+    for(const row of report.rows){
+      const spec=pageModels[row.page];
+      const label=spec.actions[row.target]?.[0] ?? spec.sections[row.target]?.[0] ?? modelPlaces[row.target] ?? "";
+      lines.push(["v4",row.day,row.day===report.today?"Parcial":"Completo",row.page,spec.label,spec.path,devices[row.device],
+        pilotEvents[row.event],row.target,label,row.total,hidden.includes(row.page)?"Volume protegido no período":""]);
+    }
+    return new Response("\uFEFF"+lines.map(row=>row.map(cell).join(";")).join("\r\n")+"\r\n",{headers:{
+      ...headers,"Content-Type":"text/csv; charset=utf-8",
+      "Content-Disposition":'attachment; filename="apogee-paginas-'+report.filter.pagina+'-'+report.range.start+'-'+report.range.end+'.csv"'}});
   }
   if(query.getAll("versao").length===1 && query.get("versao")==="3"){
     const format=query.get("formato");

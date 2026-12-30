@@ -35,7 +35,7 @@ export default async function EventMediaPage({ params }: EventProps) {
   }).format(album.expires * 1000) : null;
 
   return <MemberWorkspace member={member} current="eventos">
-    <div className={`${shared.container} ${styles.page}`}>
+    <div data-journey-page="P047" className={`${shared.container} ${styles.page}`}>
       <header className={styles.section}>
         <a href={EVENTS_PATH} data-ap-button="secondary" className={styles.support}>Voltar para Eventos</a>
         <h1 className={shared.title}>{event.title}</h1>

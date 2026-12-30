@@ -10,6 +10,7 @@ function browser(t) {
   let tick, now = 0, width = 800, trustedFocus = true, invalid = false, control;
   class Element {
     isConnected = true;
+    hasAttribute(){return false;}
     closest(selector) { if(selector==="[data-cj-post]")return this; return selector.startsWith("a") && this instanceof Anchor ? this : null; }
     getBoundingClientRect() {return {top:10,left:10,width:120,height:40,right:130,bottom:50};}
     contains(node) { return node === this; }
@@ -51,9 +52,9 @@ function browser(t) {
     t.after(()=>{if(prior)Object.defineProperty(globalThis,key,prior);else delete globalThis[key];});
   }
   const client=load("components/analytics/behavior-client.ts");
-  const {observePilot,observeContent,watchArticleEntry}=load("components/analytics/pilot-observer.ts");
+  const {observePilot,observeContent,watchArticleEntry,observeModel,watchModelEntry}=load("components/analytics/pilot-observer.ts");
   client.configureBehavior(true,true);
-  return {client,observePilot,observeContent,watchArticleEntry,document,handlers,location,navigator,window,sent,
+  return {client,observePilot,observeContent,watchArticleEntry,observeModel,watchModelEntry,document,handlers,location,navigator,window,sent,
     focus:v=>{trustedFocus=v;},width:v=>{width=v;},invalid:v=>{invalid=v;},
     next:()=>{now+=250;tick?.();},flush:()=>{for(const fn of [...timers.values()])fn();},
     rows:()=>sent.flatMap(r=>JSON.parse(r.body).events),
@@ -201,4 +202,59 @@ test("a trusted same-tab card click labels only the next post opening",t=>{
     assert.equal(b.rows().find(e=>e.event==="arrival").target,expected);
     b.sent.length=0;
   }
+});
+test("page journeys scope controls to the screen, track allowed transitions and discard withdrawn data",t=>{
+  const b=browser(t);
+  const {pageModels,isPageEvent,modelId}=opportunityLoader()("lib/page-contract.ts");
+  const selector=pageModels.P018.actions["products.interest"][1];
+  const root={contains:()=>true,querySelector:()=>null,
+    querySelectorAll:s=>s===selector?[b.document.elementFromPoint()]:[]};
+  b.document.querySelector=s=>s==="main#experiencia"?root:null;
+  b.location.pathname="/loja";
+  const start=()=>b.observeModel("P018","/loja");
+  assert.equal(start(),undefined);
+  b.client.setBehaviorChoice("allow");
+  b.location.search="?token=private";
+  assert.equal(start(),undefined);
+  b.location.search="";
+  const cancel=start();
+  b.client.setBehaviorChoice("deny"); b.flush();cancel();
+  assert.equal(b.sent.length,0);
+  b.client.setBehaviorChoice("allow");
+  b.location.pathname="/";
+  const off=b.watchModelEntry("/");
+  b.link("/loja"); b.location.pathname="/loja"; off();
+  const stop=start();
+  b.click();b.click();b.next();
+  b.link("/beneficios"); b.location.pathname="/beneficios";stop();
+  const targets=key=>b.rows().filter(r=>r.event===key).map(r=>r.target);
+  assert.deepEqual(targets("arrival"),["home"]);
+  assert.deepEqual(targets("goal"),["page"]);
+  assert.deepEqual(targets("click"),["products.interest"]);
+  assert.deepEqual(targets("navigation"),[modelId("/beneficios")]);
+  assert.ok(b.rows().every(isPageEvent));
+  for(const r of b.sent){
+    assert.equal(r.headers["X-Apogee-Measurement"],"allow-v4");
+    assert.equal(r.credentials,"omit");assert.equal(r.referrerPolicy,"no-referrer");
+    assert.doesNotMatch(r.body,/example|private|loja|beneficios|token/i);
+  }
+});
+
+test("opening-only screens have no action handlers and dynamic pages require a successful render",t=>{
+  const b=browser(t);
+  b.client.setBehaviorChoice("allow");
+  b.location.pathname="/membros/beneficios/opaque-123";
+  b.observeModel("P030",b.location.pathname)();
+  assert.equal(b.sent.length,0);
+  b.document.querySelector=s=>s==="main#experiencia"?{}:null;
+  b.location.pathname="/oportunidades";
+  b.observeModel("P019",b.location.pathname)();
+  assert.equal(b.sent.length,0);
+  b.document.querySelector=s=>s==="#conteudo-membro"?{}:null;
+  b.location.pathname="/membros/notificacoes";
+  assert.equal(b.watchModelEntry(b.location.pathname),undefined);
+  const stop=b.observeModel("P050",b.location.pathname);
+  assert.equal(b.handlers.has("click"),false);
+  b.next();b.next();stop();
+  assert.deepEqual(b.rows(),[{page:"P050",device:"mobile",event:"view",target:"page"}]);
 });

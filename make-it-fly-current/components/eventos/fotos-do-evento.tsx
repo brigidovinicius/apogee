@@ -478,7 +478,7 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       {selfieEnabled && <button type="button" data-ap-button={showAlbum && (processing || (saved.length > 0 && !expanded)) ? "secondary" : "primary"}
         disabled={pending} aria-busy={pending} aria-expanded={expanded}
         aria-controls="busca-facial-evento" onClick={toggleSearch}>{processing ? "Gerenciar busca" : "Encontrar minhas fotos"}</button>}
-      {browse && <button type="button" data-ap-button={showAlbum && mode === "browse" && !selfieEnabled ? "primary" : "secondary"}
+      {browse && <button data-open-album="" type="button" data-ap-button={showAlbum && mode === "browse" && !selfieEnabled ? "primary" : "secondary"}
         aria-pressed={mode === "browse"} disabled={pending} aria-busy={pending} onClick={() => void openGallery("browse")}>
         {showAlbum ? "Todas as fotos" : "Ver álbum completo"}
       </button>}

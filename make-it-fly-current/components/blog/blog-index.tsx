@@ -50,7 +50,7 @@ export async function BlogIndex({ searchParams, member = false }: { searchParams
 
   return <div className={`${styles.page} ${styles.indexPage}`} data-member-blog={member || undefined}>
     {!member && <SiteHeader current="blog" />}
-    <Content id={member ? undefined : "experiencia"} tabIndex={-1} className={styles.main}>
+    <Content data-journey-page={member ? "P034" : "P003"} id={member ? undefined : "experiencia"} tabIndex={-1} className={styles.main}>
       {member ? <MemberPageHero area="blog" title="Blog" summary="Ciência, tecnologia e empreendedorismo." /> :
         <section className={styles.hero}><h1>Blog</h1><p>Ciência, tecnologia e empreendedorismo.</p></section>}
       {!member && !category && page === 1 && <nav className={styles.categories} aria-label="Guias práticos">
