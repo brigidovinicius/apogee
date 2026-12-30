@@ -1,6 +1,6 @@
 # P0 de classificação do tráfego
 
-Revisão local em 30/12/2026 sobre `6eda4eb7`, que inclui o [P0 dos calendários](p0-jornadas.md). O novo recurso começa desligado. Não houve mudança no banco real ou publicação nesta revisão.
+Revisão de 30/12/2026 sobre `6eda4eb7`, que inclui o [P0 dos calendários](p0-jornadas.md). O novo recurso começa desligado. Para o estado das publicações, consulte o [registro de implantação](../apogee-routine-vps-deploy.md).
 
 ## O que o painel responde
 
@@ -40,7 +40,7 @@ A classificação cria quatro tabelas diárias com as restrições das respectiv
 
 ## Testes e critérios de publicação
 
-- Passaram os 213 testes selecionados e 1.225 dos 1.226 testes da suíte completa. A única falha envolve o CSS de Make It Fly, conforme detalhado abaixo. Passaram a compilação local, a verificação de tipos, o ESLint dos 27 arquivos de código e testes alterados, a sincronização de ações, a verificação de design e a revisão automatizada de navegação em 119 páginas e 392 destinos.
+- Passaram os 213 testes selecionados na primeira revisão. Após a revisão do teste de integridade, passaram os 1.227 testes da suíte completa, a compilação local, a verificação de tipos, o ESLint dos 28 arquivos de código e testes alterados, a sincronização de ações, a verificação de design e a revisão automatizada de navegação em 119 páginas e 392 destinos.
 - Em PostgreSQL temporário, foram exercitados os quatro formatos, as cinco classes, a separação dos testes, as confirmações, a proteção de baixo volume, o histórico, o painel e a exportação. O ensaio cobriu ainda a ativação desligada e a rejeição de combinações inválidas.
 - A matriz externa de simulação executou 3.660 cenários, 10.770 lotes aceitos e 7.320 recusas. Incluiu 159 códigos do Blog em dois canais e dois dispositivos. Esta contagem mede casos de teste. A suíte versionada também percorre os 50 modelos nos dois dispositivos e nas cinco classes.
 - O Chrome abriu a aplicação compilada com PostgreSQL em loopback e dados fictícios. Na Loja, antes da autorização não houve lote. Depois da autorização, vitrine, fechamento e coleção foram atribuídos a automação identificada. O painel e o CSV exibiram duas repetições por classe na amostra de P006. Um exemplo por classe produziu cinco aberturas na comparação e quatro no agregado geral, excluindo o teste.
@@ -51,11 +51,11 @@ A classificação cria quatro tabelas diárias com as restrições das respectiv
 
 Na aplicação, utilize a fila local para `npm test`, `npm run typecheck`, `npm run check:navigation`, `npm run check:actions` e ESLint nos arquivos alterados. Para o recorte de classificação use `node --test --test-concurrency=1 tests/traffic.test.mjs tests/pilot-observer.test.mjs` também na fila. O teste de persistência versionado usa PGlite descartável. A compilação local usou `APOGEE_LOCAL_PREVIEW=1` e `npm run build` com configurações fictícias. Os ensaios adicionais de navegador e da matriz por post foram feitos em ambiente temporário. Na raiz, confira `python3 -B scripts/sync_actions.py`, `python3 -B scripts/check-design.py` e `git diff --check`.
 
-O teste de integridade em `tests/deployment-isolation.test.mjs:291` exige o CSS de Make It Fly anterior a `1b649830`. O arquivo `components/landing/make-it-fly-v2.module.css` e o teste permanecem idênticos aos da base. A revisão de layout de 28/12 acrescentou duas regras de largura e espaçamento. Essa divergência deve ser reconciliada com a versão de layout aprovada antes da publicação.
+O teste de integridade de Make It Fly comparava a folha inteira à versão anterior a `1b649830`. O CSS da revisão ativa `278ae843` contém exatamente a folha original e duas regras da [grade de 28/12](../design/expansao-grade-apogee-2026-12-28.md). Em `tests/deployment-isolation.test.mjs`, o teste confere o hash original e os bytes adicionais separadamente. O CSS foi preservado. O Chrome confirmou o redirecionamento 307 de `/makeitfly` para `/comunidade` e o alinhamento das regras arquivadas em uma amostra HTML isolada nas quatro larguras.
 
 ### Implantar somente após revisão e autorização
 
 1. Verificar a revisão da aplicação, os esquemas de v1 a v4 e o estado das migrações anteriores. Com autorização para banco, aplicar [behavior-interactions.sql](../../make-it-fly-current/sql/behavior-interactions.sql) uma vez se ainda pendente e, depois, [behavior-traffic.sql](../../make-it-fly-current/sql/behavior-traffic.sql). As tabelas copiam os limites do esquema no instante da criação. Mudanças futuras de contrato também devem atualizar os espelhos.
-2. Após autorização da versão, conferir o build, a saúde e a configuração de cada série. Habilitar `APOGEE_TRAFFIC_ENABLED=true` somente com o esquema pronto. Se forem executados testes identificados, manter a chave aleatória de pelo menos 32 caracteres exclusivamente no servidor e no executor confiável. Nunca incluí-la no frontend, em links ou nos relatórios.
+2. Após autorização da versão, conferir o build, a saúde e a configuração de cada série. Habilitar `APOGEE_TRAFFIC_ENABLED=true` somente com o esquema pronto. O web aceita o arquivo privado opcional `/opt/apogee-site/secrets/trafego-agregado.env` com permissão 600. O caminho pode ser definido por `APOGEE_TRAFFIC_ENV_FILE`. Se forem executados testes identificados, manter a chave aleatória de pelo menos 32 caracteres exclusivamente no servidor e no executor confiável. Nunca incluí-la no frontend, em links ou nos relatórios.
 3. Conferir após a ativação os totais agregados em dias completos, com recortes por página e dispositivo. Comparar a soma das quatro classes externas com o total geral no mesmo intervalo, antes do corte de baixo volume e sem os testes. Inspecionar separadamente os inconclusivos e a automação suspeita. Avaliar com amostras controladas antes de tomar decisões sobre conversão.
 4. Para desativar a classificação, voltar `APOGEE_TRAFFIC_ENABLED` para `false` e validar a coleta original. O painel de tráfego fica indisponível e os contadores ficam preservados. Em eventual reversão do P0 dos calendários, observar a compatibilidade com os novos eventos.
