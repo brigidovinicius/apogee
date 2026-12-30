@@ -1,4 +1,6 @@
 import "server-only";
+import type { Traffic } from "./traffic";
+import { recordTraffic } from "./traffic-store";
 import { getSql } from "./members/db";
 import { isPageEvent } from "./page-contract";
 import type { PilotEvent } from "./pilot-contract";
@@ -17,11 +19,13 @@ export function pageBatch(input:unknown[]){
   return input;
 }
 
-export async function storePages(rows:PilotEvent[]){
+export async function storePages(rows:PilotEvent[], traffic?: Traffic){
   const batch=pageBatch(rows);
   if(!batch || !pagesActive())return false;
   await getSql().begin(async tx=>{
     await tx`set local statement_timeout='3s'`;
+    await recordTraffic(tx,4,batch,traffic);
+    if (traffic === "internal") return;
     await tx`delete from apogee_page_daily where day < (now() at time zone 'America/Sao_Paulo')::date-89`;
     await tx`insert into apogee_page_daily(day,page,event,target,device,count)
       select (now() at time zone 'America/Sao_Paulo')::date,page,event,target,device,count(*)

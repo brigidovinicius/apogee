@@ -5,6 +5,61 @@ export const BEHAVIOR_CHOICE_EVENT = "apogee:behavior-choice";
 let choice: "allow" | "deny" | null = null;
 let enabled = false;
 let authPilot = false;
+// Hold only an undecided first batch, for at most 15 seconds. An activation
+// before dispatch upgrades the entire opening, including the view. No IDs.
+type Context = "webdriver" | "active" | "unknown";
+type Sample = { read:()=>Context; waiting:()=>boolean; stop:()=>void };
+let sample: Sample | undefined;
+function evidence(wheel=false):Context {
+  if (navigator.webdriver === true) return "webdriver";
+  if (navigator.webdriver === false && (wheel || navigator.userActivation?.isActive) &&
+      document.visibilityState === "visible" && document.hasFocus()) return "active";
+  return "unknown";
+}
+export function beginTraffic(detailed=true) {
+  if (!behaviorAllowed()) return;
+  const until=performance.now()+15000;
+  let signal=evidence(), frozen=false;
+  const inputs=["pointerup","keydown","wheel"];
+  const note=(event:Event)=>{
+    if (!event.isTrusted || frozen || !behaviorAllowed()) return;
+    const next=evidence(event.type==="wheel");
+    if(next!=="unknown") {signal=next; stop();}
+  };
+  const stop=()=>{for(const key of inputs) window.removeEventListener(key,note,true);};
+  if(detailed && signal==="unknown"){
+    for(const key of inputs) window.addEventListener(key,note,{capture:true,passive:true});
+  }
+  const current:Sample={
+    read(){
+      if (!frozen) {
+        if(signal==="unknown") signal=evidence();
+        frozen=true;
+        stop();
+      }
+      return signal;
+    },
+    waiting:()=>detailed && !frozen && signal==="unknown" && !document.hidden && performance.now()<until,
+    stop,
+  };
+  sample=current;
+  return () => {
+    stop();
+    if (sample===current) {
+      void flushBehavior();
+      sample=undefined;
+    }
+  };
+}
+export function trafficContext(){
+  return sample && behaviorAllowed() ? sample.read() : undefined;
+}
+export const currentSample = () => sample;
+export function trafficHeaders(context:Sample|undefined): Record<string,string> {
+  const signal = context && behaviorAllowed() ? context.read() : undefined;
+  return signal ? {"X-Apogee-Context":signal} : {};
+}
+
 type AuthScreen = "P036" | "P043";
 let activeForm: {page: AuthScreen; device: BehaviorEvent["device"]; allowed: () => boolean} | undefined;
 export function setMeasuredForm(scope?: typeof activeForm) { activeForm = scope; }
@@ -49,6 +104,8 @@ export function subscribeBehavior(listener: () => void) {
 export function behaviorAllowed() { return enabled && !browserRefusesBehavior() && readBehaviorChoice() === "allow"; }
 export function behaviorDevice(): BehaviorEvent["device"] { return window.matchMedia("(max-width: 800px)").matches ? "mobile" : "desktop"; }
 export function clearBehaviorQueue() {
+  sample?.stop();
+  sample = undefined;
   queue = [];
   if (timer !== undefined && typeof window !== "undefined") window.clearTimeout(timer);
   timer = undefined;
@@ -64,8 +121,13 @@ export function trackBehavior(event: BehaviorEventName, target: string, page = t
   const item = { page, event, target, device: device ?? behaviorDevice() };
   if (!validBehaviorEvent(item) || queue.length >= 40) return;
   queue.push(item);
-  if (queue.length >= 20) void flushBehavior();
-  else if (timer === undefined) timer = window.setTimeout(() => void flushBehavior(), 1000);
+  if (queue.length >= 20 && (!sample?.waiting() || queue.length>=40)) void flushBehavior();
+  else if (timer === undefined) timer = window.setTimeout(dispatchWhenReady, 1000);
+}
+function dispatchWhenReady(){
+  timer=undefined;
+  if(behaviorAllowed() && sample?.waiting()) timer=window.setTimeout(dispatchWhenReady, 1000);
+  else void flushBehavior();
 }
 export async function flushBehavior() {
   if (!behaviorAllowed()) { clearBehaviorQueue(); return; }
@@ -73,12 +135,13 @@ export async function flushBehavior() {
   timer = undefined;
   if (!queue.length) return;
   const events = queue.splice(0, 20);
+  if (queue.length) void flushBehavior();
   try {
     await fetch("/api/behavior", {
-      method: "POST", headers: { "Content-Type": "application/json", "X-Apogee-Measurement": "allow-v1" },
+      method: "POST", headers: { "Content-Type": "application/json", "X-Apogee-Measurement": "allow-v1", ...trafficHeaders(sample) },
       credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", redirect: "error", keepalive: true,
       body: JSON.stringify({ events }),
     });
   } catch { /* Best effort: never retry or interrupt a user flow. */ }
-  if (queue.length && behaviorAllowed() && timer === undefined) timer = window.setTimeout(() => void flushBehavior(), 1000);
+  if (queue.length && behaviorAllowed() && timer === undefined) timer = window.setTimeout(dispatchWhenReady, 1000);
 }

@@ -33,7 +33,9 @@ A cobertura ampliada pode elevar o total de leituras com ação e reduzir finais
 
 ## Bots e visualizações
 
-A implementação atual não classifica as aberturas, leituras, saídas ou cliques por origem humana ou automatizada. O rastreador depende de execução no navegador e consentimento. A API aplica origem, formato, vocabulário, preferência do navegador e limite de frequência. O observador de jornadas exige eventos confiáveis do navegador para os controles. A automação do Chrome passou por essa verificação nos testes isolados.
+A [revisão seguinte de classificação de tráfego](p0-trafego.md) acrescenta a comparação por página. A ativação em produção continua pendente.
+
+A versão dos calendários documentada aqui não classifica as aberturas, leituras, saídas ou cliques por origem humana ou automatizada. O rastreador depende de execução no navegador e consentimento. A API aplica origem, formato, vocabulário, preferência do navegador e limite de frequência. O observador de jornadas exige eventos confiáveis do navegador para os controles. A automação do Chrome passou por essa verificação nos testes isolados.
 
 No teste local com armazenamento em memória, a API aceitou os mesmos eventos válidos nas versões 1 a 4 para um agente de teste e outro declarado como robô. O sinal de recusa do navegador interrompeu a coleta. O histórico agregado não guarda esse dado. Não é possível estimar retrospectivamente a fração humana a partir dele.
 

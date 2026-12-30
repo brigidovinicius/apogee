@@ -36,7 +36,7 @@ export function contentId(path:string):string|null{
   if(/^\/membros\/blog\/[a-z0-9_-]+\/?$/.test(path))return "P035";
   return null;
 }
-export function isContentSignal(row:PilotEvent){
+export function isContentSignal(row:{page:string;event:string;target:string}){
   const {page,event,target}=row;
   if(typeof page!=="string" || !Object.hasOwn(contentPages,page) || typeof target!=="string")return false;
   const spec=contentPages[page];

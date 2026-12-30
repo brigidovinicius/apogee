@@ -1,3 +1,4 @@
+import { TrafficLink } from "./traffic-link";
 import Link from "next/link";
 import {contentLabels} from "@/lib/content-contract";
 import {contentSize,contentQuery,type ContentOverview,type ItemTotal} from "@/lib/admin/content-report";
@@ -78,6 +79,7 @@ export function ContentPanel({data}:{data:ContentOverview}){
       </nav>}
       <BehaviorFilters key={scope+filter.busca} selection={filter} today={report.today}
         content={{labels:contentLabels,item,searchable:!chosen}}/>
+      <div className={ui.line}><TrafficLink filter={filter} item={item}/></div>
       <p role="status">{date(range.start)} a {date(range.end)} · {devices[filter.dispositivo]} · {range.partial?"Hoje é parcial":"Dias completos"} · Brasília</p>
       {!data.active && <p>Coleta desativada. Somente histórico disponível.</p>}
       {data.protected && <p role="status">Há registros de baixo volume protegidos. Os totais e o CSV omitem os mesmos recortes.</p>}

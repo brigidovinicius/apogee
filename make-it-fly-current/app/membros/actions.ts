@@ -87,7 +87,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     const { name, username, email, password } = parsed.data;
     const body = { name, username, email, password, ...(fromCourse || fromEvent ? { callbackURL: next } : {}) };
     const result = await getAuth().api.signUpEmail({ body, headers: await headers() });
-    if (result.token) await recordEmailSignup(await headers(), form.get("measurementDevice"));
+    if (result.token) await recordEmailSignup(await headers(), form.get("measurementDevice"), form.get("measurementContext"));
     needsRadarProfile = !fromEvent && !fromCourse && radarProfileRequiredFor(result.user.createdAt);
     // Mostra a orientação também a quem iniciou o cadastro sem um next do Radar.
     try {
@@ -142,7 +142,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
     const requestHeaders = await headers();
     const result = await getAuth().api.signInEmail({ body: parsed.data, headers: requestHeaders });
     if (result?.token && result.user?.role === "member") {
-      await recordFormCompletion("P043", requestHeaders, form.get("measurementDevice"));
+      await recordFormCompletion("P043", requestHeaders, form.get("measurementDevice"), form.get("measurementContext"));
     }
   } catch (error) {
     return { message: authErrorMessage(error, "Não foi possível entrar agora."), values };

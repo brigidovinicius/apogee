@@ -16,6 +16,6 @@ export async function JourneyTracker() {
   if (pilot && signed && member?.role !== "member") return null;
   const allowPosts = contentEnabled && (!signed || member?.role === "member");
   const choice = journeyEnabled() && member?.role === "member" ? await journeyPreference(member.id).catch(() => null) : null;
-  return <div data-ap-interface="" data-ap-theme="sistema" style={{ display: "contents" }}><BehaviorTracker grokEnabled={process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true"}
+  return <div data-ap-interface="" data-ap-theme="sistema" style={{ display: "contents" }}><BehaviorTracker trafficEnabled={process.env.APOGEE_TRAFFIC_ENABLED === "true"} grokEnabled={process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true"}
     pagesEnabled={pagesEnabled && (!signed || member?.role==="member")} contentEnabled={allowPosts} pilotEnabled={pilot} ctaEnabled={ctaEnabled} manage={Boolean(choice?.eligible)} grant={choice?.eligible ? choice.grant_id : null} /></div>;
 }

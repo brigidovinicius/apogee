@@ -1,4 +1,6 @@
 import "server-only";
+import type { Traffic } from "./traffic";
+import { recordTraffic } from "./traffic-store";
 import { getSql } from "@/lib/members/db";
 import { isPilotEvent, pilotIds, pilotPages, type PilotEvent } from "./pilot-contract";
 
@@ -27,9 +29,11 @@ export function pilotBatch(events: unknown[]) {
   return [...counts.values()].sort((a,b) => a.event.localeCompare(b.event) || a.target.localeCompare(b.target));
 }
 
-export async function storePilot(counts: (PilotEvent & { count: number })[]) {
+export async function storePilot(counts: (PilotEvent & { count: number })[], traffic?: Traffic) {
   await getSql().begin(async tx => {
     await tx`set local statement_timeout = '3s'`;
+    await recordTraffic(tx,2,counts,traffic);
+    if (traffic === "internal") return;
     await tx`delete from apogee_behavior_pilot_daily where day < (now() at time zone 'America/Sao_Paulo')::date - 89`;
     // Bind the serialized batch as text so postgres.js does not encode the JSON a second time.
     await tx`insert into apogee_behavior_pilot_daily(day,page,event,target,device,count)

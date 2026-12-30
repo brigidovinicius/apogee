@@ -1,3 +1,4 @@
+import { TrafficLink } from "./traffic-link";
 import { calendarResults, otherControls } from "@/lib/journey-actions";
 import { modelPlaces, pageModels } from "@/lib/page-contract";
 import { articlePlaces,contentPages } from "@/lib/content-contract";
@@ -200,6 +201,7 @@ export function PilotPanel({result}: {result:PilotOverview}) {
     <section id="acoes" className={box} aria-label="Seleção de jornada">
       <h2>{spec ? spec.label : "Visão geral"}</h2>
       <BehaviorFilters key={pilotQuery(filter)} selection={filter} today={report.today} pilot={pilotLabels} />
+      <div className={ui.line}><TrafficLink filter={filter}/></div>
       <p role="status">{date(range.start)} a {date(range.end)} · {devices[filter.dispositivo]} · {range.partial ? "Hoje é parcial" : "Dias completos"} · Brasília</p>
       {(!result.active || (filter.pagina === "P024" && !result.grok)) && <p role="status">Coleta desativada. Os registros disponíveis são históricos.</p>}
       {!report.rows.length && <p role="status">Sem dados do piloto na seleção. Isso não indica ausência de acessos.</p>}

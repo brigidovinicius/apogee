@@ -1,4 +1,6 @@
 import "server-only";
+import type { Traffic } from "./traffic";
+import { recordTraffic } from "./traffic-store";
 import { getSql } from "./members/db";
 import { contentCode,contentId,isContentEvent,type ContentEvent } from "./content-contract";
 
@@ -26,7 +28,7 @@ export function contentBatch(events:unknown[]){
   }
   return events;
 }
-export async function storeContent(rows:ContentEvent[]){
+export async function storeContent(rows:ContentEvent[], traffic?: Traffic){
   const batch=contentBatch(rows);
   if(!batch || !contentActive())return false;
   const {item}=batch[0];
@@ -34,6 +36,8 @@ export async function storeContent(rows:ContentEvent[]){
     await tx`set local statement_timeout='3s'`;
     const [approved]=await tx`select 1 from apogee_content_registry where code=${item}`;
     if(!approved)return false;
+    await recordTraffic(tx,3,batch,traffic);
+    if (traffic === "internal") return true;
     await tx`delete from apogee_content_daily where day < (now() at time zone 'America/Sao_Paulo')::date-89`;
     await tx`insert into apogee_content_daily(day,page,item,event,target,device,count)
       select (now() at time zone 'America/Sao_Paulo')::date,page,item,event,target,device,count(*)

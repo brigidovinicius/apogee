@@ -4,15 +4,15 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { behaviorPage, blogRadarArticle } from "@/lib/behavior-contract";
 import { observeCallsToAction } from "./cta-observer";
 import { observeGrokOffer } from "./grok-behavior";
-import { behaviorDevice, configureBehavior, flushBehavior, getBehaviorSnapshot, setBehaviorChoice, subscribeBehavior, trackBehavior } from "./behavior-client";
+import { beginTraffic, behaviorDevice, configureBehavior, flushBehavior, getBehaviorSnapshot, setBehaviorChoice, subscribeBehavior, trackBehavior } from "./behavior-client";
 import { modelId, pageModels } from "@/lib/page-contract";
 import { contentId } from "@/lib/content-contract";
 import { pilotId } from "@/lib/pilot-contract";
 import { forgetTransition, observePilot, observeContent, watchArticleEntry, observeModel, watchModelEntry } from "./pilot-observer";
 import styles from "./behavior.module.css";
 
-export function BehaviorTracker({ pagesEnabled = false, contentEnabled = false, pilotEnabled = false, grokEnabled = false, ctaEnabled = false, manage = false, grant = null }: {
-  pagesEnabled?: boolean; contentEnabled?: boolean; pilotEnabled?: boolean; grokEnabled?: boolean; ctaEnabled?: boolean; manage?: boolean; grant?: string | null;
+export function BehaviorTracker({ trafficEnabled = false, pagesEnabled = false, contentEnabled = false, pilotEnabled = false, grokEnabled = false, ctaEnabled = false, manage = false, grant = null }: {
+  trafficEnabled?: boolean; pagesEnabled?: boolean; contentEnabled?: boolean; pilotEnabled?: boolean; grokEnabled?: boolean; ctaEnabled?: boolean; manage?: boolean; grant?: string | null;
 } = {}) {
   const pathname = usePathname();
   const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
@@ -23,6 +23,16 @@ export function BehaviorTracker({ pagesEnabled = false, contentEnabled = false, 
   const content = contentEnabled ? contentId(pathname) : null;
   const model=pagesEnabled ? modelId(pathname) : null;
   const page = pilot || model ? null : behaviorPage(pathname, grokEnabled, ctaEnabled);
+  useEffect(() => {
+    if (!trafficEnabled || !allowed || !(model || content || pilot || page)) return;
+    const detailed = !((model && pageModels[model].minimal) || ["P036","P043","P045"].includes(pilot ?? ""));
+    let release = beginTraffic(detailed);
+    const resume = (event:PageTransitionEvent) => {
+      if (event.persisted) { release?.(); release = beginTraffic(detailed); }
+    };
+    window.addEventListener("pageshow",resume);
+    return () => { window.removeEventListener("pageshow",resume); release?.(); };
+  },[trafficEnabled,allowed,model,content,pilot,page,pathname]);
   useEffect(() => {
     if (!pilotEnabled && !contentEnabled && !pagesEnabled) return;
     if (!allowed) { forgetTransition(); return; }
@@ -99,7 +109,7 @@ export function BehaviorTracker({ pagesEnabled = false, contentEnabled = false, 
       for (const milestone of [25, 50, 75, 100]) if (depth >= milestone - 0.5 && !depths.has(milestone)) { depths.add(milestone); trackBehavior("scroll_depth", String(milestone), page, device); }
     };
     const click = (event: MouseEvent) => {
-      if (!(event.target instanceof Element)) return;
+      if (!event.isTrusted || !(event.target instanceof Element)) return;
       const filter = event.target.closest<HTMLElement>("[data-behavior-filter]");
       if (filter && filter.tagName !== "FORM") { trackBehavior("filter_apply", filter.dataset.behaviorFilter || "", page); return; }
       const action = event.target.closest<HTMLElement>("[data-behavior-action]");
@@ -113,7 +123,7 @@ export function BehaviorTracker({ pagesEnabled = false, contentEnabled = false, 
       } catch { /* Unrecognized links have no measurement. */ }
     };
     const submit = (event: Event) => {
-      if (!(event.target instanceof HTMLFormElement)) return;
+      if (!event.isTrusted || !(event.target instanceof HTMLFormElement)) return;
       const filter = event.target.dataset.behaviorFilter;
       if (filter) { trackBehavior("filter_apply", filter, page); void flushBehavior(); }
       const action = event.target.dataset.behaviorAction;
@@ -155,7 +165,7 @@ export function BehaviorTracker({ pagesEnabled = false, contentEnabled = false, 
 
   if (!page && !pilot && !content && !model) return null;
   return <>
-    {page !== "grok_offer" && pilot !== "P024" && <BehaviorPreferences key={pathname} extended={ctaEnabled} content={!!content} minimal={!!model && !!pageModels[model].minimal}
+    {page !== "grok_offer" && pilot !== "P024" && <BehaviorPreferences key={pathname} traffic={trafficEnabled} extended={ctaEnabled} content={!!content} minimal={!!model && !!pageModels[model].minimal}
       docked={ctaEnabled && (page === "home" || page === "annual_offer" || pilot === "P001" || pilot === "P010")} />}
     {manage && <a data-ap-button="secondary" data-measurement-choice="" className={styles.settings} href="/membros/notificacoes/preferencias#jornada">
       {grant && allowed ? "Jornada vinculada à conta · Gerenciar" : "Preferências de jornada da conta"}
@@ -189,8 +199,8 @@ function measureNotice(panel: HTMLElement | null) {
   };
 }
 
-export function BehaviorPreferences({ course = false, extended = false, docked = false, content = false, minimal = false }: {
-  course?: boolean; extended?: boolean; docked?: boolean; content?:boolean; minimal?:boolean;
+export function BehaviorPreferences({ course = false, extended = false, docked = false, content = false, minimal = false, traffic = false }: {
+  course?: boolean; extended?: boolean; docked?: boolean; content?:boolean; minimal?:boolean; traffic?:boolean;
 }) {
   const snapshot = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
   const [editing, setEditing] = useState(false);
@@ -208,7 +218,7 @@ export function BehaviorPreferences({ course = false, extended = false, docked =
         Medir o uso do site?
       </summary>
       <p>{minimal
-        ? "Nesta página, contamos somente aberturas por tipo de dispositivo. A escolha também vale para a medição agregada de uso nas demais páginas."
+        ? "Nesta página, contamos somente aberturas. A escolha também vale para a medição agregada de uso nas demais páginas."
         : content
         ? "Somamos aberturas, tempo em foco, rolagem e ações por post publicado. Não registramos o que você digita, suas buscas nem sua identidade nesta medição."
         : extended
@@ -216,6 +226,7 @@ export function BehaviorPreferences({ course = false, extended = false, docked =
         : course ? "Somamos visualizações, cliques, rolagem e tempo de leitura para melhorar a oferta. Não gravamos sua tela nem o que você digita."
         : "Contamos visitas, cliques e etapas para melhorar o site, sem identificar você nem registrar o que digita."}
         {extended && !content && " Nas páginas detalhadas, contamos por tela e por post publicado as seções vistas, as ações e os caminhos entre páginas, sem identificar visitantes."}
+        {traffic && " Usamos sinais do navegador, de foco e de interação para estimar se o acesso é humano ou automatizado, sem criar um identificador de visitante."}
         {" "}Você pode mudar sua escolha a qualquer momento. <a href="/privacidade">Privacidade</a>
       </p>
     </details>

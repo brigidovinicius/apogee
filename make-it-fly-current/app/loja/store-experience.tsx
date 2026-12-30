@@ -7,7 +7,7 @@ import type { FormEvent } from "react";
 import { EditorialPageShell } from "@/components/site/editorial-page-shell";
 import { products, type StoreProduct } from "@/lib/store/products";
 import { DROP_CONSENT_TEXT } from "@/lib/store/drop-consent";
-import { behaviorAllowed, behaviorDevice } from "@/components/analytics/behavior-client";
+import { behaviorAllowed, behaviorDevice, trafficContext } from "@/components/analytics/behavior-client";
 import styles from "./loja.module.css";
 
 const [featuredProduct] = products;
@@ -66,6 +66,8 @@ function DropSignup({ product }: { product: StoreProduct }) {
       if (behaviorAllowed()) {
         headers.set("X-Apogee-Measurement", "allow-v1");
         headers.set("X-Apogee-Measurement-Device", behaviorDevice());
+        const signal = trafficContext();
+        if (signal) headers.set("X-Apogee-Context",signal);
       }
       const response = await fetch("/api/loja/novidades", {
         method: "POST",

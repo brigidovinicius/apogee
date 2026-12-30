@@ -3,7 +3,7 @@ import { acceptsCalendarResult } from "@/lib/journey-actions";
 import { modelId, pageModels } from "@/lib/page-contract";
 import { contentCode, contentId, contentPages } from "@/lib/content-contract";
 import { pilotId, pilotPages, type PilotEvent } from "@/lib/pilot-contract";
-import { behaviorAllowed, behaviorDevice, setMeasuredForm, subscribeBehavior } from "./behavior-client";
+import { behaviorAllowed, behaviorDevice, setMeasuredForm, subscribeBehavior, currentSample, trafficHeaders } from "./behavior-client";
 import { createPilotReading } from "./pilot-reading";
 
 // One pending, allowlisted transition in this document only. Never store a route or a visitor key.
@@ -152,6 +152,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
   const spec = model ?? (content ? contentPages[page] : pilotPages[page]);
   let pending: PilotEvent[] = [], timer: number | undefined, stopped = false;
   let device = behaviorDevice();
+  let traffic = currentSample();
   function bindForm() {
     if (page === "P036" || page === "P043") setMeasuredForm({page,device,
       allowed:()=>!stopped && pilotLocationAllowed() && pilotId(location.pathname) === page});
@@ -172,17 +173,22 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     while (pending.length) {
       const events = pending.splice(0,20);
       void fetch("/api/behavior", {
-        method:"POST", headers:{"Content-Type":"application/json","X-Apogee-Measurement":model?"allow-v4":content?"allow-v3":"allow-v2"},
+        method:"POST", headers:{"Content-Type":"application/json",...trafficHeaders(traffic),"X-Apogee-Measurement":model?"allow-v4":content?"allow-v3":"allow-v2"},
         credentials:"omit", referrerPolicy:"no-referrer", cache:"no-store", redirect:"error", keepalive:true,
         body:JSON.stringify({events:content ? events.map(row=>({...row,item})) : events}),
       }).catch(() => {});
     }
   }
+  function dispatchWhenReady(){
+    timer=undefined;
+    if(permitted() && traffic?.waiting()) timer=window.setTimeout(dispatchWhenReady,850);
+    else flush();
+  }
   function enqueue(event: PilotEvent) {
     if (!permitted()) return;
     pending.push(event);
-    if (pending.length >= 20) flush();
-    else if (timer === undefined) timer = window.setTimeout(flush, 850);
+    if (pending.length >= 20 && (!traffic?.waiting() || pending.length>=60)) flush();
+    else if (timer === undefined) timer = window.setTimeout(dispatchWhenReady, 850);
   }
   let reading = createPilotReading(page, device, enqueue);
   reading.open(origin?.to === page && origin.until >= performance.now() ? origin.from : "unknown");
@@ -364,6 +370,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     if (!event.persisted || !suspended || !permitted() || location.pathname!==initial || !pilotLocationAllowed()) return;
     forgetTransition(); interrupt();
     device = behaviorDevice();
+    traffic = currentSample();
     bindForm();
     reading = createPilotReading(page, device, enqueue);
     exposed.clear(); suspended = false; dirty = true;

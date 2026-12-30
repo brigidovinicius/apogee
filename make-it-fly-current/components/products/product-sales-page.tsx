@@ -135,7 +135,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
                   </div>
                 )}
                 {isCourse && process.env.APOGEE_BEHAVIOR_ENABLED === "true" && process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true" &&
-                  <div data-measurement-choice className={styles.measurement}><BehaviorPreferences course extended={process.env.APOGEE_CTA_ENABLED === "true"} /></div>}
+                  <div data-measurement-choice className={styles.measurement}><BehaviorPreferences course traffic={process.env.APOGEE_TRAFFIC_ENABLED === "true"} extended={process.env.APOGEE_CTA_ENABLED === "true"} /></div>}
               </div>
             </div>
             {demo && <BotDemo team={demo.team} references={product.references} />}

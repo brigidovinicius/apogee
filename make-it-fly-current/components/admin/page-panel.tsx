@@ -1,3 +1,4 @@
+import { TrafficLink } from "./traffic-link";
 import Link from "next/link";
 import { modelIds,modelLabels,pageModels } from "@/lib/page-contract";
 import { pageQuery,sourceMetrics,type PageOverview,type SourceKey } from "@/lib/admin/page-report";
@@ -80,6 +81,7 @@ export function PagePanel({data}:{data:PageOverview}){
     <section className={box}>
       <h2>{spec?"Período e dispositivo":"Visão geral"}</h2>
       <BehaviorFilters key={byPage} selection={filter} today={report.today} models={labels}/>
+      <div className={ui.line}><TrafficLink filter={filter}/></div>
       <p role="status">{date(range.start)} a {date(range.end)} · {devices[filter.dispositivo]} · Brasília · {range.partial?"Hoje é parcial":"Dias completos"}</p>
       {!active && <p>Coleta desligada. Apenas histórico disponível.</p>}
       {hidden.length>0 && <p role="status">Há recortes protegidos. Nas páginas de membros e de medição mínima, o painel e o CSV omitem dias com menos de cinco aberturas por página e dispositivo.</p>}

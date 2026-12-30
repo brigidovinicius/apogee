@@ -1,4 +1,6 @@
 import "server-only";
+import type { Traffic } from "./traffic";
+import { classifyTraffic, recordTraffic } from "./traffic-store";
 import { pageBatch, pagesActive, storePages } from "./page-store";
 import { contentActive,contentBatch,storeContent } from "./content-store";
 import { pilotAccepts, pilotActive, pilotBatch, replacedLegacyPage, storePilot } from "./pilot-store";
@@ -38,9 +40,11 @@ export function aggregateBehavior(events: BehaviorEvent[]): BehaviorCount[] {
   }
   return [...counts.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, item]) => item);
 }
-export async function storeBehavior(counts: BehaviorCount[]) {
+export async function storeBehavior(counts: BehaviorCount[], traffic?: Traffic) {
   await getSql().begin(async tx => {
     await tx`set local statement_timeout = '3s'`;
+    await recordTraffic(tx,1,counts,traffic);
+    if (traffic === "internal") return;
     await tx`delete from apogee_behavior_daily where day < (now() at time zone 'America/Sao_Paulo')::date - 89`;
     for (const item of counts) await tx`insert into apogee_behavior_daily (day, page, event, target, device, count)
       values ((now() at time zone 'America/Sao_Paulo')::date, ${item.page}, ${item.event}, ${item.target}, ${item.device}, ${item.count})
@@ -48,22 +52,22 @@ export async function storeBehavior(counts: BehaviorCount[]) {
   });
 }
 // Only invoked after server-side authentication. Never send an address, user or session ID.
-export async function recordFormCompletion(page: "P036" | "P043", requestHeaders: Headers, device: FormDataEntryValue | null) {
+export async function recordFormCompletion(page: "P036" | "P043", requestHeaders: Headers, device: FormDataEntryValue | null, signal?: FormDataEntryValue | null) {
   if (!pilotAccepts(page) || (device !== "v2-mobile" && device !== "v2-desktop")) return;
   if (requestHeaders.get("dnt") === "1" || requestHeaders.get("sec-gpc") === "1") return;
   try {
     await storePilot([{page, event:"signal", target:"confirmed",
-      device:device === "v2-mobile" ? "mobile" : "desktop", count:1}]);
+      device:device === "v2-mobile" ? "mobile" : "desktop", count:1}], classifyTraffic(requestHeaders,signal));
   } catch { /* A metric failure must not change the authentication result. */ }
 }
 
-export async function recordEmailSignup(requestHeaders: Headers, device: FormDataEntryValue | null) {
+export async function recordEmailSignup(requestHeaders: Headers, device: FormDataEntryValue | null, signal?: FormDataEntryValue | null) {
   if (process.env.APOGEE_BEHAVIOR_ENABLED !== "true") return;
   if (requestHeaders.get("dnt") === "1" || requestHeaders.get("sec-gpc") === "1") return;
   try {
-    if (replacedLegacyPage("signup")) return recordFormCompletion("P036", requestHeaders, device);
+    if (replacedLegacyPage("signup")) return recordFormCompletion("P036", requestHeaders, device,signal);
     if (device !== "mobile" && device !== "desktop") return;
-    await storeBehavior([{page: "signup", event: "action", target: "signup_confirmed", device, count: 1}]);
+    await storeBehavior([{page: "signup", event: "action", target: "signup_confirmed", device, count: 1}], classifyTraffic(requestHeaders,signal));
   } catch { /* Measurement must never block account creation or redirect. */ }
 }
 export async function recordDropSignupBehavior(requestHeaders: Headers) {
@@ -72,7 +76,7 @@ export async function recordDropSignupBehavior(requestHeaders: Headers) {
   const device = requestHeaders.get("x-apogee-measurement-device");
   if (device !== "mobile" && device !== "desktop") return;
   try {
-    await storeBehavior([{ page: "store", event: "drop_signup_completed", target: "waitlist", device, count: 1 }]);
+    await storeBehavior([{ page: "store", event: "drop_signup_completed", target: "waitlist", device, count: 1 }], classifyTraffic(requestHeaders));
   } catch {
     // The registration is already saved. An unavailable metric must not turn it into a failed signup.
   }
@@ -96,19 +100,19 @@ export async function handleBehaviorPost(request: Request, options: Options = {}
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || Object.keys(parsed).length !== 1 || !("events" in parsed) || !Array.isArray(parsed.events) || parsed.events.length < 1 || parsed.events.length > 20) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });
     if (pages) {
       const batch=pageBatch(parsed.events);
-      if (!batch || !await (options.storePages ?? storePages)(batch)) return new Response(null,{status:400,headers});
+      if (!batch || !await (options.storePages ?? storePages)(batch, classifyTraffic(request.headers))) return new Response(null,{status:400,headers});
       return Response.json({received:true},{status:202,headers});
     }
     if (content) {
       const rows=contentBatch(parsed.events);
-      if (!rows || !await (options.storeContent ?? storeContent)(rows)) return new Response(null,{status:400,headers});
+      if (!rows || !await (options.storeContent ?? storeContent)(rows, classifyTraffic(request.headers))) return new Response(null,{status:400,headers});
       return Response.json({received:true},{status:202,headers});
     }
     if (pilot) {
       const counts = pilotBatch(parsed.events);
       if (!counts) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });
       if (!pilotAccepts(counts[0].page)) return new Response(null, { status: 204, headers });
-      await (options.storePilot ?? storePilot)(counts);
+      await (options.storePilot ?? storePilot)(counts, classifyTraffic(request.headers));
       return Response.json({ received: true }, { status: 202, headers });
     }
     if (!parsed.events.every(validBehaviorEvent)) return Response.json({ error: "Eventos inválidos." }, { status: 400, headers });
@@ -118,7 +122,7 @@ export async function handleBehaviorPost(request: Request, options: Options = {}
       !replacedLegacyPage(event.page) && (event.page !== "grok_offer" || process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true") &&
       (ctaEnabled || (!Object.hasOwn(ctaEvents, event.event) && !Object.values(extraPages).includes(event.page))));
     if (!events.length) return new Response(null, { status: 204, headers });
-    await (options.store ?? storeBehavior)(aggregateBehavior(events));
+    await (options.store ?? storeBehavior)(aggregateBehavior(events), classifyTraffic(request.headers));
     return Response.json({ received: true }, { status: 202, headers });
   } catch (error) {
     const status = error instanceof RequestBodyError ? error.status : error instanceof SyntaxError ? 400 : 503;

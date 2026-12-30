@@ -1,3 +1,6 @@
+import { TrafficLink } from "@/components/admin/traffic-link";
+import { TrafficPanel } from "@/components/admin/traffic-panel";
+import { getTrafficOverview } from "@/lib/admin/traffic";
 import Link from "next/link";
 import { AdminPageHeader, MetricCard, adminStyles as styles } from "@/components/admin/admin-ui";
 import { PagePanel } from "@/components/admin/page-panel";
@@ -118,6 +121,7 @@ function SpecialReports({ report }: { report: BehaviorReport }) {
 
 export default async function BehaviorPage({ searchParams }: { searchParams: Promise<BehaviorParams> }) {
   const params = await searchParams;
+  if (params.versao === "trafego" || Array.isArray(params.versao) && params.versao.includes("trafego")) return <TrafficPanel data={await getTrafficOverview(params)}/>;
   if (params.versao === "4") return <PagePanel data={await getPageOverview(params)}/>;
   if (params.versao === "3") return <ContentPanel data={await getContentOverview(params)}/>;
   if (params.versao === "2") return <PilotPanel result={await getPilotOverview(params)} />;
@@ -140,6 +144,7 @@ export default async function BehaviorPage({ searchParams }: { searchParams: Pro
     <section id="acoes" className={box} aria-labelledby="scope-heading">
       <h2 id="scope-heading">Seleção do painel</h2>
       <BehaviorFilters key={scopeKey} selection={filter} today={insights.today} />
+      <div className={ui.line}><TrafficLink filter={filter} legacy={filter.pagina!=="all"}/></div>
       {process.env.APOGEE_PAGE_JOURNEYS_ENABLED==="true" && report.enabled.cta && <p role="status">A cobertura desta série mudou. Consulte Jornadas das demais páginas para os novos registros por tela.</p>}
       {report.content && <p role="status">As novas aberturas dos posts agora aparecem em Jornadas dos posts. Os dados anteriores continuam agrupados com os guias.</p>}
       {report.pilot && <p role="status">A coleta das páginas do piloto passou para a versão 2. Consulte Jornadas por página para ver os novos registros. O total desta versão tem cobertura parcial.</p>}

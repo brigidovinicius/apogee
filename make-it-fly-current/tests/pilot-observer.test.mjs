@@ -353,3 +353,61 @@ test("a filter navigation can replace the calendar root without counting another
   assert.equal(b.rows().filter(r=>r.event==="view").length,1);
   assert.doesNotMatch(JSON.stringify(b.rows()),/hackathons|2027/);
 });
+test("traffic classification waits for a late gesture, without splitting an opening on navigation",t=>{
+  const b=browser(t);
+  b.navigator.webdriver=false;
+  b.navigator.userActivation={isActive:false};
+  b.client.setBehaviorChoice("allow");
+  const release=b.client.beginTraffic();
+  const stop=b.observePilot("P010");
+  for(let i=0;i<28;i++)b.next();
+  b.flush();
+  assert.equal(b.sent.length,0);
+  b.navigator.userActivation.isActive=true;
+  b.click();
+  b.flush();
+  release();
+  stop();
+  assert.ok(b.sent.length>0);
+  assert.ok(b.sent.every(r=>r.headers["X-Apogee-Context"]==="active"));
+  assert.equal(b.rows().filter(r=>r.event==="view").length,1);
+  assert.doesNotMatch(JSON.stringify(b.rows()),/webdriver|active|agent|fingerprint|userActivation/);
+});
+
+test("an idle reading is inconclusive, short visits flush, and consent withdrawal discards the wait",t=>{
+  const b=browser(t);
+  b.navigator.webdriver=false;
+  b.navigator.userActivation={isActive:false};
+  assert.equal(b.client.beginTraffic(),undefined);
+  b.client.setBehaviorChoice("allow");
+  const start=()=>{const release=b.client.beginTraffic();const stop=b.observePilot("P010");return ()=>{release();stop();};};
+  const first=start();
+  for(let i=0;i<63;i++)b.next();
+  b.flush();
+  assert.ok(b.sent.length>0);
+  b.navigator.userActivation.isActive=true;
+  b.click();first();
+  assert.ok(b.sent.every(r=>r.headers["X-Apogee-Context"]==="unknown"));
+  b.navigator.userActivation.isActive=false;
+  const second=start();
+  second();
+  assert.equal(b.rows().filter(r=>r.event==="view").length,2);
+  const old=b.sent.length;
+  const third=start();b.flush();b.client.setBehaviorChoice("deny");third();b.flush();
+  assert.equal(b.sent.length,old);
+});
+
+test("webdriver wins over focus and activation, and a new opening gets a new signal",t=>{
+  const b=browser(t);
+  b.client.setBehaviorChoice("allow");
+  b.navigator.webdriver=true;b.navigator.userActivation={isActive:true};
+  const release=b.client.beginTraffic();
+  b.client.trackBehavior("page_view","view","calendar_detail","mobile");
+  release();
+  assert.equal(b.sent[0].headers["X-Apogee-Context"],"webdriver");
+  b.navigator.webdriver=false;b.focus(false);
+  const second=b.client.beginTraffic(false);
+  assert.equal(b.client.trafficContext(),"unknown");
+  second();
+  assert.equal(b.client.trafficContext(),undefined);
+});

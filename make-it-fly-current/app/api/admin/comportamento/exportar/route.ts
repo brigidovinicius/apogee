@@ -1,3 +1,6 @@
+import { getTrafficOverview } from "@/lib/admin/traffic";
+import { trafficLabels } from "@/lib/traffic";
+import { actionName,trafficPages } from "@/lib/admin/traffic-report";
 import { calendarResults,otherControls } from "@/lib/journey-actions";
 import { getPageOverview } from "@/lib/admin/pages";
 import { modelPlaces,pageModels } from "@/lib/page-contract";
@@ -23,6 +26,24 @@ export async function GET(request: Request) {
   for (const key of ["item", "pagina", "dias", "inicio", "fim", "dispositivo", "evento", "busca"]) {
     const values = query.getAll(key);
     params[key] = values.length > 1 ? values : values[0];
+  }
+  if(query.getAll("versao").includes("trafego")){
+    for(const key of ["versao","serie","metrica","bloco"]){
+      const values=query.getAll(key);
+      params[key]=values.length>1?values:values[0];
+    }
+    const data=await getTrafficOverview(params);
+    if(data.state==="invalid" || query.has("formato"))return new Response(null,{status:400,headers});
+    if(data.state!=="ready")return new Response(null,{status:503,headers});
+    const lines=[["Série","Início","Fim","Período","Página","Nome","Post","Título","Dispositivo","Classificação","Evento","Alvo","Descrição","Contagem","Cobertura"]];
+    for(const row of data.rows){
+      const [event,label]=actionName(row);
+      lines.push(["v"+row.version,data.range.start,data.range.end,data.range.partial?"Parcial":"Completo",
+        row.page,(data.filter.legacy?pages:trafficPages)[row.page],data.filter.item,data.title??"",devices[row.device],
+        trafficLabels[row.traffic],event,row.target,label,row.total,data.masked?"Há recortes protegidos":""]);
+    }
+    return new Response("\uFEFF"+lines.map(row=>row.map(cell).join(";")).join("\r\n")+"\r\n",{headers:{
+      ...headers,"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="trafego-apogee.csv"'}});
   }
   if(query.getAll("versao").length===1 && query.get("versao")==="4"){
     if(query.has("formato"))return new Response(null,{status:400,headers});

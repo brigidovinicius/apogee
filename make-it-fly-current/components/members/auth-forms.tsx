@@ -1,7 +1,7 @@
 "use client";
 
 import { PasswordInput } from "./password-input";
-import { authMeasurement, behaviorAllowed, trackBehavior } from "@/components/analytics/behavior-client";
+import { trafficContext, authMeasurement, behaviorAllowed, trackBehavior } from "@/components/analytics/behavior-client";
 import { createAuthClient } from "better-auth/client";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { signIn, signUp, type FormState } from "@/app/membros/actions";
@@ -91,7 +91,11 @@ function AuthDivider({ children }: { children: string }) {
 export function SignInForm({ next, googleError, survey = false }: { next: string; googleError?: string; survey?: boolean }) {
   const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
     const measurement = authMeasurement("P043");
-    if (measurement) form.set("measurementDevice", measurement);
+    if (measurement) {
+      form.set("measurementDevice", measurement);
+      const signal = trafficContext();
+      if (signal) form.set("measurementContext",signal);
+    }
     return signIn(previous, form);
   }, initial);
   const formRef = useFormErrorFocus(state);
@@ -134,7 +138,11 @@ export function SignUpForm({ next, googleError, course = false, annual = false, 
   const [state, action, pending] = useActionState(async (previous: FormState, form: FormData) => {
     startSignup();
     const measurement = authMeasurement("P036");
-    if (measurement) form.set("measurementDevice", measurement);
+    if (measurement) {
+      form.set("measurementDevice", measurement);
+      const signal = trafficContext();
+      if (signal) form.set("measurementContext",signal);
+    }
     return signUp(previous, form);
   }, initial);
   const formRef = useFormErrorFocus(state);
