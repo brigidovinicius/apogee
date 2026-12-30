@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
 const source = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -44,7 +47,6 @@ test("a navegação responsiva do membro só expõe os destinos já implementado
   assert.doesNotMatch(bar, /Meu perfil/);
   assert.match(account, /Meu perfil/);
   assert.doesNotMatch(bar, /\/membros\/(?:salvos|alertas|onboarding)/);
-  assert.match(styles, /\.navigation\[data-open="true"\]/);
   assert.match(styles, /@media \(max-width: 900px\)/);
 
   assert.match(radarPage, /await requireSignedInMember\(/);
@@ -55,6 +57,23 @@ test("a navegação responsiva do membro só expõe os destinos já implementado
   for (const page of [profilePage, editPage]) {
     assert.match(page, /await requireMember\(/);
   }
+});
+
+test("o menu abre pelo HTML antes do JavaScript e mantém uma única navegação no desktop", async () => {
+  const { MemberNavigation } = opportunityLoader()("components/members/member-navigation.tsx");
+  const link = createElement("a", { href: "/membros/ferramentas" }, "Caixa de Ferramentas");
+  const html = renderToStaticMarkup(createElement(MemberNavigation, null, link));
+  const styles = await source("components/members/member-navigation.module.css");
+  assert.match(html, /<details class="disclosure"><summary[^>]*aria-controls="navegacao-membro"/);
+  assert.match(html, /Menu de membros<\/summary><\/details><div id="navegacao-membro"/);
+  assert.equal(html.split('href="/membros/ferramentas"').length - 1, 1);
+  assert.match(styles, /\.disclosure\[open\] \+ \.navigation\s*\{\s*display: block/);
+});
+
+test("o título da categoria herda a cor do expansor nos estados aberto e fechado", async () => {
+  const styles = await source("app/membros/ferramentas/toolbox.module.css");
+  assert.match(styles, /\.group > summary h2\s*\{[^}]*color:\s*inherit/);
+  assert.doesNotMatch(styles, /\.group > summary h2[^{]*\{[^}]*color:\s*var\(--ap-text\)/);
 });
 
 test("a shell integrada usa a API de imagem atual do Next 16", async () => {

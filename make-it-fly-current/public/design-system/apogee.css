@@ -551,6 +551,13 @@ html body details:not([open]) > summary[data-ap-disclosure] {
 }
 /* actions:end */
 
+/* Keep multiline category headings inside their fill on narrow screens. */
+@media (max-width: 32rem) {
+  [data-ap-toolbox] summary[data-ap-disclosure]:has(> h2[data-ap-heading]) {
+    --ap-action-radius: var(--ap-control-radius);
+  }
+}
+
 /* Standalone responses load only the shared design sheet. */
 html[data-ap-interface] body[data-ap-standalone] {
   margin: 0;
