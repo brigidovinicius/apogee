@@ -282,10 +282,16 @@ try {
   assert.equal(await panel.locator("dd").first().innerText(),"2");
   assert.equal(await panel.locator("table[aria-label='Desempenho dos botões de compra'] tbody tr").count(), 1);
   assert.equal(await admin.getByText("Visualizações do site", { exact: true }).count(), 1);
-  await press(panel,"Celular");
+  const applyScope = async (device, days) => {
+    await admin.locator("#acoes select[name=dias]").selectOption(days);
+    await admin.locator("#acoes select[name=dispositivo]").selectOption(device);
+    await admin.locator("#acoes").getByRole("button", { name: "Ver resultados" }).click();
+    await admin.waitForURL(url => url.searchParams.get("dispositivo") === device && url.searchParams.get("dias") === days);
+  };
+  await applyScope("mobile", "30");
   assert.equal(await panel.locator("dd").first().innerText(),"1");
   assert.equal(await panel.locator("dd").last().innerText(),"100%");
-  await press(panel,"Computador");
+  await applyScope("desktop", "30");
   assert.equal(await panel.locator("dd").last().innerText(),"0%");
   console.log("PASS live panel reads actual local browser counters by device");
   const other = await openContext();
@@ -334,11 +340,11 @@ try {
     }
   }
   await admin.reload({ waitUntil:"networkidle" });
-  await press(panel, "7 dias");
+  await applyScope("all", "7");
   assert.equal(await panel.locator("dd").first().innerText(),"200");
-  await press(panel,"Computador");
+  await applyScope("desktop", "7");
   await panel.getByText(/Ainda não há visualizações/).waitFor();
-  await press(panel,"Todos"); await press(panel,"30 dias");
+  await applyScope("all", "30");
   assert.equal(await panel.locator("dd").first().innerText(),"600");
   assert.equal(await panel.locator("dd").last().innerText(),"13,5%");
   await panel.locator("summary").press("Enter");

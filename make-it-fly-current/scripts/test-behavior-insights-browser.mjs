@@ -87,7 +87,7 @@ try {
   await page.goto(origin + "/admin/comportamento", { waitUntil: "networkidle" });
   await page.getByRole("heading", { name: "Evolução diária", exact: true }).waitFor();
   await page.getByRole("heading", { name: "Semana contra semana", exact: true }).waitFor();
-  for (const label of ["Visualizações", "Navegações", "Ações iniciadas", "Uso dos filtros"]) {
+  for (const label of ["Visualizações", "Navegações", "Ações registradas", "Uso dos filtros"]) {
     const button = page.getByRole("button", { name: label, exact: true }); await button.click(); assert.equal(await button.getAttribute("aria-pressed"), "true");
   }
   const slider = page.getByLabel("Explorar dia", { exact: true });

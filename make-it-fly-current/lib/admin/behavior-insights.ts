@@ -1,7 +1,7 @@
 export const BEHAVIOR_METRICS = [
   { key: "views", event: "page_view", label: "Visualizações" },
   { key: "navigation", event: "navigation", label: "Navegações" },
-  { key: "actions", event: "action", label: "Ações iniciadas" },
+  { key: "actions", event: "action", label: "Ações registradas" },
   { key: "filters", event: "filter_apply", label: "Uso dos filtros" },
 ] as const;
 export type BehaviorMetric = typeof BEHAVIOR_METRICS[number]["key"];
@@ -15,6 +15,8 @@ export type BehaviorInsights = {
   today: string;
   firstDay: string | null;
   daily: BehaviorDay[];
+  comparisonDays: number;
+  firstByMetric: Partial<Record<BehaviorMetric, string | null>>;
   totals: BehaviorCounts;
   currentWeek: BehaviorWeek;
   previousWeek: BehaviorWeek;
@@ -40,47 +42,55 @@ function add(a: number, b: number) {
 }
 
 // Pure calendar arithmetic over existing daily counters. No identities or new events.
-export function buildBehaviorInsights(today: string, firstDay: string | null, records: BehaviorDailyRow[]) {
+export function buildBehaviorInsights(
+  today: string, firstDay: string | null, records: BehaviorDailyRow[],
+  range = { end: today, days: 30, partial: true },
+  firstByMetric?: Partial<Record<BehaviorMetric, string | null>>,
+) {
   validDay(today);
   if (firstDay !== null) { validDay(firstDay); if (firstDay > today) throw new Error("Invalid history range"); }
-  const start = shiftBehaviorDay(today, -29);
-  const daily: BehaviorDay[] = Array.from({ length: 30 }, (_, index) => {
-    const day = shiftBehaviorDay(start, index);
-    return { day, available: firstDay !== null && day >= firstDay, today: day === today, counts: emptyCounts() };
-  });
-  const byDay = new Map(daily.map(day => [day.day, day]));
+  const { end, days, partial } = range;
+  const start = shiftBehaviorDay(end, 1 - days);
+  // Keep the historical weekly comparison for the rolling views. Closed ranges compare like for like.
+  const comparisonDays = partial ? 7 : days;
+  const currentEnd = partial ? shiftBehaviorDay(end, -1) : end;
+  const previousStart = shiftBehaviorDay(currentEnd, 1 - comparisonDays * 2);
+  const calendar = new Map<string, BehaviorDay>();
+  for (let day = start < previousStart ? start : previousStart; day <= end; day = shiftBehaviorDay(day, 1)) {
+    calendar.set(day, { day, available: firstDay !== null && day >= firstDay, today: day === today, counts: emptyCounts() });
+  }
+  const daily = [...calendar.values()].filter(day => day.day >= start);
   const summary = new Map<string, BehaviorSummaryRow>();
   const totals = emptyCounts();
   for (const record of records) {
     validDay(record.day);
-    if (record.day < start || record.day > today) continue;
-    if (firstDay === null || record.day < firstDay) throw new Error("Inconsistent history range");
-    if (!/^\d+$/.test(record.total)) throw new Error("Invalid aggregate count");
+    const day = calendar.get(record.day);
+    if (!day) continue;
+    if (!day.available || !/^\d+$/.test(record.total)) throw new Error("Invalid aggregate row");
     const count = add(0, Number(record.total));
+    const metric = BEHAVIOR_METRICS.find(metric => metric.event === record.event);
+    if (metric) day.counts[metric.key] = add(day.counts[metric.key], count);
+    if (record.day < start) continue;
+    if (metric) totals[metric.key] = add(totals[metric.key], count);
     const key = JSON.stringify([record.page, record.event, record.target, record.device]);
     const previous = summary.get(key);
     summary.set(key, { page: record.page, event: record.event, target: record.target, device: record.device, total: String(add(Number(previous?.total ?? 0), count)) });
-    const metric = BEHAVIOR_METRICS.find(metric => metric.event === record.event);
-    if (metric) {
-      const day = byDay.get(record.day)!;
-      day.counts[metric.key] = add(day.counts[metric.key], count);
-      totals[metric.key] = add(totals[metric.key], count);
-    }
   }
-  const week = (startOffset: number, endOffset: number): BehaviorWeek => {
-    const start = shiftBehaviorDay(today, startOffset), end = shiftBehaviorDay(today, endOffset);
-    const days = daily.filter(day => day.day >= start && day.day <= end);
+  const period = (until: string): BehaviorWeek => {
+    const from = shiftBehaviorDay(until, 1 - comparisonDays);
+    const slice = [...calendar.values()].filter(day => day.day >= from && day.day <= until);
     const counts = emptyCounts();
-    for (const day of days) for (const { key } of BEHAVIOR_METRICS) counts[key] = add(counts[key], day.counts[key]);
-    // The first recorded day may have started mid-day; don't call it a full baseline.
-    return { start, end, availableDays: days.filter(day => day.available).length, complete: firstDay !== null && firstDay < start, counts };
+    for (const day of slice) for (const { key } of BEHAVIOR_METRICS) counts[key] = add(counts[key], day.counts[key]);
+    return { start: from, end: until, availableDays: slice.filter(day => day.available).length,
+      complete: firstDay !== null && firstDay < from, counts };
   };
-  const currentWeek = week(-7, -1), previousWeek = week(-14, -8);
+  const currentWeek = period(currentEnd), previousWeek = period(shiftBehaviorDay(currentEnd, -comparisonDays));
   const variations = Object.fromEntries(BEHAVIOR_METRICS.map(({ key }) => {
-    const current = currentWeek.availableDays ? currentWeek.counts[key] : null;
-    const previous = previousWeek.availableDays ? previousWeek.counts[key] : null;
+    const first = firstByMetric ? firstByMetric[key] : firstDay;
+    const current = first && first <= currentWeek.end ? currentWeek.counts[key] : null;
+    const previous = first && first <= previousWeek.end ? previousWeek.counts[key] : null;
     let variation: BehaviorVariation;
-    if (!currentWeek.complete || !previousWeek.complete) variation = { current, previous, difference: null, percent: null, reason: "history" };
+    if (!first || first >= previousWeek.start || !previousWeek.complete) variation = { current, previous, difference: null, percent: null, reason: "history" };
     else {
       const difference = currentWeek.counts[key] - previousWeek.counts[key];
       const baseline = previousWeek.counts[key];
@@ -88,6 +98,8 @@ export function buildBehaviorInsights(today: string, firstDay: string | null, re
     }
     return [key, variation];
   })) as Record<BehaviorMetric, BehaviorVariation>;
-  const rows = [...summary.values()].sort((a, b) => Number(b.total) - Number(a.total) || JSON.stringify(a).localeCompare(JSON.stringify(b)));
-  return { rows, insights: { today, firstDay, daily, totals, currentWeek, previousWeek, variations } satisfies BehaviorInsights };
+  const rows = [...summary.values()].sort((a, b) => Number(b.total) - Number(a.total) ||
+    a.page.localeCompare(b.page) || a.event.localeCompare(b.event) ||
+    a.target.localeCompare(b.target) || a.device.localeCompare(b.device));
+  return { rows, insights: { today, firstDay, daily, comparisonDays, firstByMetric: firstByMetric ?? {}, totals, currentWeek, previousWeek, variations } satisfies BehaviorInsights };
 }

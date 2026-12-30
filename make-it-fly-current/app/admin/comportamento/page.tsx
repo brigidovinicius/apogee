@@ -1,77 +1,156 @@
-import { CtaReport } from "@/components/admin/cta-report";
-import type { CtaFilters } from "@/lib/admin/cta-report";
-import { ctaEvents, actionNames, zoneNames, surfaces } from "@/lib/cta-contract";
 import Link from "next/link";
 import { AdminPageHeader, MetricCard, adminStyles as styles } from "@/components/admin/admin-ui";
-import { getBehaviorOverview } from "@/lib/admin/behavior";
-import { GrokInsights } from "@/components/admin/grok-insights";
-import { grokLabels } from "@/lib/admin/grok-insights";
+import { BehaviorCoverage } from "@/components/admin/behavior-coverage";
+import { BehaviorFilters } from "@/components/admin/behavior-filters";
+import { BehaviorEvents, EventRows } from "@/components/admin/behavior-events";
 import { BehaviorInsightsPanel } from "@/components/admin/behavior-insights";
-import { getBlogRadarReport } from "@/lib/admin/blog-radar";
-import { BLOG_RADAR_ARTICLES } from "@/lib/behavior-contract";
+import { CtaReport } from "@/components/admin/cta-report";
+import { GrokInsights } from "@/components/admin/grok-insights";
+import { getBehaviorOverview } from "@/lib/admin/behavior";
+import { BEHAVIOR_METRICS } from "@/lib/admin/behavior-insights";
+import { devices, events, groups, pages, reportQuery, targets, type BehaviorParams } from "@/lib/admin/behavior-scope";
+import type { BehaviorReport } from "@/lib/admin/behavior-report";
+import { surfaces } from "@/lib/cta-contract";
+import ui from "@/components/admin/behavior-report.module.css";
+
 export const dynamic = "force-dynamic";
-const number = new Intl.NumberFormat("pt-BR");
-const dropSignupEvent = "drop_signup_completed";
-const pages: Record<string, string> = { grok_offer: "Grok Bot · Oferta", event_page: "Evento Codex Community", member_benefits: "Benefícios", member_toolbox: "Caixa de Ferramentas", member_learning: "Trilha", annual_offer: "Oferta anual", annual_summary: "Resumo da assinatura", home: "Página inicial", radar_list: "Radar · catálogo", radar_detail: "Radar · detalhes", radar_saved: "Radar · catálogo de membros", radar_calendar: "Radar · calendário", radar_access: "Radar · acesso", calendars: "Calendários", calendar_detail: "Calendário público", collections: "Coleções", collection_detail: "Coleção", competitions: "Competições", blog_list: "Blog", blog_article: "Artigos", store: "Loja", gallery: "Galeria", makeitfly: "Make It Fly", makeitfly_application: "Inscrição Make It Fly", login: "Entrada", signup: "Cadastro", password_recovery: "Recuperação de acesso", community: "Comunidade", privacy: "Privacidade", terms: "Termos" };
-const events: Record<string, string> = { ...ctaEvents, grok_view: "Exibição", grok_click: "Interação", grok_static: "Clique fora de controles", page_view: "Visualização", navigation: "Navegação para", scroll_depth: "Rolagem (%)", engaged_time: "Tempo visível", section_view: "Seção", action: "Ação iniciada", filter_apply: "Uso dos filtros", form_progress: "Etapa do formulário", blog_radar_view: "Leitura medida", blog_radar_click: "Leitura com clique no Radar", [dropSignupEvent]: "Cadastro concluído" };
-const blogLabels = Object.fromEntries(BLOG_RADAR_ARTICLES.map(article => [article.key, article.label]));
-const targets: Record<string, string> = { event_online_selected: "Escolher online", event_workshop_selected: "Escolher lista presencial", event_luma_opened: "Abrir lista no Luma", annual_price: "Preço anual visto", annual_choose: "Plano anual escolhido", account_ready: "Conta apta para pagar", confirmed_return: "Confirmação exibida", view: "Página", save: "Salvar", remove_saved: "Remover dos salvos", alert_request: "Solicitar aviso", series_alert_request: "Acompanhar edições", checkout_start: "Iniciar checkout", google_calendar: "Conectar Google Agenda", official_link: "Abrir fonte oficial", store_interest: "Interesse em produto", application_start: "Abrir inscrição", application_open: "Abrir formulário externo", applied: "Aplicar", cleared: "Limpar", started: "Primeira interação", step_1: "Etapa 1 concluída", step_2: "Etapa 2 concluída", step_3: "Etapa 3 concluída", validation_error: "Erro de validação", submit_started: "Envio iniciado", submit_succeeded: "Envio confirmado", submit_failed: "Envio sem confirmação" };
-export default async function BehaviorPage({ searchParams }: {
-  searchParams: Promise<CtaFilters & { inicio?: string | string[]; fim?: string | string[] }>;
-}) {
-  const dates = await searchParams;
-  const overview = await getBehaviorOverview(dates);
-  const blog = await getBlogRadarReport(typeof dates.inicio === "string" ? dates.inicio : undefined, typeof dates.fim === "string" ? dates.fim : undefined);
-  return <div className={styles.content}>
-    <AdminPageHeader title="Comportamento" description="Contagens dos últimos 30 dias, no horário de Brasília. Incluem apenas a medição permitida pelo visitante; não representam pessoas únicas nem todo o tráfego." />
-    {overview.state === "ready" && overview.cta && <CtaReport report={overview.cta} />}
-    {overview.state === "ready" && overview.grok && <GrokInsights periods={overview.grok} />}
-    <section className={styles.surface} aria-labelledby="blog-radar-title">
-      <h2 id="blog-radar-title">Blog → Radar</h2>
-      <p>Cada leitura pode registrar um clique medido no Radar.</p>
-      <form method="get" action="/admin/comportamento">
-        <label>Início <input type="date" name="inicio" defaultValue={blog.range.start} required /></label>{" "}
-        <label>Fim <input type="date" name="fim" defaultValue={blog.range.end} required /></label>{" "}
-        <button data-ap-button="primary" type="submit">Ver período</button>
-      </form>
-      {blog.state === "ready" ? <table>
-        <caption>Leituras de {blog.range.start} a {blog.range.end}</caption>
-        <thead><tr><th scope="col">Artigo</th><th scope="col">Primeiro registro disponível</th><th scope="col">Leituras medidas</th><th scope="col">Leituras com clique</th><th scope="col">Taxa de clique</th></tr></thead>
-        <tbody>{blog.rows.map(row => <tr key={row.label}>
-          <th scope="row">{row.label}</th><td>{row.firstDay ?? "Sem dados"}</td>
-          <td>{row.views === null ? "Sem dados" : number.format(row.views)}</td>
-          <td>{row.clicks === null ? "Sem dados" : number.format(row.clicks)}</td>
-          <td>{row.views && row.clicks !== null && row.clicks <= row.views ? `${number.format(Math.round(row.clicks / row.views * 1_000) / 10)}%` : "Sem dados"}</td>
-        </tr>)}</tbody>
-      </table> : <p role="status">{blog.state === "invalid" ? "Selecione dias completos dentro do histórico de 90 dias." : blog.state === "disabled" ? "Medição desativada neste ambiente." : "Contagem por artigo indisponível."}</p>}
-    </section>
-    {overview.state !== "ready" ? <p role="status">{overview.state === "disabled" ? "Medição de uso desativada neste ambiente." : "Não foi possível consultar as contagens agora."}</p> : <>
-      <section className={styles.metrics} aria-label="Uso agregado">
-        <MetricCard label="Visualizações do site" value={number.format(overview.insights.totals.views)} detail="Todas as páginas medidas nos últimos 30 dias" />
-        <MetricCard label="Navegações" value={number.format(overview.insights.totals.navigation)} detail="Cliques para outras páginas" />
-        <MetricCard label="Ações iniciadas" value={number.format(overview.insights.totals.actions)} detail="Intenção; não comprova conclusão ou pagamento" />
-        <MetricCard label="Uso dos filtros" value={number.format(overview.insights.totals.filters)} detail="Sem termos buscados ou valores dos filtros" />
-        <MetricCard label="Cadastros de espera" value={number.format(overview.rows.reduce((total, row) =>
-          row.event === dropSignupEvent ? total + Number(row.total) : total, 0))}
-          detail="Inscrições distintas por peça com medição permitida" />
-      </section>
-      <section className={styles.surface} aria-label="Jornada de compra anual">
-        <h2>Jornada de compra anual</h2>
-        <p>Ocorrências consentidas por dispositivo nos últimos 30 dias. Uma pessoa pode passar pela mesma etapa mais de uma vez.</p>
-        <table><caption>Etapas da assinatura</caption><thead><tr><th>Etapa</th><th>Celular</th><th>Desktop</th></tr></thead>
-          <tbody>{[["annual_offer","annual_price"],["annual_offer","annual_choose"],["annual_summary","account_ready"],["annual_summary","checkout_start"],["annual_summary","confirmed_return"]].map(([page, target]) =>
-            <tr key={target}><th scope="row">{targets[target]}</th>{["mobile","desktop"].map(device =>
-              <td key={device}>{number.format(Number(overview.rows.find(row => row.page === page && row.target === target && row.device === device)?.total ?? 0))}</td>)}</tr>)}</tbody>
-        </table>
-        <Link data-ap-button="secondary" href="/admin/assinaturas">Consultar compradores e primeiro uso registrado</Link>
-      </section>
-      <BehaviorInsightsPanel data={overview.insights} />
-      <section className={styles.surface} aria-label="Contagens por categoria">
-        <p>Sem identificadores de conta ou sessão, respostas, termos de busca ou histórico individual. Cada linha soma uma categoria de página e de ação. Até 500 combinações mais frequentes.</p>
-        {overview.rows.length ? <div style={{ overflowX: "auto" }}><table><caption>Eventos medidos nos últimos 30 dias</caption><thead><tr><th scope="col">Página</th><th scope="col">Evento</th><th scope="col">Ação ou marco</th><th scope="col">Dispositivo</th><th scope="col">Contagem</th></tr></thead><tbody>
-          {overview.rows.slice(0, 500).map(row => <tr key={[row.page, row.event, row.target, row.device].join(":")}><td>{pages[row.page] ?? surfaces[row.page]?.label ?? row.page}</td><td>{events[row.event] ?? row.event}</td><td>{row.event.startsWith("cta_") ? actionNames[row.target] : Object.hasOwn(ctaEvents,row.event) ? zoneNames[row.target] ?? "Página" : row.event === dropSignupEvent ? "Lista de espera da loja" : pages[row.target] ?? targets[row.target] ?? grokLabels[row.target] ?? blogLabels[row.target] ?? row.target}</td><td>{row.device === "mobile" ? "Móvel" : "Desktop"}</td><td>{number.format(Number(row.total))}</td></tr>)}
-        </tbody></table></div> : <p role="status">Ainda não há eventos medidos no período.</p>}
-      </section>
+const format = (value: number) => value.toLocaleString("pt-BR");
+const date = (day?: string | null) => day ? day.split("-").reverse().join("/") : "Sem registro";
+const rate = (part: number, base: number) => base > 0 && part <= base
+  ? (part / base).toLocaleString("pt-BR", { style: "percent", maximumFractionDigits: 1 }) : "Sem base";
+const box = styles.surface + " " + ui.block;
+const annual = [
+  ["annual_offer", "section_view", "annual_price"], ["annual_offer", "action", "annual_choose"],
+  ["annual_summary", "section_view", "account_ready"], ["annual_summary", "action", "checkout_start"],
+  ["annual_summary", "section_view", "confirmed_return"],
+];
+
+function Categories({ report }: { report: BehaviorReport }) {
+  const { byPage, filter, enabled, range, rows, readings, clicked } = report;
+  const selected = filter.pagina !== "all";
+  const actions = rows.filter(row => row.event === "action");
+  const n = byPage.filter(p => p.hasData).length;
+  const open = (pagina: string) => "/admin/comportamento?" + reportQuery({
+    ...filter, pagina, bloco: 1, evento: "all", busca: "",
+  }) + "#acoes";
+  return <section className={box} aria-labelledby="coverage-title">
+    <h2 id="coverage-title">{selected ? pages[filter.pagina] : "Páginas e cobertura"}</h2>
+    {selected ? <>
+      <p>Primeiro registro disponível nesta seleção de página e dispositivo · {date(byPage[0].first)}</p>
+      {groups[filter.pagina] && <p className={ui.scope}>Histórico compartilhado · {groups[filter.pagina]}. Os números representam o grupo inteiro.</p>}
+      {!byPage[0].hasData && <p role="status">Sem eventos registrados no período. Isso não permite concluir que ninguém acessou a página.</p>}
+      {!Object.hasOwn(surfaces, filter.pagina) && <p>Esta categoria tem medição básica, sem mapa de seções e botões.</p>}
+      <div><Link data-ap-button="secondary" href={open("all")}>Voltar a todas as páginas</Link></div>
+    </> : <>
+      {!n && <p role="status">Ainda não há registros de comportamento neste período e dispositivo.</p>}
+      <p>{n} de {byPage.length} categorias com registros. Escolha uma para abrir o detalhe no mesmo período e dispositivo.</p>
+      {readings > 0 && <p><strong>{format(readings)}</strong> leituras em foco · <strong>{format(clicked)}</strong> com clique em pelo menos um botão ({rate(clicked, readings)}). A taxa usa as leituras das categorias com esse acompanhamento.</p>}
+      <p className={ui.hint}>O catálogo inclui grupos históricos. Um traço indica falta de histórico ou de base para a taxa. Zero indica que o indicador já tinha histórico e ficou sem eventos no período. A primeira data mostra o registro mais antigo ainda disponível, não a data de implantação.</p>
+      <div className={ui.scroll} role="region" aria-label="Resumo de todas as categorias" tabIndex={0}>
+        <table><thead><tr>{["Categoria", "Vistas", "Navegações", "Ações", "Filtros", "Leituras", "Com clique", "Taxa", "Primeiro registro"].map(s =>
+          <th key={s} scope="col">{s}</th>)}</tr></thead>
+          <tbody>{byPage.map(p => {
+            const reading = Object.hasOwn(surfaces, p.page) && p.readings > 0;
+            return <tr key={p.page}>
+              <th scope="row"><Link prefetch={false} href={open(p.page)}>{p.label}</Link>
+                <small>{groups[p.page] ? "Grupo compartilhado" : !Object.hasOwn(surfaces, p.page) ? "Medição básica" : ""}</small></th>
+              {BEHAVIOR_METRICS.map(({ key }) => <td key={key}>{p.recorded.includes(key) ? format(p[key]) : "-"}</td>)}
+              <td>{reading ? format(p.readings) : "-"}</td><td>{reading ? format(p.clicked) : "-"}</td>
+              <td>{reading ? rate(p.clicked, p.readings) : "-"}</td><td>{date(p.first)}</td>
+            </tr>;
+          })}</tbody></table>
+      </div>
     </>}
+    <BehaviorCoverage key={filter.pagina} filter={filter} />
+    {!enabled.cta && <p>O mapa de leitura está desativado neste ambiente. Contagens históricas podem aparecer na tabela.</p>}
+    <h3>Detalhamento das ações</h3>
+    <p className={ui.hint}>De {date(range.start)} a {date(range.end)}. Cada linha identifica uma ação registrada, inclusive confirmações. Uma ação pode ocorrer mais de uma vez. Cliques em botões são contados separadamente.</p>
+    {actions.length ? <EventRows rows={actions} /> : <p>Nenhuma ação registrada neste recorte.</p>}
+  </section>;
+}
+
+function SpecialReports({ report }: { report: BehaviorReport }) {
+  const { filter, rows, blog, grok, range } = report;
+  const steps = annual.filter(([key]) => filter.pagina === "all" || key === filter.pagina);
+  const columns = filter.dispositivo === "all" ? ["mobile", "desktop"] : [filter.dispositivo];
+  return <>
+    {grok && <GrokInsights data={grok} />}
+    {!grok && filter.pagina === "grok_offer" && <p role="status">O mapa específico do Grok está desativado neste ambiente.</p>}
+    {blog && <section className={box} aria-labelledby="blog-radar-title">
+      <h2 id="blog-radar-title">Blog → Radar</h2>
+      <p>Cada leitura dos artigos acompanhados pode registrar um clique medido no Radar.</p>
+      <div className={ui.scroll} tabIndex={0} role="region" aria-label="Leituras por artigo">
+        <table><thead><tr>{["Artigo", "Primeiro registro", "Leituras medidas", "Com clique", "Taxa de clique"].map(s =>
+          <th scope="col" key={s}>{s}</th>)}</tr></thead>
+          <tbody>{blog.map(row => {
+            const available = row.firstDay && row.firstDay <= range.end;
+            return <tr key={row.label}><th scope="row">{row.label}</th><td>{date(row.firstDay)}</td>
+              <td>{available ? format(row.views) : "Sem dados"}</td><td>{available ? format(row.clicks) : "Sem dados"}</td>
+              <td>{available ? rate(row.clicks, row.views) : "Sem dados"}</td></tr>;
+          })}</tbody></table>
+      </div>
+    </section>}
+    {steps.length > 0 && <section className={box} aria-label="Jornada de compra anual">
+      <h2>Jornada de compra anual</h2>
+      <p>Eventos independentes. O início do pagamento é medido no resumo. O clique na oferta não comprova o pagamento.</p>
+      <div className={ui.scroll} role="region" aria-label="Etapas da assinatura" tabIndex={0}>
+        <table><thead><tr><th scope="col">Etapa</th>{columns.map(d => <th key={d} scope="col">{devices[d]}</th>)}</tr></thead>
+          <tbody>{steps.map(([page, event, target]) =>
+            <tr key={target}><th scope="row">{targets[target]}</th>{columns.map(device => {
+              const row = rows.find(r => r.page === page && r.event === event && r.target === target && r.device === device);
+              return <td key={device}>{row ? format(Number(row.total)) : "Sem registro"}</td>;
+            })}</tr>)}</tbody></table>
+      </div>
+      <div><Link data-ap-button="secondary" href="/admin/assinaturas">Consultar compradores e primeiro uso registrado</Link></div>
+    </section>}
+  </>;
+}
+
+export default async function BehaviorPage({ searchParams }: { searchParams: Promise<BehaviorParams> }) {
+  const report = await getBehaviorOverview(await searchParams);
+  const header = <AdminPageHeader title="Comportamento" description="Contagens agregadas após permissão, no horário de Brasília. Cada pessoa pode gerar várias ocorrências." />;
+  if (report.state !== "ready") return <div className={styles.content + " " + ui.layout}>
+    {header}<section className={box}>
+      <p role="status">{report.state === "disabled" ? "Medição de uso desativada neste ambiente."
+        : report.state === "invalid" ? "Confira os filtros. Para datas personalizadas, use dias completos dentro das últimas 90 datas."
+          : "Não foi possível consultar as contagens agora."}</p>
+      <div><Link href="/admin/comportamento" data-ap-button="secondary">Voltar ao painel geral</Link></div>
+    </section>
+  </div>;
+  const { range, filter, insights, rows, firstByEvent, cta } = report;
+  const waitlist = rows.reduce((sum, r) => r.event === "drop_signup_completed" ? sum + Number(r.total) : sum, 0);
+  const firstWaitlist = firstByEvent.get("drop_signup_completed");
+  const scopeKey = reportQuery({ ...filter, bloco: 1, busca: "", evento: "all" });
+  return <div className={styles.content + " " + ui.layout}>
+    {header}
+    <section id="acoes" className={box} aria-labelledby="scope-heading">
+      <h2 id="scope-heading">Seleção do painel</h2>
+      <BehaviorFilters key={scopeKey} selection={filter} today={insights.today} />
+      <p className={ui.scope} role="status">{pages[filter.pagina] ?? "Todas as páginas"} · {devices[filter.dispositivo]} · {date(range.start)} a {date(range.end)}{range.partial ? " · Hoje é parcial" : " · Dias completos"}</p>
+      <div className={ui.line}>
+        <a href="#eventos" data-ap-button="secondary">Buscar e exportar eventos</a>
+        {cta && <a href="#leituras" data-ap-button="secondary">Ver seções e botões</a>}
+      </div>
+      <details><summary data-ap-disclosure="">Primeiro registro de cada indicador</summary>
+        <p className={ui.hint}>Histórico disponível nas últimas 90 datas para a página e o dispositivo escolhidos. Sem registro não significa que a página não foi acessada.</p>
+        <ul>{Object.entries(events).map(([event, label]) => <li key={event}>{label} · {date(firstByEvent.get(event))}</li>)}</ul>
+      </details>
+    </section>
+    <section className={styles.metrics} aria-label="Uso agregado">
+      {BEHAVIOR_METRICS.map(({ key, label, event }) => {
+        const first = firstByEvent.get(event);
+        return <MetricCard key={key} label={key === "views" && filter.pagina === "all" ? "Visualizações do site" : label}
+          value={first && first <= range.end ? format(insights.totals[key]) : "-"}
+          detail={first ? "Primeiro registro · " + date(first) : "Sem registro disponível"} />;
+      })}
+      {["all", "store"].includes(filter.pagina) && <MetricCard label="Cadastros de espera"
+        value={firstWaitlist && firstWaitlist <= range.end ? format(waitlist) : "-"}
+        detail="Inscrições distintas por peça com medição permitida" />}
+    </section>
+    <Categories report={report} />
+    {cta && <CtaReport key={scopeKey} report={cta} />}
+    <SpecialReports report={report} />
+    <BehaviorInsightsPanel key={scopeKey} data={insights} />
+    <BehaviorEvents key={reportQuery(filter)} report={report} />
   </div>;
 }

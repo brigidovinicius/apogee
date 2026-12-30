@@ -1,0 +1,59 @@
+.layout.layout { gap: var(--ap-gutter, 1.25rem); }
+.block {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  scroll-margin-top: 6rem;
+  font-variant-numeric: tabular-nums;
+}
+.block :is(p,h2,h3) { margin: 0; overflow-wrap: anywhere; }
+.block h2 { font-size: clamp(1.375rem, 3vw, 2rem); font-weight: 450; }
+.block h3 { font-size: 1.125rem; font-weight: 550; }
+.line, .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem;
+  align-items: center;
+}
+.filters { align-items: end; }
+.filters label { display: grid; gap: .35rem; color: var(--apogee-sky); font-size: .875rem; min-width: 0; flex: 1 1 10rem; }
+.filters label:first-child { flex-basis: 15rem; }
+.filters :is(select,input) {
+  background: var(--apogee-navy);
+  color: var(--apogee-white);
+  font: inherit;
+  min-height: 2.75rem;
+  padding: .55rem .7rem;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--apogee-sky);
+  border-radius: var(--apogee-control-radius);
+  color-scheme: dark;
+}
+.block :focus-visible { outline: 3px solid var(--apogee-sky); outline-offset: 3px; }
+.scope { color: var(--apogee-sky); font-weight: 550; }
+.hint { font-size: .875rem; line-height: 1.55; color: inherit; }
+.scroll { min-width: 0; overflow: auto; max-height: min(38rem, 65vh); scrollbar-gutter: stable; }
+.scroll table { width: 100%; border-collapse: collapse; font-size: .9rem; text-align: left; }
+.scroll :is(th,td) {
+  border-bottom: 1px solid var(--apogee-border-subtle);
+  padding: .7rem .65rem;
+  overflow-wrap: anywhere;
+  min-width: 7.5rem;
+  vertical-align: top;
+}
+.scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--apogee-navy); color: var(--apogee-sky); }
+.scroll :is(td,th):first-child { min-width: 11rem; font-weight: 500; }
+.scroll tbody tr:hover { background: var(--apogee-surface-subtle); }
+.scroll td:last-child { text-align: right; }
+.scroll a { display: inline-block; padding-block: .55rem; color: var(--apogee-sky); text-underline-offset: .22em; scroll-margin-block: 5rem; }
+.scroll small { display: block; font-size: .78rem; }
+.block details { min-width: 0; }
+.block summary { margin-bottom: .65rem; }
+@media (max-width: 40rem) {
+  .filters :is(label,button), .line > a { flex-basis: 100%; width: 100%; }
+  .filters :is(select,input) { font-size: 1rem; }
+  .scroll :is(th,td) { padding: .55rem .45rem; min-width: 6rem; }
+}
+.block details .filters { margin-block: 1rem; }
+.scroll tbody tr { content-visibility: auto; contain-intrinsic-size: auto 4rem; }

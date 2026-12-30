@@ -1,4 +1,3 @@
-.filters { display: flex; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; }
 .totals { display: flex; flex-wrap: wrap; gap: 1.25rem 3rem; margin: 1.6rem 0 .6rem; }
 .totals dt { font-size: .875rem; }
 .totals dd { margin: .35rem 0 0; font: inherit; font-size: clamp(1.85rem, 3vw, 2.6rem); line-height: 1.1; letter-spacing: -.03em; }
@@ -28,8 +27,6 @@
 .ranking { padding: 0; margin: .5rem 0 1.5rem; list-style: none; font-size: .875rem; }
 .ranking li { display: flex; gap: 1rem; justify-content: space-between; padding: .55rem 0; border-bottom: 1px solid var(--apogee-border-subtle); }
 @media (max-width: 560px) {
-  .filters > div { width: 100%; grid-template-columns: 1fr 1fr; gap: .4rem; }
-  .filters > div:first-child { grid-template-columns: 1fr 1fr 1.4fr; }
   .totals { display: grid; gap: 1rem .6rem; grid-template-columns: repeat(2, minmax(0,1fr)); }
   .totals > :last-child { grid-column: 1 / -1; }
   .totals dt { font-size: .8rem; }

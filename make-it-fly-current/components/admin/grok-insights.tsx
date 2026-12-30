@@ -1,14 +1,10 @@
-"use client";
-
-import { useState } from "react";
 import { GROK_CTA, GROK_MODULES, GROK_QUESTIONS, GROK_ZONES } from "@/lib/behavior-contract";
-import { fraction, grokLabels, type GrokDevice, type GrokReport } from "@/lib/admin/grok-insights";
+import { fraction, grokLabels } from "@/lib/admin/grok-insights";
 import shared from "./behavior-insights.module.css";
 import styles from "./grok-insights.module.css";
 
 const number = new Intl.NumberFormat("pt-BR");
 const percent = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 });
-const devices = { all: "Todos", mobile: "Celular", desktop: "Computador" };
 const display = (rate: number | null) => rate === null ? "-" : percent.format(rate);
 
 function HeatCell({ count, base }: { count: number; base: number }) {
@@ -19,10 +15,7 @@ function HeatCell({ count, base }: { count: number; base: number }) {
   </td>;
 }
 
-export function GrokInsights({ periods }: { periods: GrokReport }) {
-  const [device, setDevice] = useState<GrokDevice>("all");
-  const [days, setDays] = useState<7 | 30>(30);
-  const data = periods[days][device];
+export function GrokInsights({ data }: { data: Record<string, number> }) {
   const views = data["page_view/view"] ?? 0;
   const clicks = (target: string) => data["grok_click/" + target] ?? 0;
   const seen = (target: string) => data["grok_view/" + target] ?? 0;
@@ -36,17 +29,7 @@ export function GrokInsights({ periods }: { periods: GrokReport }) {
     <div className={shared.surface}>
       <div className={shared.heading}>
         <div><h2 id="grok-title">Treinamento Grok Bot</h2>
-          <p>Somente a página de vendas do Grok Bot. O dia de hoje inclui dados até o momento da consulta.</p>
-        </div>
-      </div>
-      <div className={styles.filters}>
-        <div className={shared.metricTabs} role="group" aria-label="Dispositivo">
-          {(Object.keys(devices) as GrokDevice[]).map(key => <button data-ap-chip="" key={key} type="button"
-            aria-pressed={key === device} onClick={() => setDevice(key)}>{devices[key]}</button>)}
-        </div>
-        <div className={shared.metricTabs} role="group" aria-label="Período da oferta">
-          {([7, 30] as const).map(n => <button data-ap-chip="" key={n} type="button"
-            aria-pressed={n === days} onClick={() => setDays(n)}>{n} dias</button>)}
+          <p>Somente a página de vendas do Grok Bot. O período e o dispositivo seguem a seleção do painel.</p>
         </div>
       </div>
       {!views ? <p className={styles.empty} role="status">Ainda não há visualizações medidas para este dispositivo e período.</p> : <>
