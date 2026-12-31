@@ -20,7 +20,7 @@
 :where([data-course-offer]) #simular [aria-live] p{font-size:.965rem;line-height:1.5;}
 :where([data-course-offer]) #simular [aria-live] p:nth-of-type(2){background:#1a3574;}
 :where([data-course-offer]) #simular [aria-live] span {color:var(--muted);}
-:where([data-course-offer]) :is(#conteudo,#duvidas,#oferta) {padding-block:clamp(3rem,5vw,5rem);}
+:where([data-course-offer]) :is(#conteudo,#duvidas) {padding-block:clamp(3rem,5vw,5rem);}
 [data-course-offer] .grok-path h2 {
   font:400 clamp(2rem,4.3vw,4.1rem)/1.08 var(--ap-display);
   letter-spacing:-.035em;
@@ -32,17 +32,6 @@
   [data-course-offer] .grok-path h2 {font-size:clamp(2rem,9vw,3.3rem);}
   [data-course-offer] .grok-path h2 em {display:block;}
 }
-:where([data-course-offer]) #oferta:has([data-ap-button="checkout"]){width:var(--ap-rail);scroll-margin-top:0;}
-:where([data-course-offer]) #oferta header span{background:#e5ecf8;color:var(--ap-navy);}
-:where([data-course-offer]) #oferta header h2{font:400 clamp(2.35rem,4.2vw,4.1rem)/1.05 var(--ap-display);letter-spacing:-.035em;}
-:where([data-course-offer]) #oferta > header + div:first-of-type{inline-size:min(100%,55rem);}
-:where([data-course-offer]) #oferta :is(.grok-includes,h3){font:620 1.18rem/1.25 var(--ap-font);letter-spacing:-.025em;color:var(--ap-navy);}
-:where([data-course-offer]) #oferta ul{color:var(--ap-muted);line-height:1.55;}
-:where([data-course-offer]) #oferta ul li span{background:#1a3574;}
-:where([data-course-offer]) #oferta [data-grok-price]{font-size:clamp(2.8rem,4vw,3.25rem);}
-:where([data-course-offer]) #oferta .grok-plan-note{font-size:.864rem;line-height:1.5;margin-top:.78rem;}
-:where([data-course-offer]) #oferta [data-grok-subscriber]{display:inline-block;}
-:where([data-course-offer]) .grok-return{margin-top:1.65rem;}
 @media(min-width:1101px){
   [data-grok-intro] .grok-title{grid-column:span 7;}
   [data-grok-intro] .grok-title+div{grid-column:span 5;}
@@ -64,13 +53,9 @@
   :where([data-course-offer]) #simular .app-picker{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;}
   :where([data-course-offer]) #simular .grok-interval > span{width:100%;text-align:center;margin-right:0;}
   :where([data-course-offer]) #simular [aria-live] p{font-size:.915rem;}
-  :where([data-course-offer]) #oferta{padding-block:2.2rem;}
-  :where([data-course-offer]) #oferta header h2 {font-size:clamp(2rem,9vw,3rem);}
-  :where([data-course-offer]) #oferta .grok-plan-note{font-size:.84rem;}
 }
 :where([data-course-offer]) #simular button.grok-next[data-ap-button] > svg{background:transparent;color:currentColor;padding:0;width:1.15rem;height:1.15rem;}
 :where([data-course-offer]) #simular .grok-interval button[aria-pressed=true] {text-decoration:underline;text-underline-offset:.2em;}
-:where([data-course-offer]) #oferta header h2 em {white-space:nowrap;}
 @media (max-width:760px) {
   :where([data-course-offer]) #simular .grok-interval {gap:.37rem;}
   :where([data-course-offer]) #equipe .grok-gallery-caption {font-size:.94rem;}

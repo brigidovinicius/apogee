@@ -162,6 +162,23 @@ test("a prova social fica junto à oferta e não ocupa a abertura", async () => 
   assert.doesNotMatch(html, /prova-977|out-of-office\.html|apresentacao\?|data:image\/jpeg/);
 });
 
+test("perguntas por assunto mantêm respostas, links e eventos no HTML sem JavaScript", async () => {
+  const html = renderToStaticMarkup(await ProductPage(route(product.slug)));
+  const faq = html.split('id="duvidas"')[1].split("</section>")[0];
+  const [course, purchase] = faq.split("Compra e acesso");
+  assert.match(course, /Sobre o curso/);
+  assert.match(course, /Onde posso conhecer a ferramenta/);
+  assert.match(purchase, /Além do curso, pago mais alguma coisa/);
+  assert.doesNotMatch(faq, /<dialog|data-ap-button="checkout"/);
+  for (const { question, answer, insight } of product.faq) {
+    const item = faq.split('data-grok-open="' + insight + '"')[1].split("</details>")[0];
+    assert.match(item, /<summary data-ap-disclosure/);
+    assert.ok(item.includes(question));
+    assert.ok(item.includes(answer));
+  }
+  for (const { url } of product.references) assert.ok(course.includes('href="' + url + '"'));
+});
+
 test("a FAQ separa a assinatura mensal do Grok do preço único do curso", async () => {
   const html = renderToStaticMarkup(await ProductPage(route(product.slug)));
   const faq = html.split('id="duvidas"')[1];
@@ -344,7 +361,14 @@ for (const live of [false, true]) {
     assert.match(card, /Pagamento único.*sem renovação automática/);
     assert.match(card, /Seu primeiro agente em 9 passos/);
     assert.match(card, /Pix ou cartão/);
-    assert.match(card.split('data-ap-button="checkout"')[0], /Grok Bot.*plano compatível, pago à parte/);
+    assert.doesNotMatch(card, /Escolha um dos 27 roteiros|Pratique sem assinar o Grok|plano compatível|pago à parte/);
+    assert.match(card, /Treinamento Grok Bot/);
+    assert.match(card, /Pagamento pela Stripe/);
+    assert.match(card, /recebe o link por e-mail/);
+    assert.match(card, /data-grok-subscriber/);
+    assert.match(card, /data-grok-price/);
+    assert.ok(card.indexOf("data-grok-price") < card.indexOf('data-ap-button="checkout"'));
+    assert.match(html.split('id="duvidas"')[1], /assinatura do Grok é paga à parte/);
     assert.match(card, /R\$\s*97,00/);
     assert.doesNotMatch(card, /mês|Start free trial|Starter|Growth|Scale/);
     assert.equal((card.match(/data-ap-button="checkout"/g) ?? []).length, 1);
