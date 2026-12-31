@@ -1,3 +1,4 @@
+import { ActionArrow } from "../_components/action-arrow";
 import { sourceNavigation, type SourceFilters } from "@/lib/source-navigation";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/admin";
@@ -40,7 +41,7 @@ export default async function SourcesPage({ searchParams }: { searchParams: Prom
       <section className="radar-rail py-8">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div><p className="text-sm font-semibold uppercase tracking-wider text-blue-700">Administração</p><h1 id="experiencia" tabIndex={-1} className="mt-2 text-3xl font-bold text-slate-950">Fontes oficiais</h1><p className="mt-2 max-w-2xl text-slate-600">Cada fonte passa por evidência oficial, confirmação da UF e ativação manual antes de qualquer coleta.</p></div>
-          <Link data-ap-button="primary" href="/admin/fontes/nova">Nova fonte</Link>
+          <Link data-ap-button="primary" href="/admin/fontes/nova">Nova fonte <ActionArrow /></Link>
         </div>
         <form key={search} role="search" className="mt-6 flex flex-wrap items-end gap-3">
           <label className="grid w-full max-w-sm gap-2">Fonte, instituição ou UF
