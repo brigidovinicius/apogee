@@ -27,7 +27,7 @@
   --apogee-text-muted: rgb(7 24 45 / 72%);
   --apogee-border: rgb(7 24 45 / 18%);
   --apogee-danger: #b3261e;
-  --apogee-focus-ring: #1a3574;
+  --apogee-focus-ring: var(--ap-focus);
   --apogee-focus-offset: 3px;
   --apogee-space-1: 0.25rem;
   --apogee-space-2: 0.5rem;
@@ -67,9 +67,9 @@ button { cursor: pointer; }
 
 /* The collector uses the same canvas and action hierarchy as the member catalogue. */
 @theme {
-  --color-blue-700: #1a3574;
+  --color-blue-700: #2238ce;
   --color-slate-950: #0e2747;
-  --color-slate-600: #465a70;
+  --color-slate-600: #42536c;
   --color-slate-500: #50617a;
   --color-slate-50: #f8f3e7;
   --color-slate-100: #eee5d0;
@@ -81,7 +81,7 @@ button { cursor: pointer; }
 :where(main, nav) :is(a, input, textarea, select, button) { scroll-margin-block: 1rem; }
 main :is(input:not([type="checkbox"],[type="radio"],[type="hidden"]), select, textarea) {
   min-height: 44px;
-  border: 1px solid #64748b;
+  border: 1px solid var(--ap-control-edge);
   color: var(--apogee-navy);
   background: var(--apogee-white);
 }

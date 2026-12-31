@@ -2,20 +2,18 @@
 :root {
   --ap-surface: light-dark(#fffdf7, #142946);
   --ap-destructive: light-dark(#ac2724, #ff7463);
-  --ap-navy: #0e2747;
-  --ap-focus: light-dark(#296497, #92c9ff);
+  --ap-focus: light-dark(#2238ce, #b9d3ee);
   --ap-font: var(--font-inter, -apple-system), BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ap-action-radius: 999px;
   --ap-glass-blur: blur(13px) saturate(145%);
-  --ap-glass-edge: light-dark(#5c728b, #91afcf);
-  --ap-glass-secondary: light-dark(#e7effa, #213d5f);
-  --ap-glass-ink: light-dark(#173760, #e3f0ff);
-  --ap-glass-icon: light-dark(#dfeeff, #233e60);
-  --ap-glass-chip: light-dark(#d3e6fc, #27486e);
-  --ap-glass-disclosure: light-dark(#c8e0f9, #294c70);
-  --ap-glass-shadow: inset 0 1.5px 1px #ffffffa8, inset 1.5px 0 2px #ffffff3d,
-    inset -1px -2px 3px #f0f7ff58, inset 0 -5px 10px #0023461e, 0 3px 7px #091b3521, 0 1px 2px #061b3a1c;
-  --ap-glass-sheen: linear-gradient(180deg,#ffffff14,transparent 41%,#071b3505 68%,#00172e20 86%,#e7f6ff35);
+  --ap-glass-edge: light-dark(#3b5894, #b9d3ee);
+  --ap-glass-secondary: light-dark(#cfe1f4, #243f69);
+  --ap-glass-ink: light-dark(#0e2747, #f8f3e7);
+  --ap-glass-icon: light-dark(#cfe1f4, #243f69);
+  --ap-glass-chip: light-dark(#cfe1f4, #243f69);
+  --ap-glass-disclosure: light-dark(#cfe1f4, #243f69);
+  --ap-glass-shadow: 0 1px 0 #0e274715;
+  --ap-glass-sheen: linear-gradient(transparent, transparent);
   --ap-glass-panel: light-dark(#fdf8ebd9, #051831d9);
   --ap-checkout-min-width: 14rem;
   --ap-checkout-fill: light-dark(#007a45, #47e58b);
@@ -43,19 +41,19 @@
   --ap-focus-offset: 3px;
   --ap-edge: inset 0 1px 0 light-dark(#fffdf7, #ffffff26);
   --ap-shadow: var(--ap-edge), 0 2px 4px #07182d08, 0 9px 24px light-dark(#1836530a, #00000020);
-  --ap-cobalt: #1a3574;
+  --ap-cobalt: #303cee;
   --ap-cream: #f8f3e7;
-  --ap-control-edge: light-dark(#63748a, #92aecb);
+  --ap-control-edge: light-dark(#3b5894, #b9d3ee);
   --ap-primary-fill: light-dark(var(--ap-cobalt), var(--ap-cream));
-  --ap-primary-ink: light-dark(#fffdf7, var(--ap-navy));
-  --ap-primary-edge: var(--ap-primary-fill);
-  --ap-primary-hover: light-dark(#24498a, #fffdf7);
-  --ap-primary-pressed: light-dark(#0e2747, #eee5d0);
+  --ap-primary-ink: light-dark(#ffffff, #0e2747);
+  --ap-primary-edge: light-dark(#2238ce, #f8f3e7);
+  --ap-primary-hover: light-dark(#2238ce, #fffdf7);
+  --ap-primary-pressed: light-dark(#172b9b, #eee5d0);
   --ap-primary-shadow: inset 0 1px 0 #ffffff36, 0 3px 8px #09182d15;
-  --ap-secondary-fill: light-dark(#46648c, #a9c9e9);
-  --ap-secondary-ink: light-dark(#fffdf7, #0e2747);
-  --ap-secondary-hover: light-dark(#324f78, #cde2f6);
-  --ap-secondary-pressed: light-dark(#223e68, #89b0da);
+  --ap-secondary-fill: light-dark(#435cae, #b9d3ee);
+  --ap-secondary-ink: light-dark(#ffffff, #0e2747);
+  --ap-secondary-hover: light-dark(#354d99, #cfe1f4);
+  --ap-secondary-pressed: light-dark(#2c4182, #a8c9eb);
   --ap-ease: cubic-bezier(.22,.78,.22,1);
   --ap-quick: 160ms;
 }
@@ -161,7 +159,7 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) header[data-tone] :
 html :is(body [data-ap-interface], body[data-ap-standalone]) :is(a,button,summary,span):is([data-ap-button=secondary],[data-ap-chip],[data-ap-disclosure]) {
   --ap-glass-tone: var(--ap-glass-secondary);
   --ap-glass-label: var(--ap-glass-ink);
-  --ap-glass-strength: 88%;
+  --ap-glass-strength: 100%;
   --ap-glass-rim: var(--ap-glass-edge);
   --ap-action-hover: var(--ap-secondary-hover);
   --ap-action-pressed: var(--ap-secondary-pressed);
@@ -180,7 +178,7 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) header[data-tone] d
 html :is(body [data-ap-interface], body[data-ap-standalone]) details[open] > summary:is([data-ap-button=secondary],[data-ap-disclosure]) {
   --ap-glass-tone: var(--ap-primary-fill);
   --ap-glass-label: var(--ap-primary-ink);
-  --ap-glass-strength: 96%;
+  --ap-glass-strength: 100%;
   --ap-glass-rim: var(--ap-primary-edge);
   --ap-action-hover: var(--ap-primary-hover);
   --ap-action-pressed: var(--ap-primary-pressed);
@@ -349,7 +347,7 @@ html body [data-ap-consent] > div > button[data-ap-button=secondary] {
   --ap-glass-tone: var(--ap-primary-fill);
   --ap-glass-label: var(--ap-primary-ink);
   --ap-glass-rim: var(--ap-primary-edge);
-  --ap-glass-strength: 96%;
+  --ap-glass-strength: 100%;
 }
 html body :is(button,a)[data-ap-chip]:not([aria-pressed=true],[aria-current=page],[aria-current=step],[aria-current=true]) {
   --ap-glass-tone: var(--ap-glass-chip);
@@ -361,18 +359,18 @@ html body details:not([open]) > summary[data-ap-disclosure] {
   --ap-glass-tone: var(--ap-glass-disclosure);
 }
 
-/* One lens per action. A panel already owns its material. The high-contrast
+/* Opaque ink on a bordered fill. Panels retain their own material. The high-contrast
    defaults above also serve older browsers and reduced transparency. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
     html :is(body [data-ap-interface], body[data-ap-standalone]) :is(button,a,span,summary):is([data-ap-button],[data-ap-chip],[data-ap-disclosure]):not([data-ap-panel] *,[data-ap-on-media]):not(:disabled,[aria-disabled=true],[aria-busy=true]) {
       color: var(--ap-glass-label);
       background-color: color-mix(in srgb, var(--ap-glass-feedback,var(--ap-glass-tone)) var(--ap-glass-strength,96%), transparent);
-      background-image: radial-gradient(ellipse 78% 62% at var(--ap-glint-x,27%) -7%, #ffffff25, transparent 99%), var(--ap-glass-sheen);
+      background-image: radial-gradient(ellipse 48% 32% at var(--ap-glint-x, 50%) -8%, #ffffff0d, transparent), var(--ap-glass-sheen);
       border-color: var(--ap-glass-rim, var(--ap-glass-tone));
       box-shadow: var(--ap-glass-shadow);
-      -webkit-backdrop-filter: var(--ap-glass-blur);
-      backdrop-filter: var(--ap-glass-blur);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
     @media (hover: hover) {
       :is([data-ap-button],[data-ap-chip],[data-ap-disclosure]):hover {
