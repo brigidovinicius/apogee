@@ -103,7 +103,24 @@ function mountGestures(row: HTMLDivElement, panel: HTMLElement, moveCard: typeof
     return direction > 0 ? row.scrollLeft < limit - 2 : row.scrollLeft > 2;
   }
 
-  function step(direction: number) {
+  // During reload the browser can restore the old Y just after pageshow,
+  // undoing a scroll that we handled with preventDefault. Only give an
+  // actual gallery gesture priority and leave Back/Forward restoration alone.
+  let restoring = false;
+  function resumeRestoration() {
+    if (!restoring) return;
+    restoring = false;
+    window.history.scrollRestoration = "auto";
+  }
+
+  function acceptGesture(direction: number | null) {
+    if (document.readyState !== "complete" && window.history?.scrollRestoration === "auto" &&
+        (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload") {
+      window.history.scrollRestoration = "manual";
+      restoring = true;
+      window.addEventListener("pageshow", () => window.requestAnimationFrame(resumeRestoration), { signal, once: true });
+    }
+    if (direction === null) return center();
     const left = moveCard(row, direction, "smooth");
     pending = { left, until: performance.now() + 500 };
   }
@@ -137,7 +154,7 @@ function mountGestures(row: HTMLDivElement, panel: HTMLElement, moveCard: typeof
     if ((stop - before) * direction > 0 && (stop - y) * direction <= 0 && canMove(direction)) {
       if (touch) touch.consumed = true;
       momentum = null;
-      center();
+      acceptGesture(null);
     }
   }
 
@@ -167,8 +184,7 @@ function mountGestures(row: HTMLDivElement, panel: HTMLElement, moveCard: typeof
     if (!reachesStop(direction, distance)) { wheel = null; return; }
     event.preventDefault();
     wheel = { direction, start: now, last: now, peak: distance };
-    if (aligned) step(direction);
-    else center();
+    acceptGesture(aligned ? direction : null);
   }
 
   function onTouchStart(event: TouchEvent) {
@@ -197,8 +213,7 @@ function mountGestures(row: HTMLDivElement, panel: HTMLElement, moveCard: typeof
     if (event.cancelable) event.preventDefault();
     if (Math.abs(dy) < 14) return;
     touch.consumed = true;
-    if (touch.startedHere) step(touch.direction);
-    else center();
+    acceptGesture(touch.startedHere ? touch.direction : null);
   }
 
   function onTouchEnd() {
@@ -228,8 +243,7 @@ function mountGestures(row: HTMLDivElement, panel: HTMLElement, moveCard: typeof
     if (!reachesStop(direction, distance)) return;
     event.preventDefault();
     keyUntil = performance.now() + 300;
-    if (atStop()) step(direction);
-    else center();
+    acceptGesture(atStop() ? direction : null);
   }
 
   const controller = new AbortController();
@@ -243,6 +257,8 @@ function mountGestures(row: HTMLDivElement, panel: HTMLElement, moveCard: typeof
   for (const event of ["popstate", "pagehide", "touchcancel", "click"]) {
     window.addEventListener(event, reset, { signal });
   }
+  window.addEventListener("pagehide", resumeRestoration, { signal });
+  window.addEventListener("click", resumeRestoration, { signal, capture: true });
   window.addEventListener("scroll", onScroll, { signal, passive: true });
   window.addEventListener("touchstart", onTouchStart, { signal, passive: true });
   window.addEventListener("touchend", onTouchEnd, { signal, passive: true });
@@ -256,6 +272,7 @@ function mountGestures(row: HTMLDivElement, panel: HTMLElement, moveCard: typeof
       homeEntry = window.history?.state ?? homeEntry;
     },
     dispose() {
+      resumeRestoration();
       capture?.abort();
       resize.disconnect();
       controller.abort();

@@ -6,14 +6,15 @@ import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 const { benefitStartupScript, watchBenefitGestures } = opportunityLoader()("components/home/benefit-scroll.ts");
 
 // The row is centered at document Y=700. The final snap is a partial card.
-function gallery(t, { reduced = false, smooth = false, height = 800, early = false } = {}) {
+function gallery(t, { reduced = false, smooth = false, height = 800, early = false, reload = false } = {}) {
   const win = new EventTarget();
   const row = new EventTarget();
   let now = 10000;
   const calls = [];
   Object.assign(win, {
     scrollY: 700, innerHeight: height, location: { pathname: "/", search: "", hash: "" },
-    history: { state: { route: "home" }, replaceState(state) { this.state = state; } },
+    history: { state: { route: "home" }, scrollRestoration: "auto", replaceState(state) { this.state = state; } },
+    requestAnimationFrame(callback) { this.frame = callback; },
     matchMedia: () => Object.assign(new EventTarget(), { matches: reduced }),
     scrollTo({ top }) { this.scrollY = top; },
   });
@@ -29,7 +30,7 @@ function gallery(t, { reduced = false, smooth = false, height = 800, early = fal
   const panel = { id: "comunidade", getBoundingClientRect: () => ({ top: 850 - win.scrollY }) };
   panel.firstElementChild = panel;
   const mocks = {
-    window: win, innerHeight: height, document: { body: {} }, Element: class {},
+    window: win, innerHeight: height, document: { body: {}, readyState: reload ? "interactive" : "complete" }, Element: class {},
     ResizeObserver: class { observe() {} disconnect() {} },
   };
   for (const [key, value] of Object.entries(mocks)) {
@@ -41,6 +42,7 @@ function gallery(t, { reduced = false, smooth = false, height = 800, early = fal
     });
   }
   t.mock.method(performance, "now", () => now);
+  if (reload) t.mock.method(performance, "getEntriesByType", () => [{ type: "reload" }]);
   let cleanup;
   function hydrate() { cleanup = watchBenefitGestures(row, panel); }
   if (early) {
@@ -84,6 +86,33 @@ test("the first wheel reaches the gallery before hydration and both ends release
   assert.deepEqual(win.history.state, { route: "home" });
   dispose();
   assert.equal(wheel(120), false);
+});
+
+test("a gesture during reload wins over the old position only until the first frame after pageshow", t => {
+  const { win, wheel, hydrate, emit } = gallery(t, { early: true, reload: true });
+  assert.equal(win.history.scrollRestoration, "auto");
+  assert.equal(wheel(80), false);
+  assert.equal(win.history.scrollRestoration, "auto");
+  assert.equal(wheel(1250), true);
+  hydrate();
+  emit("pageshow");
+  assert.equal(win.history.scrollRestoration, "manual");
+  assert.equal(win.scrollY, 700);
+  win.frame();
+  assert.equal(win.history.scrollRestoration, "auto");
+});
+
+test("leaving early restores the original history policy without overriding a manual setting", t => {
+  const { win, emit, hydrate, dispose } = gallery(t, { early: true, reload: true });
+  hydrate();
+  emit("keydown", { key: "PageDown" });
+  assert.equal(win.history.scrollRestoration, "manual");
+  emit("pagehide");
+  assert.equal(win.history.scrollRestoration, "auto");
+  win.history.scrollRestoration = "manual";
+  emit("keydown", { key: "PageDown" });
+  dispose();
+  assert.equal(win.history.scrollRestoration, "manual");
 });
 
 test("hydration preserves a moving card, the wheel burst and a quick reversal", t => {
