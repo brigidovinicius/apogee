@@ -18,7 +18,7 @@ export default async function ButtonModelsPage({ searchParams }: {
 
   return <div className={adminStyles.content}>
     <AdminPageHeader title="Botões do site"
-      description="Compare os modelos para a home, a comunidade, a loja e os painéis. As cores continuam indicando o tipo de ação." />
+      description="Compare os modelos para a home, a comunidade, a loja e os painéis da Apogee e do Radar. As cores continuam indicando o tipo de ação." />
     <form className={styles.form} action={applyActionModel} key={current}>
       <input type="hidden" name="previous" value={current} />
       <fieldset>
