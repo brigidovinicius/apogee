@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { stepCard, watchBenefitGestures } from "./benefit-scroll";
 import styles from "./journal-home.module.css";
 
-function useCarousel() {
+function useCarousel(behavior: ScrollBehavior = "auto") {
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
 
@@ -30,7 +30,7 @@ function useCarousel() {
 
   function step(direction: number) {
     const row = track.current;
-    if (row) stepCard(row, direction);
+    if (row) stepCard(row, direction, behavior);
   }
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
@@ -44,7 +44,7 @@ function useCarousel() {
 }
 
 export function BenefitsCarousel({ children }: { children: ReactNode }) {
-  const { track, edges, step, navigate } = useCarousel();
+  const { track, edges, step, navigate } = useCarousel("smooth");
   const canScroll = !edges.start || !edges.end;
   useEffect(() => {
     const row = track.current;

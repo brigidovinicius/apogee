@@ -81,6 +81,20 @@ test("a new gesture uses the destination even mid-animation, including rapid rev
   assert.deepEqual(calls, [300, 600, 300, 0]);
 });
 
+test("benefit gestures request animated steps in both directions even with reduced motion", t => {
+  const { row, wheel, emit, touch } = gallery(t, { reduced: true });
+  const scroll = t.mock.method(row, "scrollTo");
+  for (const direction of [1, -1]) {
+    wheel(120 * direction);
+    emit("keydown", { key: direction > 0 ? "PageDown" : "PageUp" });
+    touch("touchstart", 140, 300);
+    touch("touchmove", 140, 300 - 80 * direction);
+    touch("touchend");
+  }
+  assert.deepEqual(scroll.mock.calls.map(call => call.arguments[0]),
+    [300, 600, 800, 600, 300, 0].map(left => ({ left, behavior: "smooth" })));
+});
+
 test("reduced motion keeps the sequence, each swipe advances only once and then releases", t => {
   const { touch, calls, win } = gallery(t, { reduced: true });
   for (const dir of [1, -1]) {
