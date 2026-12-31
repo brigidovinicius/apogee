@@ -41,7 +41,7 @@ test("Stage 3 keeps the protected Radar path while giving member and opportunity
   const actions = await source("public/design-system/apogee.css");
   assert.match(board, /<button type="button" data-ap-chip="" aria-pressed=/);
   assert.match(board, /className=\{styles\.empty\}[\s\S]*?<button data-ap-button="secondary"/);
-  assert.match(actions, /--ap-control-height: max\(44px, 2\.75rem\)/);
+  assert.match(actions, /--ap-control-height: max\(44px, 2\.875rem\)/);
   assert.match(actions, /\[data-ap-button\], \[data-ap-chip\][^{]*\{[^}]*min-block-size: var\(--ap-action-height, var\(--ap-control-height\)\);[^}]*min-inline-size: var\(--ap-action-height, var\(--ap-control-height\)\)/);
   assert.match(opportunityStyles, /@media \(max-width: 760px\)[\s\S]*?\.grid \{\s*grid-template-columns: 1fr;/);
 });

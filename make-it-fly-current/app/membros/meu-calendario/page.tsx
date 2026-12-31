@@ -63,6 +63,6 @@ export default async function MyCalendarPage({searchParams}:{searchParams:Promis
     <CalendarSaveProvider key={JSON.stringify([returnTo,saveState])} state={saveState} returnTo={returnTo}><CalendarView items={items} filters={filters} query={paramsQuery.toString()}/></CalendarSaveProvider>
     {catalogue&&<p>Salve diretamente nas etapas da agenda. Se o Google Agenda estiver conectado, as oportunidades salvas serão sincronizadas.</p>}
     </>}
-    <h2>Oportunidades salvas</h2>{active.length ? <ul>{active.map(s=><li key={s.id}>{s.snapshot.title}{live && !live.some(i=>i.id===s.id)?" · Sem próximas etapas disponíveis":""}<form data-agenda-remove="" action={toggleSaved.bind(null,s.id,true)}><button type="submit" data-ap-button="secondary" className={styles.action}>Remover</button></form></li>)}</ul>:<p>Explore o catálogo e use Salvar na minha agenda.</p>}
+    <h2>Oportunidades salvas</h2>{active.length ? <ul>{active.map(s=><li key={s.id}>{s.snapshot.title}{live && !live.some(i=>i.id===s.id)?" · Sem próximas etapas disponíveis":""}<form data-agenda-remove="" action={toggleSaved.bind(null,s.id,true)}><button type="submit" data-ap-button="secondary" className={styles.action}>Remover</button></form></li>)}</ul>:<p>Explore o catálogo e use “Salvar na agenda”.</p>}
   </div></div></MemberWorkspace>;
 }

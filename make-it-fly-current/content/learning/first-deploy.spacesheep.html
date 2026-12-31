@@ -700,11 +700,12 @@
 :root {
   --ap-focus: light-dark(#2238ce, #b9d3ee);
   --ap-font: var(--font-inter, -apple-system), BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ap-action-radius: 999px;
-  --ap-glass-blur: blur(13px) saturate(145%);
+  --ap-control-radius: .8125rem;
+  --ap-action-radius: var(--ap-control-radius);
+  --ap-glass-secondary: light-dark(#cfe1f4, #243f69);
+  --ap-glass-ink: light-dark(#0e2747, #f8f3e7);
   --ap-glass-shadow: 0 1px 0 #0e274715;
-  --ap-glass-sheen: linear-gradient(transparent, transparent);
-  --ap-control-height: max(44px, 2.75rem);
+  --ap-control-height: max(44px, 2.875rem);
   --ap-control-font: 600 .875rem/1.35 var(--ap-font);
   --ap-control-border: 1px;
   --ap-control-padding: .625rem 1rem;
@@ -742,12 +743,12 @@ html body :is(.btn, .track-btn, summary):focus-visible { outline: var(--ap-focus
 html body :is(.btn, .track-btn, summary):disabled { opacity: 1; border-style: dashed; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { html body :is(.btn, .track-btn, summary) { transition: none; transform: none; } }
 
-@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-  html body :is(.btn, .track-btn, summary):not(:disabled) {
-    background-image: var(--ap-glass-sheen);
-    box-shadow: var(--ap-glass-shadow);
-    -webkit-backdrop-filter: var(--ap-glass-blur);
-    backdrop-filter: var(--ap-glass-blur);
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+  html body :is(.btn, .track-btn, summary):not(:disabled) { box-shadow: var(--ap-glass-shadow); }
+  html body :is(.btn, .track-btn, summary):where(:not(.btn-primary, .active)) {
+    background: var(--ap-glass-secondary); color: var(--ap-glass-ink);
+    --hover-fill: color-mix(in srgb, var(--ap-glass-secondary), var(--ap-glass-ink) 8%);
+    --pressed-fill: color-mix(in srgb, var(--ap-glass-secondary), var(--ap-glass-ink) 14%);
   }
 }
 /* end generated actions */

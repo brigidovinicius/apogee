@@ -22,7 +22,7 @@ export const actionNames: Record<string, string> = {
   star: "Ativar a estrela", toolbox: "Caixa de Ferramentas", track: "Trilha de Implementação",
   radar: "Abrir Radar", perks: "Explorar benefícios", hackathons: "Explorar hackathons",
   sample: "Ver exemplo da trilha", connect: "Conectar IA", copy_prompt: "Copiar instruções",
-  collection: "Conhecer a coleção", item: "Ver peça", codex: "Conhecer Codex Community", ooo: "Ver Out of Office",
+  collection: "Ver coleção", item: "Ver peça", codex: "Conhecer Codex Community", ooo: "Ver Out of Office",
   top_free: "Começar pela abertura", top_annual: "Ver plano anual na abertura", test: "Ver teste completo",
   guide_plan: "Continuar após o exemplo", free_plan: "Escolher acesso gratuito",
   choose_annual: "Escolher plano anual", pay: "Continuar para pagamento",

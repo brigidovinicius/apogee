@@ -23,8 +23,10 @@ colors:
   ap-line-dark: "#355179"
   ap-focus-light: "#2238ce"
   ap-focus-dark: "#b9d3ee"
-  ap-secondary-light: "#435cae"
-  ap-secondary-dark: "#b9d3ee"
+  ap-secondary-light: "#cfe1f4"
+  ap-secondary-dark: "#243f69"
+  ap-secondary-contrast-light: "#435cae"
+  ap-secondary-contrast-dark: "#b9d3ee"
   ap-destructive-light: "#ac2724"
   ap-destructive-dark: "#ff7463"
   ap-checkout-light: "#007a45"
@@ -42,7 +44,7 @@ typography:
     letterSpacing: "-.054em"
 rounded:
   control: ".8125rem"
-  action: "999px"
+  action: ".8125rem"
   card: "1.125rem"
   panel: "1.375rem"
 spacing:
@@ -50,15 +52,15 @@ spacing:
 components:
   button-primary:
     rounded: "{rounded.action}"
-    height: "2.75rem"
+    height: "2.875rem"
     padding: ".625rem 1rem"
   button-secondary:
     rounded: "{rounded.action}"
-    height: "2.75rem"
+    height: "2.875rem"
     padding: ".625rem 1rem"
   button-destructive:
     rounded: "{rounded.action}"
-    height: "2.75rem"
+    height: "2.875rem"
     padding: ".625rem 1rem"
   button-checkout:
     rounded: "{rounded.action}"
@@ -81,6 +83,7 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 ## Colors
 
 - Marinho e azul-claro ancoram a identificação da Apogee. O sistema usa papéis semânticos para fundo, seção tonal, superfície, texto, texto auxiliar, borda, foco e ação. A folha compartilhada resolve as variantes claro e escuro via `light-dark()` e `color-scheme`.
+- O modelo C usa a mesma geometria na loja, nos conteúdos públicos e nos painéis. A ação principal é cobalto sobre fundo claro e bege sobre fundo escuro. A secundária tem preenchimento azul e uma borda contrastante. Sobre fotos, o contorno externo também separa o botão da imagem. O modo de contraste aumentado mantém os preenchimentos reforçados.
 - Reserve o verde para comprar ou assinar, o vermelho para ações destrutivas e o azul ou bege para ações principais. Os botões secundários, filtros, ícones e expansores usam tons de azul. Em todos os temas, verifique contraste mínimo de 3 para 1 entre a borda ou preenchimento e a superfície, e de 4,5 para 1 entre texto e preenchimento. Mantenha o preenchimento sólido. A variante de alto contraste reforça o azul sobre as superfícies claras. Teste foco, seleção, pressão, espera e indisponibilidade nos dois temas.
 - Na Home, tokens `--journal-*` dão ritmo às superfícies editoriais. Leia os estilos computados ao comparar componentes que recebem regras da folha compartilhada e de CSS Modules.
 
@@ -105,8 +108,8 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 
 ## Shapes
 
-- Use os três raios de controle, card e painel conforme a função já definida na folha compartilhada. Filtros compactos aparecem como pílulas. Algumas rotas editoriais mantêm formas próprias.
-- Os controles compartilhados usam `--ap-control-height`, `--ap-control-gap` e `--ap-control-padding`. Use 44 px com texto de 14 px ou 54 px com texto de 16 px como mínimos de referência. Use o raio de ação para botões e mantenha o raio de controle nos campos. Preserve foco visível, estados pressionados e espaço para rótulos em telas estreitas.
+- Use os três raios de controle, card e painel conforme a função já definida na folha compartilhada. Filtros compactos usam o mesmo raio das ações. Algumas rotas editoriais mantêm formas próprias.
+- Os controles compartilhados usam `--ap-control-height`, `--ap-control-gap` e `--ap-control-padding`. Use 46 px com texto de 14 px ou 54 px com texto de 16 px como mínimos de referência. Use o raio de ação para botões e mantenha o raio de controle nos campos. Preserve foco visível, estados pressionados e espaço para rótulos em telas estreitas.
 
 ## Components
 

@@ -125,7 +125,7 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.ok(signedIn.includes(`action="/api/comunidade/assinatura/checkout?next=${encodeURIComponent(next)}"`));
   assert.match(signedIn, /method="post"/);
   const hero = active.slice(active.indexOf('id="inicio"'), active.indexOf('id="comunidade"'));
-  assert.match(hero, /data-ap-button="primary" href="#planos">\s*Fazer Parte/);
+  assert.match(hero, /data-ap-button="primary" href="#planos">\s*Ver planos/);
   assert.doesNotMatch(hero, /Criar conta gratuita|Ver plano anual/);
   assert.match(hero.replace(/<\/?em>/g, ""), /Uma comunidade para aprender, criar e conviver com quem constrói com IA<\/h1>/);
   assert.doesNotMatch(hero, /Sem cartão|10 consultas|Na Apogee, você conhece gente|primeiro deploy|primeiro prompt/i);

@@ -29,7 +29,7 @@ export default async function MemberHomePage() {
       <div className={styles.dashboard}>
         <MemberPageHero area="home" title="Minha comunidade"
           summary="Seu curso está disponível. Para usar o Radar, complete seu perfil.">
-          <Link href={COURSE_PATH} prefetch={false} data-ap-button="primary">Meu curso · Crie sua equipe de funcionários IA</Link>
+          <Link href={COURSE_PATH} prefetch={false} data-ap-button="primary">Abrir meu curso <ArrowRight aria-hidden="true" /></Link>
           <Link href={setup} data-ap-button="secondary">Completar perfil do Radar</Link>
         </MemberPageHero>
       </div>
@@ -58,11 +58,11 @@ export default async function MemberHomePage() {
     <div className={styles.dashboard}>
       <MemberPageHero area="home" title="Minha comunidade"
         summary="Encontre sua próxima oportunidade, avance no seu projeto e aproveite os recursos da Apogee.">
-        {course === "granted" && <Link href={COURSE_PATH} prefetch={false} data-ap-button={verifyEmail ? "secondary" : "primary"}>Meu curso · Crie sua equipe de funcionários IA</Link>}
+        {course === "granted" && <Link href={COURSE_PATH} prefetch={false} data-ap-button={verifyEmail ? "secondary" : "primary"}>Abrir meu curso <ArrowRight aria-hidden="true" /></Link>}
         {verifyEmail && <Link href="/membros/assinatura" data-ap-button="primary">Confirmar meu e-mail</Link>}
-        <Link href="/membros/oportunidades" data-ap-button={verifyEmail || course === "granted" ? "secondary" : "primary"}>Explorar o Radar <ArrowRight size={16} aria-hidden="true" /></Link>
+        <Link href="/membros/oportunidades" data-ap-button={verifyEmail || course === "granted" ? "secondary" : "primary"}>Abrir o Radar <ArrowRight size={16} aria-hidden="true" /></Link>
         {editorial?.ready && (editorial.admin || editorial.roles.length > 0) ?
-          <Link href={editorialPath} data-ap-button="secondary">Área editorial</Link> : null}
+          <Link href={editorialPath} data-ap-button="secondary">Abrir área editorial</Link> : null}
       </MemberPageHero>
       <div id="resumo" className={styles.dashboardRow}>
         {showCalendar && <section aria-labelledby="member-agenda-title">

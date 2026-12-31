@@ -73,12 +73,12 @@ def lesson_styles(name, selector, primary):
 @media (prefers-reduced-motion: reduce) {{ {base} {{ transition: none; transform: none; }} }}
 """
     rules += f"""
-@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {{
-  {base}:not(:disabled) {{
-    background-image: var(--ap-glass-sheen);
-    box-shadow: var(--ap-glass-shadow);
-    -webkit-backdrop-filter: var(--ap-glass-blur);
-    backdrop-filter: var(--ap-glass-blur);
+@media (prefers-contrast: no-preference) and (forced-colors: none) {{
+  {base}:not(:disabled) {{ box-shadow: var(--ap-glass-shadow); }}
+  {base}:where(:not({primary})) {{
+    background: var(--ap-glass-secondary); color: var(--ap-glass-ink);
+    --hover-fill: color-mix(in srgb, var(--ap-glass-secondary), var(--ap-glass-ink) 8%);
+    --pressed-fill: color-mix(in srgb, var(--ap-glass-secondary), var(--ap-glass-ink) 14%);
   }}
 }}
 """
@@ -140,7 +140,7 @@ def outputs():
 
     # Inline for clients without CSS variables. The table retains its Outlook fallback.
     fill, ink = light("primary-fill"), light("primary-ink")
-    radius = VALUES["action-radius"]
+    radius = pixels(resolve("action-radius"))
     weight, size = VALUES["control-font-large"].split()[:2]
     size = pixels(size.split("/")[0])
     height = float(pixels(VALUES["control-height-large"])[:-2])

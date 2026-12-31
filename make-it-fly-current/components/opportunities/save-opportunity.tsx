@@ -48,11 +48,12 @@ function ReadySaveButton({context,id,title,compact}:{context:SaveContext;id:stri
     receipt?.('error');
     return result.error;
   },'');
-  const label = pending ? "Salvando…" : saved ? "Salvo · remover" : "Salvar na minha agenda";
+  const label = pending ? (saved ? "Removendo…" : "Salvando…") : saved ? "Na agenda" : "Salvar na agenda";
+  const accessibleLabel = saved && !pending ? "Na agenda · Remover da agenda" : label;
   return <div className={compact ? styles.inline : undefined}><form ref={form} action={action} data-behavior-action={saved?"remove_saved":"save"} className={styles.form}>
-    <button className={styles.button} data-ap-button="secondary" type="submit" disabled={pending} aria-busy={pending} aria-pressed={saved} aria-label={label + (saved && !pending ? " da minha agenda" : "") + " · " + title} title={compact ? label : undefined}>
-      {compact && (saved ? <BookmarkCheck size={18} aria-hidden /> : <Bookmark size={18} aria-hidden />)}
-      {compact && !pending ? saved ? "Salvo" : "Salvar" : label}
+    <button className={styles.button} data-ap-button="secondary" type="submit" disabled={pending} aria-busy={pending} aria-pressed={saved} aria-label={accessibleLabel + " · " + title} title={compact ? accessibleLabel : undefined}>
+      {saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />}
+      <span className={styles.saveLabel}><span aria-hidden="true">Salvar na agenda</span><span>{label}</span></span>
     </button>
     {message&&<span role="status" className={styles.message}>{message}</span>}
     {saved&&<span className={styles.message} data-ap-prose=""><Link href="/membros/meu-calendario">Ver minha agenda</Link>{' · '}<Link href={googleCalendarReturnPath(context.returnTo)}>Configurar Google Agenda</Link></span>}

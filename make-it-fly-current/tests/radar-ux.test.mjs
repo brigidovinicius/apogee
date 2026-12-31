@@ -95,7 +95,7 @@ test("agenda e coleção preservam o rótulo visível e distinguem os eventos", 
   const state = {kind: "ready", savedIds: ["a"], collections: [{id: "c", name: "Minha coleção"}]};
   const html = renderToStaticMarkup(React.createElement(CalendarSaveProvider, {state, returnTo: "/membros/oportunidades"},
     React.createElement(SaveOpportunityButton, {id: "a", title: "Seminário"}),
-    React.createElement(SaveOpportunityButton, {id: "b", title: "Oficina"}),
+    React.createElement(SaveOpportunityButton, {id: "b", title: "Oficina", compact: true}),
     React.createElement(CollectionMutationForm, {action: noop, label: "Remover da coleção", itemTitle: "Oficina"}),
     React.createElement(CollectionMutationForm, {action: noop, label: "Arquivar coleção"})));
   for (const title of ["Seminário", "Oficina"]) {
@@ -103,8 +103,9 @@ test("agenda e coleção preservam o rótulo visível e distinguem os eventos", 
       assert.ok(html.includes('aria-label="' + action + " · " + title + '"'));
     }
   }
-  assert.match(html, /aria-label="Salvo · remover da minha agenda · Seminário"/);
-  assert.match(html, /aria-label="Salvar na minha agenda · Oficina"/);
+  assert.match(html, /aria-label="Na agenda · Remover da agenda · Seminário"/);
+  assert.match(html, /aria-label="Salvar na agenda · Oficina"/);
+  assert.match(html, /<summary[^>]*data-ap-icon-only=""[^>]*aria-label="Adicionar à coleção · Oficina"/);
   assert.match(html, /aria-label="Remover da coleção · Oficina"/);
   assert.match(html, />Arquivar coleção<\/button>/);
 });

@@ -3,7 +3,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { McpConnectionStrip } from "@/components/site/mcp-connect-link";
@@ -39,7 +39,7 @@ const memberBenefitCards = [
   },
   {
     key: "radar",
-    action: "Explorar Radar",
+    action: "Explorar o Radar",
     title: "Radar de Oportunidades",
     description: "Acompanhe eventos, cursos e oportunidades de formação que combinam com seu perfil e seus interesses.",
     href: "/oportunidades",
@@ -106,21 +106,21 @@ export async function EditorialHome() {
   // Quem já pagou confirma o e-mail na área de membros.
   const entry = annual?.active || annual?.requiresEmailVerification
     ? { href: "/membros", label: "Minha comunidade" }
-    : { href: "/comunidade", label: "Fazer Parte" };
+    : { href: "/comunidade", label: "Conhecer a comunidade" };
   return <div className={styles.page} data-creation-home="" data-ap-layout="home">
     <SiteHeader current="home" prefetch={false} adaptive tone="light" />
     <main id="experiencia" tabIndex={-1}>
       <section className={styles.intro} aria-labelledby="home-title">
         <div className={styles.introHeading}>
           <h1 id="home-title"><span>Uma comunidade</span>{" "}<span>para quem <em>cria</em> com IA.</span></h1>
-          <div className={styles.introActions}>
+          <div className={styles.introActions} data-ap-size="large">
             <Link
               data-ap-button="primary"
               className={styles.heroPrimary}
               href={entry.href}
               prefetch={false}
             >
-              {entry.label}<ArrowUpRight aria-hidden="true" size={16} />
+              {entry.label}<ArrowRight aria-hidden="true" size={16} />
             </Link>
             {!member && <Link data-ap-button="secondary" href={COMMUNITY_PLANS_PATH} prefetch={false}>Comparar planos</Link>}
           </div>
@@ -147,7 +147,7 @@ export async function EditorialHome() {
                 <h3 id="home-benefit-experiencias">Experiências no mundo real</h3>
                 <p>Prioridade em listas de eventos presenciais organizados pela Apogee.</p>
               </div>
-            <span className={styles.benefitAction} id="home-action-experiencias">Ver encontros <ArrowUpRight aria-hidden="true" size={17} /></span>
+            <span data-ap-button="secondary" className={styles.benefitAction} id="home-action-experiencias">Ver encontros <ArrowRight aria-hidden="true" size={17} /></span>
             </a>
           </article>
           {memberBenefitCards.map(card => (
@@ -173,7 +173,7 @@ export async function EditorialHome() {
                   <h3 id={"home-benefit-" + card.key}>{card.title}</h3>
                   <p>{card.description}</p>
                 </div>
-                <span className={styles.benefitAction} id={"home-action-" + card.key}>{card.action} <ArrowUpRight aria-hidden="true" size={17} /></span>
+                <span data-ap-button="secondary" className={styles.benefitAction} id={"home-action-" + card.key}>{card.action} <ArrowRight aria-hidden="true" size={17} /></span>
               </Link>
             </article>
           ))}
@@ -191,12 +191,13 @@ export async function EditorialHome() {
               aria-labelledby={`home-${product.slug}`}>
               <div className={styles.entryPicture}>
                 <Image className={styles.collectionImage} src={cover.src} alt={photo.alt}
-                  width={cover.width} height={cover.height} sizes="(max-width: 600px) 82vw, (max-width: 900px) 42vw, (min-width: 1440px) 430px, 31vw" />
+                  width={cover.width} height={cover.height} sizes="(max-width: 600px) 92vw, (max-width: 900px) 46vw, (min-width: 1440px) 424px, 31vw" />
               </div>
               <div className={styles.collectionCopy}>
-                <h3 className={styles.entryTitle} id={`home-${product.slug}`}>
-                  <a href={`/loja#title-${product.slug}`}>{product.name}</a>
-                </h3>
+                <h3 className={styles.entryTitle} id={`home-${product.slug}`}>{product.name}</h3>
+                <a data-ap-button="secondary" href={`/loja#title-${product.slug}`} aria-label={`Ver peça · ${product.name}`}>
+                  Ver peça <ArrowRight aria-hidden="true" />
+                </a>
               </div>
             </article>
           );

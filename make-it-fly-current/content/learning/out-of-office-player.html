@@ -244,11 +244,12 @@ html:not(.slides) #podium .step,html:not(.slides) #podium select{display:none}
 :root {
   --ap-focus: light-dark(#2238ce, #b9d3ee);
   --ap-font: var(--font-inter, -apple-system), BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ap-action-radius: 999px;
-  --ap-glass-blur: blur(13px) saturate(145%);
+  --ap-control-radius: .8125rem;
+  --ap-action-radius: var(--ap-control-radius);
+  --ap-glass-secondary: light-dark(#cfe1f4, #243f69);
+  --ap-glass-ink: light-dark(#0e2747, #f8f3e7);
   --ap-glass-shadow: 0 1px 0 #0e274715;
-  --ap-glass-sheen: linear-gradient(transparent, transparent);
-  --ap-control-height: max(44px, 2.75rem);
+  --ap-control-height: max(44px, 2.875rem);
   --ap-control-font: 600 .875rem/1.35 var(--ap-font);
   --ap-control-icon-padding: .5rem;
   --ap-control-border: 1px;
@@ -287,12 +288,12 @@ html :is(#podium, #restore-window-wrap) button:focus-visible { outline: var(--ap
 html :is(#podium, #restore-window-wrap) button:disabled { opacity: 1; border-style: dashed; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { html :is(#podium, #restore-window-wrap) button { transition: none; transform: none; } }
 
-@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-  html :is(#podium, #restore-window-wrap) button:not(:disabled) {
-    background-image: var(--ap-glass-sheen);
-    box-shadow: var(--ap-glass-shadow);
-    -webkit-backdrop-filter: var(--ap-glass-blur);
-    backdrop-filter: var(--ap-glass-blur);
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+  html :is(#podium, #restore-window-wrap) button:not(:disabled) { box-shadow: var(--ap-glass-shadow); }
+  html :is(#podium, #restore-window-wrap) button:where(:not(#step-next)) {
+    background: var(--ap-glass-secondary); color: var(--ap-glass-ink);
+    --hover-fill: color-mix(in srgb, var(--ap-glass-secondary), var(--ap-glass-ink) 8%);
+    --pressed-fill: color-mix(in srgb, var(--ap-glass-secondary), var(--ap-glass-ink) 14%);
   }
 }
 
@@ -314,12 +315,12 @@ html body button:is(.more-b, .seg-b):focus-visible { outline: var(--ap-focus-wid
 html body button:is(.more-b, .seg-b):disabled { opacity: 1; border-style: dashed; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) { html body button:is(.more-b, .seg-b) { transition: none; transform: none; } }
 
-@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-  html body button:is(.more-b, .seg-b):not(:disabled) {
-    background-image: var(--ap-glass-sheen);
-    box-shadow: var(--ap-glass-shadow);
-    -webkit-backdrop-filter: var(--ap-glass-blur);
-    backdrop-filter: var(--ap-glass-blur);
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+  html body button:is(.more-b, .seg-b):not(:disabled) { box-shadow: var(--ap-glass-shadow); }
+  html body button:is(.more-b, .seg-b):where(:not(.on, [aria-expanded=true])) {
+    background: var(--ap-glass-secondary); color: var(--ap-glass-ink);
+    --hover-fill: color-mix(in srgb, var(--ap-glass-secondary), var(--ap-glass-ink) 8%);
+    --pressed-fill: color-mix(in srgb, var(--ap-glass-secondary), var(--ap-glass-ink) 14%);
   }
 }
 html body button.seg-b b { color: inherit; }

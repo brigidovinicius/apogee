@@ -1,6 +1,6 @@
 import { annualSummaryPath } from "@/lib/billing/community-navigation";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { ApogeeInterface } from "@/components/site/apogee-design-system";
 import { EditorialPageShell } from "@/components/site/editorial-page-shell";
 import { RedBullSupport } from "@/components/site/red-bull-support";
@@ -45,11 +45,11 @@ export function CommunitySalesPage({
                     <Link data-ap-button="primary" href={verifyHref}>Confirmar meu e-mail</Link>
                   ) : subscribed ? (
                     <Link data-ap-button="primary" href="/membros" prefetch={false}>
-                      Acessar meus recursos <ArrowUpRight size={17} aria-hidden="true" />
+                      Acessar meus recursos <ArrowRight size={17} aria-hidden="true" />
                     </Link>
                   ) : (
                     <a data-ap-button="primary" href="#planos">
-                      Fazer Parte <ArrowUpRight size={17} aria-hidden="true" />
+                      Ver planos <ArrowDown size={17} aria-hidden="true" />
                     </a>
                   )}
                 </div>

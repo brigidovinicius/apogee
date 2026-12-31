@@ -40,7 +40,7 @@ test("loading the page alone does not start the WebGL enhancement", () => {
 });
 
 test("public and private actions share size, shape and wrapping, including both community plans", () => {
-  assert.match(buttons, /--ap-control-height: max\(44px, 2.75rem\)/);
+  assert.match(buttons, /--ap-control-height: max\(44px, 2\.875rem\)/);
   assert.match(buttons, /min-inline-size: var\(--ap-control-height\)/);
   assert.match(buttons, /font: var\(--ap-action-font, var\(--ap-control-font\)\)/);
   assert.match(buttons, /white-space: normal;\s*overflow-wrap: anywhere/);
@@ -48,4 +48,27 @@ test("public and private actions share size, shape and wrapping, including both 
   assert.doesNotMatch(read("app/membros/trilha/implementacao/team.module.css"), /--ap-secondary-fill:\s*transparent/);
   assert.match(read("components/site/share-button.tsx"), /data-ap-button="secondary"/);
   assert.match(read("components/admin/behavior-filters.tsx"), /data-ap-button="primary"/);
+});
+
+test("model C separates labels from icons and keeps icon-only controls compact", () => {
+  assert.match(buttons, /--ap-action-radius: var\(--ap-control-radius\)/);
+  assert.match(buttons, /--ap-control-radius: \.8125rem/);
+  assert.match(buttons, /--ap-control-height-large: 3\.375rem/);
+  assert.match(buttons, /:not\(\[data-ap-icon-only\][^{}]*\) > svg\.lucide[^{}]+\{[^}]*border-inline-end: var\(--ap-action-separator\)/);
+  assert.match(buttons, /\.lucide-arrow-right,[^{}]+\{[^}]*border-inline-start: var\(--ap-action-separator\)/);
+  assert.match(buttons, /--ap-glass-secondary: light-dark\(#cfe1f4, #243f69\)/);
+  for (const state of ["hover", "pressed"]) {
+    assert.ok(buttons.includes("background: var(--ap-glass-feedback, var(--ap-action-" + state + "));"));
+  }
+});
+
+test("the shelf and store distinguish collection, individual products and launch alerts", () => {
+  const shelf = read("components/home/collection-carousel.tsx");
+  const store = read("app/loja/store-experience.tsx");
+  assert.match(shelf, /data-ap-button="primary"[^>]+href="\/loja"[^>]*>\s*Ver coleção/);
+  assert.match(store, /<article[^>]+id=\{`title-\$\{product\.slug\}`\}/);
+  assert.match(store, /href="#produtos">Ver coleção/);
+  assert.match(store, /data-behavior-action="store_interest" data-ap-button="secondary"[^>]*[\s\S]*?Receber aviso/);
+  assert.match(store, /Confirmar aviso de lançamento/);
+  assert.doesNotMatch(store, /data-ap-button="checkout"/);
 });

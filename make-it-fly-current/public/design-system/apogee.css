@@ -23,16 +23,17 @@
   --ap-font: var(--font-inter, -apple-system), BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ap-display: "Apogee Didot", Georgia, serif;
   --ap-control-radius: .8125rem;
-  --ap-action-radius: 999px;
+  --ap-action-radius: var(--ap-control-radius);
+  --ap-action-separator: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+  --ap-action-icon-gap: .8125rem;
   --ap-glass-blur: blur(13px) saturate(145%);
-  --ap-glass-edge: light-dark(#3b5894, #b9d3ee);
+  --ap-glass-edge: var(--ap-control-edge);
   --ap-glass-secondary: light-dark(#cfe1f4, #243f69);
   --ap-glass-ink: light-dark(#0e2747, #f8f3e7);
-  --ap-glass-icon: light-dark(#cfe1f4, #243f69);
-  --ap-glass-chip: light-dark(#cfe1f4, #243f69);
-  --ap-glass-disclosure: light-dark(#cfe1f4, #243f69);
+  --ap-glass-icon: var(--ap-glass-secondary);
+  --ap-glass-chip: var(--ap-glass-secondary);
+  --ap-glass-disclosure: var(--ap-glass-secondary);
   --ap-glass-shadow: 0 1px 0 #0e274715;
-  --ap-glass-sheen: linear-gradient(transparent, transparent);
   --ap-glass-panel: light-dark(#fdf8ebd9, #051831d9);
   --ap-checkout-min-width: 14rem;
   --ap-checkout-fill: light-dark(#007a45, #47e58b);
@@ -44,7 +45,7 @@
   --ap-card-radius: 1.125rem;
   --ap-card-action-gap: .75rem;
   --ap-panel-radius: 1.375rem;
-  --ap-control-height: max(44px, 2.75rem);
+  --ap-control-height: max(44px, 2.875rem);
   --ap-control-font: 600 .875rem/1.35 var(--ap-font);
   --ap-control-font-large: 600 1rem/1.35 var(--ap-font);
   --ap-control-padding-large: .875rem 1.25rem;
@@ -185,14 +186,22 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]::f
   border-radius: var(--ap-action-radius);
   font: var(--ap-control-font);
   letter-spacing: var(--ap-control-tracking);
-  background: var(--ap-secondary-fill);
-  color: var(--ap-secondary-ink);
+  background: var(--ap-picker-fill, var(--ap-secondary-fill));
+  color: var(--ap-picker-ink, var(--ap-secondary-ink));
   cursor: pointer;
 }
-@media (hover: hover) {
-  html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]:enabled::file-selector-button:hover { background: var(--ap-secondary-hover); }
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+  input[type=file] {
+    --ap-picker-fill: var(--ap-glass-secondary);
+    --ap-picker-ink: var(--ap-glass-ink);
+    --ap-picker-hover: color-mix(in srgb, var(--ap-picker-fill), var(--ap-picker-ink) 8%);
+    --ap-picker-pressed: color-mix(in srgb, var(--ap-picker-fill), var(--ap-picker-ink) 14%);
+  }
 }
-html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]:enabled::file-selector-button:active { background: var(--ap-secondary-pressed); }
+@media (hover: hover) {
+  html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]:enabled::file-selector-button:hover { background: var(--ap-picker-hover, var(--ap-secondary-hover)); }
+}
+html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]:enabled::file-selector-button:active { background: var(--ap-picker-pressed, var(--ap-secondary-pressed)); }
 html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]:disabled::file-selector-button {
   border-style: dashed;
   cursor: not-allowed;
@@ -212,17 +221,44 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button
   inline-size: var(--ap-action-icon, var(--ap-control-icon));
   block-size: var(--ap-action-icon, var(--ap-control-icon));
 }
+/* Modelo C. Text-only and spatial controls need no empty icon slot.
+   Native svg is also used beside bare text nodes, which :only-child ignores. */
+html :is(body [data-ap-interface], body[data-ap-standalone])
+  [data-ap-button]:not([data-ap-icon-only], summary:has(> [data-ap-nav-icon])):has(> :is(svg.lucide, [data-ap-nav-icon])) {
+  gap: .875rem;
+}
+html :is(body [data-ap-interface], body[data-ap-standalone])
+  a[data-ap-button]:not([data-ap-icon-only]) > [data-ap-nav-icon] {
+  box-sizing: content-box;
+  background-origin: content-box;
+  padding-inline-end: var(--ap-action-icon-gap);
+  border-inline-end: var(--ap-action-separator);
+}
+html :is(body [data-ap-interface], body[data-ap-standalone])
+  [data-ap-button]:not([data-ap-icon-only], summary:has(> [data-ap-nav-icon])) > svg.lucide:not(.lucide-loader, .lucide-loader-circle) {
+  box-sizing: content-box;
+  padding-block: .125rem;
+  padding-inline-end: var(--ap-action-icon-gap);
+  border-inline-end: var(--ap-action-separator);
+}
+html :is(body [data-ap-interface], body[data-ap-standalone])
+  [data-ap-button]:not([data-ap-icon-only], summary:has(> [data-ap-nav-icon])) > svg.lucide:is(
+    .lucide-arrow-right, .lucide-arrow-up-right, .lucide-arrow-down, .lucide-arrow-down-right,
+    .lucide-chevron-right, .lucide-chevron-down, [data-ap-trailing]
+  ) {
+  padding-inline: var(--ap-action-icon-gap) 0;
+  border-inline: 0;
+  border-inline-start: var(--ap-action-separator);
+}
 html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-actions] {
   display: flex;
   align-items: stretch;
   flex-wrap: wrap;
   gap: var(--ap-control-gap);
 }
-html :is(body [data-ap-interface], body[data-ap-standalone]) header[data-tone] :is(a,summary)[data-ap-button=secondary],
 html :is(body [data-ap-interface], body[data-ap-standalone]) :is(a,button,summary,span):is([data-ap-button=secondary],[data-ap-chip],[data-ap-disclosure]) {
   --ap-glass-tone: var(--ap-glass-secondary);
   --ap-glass-label: var(--ap-glass-ink);
-  --ap-glass-strength: 100%;
   --ap-glass-rim: var(--ap-glass-edge);
   --ap-action-hover: var(--ap-secondary-hover);
   --ap-action-pressed: var(--ap-secondary-pressed);
@@ -241,7 +277,6 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) header[data-tone] d
 html :is(body [data-ap-interface], body[data-ap-standalone]) details[open] > summary:is([data-ap-button=secondary],[data-ap-disclosure]) {
   --ap-glass-tone: var(--ap-primary-fill);
   --ap-glass-label: var(--ap-primary-ink);
-  --ap-glass-strength: 100%;
   --ap-glass-rim: var(--ap-primary-edge);
   --ap-action-hover: var(--ap-primary-hover);
   --ap-action-pressed: var(--ap-primary-pressed);
@@ -253,6 +288,7 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) details[open] > sum
 html :is(body [data-ap-interface], body[data-ap-standalone]) :is(a,button)[data-ap-button=destructive] {
   --ap-glass-label: var(--ap-destructive-ink);
   --ap-glass-tone: var(--ap-destructive);
+  --ap-glass-rim: var(--ap-destructive);
   --ap-action-hover: var(--ap-destructive-hover);
   --ap-action-pressed: var(--ap-destructive-pressed);
   background: var(--ap-destructive);
@@ -261,12 +297,12 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) :is(a,button)[data-
 }
 @media (hover: hover) {
   html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]):hover:not([data-ap-button=checkout], :disabled, [aria-disabled=true], [aria-busy=true]) {
-    background: var(--ap-action-hover);
+    background: var(--ap-glass-feedback, var(--ap-action-hover));
     border-color: var(--ap-focus);
   }
 }
 html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]):active:not([data-ap-button=checkout], :disabled, [aria-disabled=true], [aria-busy=true]) {
-  background: var(--ap-action-pressed);
+  background: var(--ap-glass-feedback, var(--ap-action-pressed));
   filter: none;
 }
 html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button], [data-ap-chip], [data-ap-disclosure]):is(:disabled, [aria-disabled=true], [aria-busy=true]) {
@@ -408,6 +444,7 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) :is(a, button, span
 html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button=checkout] {
   --ap-glass-label: var(--ap-checkout-ink);
   --ap-glass-tone: var(--ap-checkout-fill);
+  --ap-glass-rim: var(--ap-checkout-edge);
   border: var(--ap-control-border) solid var(--ap-checkout-edge);
   background: var(--ap-checkout-fill);
   color: var(--ap-checkout-ink);
@@ -488,14 +525,12 @@ details[open] > summary[data-ap-disclosure]:not(:has(svg))::after { transform: t
   border-width: 0 0 2px 2px;
   transform: translateY(-.08em) rotate(-45deg);
 }
-[data-ap-button=checkout]:not([aria-busy=true]) > svg {
-  border-radius: 50%;
-  background: light-dark(#ffffff1f,#042d2021);
-  box-shadow: 0 0 0 4px light-dark(#ffffff1f,#042d2021);
-}
 @media (prefers-reduced-motion: no-preference) {
-  [data-ap-button=checkout] > svg, summary[data-ap-disclosure]::after { transition: transform var(--ap-quick) var(--ap-ease); }
-  [data-ap-button=checkout]:is(:hover,:focus-visible):not(:disabled,[aria-busy=true],[aria-disabled=true]) > svg { transform: translateX(3px); }
+  [data-ap-button]:not([data-ap-icon-only]) > svg.lucide-arrow-right,
+  summary[data-ap-disclosure]::after { transition: transform var(--ap-quick) var(--ap-ease); }
+  [data-ap-button]:is(:hover,:focus-visible):not([data-ap-icon-only],:disabled,[aria-busy=true],[aria-disabled=true]) > svg.lucide-arrow-right {
+    transform: translateX(2px);
+  }
 }
 
 /* Both choices share emphasis. Keep consent legible over scrolling content. */
@@ -513,7 +548,6 @@ html body [data-ap-consent] > div > button[data-ap-button=secondary] {
   --ap-glass-tone: var(--ap-primary-fill);
   --ap-glass-label: var(--ap-primary-ink);
   --ap-glass-rim: var(--ap-primary-edge);
-  --ap-glass-strength: 100%;
 }
 html body :is(button,a)[data-ap-chip]:not([aria-pressed=true],[aria-current=page],[aria-current=step],[aria-current=true]) {
   --ap-glass-tone: var(--ap-glass-chip);
@@ -525,40 +559,40 @@ html body details:not([open]) > summary[data-ap-disclosure] {
   --ap-glass-tone: var(--ap-glass-disclosure);
 }
 
-/* Opaque ink on a bordered fill. Panels retain their own material. The high-contrast
-   defaults above also serve older browsers and reduced transparency. */
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-    html :is(body [data-ap-interface], body[data-ap-standalone]) :is(button,a,span,summary):is([data-ap-button],[data-ap-chip],[data-ap-disclosure]):not([data-ap-panel] *,[data-ap-on-media]):not(:disabled,[aria-disabled=true],[aria-busy=true]) {
-      color: var(--ap-glass-label);
-      background-color: color-mix(in srgb, var(--ap-glass-feedback,var(--ap-glass-tone)) var(--ap-glass-strength,96%), transparent);
-      background-image: radial-gradient(ellipse 48% 32% at var(--ap-glint-x, 50%) -8%, #ffffff0d, transparent), var(--ap-glass-sheen);
-      border-color: var(--ap-glass-rim, var(--ap-glass-tone));
-      box-shadow: var(--ap-glass-shadow);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-    @media (hover: hover) {
-      :is([data-ap-button],[data-ap-chip],[data-ap-disclosure]):hover {
-        --ap-glass-feedback: color-mix(in srgb, var(--ap-glass-tone), var(--ap-glass-label) 8%);
-      }
-      [data-ap-button=primary]:hover { --ap-glass-feedback: var(--ap-primary-hover); }
-      [data-ap-button=checkout]:hover { --ap-glass-feedback: var(--ap-checkout-hover); }
-      [data-ap-button=destructive]:hover { --ap-glass-feedback: var(--ap-destructive-hover); }
-    }
-    :is([data-ap-button],[data-ap-chip],[data-ap-disclosure]):active { --ap-glass-feedback: color-mix(in srgb, var(--ap-glass-tone), black 10%); }
-    [data-ap-button=checkout]:active { --ap-glass-feedback: var(--ap-checkout-pressed); }
-    [data-ap-button=destructive]:active { --ap-glass-feedback: var(--ap-destructive-pressed); }
+/* One opaque palette for the same role on cards, dialogs and pages.
+   Higher contrast keeps the stronger base fills above. */
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+  html :is(body [data-ap-interface], body[data-ap-standalone]) :is(button,a,span,summary):is([data-ap-button],[data-ap-chip],[data-ap-disclosure]):not(:disabled,[aria-disabled=true],[aria-busy=true]) {
+    color: var(--ap-glass-label);
+    background-color: var(--ap-glass-feedback, var(--ap-glass-tone));
+    background-image: radial-gradient(ellipse 48% 32% at var(--ap-glint-x, 50%) -8%, #ffffff0d, transparent);
+    border-color: var(--ap-glass-rim);
+    box-shadow: var(--ap-glass-shadow);
   }
+  html :is(body [data-ap-interface], body[data-ap-standalone]) [data-ap-button][data-ap-on-media]:not(:disabled,[aria-disabled=true],[aria-busy=true]) {
+    box-shadow: 0 0 0 3px var(--ap-surface);
+  }
+  @media (hover: hover) {
+    :is([data-ap-button],[data-ap-chip],[data-ap-disclosure]):hover {
+      --ap-glass-feedback: color-mix(in srgb, var(--ap-glass-tone), var(--ap-glass-label) 8%);
+    }
+    [data-ap-button=primary]:hover { --ap-glass-feedback: var(--ap-primary-hover); }
+    [data-ap-button=checkout]:hover { --ap-glass-feedback: var(--ap-checkout-hover); }
+    [data-ap-button=destructive]:hover { --ap-glass-feedback: var(--ap-destructive-hover); }
+  }
+  :is([data-ap-button],[data-ap-chip],[data-ap-disclosure]):active {
+    --ap-glass-feedback: color-mix(in srgb, var(--ap-glass-tone), var(--ap-glass-label) 14%);
+  }
+  [data-ap-button=primary]:active { --ap-glass-feedback: var(--ap-primary-pressed); }
+  [data-ap-button=checkout]:active { --ap-glass-feedback: var(--ap-checkout-pressed); }
+  [data-ap-button=destructive]:active { --ap-glass-feedback: var(--ap-destructive-pressed); }
+}
+html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-chip],[data-ap-button=secondary],[data-ap-disclosure]):is(:disabled,[aria-disabled=true]):not([aria-busy=true]) {
+  background: light-dark(#dfdfdf, #2c3b50);
+  color: light-dark(#536074, #c4d1df);
+  border-color: light-dark(#66748a, #95abca);
 }
 /* actions:end */
-
-/* Keep multiline category headings inside their fill on narrow screens. */
-@media (max-width: 32rem) {
-  [data-ap-toolbox] summary[data-ap-disclosure]:has(> h2[data-ap-heading]) {
-    --ap-action-radius: var(--ap-control-radius);
-  }
-}
 
 /* Standalone responses load only the shared design sheet. */
 html[data-ap-interface] body[data-ap-standalone] {
@@ -582,11 +616,7 @@ html body [data-ap-interface] :is([data-ap-on-media], [aria-controls="home-benef
   background-color: var(--ap-glass-feedback, var(--ap-sky-fill));
   border-color: var(--ap-brand-sky);
 }
-html body [data-ap-interface] :is([data-ap-chip],[data-ap-button=secondary],[data-ap-disclosure]):is(:disabled,[aria-disabled=true]) {
-  background: light-dark(#dfdfdf, #2c3b50);
-  color: light-dark(#536074, #c4d1df);
-  border-color: light-dark(#66748a, #95abca);
-}
+
 
 /* popups:start */
 /* The material is shared by transient surfaces. Only native dialogs own a title bar. */

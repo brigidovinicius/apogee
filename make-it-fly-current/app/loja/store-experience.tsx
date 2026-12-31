@@ -2,6 +2,7 @@
 
 import { GlassDialog } from "@/components/ui/glass-dialog";
 import Image from "next/image";
+import { ArrowDown, Bell, Maximize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { EditorialPageShell } from "@/components/site/editorial-page-shell";
@@ -18,11 +19,11 @@ function ProductGallery({ product, onBuy }: { product: StoreProduct; onBuy: () =
   const dialog = useRef<HTMLDialogElement>(null);
   const photo = product.photos[active];
   return (
-    <article className={styles.product} aria-labelledby={`title-${product.slug}`}>
+    <article className={styles.product} id={`title-${product.slug}`} aria-labelledby={`product-${product.slug}`}>
       <div>
         <button data-ap-control="photo" className={styles.mainPhoto} type="button" onClick={() => dialog.current?.showModal()} aria-label={`Ampliar foto de ${product.name}`} aria-haspopup="dialog">
           <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw" loading="lazy" />
-          <span className={styles.enlarge} aria-hidden="true">Ampliar</span>
+          <span className={styles.enlarge} aria-hidden="true" data-ap-button="secondary" data-ap-on-media=""><Maximize2 aria-hidden="true" /> Ampliar</span>
         </button>
         {product.photos.length > 1 && (
           <div className={styles.thumbnails} role="group" aria-label={`Fotos de ${product.name}`}>
@@ -36,10 +37,12 @@ function ProductGallery({ product, onBuy }: { product: StoreProduct; onBuy: () =
         )}
       </div>
       <div className={styles.productCopy}>
-        <div className={styles.productHeading}><h3 id={`title-${product.slug}`}>{product.name}</h3><span>{product.detail}</span></div>
+        <div className={styles.productHeading}><h3 id={`product-${product.slug}`}>{product.name}</h3><span>{product.detail}</span></div>
         <p>{product.description}</p>
       </div>
-      <button data-behavior-action="store_interest" data-ap-button="secondary" className={styles.productLink} type="button" onClick={onBuy} aria-haspopup="dialog" aria-controls="drop-purchase-dialog" aria-label={`Receber aviso de lançamento · ${product.name}`}>Receber aviso de lançamento</button>
+      <button data-behavior-action="store_interest" data-ap-button="secondary" className={styles.productLink} type="button" onClick={onBuy} aria-haspopup="dialog" aria-controls="drop-purchase-dialog" aria-label={`Receber aviso de lançamento · ${product.name}`}>
+        <Bell aria-hidden="true" /> Receber aviso
+      </button>
       <GlassDialog dialogRef={dialog} className={styles.photoDialog} heading={product.name}
         aria-label={`Foto ampliada de ${product.name}`} dismissOutside>
         <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="90vw" />
@@ -99,7 +102,7 @@ function DropSignup({ product }: { product: StoreProduct }) {
         </div>
         <div className={styles.honeypot} aria-hidden="true"><label>Site<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
         <label className={styles.consent}><input name="consent" type="checkbox" required /><span>{DROP_CONSENT_TEXT}</span></label>
-        <button data-ap-button="primary" className={styles.submit} type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>{status === "sending" ? "Cadastrando…" : "Quero receber novidades"}</button>
+        <button data-ap-button="primary" className={styles.submit} type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>{status === "sending" ? "Cadastrando…" : "Confirmar aviso de lançamento"}</button>
         <p data-ap-notice="" className={styles.feedback} role={status === "error" ? "alert" : "status"} data-state={status}>{message}</p>
       </form>
     </section>
@@ -126,7 +129,7 @@ export function StoreExperience() {
           <h1 id="store-title">Vista o que<br />você cria.</h1>
           <div className={styles.introDetails}>
             <p className={styles.introCopy}>Peças da coleção Apogee Builders Club.</p>
-            <a data-ap-button="primary" className={styles.availability} href="#produtos">Conhecer a coleção</a>
+            <a data-ap-button="primary" data-ap-size="large" className={styles.availability} href="#produtos">Ver coleção <ArrowDown aria-hidden="true" /></a>
           </div>
         </section>
         <section className={styles.showcase} aria-labelledby="showcase-title">
@@ -145,12 +148,15 @@ export function StoreExperience() {
               aria-controls="drop-purchase-dialog"
               onClick={() => openSignup(featuredProduct)}
             >
-              Receber aviso de lançamento
+              <Bell aria-hidden="true" /> Avisar no lançamento
             </button>
           </div>
         </section>
         <section className={styles.collection} aria-labelledby="collection-title" id="produtos">
-          <h2 className={styles.collectionTitle} id="collection-title">A coleção.</h2>
+          <div className={styles.collectionIntro}>
+            <h2 className={styles.collectionTitle} id="collection-title">A coleção.</h2>
+            <p>Escolha uma peça para receber o aviso de lançamento.</p>
+          </div>
           {products.map(product => <ProductGallery key={product.slug} product={product} onBuy={() => openSignup(product)} />)}
         </section>
         <GlassDialog dialogRef={purchaseDialog} id="drop-purchase-dialog" className={styles.purchaseDialog}

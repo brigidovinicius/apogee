@@ -60,7 +60,7 @@ test("institutional shell is reused by the first public and member routes", asyn
   assert.match(opportunities, /memberHref=\{memberRadarLoginHref\(params\)\}/);
 });
 
-test("home pairs Fazer Parte with the offer and Minha comunidade with the paid member workspace", async () => {
+test("home pairs Conhecer a comunidade with the offer and Minha comunidade with the paid member workspace", async () => {
   const empty = () => null;
   const member = { id: "demo", role: "member" };
   const lookups = [];
@@ -81,9 +81,11 @@ test("home pairs Fazer Parte with the offer and Minha comunidade with the paid m
     "@/components/site/site-footer": { SiteFooter: empty },
     "@/components/site/mcp-connect-link": { McpConnectionStrip: empty },
     "@/components/site/red-bull-support": { RedBullSupport: empty },
-    "./collection-carousel": { BenefitsCarousel: empty, CollectionCarousel: empty },
+    "./collection-carousel": { BenefitsCarousel: empty, CollectionCarousel: ({ children }) => children },
     "./creation/creation-scene": { CreationScene: empty },
-    "@/lib/store/products": { products: [] },
+    "@/lib/store/products": { products: [
+      { slug: "camiseta", name: "Camiseta", photos: [{ src: "/sample.webp", alt: "Camiseta", width: 320, height: 240 }] },
+    ] },
     "next/image": { default: empty, __esModule: true },
   });
   const { EditorialHome } = load("components/home/editorial-home.tsx");
@@ -102,10 +104,11 @@ test("home pairs Fazer Parte with the offer and Minha comunidade with the paid m
     access = plan;
     const html = renderToStaticMarkup(await EditorialHome());
     assert.deepEqual(lookups.splice(0), plan ? [[member.id, process.env.STRIPE_MODE !== "test"]] : []);
+    assert.match(html, /<a data-ap-button="secondary" href="\/loja#title-camiseta" aria-label="Ver peça · Camiseta">Ver peça/);
     const intro = html.split('aria-labelledby="home-title"')[1].split("</section>")[0];
     const primary = intro.match(/<a [^>]*data-ap-button="primary"[^>]*>([^<]*)/);
     assert.ok(primary, `missing community button for ${token}`);
-    assert.equal(primary[1].trim(), destination === "/membros" ? "Minha comunidade" : "Fazer Parte");
+    assert.equal(primary[1].trim(), destination === "/membros" ? "Minha comunidade" : "Conhecer a comunidade");
     assert.ok(primary[0].includes(`href="${destination}"`), primary[0]);
     assert.equal(intro.includes('href="/comunidade#planos">Comparar planos'), !account);
   }

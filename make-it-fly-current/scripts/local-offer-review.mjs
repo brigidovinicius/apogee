@@ -40,6 +40,24 @@ try {
     const progress = await readFile(new URL('../drizzle/0035_member_team_progress.sql', import.meta.url), 'utf8');
     await db.sql.begin(tx => tx.unsafe(progress));
   }
+  const [products] = await db.sql`select 1 from information_schema.columns
+    where table_schema='public' and table_name='store_drop_signup' and column_name='product_slugs'`;
+  if (!products) {
+    const ddl = await readFile(new URL("../drizzle/0026_store_drop_products.sql", import.meta.url), "utf8");
+    await db.sql.begin(tx => tx.unsafe(ddl));
+  }
+  // The account menu reads the notification count on every signed-in page.
+  // Only prepare the isolated, synthetic review database.
+  for (const [table, migration] of [
+    ["radar_preference", "0031_radar_preferences"],
+    ["member_notification", "0034_member_notifications"],
+  ]) {
+    const [existing] = await db.sql`select to_regclass(${"public." + table}) as relation`;
+    if (!existing.relation) {
+      const ddl = await readFile(new URL(`../drizzle/${migration}.sql`, import.meta.url), "utf8");
+      await db.sql.begin(tx => tx.unsafe(ddl));
+    }
+  }
   if(!db.resumed) {
   const password=await hashPassword('RevisaoLocal2026!');
   for(const username of ['revisaopendente','revisaolivre','revisaonove','revisaolimite','revisaoherdado','revisaolegado','revisaoanual','revisaocancelada','revisaoadmin','revisaoexpirado','revisaoreembolso']) {

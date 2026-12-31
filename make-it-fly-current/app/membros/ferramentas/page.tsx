@@ -120,7 +120,7 @@ export default async function MemberToolboxPage({ searchParams }: { searchParams
                       {mode && <span>{mode}</span>}
                     </p>}
                     <details className={styles.setup}>
-                      <summary data-ap-disclosure="">Como começar<span className="sr-only"> com {t.name}</span></summary>
+                      <summary data-ap-disclosure="">Ver instruções<span className="sr-only"> com {t.name}</span></summary>
                       {reading && details && <p>{details}</p>}
                       {reading
                         ? <p>Para fazer a atividade com ajuda, escolha <strong>Usar na minha IA</strong>. Copie o texto e cole na conversa com sua IA.</p>

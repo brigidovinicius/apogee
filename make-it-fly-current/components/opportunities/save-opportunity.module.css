@@ -10,3 +10,8 @@
 .inline .button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { padding: .6rem .75rem; gap: .4rem; }
 .inline .message { flex: 1 0 100%; order: 1; max-width: none; color: var(--ap-muted); }
 .inline .message a { display: inline-flex; padding-block: .45rem; color: var(--ap-accent); }
+
+/* Reserve the longest label through saving, removal and confirmation. */
+.saveLabel { display: grid; min-width: 0; }
+.saveLabel span { grid-area: 1 / 1; align-self: center; }
+.saveLabel span[aria-hidden] { visibility: hidden; }

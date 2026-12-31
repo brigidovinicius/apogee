@@ -10,6 +10,6 @@ export function ResourceHeader({ area, showRelated = true }: { area: keyof typeo
   const current = resources[area];
   const other = resources[area === "beneficios" ? "ferramentas" : "beneficios"];
   return <MemberPageHero area={area} title={current.title} summary={current.summary}>
-    {showRelated && <Link href={other.href} data-ap-button="secondary">{other.title}</Link>}
+    {showRelated && <Link href={other.href} data-ap-button="secondary">{area === "ferramentas" ? "Ver benefícios" : "Abrir Caixa de Ferramentas"}</Link>}
   </MemberPageHero>;
 }
