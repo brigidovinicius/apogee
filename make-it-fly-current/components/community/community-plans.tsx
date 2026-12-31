@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { PlanFeatures } from "./plan-features";
-import { communityBillingEnabled } from "@/lib/billing/community-config";
+import { COMMUNITY_AMOUNT, communityBillingEnabled } from "@/lib/billing/community-config";
+import { formatMoney } from "@/lib/opportunities/money";
 import { CommunityCheckoutButton } from "./community-checkout-button";
 import { CommunityJoinButton } from "./community-funnel";
 import type { PublishedResources } from "./community-deliverables";
 import styles from "./community-editorial.module.css";
+
+const annualPrice = COMMUNITY_AMOUNT / 100;
 
 export function CommunityPlans({
   preview = false, signedIn = false, subscribed = false, verifyHref, next, resources,
@@ -38,10 +41,12 @@ export function CommunityPlans({
         </article>
         <article id="plano-anual" className={`${styles.planCard} ${styles.annualPlan}`} aria-labelledby="community-plan-title">
           <h3 id="community-plan-title">Assinatura anual</h3>
-          <p data-annual-stage="annual_price" className={styles.price}>
-            R$ 1.438,80 <small>por ano</small>
+          <p className={styles.price}>
+            {formatMoney(annualPrice / 12)} <small>por mês</small>
           </p>
-          <p className={styles.terms}>Cobrança única anual com renovação automática. Equivale a R$ 119,90 por mês.</p>
+          <p data-annual-stage="annual_price" className={styles.terms}>
+            Cobrança única de <strong>{formatMoney(annualPrice)} por ano.</strong> Renovação automática.
+          </p>
           <PlanFeatures label="O que inclui a assinatura">
             <li>Todos os recursos da conta gratuita</li>
             <li>Experiências no mundo real</li>

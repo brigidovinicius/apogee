@@ -858,6 +858,10 @@
   color: var(--ap-muted);
 }
 
+.terms strong {
+  display: inline-block;
+}
+
 .features {
   display: grid;
   width: 100%;
