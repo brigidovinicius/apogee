@@ -78,7 +78,6 @@ export function mountCreation(journey: HTMLDivElement) {
   }
   function measure(scroll: number) {
     const rect = stage.getBoundingClientRect(), art = plane.getBoundingClientRect();
-    pixels?.resize(rect);
     const bounds = layers.getBoundingClientRect();
     layerTop = layers.offsetTop;
     stageTop = rect.top + scroll;
@@ -96,6 +95,8 @@ export function mountCreation(journey: HTMLDivElement) {
       scene.height = box.height;
       scene.stageHeight = scene.energy?.offsetHeight ?? 0;
     }
+    // Finish reading geometry before canvas writes can invalidate layout.
+    pixels?.resize(rect);
     shader?.resize(rect.width, rect.height);
     dirtyLayout = false;
   }
@@ -151,8 +152,9 @@ export function mountCreation(journey: HTMLDivElement) {
     }
     if (moved) updateSections(scroll);
     lastScroll = scroll;
-    if (!inView) return;
     const quiet = reduced.matches;
+    // A static scene needs one paint even after history restores below it.
+    if (!inView && !quiet) return;
     const progress = quiet ? 0 : clamp((scroll - start) / Math.max(1, finish - start));
     const depth = paper ? progress * (layout.width <= 760 ? .5 : 1) : 0;
     // Also clear stale offsets when motion was disabled off screen.
@@ -233,7 +235,7 @@ export function mountCreation(journey: HTMLDivElement) {
   }
   star.disabled = false;
   journey.dataset.ready = "";
-  window.addEventListener("scroll", schedule, { ...events, passive: true });
+  window.addEventListener("scroll", () => { if (!reduced.matches) schedule(); }, { ...events, passive: true });
   window.addEventListener("resize", () => { dirtyLayout = true; schedule(); }, events);
   reduced.addEventListener("change", () => { if (reduced.matches) { openedAt = -Infinity; frozenApproach = null; } dirtyLayout = true; resetPointer(); }, events);
   document.addEventListener("visibilitychange", () => {
@@ -241,7 +243,7 @@ export function mountCreation(journey: HTMLDivElement) {
     else { dirtyLayout = true; schedule(); }
   }, events);
   stage.addEventListener("pointermove", event => {
-    if (event.pointerType !== "touch") { interactive = true; pointer = { clientX: event.clientX, clientY: event.clientY }; schedule(); }
+    if (!reduced.matches && event.pointerType !== "touch") { interactive = true; pointer = { clientX: event.clientX, clientY: event.clientY }; schedule(); }
   }, events);
   stage.addEventListener("pointerleave", resetPointer, events);
   star.addEventListener("focus", () => { interactive = true; targetLight = .65; schedule(); }, events);

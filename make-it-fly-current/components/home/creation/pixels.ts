@@ -19,7 +19,7 @@ function cells(width: number, height: number, columns: number, rgba: Uint8Clampe
     const x = Math.round(width * i / columns), y = Math.round(height * j / rows);
     const w = Math.round(width * (i + 1) / columns) - x;
     const h = Math.round(height * (j + 1) / rows) - y;
-    const alpha = rgba[4 * (Math.floor(y + h / 2) * width + Math.floor(x + w / 2)) + 3];
+    const alpha = rgba[4 * index + 3];
     const u = (Math.min(i, columns - 1 - i) + .36) / (columns * .5);
     const v = (horizon - 1 - j + .22) / horizon;
     const grain = noise(i, j, 5);
@@ -34,9 +34,10 @@ function cells(width: number, height: number, columns: number, rgba: Uint8Clampe
 export function pixelField(canvas: HTMLCanvasElement, refresh: () => void, signal: AbortSignal) {
   const ctx = canvas.getContext("2d");
   const sheet = document.createElement("canvas");
-  const raster = sheet.getContext("2d", { willReadFrequently: true });
+  const raster = sheet.getContext("2d");
   if (!ctx || !raster) return;
   let points: ReturnType<typeof cells> = [];
+  let artwork: { image: HTMLImageElement; columns: number } | null = null;
   let key = "", last = -1;
   let pending = 0;
 
@@ -56,10 +57,8 @@ export function pixelField(canvas: HTMLCanvasElement, refresh: () => void, signa
     image.src = "/design-system/estudo/" + (columns === 13 ? "mobile" : "land") + ".svg";
     image.decode().then(() => {
       if (signal.aborted || request !== pending) return;
-      sheet.width = width;
-      sheet.height = height;
-      raster.drawImage(image, 0, 0, width, height);
-      points = cells(width, height, columns, raster.getImageData(0, 0, width, height).data);
+      artwork = { image, columns };
+      points = [];
       canvas.width = width;
       canvas.height = height;
       last = -1;
@@ -69,12 +68,36 @@ export function pixelField(canvas: HTMLCanvasElement, refresh: () => void, signa
 
   function paint(elapsed: number) {
     const time = Math.min(settle, elapsed);
-    if (!ctx || time === last || !points.length) return;
-    last = time;
+    if (!ctx || !raster || !artwork || time === last || last === settle) return;
     const { width, height } = canvas;
+    if (time < settle && !points.length) {
+      // The SVG is aligned to a 13×24 or 45×24 grid. Read one alpha per
+      // cell, never the entire high-DPI bitmap, and only for the entrance.
+      const { image, columns } = artwork;
+      sheet.width = columns;
+      sheet.height = rows;
+      raster.drawImage(image, 0, 0, columns, rows);
+      try {
+        points = cells(width, height, columns, raster.getImageData(0, 0, columns, rows).data);
+      } catch {
+        // Some browsers restrict pixel reads. Keep the static artwork.
+        paint(settle);
+        return;
+      }
+      sheet.width = width;
+      sheet.height = height;
+      raster.drawImage(image, 0, 0, width, height);
+    }
+    last = time;
     ctx.clearRect(0, 0, width, height);
+    if (time >= settle) {
+      ctx.drawImage(points.length ? sheet : artwork.image, 0, 0, width, height);
+      // The visible canvas now owns the final frame.
+      points = [];
+      sheet.width = 0;
+      return;
+    }
     if (time > 998) ctx.drawImage(sheet, 0, 0);
-    if (time >= settle) return;
     for (const { x, y, w, h, delay, echo, grain, light } of points) {
       const age = time - delay;
       if (age < 0) continue;
