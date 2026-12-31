@@ -21,7 +21,7 @@ Omitir `theme` e `demo` preserva a apresentação padrão da Apogee. Use `theme:
 
 Em `demo.team`, descreva as três funções. Cada bot tem nome (`name`), saudação (`greeting`), pedido (`request`) e resposta (`reply`). As conversas são exemplos locais e não enviam dados ao Grok. Os três cartões com descrição (`summary`) do curso mostram aplicativos, reuniões e mensagens. A seleção de pausa muda o horário da reunião e o rascunho de resposta. Os exemplos de Agenda, Facebook, iFood e Uber usam dados fictícios e nenhuma integração externa. Omitir `demo` esconde as conversas e os cartões.
 
-As fotos públicas de Rosa Maria vieram da apresentação do Out of Office. O relato junto à oferta incorpora a confirmação editorial da Apogee sobre as visitas e os professores. A apresentação documenta uma visita ao Técnico em Lisboa. Os e-mails com nomes de terceiros ficam fora da página.
+As fotos públicas de Rosa Maria vieram da apresentação do Out of Office. O relato junto à oferta incorpora a confirmação editorial da Apogee sobre as visitas e os professores. A apresentação documenta uma visita ao Técnico em Lisboa. A página inclui apenas o recorte do e-mail com a confirmação, a data e a hora. O arquivo original com dados pessoais fica fora do site.
 
 A página não pede consentimento para medição na abertura. A medição de comportamento continua condicionada à autorização prévia. O clique para ver o preço e o clique para ir à Stripe são ações distintas.
 

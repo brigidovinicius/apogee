@@ -74,7 +74,17 @@
 
 [data-course-offer] [data-grok-intro] .grok-course {margin-top:.55rem;justify-self:start;}
 :where([data-course-offer]) .grok-example {display:flex;gap:1.2rem;align-items:center;justify-content:center;padding:1.7rem 0 2rem;border-top:1px solid var(--line);}
-:where([data-course-offer]) .grok-example > div{max-width:66ch;}
+:where([data-course-offer]) .grok-example > div{max-width:66ch;min-width:0;}
+:where([data-course-offer]) .grok-confirmation {
+  box-sizing:border-box;
+  width:min(100%,24rem);
+  margin:.9rem 0 .65rem;
+  padding-inline-end:min(5%,1.15rem);
+  border-radius:.7rem;
+  background:#131315;
+  overflow:hidden;
+}
+:where([data-course-offer]) .grok-confirmation img{display:block;width:100%;height:auto;}
 :where([data-course-offer]) .grok-example p{font-size:1rem;line-height:1.52;letter-spacing:-.014em;text-wrap:pretty;}
 :where([data-course-offer]) .grok-example small{display:block;font-size:.81rem;line-height:1.45;color:var(--muted);margin-top:.4rem;}
 @media(max-width:760px){

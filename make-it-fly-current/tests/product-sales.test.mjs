@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
@@ -132,7 +134,14 @@ test("a prova social fica junto à oferta e não ocupa a abertura", async () => 
     assert.ok(story.includes('alt="' + photo.alt + '"'));
     assert.ok(story.includes(photo.src.split("/").pop()));
   }
-  assert.doesNotMatch(html, /out-of-office\.html|apresentacao\?|data:image\/jpeg/);
+  const { confirmation } = product.about.story;
+  assert.equal(confirmation.src, "/images/produtos/confirmacao-visita-tecnico.jpg");
+  assert.ok(story.includes('src="' + confirmation.src + '"'));
+  assert.match(story, /alt="Trecho do e-mail que confirma a visita ao Técnico \(Alameda\) em 5 de novembro, quinta-feira, às 17h\."/);
+  // Evita que o print completo com dados pessoais substitua o recorte conferido.
+  const crop = readFileSync(new URL("../public" + confirmation.src, import.meta.url));
+  assert.equal(createHash("sha256").update(crop).digest("hex"), "691f72060ab0ed4726c40da044ebd475787a14edabb96881bc4fcdeb4fe7da8b");
+  assert.doesNotMatch(html, /prova-977|out-of-office\.html|apresentacao\?|data:image\/jpeg/);
 });
 
 test("a FAQ separa a assinatura mensal do Grok do preço único do curso", async () => {
