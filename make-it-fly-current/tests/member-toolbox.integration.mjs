@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { before, after, test } from "node:test";
+import postgres from "postgres";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { nativeCommunityDatabase } from "./helpers/community-native-db.mjs";
@@ -76,6 +77,35 @@ test("curation creates a stable category and requires a real review before publi
   const [row]=await sql`select status,reviewed_by,reviewed_at,version from member_tool where id=${flow}`;
   assert.equal(row.status,"published");assert.equal(row.reviewed_by,"admin");assert.ok(row.reviewed_at);assert.equal(row.version,1);
   await assert.rejects(store.writeToolboxTool("admin",toolForm()),error=>error.code==="23505");
+});
+test("the first catalogue query on a fresh client respects editorial holds", async () => {
+  const hash = url => createHash("sha256").update(url).digest("hex");
+  const held = hash("https://labs.google/fx/tools/flow");
+  const other = hash("https://example.org/other");
+  const cases = [
+    { holds: [other], expected: true },
+    { holds: [held], expected: false },
+    { holds: [other, hash("https://example.org/another")], expected: true },
+    { holds: [other, held], expected: false },
+    { holds: [], expected: true },
+  ];
+  for (const { holds, expected } of cases) {
+    // The setup connection has already loaded the driver's array types.
+    const fresh = postgres(db.url, { ssl: false, prepare: false, max: 1 });
+    try {
+      const { publishedResourceAvailability } = opportunityLoader({
+        "@/lib/members/db": { getSql: () => fresh },
+        "@/lib/billing/community-store": {},
+        "./repository-security.mjs": { heldRepositoryHashes: holds },
+      })("lib/members/resource-availability.ts");
+      for (const read of ["first", "second"]) {
+        assert.deepEqual(await publishedResourceAvailability(), { ferramentas: expected },
+          `${read} read, exclusion count: ${holds.length}`);
+      }
+    } finally {
+      await fresh.end();
+    }
+  }
 });
 test("only paid annual periods in the correct mode open the catalogue; legacy Radar does not",async()=>{
   for(const id of ["paid","cancelled"]){current=id;const view=await store.memberToolbox();assert.equal(view.access.allowed,true);assert.equal(view.access.source,"annual");assert.equal(view.tools[0].name,"Google Flow");}
