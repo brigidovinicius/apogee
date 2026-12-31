@@ -47,3 +47,21 @@ Base local `4a7d70b8`. Durante a implementação, outros trabalhos avançaram a 
 - A verificação equivalente no Radar independente passou em 9 páginas e 4 destinos literais. `npm run check:actions` passou em 24 testes. Essa seleção também integra a suíte completa.
 - `npm run lint --` nos arquivos JavaScript e TypeScript alterados, `python3 -B scripts/sync_actions.py`, `python3 -B scripts/check-design.py` e `git diff --check` passaram. O detector de design não encontrou novos problemas ou erros nos valores compartilhados.
 - `APOGEE_LOCAL_PREVIEW=1 NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=2048 npm run build` concluiu a compilação local com um trabalhador e gerou as 71 páginas estáticas previstas. Essa compilação não envia arquivos a um servidor.
+
+## Troca global pelo painel
+
+Entre com uma conta de administração e abra [Botões do site](https://www.apogee.community/admin/botoes). A etiqueta **Em uso** mostra o modelo ativo. Selecione um cartão com o mouse ou pelo teclado. Os exemplos mostram uma ação principal, uma secundária e uma compra. A prévia não inicia compras, não altera a agenda e não envia avisos.
+
+Use **Aplicar em todo o site** e aguarde a confirmação. As páginas já abertas passam a exibir a escolha ao recarregar. Para desfazer a mudança, aplique novamente o modelo anterior. As cores, os textos, os destinos e as permissões permanecem os mesmos entre A, B e C.
+
+| Modelo | Formato |
+| --- | --- |
+| A · Essencial | Extremidades arredondadas e ícone simples |
+| B · Círculo | Extremidades arredondadas e círculo sob o ícone |
+| C · Painel | Cantos de 13 px e linha divisória entre texto e ícone |
+
+O layout raiz lê a seleção do servidor. O formulário e a gravação exigem o papel de administrador. A rota consta no inventário como `P140`, sem medição pública. A seleção só admite A, B ou C. O servidor grava por substituição atômica em `/app/.next/cache/apogee/action-model`, no volume existente `apogee_site_next_cache`. A troca do contêiner conserva esse volume. Uma limpeza completa dele remove a seleção. Se o arquivo não existir, for inválido ou estiver ilegível, o site usa C. Preserve esse arquivo quando precisar limpar o cache.
+
+As aulas e a sala de apresentação com HTML próprio recebem a escolha ao abrir. Os e-mails têm aparência gerada na compilação. O painel técnico independente de ingestão do Radar tem implantação própria. As páginas do Radar dentro do site usam o mesmo layout global da Apogee.
+
+Na prévia local, um visitante foi direcionado ao login. Com conta fictícia de administração, o teste no navegador interno percorreu C → A → B → C, verificou a Loja com A, a home com B e a área de membros com C. O painel foi avaliado em 320, 390 e 1.366 px, inclusive com teclado. O formulário de produção permaneceu sem alterações durante os testes.
