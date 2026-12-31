@@ -152,7 +152,7 @@ const aiTeam: Product = {
     { insight: "faq_delivery", question: "A equipe já vem pronta?", answer: "Você monta a sua equipe no curso. São 3 módulos em texto com 9 passos para você configurar e testar seu primeiro agente. Em “Materiais da compra”, há simulações, 40 práticas e 27 exemplos de agentes em seis áreas. Cada exemplo traz um roteiro para copiar, adaptar e testar na sua conta." },
     {
       insight: "faq_cost", question: "Além do curso, pago mais alguma coisa?",
-      answer: "Você pode ler os módulos e praticar com as simulações da Apogee sem contratar o Grok. Para usar os agentes no Grok Bot, você precisa de um plano compatível. A assinatura do Grok é paga à parte. Os exemplos com Agenda, Facebook, iFood e Uber são simulações. As conexões dependem dos recursos da sua conta e das permissões que você conceder.",
+      answer: "Você pode fazer o curso e as simulações sem contratar o Grok. Para usar os agentes no Grok Bot, é preciso ter um plano compatível. A assinatura do Grok é paga à parte. As conexões com aplicativos dependem da sua conta e das permissões que você conceder.",
       link: { label: "Consultar os planos do Grok", url: "https://grok.com/pricing" },
     },
     { insight: "faq_video", question: "O treinamento tem videoaulas?", answer: "O curso é em texto, com simulações interativas. Você pode seguir os passos no seu ritmo e retomar de onde parou. O material também traz links para um tutorial externo em vídeo, opcional." },
@@ -165,10 +165,10 @@ const aiTeam: Product = {
     interestTitle: "Compra indisponível no momento",
     interestText: "Tente novamente mais tarde. Se já pagou, consulte o e-mail da compra ou fale com a Apogee.",
     includes: [
-      "3 módulos em texto para instalar, configurar e testar o Grok Bot.",
-      "40 práticas, da triagem de mensagens à criação de rotinas.",
-      "27 roteiros de agentes para copiar e adaptar. Organize e-mails, prepare reuniões ou planeje uma viagem.",
-      "Simulações para treinar sem conectar suas contas. Seu progresso fica salvo.",
+      "3 módulos em texto para aprender no seu ritmo.",
+      "40 práticas para organizar e-mails, reuniões e tarefas.",
+      "27 roteiros de agentes para copiar e adaptar.",
+      "Simulações sem conectar suas contas, com progresso salvo.",
     ],
   },
 };

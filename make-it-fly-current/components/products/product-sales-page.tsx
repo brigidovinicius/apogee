@@ -7,6 +7,7 @@ import {
 import { AI_TEAM_SLUG, productTitle, type Product, type ProductTitle } from "@/content/products";
 import Pricing from "@/components/ui/pricing-7";
 import { ProductSample, ProductFooter } from "./product-interactions";
+import { CourseFaq } from "./course-faq";
 import { CoursePath } from "./course-path";
 import { BotDemo } from "./bot-demo";
 import styles from "./product.module.css";
@@ -52,9 +53,8 @@ function Offer({ product }: { product: Product }) {
   if (product.slug === AI_TEAM_SLUG && checkout) {
     return (
       <Pricing label="Treinamento Grok Bot" title={<>Monte sua equipe de IA <em>sob medida</em></>}
-        features={includes} price={money(checkout.priceInCents)}>
+        features={includes} price={money(checkout.priceInCents)} memberAccess={<CourseAccess />}>
         <PurchaseLink product={product} />
-        <CourseAccess />
       </Pricing>
     );
   }
@@ -219,25 +219,22 @@ export function ProductSalesPage({ product }: { product: Product }) {
         </aside>}
         <Offer product={product} />
 
-        <section id="duvidas" className={`${styles.wrap} ${styles.split}`} aria-labelledby="faq-title">
-          <h2 id="faq-title">Dúvidas <em>frequentes</em></h2>
-          <div className={styles.accordion}>
-            {product.faq.map(({ question, answer, link, insight }) => (
-              <details key={question} data-grok-open={insight}>
-                <summary data-ap-disclosure="">{question}<Plus size={21} aria-hidden="true" /></summary>
-                <p>
-                  {answer}
-                  {link && <> <a href={link.url} target="_blank" rel="noreferrer">{link.label}</a></>}
-                </p>
-              </details>
-            ))}
-            {isCourse && !!product.references?.length && <details>
-              <summary data-ap-disclosure="">Onde posso conhecer a ferramenta?<Plus size={21} aria-hidden="true" /></summary>
-              <nav className={styles.references} aria-label="Referências do conteúdo">{product.references.map(({ label, url }) => <a key={url} href={url} target="_blank" rel="noreferrer">{label} ↗</a>)}</nav>
-            </details>}
-            {isCourse && product.offer.checkout && <a className="grok-return" href="#oferta" data-ap-button="primary">Ver a oferta do curso</a>}
-          </div>
-        </section>
+        {isCourse ? <CourseFaq product={product} /> : (
+          <section id="duvidas" className={`${styles.wrap} ${styles.split}`} aria-labelledby="faq-title">
+            <h2 id="faq-title">Dúvidas <em>frequentes</em></h2>
+            <div className={styles.accordion}>
+              {product.faq.map(({ question, answer, link, insight }) => (
+                <details key={question} data-grok-open={insight}>
+                  <summary data-ap-disclosure="">{question}<Plus size={21} aria-hidden="true" /></summary>
+                  <p>
+                    {answer}
+                    {link && <> <a href={link.url} target="_blank" rel="noreferrer">{link.label}</a></>}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
       <ProductFooter stripeCheckout={isCourse && Boolean(product.offer.checkout)} />
     </div>
