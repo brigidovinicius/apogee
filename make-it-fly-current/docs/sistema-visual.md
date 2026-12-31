@@ -29,7 +29,7 @@ A interface do site e da plataforma compartilha a folha `public/design-system/ap
 O azul principal (`--ap-cobalt`) destaca ações. O texto corrido continua em marinho sobre papel claro. O azul de ênfase (`--ap-accent`) atende também a textos pequenos. Os três papéis usam a mesma origem em `apogee.css`. As superfícies internas preservam a densidade de campos, tabelas e filtros.
 
 - Na Home, mantenha `--ap-ultramarine` alinhado ao preenchimento de `land.svg` e `mobile.svg`. A assinatura e a abertura dos benefícios formam uma faixa contínua. O relógio das mãos controla a entrada dos pixels. A pesquisa que reutiliza as mãos mantém a própria legenda.
-- Os cinco entregáveis ficam em carrossel no desktop e no celular. Setas, foco e toque horizontal funcionam em todas as larguras. O gesto vertical só avança os cartões quando a fileira cabe na tela. No último cartão, o gesto seguinte continua a página. Com movimento reduzido a rolagem vertical permanece nativa.
+- Os cinco entregáveis ficam em carrossel no desktop e no celular. Setas, foco e toque horizontal funcionam em todas as larguras. O gesto vertical só avança os cartões quando a fileira cabe na tela. Cada gesto percorre uma posição. Nas duas extremidades, o gesto seguinte para fora da galeria continua pela página. Com movimento reduzido, a mesma sequência usa trocas instantâneas.
 - Na Comunidade, a fotografia é o conteúdo principal. O carimbo e o papel ficam fora da área de interação. No Radar, a grade da antena ocupa o espaço disponível na abertura e preserva a posição da busca.
 - Animações de entrada são progressivas. O conteúdo continua visível com movimento reduzido ou sem suporte a timelines de rolagem. Não inclua animações de rolagem automática ou dados congelados das prévias no site.
 

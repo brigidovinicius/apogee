@@ -1,0 +1,200 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
+
+const { watchBenefitGestures } = opportunityLoader()("components/home/benefit-scroll.ts");
+
+// The row is centered at document Y=700. The final snap is a partial card.
+function gallery(t, { reduced = false, smooth = false, height = 800 } = {}) {
+  const win = new EventTarget();
+  const row = new EventTarget();
+  let now = 10000;
+  const calls = [];
+  Object.assign(win, {
+    scrollY: 700, innerHeight: height, location: { hash: "" },
+    matchMedia: () => Object.assign(new EventTarget(), { matches: reduced }),
+    scrollTo({ top }) { this.scrollY = top; },
+  });
+  Object.assign(row, {
+    getBoundingClientRect: () => ({ top: 900 - win.scrollY, bottom: 1350 - win.scrollY, height: 450 }),
+    children: [0, 300, 600, 900].map(offsetLeft => ({ offsetLeft })),
+    scrollLeft: 0, scrollWidth: 1200, clientWidth: 400,
+    scrollTo({ left, behavior }) {
+      if (behavior !== "instant") calls.push(left);
+      if (!smooth || behavior === "instant") this.scrollLeft = left;
+    },
+  });
+  const panel = { id: "comunidade", getBoundingClientRect: () => ({ top: 850 - win.scrollY }) };
+  panel.firstElementChild = panel;
+  const mocks = {
+    window: win, innerHeight: height, document: { body: {} }, Element: class {},
+    ResizeObserver: class { observe() {} disconnect() {} },
+  };
+  for (const [key, value] of Object.entries(mocks)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    globalThis[key] = value;
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, key, original);
+      else delete globalThis[key];
+    });
+  }
+  t.mock.method(performance, "now", () => now);
+  const dispose = watchBenefitGestures(row, panel);
+  t.after(dispose);
+  function emit(type, props = {}) {
+    const event = Object.assign(new Event(type, { cancelable: true }), props);
+    return !win.dispatchEvent(event);
+  }
+  function wheel(deltaY, dt = 200, options = {}) {
+    now += dt;
+    return emit("wheel", { deltaY, deltaX: 0, deltaMode: 0, ...options });
+  }
+  function touch(type, x, y) {
+    return emit(type, { touches: x == null ? [] : [{ clientX: x, clientY: y }] });
+  }
+  return { win, row, calls, emit, wheel, touch, dispose, advance(ms) { now += ms; } };
+}
+
+test("a sustained stream of wheel events advances one snap at a time and exits both ends", t => {
+  const { calls, wheel } = gallery(t);
+  for (const dir of [1, -1]) {
+    let released = false;
+    for (let i = 0; i < 40; i++) {
+      if (!wheel(dir * 60, 50)) { released = true; break; }
+    }
+    assert.equal(released, true);
+  }
+  assert.deepEqual(calls, [300, 600, 800, 600, 300, 0]);
+});
+
+test("a new gesture uses the destination even mid-animation, including rapid reversal", t => {
+  const { calls, wheel, row } = gallery(t, { smooth: true });
+  wheel(100);
+  row.scrollLeft = 119;
+  wheel(100);
+  row.scrollLeft = 240;
+  wheel(-100, 25);
+  wheel(-100);
+  assert.equal(wheel(-100), false);
+  assert.equal(row.scrollLeft, 0);
+  assert.deepEqual(calls, [300, 600, 300, 0]);
+});
+
+test("reduced motion keeps the sequence, each swipe advances only once and then releases", t => {
+  const { touch, calls, win } = gallery(t, { reduced: true });
+  for (const dir of [1, -1]) {
+    for (let i = 0; i < 4; i++) {
+      touch("touchstart", 120, 350);
+      assert.equal(touch("touchmove", 120, 350 - dir * 50), i < 3);
+      touch("touchmove", 120, 350 - dir * 180);
+      touch("touchend");
+    }
+  }
+  assert.deepEqual(calls, [300, 600, 800, 600, 300, 0]);
+  assert.equal(win.scrollY, 700);
+});
+
+test("taps, horizontal swipes, cancellation and history never pull the document back", t => {
+  const { win, touch, emit } = gallery(t);
+  for (const action of ["tap", "horizontal", "touchcancel", "popstate", "pagehide"]) {
+    win.scrollY = 0;
+    emit("scroll");
+    touch("touchstart", 250, 350);
+    if (action === "horizontal") touch("touchmove", 40, 345);
+    else if (action !== "tap") touch("touchmove", 250, 180);
+    if (action === "touchcancel") touch(action);
+    else touch("touchend");
+    if (action === "popstate" || action === "pagehide") emit(action);
+    win.scrollY = 1400;
+    emit("scroll");
+    assert.equal(win.scrollY, 1400, action);
+  }
+});
+
+test("a flick arriving from above centers the gallery without skipping the first card", t => {
+  const { win, row, emit, touch } = gallery(t);
+  win.scrollY = 0;
+  emit("scroll");
+  touch("touchstart", 50, 500);
+  touch("touchmove", 50, 210);
+  touch("touchend");
+  win.scrollY = 1000;
+  emit("scroll");
+  assert.equal(win.scrollY, 700);
+  assert.equal(row.scrollLeft, 0);
+});
+
+test("holding a key cannot stall at a card, and unmount removes interception", t => {
+  const { emit, calls, advance, wheel, dispose } = gallery(t);
+  const down = () => emit("keydown", { key: "ArrowDown", repeat: true });
+  assert.equal(down(), true);
+  for (let i = 0; i < 8; i++) { advance(100); assert.equal(down(), true); }
+  advance(100);
+  assert.equal(down(), false);
+  assert.deepEqual(calls, [300, 600, 800]);
+  dispose();
+  assert.equal(wheel(-100), false);
+});
+
+test("short viewports leave the page alone", t => {
+  const { wheel, calls, dispose } = gallery(t, { height: 400 });
+  assert.equal(wheel(1000), false);
+  dispose();
+  assert.equal(wheel(800), false);
+  assert.deepEqual(calls, []);
+});
+
+test("wheel inertia, zoom, native gestures and key presses do not skip snaps", t => {
+  const { wheel, calls, emit } = gallery(t);
+  assert.equal(wheel(50, 200, { ctrlKey: true }), false);
+  assert.equal(wheel(50, 200, { shiftKey: true }), false);
+  assert.equal(wheel(12, 200, { deltaX: 40 }), false);
+  for (const delta of [90, 65, 45, 30, 25, 15, 9, 5, 3, 2, 1]) wheel(delta, 40);
+  assert.deepEqual(calls, [300]);
+  for (const key of ["PageDown", "ArrowDown", "PageDown", "PageUp"]) emit("keydown", { key });
+  assert.deepEqual(calls, [300, 600, 800, 600]);
+});
+
+test("pixel readback is bounded by the grid, skipped for static artwork and released after playback", async t => {
+  const { pixelField } = opportunityLoader()("components/home/creation/pixels.ts");
+  const reads = [], frames = [];
+  const sheet = {
+    getContext: () => ({
+      drawImage() {},
+      getImageData(x, y, width, height) {
+        reads.push([width, height]);
+        return { data: new Uint8ClampedArray(width * height * 4) };
+      },
+    }),
+  };
+  const canvas = {
+    style: {},
+    getContext: () => ({
+      clearRect() {}, fillRect() {}, drawImage(...args) { frames.push(args.length); },
+    }),
+  };
+  const mocks = {
+    document: { createElement: () => sheet }, devicePixelRatio: 2, Image: class { async decode() {} },
+  };
+  for (const [key, value] of Object.entries(mocks)) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, key);
+    globalThis[key] = value;
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, key, original);
+      else delete globalThis[key];
+    });
+  }
+  const field = pixelField(canvas, () => {}, new AbortController().signal);
+  for (const width of [1440, 390, 320]) {
+    field.resize({ width, height: 550 });
+    await Promise.resolve();
+    if (width !== 320) field.paint(600);
+    field.paint(Infinity);
+    assert.equal(sheet.width, 0);
+    assert.equal(frames.at(-1), 5);
+    const count = frames.length;
+    field.paint(Infinity);
+    assert.equal(frames.length, count);
+  }
+  assert.deepEqual(reads, [[45, 24], [13, 24]]);
+});
