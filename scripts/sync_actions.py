@@ -97,6 +97,8 @@ def lesson_styles(name, selector, primary):
 #restore-window[hidden] { display:none; }
 #restore-window-wrap #restore-window { padding:var(--ap-control-padding); }
 """
+    # These isolated documents have text-only controls and need only the shape.
+    rules += '[data-ap-action-model="A"], [data-ap-action-model="B"] { --ap-action-radius: var(--ap-pill-radius); }\n'
     return HEADER + "\n" + tokens_for(rules) + "/* end generated actions */\n"
 
 
@@ -159,6 +161,11 @@ def outputs():
                                    f'bgcolor="{fill}" align="center" style="border-radius:{radius};mso-padding-alt:{padding}"', text)
             if count != 1:
                 raise ValueError("Fallback do e-mail não encontrado")
+        else:
+            # The expired invitation is a standalone document with a restrictive CSP.
+            text = text.replace("border-radius:" + radius, "border-radius:var(--ap-action-radius," + radius + ")")
+            shape = '<style>[data-ap-action-model="A"],[data-ap-action-model="B"]{--ap-action-radius:' + resolve("pill-radius") + '}</style>'
+            text = re.sub(r'(<title>Out of Office</title>)(?:<style>.*?</style>)?', lambda m: m[1] + shape, text)
         yield path, text
 
 

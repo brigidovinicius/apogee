@@ -1,7 +1,7 @@
 "use client";
 
 import { MenuSearch } from "@/components/site/menu-search";
-import { LayoutDashboard, Radar, Wrench, Gift, GraduationCap, Route, CreditCard, Newspaper, PenLine, MailPlus, ContactRound, ClipboardList, ChartNoAxesCombined, Users, Images, ShoppingBag } from "lucide-react";
+import { LayoutDashboard, Radar, Wrench, Gift, GraduationCap, Route, CreditCard, Newspaper, PenLine, MailPlus, ContactRound, ClipboardList, ChartNoAxesCombined, Users, Images, ShoppingBag, MousePointerClick } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
@@ -10,6 +10,7 @@ import styles from "./admin.module.css";
 const groups = [
   { label: "Conteúdo e editorial", items: [
     { icon: LayoutDashboard, href: "/admin", label: "Painel", exact: true },
+    { icon: MousePointerClick, href: "/admin/botoes", label: "Botões do site", exact: false },
     { icon: Newspaper, href: "/admin/posts", label: "Blog", exact: false },
     { icon: PenLine, href: "/membros/editorial", label: "Área editorial", exact: false },
     { icon: GraduationCap, href: "/admin/cursos", label: "Cursos avulsos", exact: false },

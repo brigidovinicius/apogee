@@ -5,6 +5,7 @@
   "/admin/assinaturas": {"area": "admin", "back": "/admin"},
   "/admin/beneficios": {"area": "admin", "back": "/admin"},
   "/admin/beneficios/voucher-openai": {"area": "admin", "back": "/admin/beneficios"},
+  "/admin/botoes": {"area": "admin", "back": "/admin"},
   "/admin/comportamento": {"area": "admin", "back": "/admin"},
   "/admin/comunidade": {"area": "admin", "back": "/admin"},
   "/admin/confirmar": {"area": "admin", "back": "/admin"},

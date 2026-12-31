@@ -1,3 +1,4 @@
+import { withActionModel } from "@/lib/action-model";
 import { guestDeadline } from "@/lib/deliverables/event-presentation";
 import { projection } from "@/lib/deliverables/projection";
 import { presentationHeaders } from "@/lib/deliverables/presentation-headers";
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
           const code = await readFile(join(dir, "out-of-office-qr.svg"), "utf8");
           player = player.replace("<!-- event-qr -->", () => code);
         }
-        document = projection(content, player);
+        document = await withActionModel(projection(content, player));
       }
       return new Response(document, { headers: {
         ...headers,

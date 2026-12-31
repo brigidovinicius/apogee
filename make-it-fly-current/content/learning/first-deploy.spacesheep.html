@@ -701,6 +701,7 @@
   --ap-focus: light-dark(#2238ce, #b9d3ee);
   --ap-font: var(--font-inter, -apple-system), BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ap-control-radius: .8125rem;
+  --ap-pill-radius: 999px;
   --ap-action-radius: var(--ap-control-radius);
   --ap-glass-secondary: light-dark(#cfe1f4, #243f69);
   --ap-glass-ink: light-dark(#0e2747, #f8f3e7);
@@ -751,6 +752,7 @@ html body :is(.btn, .track-btn, summary):disabled { opacity: 1; border-style: da
     --pressed-fill: color-mix(in srgb, var(--ap-glass-secondary), var(--ap-glass-ink) 14%);
   }
 }
+[data-ap-action-model="A"], [data-ap-action-model="B"] { --ap-action-radius: var(--ap-pill-radius); }
 /* end generated actions */
 </style>
   <!-- SYNCED_STYLES -->

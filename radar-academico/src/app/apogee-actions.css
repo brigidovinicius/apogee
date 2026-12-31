@@ -5,9 +5,11 @@
   --ap-focus: light-dark(#2238ce, #b9d3ee);
   --ap-font: var(--font-inter, -apple-system), BlinkMacSystemFont, "Segoe UI", sans-serif;
   --ap-control-radius: .8125rem;
+  --ap-pill-radius: 999px;
   --ap-action-radius: var(--ap-control-radius);
-  --ap-action-separator: 1px solid color-mix(in srgb, currentColor 36%, transparent);
-  --ap-action-icon-gap: .8125rem;
+  --ap-panel-separator: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+  --ap-action-separator: var(--ap-panel-separator);
+  --ap-action-icon-gap: var(--ap-control-radius);
   --ap-glass-blur: blur(13px) saturate(145%);
   --ap-glass-edge: var(--ap-control-edge);
   --ap-glass-secondary: light-dark(#cfe1f4, #243f69);
@@ -58,6 +60,28 @@
   --ap-secondary-pressed: light-dark(#2c4182, #a8c9eb);
   --ap-ease: cubic-bezier(.22,.78,.22,1);
   --ap-quick: 160ms;
+}
+/* The nearest selection wins, including previews inside a different active model. */
+[data-ap-action-model="A"], [data-ap-action-model="B"] {
+  --ap-action-radius: var(--ap-pill-radius);
+  --ap-action-separator: none;
+  --ap-action-icon-gap: 0px;
+  --ap-action-gap: var(--ap-control-gap);
+  --ap-action-disc: transparent;
+  --ap-disc-radius: 0;
+}
+[data-ap-action-model="B"] {
+  --ap-disc-radius: 50%;
+  --ap-action-disc: color-mix(in srgb, currentColor 17%, transparent);
+  --ap-action-gap: .9375rem;
+}
+[data-ap-action-model="C"] {
+  --ap-action-radius: var(--ap-control-radius);
+  --ap-action-separator: var(--ap-panel-separator);
+  --ap-action-icon-gap: var(--ap-control-radius);
+  --ap-action-gap: .875rem;
+  --ap-action-disc: transparent;
+  --ap-disc-radius: 0;
 }
 /* Keep the same metrics for every role. A size belongs to the whole action group. */
 [data-ap-size="standard"] {
@@ -163,7 +187,13 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-button
    Native svg is also used beside bare text nodes, which :only-child ignores. */
 html :is(body [data-ap-interface], body[data-ap-standalone])
   [data-ap-button]:not([data-ap-icon-only], summary:has(> [data-ap-nav-icon])):has(> :is(svg.lucide, [data-ap-nav-icon])) {
-  gap: .875rem;
+  gap: var(--ap-action-gap, .875rem);
+}
+html :is(body [data-ap-interface], body[data-ap-standalone])
+  [data-ap-button]:not([data-ap-icon-only], summary:has(> [data-ap-nav-icon])) > :is(svg.lucide:not(.lucide-loader, .lucide-loader-circle), [data-ap-nav-icon]) {
+  background-color: var(--ap-action-disc, transparent);
+  box-shadow: 0 0 0 .3125rem var(--ap-action-disc, transparent);
+  border-radius: var(--ap-disc-radius, 0);
 }
 html :is(body [data-ap-interface], body[data-ap-standalone])
   a[data-ap-button]:not([data-ap-icon-only]) > [data-ap-nav-icon] {

@@ -16,6 +16,7 @@ import { getSiteLegalLinks } from "@/lib/site-legal-links";
 import { mcpEnabled } from "@/lib/mcp/config";
 import { McpAvailabilityProvider } from "@/components/site/mcp-connect-link";
 import { localOfferPreview } from "@/lib/offer-preview";
+import { readActionModel } from "@/lib/action-model";
 import "./globals.css";
 
 const inter = localFont({
@@ -94,6 +95,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html
       lang="pt-BR"
+      data-ap-action-model={await readActionModel()}
       className={`${inter.variable} ${instrumentSerif.variable} ${dmMono.variable} ${notoMono.variable} dark h-full antialiased`}
     >
       <head>
