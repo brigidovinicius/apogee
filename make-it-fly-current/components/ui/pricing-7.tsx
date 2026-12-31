@@ -21,16 +21,18 @@ export default function Pricing({ label, title, features, price, children }: Pri
         <div className={styles.card}>
           <div className={styles.plan}>
             <div>
-              <h3>Acesso ao treinamento</h3>
-              <p>Pagamento único pela Stripe, sem renovação automática.</p>
+              <h3>Seu primeiro agente em 9 passos</h3>
+              <p>Escolha um dos 27 roteiros, defina suas regras e teste o resultado antes de usar na sua rotina.</p>
             </div>
             <div>
               <p className={styles.price} data-grok-price>{price}</p>
-              <p>Pix ou cartão</p>
+              <p><strong>Pagamento único</strong> por Pix ou cartão, sem renovação automática.</p>
+              <p className="grok-plan-note">Pratique sem assinar o Grok. Para usar os agentes no Grok Bot, você precisa de um plano compatível, pago à parte.</p>
             </div>
             {children}
           </div>
           <ul className={styles.features} aria-label="O que está incluído">
+            <li className="grok-includes">O que você recebe</li>
             {features.map(feature => (
               <li key={feature}>
                 <span aria-hidden="true"><CheckIcon size={13} strokeWidth={3} /></span>
@@ -41,8 +43,7 @@ export default function Pricing({ label, title, features, price, children }: Pri
         </div>
       </div>
       <div className={styles.note}>
-        <p>Você receberá o link de acesso por e-mail. Use o e-mail da sua conta Apogee no pagamento ou crie uma conta gratuita com o mesmo e-mail após a compra.</p>
-        <p>A assinatura do Grok é paga à parte.</p>
+        <p>Após a confirmação do pagamento pela Stripe, você recebe o link por e-mail. Entre na Apogee ou crie uma conta gratuita com o mesmo e-mail da compra.</p>
       </div>
     </section>
   );

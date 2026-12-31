@@ -1,8 +1,8 @@
 # Páginas de produtos avulsos da Apogee
 
-A oferta de R$ 97,00 em pagamento único fica em `/produtos/sua-equipe-de-funcionarios-ia`, no projeto `make-it-fly-current`. Os três botões de compra levam diretamente ao mesmo checkout hospedado da Stripe. A configuração padrão mantém a venda fechada.
+A oferta de R$ 97,00 em pagamento único fica em `/produtos/sua-equipe-de-funcionarios-ia`, no projeto `make-it-fly-current`. A chamada inicial leva a `#oferta`. Com as vendas abertas, há um único botão de compra, que leva ao checkout hospedado da Stripe. A configuração padrão mantém a venda fechada.
 
-O [Capítulo 2 da Trilha de Implementação](trilha-equipe-ia.md) contém três módulos em texto, 40 práticas e 27 exemplos de agentes. A compra libera apenas esse capítulo e mantém os recursos gratuitos do aluno. O assinante anual ativo já tem acesso pela trilha. O conteúdo não depende de gravações. O treinamento não inclui a assinatura do Grok nem implantação de agentes pela Apogee. Os cartões da equipe mostram conversas fictícias. A abertura exibe o preço e a compra sem o botão de prévia. Com as vendas abertas, o card detalha o conteúdo e o pagamento único por Pix ou cartão. O selo “Compra segura” identifica a Stripe no rodapé.
+O [Capítulo 2 da Trilha de Implementação](trilha-equipe-ia.md) contém três módulos em texto, 40 práticas e 27 exemplos de agentes. A compra libera apenas esse capítulo e mantém os recursos gratuitos do aluno. O assinante anual ativo já tem acesso pela trilha. O conteúdo não depende de gravações. O treinamento não inclui a assinatura do Grok nem implantação de agentes pela Apogee. Os cartões da equipe mostram conversas fictícias. A abertura destaca a equipe de IA sob medida e orienta o visitante até o preço. Com as vendas abertas, o card detalha o conteúdo e o pagamento único por Pix ou cartão. O selo “Compra segura” identifica a Stripe no rodapé.
 
 ## Como preparar outra página
 
@@ -19,11 +19,15 @@ A rota fica fora do sitemap e pede aos buscadores que não a indexem. A página 
 
 Omitir `theme` e `demo` preserva a apresentação padrão da Apogee. Use `theme: "bot"` para a apresentação clara inspirada nas páginas do [Grok](https://grok.com/product/grok) e do [Grok Bot](https://grok.com/product/bot).
 
-Em `demo.team`, descreva as três funções. Cada bot tem nome (`name`), saudação (`greeting`), pedido (`request`) e resposta (`reply`). As conversas são exemplos locais e não enviam dados ao Grok. Se todos os bots tiverem descrição (`summary`), destaque (`headline`) e complemento (`detail`), a página também mostra cartões que levam à conversa de cada um. Omitir `demo` esconde as conversas e os cartões.
+Em `demo.team`, descreva as três funções. Cada bot tem nome (`name`), saudação (`greeting`), pedido (`request`) e resposta (`reply`). As conversas são exemplos locais e não enviam dados ao Grok. Os três cartões com descrição (`summary`) do curso mostram aplicativos, reuniões e mensagens. A seleção de pausa muda o horário da reunião e o rascunho de resposta. Os exemplos de Agenda, Facebook, iFood e Uber usam dados fictícios e nenhuma integração externa. Omitir `demo` esconde as conversas e os cartões.
+
+As fotos públicas de Rosa Maria vieram da apresentação do Out of Office. O relato junto à oferta incorpora a confirmação editorial da Apogee sobre as visitas e os professores. A apresentação documenta uma visita ao Técnico em Lisboa. Os e-mails com nomes de terceiros ficam fora da página.
+
+A página não pede consentimento para medição na abertura. A medição de comportamento continua condicionada à autorização prévia. O clique para ver o preço e o clique para ir à Stripe são ações distintas.
 
 ## Compra única
 
-O campo `offer.announcedPriceInCents` permite comunicar o preço com as vendas fechadas. Se o checkout estiver indisponível, “Ver oferta” leva à seção com o estado da venda e o endereço de suporte. A página não coleta contatos.
+O campo `offer.announcedPriceInCents` permite comunicar o preço com as vendas fechadas. Se o checkout estiver indisponível, “Ver detalhes do curso” leva à seção com o estado da venda e o endereço de suporte. A página não coleta contatos.
 
 Para outros produtos, `offer.checkout` recebe o preço em centavos em `priceInCents` e o endereço HTTPS de pagamento único em `url`. Cada produto precisa de seu próprio processo de entrega. A integração abaixo atende somente ao curso de Grok Bot.
 
@@ -31,7 +35,7 @@ Para outros produtos, `offer.checkout` recebe o preço em centavos em `priceInCe
 
 Consulte o [guia de envio, armazenamento privado, migração e recuperação](curso-avulso-operacao.md). O painel administrativo permite preparar e revisar os arquivos com o checkout desligado. O comprador depende da integração configurada e da comprovação do direito.
 
-Consulte a [validação isolada de compra, e-mail, acesso e reembolso](curso-avulso-sandbox-20261215.md) de 15/12/2026. O pacote fictício só funciona no ensaio local. As inscrições continuam fechadas.
+Consulte a [validação isolada de compra, e-mail, acesso e reembolso](curso-avulso-sandbox-20261215.md) de 15/12/2026. O pacote fictício só funciona no ensaio local. A disponibilidade atual depende da configuração e da validação do link de pagamento pelo servidor.
 
 A página pública é `https://www.apogee.community/produtos/sua-equipe-de-funcionarios-ia`. A área do aluno fica em `/membros/cursos/sua-equipe-de-funcionarios-ia`. Sem `STRIPE_GROK_PAYMENT_LINK_ID`, a área do curso fica indisponível para alunos e a integração ignora eventos sem consultar a tabela nova. A página de apresentação pode ser publicada separadamente da venda.
 
