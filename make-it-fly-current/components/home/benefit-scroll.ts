@@ -185,7 +185,8 @@ export function watchBenefitGestures(row: HTMLDivElement, panel: HTMLElement) {
     const up = event.key === "ArrowUp" || event.key === "PageUp" || (event.key === " " && event.shiftKey);
     if (!down && !up) { pending = null; return; }
     const direction = down ? 1 : -1;
-    const distance = event.key.startsWith("Arrow") ? 40 : window.innerHeight * .875;
+    // Page keys and Space can scroll nearly a full viewport on desktop.
+    const distance = event.key.startsWith("Arrow") ? 40 : window.innerHeight;
     if (event.repeat && atStop() && performance.now() < keyUntil) {
       event.preventDefault();
       return;

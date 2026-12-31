@@ -16,7 +16,7 @@ html [data-ap-interface] :is([class*="journal-home_page__"],[class*="editorial-p
 html [data-ap-interface] :is([class*="resourceBand__"],[class*="featureBand__"],[class*="toolboxSection__"],[class*="benefitsSection__"],[class*="faqSection__"],[class*="community-offer_overview__"]) {
   color: var(--ap-text); background: var(--ap-section); border-color: var(--ap-line);
 }
-html [data-ap-interface] :is([class*="communityBand__"],[class*="integrationStrip__"],[class*="nextStep__"],[class*="offer-preview_toolbar__"]) {
+html [data-ap-interface] :is([class*="communityBand__"],[class*="nextStep__"],[class*="offer-preview_toolbar__"]) {
   background: linear-gradient(105deg,color-mix(in srgb,var(--ap-brand-sky) 24%,var(--ap-section)),var(--ap-section));
   color: var(--ap-text); border-color:var(--ap-line);
 }
@@ -297,8 +297,7 @@ html body [data-ap-interface] a[href]:is(:hover, :focus-visible) span[data-ap-bu
   color: var(--ap-primary-ink);
 }
 
-html body [data-ap-interface] [data-member-hero] [data-ap-button],
-html [data-ap-interface] #integracoes-ia button[data-ap-button] { color-scheme: dark; }
+html body [data-ap-interface] [data-member-hero] [data-ap-button] { color-scheme: dark; }
 
 /* Paper and ink for catalogue and account surfaces. */
 @media (width > 760px) {

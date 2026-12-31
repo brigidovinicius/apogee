@@ -24,7 +24,7 @@ html [data-ap-identity] footer[class*="site-footer_footer__"] {
   color: var(--ap-identity-paper);
 }
 
-html [data-ap-identity="home"] :is(section[aria-labelledby="home-title"], #colecao) {
+html [data-ap-identity="home"] :is(section[aria-labelledby="home-title"], #integracoes-ia, #colecao) {
   --ap-text: var(--ap-identity-ink);
   background-color: var(--ap-identity-cream);
   color: var(--ap-identity-ink);
@@ -51,11 +51,6 @@ html [data-ap-identity="home"] :is(#home-collection-title, #home-experience-titl
 html [data-ap-identity="home"] #home-community-title {
   color: var(--ap-identity-cream);
   font-weight: 610;
-}
-
-html [data-ap-identity="home"] #integracoes-ia {
-  background-color: var(--ap-identity-ink);
-  color: var(--ap-identity-paper);
 }
 
 [data-ap-identity="home"] section[aria-labelledby="home-experience-title"] {

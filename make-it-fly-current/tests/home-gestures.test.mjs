@@ -136,6 +136,22 @@ test("holding a key cannot stall at a card, and unmount removes interception", t
   assert.equal(wheel(-100), false);
 });
 
+test("page keys stop at the gallery even when the browser advances almost a full viewport", t => {
+  const { win, emit, row } = gallery(t, { height: 900 });
+  // The stop moves up 50px with the taller viewport.
+  win.scrollY = 1470;
+  row.scrollLeft = 800;
+  assert.equal(emit("keydown", { key: "PageUp" }), true);
+  assert.equal(win.scrollY, 650);
+  assert.equal(row.scrollLeft, 800);
+  assert.equal(emit("keydown", { key: "PageUp" }), true);
+  assert.equal(row.scrollLeft, 600);
+  win.scrollY = 0;
+  row.scrollLeft = 0;
+  assert.equal(emit("keydown", { key: "PageDown" }), true);
+  assert.equal(win.scrollY, 650);
+});
+
 test("short viewports leave the page alone", t => {
   const { wheel, calls, dispose } = gallery(t, { height: 400 });
   assert.equal(wheel(1000), false);
