@@ -6,7 +6,10 @@ import { Children, useEffect, useRef, useState, type KeyboardEvent, type ReactNo
 import { stepCard, watchBenefitGestures } from "./benefit-scroll";
 import styles from "./journal-home.module.css";
 
-function useCarousel(preserveItem = false) {
+function useCarousel({ behavior = "auto", preserveItem = false }: {
+  behavior?: ScrollBehavior;
+  preserveItem?: boolean;
+}) {
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true, first: 0, visible: 1 });
 
@@ -45,7 +48,7 @@ function useCarousel(preserveItem = false) {
 
   function step(direction: number) {
     const row = track.current;
-    if (row) stepCard(row, direction);
+    if (row) stepCard(row, direction, behavior);
   }
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
@@ -59,7 +62,7 @@ function useCarousel(preserveItem = false) {
 }
 
 export function BenefitsCarousel({ children }: { children: ReactNode }) {
-  const { track, edges, step, navigate } = useCarousel();
+  const { track, edges, step, navigate } = useCarousel({ behavior: "smooth" });
   const canScroll = !edges.start || !edges.end;
   useEffect(() => {
     const row = track.current;
@@ -87,7 +90,7 @@ export function BenefitsCarousel({ children }: { children: ReactNode }) {
 }
 
 export function CollectionCarousel({ children }: { children: ReactNode }) {
-  const { track, edges, step, navigate } = useCarousel(true);
+  const { track, edges, step, navigate } = useCarousel({ preserveItem: true });
 
   const count = Children.count(children);
   const first = Math.min(edges.first + 1, count);

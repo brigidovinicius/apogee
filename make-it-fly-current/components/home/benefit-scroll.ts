@@ -27,8 +27,7 @@ export function watchBenefitGestures(row: HTMLDivElement, panel: HTMLElement) {
     const height = bounds.bottom - top;
     const middle = height <= innerHeight ? top + height / 2 : bounds.top + bounds.height / 2;
     limit = row.scrollWidth - row.clientWidth;
-    // Never trap a card taller than the available viewport. Reduced motion
-    // keeps the same stops, with instant transitions from the carousel CSS.
+    // Never trap a card taller than the available viewport.
     stop = bounds.height <= innerHeight && limit > 2
       ? Math.max(0, Math.round(lastY + middle - innerHeight / 2))
       : null;
@@ -80,7 +79,7 @@ export function watchBenefitGestures(row: HTMLDivElement, panel: HTMLElement) {
   }
 
   function step(direction: number) {
-    const left = stepCard(row, direction);
+    const left = stepCard(row, direction, "smooth");
     pending = { left, until: performance.now() + 500 };
   }
 
@@ -233,13 +232,13 @@ export function watchBenefitGestures(row: HTMLDivElement, panel: HTMLElement) {
   };
 }
 
-export function stepCard(row: HTMLDivElement, direction: number) {
+export function stepCard(row: HTMLDivElement, direction: number, behavior: ScrollBehavior = "auto") {
   const limit = row.scrollWidth - row.clientWidth;
   const from = row.scrollLeft;
   const positions = Array.from(row.children, card => Math.min(limit, (card as HTMLElement).offsetLeft));
   const target = direction > 0
     ? positions.find(left => left > from + 2) ?? limit
     : positions.reverse().find(left => left < from - 2) ?? 0;
-  row.scrollTo({ left: target });
+  row.scrollTo({ left: target, behavior });
   return target;
 }
