@@ -134,6 +134,7 @@ export const pilotPages: Record<string, PilotSpec> = {
       faq: ["Dúvidas","#duvidas"], offer: ["Preço","#oferta"], footer: ["Rodapé","footer"] },
     actions: { "offer.buy": ["Comprar o curso", '#oferta a[data-ap-button=checkout]', true],
       "offer.included": ["Acesso incluído", "[data-grok-subscriber]"], "opening.offer": ["Ver oferta", '[data-grok-intro] a[href="#oferta"]'],
+      "demo.start": ["Testar uma conversa", '#equipe a[href="#simular"]'],
       "demo.offer": ["Criar agentes", '#equipe a[href="#oferta"]'], "faq.offer": ["Rever oferta", '#duvidas a[href="#oferta"]'],
       "menu.contents": ["Ver conteúdo", 'header a[href="#conteudo"]'],
       "demo.preview":["Escolher prévia","#equipe button[data-ap-control=preview-card], #equipe > section:first-child button[data-ap-icon-only]"],

@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac } from "node:crypto";
 import { createEmailVerificationToken } from "better-auth/api";
 import { symmetricDecrypt, symmetricEncrypt } from "better-auth/crypto";
+import { syncGrokPurchase } from "./grok-attribution";
 import type Stripe from "stripe";
 import { AI_TEAM_PRICE_CENTS as amount } from "@/content/products";
 import { getAuth } from "@/lib/members/auth";
@@ -48,7 +49,7 @@ async function readPayment(stripe: Stripe, sessionId: string, config: CourseConf
     const disputes = await stripe.disputes.list({ payment_intent: intentId, limit: 100 });
     if (disputes.has_more || !disputes.data.length || disputes.data.some(d => d.status !== "won")) status = "disputed";
   }
-  return { intent: intentId, email, status };
+  return { intent: intentId, email, status, reference:session.client_reference_id };
 }
 
 async function receiptKey(session: string, email: string) {
@@ -117,10 +118,16 @@ export async function fulfillCourseEvent(stripe: Stripe, event: Stripe.Event) {
     if (result.has_more || result.data.length !== 1 || id(result.data[0].payment_link) !== config.link) return;
     sessionId = result.data[0].id;
   } else return;
-  const notify = await recordCoursePayment(sessionId, config, () => readPayment(stripe, sessionId, config));
+  let reference: string | null = null;
+  const notify = await recordCoursePayment(sessionId, config, async () => {
+    const payment = await readPayment(stripe, sessionId, config);
+    if (payment?.status === "paid") reference = payment.reference;
+    return payment;
+  });
   if (notify) await notifyCourseBuyer(
     sessionId,
     (email, account) => prepareAccess(email, sessionId, account),
     (email, encrypted) => sendAccess(email, sessionId, encrypted),
   );
+  await syncGrokPurchase(stripe, sessionId, reference, config.livemode);
 }

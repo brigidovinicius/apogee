@@ -164,6 +164,9 @@ export function BotDemo({ team }: Props) {
             {next === 0 ? <RotateCcw size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
           </button>
         </div>
+        {hasCards && <div className="grok-mobile-offer">
+          <a href="#oferta" data-ap-button="primary">Quero criar meus agentes <ArrowRight size={16} aria-hidden="true" /></a>
+        </div>}
       </section>
     </div>
   );

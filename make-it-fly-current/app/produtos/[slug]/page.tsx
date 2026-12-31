@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProductSalesPage } from "@/components/products/product-sales-page";
 import { AI_TEAM_SLUG, findProduct, productTitle } from "@/content/products";
+import { metaReady } from "@/lib/billing/grok-attribution";
 import { courseCheckout } from "@/lib/billing/course-checkout";
 
 export const dynamic = "force-dynamic";
@@ -32,5 +33,5 @@ export default async function ProductPage(props: Props) {
   const product = await getProduct(props);
   if (product.slug !== AI_TEAM_SLUG) return <ProductSalesPage product={product} />;
   const checkout = await courseCheckout();
-  return <ProductSalesPage product={{ ...product, offer: { ...product.offer, checkout } }} />;
+  return <ProductSalesPage meta={metaReady()} product={{ ...product, offer: { ...product.offer, checkout } }} />;
 }

@@ -68,7 +68,13 @@ const stripe = new Stripe("sk_test_synthetic", { maxNetworkRetries: 0,
     } else if (parsed.pathname === "/v1/checkout/sessions") body = { object: "list", has_more: false,
       data: [...sessions.values()].filter(session => session.payment_intent === parsed.searchParams.get("payment_intent")) };
     else if (parsed.pathname.endsWith("/line_items")) body = { object: "list", has_more: false, data: items.get(parsed.pathname.split("/").at(-2)) };
-    else if (parsed.pathname.startsWith("/v1/checkout/sessions/")) body = sessions.get(id);
+    else if (parsed.pathname.startsWith("/v1/checkout/sessions/")) {
+      body = sessions.get(id);
+      if(options.method==="POST"){
+        const params=new URLSearchParams(options.body);
+        body.metadata={...body.metadata,grok_anuncio:params.get("metadata[grok_anuncio]")};
+      }
+    }
     else if (parsed.pathname.startsWith("/v1/payment_intents/")) body = intents.get(id);
     else if (parsed.pathname === "/v1/disputes") body = { object: "list", has_more: false, data: disputes.get(parsed.searchParams.get("payment_intent")) ?? [] };
     else throw new Error(`Rota Stripe inesperada: ${parsed.pathname}`);
@@ -670,6 +676,87 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
       const count = mails.length;
       await deliver(input);
       assert.equal(mails.length, count);
+    });
+    await t.test("Grok • da autorização da campanha até a Stripe, Meta e painel, com reentrega e estorno", async () => {
+      const beforeEnv={...process.env};
+      Object.assign(process.env,{APOGEE_BEHAVIOR_ENABLED:"true",APOGEE_GROK_BEHAVIOR_ENABLED:"true",STRIPE_GROK_SALES_ENABLED:"true",
+        APOGEE_TRAFFIC_ENABLED:"true",GROK_META_DATASET_ID:"123456789",GROK_META_CAPI_TOKEN:"fake".repeat(12),GROK_META_TEST_CODE:"TEST9900"});
+      const schema=await readFile(new URL("../drizzle/0036_grok_ad_order.sql",import.meta.url),"utf8");
+      await sql.unsafe(schema);
+      await sql.unsafe(schema);
+      const {createReference}=load("lib/billing/grok-attribution.ts");
+      const {campaignFrom}=load("lib/grok-campaign.ts");
+      const tags="?utm_medium=paid_social&utm_source=ig&utm_campaign=41001234&utm_term=51001234&utm_content=61001234&fbclid=testing_abcdefghi";
+      const details={...campaignFrom(tags),device:"mobile"};
+      assert.equal(campaignFrom(tags+"&utm_content=611111"),null);
+      assert.equal(campaignFrom(tags+"&email=abc"),null);
+      assert.equal(campaignFrom(tags.replace("61001234","{{ad.id}}")),null);
+      const create=(extra={},payload=details)=>createReference(new Request(origin+"/api/grok/atribuicao",{
+        method:"POST",body:JSON.stringify(payload),headers:{origin,"content-type":"application/json","sec-fetch-site":"same-origin",
+          "x-apogee-client-ip":"127.0.0.1","user-agent":"Chrome/125","x-grok-consent":"grok-v1",...extra}}));
+      for(const h of [{dnt:"1"},{"sec-gpc":"1"},{"x-apogee-context":"webdriver"}])assert.equal((await create(h)).status,204);
+      for(const h of [{origin:"https://other.test"},{"x-grok-consent":""},{cookie:"x=1"}])assert.equal((await create(h)).status,403);
+      assert.equal((await create({}, {...details,email:"person@example.test"})).status,400);
+      assert.equal((await sql`select * from grok_ad_order`).length,0);
+      const res=await create();
+      assert.equal(res.status,200);
+      const {reference}=await res.json();
+      assert.match(reference,/^grk_[0-9a-f]{32}$/);
+      const session=courseFixture("attribution","courseattribution@example.test");
+      session.client_reference_id=reference;
+      session.payment_status="unpaid";
+      assert.equal((await deliver(courseEvent(session))).status,200);
+      const state=async()=> (await sql`select * from grok_ad_order where reference=${reference}`)[0];
+      assert.equal((await state()).session_id,null);
+      assert.ok(!(await state()).meta_payload.includes("testing_abcdefghi"));
+      const confirmed=courseEvent(session,"checkout.session.async_payment_succeeded");
+      session.payment_status="paid";
+      const mailFetch=globalThis.fetch;
+      const conversions=[];
+      globalThis.fetch=async(address,options)=>{
+        if(!String(address).startsWith("https://graph.facebook.com/"))return mailFetch(address,options);
+        conversions.push(JSON.parse(options.body));
+        return Response.json({events_received:conversions.length===1?0:1});
+      };
+      try{
+        assert.equal((await deliver(confirmed)).status,503);
+        assert.equal((await state()).last_error,"meta");
+        assert.ok((await state()).stripe_at);
+        const deliveries=await Promise.all([deliver(confirmed),deliver(confirmed),deliver(courseEvent(session))]);
+        assert.ok(deliveries.every(d=>d.status===200));
+        assert.equal(conversions.length,2);
+        assert.deepEqual(conversions[0],conversions[1]);
+        const [body]=conversions;
+        assert.equal(body.test_event_code,"TEST9900");
+        assert.equal(body.data[0].event_name,"Purchase");
+        assert.equal(body.data[0].event_id,reference);
+        assert.equal(body.data[0].custom_data.value,97);
+        assert.equal(body.data[0].custom_data.currency,"BRL");
+        assert.doesNotMatch(JSON.stringify(body),/example.test|cs_test_|pi_attribution/);
+        assert.equal((await state()).meta_payload,null);
+        assert.ok((await state()).meta_at);
+        assert.equal((await state()).ad,"61001234");
+        assert.equal(sessions.get(session.id).metadata.grok_anuncio,"61001234");
+        assert.equal(requests.filter(r=>r.path==="/v1/checkout/sessions/"+session.id && r.method==="POST").length,1);
+        const reportLoad=opportunityLoader({"./access":{requireAdmin:async()=>true},"@/lib/members/db":{getSql:()=>sql},
+          "@/lib/billing/stripe":{stripeClient:()=>stripe}});
+        await sql`create table apogee_traffic_v2(day date,page text,event text,target text,traffic text,count bigint)`;
+        await sql`insert into apogee_traffic_v2 values(current_date,'P024','click','offer.buy','bot',3),(current_date,'P024','click','offer.buy','human',1)`;
+        const {getGrokSales}=reportLoad("lib/admin/grok-sales.ts");
+        const report=await getGrokSales(30);
+        assert.equal(report.sales.find(r=>r.ad==="61001234").paid,1);
+        assert.equal(Number(report.sales.find(r=>r.ad==="61001234").revenue),9700);
+        assert.equal(report.recent.find(r=>r.ad==="61001234").stripe,true);
+        assert.equal(report.counts.length,2);
+        assert.doesNotMatch(JSON.stringify(report),/testing_abcdefghi|example.test/);
+        intents.get(session.payment_intent).latest_charge.amount_refunded=9700;
+        assert.equal((await deliver(courseEvent(session,"charge.refunded"))).status,200);
+        await deliver(confirmed);
+        const after=(await getGrokSales(7)).sales.find(r=>r.ad==="61001234");
+        assert.equal(after.paid,0);
+        assert.equal(after.refunded,1);
+        assert.equal(conversions.length,2);
+      }finally{globalThis.fetch=mailFetch;process.env=beforeEnv;}
     });
   } finally {
     globalThis.fetch = originalFetch;

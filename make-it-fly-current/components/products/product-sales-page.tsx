@@ -9,6 +9,7 @@ import Pricing from "@/components/ui/pricing-7";
 import { ProductSample, ProductFooter } from "./product-interactions";
 import { CourseFaq } from "./course-faq";
 import { CoursePath } from "./course-path";
+import { GrokCheckout, GrokPreferences } from "./grok-checkout";
 import { BotDemo } from "./bot-demo";
 import styles from "./product.module.css";
 import "./grok-offer.css";
@@ -46,7 +47,7 @@ function CourseAccess() {
   );
 }
 
-function Offer({ product }: { product: Product }) {
+function Offer({ product, meta }: { product: Product; meta:boolean }) {
   const { checkout, includes, announcedPriceInCents } = product.offer;
   const amount = checkout?.priceInCents ?? announcedPriceInCents;
   const email = "contato@apogee.community";
@@ -54,7 +55,9 @@ function Offer({ product }: { product: Product }) {
     return (
       <Pricing label="Treinamento Grok Bot" title={<>Monte sua equipe de IA <em>sob medida</em></>}
         features={includes} price={money(checkout.priceInCents)} memberAccess={<CourseAccess />}>
-        <PurchaseLink product={product} />
+        <GrokCheckout url={checkout.url} className={styles.primary} meta={meta}>
+          {product.checkoutLabel ?? "Comprar agora"}<ArrowUpRight size={18} aria-hidden="true" />
+        </GrokCheckout>
       </Pricing>
     );
   }
@@ -89,7 +92,7 @@ function Offer({ product }: { product: Product }) {
   );
 }
 
-export function ProductSalesPage({ product }: { product: Product }) {
+export function ProductSalesPage({ product, meta=false }: { product: Product; meta?:boolean }) {
   const { title, about, sample } = product;
   const botTheme = product.theme === "bot";
   const demo = botTheme && product.demo?.team.length ? product.demo : null;
@@ -116,6 +119,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
         </nav>
         {!isCourse && <PurchaseLink product={product} compact />}
       </header>
+      {isCourse && <link rel="preload" as="font" href="/brand/fonts/ApogeeCurso-Latin.woff" type="font/woff" crossOrigin="anonymous" />}
       <main id="experiencia" tabIndex={-1}>
         <section className={styles.hero} aria-labelledby="product-name">
           {!botTheme && product.cover && <div className={styles.backdrop}>
@@ -217,7 +221,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
             <small>{story.caption}</small>
           </div>
         </aside>}
-        <Offer product={product} />
+        <Offer product={product} meta={meta} />
 
         {isCourse ? <CourseFaq product={product} /> : (
           <section id="duvidas" className={`${styles.wrap} ${styles.split}`} aria-labelledby="faq-title">
@@ -235,6 +239,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
             </div>
           </section>
         )}
+        {isCourse && <GrokPreferences meta={meta} />}
       </main>
       <ProductFooter stripeCheckout={isCourse && Boolean(product.offer.checkout)} />
     </div>

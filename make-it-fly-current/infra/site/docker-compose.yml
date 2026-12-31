@@ -21,6 +21,8 @@ services:
         required: false
       - path: ${APOGEE_TRAFFIC_ENV_FILE:-/opt/apogee-site/secrets/trafego-agregado.env}
         required: false
+      - path: ${APOGEE_GROK_META_ENV_FILE:-/opt/apogee-site/secrets/grok-meta.env}
+        required: false
     environment:
       NODE_ENV: production
       PORT: 3000

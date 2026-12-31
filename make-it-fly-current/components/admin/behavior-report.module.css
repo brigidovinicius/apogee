@@ -57,3 +57,11 @@
 }
 .block details .filters { margin-block: 1rem; }
 .scroll tbody tr { content-visibility: auto; contain-intrinsic-size: auto 4rem; }
+
+.grokMetrics.grokMetrics.grokMetrics {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr));
+}
+.grokMetrics.grokMetrics.grokMetrics > article > strong {
+  font-size: clamp(1.65rem,2.2vw,2.25rem);
+  line-height: 1.15;
+}
