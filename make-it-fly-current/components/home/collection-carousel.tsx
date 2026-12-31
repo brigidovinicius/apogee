@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { stepCard } from "./benefit-scroll";
+import { stepCard, watchBenefitGestures } from "./benefit-scroll";
 import styles from "./journal-home.module.css";
 
 function useCarousel() {
@@ -46,6 +46,11 @@ function useCarousel() {
 export function BenefitsCarousel({ children }: { children: ReactNode }) {
   const { track, edges, step, navigate } = useCarousel();
   const canScroll = !edges.start || !edges.end;
+  useEffect(() => {
+    const row = track.current;
+    const panel = row?.closest("section");
+    if (row && panel) return watchBenefitGestures(row, panel);
+  }, [track]);
 
   return (
     <>
@@ -73,7 +78,7 @@ export function CollectionCarousel({ children }: { children: ReactNode }) {
     <section id="colecao" className={styles.featureBand} aria-labelledby="home-collection-title" data-home-scene="colecao">
       <div className={styles.collectionShelf}>
         <div className={styles.collectionHeading}>
-          <h2 id="home-collection-title">Vista-se como quem cria.</h2>
+          <h2 id="home-collection-title">Vista-se como quem <em>cria.</em></h2>
           <Link data-ap-button="primary" className={styles.entryAction} href="/loja" prefetch={false}>Conhecer a coleção</Link>
           <div className={styles.carouselControls} role="group" aria-label="Navegar pela coleção">
             <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Peça anterior" aria-controls="home-collection-track"

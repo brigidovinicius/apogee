@@ -12,17 +12,19 @@ colors:
   ap-section-dark: "#0e2747"
   ap-text-light: "#0e2747"
   ap-text-dark: "#f8f3e7"
-  ap-muted-light: "#465a70"
-  ap-muted-dark: "#b0c3d8"
-  ap-accent-light: "#1a3574"
+  ap-muted-light: "#42536c"
+  ap-muted-dark: "#bdcde0"
+  ap-cobalt: "#303cee"
+  ap-ultramarine: "#2337ca"
+  ap-accent-light: "#2238ce"
   ap-accent-dark: "#b9d3ee"
   ap-on-navy: "#fffdf7"
   ap-line-light: "#ded5c3"
   ap-line-dark: "#355179"
-  ap-focus-light: "#296497"
-  ap-focus-dark: "#92c9ff"
-  ap-secondary-light: "#46648c"
-  ap-secondary-dark: "#a9c9e9"
+  ap-focus-light: "#2238ce"
+  ap-focus-dark: "#b9d3ee"
+  ap-secondary-light: "#435cae"
+  ap-secondary-dark: "#b9d3ee"
   ap-destructive-light: "#ac2724"
   ap-destructive-dark: "#ff7463"
   ap-checkout-light: "#007a45"
@@ -79,14 +81,14 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 ## Colors
 
 - Marinho e azul-claro ancoram a identificação da Apogee. O sistema usa papéis semânticos para fundo, seção tonal, superfície, texto, texto auxiliar, borda, foco e ação. A folha compartilhada resolve as variantes claro e escuro via `light-dark()` e `color-scheme`.
-- Reserve o verde para comprar ou assinar, o vermelho para ações destrutivas e o azul ou bege para ações principais. Os botões secundários, filtros, ícones e expansores usam tons de azul. No Liquid Glass, verifique contraste mínimo de 3 para 1 entre a borda ou preenchimento e a superfície, e de 4,5 para 1 entre texto e preenchimento. O modo de transparência reduzida usa as cores sólidas. Teste foco, seleção, pressão, espera e indisponibilidade nos dois temas.
+- Reserve o verde para comprar ou assinar, o vermelho para ações destrutivas e o azul ou bege para ações principais. Os botões secundários, filtros, ícones e expansores usam tons de azul. Em todos os temas, verifique contraste mínimo de 3 para 1 entre a borda ou preenchimento e a superfície, e de 4,5 para 1 entre texto e preenchimento. Mantenha o preenchimento sólido. A variante de alto contraste reforça o azul sobre as superfícies claras. Teste foco, seleção, pressão, espera e indisponibilidade nos dois temas.
 - Na Home, tokens `--journal-*` dão ritmo às superfícies editoriais. Leia os estilos computados ao comparar componentes que recebem regras da folha compartilhada e de CSS Modules.
 
 ## Typography
 
 - Inter local serve à interface, aos rótulos e ao texto. O H1 da Home usa Inter, é fluido e limita o comprimento da linha. A escala da abertura muda em 820 px para acomodar a proposta, as ações e a prova do Radar em telas estreitas.
 - O guia isolado de primeiro deploy usa Public Sans na leitura e Apogee Editorial, um recorte latino da GFS Didot, no título.
-- GFS Didot local dá forma à assinatura visual. Instrument Serif aparece em composições editoriais da Comunidade. DM Mono e Noto Sans Mono estão disponíveis no layout para usos específicos como metadados.
+- GFS Didot local dá forma à assinatura visual. Na Home, a Pinyon Script destaca “cria” e o nome Out of Office. Instrument Serif aparece em composições editoriais da Comunidade. DM Mono e Noto Sans Mono estão disponíveis no layout para usos específicos como metadados.
 - Siga a hierarquia semântica de cabeçalhos independentemente do tamanho visual. Mantenha rótulos de controles legíveis e sem truncar as condições relevantes.
 
 ## Layout
@@ -98,7 +100,7 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 ## Elevation & Depth
 
 - A implementação usa borda fina, realce interno superior e sombra leve em superfícies compartilhadas. `data-ap-panel` acrescenta translucidez e blur de 18 px às sobreposições, com superfície opaca sob preferência de transparência reduzida.
-- A assinatura usa azul-claro sólido sobre marinho e acompanha o movimento da cena. A luz permanece na estrela e nas mãos. A faixa de apoiadores apresenta os dois logos estáticos e com nomes acessíveis.
+- Na Home, a assinatura acompanha a cena e usa texto claro sobre o mesmo ultramarino dos pixels e da seção de entregáveis. A luz permanece na estrela e nas mãos. A faixa de apoiadores apresenta os dois logos estáticos e com nomes acessíveis.
 
 ## Shapes
 

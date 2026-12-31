@@ -1515,6 +1515,7 @@
 }
 :global(html body [data-ap-interface]) .card[data-radar-item][data-ap-card] {
   background: var(--ap-surface);
+  border-color: var(--ap-paper-edge);
   border-radius: var(--ap-card-radius);
   box-shadow: none;
 }
@@ -1527,13 +1528,17 @@
   font: 510 .79rem/1.4 var(--ap-font);
   color: var(--ap-muted);
 }
+.card[data-radar-item] .launchWindow dl {
+  background-color: light-dark(var(--ap-section), #152d4c);
+  border-radius: 6px;
+}
 .card[data-radar-item] .kind {
-  color: var(--ap-accent);
+  color: light-dark(var(--ap-navy), var(--ap-sky-fill));
   display: inline-flex;
   gap: .45rem;
   align-items: center;
-  background: light-dark(#e0ebf8, #243f64);
-  border-radius: .5rem;
+  background: light-dark(var(--ap-sky-fill), #243f69);
+  border-radius: 3px;
   font-weight: 630;
   padding: .3rem .58rem;
 }
@@ -1671,7 +1676,42 @@
   border-radius: 0;
   box-shadow: none;
 }
-.page[data-ap-layout] .catalogueHero::before { content: none; }
+.page[data-ap-layout] .catalogueHero::before {
+  display: block;
+  content: "";
+  inset: 0 0 0 auto;
+  height: auto;
+  width: min(100%, 28rem);
+  opacity: 1;
+  background: url("/design-system/estudo/grade.svg") right bottom / auto 100% no-repeat;
+  pointer-events: none;
+}
+@media (width <= 760px) {
+  .page[data-ap-layout] .catalogueHero::before {
+    width: 22%;
+    opacity: .44;
+    background-size: 160% auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .catalogueHero::before { animation: radarSignal 950ms steps(12, end) both; }
+  .catalogueHero::after { animation: radarInk .66s .14s ease-out both; }
+  @supports (animation-timeline: view()) {
+    .card[data-radar-item="summary"] .kind {
+      animation: radarInk both linear;
+      animation-timeline: view();
+      animation-range: entry 0% cover 12%;
+    }
+  }
+}
+@keyframes radarSignal {
+  from { clip-path: inset(100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes radarInk {
+  from { opacity: .32; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
 .page[data-ap-layout] .catalogueHero h1 {
   grid-column: 1 / -1;
   font: 620 clamp(1.875rem, 3.6vw, 3rem)/1.1 var(--ap-font);

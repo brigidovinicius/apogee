@@ -56,7 +56,7 @@ test("o botão anual preserva o link de teste, recusa outro destino e identifica
   const message = { to, subject: "Confirme seu e-mail", text: annualVerificationUrl.href, annualVerificationUrl };
   await sendMemberMail(message);
   assert.match(sent[0].html, /sem cobrança real/);
-  assert.match(sent[0].html, /background-color:#1a3574.*>Confirmar meu e-mail<\/a>/);
+  assert.match(sent[0].html, /background-color:#303cee.*>Confirmar meu e-mail<\/a>/);
   assert.ok(sent[0].html.includes(`href="${annualVerificationUrl.href.replaceAll("&", "&amp;")}"`));
   assert.ok(sent[0].text.includes(annualVerificationUrl.href));
   for (const url of ["https://example.org/api/auth/verify-email?token=example", "/membros", "/api/auth/verify-email"]) {

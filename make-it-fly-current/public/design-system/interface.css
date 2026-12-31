@@ -300,3 +300,21 @@ html body [data-ap-interface] a[href]:is(:hover, :focus-visible) span[data-ap-bu
 
 html body [data-ap-interface] [data-member-hero] [data-ap-button],
 html [data-ap-interface] #integracoes-ia button[data-ap-button] { color-scheme: dark; }
+
+/* Paper and ink for catalogue and account surfaces. */
+@media (width > 760px) {
+  html [data-ap-interface] [data-ap-benefits] > header[class] {
+    background: url("/design-system/estudo/grade.svg") right bottom / 15% auto no-repeat, var(--ap-canvas);
+  }
+}
+html [data-ap-interface] :is([data-ap-radar-board], [data-ap-benefits], [data-ap-member-content]) input:not([type=checkbox],[type=radio]) {
+  border-color: var(--ap-control-edge);
+}
+html [data-ap-interface] [class*="blog_categories__"] a[aria-current=page] {
+  color: light-dark(white, var(--ap-navy));
+  background-color: var(--ap-accent);
+}
+html [data-ap-interface] :is([class*="blog_frontGrid__"], [class*="blog_grid__"]) article {
+  border-color: var(--ap-paper-edge);
+  box-shadow: none;
+}

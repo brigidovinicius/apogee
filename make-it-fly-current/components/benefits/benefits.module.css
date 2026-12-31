@@ -121,7 +121,7 @@
   padding: clamp(1rem, 2vw, 1.65rem);
   border: 1px solid var(--ap-line);
   border-radius: var(--ap-panel-radius);
-  background: linear-gradient(110deg,var(--ap-section),var(--ap-canvas) 54%,var(--ap-studio-paper));
+  background: var(--ap-canvas);
   box-shadow: var(--ap-edge);
 }
 .root[data-ap-benefits] > header h1 {
@@ -200,14 +200,14 @@
 .root[data-ap-benefits] :is(.result,.partner,.access,.validity,.provider,.condition,.footer,.explanation,.historyDate,.detail dt,.start p) { color: var(--ap-muted); }
 .root[data-ap-benefits] :is(.textLink,.back,.support a,.feedback,.empty a,.start a,[role="search"] a):not(:where([data-ap-button], [data-ap-chip])) { color: var(--ap-accent); }
 .root[data-ap-benefits] .category {
-  background: var(--ap-section);
-  color: var(--ap-accent);
+  background: light-dark(var(--ap-sky-fill), #243f69);
+  color: light-dark(var(--ap-navy), var(--ap-sky-fill));
   border: 1px solid var(--ap-line);
-  border-radius: .42rem;
+  border-radius: 3px;
   font-weight: 540;
 }
 .root[data-ap-benefits] .quickCategories a[aria-current] { text-decoration: underline; text-underline-offset: .2em; }
-.root[data-ap-benefits] :is(.card,.empty) { background: var(--ap-card-fill); color: var(--ap-text); border: 1px solid var(--ap-line); border-radius: var(--ap-card-radius); box-shadow: var(--ap-shadow); }
+.root[data-ap-benefits] :is(.card,.empty) { background: var(--ap-card-fill); color: var(--ap-text); border: 1px solid var(--ap-paper-edge); border-radius: var(--ap-card-radius); box-shadow: none; }
 .root[data-ap-benefits] .offerBody .condition { background: var(--ap-section); border-inline-start: 2px solid var(--ap-line); color: var(--ap-muted); }
 .root[data-ap-benefits] .offerBody .condition strong { color: var(--ap-text); }
 .root[data-ap-benefits] :is(.empty p,.detail dd) { color: var(--ap-text); }

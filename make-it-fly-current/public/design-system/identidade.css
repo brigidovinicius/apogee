@@ -4,7 +4,7 @@
   --ap-identity-paper: #fffdf7;
   --ap-identity-sand: #eee5d0;
   --ap-identity-ink: #0e2747;
-  --ap-identity-cobalt: #1a3574;
+  --ap-identity-cobalt: var(--ap-cobalt);
   --ap-identity-sun: #f3cb4f;
   --ap-identity-line: light-dark(#ded5c3, #355179);
   --ap-identity-frost: light-dark(var(--ap-identity-sand), #233d65);
@@ -43,7 +43,8 @@ html [data-ap-identity="home"] :is(#home-collection-title, #home-experience-titl
 }
 
 [data-ap-identity="home"] #comunidade {
-  background-image: linear-gradient(var(--ap-identity-ink), #0c213e);
+  background: linear-gradient(var(--ap-ultramarine), transparent 34%),
+    url("/design-system/estudo/ondas.svg") right top / 41% auto no-repeat, var(--ap-ultramarine);
   color: var(--ap-identity-paper);
 }
 
@@ -84,7 +85,7 @@ html [data-ap-identity="community"] :is(#inside-title, #plans-title, #join-title
 [data-ap-identity="community"] #plano-gratuito {
   color-scheme: light;
   --ap-text: var(--ap-identity-ink);
-  --ap-muted: #465a70;
+  --ap-muted: #42536c;
   --ap-surface: var(--ap-identity-paper);
   --ap-focus: var(--ap-identity-cobalt);
 }
@@ -248,4 +249,15 @@ html [data-ap-identity="members"] [class*="admin-mode-switcher_options__"] {
 html [data-ap-identity="members"] [class*="admin-mode-switcher_options__"] :is(a:hover, [aria-current="page"]) {
   background-color: var(--ap-surface);
   color: var(--ap-text);
+}
+
+@media (max-width: 1100px) {
+  [data-ap-identity="home"] #comunidade { background: var(--ap-ultramarine); }
+}
+@media (forced-colors: none) {
+  [data-ap-identity="home"] [data-ap-signature] { color: var(--ap-identity-paper); }
+}
+html [data-ap-identity="members"] [class*="members_panel__"] {
+  border-color: var(--ap-paper-edge);
+  box-shadow: none;
 }

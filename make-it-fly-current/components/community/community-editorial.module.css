@@ -12,7 +12,7 @@
 .hero {
   padding-block: clamp(3rem, 6.25vw, 6rem);
   overflow: clip;
-  background: var(--ap-section);
+  background: url("/design-system/estudo/grao.svg"), light-dark(var(--ap-cream), #0d203b);
   border-bottom: 1px solid var(--ap-line);
 }
 
@@ -79,9 +79,8 @@
 .prints img,
 .photoTrack {
   border: clamp(.25rem, .6vw, .55rem) solid var(--ap-identity-paper);
-  border-radius: var(--ap-card-radius);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--ap-navy) 18%, transparent),
-    0 1rem 2rem color-mix(in srgb, var(--ap-navy) 12%, transparent);
+  border-radius: 4px;
+  box-shadow: 0 2px 3px #11174124, 0 12px 27px #15163b24;
 }
 
 .prints img {
@@ -253,6 +252,7 @@
 
 .heroCopy em,
 .section h2 em {
+  color: var(--ap-accent);
   padding-inline-start: .075em;
   font: italic 400 1.18em/.95 var(--font-instrument-serif), var(--ap-display);
   letter-spacing: -.025em;
@@ -271,7 +271,8 @@
   display: grid;
   min-width: 0;
   --ap-card-fill: var(--ap-surface);
-  --ap-line: color-mix(in srgb, var(--ap-text) 12%, transparent);
+  --ap-shadow: none;
+  --ap-line: light-dark(#0e27473d, #b9d3ee72);
 }
 
 .resource[id="experiencias"] { grid-column: span 7; }
@@ -734,10 +735,10 @@
 
 .annualPlan {
   --ap-text: var(--ap-on-navy);
-  --ap-muted: var(--ap-brand-sky);
+  --ap-muted: var(--ap-cream);
   --ap-focus: var(--ap-brand-sky);
   color-scheme: dark;
-  background: var(--ap-navy);
+  background: url("/design-system/estudo/po.svg"), var(--ap-ultramarine);
 }
 
 .planCard::before {
@@ -965,3 +966,61 @@
   .heroCopy { grid-column: span 7; padding-inline-end: calc(2 * var(--ap-gutter)); }
   .heroPhoto { grid-column: span 5; margin-inline-end: 4%; }
 }
+
+.heroPhoto::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  width: 29%;
+  aspect-ratio: 2.04;
+  right: -6%;
+  top: -8%;
+  transform: rotate(-2deg);
+  background: url("/design-system/estudo/marca.svg") center / contain no-repeat;
+  opacity: .85;
+}
+.prints::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10% -1% 10% -4%;
+  transform: rotate(3deg);
+  background: url("/design-system/estudo/po.svg"),
+    linear-gradient(125deg, transparent 30%, #ffffff25 32%, transparent 38% 64%, #ffffff1c 65%, transparent 66%),
+    var(--ap-ultramarine);
+}
+.film img { border-radius: 1px; box-shadow: 0 0 0 1px #0e274730; }
+@media (width <= 760px) {
+  .heroPhoto::after { width: 25%; top: -6%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prints::before { animation: settlePaper .55s var(--ap-ease) both; }
+  .prints img { animation: spreadPrint .76s var(--ap-ease) both; }
+  .prints img + img { animation-delay: .08s; --turn: -8deg; }
+  .photoTrack { animation: settlePaper .64s .1s var(--ap-ease) both; }
+  .heroPhoto::after { animation: stamp .42s .58s var(--ap-ease) both; }
+  @supports (animation-timeline: view()) {
+    .film img, .annualPlan::before, .workshop, .toolbox span, .sweep, .ticket, .workflow span {
+      animation: settlePaper linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+    .film img:nth-child(even), .toolbox span:last-of-type, .ticket:last-child { --turn: 6deg; }
+    .sweep { --turn: -105deg; }
+    .workshop { animation-name: develop; }
+    .annualPlan::before { animation-name: register; }
+  }
+}
+@keyframes settlePaper {
+  from { translate: 0 12px; rotate: var(--turn, -2deg); }
+}
+@keyframes spreadPrint {
+  from { rotate: var(--turn, 8deg); opacity: .45; }
+}
+@keyframes stamp {
+  from { opacity: 0; scale: 1.2; translate: 0 -8px; }
+  65% { scale: .97; }
+}
+@keyframes develop { from { scale: 1.09; } }
+@keyframes register { from { scale: .8; opacity: 0; } }

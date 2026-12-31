@@ -8,21 +8,30 @@ A interface do site e da plataforma compartilha a folha `public/design-system/ap
 | --- | --- |
 | Ação principal | `data-ap-button="primary"`. Azul com rótulo claro sobre bege ou bege com rótulo marinho sobre azul. |
 | Ação de compra | `data-ap-button="checkout"`. Verde escuro no tema claro ou verde luminoso no tema escuro, resposta ao pressionar, foco visível e animação desativada quando o usuário prefere movimento reduzido. |
-| Ação secundária | `data-ap-button="secondary"`. Azul translúcido com borda contrastante e alternativa sólida para transparência reduzida. |
+| Ação secundária | `data-ap-button="secondary"`. Azul preenchido e borda contrastante. Prefira azul-claro em fotos e em seções de fundo azul. |
 | Ação destrutiva | `data-ap-button="destructive"`. Preenchimento de alerta com rótulo contrastante. Use ao excluir dados ou remover algo de forma definitiva. |
 | Ações em cards | `data-ap-card-actions` no grupo final. Em cards de uma mesma grade, alinhe os cabeçalhos e os grupos de ações às linhas compartilhadas e deixe o conteúdo expandir. |
 | Filtro | `data-ap-chip`. O controle define seu estado com `aria-pressed`. |
 | Card e painel | `data-ap-card` para conteúdo. `data-ap-panel` para uma superfície sobreposta, como menu ou filtros. |
 | Seção | `data-ap-section` para a superfície principal ou `data-ap-section="tonal"` para a alternada. Preserve o grid, a ordem e os pontos de quebra da página. |
 | Título | `data-ap-title` para títulos de interface. Inter local, peso intermediário e espaçamento óptico. Preserve a hierarquia de cabeçalhos. |
-| Assinatura | `data-ap-signature` no elemento existente de “Building the future.”. GFS Didot local e azul-claro sólido (`--ap-brand-sky`) sobre a faixa marinho. A quebra de linha pertence à composição editorial. |
+| Assinatura | `data-ap-signature` no elemento existente de “Building the future.”. Na Home, use GFS Didot local e texto claro sobre a faixa ultramarina (`--ap-ultramarine`). A quebra de linha pertence à composição editorial. |
 | Navegação | Use `<AreaIcon area="radar" />` em menus quando ajudar a localizar uma seção. O rótulo textual identifica o destino. |
 | Abertura do Radar | `data-ap-radar-hero` usa a antena do card Radar. Use a antena como ilustração apenas quando fizer parte da abertura. |
 | Benefícios | `data-ap-benefits` identifica o catálogo público, a área de membros ou o detalhe da oferta. Os catálogos compartilham a carteira 3D no cabeçalho, os controles de busca e as cores de texto do Radar. As marcas dos parceiros mantêm seu fundo de origem. |
 | Caixa de Ferramentas | `data-ap-toolbox-studio="editorial"` e `"catalogue"` aplicam o mesmo estojo aberto à seção da Comunidade e ao cabeçalho de membros. A busca, as categorias e os links usam os tokens de foco, texto e ação do Radar. |
-| Eventos em destaque da home | Os cards do carrossel usam o papel branco e a paleta editorial original da home nos dois temas. |
+| Eventos em destaque da home | Os cartões usam dois papéis claros e os grafismos de selo e grade nos dois temas. |
 | Marca de produto | Use `ProductMark` dentro do título da ficha. O catálogo da Caixa usa `toolBrand` para identificar o produto pelo destino oficial. As marcas e suas origens ficam em `content/tool-brands.json`; marcas de parceiros e integrações reutilizam a arte já aprovada. Em Benefícios, `PartnerMark` usa a marca do parceiro. Sem arte cadastrada, a interface consulta o ícone do domínio oficial pelo serviço de imagens da Apogee. O catálogo e os salvos usam a mesma marca. Quando a origem não identifica o produto ou a imagem falha, as iniciais identificam o item. |
 | Movimento | `data-ap-reveal` no título de uma seção para deslocamento de até 10 px durante a entrada no viewport. O conteúdo já começa legível. |
+
+## Estudo 02
+
+O azul principal (`--ap-cobalt`) destaca ações. O texto corrido continua em marinho sobre papel claro. O azul de ênfase (`--ap-accent`) atende também a textos pequenos. Os três papéis usam a mesma origem em `apogee.css`. As superfícies internas preservam a densidade de campos, tabelas e filtros.
+
+- Na Home, mantenha `--ap-ultramarine` alinhado ao preenchimento de `land.svg` e `mobile.svg`. A assinatura e a abertura dos benefícios formam uma faixa contínua. O relógio das mãos controla a entrada dos pixels. A pesquisa que reutiliza as mãos mantém a própria legenda.
+- Os cinco entregáveis ficam em carrossel no desktop e no celular. Setas, foco e toque horizontal funcionam em todas as larguras. O gesto vertical só avança os cartões quando a fileira cabe na tela. No último cartão, o gesto seguinte continua a página. Com movimento reduzido a rolagem vertical permanece nativa.
+- Na Comunidade, a fotografia é o conteúdo principal. O carimbo e o papel ficam fora da área de interação. No Radar, a grade da antena ocupa o espaço disponível na abertura e preserva a posição da busca.
+- Animações de entrada são progressivas. O conteúdo continua visível com movimento reduzido ou sem suporte a timelines de rolagem. Não inclua animações de rolagem automática ou dados congelados das prévias no site.
 
 ## Botões em todas as áreas
 
@@ -71,7 +80,7 @@ Os controles espaciais de imagem, marcação em foto, cartão, avatar, estrela e
 
 ## Contraste dos botões
 
-Reserve o verde para comprar ou assinar, o vermelho para ações destrutivas e o azul ou bege para ações principais. Os botões secundários, filtros, ícones e expansores usam tons de azul. No Liquid Glass, verifique contraste mínimo de 3 para 1 entre a borda ou preenchimento e a superfície, e de 4,5 para 1 entre texto e preenchimento. O modo de transparência reduzida usa as cores sólidas. Teste foco, seleção, pressão, espera e indisponibilidade nos dois temas.
+Reserve o verde para comprar ou assinar, o vermelho para ações destrutivas e o azul ou bege para ações principais. Os botões secundários, filtros, ícones e expansores usam tons de azul. Em todos os temas, verifique contraste mínimo de 3 para 1 entre a borda ou preenchimento e a superfície, e de 4,5 para 1 entre texto e preenchimento. Mantenha o preenchimento sólido. A variante de alto contraste reforça o azul sobre as superfícies claras. Teste foco, seleção, pressão, espera e indisponibilidade nos dois temas.
 
 Use os pares de cores do mesmo papel de ação. Em uma seção que permanece marinho, declare `color-scheme: dark` nessa superfície. Em um cartão sempre claro, use `color-scheme: light`. Limite estilos de links de texto com `a:not(:where([data-ap-button], [data-ap-chip]))` para preservar as cores das ações.
 

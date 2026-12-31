@@ -1,6 +1,6 @@
 .footer {
   color: var(--apogee-white);
-  background: var(--apogee-navy);
+  background: url("/design-system/estudo/po.svg"), var(--ap-navy, var(--apogee-navy));
   font-family: var(--font-inter), Arial, sans-serif;
   text-align: start;
 }

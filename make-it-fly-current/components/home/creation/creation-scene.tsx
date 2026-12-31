@@ -47,6 +47,7 @@ export function CreationScene({ caption }: { caption?: ReactNode }) {
         </div>
         <script dangerouslySetInnerHTML={{ __html: startHands }} />
       </div>
+      {caption == null && <canvas className={styles.pixels} data-pixels="" aria-hidden="true" />}
       {caption ?? <div className={styles.creditBand}>
         <div className={styles.credits}>
           <div className={styles.signatureBox}>

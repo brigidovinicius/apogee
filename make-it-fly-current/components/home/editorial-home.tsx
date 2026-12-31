@@ -112,7 +112,7 @@ export async function EditorialHome() {
     <main id="experiencia" tabIndex={-1}>
       <section className={styles.intro} aria-labelledby="home-title">
         <div className={styles.introHeading}>
-          <h1 id="home-title"><span>Uma comunidade</span>{" "}<span>para quem cria com IA.</span></h1>
+          <h1 id="home-title"><span>Uma comunidade</span>{" "}<span>para quem <em>cria</em> com IA.</span></h1>
           <div className={styles.introActions}>
             <Link
               data-ap-button="primary"

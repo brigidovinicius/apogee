@@ -1,3 +1,4 @@
+import { pixelField } from "./pixels";
 import { paintRedBullFrame } from "@/components/site/red-bull-motion";
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
@@ -57,6 +58,8 @@ export function mountCreation(journey: HTMLDivElement) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const abort = new AbortController();
   const events = { signal: abort.signal };
+  const field = paper && journey.querySelector<HTMLCanvasElement>("[data-pixels]");
+  const pixels = field ? pixelField(field, schedule, abort.signal) : undefined;
   const sections = Array.from(home.querySelectorAll<HTMLElement>("[data-home-scene]"), node => ({
     node, energy: node.querySelector<HTMLElement>("[data-energy-stage]"), top: 0, height: 1, stageHeight: 0,
   }));
@@ -75,6 +78,7 @@ export function mountCreation(journey: HTMLDivElement) {
   }
   function measure(scroll: number) {
     const rect = stage.getBoundingClientRect(), art = plane.getBoundingClientRect();
+    pixels?.resize(rect);
     const bounds = layers.getBoundingClientRect();
     layerTop = layers.offsetTop;
     stageTop = rect.top + scroll;
@@ -169,6 +173,7 @@ export function mountCreation(journey: HTMLDivElement) {
       }
     }
     const elapsed = frozenApproach ?? (openedAt === null ? 0 : now - openedAt);
+    pixels?.paint(quiet ? Infinity : elapsed);
     const intro = quiet ? 1 : ease(elapsed / approachMs);
     const openingAge = openedAt === null || quiet || progress > .025 ? Infinity : elapsed - approachMs;
     const age = Math.min(openingAge >= 0 ? openingAge : Infinity, now - tappedAt);
