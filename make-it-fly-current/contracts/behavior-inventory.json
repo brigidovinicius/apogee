@@ -137,5 +137,6 @@
   "P136": {"app": "Apogee", "path": "/sala/[convite]", "stage": 2, "mode": "teste", "legacy": null},
   "P137": {"app": "Apogee", "path": "/api/checkout", "stage": 2, "mode": "teste", "legacy": null},
   "P138": {"app": "Apogee", "path": "/api/membros/trilha/equipe/apresentacao", "stage": 3, "mode": "teste", "legacy": null},
-  "P139": {"app": "Apogee", "path": "/design-system/revisao.html", "stage": 1, "mode": "teste", "legacy": null}
+  "P139": {"app": "Apogee", "path": "/design-system/revisao.html", "stage": 1, "mode": "teste", "legacy": null},
+  "P140": {"app": "Apogee", "path": "/admin/botoes", "stage": 4, "mode": "teste", "legacy": null}
 }

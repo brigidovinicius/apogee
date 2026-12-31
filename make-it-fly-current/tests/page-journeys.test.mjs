@@ -27,7 +27,8 @@ test("the full inventory has one owner area, test and decision per model and no 
   const expected=Object.entries(inventory).filter(([id,r])=>[3,4].includes(r.stage) && ["mínima","detalhada"].includes(r.mode)
     && !["P004","P035","P133","P134"].includes(id)).map(([k])=>k);
   assert.deepEqual(modelIds,expected);
-  assert.equal(coverage.length,139);
+  assert.equal(coverage.length,140);
+  assert.equal(coverage.find(entry=>entry.path==="/admin/botoes")?.mode,"teste");
   assert.equal(modelIds.length,38);
   assert.equal(modelIds.filter(k=>pageModels[k].minimal).length,9);
   assert.deepEqual(new Set(migration.match(/P\d{3}/g)),new Set(modelIds));

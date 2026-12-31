@@ -26,11 +26,11 @@ test("every Apogee page model has a reviewed measurement decision and the record
   }
   for (const path of Object.keys(navigation)) assert.ok(identities.has("Apogee"+path),path);
   assert.deepEqual(new Set(Object.values(inventory).map(r=>r.legacy).filter(Boolean)),new Set(Object.keys(pages)));
-  assert.deepEqual([1,2,3,4].map(stage=>Object.values(inventory).filter(r=>r.stage===stage).length),[18,32,35,54]);
+  assert.deepEqual([1,2,3,4].map(stage=>Object.values(inventory).filter(r=>r.stage===stage).length),[18,32,35,55]);
 });
 
 test("previews, design review, alternate home and admin do not enter the public tracker", () => {
-  for (const key of ["P017","P089","P090","P091","P097","P139"]) {
+  for (const key of ["P017","P089","P090","P091","P097","P139","P140"]) {
     assert.equal(behaviorPage(inventory[key].path.replace("[screen]","teste"),true,true),null,key);
   }
   const design = readFileSync(new URL("../public/design-system/revisao.html",import.meta.url),"utf8");
@@ -139,7 +139,7 @@ test("Next redirects before mounting, and the destination emits a single page vi
     assert.deepEqual(mount(resolved, "allow"), [["page_view", "view", id === "P129" ? "radar_list" : "annual_offer"]]);
     assert.deepEqual(mount(resolved, "deny"), []);
   }
-  for (const id of ["P017", "P089", "P090", "P091", "P097", "P139"]) {
+  for (const id of ["P017", "P089", "P090", "P091", "P097", "P139", "P140"]) {
     assert.deepEqual(mount(origin + inventory[id].path.replace("[screen]", "teste"), "allow"), []);
   }
 });

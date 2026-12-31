@@ -17,7 +17,8 @@ const row=(page,event="view",target="page")=>({page,event,target,device:"mobile"
 
 test("every inventory entry retains its own collection boundaries and every position has a stable code",()=>{
   const direct=coverage.filter(r=>r.version);
-  assert.equal(coverage.length,139);
+  assert.equal(coverage.length,140);
+  assert.ok(!coverage.find(entry=>entry.id==="P140").version);
   assert.equal(direct.length,50);
   for(const {id,mode,version} of coverage){
     const page=spec[id];
