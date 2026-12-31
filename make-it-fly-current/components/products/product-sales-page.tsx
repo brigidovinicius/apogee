@@ -203,6 +203,9 @@ export function ProductSalesPage({ product }: { product: Product }) {
           </span>
           <div>
             <p>{about.text}</p>
+            <div className="grok-confirmation">
+              <Image src={story.confirmation.src} alt={story.confirmation.alt} width={497} height={128} unoptimized loading="lazy" />
+            </div>
             <small>{story.caption}</small>
           </div>
         </aside>}

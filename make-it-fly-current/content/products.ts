@@ -38,6 +38,7 @@ export type Product = {
       caption: string;
       portrait: { src: string; alt: string };
       travel: { src: string; alt: string };
+      confirmation: { src: string; alt: string };
     };
     illustration?: string;
     alt?: string;
@@ -114,6 +115,10 @@ const aiTeam: Product = {
     text: "Rosa usou o Grok Bot para transformar cinco PDFs em um roteiro de intercâmbio. Em Lisboa, o agente marcou visitas às melhores universidades do mundo com os melhores professores e agendou o Uber.",
     story: {
       caption: "Experiência de Rosa Maria, apresentada no Out of Office da Apogee.",
+      confirmation: {
+        src: "/images/produtos/confirmacao-visita-tecnico.jpg",
+        alt: "Trecho do e-mail que confirma a visita ao Técnico (Alameda) em 5 de novembro, quinta-feira, às 17h.",
+      },
       travel: { src: "/images/produtos/rosa-inglaterra.jpg", alt: "Rosa Maria ao lado de uma cabine telefônica na Inglaterra" },
       portrait: { src: "/images/produtos/rosa-intercambio.jpg", alt: "Rosa Maria durante o intercâmbio em Portugal" },
     },
