@@ -136,7 +136,11 @@ export function CommunityDirectory({
       if (current && current.id !== `preview-${id}`) current.close();
       if (entry) showExample(id);
     }
-    followAnchor();
+    // A native show-modal command can open a card before React loads.
+    const opened = document.querySelector<HTMLDialogElement>("#community-directory dialog[open]");
+    const selected = opened && availableDeliverables(resources).find(item => opened.id === `preview-${item.id}`);
+    if (selected) window.history.replaceState(null, "", `#${selected.id}`);
+    else followAnchor();
     window.addEventListener("hashchange", followAnchor);
     return () => window.removeEventListener("hashchange", followAnchor);
   }, [resources]);
@@ -157,14 +161,17 @@ export function CommunityDirectory({
                 <p>{empty ? "Sem ofertas vigentes no momento." : entry.description}</p>
               </div>
               <IconButton id={`show-${entry.id}`} aria-label={`Ver detalhes de ${entry.label}`} aria-haspopup="dialog"
-                aria-controls={`preview-${entry.id}`} onClick={() => {
+                aria-controls={`preview-${entry.id}`}
+                {...{ command: "show-modal", commandfor: `preview-${entry.id}` }}
+                onClick={event => {
+                  event.preventDefault();
                   window.history.replaceState(null, "", `#${entry.id}`);
                   showExample(entry.id);
                 }}>
                 <Plus aria-hidden="true" />
               </IconButton>
             </div>
-            <GlassDialog className={styles.preview} id={`preview-${entry.id}`} aria-labelledby={`example-${entry.id}`}
+            <GlassDialog className={styles.preview} id={`preview-${entry.id}`} aria-labelledby={`example-${entry.id}`} suppressHydrationWarning
               heading={entry.label} closeLabel="Fechar detalhes" dismissOutside
               onClose={() => {
                 if (location.hash !== `#${entry.id}`) return;

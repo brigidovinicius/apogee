@@ -238,6 +238,11 @@ test("each resource card opens a named dialog with a close control and a next st
       assert.match(button, /aria-label="Ver detalhes de [^"]+"/);
       assert.ok(button.includes(`aria-controls="preview-${id}"`));
       assert.ok(button.includes('aria-haspopup="dialog"'));
+      assert.ok(button.includes('command="show-modal"'));
+      assert.ok(button.includes(`commandfor="preview-${id}"`));
+      const close = article.match(/<button [^>]*data-ap-control="window-close"[^>]*>/)?.[0] ?? "";
+      assert.ok(close.includes('command="close"'));
+      assert.ok(close.includes(`commandfor="preview-${id}"`));
       assert.ok(article.includes(`id="preview-${id}" aria-labelledby="example-${id}"`));
       assert.ok(article.includes(`id="example-${id}"`));
       assert.ok(article.includes('aria-label="Fechar detalhes"'));

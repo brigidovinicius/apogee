@@ -152,7 +152,11 @@ export function GlassDialog({
         onDoubleClick={event => { if (!(event.target as Element).closest("button")) resize(); }}>
         <div data-window-lights="" role="group" aria-label="Controles da janela">
           <button type="button" data-ap-control="window-close" aria-label={closeLabel} title="Fechar"
-            disabled={busy} onClick={() => ref.current?.close()}><span><X aria-hidden="true" /></span></button>
+            {...(props.id && { command: "close", commandfor: props.id })}
+            disabled={busy} onClick={event => {
+              event.preventDefault();
+              ref.current?.close();
+            }}><span><X aria-hidden="true" /></span></button>
           <button type="button" data-ap-control="window-minimize" aria-label="Minimizar" title="Minimizar"
             disabled={busy} onClick={minimize}><span><Minus aria-hidden="true" /></span></button>
           <button type="button" data-ap-control="window-zoom" aria-label={zoomLabel} title={zoomLabel}
