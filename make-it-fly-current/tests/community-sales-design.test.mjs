@@ -6,19 +6,27 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
+const billing = opportunityLoader()("lib/billing/community-config.ts");
+
 function render(props = {}, enabled = false) {
   const load = opportunityLoader({
     "next/image": { __esModule: true, default: ({ preload, unoptimized, fill, ...props }) => { void preload; void unoptimized; void fill; return React.createElement("img", props); } },
     "next/link": { __esModule: true, default: ({ children, prefetch, ...props }) => { void prefetch; return React.createElement("a", props, children); } },
-    "@/lib/billing/community-config": { communityBillingEnabled: () => enabled },
+    "@/lib/billing/community-config": { ...billing, communityBillingEnabled: () => enabled },
   });
   return renderToStaticMarkup(React.createElement(load("components/community/community-sales-page.tsx").CommunitySalesPage, { resources: { ferramentas: true }, ...props }));
+}
+
+function assertAnnualPricing(card) {
+  assert.match(card, /Assinatura anual<\/h3><p class="price">R\$\s119,90 <small>por mês<\/small><\/p>/);
+  assert.match(card, /data-annual-stage="annual_price"[^>]*>Cobrança única de <strong>R\$\s1\.438,80 por ano\.<\/strong> Renovação automática\.<\/p>/);
 }
 
 test("sales page retains the complete offer and honest delivery states with working section links", () => {
   const html = render();
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
-  for (const text of ["Caixa de Ferramentas", "Benefícios", "R$ 1.438,80", "R$ 119,90", "Até 10 oportunidades no Radar por mês", "Consulta às condições de até 10 ofertas por mês", "independente da assinatura"]) assert.ok(html.includes(text), text);
+  for (const text of ["Caixa de Ferramentas", "Benefícios", "Até 10 oportunidades no Radar por mês", "Consulta às condições de até 10 ofertas por mês", "independente da assinatura"]) assert.ok(html.includes(text), text);
+  assertAnnualPricing(html);
   for (const id of ["inicio", "comunidade", "radar", "ferramentas", "trilha", "perks", "planos", "plano-gratuito", "plano-anual", "participar"]) assert.ok(html.includes(`id="${id}"`), id);
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${id}"`), `broken section link: ${id}`);
   const plans = html.match(/<section id="planos".*?<\/section>/)?.[0] ?? "";
@@ -136,21 +144,19 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.doesNotMatch(hero, /Assinar plano anual/);
   assert.equal((active.match(/data-behavior-action="annual_choose"/g) ?? []).length, 1);
   assert.match(active, /Assinar plano anual/);
-  assert.match(active, /R\$ 1\.438,80/);
   const freeCard = active.match(/<article id="plano-gratuito".*?<\/article>/)?.[0] ?? "";
   const annualCard = active.match(/<article id="plano-anual".*?<\/article>/)?.[0] ?? "";
   assert.match(freeCard, /Grátis.*Criar conta gratuita/);
   assert.match(freeCard, /Sem cartão.*10 oportunidades.*10 ofertas.*Fórum/);
   assert.doesNotMatch(freeCard, /deploy|Trilha|Caixa de Ferramentas/i);
-  assert.match(annualCard, /data-annual-stage="annual_price".*R\$ 1\.438,80 <small>por ano<\/small>/);
-  assert.match(annualCard, /Cobrança única anual com renovação automática.*Equivale a R\$ 119,90 por mês.*Assinar plano anual/);
+  assertAnnualPricing(annualCard);
+  assert.match(annualCard, /Renovação automática.*Assinar plano anual/);
   assert.doesNotMatch(annualCard, /Guia do primeiro deploy/i);
   assert.match(annualCard, /<li>Experiências no mundo real<\/li>/);
   for (const benefit of ["3 módulos de Equipe IA na Trilha de Implementação", "Caixa de Ferramentas ilimitada", "Radar ilimitado", "Consultas ilimitadas e resgate de benefícios conforme as regras de cada parceiro"]) {
     assert.ok(annualCard.includes(benefit));
   }
   assert.doesNotMatch(annualCard, /Trilha de Aprendizagem/);
-  assert.match(active, /renovação automática/i);
   assert.doesNotMatch(active, /O catálogo ainda está em preparação|valor proposto|serão apresentados antes da adesão/);
   const preview = render({ preview: true, next }, true);
   assert.doesNotMatch(preview, /action="\/api\/comunidade\/assinatura/);
@@ -165,7 +171,7 @@ test("the public annual card opens the guest checkout when enabled", () => {
     const card = html.match(/<article id="plano-anual".*?<\/article>/)?.[0] ?? "";
     assert.match(card, /action="\/api\/comunidade\/assinatura\/iniciar\?next=%2Fmembros%2Fbeneficios" method="post"/);
     assert.doesNotMatch(card, /href="\/membros\/assinatura/);
-    assert.match(card, /R\$ 1\.438,80 <small>por ano<\/small>.*Equivale a R\$ 119,90 por mês/);
+    assertAnnualPricing(card);
     assert.doesNotMatch(render({ preview: true }, true), /action="\/api\/comunidade\/assinatura/);
     assert.doesNotMatch(render({}, false), /action="\/api\/comunidade\/assinatura/);
   } finally {
