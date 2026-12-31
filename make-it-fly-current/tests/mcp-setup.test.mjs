@@ -21,9 +21,11 @@ test("Home integration strip follows the feature flag; the global shell stays co
     assert.doesNotMatch(shell, /Incluir no meu (ChatGPT|Claude)/);
     const strip = renderToStaticMarkup(React.createElement(McpAvailabilityProvider, { enabled }, React.createElement(McpConnectionStrip)));
     if (enabled) {
-      assert.match(strip, /Use ferramentas da Apogee em Sua IA/);
+      assert.match(strip, /<h2 id="integracoes-ia-titulo">A Apogee /);
+      assert.match(strip, /role="status"[^>]*>Copie o prompt e cole na conversa/);
+      assert.doesNotMatch(strip, /<textarea|Prompt copiado/);
       for (const client of ["Codex", "Claude"]) {
-        assert.match(strip, new RegExp(`<button[^>]+title="Copiar o prompt para usar no ${client}"[^>]*>Usar no ${client}</button>`));
+        assert.match(strip, new RegExp(`<button data-ap-button="primary" type="button">Copiar para o ${client}</button>`));
       }
     } else assert.equal(strip, "");
   }

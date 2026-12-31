@@ -42,26 +42,30 @@ export function McpConnectionStrip({ className }: { className: string }) {
 
   return (
     <section id="integracoes-ia" className={className} aria-labelledby="integracoes-ia-titulo">
-      <span id="integracoes-ia-titulo">Use ferramentas da Apogee em Sua IA</span>
       <div>
-        {clients.map(client => (
-          <button data-ap-button="secondary" type="button" key={client} onClick={() => copyPrompt(client)}
-            title={`Copiar o prompt para usar no ${client}`}>
-            <Image src={`/design-system/icons/${client === "Codex" ? "chatgpt" : "claude"}.webp`}
-              width={22} height={22} alt="" />
-            {`Usar no ${client}`}
-          </button>
-        ))}
+        <h2 id="integracoes-ia-titulo">A Apogee <span>na <em>sua</em> IA.</span></h2>
+        <p>Encontre oportunidades no Radar e confira os prazos sem sair da conversa.</p>
       </div>
-      <span id="integracoes-ia-retorno" role="status">
-        {feedback && (feedback.copied
-          ? `Prompt copiado. Cole no ${feedback.client}.`
-          : `Copie o prompt e cole no ${feedback.client}.`)}
-      </span>
-      {feedback && !feedback.copied && (
-        <textarea aria-labelledby="integracoes-ia-retorno" readOnly value={prompts[feedback.client]}
-          onFocus={event => event.currentTarget.select()} />
-      )}
+      <div>
+        <div data-ap-actions="">
+          {clients.map(client => (
+            <button data-ap-button="primary" type="button" key={client} onClick={() => copyPrompt(client)}>
+              <Image src={`/design-system/icons/${client === "Codex" ? "chatgpt" : "claude"}.webp`}
+                width={22} height={22} alt="" />
+              {`Copiar para o ${client}`}
+            </button>
+          ))}
+        </div>
+        <p id="integracoes-ia-retorno" role="status" aria-atomic="true">
+          {!feedback ? "Copie o prompt e cole na conversa para conectar sua conta."
+            : feedback.copied ? `Prompt copiado. Cole na conversa com o ${feedback.client}.`
+            : `Copie o texto abaixo e cole na conversa com o ${feedback.client}.`}
+        </p>
+        {feedback && !feedback.copied && (
+          <textarea aria-labelledby="integracoes-ia-retorno" readOnly rows={4} value={prompts[feedback.client]}
+            onFocus={event => event.currentTarget.select()} />
+        )}
+      </div>
     </section>
   );
 }
