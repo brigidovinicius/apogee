@@ -37,7 +37,8 @@ function setup({ value, allowed = true, fail = false } = {}) {
     form.set("previous", previous);
     return applyActionModel(form);
   };
-  return { ...api, submit, files };
+  const endpoint = load("app/api/design/botoes/route.ts");
+  return { ...api, submit, files, endpoint };
 }
 
 test("an absent or invalid setting renders the approved C, never arbitrary markup", async () => {
@@ -61,11 +62,16 @@ test("only admins can save a known model and a stale form does not overwrite it"
 });
 
 test("global setting round trips C → A → B → C including sandboxed HTML", async () => {
-  const { submit, files, readActionModel, withActionModel } = setup();
+  const { submit, files, readActionModel, withActionModel, endpoint } = setup();
+  assert.deepEqual(Object.keys(endpoint).sort(), ["GET", "dynamic"]);
+  assert.equal(endpoint.dynamic, "force-dynamic");
   for (const model of ["A", "B", "C"]) {
     await assert.rejects(submit(model, await readActionModel()), /estado=salvo/);
     assert.equal(await readActionModel(), model);
     assert.equal(files.size, 1);
+    const response = await endpoint.GET();
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { model });
     const html = await withActionModel("<!DOCTYPE html><html lang='pt'>");
     assert.ok(model === "C" ? !html.includes("data-ap-action-model") : html.includes('data-ap-action-model="' + model + '"'));
   }

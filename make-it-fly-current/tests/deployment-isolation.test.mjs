@@ -182,7 +182,7 @@ test("only the approved Apogee, blog, admin, community, MCP and Make It Fly surf
     "app/calendarios/[slug]/page.tsx", "app/calendarios/page.tsx", "app/competicoes/page.tsx", "app/membros/meu-calendario/page.tsx", "app/membros/meu-calendario/salvar/[id]/page.tsx", "app/oportunidades/[slug]/page.tsx", "app/privacidade/page.tsx", "app/termos/page.tsx", "app/membros/protecao/page.tsx",
     "app/eventos/out-of-office/page.tsx", "app/sala/[convite]/route.ts",
     "app/admin/confirmar/page.tsx", "app/api/membros/seguranca/route.ts",
-    "app/admin/acesso-negado/page.tsx", "app/admin/comportamento/page.tsx", "app/api/behavior/route.ts",
+    "app/admin/acesso-negado/page.tsx", "app/admin/comportamento/page.tsx", "app/api/behavior/route.ts", "app/api/design/botoes/route.ts",
     "app/admin/convites/page.tsx", "app/admin/curadoria/page.tsx", "app/admin/layout.tsx", "app/admin/loja/drops/page.tsx", "app/admin/page.tsx",
     "app/admin/eventos/fotos/[id]/miniatura/route.ts", "app/admin/eventos/fotos/page.tsx",
     "app/admin/pesquisas/page.tsx", "app/admin/pesquisas/nova/page.tsx", "app/admin/pesquisas/[id]/page.tsx",
