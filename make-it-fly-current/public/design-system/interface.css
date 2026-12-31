@@ -30,10 +30,9 @@ html [data-ap-interface] header:is([data-adaptive],[data-editorial])[data-tone] 
 }
 html [data-ap-interface] header[data-tone] nav a:not([data-ap-button]) { color:var(--ap-text); }
 html [data-ap-interface] header[data-tone] summary:not([data-ap-button]) { border-color:var(--ap-line); }
-html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] {
-  background: color-mix(in srgb,var(--ap-surface) 94%,transparent); color:var(--ap-text);
-  border: 1px solid var(--ap-line); border-radius:var(--ap-control-radius);
-  box-shadow:var(--ap-shadow); backdrop-filter:blur(20px);
+html [data-ap-interface] header[data-tone]:has(details[open] [data-ap-popup]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] a[href] {
   color: var(--ap-text);
@@ -119,7 +118,7 @@ html [data-ap-interface] [data-public-catalogue] :is([class*="benefits_header__"
 html [data-ap-interface] [class*="benefits_root__"][data-public-catalogue] > p > a:not(:where([data-ap-button])) {color:var(--ap-accent);}
 
 @media(prefers-reduced-transparency:reduce) {
-  html [data-ap-interface] header[data-tone],html [data-ap-interface] header[data-tone] details > nav[data-ap-panel] {background:var(--ap-surface);backdrop-filter:none;}
+  html [data-ap-interface] header[data-tone] {background:var(--ap-surface);backdrop-filter:none;}
 }
 @media (prefers-color-scheme:dark) {
   html [data-ap-interface][data-ap-theme=sistema] header[data-tone] [class*="brand__"] img[src*="navy"] {filter:brightness(0) invert(1);}

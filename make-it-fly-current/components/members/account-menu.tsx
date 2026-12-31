@@ -82,7 +82,7 @@ export function AccountMenu({ fallback }: { fallback: ReactNode }) {
     }
   }}>
     <summary data-ap-button="secondary" aria-label="Minha conta"><AreaIcon area="perfil" /><span className={styles.accountLabel}>Minha conta</span><ChevronDown className={styles.chevron} size={14} aria-hidden="true" /></summary>
-    <div className={styles.panel}>
+    <div className={styles.panel} data-ap-popup="menu">
       <p className={styles.identity}>{account.name}<span>@{account.username}</span></p>
       <nav aria-label="Minha conta">
         <Link href={account.username ? `/membros/perfil/${encodeURIComponent(account.username)}` : "/membros/perfil/configurar"}><AreaIcon area="perfil" />Meu perfil</Link>

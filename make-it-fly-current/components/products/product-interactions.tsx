@@ -1,8 +1,9 @@
 "use client";
 
+import { GlassDialog } from "@/components/ui/glass-dialog";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Copy, Play, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, Play, ShieldCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import { useSiteLegalLinks } from "@/components/site/site-legal-links";
 import type { Product } from "@/content/products";
@@ -40,13 +41,9 @@ export function ProductSample({ sample, name }: { sample: NonNullable<Product["s
     <button type="button" className={styles.preview} data-ap-button="secondary" data-ap-size="large" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
       <span><Play size={15} fill="currentColor" aria-hidden="true" /></span> Ver prévia
     </button>
-    <dialog className={styles.dialog} ref={dialog} aria-labelledby="sample-title" onClose={() => setIndex(0)}
-      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <GlassDialog className={styles.dialog} dialogRef={dialog} aria-labelledby="sample-title"
+      heading={`Prévia · ${name}`} closeLabel="Fechar prévia" onClose={() => setIndex(0)} dismissOutside>
       <div>
-        <div className={styles.dialogHeader}>
-          <span>Prévia · {name}</span>
-          <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Fechar prévia" onClick={() => dialog.current?.close()}><X size={22} /></button>
-        </div>
         <h2 id="sample-title">{sample.title}</h2>
         <div className={styles.step} aria-live="polite" aria-atomic="true">
           <h3>{index + 1}. {step.title}</h3>
@@ -66,7 +63,7 @@ export function ProductSample({ sample, name }: { sample: NonNullable<Product["s
           </button>
         </div>
       </div>
-    </dialog>
+    </GlassDialog>
   </>;
 }
 

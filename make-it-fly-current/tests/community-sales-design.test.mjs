@@ -128,7 +128,7 @@ test("annual sales link is enabled only by the commercial switch and never by pr
   assert.equal((hero.match(/data-ap-button="primary"/g) ?? []).length, 1);
   assert.doesNotMatch(hero, /Comece na Comunidade Apogee|A assinatura anual inclui|Já tem conta\?/);
   const directory = active.slice(active.indexOf('id="comunidade"'), active.indexOf('id="planos"'));
-  assert.match(directory, /id="experiencias".*Workshops e encontros.*Experienciar no mundo real.*Participe de eventos e experiências com a comunidade na vida real\. Vamos além do online\..*href="#participar".*Ver os encontros/);
+  assert.match(directory.replace(/<\/?em>/g, ""), /id="experiencias".*Workshops e encontros.*Experienciar no mundo real.*Participe de eventos e experiências com a comunidade na vida real\. Vamos além do online\..*href="#participar".*Ver os encontros/);
   assert.match(directory, /Caixa de Ferramentas.*aplicativos, repositórios de código e skills.*href="#plano-anual"/);
   assert.match(directory, /Radar de Oportunidades.*até 10 oportunidades por mês na conta gratuita.*href="\/oportunidades"/);
   assert.match(directory, /Benefícios e parcerias.*Assinantes da Apogee podem resgatar.*href="\/beneficios"/);
@@ -235,6 +235,11 @@ test("each resource card opens a named dialog with a close control and a next st
       assert.ok(article.includes(`id="preview-${id}" aria-labelledby="example-${id}"`));
       assert.ok(article.includes(`id="example-${id}"`));
       assert.ok(article.includes('aria-label="Fechar detalhes"'));
+      assert.match(article, /<dialog [^>]*data-ap-window=""/);
+      for (const control of ["close", "minimize", "zoom", "prev", "next"]) {
+        assert.match(article, new RegExp('<button type="button" data-ap-control="window-' + control + '" aria-label="[^"]+"'));
+      }
+      assert.match(article, /data-window-content="" role="region"/);
       assert.equal((article.match(/data-ap-button="primary"/g) ?? []).length, 1);
     }
     assert.match(directory, /data-annual-stage="guide_sample".*<summary data-ap-disclosure="".*Ver os módulos de Equipe IA.*Instalação.*Configuração.*Validação/);

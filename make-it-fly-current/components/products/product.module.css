@@ -117,7 +117,7 @@
   border-radius: 50%;
   border: 1px solid rgb(255 255 255 / 55%);
 }
-.preview span, .controls button:first-child, .dialogHeader button {
+.preview span, .controls button:first-child {
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -223,25 +223,10 @@
 .footer .wrap { display: flex; justify-content: space-between; align-items: center; padding-block: 2rem; }
 .footer nav { flex-wrap: wrap; }
 
-.dialog {
-  position: fixed;
-  margin: auto;
-  width: min(36rem, 100% - 2rem);
-  max-height: 90dvh;
-  overflow-y: auto;
-  border: none;
-  border-radius: 1.25rem;
-  color: var(--apogee-navy);
-  background: #f7f9fc;
-  text-align: left;
-  overscroll-behavior: contain;
-}
-:global(body):has(.dialog[open]) { overflow: hidden; }
-.dialog::backdrop { background: rgb(0 5 15 / 75%); backdrop-filter: blur(7px); }
-.dialog > div { padding: clamp(1.25rem, 4vw, 2.5rem); }
-.dialogHeader, .controls { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.dialogHeader span, .controls span { color: #426287; font-weight: 500; font-size: .9rem; }
-.dialogHeader button, .controls button:first-child { flex-shrink: 0; }
+.dialog { --window-width: 36rem; color-scheme: light; text-align: left; }
+.controls { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.controls span { color: #426287; font-weight: 500; font-size: .9rem; }
+.controls button:first-child { flex-shrink: 0; }
 .dialog h2 { margin-block: 1.5rem; font-size: clamp(2.5rem, 5vw, 3.75rem); }
 .dialog .step h3 { font: 600 1.15rem/1.5 var(--font-inter), sans-serif; margin-bottom: .5rem; }
 .example { padding: 1.25rem 1.25rem .5rem; background: #e3edf7; border-radius: .75rem; margin-top: 1rem; }
@@ -447,7 +432,7 @@
 .bot .actions { gap: .55rem; margin: 0; }
 .bot .facts { border: none; padding-block: clamp(2.25rem, 4.5vw, 4rem); }
 .bot .facts > div { border-color: var(--line); }
-.bot :is(.facts dt, .copy, .references .kicker, .accordion summary span, .accordion p, .accordion ul, .purchase > p:not(.price), .purchase small, .step p, .controls span, .dialogHeader span, .footer) { color: var(--muted); }
+.bot :is(.facts dt, .copy, .references .kicker, .accordion summary span, .accordion p, .accordion ul, .purchase > p:not(.price), .purchase small, .step p, .controls span, .footer) { color: var(--muted); }
 .bot .split { border-top: 1px solid var(--line); }
 .bot .split h2 { font-size: clamp(2.5rem, 4.3vw, 4rem); max-width: 16ch; line-height: 1.06; }
 .bot .illustration { border-radius: 1.5rem; }
@@ -473,8 +458,6 @@
 .securePurchase svg { color: #145845; }
 .securePurchase strong { display: block; font-size: .9375rem; font-weight: 620; }
 .securePurchase span { display: block; font-size: .8125rem; color: var(--muted); }
-.bot .dialog { background: white; color: var(--ink); }
-.bot .dialog::backdrop { background: #10100e40; backdrop-filter: blur(5px); }
 .bot .dialog h2 { font-size: clamp(2rem, 4vw, 2.8rem); }
 .bot .step h3 { letter-spacing: -.02em; font-weight: 550; }
 .bot .example { background: #f3f3f1; }

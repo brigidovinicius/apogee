@@ -33,6 +33,17 @@ O azul principal (`--ap-cobalt`) destaca ações. O texto corrido continua em ma
 - Na Comunidade, a fotografia é o conteúdo principal. O carimbo e o papel ficam fora da área de interação. No Radar, a grade da antena ocupa o espaço disponível na abertura e preserva a posição da busca.
 - Animações de entrada são progressivas. O conteúdo continua visível com movimento reduzido ou sem suporte a timelines de rolagem. Não inclua animações de rolagem automática ou dados congelados das prévias no site.
 
+## Janelas e menus flutuantes
+
+Use [GlassDialog](../components/ui/glass-dialog.tsx) para cada janela. Passe o título em `heading` e abra o elemento por `dialogRef.current?.showModal()`. O navegador mantém foco e Escape. O conteúdo rola abaixo da barra. O vermelho fecha, o amarelo guarda a janela com seu estado no rodapé e o verde amplia ou restaura o tamanho. `busy` protege o fechamento durante uma gravação. Use `dismissOutside` somente quando o clique no fundo puder descartar a janela.
+
+- Para excluir ou revogar, use [ConfirmAction](../components/ui/confirm-action.tsx). Apenas a confirmação explícita executa a operação.
+- No diretório da Comunidade, `onStep` percorre somente os entregáveis disponíveis. Preserve os atalhos de URL, os nomes acessíveis e o destino de cada plano.
+- Marque menus flutuantes com `data-ap-popup="menu"` e mantenha o expansor nativo. A navegação lateral dos membros recebe o vidro apenas quando abre sobre o conteúdo. Painéis no fluxo e filtros mantêm sua aparência.
+- O bloco `popups` em `public/design-system/apogee.css` define material, fundo, bordas, controles e preferências de acessibilidade. Módulos locais podem ajustar `--window-width` e `--window-inset`. Ações de conteúdo continuam com preenchimento próprio.
+- Os documentos de aula autônomos recebem o mesmo CSS e a barra de `scripts/lesson-window.js` pela sincronização das ações. Ao editar o script, revise e atualize o hash da política de conteúdo da aula Equipe IA. Preserve os limites de acesso.
+- O prebuild rejeita diálogos avulsos, chamadas nativas de confirmação do navegador e popovers sem material identificado. Valide teclado, toque, restauração, rolagem, tema escuro, contraste e movimento reduzido.
+
 ## Botões em todas as áreas
 
 Toda página nova, inclusive administrativa, herda as ações pelo layout raiz. O build do site e o do Radar executam o contrato de ações antes da compilação. O verificador examina componentes, rotas, classes de módulos CSS e declarações de estilo. Mantenha o HTML isolado de aulas sincronizado com o exportador. Confira a página renderizada antes da publicação.

@@ -1,4 +1,5 @@
 "use client";
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import { useState, type FormEvent } from "react";
 import styles from "@/components/admin/admin.module.css";
 
@@ -42,9 +43,8 @@ export function InvitationManager({ initialInvitations, canManageAdmins, mailAva
         <p>{delivery[invite.delivery]} · Validade: {new Date(invite.expiresAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p></div>
       <div>{["pending", "expired"].includes(invite.status) && <>
         <button type="button" data-ap-button="secondary" className={styles.button} disabled={pending || !mailAvailable} onClick={() => operate({ action: "resend", id: invite.id })}>Reenviar</button>{" "}
-        <button type="button" data-ap-button="destructive" className={styles.button} disabled={pending} aria-busy={pending} onClick={() => {
-          if (window.confirm("Revogar este convite? O link enviado deixará de funcionar.")) void operate({ action: "revoke", id: invite.id });
-        }}>Revogar convite</button>
+        <ConfirmAction message="Revogar este convite? O link enviado deixará de funcionar." className={styles.button} disabled={pending} busy={pending}
+          onConfirm={() => void operate({ action: "revoke", id: invite.id })}>Revogar convite</ConfirmAction>
       </>}</div>
     </li>)}</ul>
     {!invitations.length && <p>Nenhum convite encontrado.</p>}

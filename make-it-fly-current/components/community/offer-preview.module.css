@@ -12,17 +12,17 @@
 .cards h3 { color:#07182d; font-size:1.4rem; font-weight:650; line-height:1.18; letter-spacing:-.035em; margin:20px 0; }
 .cards p { color:#435870; font-size:.86rem; line-height:1.8; margin:0 0 24px; }
 .cards button { margin-top: auto; }
-.modal { max-width:min(560px,calc(100% - 32px)); max-height:calc(100svh - 40px); position:fixed; inset:0; margin:auto; border:1px solid #9ab2c8; border-radius:8px; padding:35px; color:#07182d; background:white; }
-.modal::backdrop { background:#07182dbb; }
+
+.modal { --window-width: 35rem; color-scheme: light dark; }
 .modal h2 { font-size:1.8rem; font-weight:600; line-height:1.2; letter-spacing:-.04em; margin:20px 0; }
-.modal p { color:#435870; line-height:1.8; font-size:.92rem; }
-.close { display: flex; margin-left: auto; }
+.modal p { color:var(--ap-popup-muted); line-height:1.8; font-size:.92rem; }
+
 .notice { font-size:.78rem; color:#546c82; line-height:1.8; }
 .entry { color-scheme: light; color: var(--ap-text); max-width:600px; margin:25px auto 60px; border-top:3px solid #07182d; padding:35px; background:#f2f6fa; }
 .entry h2 { font-size:1.7rem; line-height:1.2; letter-spacing:-.03em; }
 .entry label { display:grid; gap:10px; margin-block:24px; }
 .entry input { width:100%; min-height:48px; border:1px solid #a5b9cc; border-radius:4px; padding:12px; font:inherit; background:white; color:#07182d; }
 @media(max-width:900px) { .cards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:600px) { .main { width:calc(100% - 40px); padding-top:30px; }.cards { grid-template-columns:1fr; }.modal { padding:24px; }.entry { padding:24px; }.toolbar>div { gap:4px 15px; }.controls>strong { width:100%; }.controls button { flex:1; } }
+@media(max-width:600px) { .main { width:calc(100% - 40px); padding-top:30px; }.cards { grid-template-columns:1fr; }.entry { padding:24px; }.toolbar>div { gap:4px 15px; }.controls>strong { width:100%; }.controls button { flex:1; } }
 
 .page .demo { color-scheme: light; background: #f8f3e7; padding: 1rem; }

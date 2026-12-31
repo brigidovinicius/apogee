@@ -63,9 +63,9 @@
     {
       "name": "Navegação com disclosure",
       "kind": "nav",
-      "description": "O controle nativo expande destinos complementares mantendo ação e texto separados.",
-      "html": "<details class=\"ds-nav\"><summary>Explorar</summary><nav aria-label=\"Explorar a Apogee\"><a href=\"/blog\">Blog</a><a href=\"/galeria\">Galeria Make It Fly</a></nav></details>",
-      "css": ".ds-nav{color:var(--ap-text,#0e2747);font:500 .875rem/1.35 var(--ap-font,Inter,sans-serif)}.ds-nav summary{width:max-content;cursor:pointer;padding:.75rem}.ds-nav nav{display:grid;gap:.35rem;padding:.75rem;border:1px solid var(--ap-line,#ded5c3);border-radius:var(--ap-panel-radius,1.375rem);background:var(--ap-surface,#fff)}.ds-nav a{display:block;color:var(--ap-accent,#2238ce);padding:.5rem}.ds-nav :is(a,summary):focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#2238ce);outline-offset:var(--ap-focus-offset,3px)}"
+      "description": "O controle nativo abre os destinos em um menu de vidro com contraste ajustável.",
+      "html": "<details class=\"ds-nav\"><summary>Explorar</summary><nav data-ap-popup=\"menu\" aria-label=\"Explorar a Apogee\"><a href=\"/blog\">Blog</a><a href=\"/galeria\">Galeria Make It Fly</a></nav></details>",
+      "css": ".ds-nav{color:var(--ap-text,#0e2747);font:500 .875rem/1.35 var(--ap-font,Inter,sans-serif)}.ds-nav summary{width:max-content;cursor:pointer;padding:.75rem}.ds-nav nav{display:grid;gap:.35rem;padding:.75rem;border:1px solid var(--ap-line,#ded5c3);border-radius:var(--ap-panel-radius,1.375rem);background:var(--ap-popup-face,#fffdf7)}@supports(backdrop-filter:blur(1px)){@media(prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){.ds-nav nav{background:light-dark(#fcfcf8bd,#051731cf);backdrop-filter:blur(24px) saturate(165%) brightness(1.06)}}}.ds-nav a{display:block;color:var(--ap-accent,#2238ce);padding:.5rem}.ds-nav :is(a,summary):focus-visible{outline:var(--ap-focus-width,3px) solid var(--ap-focus,#2238ce);outline-offset:var(--ap-focus-offset,3px)}"
     },
     {
       "name": "Card de recurso",

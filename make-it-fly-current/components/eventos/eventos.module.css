@@ -166,19 +166,7 @@
     gap: .75rem;
   }
 }
-.dialog {
-  margin: auto;
-  width: min(92vw, 48rem);
-  max-height: 90dvh;
-  padding: 1rem;
-  border-radius: 1rem;
-  border: 1px solid var(--ap-line);
-  background: var(--ap-surface);
-  color: var(--ap-text);
-}
-.dialog::backdrop {
-  background: rgb(6 14 25 / 78%);
-}
+.dialog { --window-width: 48rem; --window-inset: 1rem; color-scheme: inherit; }
 .dialog img {
   max-height: 66dvh;
   width: 100%;

@@ -1,8 +1,9 @@
 "use client";
 
+import { GlassDialog } from "@/components/ui/glass-dialog";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronDown, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
 import { collaborationLabels, collaborationNotice, radarNotice, researchNotice, researchParagraphs, surveyIdentityNoticeVersion, surveyQuestionStage, visibleSurveyQuestions, type Survey, type SurveyQuestion } from "@/lib/surveys/contract";
 import { officeSteps } from "@/lib/surveys/office-steps";
@@ -273,13 +274,10 @@ export function SurveyForm({ survey, preview = false, guided = false, onStart }:
       setNoticeOpen(false);
     }
     return <>
-      {noticeOpen && <dialog ref={consent} className={office.glass} data-ap-panel=""
-        aria-labelledby="consent-title" aria-describedby="consent-summary" onCancel={() => closeNotice()}>
+      {noticeOpen && <GlassDialog heading="Privacidade da pesquisa" closeLabel="Fechar aviso" dialogRef={consent} className={office.glass} data-ap-panel=""
+        aria-labelledby="consent-title" aria-describedby="consent-summary" onClose={() => closeNotice()}>
         <div className={office.dialogHeader}>
           <h2 id="consent-title" data-ap-title="" tabIndex={-1}>Podemos usar suas respostas?</h2>
-          <button type="button" data-ap-button="secondary" data-ap-icon-only="" aria-label="Fechar aviso" onClick={() => closeNotice()}>
-            <X size={18} aria-hidden="true" />
-          </button>
         </div>
         <p id="consent-summary">Para melhorar os eventos, a Apogee guarda suas respostas vinculadas à sua conta por {survey.retentionDays} {survey.retentionDays === 1 ? "dia" : "dias"}. Registramos o progresso mesmo sem envio.</p>
         <details>
@@ -294,7 +292,7 @@ export function SurveyForm({ survey, preview = false, guided = false, onStart }:
           <button type="button" data-ap-button="secondary" onClick={() => closeNotice("allow")}>Sim, autorizo</button>
           <button type="button" data-ap-button="secondary" onClick={() => closeNotice("deny")}>Não autorizo</button>
         </div>
-      </dialog>}
+      </GlassDialog>}
       <form {...formProps} method="post" className={office.flow} inert={noticeOpen}>
         <fieldset disabled={!hydrated || busy || noticeOpen} className={styles.formFields}>
           {!noticeOpen && research !== "allow" ? <>

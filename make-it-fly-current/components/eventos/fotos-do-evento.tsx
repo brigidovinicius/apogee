@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassDialog } from "@/components/ui/glass-dialog";
 import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { OUT_OF_OFFICE, photoUrl, PHOTO_OPT_IN, SELFIE_CONSENT, WORKSHOP, searchMessage, type AlbumPhoto, type PhotoOptIn } from "@/lib/eventos/catalogo";
 import { usePhotoSearch } from "./use-photo-search";
@@ -569,8 +570,8 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
       </Fragment>)}
       {visible < photos.length && <button type="button" data-ap-button="secondary" onClick={() => setVisible(visible + PAGE_SIZE)}>Carregar mais fotos</button>}
     </div>}
-    <dialog ref={dialog} className={styles.dialog} aria-label="Visualização da foto" onClose={() => setSelected(null)}
-      onCancel={event => { if (saving) event.preventDefault(); }}>
+    <GlassDialog dialogRef={dialog} className={styles.dialog} heading="Visualização da foto"
+      onClose={() => setSelected(null)} busy={saving}>
       {selected && <>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={selected.thumbnail} alt="Foto do evento" />
@@ -580,11 +581,10 @@ export function FotosDoEvento({ eventSlug, album, browse, expires, selfieEnabled
             disabled={saving || loadingSaved} onClick={() => void changeSavedPhoto(selected)}>
             {saving ? "Atualizando…" : selectedSaved ? "Remover dos salvos" : "Salvar foto"}
           </button>}
-          <button type="button" data-ap-button="secondary" onClick={() => dialog.current?.close()} disabled={saving} aria-busy={saving}>Fechar</button>
         </div>
         {saveError && <p role="alert">{saveError}</p>}
       </>}
-    </dialog>
+    </GlassDialog>
   </section>
   </>;
 }

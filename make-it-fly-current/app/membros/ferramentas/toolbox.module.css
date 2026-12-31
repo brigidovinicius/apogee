@@ -155,21 +155,10 @@
 .repositoryActions, .promptActions { display: flex; flex-wrap: wrap; gap: .55rem .7rem; align-items: center; }
 .repositoryActions > :is(button, a) { max-width: 100%; }
 .useAi svg { flex: none; }
-.promptDialog {
-  margin: auto;
-  color: var(--ap-text);
-  background: var(--ap-surface);
-  border: 1px solid var(--ap-line);
-  border-radius: var(--ap-panel-radius);
-  padding: clamp(1rem, 4vw, 2rem);
-  width: min(38rem, calc(100% - 2rem));
-  max-height: calc(100dvh - 2rem);
-  overflow-y: auto;
-}
-.promptDialog::backdrop { background: #071428aa; }
+.promptDialog { --window-width: 38rem; color-scheme: inherit; }
 .promptHead { display: flex; gap: .75rem; justify-content: space-between; align-items: start; }
 .catalogue .promptHead h3 { margin: .2rem 0 0; overflow-wrap: anywhere; }
-.promptDialog > p, .promptActions span { color: var(--ap-muted); font-size: .9rem; line-height: 1.55; }
+.promptDialog [data-window-content] > p, .promptActions span { color: var(--ap-muted); font-size: .9rem; line-height: 1.55; }
 .promptLabel { display: grid; gap: .45rem; margin: 1rem 0; font-size: .86rem; font-weight: 600; }
 .promptDialog textarea {
   box-sizing: border-box;

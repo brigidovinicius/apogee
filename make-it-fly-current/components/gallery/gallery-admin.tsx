@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import { interfaceText } from "@/lib/presentation-text.mjs";
 import { useState } from "react";
 import Link from "next/link";
@@ -34,8 +35,6 @@ export function GalleryAdmin() {
   }
 
   async function removePhoto(photo: CommunityPhoto) {
-    const label = photo.anonymous ? "esta foto anônima" : `a foto de ${interfaceText(photo.author)}`;
-    if (!window.confirm(`Excluir definitivamente ${label}?`)) return;
     setDeleting(photo.id);
     setStatus("");
     try {
@@ -91,9 +90,10 @@ export function GalleryAdmin() {
                 <span>{photo.anonymous ? "Modo anônimo" : `@${photo.instagram}`}</span>
                 <time dateTime={photo.createdAt}>{new Date(photo.createdAt).toLocaleString("pt-BR")}</time>
               </div>
-              <button data-ap-button="destructive" type="button" onClick={() => void removePhoto(photo)} disabled={deleting === photo.id}>
+              <ConfirmAction message={`Excluir definitivamente ${photo.anonymous ? "esta foto anônima" : "a foto de " + interfaceText(photo.author)}?`}
+                onConfirm={() => void removePhoto(photo)} disabled={deleting === photo.id}>
                 {deleting === photo.id ? "Excluindo…" : "Excluir foto"}
-              </button>
+              </ConfirmAction>
             </div>
           </article>
         ))}

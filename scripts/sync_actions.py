@@ -44,7 +44,7 @@ LESSONS = {
         "html body :is(button, a):is(.primary, .soft, .record, .round, .tool, .segitem, .option, .textlink, .tab, .jump)",
         ".primary, [aria-pressed=true], [aria-current]",
     ),
-    "out-of-office-player.html": ("html :is(#podium, #tables-code) button", "#step-next"),
+    "out-of-office-player.html": ("html :is(#podium, #restore-window-wrap) button", "#step-next"),
 }
 
 
@@ -90,6 +90,13 @@ def lesson_styles(name, selector, primary):
         rules += "html body button:is(.tool, .round, .segitem, .tab, .record) { padding: var(--ap-control-icon-padding); }\nhtml body button:is(.option, .jump) :is(.ic, small) { color: inherit; }\n"
     if name.endswith("player.html"):
         rules += "html #podium { max-width: calc(100% - 14px); }\nhtml #podium select { min-width: 0; }\n"
+    if name in ("equipe-ia.html", "out-of-office-player.html"):
+        rules += CSS.split("/* popups:start */", 1)[1].split("/* popups:end */", 1)[0]
+        rules += """
+#restore-window-wrap { position:fixed; bottom:1rem; left:50%; translate:-50%; z-index:1000; }
+#restore-window[hidden] { display:none; }
+#restore-window-wrap #restore-window { padding:var(--ap-control-padding); }
+"""
     return HEADER + "\n" + tokens_for(rules) + "/* end generated actions */\n"
 
 
@@ -121,6 +128,12 @@ def outputs():
     for name, (selector, primary) in LESSONS.items():
         path = WEB / "content/learning" / name
         text = re.sub(re.escape(HEADER) + r".*?/\* end generated actions \*/\n", "", path.read_text(), flags=re.S)
+        if "data-ap-window" in text:
+            script = (ROOT / "scripts/lesson-window.js").read_text()
+            text, count = re.subn(r"(/\* window:start \*/\n).*?(/\* window:end \*/)",
+                                  lambda m: m[1] + script + m[2], text, flags=re.S)
+            if count != 1:
+                raise ValueError(name)
         if "</style>" not in text:
             raise ValueError(name)
         yield path, text.replace("</style>", lesson_styles(name, selector, primary) + "</style>", 1)

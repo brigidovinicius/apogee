@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { WORKSHOP_REFERENCES_PATH } from "@/lib/eventos/catalogo";
 import { isFaceRegion, type FaceRegion } from "@/lib/eventos/regiao";
@@ -116,7 +117,6 @@ function RegionForm({ memberId, photo, position }: { memberId: string; photo: st
   async function change(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     if (!loaded || busy || (event && (!box || !confirmed || !imageReady || corner))) return;
-    if (!event && !window.confirm("Remover esta marcação da busca do participante?")) return;
     setBusy(true);
     setError("");
     setStatus("");
@@ -172,7 +172,8 @@ function RegionForm({ memberId, photo, position }: { memberId: string; photo: st
     </label>
     <div className={styles.controls}>
       <button type="submit" data-ap-button="primary" disabled={!box || !confirmed || !loaded || !imageReady || busy || !!corner}>Salvar marcação</button>
-      {saved && <button type="button" data-ap-button="destructive" disabled={busy} aria-busy={busy} onClick={() => change()}>Remover marcação</button>}
+      {saved && <ConfirmAction message="Remover esta marcação da busca do participante?" disabled={busy} busy={busy}
+          onConfirm={() => change()}>Remover marcação</ConfirmAction>}
       {!loaded && error && <button type="button" data-ap-button="secondary" onClick={() => {
         setError("");
         setStatus("Carregando a marcação…");

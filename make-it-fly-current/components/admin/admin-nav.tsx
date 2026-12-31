@@ -66,7 +66,7 @@ export function AdminNav({ compact = false }: { compact?: boolean }) {
   const navigationRef = useRef<HTMLElement>(null);
 
   return (
-    <nav ref={navigationRef} className={compact ? styles.compactNav : styles.navigation} aria-label="Administração">
+    <nav ref={navigationRef} data-ap-popup={compact ? "menu" : undefined} className={compact ? styles.compactNav : styles.navigation} aria-label="Administração">
       <MenuSearch key={pathname} items={liveItems.map(item => ({
         label: item.label, href: item.href, current: isCurrent(pathname, item),
       }))} onSelect={compact ? () => closeMobileMenu(navigationRef.current?.closest("details")) : undefined}>

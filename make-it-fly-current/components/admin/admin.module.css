@@ -938,10 +938,8 @@
     width: min(20rem, calc(100vw - 2rem));
     max-height: calc(100vh - 6rem);
     overflow-y: auto;
-    background: var(--apogee-black);
-    border: 1px solid var(--apogee-border-subtle);
-    border-radius: var(--apogee-radius-soft);
-    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 42%);
+    color-scheme: dark;
+    border-radius: var(--ap-panel-radius);
   }
 
   .main {

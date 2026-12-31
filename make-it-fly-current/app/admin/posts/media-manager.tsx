@@ -1,5 +1,6 @@
 "use client";
 
+import { ConfirmAction } from "@/components/ui/confirm-action";
 import { useRef, useState } from "react";
 import { readMediaResponse } from "@/lib/blog/media-client";
 import styles from "./posts.module.css";
@@ -36,7 +37,6 @@ export function MediaManager({ postId, initialMedia, coverId, onCover, onInsert 
   }
 
   async function remove(item: MediaItem) {
-    if (!window.confirm("Excluir definitivamente esta imagem do artigo?")) return;
     setBusy(true); setMessage("");
     try {
       const response = await fetch(`/api/admin/posts/${postId}/media?mediaId=${encodeURIComponent(item.id)}`, { method: "DELETE" });
@@ -62,7 +62,8 @@ export function MediaManager({ postId, initialMedia, coverId, onCover, onInsert 
       <div><strong>{item.alt}</strong>{item.caption ? <small>{item.caption}</small> : null}<span>
         <button data-ap-button="secondary" type="button" onClick={() => onCover(coverId === item.id ? "" : item.id)}>{coverId === item.id ? "Remover capa" : "Usar como capa"}</button>
         <button data-ap-button="secondary" type="button" onClick={() => onInsert(item.id)}>Inserir no texto</button>
-        <button data-ap-button="destructive" type="button" onClick={() => remove(item)} disabled={busy || coverId === item.id} title={coverId === item.id ? "Remova da capa e salve antes de excluir" : undefined}>Excluir</button>
+        <ConfirmAction message="Excluir definitivamente esta imagem do artigo?"
+          onConfirm={() => remove(item)} disabled={busy || coverId === item.id} title={coverId === item.id ? "Remova da capa e salve antes de excluir" : undefined}>Excluir</ConfirmAction>
       </span></div>
     </li>)}</ul> : <p className={styles.help}>Nenhuma imagem enviada para este artigo.</p>}
     <p className={styles.help}>Imagens de rascunhos só abrem para administradores. Após a publicação, as imagens do artigo ficam públicas.</p>

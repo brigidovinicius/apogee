@@ -6,5 +6,5 @@ export const teamLessonHeaders = {
   "Referrer-Policy": "no-referrer",
   "X-Robots-Tag": "noindex, nofollow",
   "Cross-Origin-Resource-Policy": "same-origin",
-  "Content-Security-Policy": "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-X/3b7LVCPY0YTeDNp8K9v1y2i5hnXHuWW9LZD2V3ZXg='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "Content-Security-Policy": "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-RWkz5EMxc1TcNkJDm2KZRc6akjovelyKgJ3IR9PzhGk='; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 } as const;

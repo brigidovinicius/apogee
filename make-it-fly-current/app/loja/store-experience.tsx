@@ -1,7 +1,7 @@
 "use client";
 
+import { GlassDialog } from "@/components/ui/glass-dialog";
 import Image from "next/image";
-import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { EditorialPageShell } from "@/components/site/editorial-page-shell";
@@ -40,10 +40,10 @@ function ProductGallery({ product, onBuy }: { product: StoreProduct; onBuy: () =
         <p>{product.description}</p>
       </div>
       <button data-behavior-action="store_interest" data-ap-button="secondary" className={styles.productLink} type="button" onClick={onBuy} aria-haspopup="dialog" aria-controls="drop-purchase-dialog" aria-label={`Receber aviso de lançamento · ${product.name}`}>Receber aviso de lançamento</button>
-      <dialog ref={dialog} className={styles.photoDialog} aria-label={`Foto ampliada de ${product.name}`} onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
-        <button data-ap-button="secondary" className={styles.closePhoto} type="button" autoFocus onClick={() => dialog.current?.close()}>Fechar <X size={18} aria-hidden="true" /></button>
+      <GlassDialog dialogRef={dialog} className={styles.photoDialog} heading={product.name}
+        aria-label={`Foto ampliada de ${product.name}`} dismissOutside>
         <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="90vw" />
-      </dialog>
+      </GlassDialog>
     </article>
   );
 }
@@ -111,12 +111,13 @@ export function StoreExperience() {
   const purchaseDialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (!selectedProduct) return;
-    purchaseDialog.current?.showModal();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
+    if (selectedProduct) purchaseDialog.current?.showModal();
   }, [selectedProduct]);
+
+  function openSignup(product: StoreProduct) {
+    if (selectedProduct === product) purchaseDialog.current?.showModal();
+    else setSelectedProduct(product);
+  }
 
   return (
     <EditorialPageShell current="store" className={styles.page}>
@@ -142,7 +143,7 @@ export function StoreExperience() {
               data-behavior-action="store_interest"
               aria-haspopup="dialog"
               aria-controls="drop-purchase-dialog"
-              onClick={() => setSelectedProduct(featuredProduct)}
+              onClick={() => openSignup(featuredProduct)}
             >
               Receber aviso de lançamento
             </button>
@@ -150,15 +151,13 @@ export function StoreExperience() {
         </section>
         <section className={styles.collection} aria-labelledby="collection-title" id="produtos">
           <h2 className={styles.collectionTitle} id="collection-title">A coleção.</h2>
-          {products.map(product => <ProductGallery key={product.slug} product={product} onBuy={() => setSelectedProduct(product)} />)}
+          {products.map(product => <ProductGallery key={product.slug} product={product} onBuy={() => openSignup(product)} />)}
         </section>
-        <dialog ref={purchaseDialog} id="drop-purchase-dialog" className={styles.purchaseDialog}
-          aria-labelledby="signup-title" aria-describedby="signup-description"
-          onClose={() => setSelectedProduct(null)}
-          onClick={(event) => { if (event.target === event.currentTarget) purchaseDialog.current?.close(); }}>
-          <button data-ap-button="secondary" className={styles.closePurchase} type="button" autoFocus onClick={() => purchaseDialog.current?.close()}>Fechar <X size={18} aria-hidden="true" /></button>
+        <GlassDialog dialogRef={purchaseDialog} id="drop-purchase-dialog" className={styles.purchaseDialog}
+          heading="Aviso de lançamento" aria-labelledby="signup-title" aria-describedby="signup-description"
+          dismissOutside onClose={() => setSelectedProduct(null)}>
           {selectedProduct ? <DropSignup key={selectedProduct.slug} product={selectedProduct} /> : null}
-        </dialog>
+        </GlassDialog>
       </main>
     </EditorialPageShell>
   );

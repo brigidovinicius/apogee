@@ -1,8 +1,9 @@
 "use client";
 
+import { GlassDialog } from "@/components/ui/glass-dialog";
 import { useId, useRef, useState } from "react";
-import { Check, Copy, Sparkles, X } from "lucide-react";
-import { ActionButton, IconButton } from "@/components/ui/actions";
+import { Check, Copy, Sparkles } from "lucide-react";
+import { ActionButton } from "@/components/ui/actions";
 import { actionLabels } from "@/lib/action-labels";
 import styles from "./toolbox.module.css";
 
@@ -36,12 +37,9 @@ export function RepositoryPrompt({ name, prompt, reading }: { name: string; prom
       <Sparkles size={16} aria-hidden="true" />
       Usar na minha IA<span className="sr-only"> com {name}</span>
     </button>
-    <dialog ref={dialog} className={styles.promptDialog} aria-labelledby={id} aria-describedby={`${id}-help`}>
+    <GlassDialog heading="Caixa de Ferramentas" closeLabel={actionLabels.close} dialogRef={dialog} className={styles.promptDialog} aria-labelledby={id} aria-describedby={`${id}-help`}>
       <div className={styles.promptHead}>
         <h3 id={id}>{reading ? name : "Experimente " + name + " com sua IA"}</h3>
-        <form method="dialog">
-          <IconButton type="submit" aria-label={actionLabels.close}><X aria-hidden="true" /></IconButton>
-        </form>
       </div>
       <p id={`${id}-help`}>{reading
         ? "Copie o texto e cole na sua IA. A atividade é só de leitura. Não instale programas nem execute comandos."
@@ -58,6 +56,6 @@ export function RepositoryPrompt({ name, prompt, reading }: { name: string; prom
         <span role="status">{feedback === "copied" ? "Cole no ChatGPT, no Claude ou na IA que você preferir."
           : feedback === "selected" ? "Texto selecionado. Use a opção Copiar do seu dispositivo." : ""}</span>
       </div>
-    </dialog>
+    </GlassDialog>
   </>;
 }

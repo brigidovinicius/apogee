@@ -7,6 +7,16 @@ test("web and Radar expose only classified actions", () => {
   assert.equal(issues.length, 0, issues.join("\n"));
 });
 
+test("new popups use the shared material and dialog controls", () => {
+  for (const source of [
+    "<dialog />", '<div role="alertdialog" />', '<aside popover="auto" />',
+    'window.confirm("Excluir?")', 'window.alert("Erro")', 'window.prompt("Nome")',
+  ]) assert.ok(inspectMarkup("app/test.tsx", source).length, source);
+  for (const source of [
+    '<GlassDialog heading="Detalhes" />', '<aside popover="auto" data-ap-popup="menu" />',
+  ]) assert.deepEqual(inspectMarkup("app/test.tsx", source), []);
+});
+
 test("the action contract rejects bypasses", () => {
   for (const markup of [
     '<button type="button">Salvar</button>',

@@ -99,7 +99,8 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 
 ## Elevation & Depth
 
-- A implementação usa borda fina, realce interno superior e sombra leve em superfícies compartilhadas. `data-ap-panel` acrescenta translucidez e blur de 18 px às sobreposições, com superfície opaca sob preferência de transparência reduzida.
+- Cards mantêm borda fina, realce interno superior e sombra leve. Painéis no fluxo mantêm a profundidade da seção.
+- Janelas e menus flutuantes usam o Liquid Glass de Apogee. O material combina reflexos na borda, um fundo translúcido com desfoque de 24 px e contraste em azul e bege. Com alto contraste, transparência reduzida ou sem suporte a desfoque, a superfície fica opaca.
 - Na Home, a assinatura acompanha a cena e usa texto claro sobre o mesmo ultramarino dos pixels e da seção de entregáveis. A luz permanece na estrela e nas mãos. A faixa de apoiadores apresenta os dois logos estáticos e com nomes acessíveis.
 
 ## Shapes
@@ -114,6 +115,8 @@ A folha `apogee.css` é a fonte dos tokens de execução. Os valores acima docum
 | Ação | `data-ap-button="primary"`, `"secondary"`, `"checkout"` ou `"destructive"` no link ou botão que executa a interação. |
 | Expansor | `summary data-ap-disclosure` dentro de `details`. |
 | Filtro | `data-ap-chip` com estado `aria-pressed` quando o controle é alternável. |
+| Janela | `GlassDialog` para detalhes, fotos e formulários. `ConfirmAction` para confirmar uma ação destrutiva. O vermelho fecha, o amarelo minimiza e o verde alterna o tamanho. |
+| Menu flutuante | `data-ap-popup="menu"` no painel que abre. O menu mantém a navegação nativa. |
 | Superfície | `data-ap-section`, `data-ap-section="tonal"`, `data-ap-card` e `data-ap-panel` para seus papéis próprios. |
 | Título e assinatura | `data-ap-title` para títulos de interface. `data-ap-signature` no ativo tipográfico da marca. |
 | Ícone e ilustração | `AreaIcon` para localizar seções quando o ícone ajuda. `ProductMark` e `PartnerMark` para identificar origens. Use ativos oficiais para a estrela e o logotipo. |

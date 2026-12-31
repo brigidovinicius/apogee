@@ -9,6 +9,7 @@ const archived = new Set(["components/ui/hyperdrive-hero.tsx", "components/ui/la
   "components/ui/button.tsx", "components/published/make-it-fly-v2.tsx",
   "components/published/make-it-fly-v2.module.css", "components/landing/make-it-fly-v2.module.css"]);
 const controls = {
+  "components/ui/glass-dialog.tsx": ["window-close", "window-minimize", "window-zoom", "window-prev", "window-next"],
   "components/home/creation/creation-scene.tsx": ["star"],
   "components/eventos/fotos-do-evento.tsx": ["thumbnail"],
   "components/community/community-photos.tsx": ["thumbnail"],
@@ -80,6 +81,9 @@ export function inspectMarkup(file, source, classes = new Map()) {
   const base = file === "components/ui/actions.tsx";
   const report = (node, message) => errors.push(file + ":" + (tree.getLineAndCharacterOfPosition(node.getStart()).line + 1) + " " + message);
   function check(node) {
+    if (ts.isCallExpression(node) && /^(window|globalThis)\.(confirm|alert|prompt)$/.test(node.expression.getText(tree))) {
+      report(node, "Use GlassDialog ou ConfirmAction para janelas da Apogee.");
+    }
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
       const path = ts.isCallExpression(node) ? node.arguments[0] : node.moduleSpecifier;
       if (!path || !ts.isStringLiteral(path)) return;
@@ -100,6 +104,9 @@ export function inspectMarkup(file, source, classes = new Map()) {
       return list.length && list.every(value => options.includes(value));
     };
     const warn = message => report(node, "<" + tag + "> " + message);
+    if (file !== "components/ui/glass-dialog.tsx" && tag !== "GlassDialog" &&
+        (tag === "dialog" || allowed("role", ["dialog", "alertdialog"]))) warn("Use GlassDialog.");
+    if (has("popover") && !has("data-ap-popup")) warn("Use data-ap-popup na superfície flutuante.");
     if (base) return;
     if (has("data-ap-icon-only") && !has("data-ap-button") && tag !== "IconButton") warn("Ícone sem papel de ação.");
     if (tag === "span" && has("data-ap-button")) {

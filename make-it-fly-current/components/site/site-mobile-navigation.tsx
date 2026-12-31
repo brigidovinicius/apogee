@@ -64,7 +64,7 @@ export function SiteMobileNavigation({ children, more = false }: { children: Rea
 
   return <details ref={details} suppressHydrationWarning className={more ? styles.moreNavigation : styles.mobileNavigation}>
     <summary data-ap-button="secondary" aria-controls={navigationId}>{more ? "Explorar" : "Menu"}</summary>
-    <nav data-ap-panel="" id={navigationId} aria-label={more ? "Explorar a Apogee" : "Navegação móvel"} onClick={(event) => {
+    <nav data-ap-panel="" data-ap-popup="menu" id={navigationId} aria-label={more ? "Explorar a Apogee" : "Navegação móvel"} onClick={(event) => {
       if (event.target instanceof Element && event.target.closest("a[href]") && details.current) details.current.open = false;
     }}>{children}</nav>
   </details>;

@@ -1,9 +1,10 @@
 "use client";
 
+import { GlassDialog } from "@/components/ui/glass-dialog";
 import { useEffect, useId, useRef, useState } from "react";
-import { BookOpen, Check, Copy, X } from "lucide-react";
+import { BookOpen, Check, Copy } from "lucide-react";
 import { skillInstructions, type Agent, type ReviewedSkill } from "@/lib/toolbox/skill-instructions";
-import { ActionButton, FilterChip, IconButton } from "@/components/ui/actions";
+import { ActionButton, FilterChip } from "@/components/ui/actions";
 import { actionLabels } from "@/lib/action-labels";
 import styles from "./toolbox.module.css";
 
@@ -104,12 +105,9 @@ export function SkillActions({ name, prompt, skill }: { name: string; prompt: st
         onClick={() => { setOpen(true); dialog.current?.showModal(); }}>
         <BookOpen size={16} aria-hidden="true" />Como instalar e usar<span className="sr-only"> · {name}</span>
       </button>
-      <dialog ref={dialog} className={styles.promptDialog} aria-labelledby={title} onClose={() => setOpen(false)}>
+      <GlassDialog heading="Instalação da skill" closeLabel={actionLabels.close} dialogRef={dialog} className={styles.promptDialog} aria-labelledby={title} onClose={() => setOpen(false)}>
         <div className={styles.promptHead}>
           <h3 id={title}>Como instalar e usar {skill.slug}</h3>
-          <form method="dialog">
-            <IconButton type="submit" aria-label={actionLabels.close}><X aria-hidden="true" /></IconButton>
-          </form>
         </div>
         <div role="group" aria-label="Escolha seu agente" className={styles.agentPicker}>
           {(["Codex", "Claude Code"] as const).map(option =>
@@ -118,7 +116,7 @@ export function SkillActions({ name, prompt, skill }: { name: string; prompt: st
             </FilterChip>)}
         </div>
         {open && <Guide key={agent} skill={skill} agent={agent} prompt={prompt} />}
-      </dialog>
+      </GlassDialog>
     </>}
   </div>;
 }

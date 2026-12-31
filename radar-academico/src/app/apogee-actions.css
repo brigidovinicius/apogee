@@ -140,7 +140,7 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) input[type=file]:di
   min-inline-size: var(--ap-control-height);
   touch-action: manipulation;
 }
-html body [data-ap-interface] button[data-ap-control]:is([aria-current=true], [aria-pressed=true]) {
+html body [data-ap-interface] button[data-ap-control]:not([data-ap-control=window-zoom]):is([aria-current=true], [aria-pressed=true]) {
   outline: var(--ap-focus-width) solid var(--ap-primary-fill);
   outline-offset: -3px;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { GlassDialog } from "@/components/ui/glass-dialog";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { SiteHeader } from "@/components/site/site-header";
@@ -34,11 +35,11 @@ export function OfferRadarDemo({ compact = false }: { compact?: boolean }) {
     </div>}
     <ul className={styles.cards}>{DEMO_EVENTS.slice(0, compact ? 3 : 12).map(item => <li key={item.id}><small>Evento demonstrativo · Apogee Radar</small><h3>{item.title}</h3><p>Descubra o formato, o que preparar e o próximo passo para participar.</p><button data-ap-button="secondary" type="button" onClick={() => openEvent(item)} aria-haspopup="dialog">{opened.includes(item.id) ? "Reabrir evento" : "Ver detalhes"}</button></li>)}</ul>
     <p className={styles.notice}>Eventos ilustrativos para revisar a experiência. {compact ? "Conheça o Radar para experimentar o saldo e o limite." : "O saldo desta demonstração fica apenas nesta tela. A cota real por conta será integrada ao servidor na etapa funcional."}</p>
-    <dialog className={styles.modal} ref={dialog} aria-labelledby="demo-event-title" onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-      <button data-ap-button="secondary" className={styles.close} type="button" onClick={() => dialog.current?.close()} aria-label="Fechar detalhes">Fechar</button>
+    <GlassDialog className={styles.modal} dialogRef={dialog} aria-labelledby="demo-event-title"
+      heading="Radar de Oportunidades" closeLabel="Fechar detalhes" dismissOutside>
       <h2 id="demo-event-title">{blocked ? "Continue com a Comunidade Apogee." : selected?.title}</h2>
       {blocked ? <><p>Você já consultou 10 oportunidades por mês gratuitamente. Os eventos liberados continuam disponíveis para reabrir. Conheça a assinatura com o Radar completo incluído.</p><Link data-ap-button="primary" className={offer.button} href="/comunidade#planos" onClick={() => dialog.current?.close()}>Conhecer a Comunidade Apogee</Link></> : <><p>Este é um exemplo dos detalhes de um evento: público, formato, requisitos e orientações para o próximo passo.</p><p><strong>{legacy ? "Seu acesso antigo continua válido, sem consumir a cota gratuita." : "Evento liberado. Reabri-lo não consome outra consulta."}</strong></p><p className={styles.notice}>Conteúdo demonstrativo, sem inscrição ou data real.</p></>}
-    </dialog>
+    </GlassDialog>
   </div>;
 }
 
