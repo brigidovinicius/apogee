@@ -21,6 +21,17 @@
 :where([data-course-offer]) #simular [aria-live] p:nth-of-type(2){background:#1a3574;}
 :where([data-course-offer]) #simular [aria-live] span {color:var(--muted);}
 :where([data-course-offer]) :is(#conteudo,#duvidas,#oferta) {padding-block:clamp(3rem,5vw,5rem);}
+[data-course-offer] .grok-path h2 {
+  font:400 clamp(2rem,4.3vw,4.1rem)/1.08 var(--ap-display);
+  letter-spacing:-.035em;
+  text-align:center;
+  text-wrap:balance;
+}
+[data-course-offer] .grok-path h2 em {white-space:nowrap;}
+@media (max-width:760px) {
+  [data-course-offer] .grok-path h2 {font-size:clamp(2rem,9vw,3.3rem);}
+  [data-course-offer] .grok-path h2 em {display:block;}
+}
 :where([data-course-offer]) #oferta:has([data-ap-button="checkout"]){width:var(--ap-rail);scroll-margin-top:0;}
 :where([data-course-offer]) #oferta header span{background:#e5ecf8;color:var(--ap-navy);}
 :where([data-course-offer]) #oferta header h2{font:400 clamp(2.35rem,4.2vw,4.1rem)/1.05 var(--ap-display);letter-spacing:-.035em;}

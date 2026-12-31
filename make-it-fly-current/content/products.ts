@@ -49,7 +49,7 @@ export type Product = {
   };
   references?: { label: string; url: `https://${string}` }[];
   contentsTitle: ProductTitle;
-  contents: { insight?: typeof GROK_MODULES[number]; title: string; items: string[] }[];
+  contents: { insight?: typeof GROK_MODULES[number]; title: string; items: string[]; example?: string }[];
   faq: { insight?: typeof GROK_QUESTIONS[number]; question: string; answer: string; link?: { label: string; url: `https://${string}` } }[];
   offer: {
     includes: string[];
@@ -134,24 +134,18 @@ const aiTeam: Product = {
   contents: [
     {
       insight: "module_agents", title: "Instalação",
-      items: [
-        "Instale o Grok Bot e confira se a sua conta tem acesso à ferramenta.",
-        "Abra o assistente da Apogee que vai ajudar você a montar sua equipe.",
-      ],
+      items: ["Instale o Grok Bot, confirme seu acesso e abra o assistente da Apogee para criar seu primeiro agente."],
+      example: "Quero um agente para organizar minhas reuniões.",
     },
     {
       insight: "module_setup", title: "Configuração",
-      items: [
-        "Escolha uma tarefa da sua rotina. Diga ao agente, em português, quais informações usar e o que entregar.",
-        "Revise as permissões e defina o que depende da sua aprovação, como enviar uma mensagem.",
-      ],
+      items: ["Defina as regras da sua agenda, revise as permissões e escolha o que depende da sua aprovação."],
+      example: "Deixe 15 minutos entre reuniões. Só envie o convite se eu aprovar.",
     },
     {
       insight: "module_examples", title: "Validação",
-      items: [
-        "Teste com dados fictícios. Retire uma informação importante e confira se o agente pergunta o que falta.",
-        "Salve as instruções e repita o teste com outro exemplo antes de ativar uma rotina.",
-      ],
+      items: ["Teste com uma agenda fictícia. Omita um horário e confira se o agente pergunta antes de sugerir um novo compromisso."],
+      example: "A que horas termina a sua primeira reunião?",
     },
   ],
   faq: [

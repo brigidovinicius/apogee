@@ -1,0 +1,66 @@
+.path {
+  --column-gap: clamp(1.35rem, 4vw, 4rem);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: var(--column-gap);
+  max-width: 76rem;
+  margin: clamp(1.75rem, 3vw, 3rem) auto 0;
+  list-style: none;
+  padding: 0;
+  text-align: center;
+}
+.art {
+  --illustration: clamp(10rem, 15vw, 13.75rem);
+  position: relative;
+}
+.art > svg:first-child { display: block; width: var(--illustration); height: auto; margin-inline: auto; }
+.connector {
+  position: absolute;
+  inset-block-start: 35%;
+  inset-inline-start: calc(50% + var(--illustration) * .4);
+  width: calc(100% + var(--column-gap) - var(--illustration) * .8);
+  color: #657bbd;
+}
+.path li:nth-child(even) .connector { transform: scaleY(-1); }
+.path h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: .6rem;
+  margin-block: .75rem .65rem;
+  color: var(--ink);
+  font: 600 clamp(1.28rem, 2vw, 1.65rem)/1.22 var(--ap-font);
+  letter-spacing: -.035em;
+}
+.path h3 span { font: 400 1em/1 var(--ap-display); color: var(--ap-accent); }
+.path p {
+  margin-inline: auto;
+  max-width: 37ch;
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: clamp(.95rem, 1.16vw, 1.04rem);
+  text-wrap: pretty;
+}
+.path .example {
+  margin-top: .72rem;
+  color: var(--ink);
+  font-weight: 540;
+  text-wrap: balance;
+}
+@media (max-width: 760px) {
+  .path { grid-template-columns: 1fr; gap: 0; margin-top: 1.2rem; text-align: start; max-width: 32rem; }
+  .path li {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    column-gap: .45rem;
+    padding-block: .85rem 1.25rem;
+  }
+  .path li + li { border-top: 1px solid var(--line); }
+  .path li:last-child { padding-bottom: 0; }
+  .path h3 { justify-content: flex-start; margin: 0; font-size: clamp(1.23rem, 5.5vw, 1.65rem); gap: .4rem; }
+  .path p { grid-column: 1 / -1; max-width: none; margin: .3rem 0 0; font-size: 1rem; }
+  .path .example { margin-top: .45rem; text-wrap: pretty; }
+  .art { --illustration: clamp(5.4rem, 27vw, 7rem); grid-area: 1 / 2; }
+  .connector { display: none; }
+}
