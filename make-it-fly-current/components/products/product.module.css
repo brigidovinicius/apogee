@@ -396,13 +396,6 @@
 .bot .terms { color: var(--muted); font-size: .925rem; }
 .bot .terms a, .bot .purchase small a { text-decoration: underline; text-underline-offset: .18em; color: var(--ink); }
 .bot .pitch .actions { max-width: 100%; }
-.measurement { min-width: 0; width: 100%; }
-.measurement:empty { display: none; }
-.measurement > :is(aside, button, span) {
-  margin: 0; max-width: 100%; background: transparent; color: var(--ink);
-  border-color: var(--line); font-size: .875rem; text-align: left;
-}
-.measurement > aside p { color: var(--muted); }
 .bot .header .headerAction[data-ap-button],
 .bot .decision .actions .primary[data-ap-button],
 .bot .offer .purchase .primary[data-ap-button] {
@@ -411,8 +404,17 @@
   text-wrap: balance;
   color-scheme: light;
 }
-.bot[data-course-offer] .decision > [data-ap-button="primary"] {
-  margin-block-start: 1rem;
+.bot[data-course-offer] .decision .actions { align-items: stretch; margin-block-start: 1rem; }
+.portrait {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: .5rem;
+}
+.portrait img {
+  width: clamp(6.5rem, 10vw, 8.25rem);
+  height: auto;
+  border-radius: .85rem;
 }
 .bot[data-course-offer] [id=oferta] { scroll-margin-top: 5rem; }
 .bot[data-course-offer] :is(.decision, [id=oferta]) .primary[data-ap-button] svg {
@@ -499,6 +501,10 @@
   letter-spacing: -.03em;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  .bot[data-course-offer] .pitch h1 { font-size: clamp(2.125rem, 10.5vw, 2.65rem); }
+  .bot[data-course-offer] .decision .actions > a { flex: auto; }
 }
 @media (min-width: 1101px) {
   .bot .pitch { grid-template-columns: var(--ap-tracks); column-gap: var(--ap-gutter); }

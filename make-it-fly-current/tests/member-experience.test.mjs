@@ -661,6 +661,9 @@ test("a compra de Equipe IA abre só o capítulo 2 e usa os arquivos do comprado
     assert.doesNotMatch(html, /Exemplo do curso|viagem|caderno=/);
     const material = renderToStaticMarkup(await page(workbookProps(id)));
     assert.doesNotMatch(material, /PRIVATE_DRAFT|trilha=1/);
+    if (id === "equipe-1") assert.match(material, /id="simulacao"/);
+    if (id === "equipe-2") assert.equal((material.match(/<strong>[BIA]\d+<\/strong>/g) ?? []).length, 40);
+    if (id === "equipe-3") assert.equal((material.match(/Copiar prompt/g) ?? []).length, 27);
     if (id === "equipe-2") assert.match(material, /Exemplo do curso/);
     else assert.doesNotMatch(material, /Exemplo do curso/);
   }

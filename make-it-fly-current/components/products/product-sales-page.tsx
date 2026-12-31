@@ -5,11 +5,11 @@ import {
   CreditCard, FileText, Layers, MonitorPlay, Plus,
 } from "lucide-react";
 import { AI_TEAM_SLUG, productTitle, type Product, type ProductTitle } from "@/content/products";
-import { BehaviorPreferences } from "@/components/analytics/BehaviorTracker";
 import Pricing from "@/components/ui/pricing-7";
 import { ProductSample, ProductFooter } from "./product-interactions";
 import { BotDemo } from "./bot-demo";
 import styles from "./product.module.css";
+import "./grok-offer.css";
 
 const icons = {
   monitor: MonitorPlay, layers: Layers, level: ChartNoAxesColumnIncreasing,
@@ -38,8 +38,8 @@ function PurchaseLink({ product, compact = false }: { product: Product; compact?
 function CourseAccess() {
   return (
     <p className={styles.terms}>
-      Já é assinante anual da Apogee?{" "}
-      <a href="/membros/trilha/implementacao?capitulo=2" data-grok-subscriber>Acesse o curso incluído no seu plano.</a>
+      Já tem o plano anual da Apogee?{" "}
+      <a href="/membros/trilha/implementacao?capitulo=2" data-grok-subscriber>Acesse o curso incluído no plano.</a>
     </p>
   );
 }
@@ -50,7 +50,7 @@ function Offer({ product }: { product: Product }) {
   const email = "contato@apogee.community";
   if (product.slug === AI_TEAM_SLUG && checkout) {
     return (
-      <Pricing label={product.subject} title={<Title {...product.title} />}
+      <Pricing label="Treinamento Grok Bot" title={<>Monte sua equipe de IA <em>sob medida</em></>}
         features={includes} price={money(checkout.priceInCents)}>
         <PurchaseLink product={product} />
         <CourseAccess />
@@ -93,6 +93,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
   const botTheme = product.theme === "bot";
   const demo = botTheme && product.demo?.team.length ? product.demo : null;
   const isCourse = product.slug === AI_TEAM_SLUG;
+  const story = isCourse ? about.story : undefined;
   const aboutCopy = (
     <div>
       <p className={styles.copy}>{about.text}</p>
@@ -106,9 +107,10 @@ export function ProductSalesPage({ product }: { product: Product }) {
           <Image src="/brand/apogee-logo-white.svg" alt="" width={130} height={80} loading="eager" />
         </Link>
         <nav aria-label="Navegação do produto">
-          {demo && <a href="#equipe">Equipe</a>}
-          <a href="#sobre">{about.label}</a>
-          <a href="#conteudo">Conteúdo</a>
+          {demo && <a href="#equipe">Demonstração</a>}
+          {!isCourse && <a href="#sobre">{about.label}</a>}
+          <a href="#conteudo">{isCourse ? "O curso" : "Conteúdo"}</a>
+          {isCourse && <a href="#oferta">Oferta</a>}
           <a href="#duvidas">Dúvidas</a>
         </nav>
         {!isCourse && <PurchaseLink product={product} compact />}
@@ -120,13 +122,21 @@ export function ProductSalesPage({ product }: { product: Product }) {
           </div>}
           <div className={styles.wrap}>
             <div className={styles.pitch} data-grok-intro={isCourse || undefined}>
-              <h1 id="product-name"><Title {...title} /></h1>
+              {isCourse ? <div className="grok-title">
+                <h1 id="product-name"><Title {...(product.headline ?? title)} /></h1>
+                <p>Feita sob medida para o seu dia a dia.</p>
+              </div> : <h1 id="product-name"><Title {...title} /></h1>}
               {product.category && <p><strong>{product.category}</strong>{" "}{product.description}</p>}
               <div className={styles.decision}>
                 {isCourse ? (
                   <>
-                    <p><strong>Treinamento Grok Bot</strong><span>3 módulos em texto com exercícios interativos</span></p>
-                    <a data-ap-button="primary" href="#oferta">Ver oferta do treinamento</a>
+                    <p className="grok-intro-copy">
+                      <strong>Treinamento Grok Bot</strong>
+                      <span>Aprenda a criar agentes que organizam sua agenda, preparam reuniões e escrevem no seu tom. Adapte um dos 27 roteiros ao seu jeito de trabalhar, sem programar.</span>
+                    </p>
+                    <a className="grok-course" data-ap-button="primary" data-ap-size="large" href="#oferta">
+                      {product.offer.checkout ? product.action : "Ver detalhes do curso"} <ArrowDown size={17} aria-hidden="true" />
+                    </a>
                   </>
                 ) : (
                   <div className={styles.actions}>
@@ -134,11 +144,9 @@ export function ProductSalesPage({ product }: { product: Product }) {
                     {sample && <ProductSample key={product.slug} sample={sample} name={productTitle(title)} />}
                   </div>
                 )}
-                {isCourse && process.env.APOGEE_BEHAVIOR_ENABLED === "true" && process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true" &&
-                  <div data-measurement-choice className={styles.measurement}><BehaviorPreferences course traffic={process.env.APOGEE_TRAFFIC_ENABLED === "true"} extended={process.env.APOGEE_CTA_ENABLED === "true"} /></div>}
               </div>
             </div>
-            {demo && <BotDemo team={demo.team} references={product.references} />}
+            {demo && <BotDemo team={demo.team} />}
             <dl className={styles.facts}>
               {product.facts.map(({ icon, label, value }) => {
                 const Icon = icons[icon];
@@ -151,7 +159,7 @@ export function ProductSalesPage({ product }: { product: Product }) {
           </div>
         </section>
 
-        <section id="sobre" className={`${styles.wrap} ${styles.split} ${styles.about}`} aria-labelledby="about-title">
+        {!isCourse && <section id="sobre" className={`${styles.wrap} ${styles.split} ${styles.about}`} aria-labelledby="about-title">
           <div>
             <h2 id="about-title"><Title {...about.title} /></h2>
             {about.illustration && aboutCopy}
@@ -161,12 +169,12 @@ export function ProductSalesPage({ product }: { product: Product }) {
               <Image src={about.illustration} fill sizes="(max-width: 760px) 100vw, 46vw" alt={about.alt ?? ""} />
             </div>
           ) : aboutCopy}
-        </section>
+        </section>}
 
         <section id="conteudo" className={`${styles.wrap} ${styles.split} ${styles.contents}`} aria-labelledby="contents-title">
           <div>
             <h2 id="contents-title"><Title {...product.contentsTitle} /></h2>
-            {!!product.references?.length && (
+            {!isCourse && !!product.references?.length && (
               <nav className={styles.references} data-in-demo={demo ? true : undefined} aria-label="Referências do conteúdo">
                 <p className={styles.kicker}>Referências</p>
                 {product.references.map(({ label, url }) => (
@@ -187,7 +195,18 @@ export function ProductSalesPage({ product }: { product: Product }) {
           </div>
         </section>
 
-        {!isCourse && <Offer product={product} />}
+        {story && <aside id="sobre" className={styles.wrap+" grok-example"} aria-label="Exemplo de uso do Grok Bot">
+          <span className={styles.portrait}>
+            {[story.portrait, story.travel].map(photo => (
+              <Image key={photo.src} src={photo.src} alt={photo.alt} width={132} height={176} sizes="132px" loading="lazy" />
+            ))}
+          </span>
+          <div>
+            <p>{about.text}</p>
+            <small>{story.caption}</small>
+          </div>
+        </aside>}
+        <Offer product={product} />
 
         <section id="duvidas" className={`${styles.wrap} ${styles.split}`} aria-labelledby="faq-title">
           <h2 id="faq-title">Dúvidas <em>frequentes</em></h2>
@@ -201,9 +220,13 @@ export function ProductSalesPage({ product }: { product: Product }) {
                 </p>
               </details>
             ))}
+            {isCourse && !!product.references?.length && <details>
+              <summary data-ap-disclosure="">Onde posso conhecer a ferramenta?<Plus size={21} aria-hidden="true" /></summary>
+              <nav className={styles.references} aria-label="Referências do conteúdo">{product.references.map(({ label, url }) => <a key={url} href={url} target="_blank" rel="noreferrer">{label} ↗</a>)}</nav>
+            </details>}
+            {isCourse && product.offer.checkout && <a className="grok-return" href="#oferta" data-ap-button="primary">Ver a oferta do curso</a>}
           </div>
         </section>
-        {isCourse && <Offer product={product} />}
       </main>
       <ProductFooter stripeCheckout={isCourse && Boolean(product.offer.checkout)} />
     </div>
