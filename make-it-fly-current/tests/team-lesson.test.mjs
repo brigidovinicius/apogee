@@ -13,14 +13,21 @@ test("interactive lesson uses chapter 2 access before reading private content", 
     else process.env.STRIPE_GROK_PAYMENT_LINK_ID = old;
   });
   process.env.STRIPE_GROK_PAYMENT_LINK_ID = "test";
-  let user = null, active = false, purchase = "missing", reads = 0;
+  let user = null, active = false, purchase = "missing", reads = 0, modelReads = 0;
   const requireMember = async next => {
     assert.equal(next, path);
     if (!user) throw new Error("login");
     return user;
   };
   const load = opportunityLoader({
-    "node:fs/promises": { readFile: (...args) => { reads++; return readFile(...args); } },
+    "node:fs/promises": { readFile: (...args) => {
+      if (args[0].endsWith("/.next/cache/apogee/action-model")) {
+        modelReads++;
+        return Promise.resolve("C");
+      }
+      reads++;
+      return readFile(...args);
+    } },
     "next/navigation": { redirect: href => { throw new Error("redirect " + href); } },
     "@/lib/members/db": {},
     "@/lib/members/dal": { requireSignedInMember: requireMember, requireMember },
@@ -35,6 +42,7 @@ test("interactive lesson uses chapter 2 access before reading private content", 
   purchase = "revoked";
   await assert.rejects(GET(), locked);
   assert.equal(reads, 0);
+  assert.equal(modelReads, 0);
 
   const content = await readFile("content/learning/equipe-ia.html", "utf8");
   assert.match(content, /O que é um agente de IA/);
@@ -64,4 +72,5 @@ test("interactive lesson uses chapter 2 access before reading private content", 
   user = { role: "admin", id: "editor" };
   await open();
   assert.equal(reads, 3);
+  assert.equal(modelReads, 3);
 });

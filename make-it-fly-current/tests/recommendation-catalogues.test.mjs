@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { heldRepositoryHashes } from "../lib/toolbox/repository-security.mjs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
@@ -83,16 +84,24 @@ test("tool candidates retain the visibility filter and resolve to an internal ca
     { id: "s1", name: "Skill de demonstração", category: "skills", url: "https://example.org/skill" },
     { id: "a1", name: "ChatGPT", category: "texto-e-pesquisa", url: "https://chatgpt.com" },
   ];
-  const sql = Object.assign((parts, ...values) => {
+  const sql = (parts, ...values) => {
+    if (!Object.hasOwn(parts, "raw")) {
+      assert.deepEqual(parts, [...heldRepositoryHashes]);
+      return parts;
+    }
     const query = parts.join("?");
     assert.doesNotMatch(query, /member_benefit/);
-    if (query.includes("sha256")) return "visibility";
+    if (query.includes("sha256")) {
+      assert.match(query, /not in \?/);
+      assert.deepEqual(values, [[...heldRepositoryHashes]]);
+      return "visibility";
+    }
     assert.match(query, /t\.status='published' and c\.status='published'/);
     assert.deepEqual(values, ["visibility"]);
     return [...tools, { ...tools[0], id: "invalid", url: "https://example.org" },
       { ...tools[2], id: "invalid-tool", url: "https://example.invalid/" }]
       .map(tool => ({ ...tool, created_at: new Date(publishedAt) }));
-  }, { array: values => values });
+  };
   const result = await catalogueCandidates(sql, "u2", preferences({ interests: ["dados", "ia"] }), true, false);
   assert.equal(result.length, 3);
   assert.match(result[0].title, /dashboards interativos/);
