@@ -1,6 +1,29 @@
+type BenefitRow = HTMLDivElement & { apogeeGestures?: ReturnType<typeof mountGestures> };
+
+// The first scroll can arrive before the client bundle. Serialize only these
+// self-contained functions, never content or request data. React adopts the
+// existing listeners so a swipe or transition can span hydration.
+export function benefitStartupScript() {
+  return `(() => {
+    const panel = document.currentScript.parentElement;
+    const row = panel.querySelector("#home-benefits-track");
+    if (row && !row.apogeeGestures) {
+      row.apogeeGestures = (${mountGestures})(row, panel, ${stepCard});
+    }
+  })();`;
+}
+
+export function watchBenefitGestures(row: BenefitRow, panel: HTMLElement) {
+  // Client-side navigations don't execute the initial HTML script.
+  const gestures = row.apogeeGestures ?? mountGestures(row, panel, stepCard);
+  delete row.apogeeGestures;
+  gestures.hydrate();
+  return gestures.dispose;
+}
+
 // Only a directional gesture can pause the page. Focus, history, links and
 // the scrollbar must remain free to move past the gallery.
-export function watchBenefitGestures(row: HTMLDivElement, panel: HTMLElement) {
+function mountGestures(row: HTMLDivElement, panel: HTMLElement, moveCard: typeof stepCard) {
   const alignmentTolerance = 5;
   let stop: number | null = null;
   let limit = 0;
@@ -26,12 +49,14 @@ export function watchBenefitGestures(row: HTMLDivElement, panel: HTMLElement) {
     const bounds = row.getBoundingClientRect();
     const height = bounds.bottom - top;
     const middle = height <= innerHeight ? top + height / 2 : bounds.top + bounds.height / 2;
-    limit = row.scrollWidth - row.clientWidth;
+    const nextLimit = row.scrollWidth - row.clientWidth;
+    // The document can grow below the row while the first card is moving.
+    if (limit !== nextLimit) pending = null;
+    limit = nextLimit;
     // Never trap a card taller than the available viewport.
     stop = bounds.height <= innerHeight && limit > 2
       ? Math.max(0, Math.round(lastY + middle - innerHeight / 2))
       : null;
-    pending = null;
     // Avoid blocking native wheel and touch scrolling on short screens.
     if (stop === null) {
       capture?.abort();
@@ -46,7 +71,7 @@ export function watchBenefitGestures(row: HTMLDivElement, panel: HTMLElement) {
     if (centered && !atStop()) center();
   }
 
-  const homeEntry = window.history?.state;
+  let homeEntry = window.history?.state;
   const { pathname, search } = window.location;
   function followAnchor() {
     reset();
@@ -79,7 +104,7 @@ export function watchBenefitGestures(row: HTMLDivElement, panel: HTMLElement) {
   }
 
   function step(direction: number) {
-    const left = stepCard(row, direction, "smooth");
+    const left = moveCard(row, direction, "smooth");
     pending = { left, until: performance.now() + 500 };
   }
 
@@ -225,10 +250,16 @@ export function watchBenefitGestures(row: HTMLDivElement, panel: HTMLElement) {
   measure();
   // The browser may have resolved the fragment before hydration.
   if (Math.abs(panel.getBoundingClientRect().top) < 64) followAnchor();
-  return () => {
-    capture?.abort();
-    resize.disconnect();
-    controller.abort();
+  return {
+    hydrate() {
+      // The app router creates its history entry after the HTML script runs.
+      homeEntry = window.history?.state ?? homeEntry;
+    },
+    dispose() {
+      capture?.abort();
+      resize.disconnect();
+      controller.abort();
+    },
   };
 }
 

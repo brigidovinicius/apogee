@@ -15,6 +15,7 @@ import { COMMUNITY_PLANS_PATH } from "@/content/community-offer";
 import { products } from "@/lib/store/products";
 import { getCurrentMember } from "@/lib/members/dal";
 import { BenefitsCarousel, CollectionCarousel } from "./collection-carousel";
+import { benefitStartupScript } from "./benefit-scroll";
 import { CreationScene } from "./creation/creation-scene";
 import styles from "./journal-home.module.css";
 
@@ -178,6 +179,7 @@ export async function EditorialHome() {
             </article>
           ))}
         </BenefitsCarousel>
+        <script dangerouslySetInnerHTML={{ __html: benefitStartupScript() }} />
       </section>
       <McpConnectionStrip className={styles.integrationStrip} />
       <RedBullSupport cinematic />

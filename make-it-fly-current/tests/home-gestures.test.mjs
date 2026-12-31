@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { runInNewContext } from "node:vm";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
 
-const { watchBenefitGestures } = opportunityLoader()("components/home/benefit-scroll.ts");
+const { benefitStartupScript, watchBenefitGestures } = opportunityLoader()("components/home/benefit-scroll.ts");
 
 // The row is centered at document Y=700. The final snap is a partial card.
-function gallery(t, { reduced = false, smooth = false, height = 800 } = {}) {
+function gallery(t, { reduced = false, smooth = false, height = 800, early = false } = {}) {
   const win = new EventTarget();
   const row = new EventTarget();
   let now = 10000;
@@ -40,7 +41,16 @@ function gallery(t, { reduced = false, smooth = false, height = 800 } = {}) {
     });
   }
   t.mock.method(performance, "now", () => now);
-  const dispose = watchBenefitGestures(row, panel);
+  let cleanup;
+  function hydrate() { cleanup = watchBenefitGestures(row, panel); }
+  if (early) {
+    win.history.state = null;
+    win.scrollY = 0;
+    panel.querySelector = selector => selector === "#home-benefits-track" ? row : null;
+    mocks.document.currentScript = { parentElement: panel };
+    runInNewContext(benefitStartupScript(), { ...mocks, AbortController, performance });
+  } else hydrate();
+  function dispose() { cleanup?.(); }
   t.after(dispose);
   function emit(type, props = {}) {
     const event = Object.assign(new Event(type, { cancelable: true }), props);
@@ -53,8 +63,53 @@ function gallery(t, { reduced = false, smooth = false, height = 800 } = {}) {
   function touch(type, x, y) {
     return emit(type, { touches: x == null ? [] : [{ clientX: x, clientY: y }] });
   }
-  return { win, row, calls, emit, wheel, touch, dispose, advance(ms) { now += ms; } };
+  return { win, row, calls, emit, wheel, touch, hydrate, dispose, advance(ms) { now += ms; } };
 }
+
+test("the first wheel reaches the gallery before hydration and both ends release", t => {
+  const { win, row, wheel, calls, hydrate, dispose, emit } = gallery(t, { early: true, reduced: true });
+  assert.equal(wheel(1400), true);
+  assert.equal(win.scrollY, 700);
+  assert.equal(row.scrollLeft, 0);
+  for (const dir of [1, -1]) {
+    for (let i = 0; i < 3; i++) assert.equal(wheel(dir * 120), true);
+    assert.equal(wheel(dir * 120), false);
+  }
+  assert.deepEqual(calls, [300, 600, 800, 600, 300, 0]);
+  win.history.state = { route: "home" };
+  hydrate();
+  win.history.state = null;
+  win.location.hash = "#eventos";
+  emit("hashchange");
+  assert.deepEqual(win.history.state, { route: "home" });
+  dispose();
+  assert.equal(wheel(120), false);
+});
+
+test("hydration preserves a moving card, the wheel burst and a quick reversal", t => {
+  const { win, row, calls, wheel, hydrate } = gallery(t, { early: true, smooth: true });
+  assert.equal(wheel(950), true);
+  assert.equal(wheel(160), true);
+  row.scrollLeft = 100;
+  hydrate();
+  assert.equal(wheel(100, 30), true);
+  assert.deepEqual(calls, [300]);
+  assert.equal(wheel(-120, 35), true);
+  assert.deepEqual(calls, [300, 0]);
+  assert.equal(win.scrollY, 700);
+  assert.equal(wheel(-120), false);
+});
+
+test("a vertical swipe starting before hydration finishes on the same controller", t => {
+  const { touch, win, hydrate, emit } = gallery(t, { early: true });
+  touch("touchstart", 80, 500);
+  touch("touchmove", 80, 300);
+  hydrate();
+  touch("touchend");
+  win.scrollY = 1150;
+  emit("scroll");
+  assert.equal(win.scrollY, 700);
+});
 
 test("a sustained stream of wheel events advances one snap at a time and exits both ends", t => {
   const { calls, wheel } = gallery(t);
