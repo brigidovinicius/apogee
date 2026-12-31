@@ -311,6 +311,43 @@
   inset: clamp(.875rem, 1.3vw, 1.25rem) clamp(.875rem, 1.3vw, 1.25rem) auto auto;
 }
 
+.preview [data-ap-control="window-close"] svg { opacity: 1; }
+
+/* Keep the hit areas still. Only the active layer calls attention to its controls. */
+@media (prefers-reduced-motion: no-preference) {
+  .directory:not(:has(.preview[open])) .cover > button[aria-haspopup="dialog"] > svg,
+  .preview[open] [data-ap-control="window-close"] > span {
+    animation: detailPulse 2.8s ease-in-out infinite;
+  }
+
+  .directory:not(:has(.preview[open])) .cover > button[aria-haspopup="dialog"]::after,
+  .preview[open] [data-ap-control="window-close"] > span::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 1.5px solid var(--dot, var(--ap-primary-fill));
+    border-radius: inherit;
+    pointer-events: none;
+    animation: detailRipple 2.8s ease-out infinite;
+  }
+
+  .preview[open] [data-ap-control="window-close"] > span {
+    --pulse-size: 1.13;
+    --ripple-size: 1.7;
+  }
+
+  @keyframes detailPulse {
+    0%, 38%, 100% { transform: scale(1); }
+    16% { transform: scale(var(--pulse-size, 1.22)); }
+  }
+
+  @keyframes detailRipple {
+    0% { transform: scale(.94); opacity: 0; }
+    12% { opacity: .62; }
+    52%, 100% { transform: scale(var(--ripple-size, 1.42)); opacity: 0; }
+  }
+}
+
 .caption { padding: .875rem var(--inset) var(--inset); }
 .caption h3 {
   font: 590 clamp(1.45rem, 7.1cqi, 1.95rem)/1.1 var(--ap-font);
