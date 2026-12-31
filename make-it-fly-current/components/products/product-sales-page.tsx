@@ -7,6 +7,7 @@ import {
 import { AI_TEAM_SLUG, productTitle, type Product, type ProductTitle } from "@/content/products";
 import Pricing from "@/components/ui/pricing-7";
 import { ProductSample, ProductFooter } from "./product-interactions";
+import { CoursePath } from "./course-path";
 import { BotDemo } from "./bot-demo";
 import styles from "./product.module.css";
 import "./grok-offer.css";
@@ -171,29 +172,36 @@ export function ProductSalesPage({ product }: { product: Product }) {
           ) : aboutCopy}
         </section>}
 
-        <section id="conteudo" className={`${styles.wrap} ${styles.split} ${styles.contents}`} aria-labelledby="contents-title">
-          <div>
+        {isCourse ? (
+          <section id="conteudo" className={`${styles.wrap} ${styles.contents} grok-path`} aria-labelledby="contents-title">
             <h2 id="contents-title"><Title {...product.contentsTitle} /></h2>
-            {!isCourse && !!product.references?.length && (
-              <nav className={styles.references} data-in-demo={demo ? true : undefined} aria-label="Referências do conteúdo">
-                <p className={styles.kicker}>Referências</p>
-                {product.references.map(({ label, url }) => (
-                  <a key={url} href={url} target="_blank" rel="noreferrer">
-                    {label}<ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                ))}
-              </nav>
-            )}
-          </div>
-          <div className={styles.accordion}>
-            {product.contents.map(({ title, items, insight }, index) => (
-              <details key={title} data-grok-open={insight}>
-                <summary data-ap-disclosure=""><span>{String(index + 1).padStart(2, "0")}</span>{title}<Plus size={21} aria-hidden="true" /></summary>
-                <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
-              </details>
-            ))}
-          </div>
-        </section>
+            <CoursePath modules={product.contents} />
+          </section>
+        ) : (
+          <section id="conteudo" className={`${styles.wrap} ${styles.split} ${styles.contents}`} aria-labelledby="contents-title">
+            <div>
+              <h2 id="contents-title"><Title {...product.contentsTitle} /></h2>
+              {!!product.references?.length && (
+                <nav className={styles.references} data-in-demo={demo ? true : undefined} aria-label="Referências do conteúdo">
+                  <p className={styles.kicker}>Referências</p>
+                  {product.references.map(({ label, url }) => (
+                    <a key={url} href={url} target="_blank" rel="noreferrer">
+                      {label}<ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  ))}
+                </nav>
+              )}
+            </div>
+            <div className={styles.accordion}>
+              {product.contents.map(({ title, items, insight }, index) => (
+                <details key={title} data-grok-open={insight}>
+                  <summary data-ap-disclosure=""><span>{String(index + 1).padStart(2, "0")}</span>{title}<Plus size={21} aria-hidden="true" /></summary>
+                  <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
 
         {story && <aside id="sobre" className={styles.wrap+" grok-example"} aria-label="Exemplo de uso do Grok Bot">
           <span className={styles.portrait}>

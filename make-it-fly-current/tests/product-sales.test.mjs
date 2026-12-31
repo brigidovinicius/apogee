@@ -42,7 +42,7 @@ test("a página fechada mantém conteúdo e contato sem prévia nem selo de paga
   for (const [, id] of html.matchAll(/(?:href="#|aria-labelledby=")([^"]+)"/g)) {
     assert.ok(html.includes(`id="${id}"`), id);
   }
-  assert.equal((html.match(/<summary\b/g) ?? []).length, product.contents.length + product.faq.length + 1);
+  assert.equal((html.match(/<summary\b/g) ?? []).length, product.faq.length + 1);
   for (const item of product.contents) assert.ok(html.includes(item.title));
   for (const item of product.faq) assert.ok(html.includes(item.question));
   assert.match(html, /data-ap-button="primary"[^>]*href="#oferta">Ver detalhes do curso/);
@@ -116,6 +116,24 @@ test("a oferta apresenta os módulos do curso e a simulação de uma manhã de t
     assert.ok(html.includes(`href="${url}"`), url);
   }
   assert.doesNotMatch(html, /Grok Boot|oficina de fotografia/);
+});
+
+test("os três módulos ficam visíveis em sequência, sem abrir controles", async () => {
+  const html = renderToStaticMarkup(await ProductPage(route(product.slug)));
+  const section = html.split('id="conteudo"')[1].split("</section>")[0];
+  assert.match(section, /Do primeiro agente <em>à sua equipe<\/em>/);
+  assert.doesNotMatch(section, /<details|<summary|<button|data-ap-disclosure|data-grok-open|aria-expanded/);
+  assert.match(section, /<ol /);
+  assert.equal((section.match(/<h3>/g) ?? []).length, 3);
+  assert.equal((section.match(/viewBox="0 0 220 144"/g) ?? []).length, 3);
+  const stages = section.split("<li>").slice(1);
+  assert.equal(stages.length, product.contents.length);
+  for (const [index, module] of product.contents.entries()) {
+    assert.ok(stages[index].includes(module.title));
+    assert.ok(stages[index].includes(module.items.join(" ")));
+    assert.ok(stages[index].includes(module.example));
+  }
+  assert.match(html.split('id="duvidas"')[1], /<summary data-ap-disclosure/);
 });
 
 test("a prova social fica junto à oferta e não ocupa a abertura", async () => {
