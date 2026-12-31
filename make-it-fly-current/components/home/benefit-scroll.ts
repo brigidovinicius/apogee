@@ -47,8 +47,17 @@ export function watchBenefitGestures(row: HTMLDivElement, panel: HTMLElement) {
     if (centered && !atStop()) center();
   }
 
+  const homeEntry = window.history?.state;
+  const { pathname, search } = window.location;
   function followAnchor() {
     reset();
+    // Native fragment jumps can create a null history entry. The app router
+    // ignores that entry on Back, leaving the next page under the home URL.
+    // Keep the browser's fragment and position, and only fill missing state.
+    if (homeEntry != null && window.history.state === null &&
+        window.location.pathname === pathname && window.location.search === search) {
+      window.history.replaceState(homeEntry, "");
+    }
     if (window.location.hash === "#" + panel.id) center();
   }
 

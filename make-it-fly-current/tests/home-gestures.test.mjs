@@ -11,7 +11,8 @@ function gallery(t, { reduced = false, smooth = false, height = 800 } = {}) {
   let now = 10000;
   const calls = [];
   Object.assign(win, {
-    scrollY: 700, innerHeight: height, location: { hash: "" },
+    scrollY: 700, innerHeight: height, location: { pathname: "/", search: "", hash: "" },
+    history: { state: { route: "home" }, replaceState(state) { this.state = state; } },
     matchMedia: () => Object.assign(new EventTarget(), { matches: reduced }),
     scrollTo({ top }) { this.scrollY = top; },
   });
@@ -109,6 +110,32 @@ test("taps, horizontal swipes, cancellation and history never pull the document 
     emit("scroll");
     assert.equal(win.scrollY, 1400, action);
   }
+});
+
+test("native home fragments retain the route on Back without rewriting other entries", t => {
+  const { win, emit, dispose } = gallery(t);
+  const entry = win.history.state;
+  const replace = t.mock.method(win.history, "replaceState");
+  for (const hash of ["#eventos", "#experiencia", "#integracoes-ia"]) {
+    win.location.hash = hash;
+    win.history.state = null;
+    emit("hashchange");
+    assert.deepEqual(replace.mock.calls.at(-1)?.arguments, [entry, ""]);
+    assert.equal(win.history.state, entry);
+    assert.equal(win.location.hash, hash);
+  }
+  win.history.state = { custom: true };
+  emit("hashchange");
+  win.history.state = null;
+  win.location.pathname = "/comunidade";
+  emit("hashchange");
+  win.location.pathname = "/";
+  win.location.search = "?outra=1";
+  emit("hashchange");
+  win.location.search = "";
+  dispose();
+  emit("hashchange");
+  assert.equal(replace.mock.callCount(), 3);
 });
 
 test("a flick arriving from above centers the gallery without skipping the first card", t => {
