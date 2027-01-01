@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { cityFilter, LocationFilters } from "@/app/admin/ingestoes/location-filters";
 import {
   BRAZILIAN_STATE_CODES,
+  brazilianStateCode,
   normalizeBrazilianLocation,
 } from "@/lib/location";
 import { normalizeOpportunity } from "@/lib/ingestion/normalize-opportunity";
@@ -28,6 +29,16 @@ const source: OfficialSource = {
 };
 
 describe("contrato canônico de localização", () => {
+  it("reconhece nomes e siglas explícitos sem ampliar os campos estruturados", () => {
+    for (const code of BRAZILIAN_STATE_CODES) expect(brazilianStateCode(code.toLowerCase())).toBe(code);
+    expect(brazilianStateCode("  sao paulo ")).toBe("SP");
+    expect(brazilianStateCode("Mato Grosso do Sul")).toBe("MS");
+    expect(brazilianStateCode("Pará")).toBe("PA");
+    expect(brazilianStateCode("Paraná")).toBe("PR");
+    expect(brazilianStateCode("Florianópolis, SC")).toBeNull();
+    expect(normalizeBrazilianLocation({ stateCode: "São Paulo" }).status).toBe("invalid");
+  });
+
   it("mantém exatamente as 27 UFs e normaliza somente campos estruturados", () => {
     expect(BRAZILIAN_STATE_CODES).toHaveLength(27);
     expect(new Set(BRAZILIAN_STATE_CODES).size).toBe(27);
