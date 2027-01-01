@@ -40,7 +40,6 @@ export function researchTopic(c){
   if(/\bai\b|\bia\b|artificial intelligence|inteligencia artificial|chatgpt|gemini|openai|llm/.test(t)||c.editoria==='ia')return {category:'tecnologia',subcategory:'ia'};
   if(/software|application|aplicativo|ferramenta|browser|navegador|sistema operacional/.test(t))return {category:'tecnologia',subcategory:'software-ferramentas'};
   if(/enterprise|business|contrat|commercial|comercial|mercado|negocios|economia/.test(t))return {category:'negocios',subcategory:null};
-  if(c.editoria==='ia')return {category:'tecnologia',subcategory:'ia'};
   if(c.editoria==='startups')return /empres|financ|econom|mercado|industr|invest|trabalho|carreira|negoci|consumidor|produto/.test(t)?{category:'negocios',subcategory:null}:null;
   if(c.editoria==='ciencia-espaco')return {category:'ciencia',subcategory:/nasa|mars|marte|spacecraft|lunar|orbit|rocket|foguete/.test(t)?'aeroespacial':null};
   // A general-purpose feed is a discovery channel, not evidence that every
