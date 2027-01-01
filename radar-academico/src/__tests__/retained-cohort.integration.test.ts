@@ -107,6 +107,30 @@ it('retains a changed or removed parent link instead of registering an unverifie
 
 // Optional read-only replay of recorded public evidence. All writes remain in
 // this disposable PGlite DB; no runtime credential, network or paid AI is used.
+it('processes a synthetic batch of 21 retained links exactly once without publishing ambiguous details', async () => {
+  // Independent regression case. No replacement for the 19 November evidence archive.
+  const extra = Array.from({ length: 15 }, (_, i) => ({
+    url: 'https://noticias.ufsc.br/2026/11/ensaio-' + i + '/',
+    target_id: ufsc, title: 'Workshop de ensaio ' + i, processing_reason: 'detail_layout_unrecognized',
+    page: 'ufsc-workshop',
+  }));
+  const leads = [...samples, ...extra];
+  await seed(leads);
+  mockedPages(leads, new Map(leads.filter(l => l.page).map(l => [l.url, fixture(l.page)])));
+  const before = (await state.db!.query('select radar_ai.status() as status')).rows;
+  expect(await runScheduledLeadProcessing()).toMatchObject({
+    leadsChecked: 21, blocked: 18, created: 3, published: 3, sourcesRegistered: 3, failed: 0, retried: 0,
+  });
+  const rows = (await state.db!.query<{ url: string; processing_attempts: number; published: boolean }>(
+    'select url, processing_attempts, processing_opportunity_id is not null as published from discovery_leads'
+  )).rows;
+  expect(rows).toHaveLength(21);
+  expect(rows.every(row => row.processing_attempts === 2)).toBe(true);
+  expect(rows.filter(row => row.published).map(row => row.url).sort()).toEqual([pet, concert, ceremony].sort());
+  expect(await runScheduledLeadProcessing()).toMatchObject({ leadsChecked: 0, created: 0, published: 0 });
+  expect((await state.db!.query('select radar_ai.status() as status')).rows).toEqual(before);
+});
+
 it.skipIf(!process.env.RADAR_RETAINED_COHORT)('replays every recorded retained link through the automatic transaction', async () => {
   const dir = process.env.RADAR_RETAINED_COHORT!;
   const cohort = JSON.parse(await readFile(dir + '/cohort.json', 'utf8')) as { leads: Lead[] };
