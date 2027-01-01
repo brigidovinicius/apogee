@@ -17,7 +17,7 @@ import {openAIProvider} from '../src/provider.mjs';
 import {createApiProvider} from '../src/api-provider.mjs';
 import {loadCms} from './cms-harness.mjs';
 import {dossierFixture} from './corroboration-fixture.mjs';
-import {assessDossier,dossierHash,quoteUnits,resolveComparisonQuotes} from '../src/corroboration.mjs';
+import {assessDossier,dossierHash,resolveComparisonQuotes} from '../src/corroboration.mjs';
 import {hash,periodKeys} from '../src/policy.mjs';
 import {TOPICS,topicKey} from '../src/automatic-research.mjs';
 import {FOCUSED_EDITORIAL_PLAN,focusProgress} from '../../make-it-fly-current/lib/blog/editorial-plan.mjs';
@@ -1838,7 +1838,7 @@ try{
     assert.equal((await store.summary()).control.paused,false);
   });
   await check('unknown API cover charges hold the media and API circuit without pausing Google or retrying that article',async()=>{
-    const {id,options}=await prepareApiArticle();const r=await store.reserve(options);await store.finish(r,{...completed,text:JSON.stringify(hybridText)});
+    const {options}=await prepareApiArticle();const r=await store.reserve(options);await store.finish(r,{...completed,text:JSON.stringify(hybridText)});
     const freeConfig={...apiConfig,schema_version:2,comparison_enabled:true,image_enabled:true,image_model_id:'gpt-image-2.5-flare-2026-09-08',image_quality:'low'};
     const p=apiOperationPolicy(hybridPolicy,freeConfig,'image'),o={...options,policy:p,catalog:[{...imagePrice(),model:p.image_model_id,quality:'low'}]};
     const cover=await store.reserveImage(o);assert.equal(cover.status,'reserved');
@@ -1867,11 +1867,12 @@ try{
   });
   await check('failed registered-link discovery retains its cooldown through a restart and spends no provider call',async()=>{
     await reset();await operator.attestSubscription(subscription());const seed=candidate(88801);await store.ingest(seed);
-    const src=articleSource(referenceForUrl('https://cloud.google.com/learn/software-routing'));
     const parent={...guide({key:'reference-routing'},'https://cloud.google.com/learn/software-routing'),related_urls:['https://cloud.google.com/learn/novel-software-routing']};
     await store.captureResearchDocument(seed,parent);let reads=0;
     const options={at:hybridAt(),read:async(_url,budget)=>{reads++;budget.used++;throw Object.assign(Error('Synthetic unavailable public page'),{code:'research_source_unavailable'});}};
     const focus={...hybridPolicy,editorial_focus:FOCUSED_EDITORIAL_PLAN};
+    assert.equal(await store.prepareRenewableResearch(focus,{...options,allowDiscovery:false}),null);
+    assert.equal(reads,0);
     const first=await store.prepareRenewableResearch(focus,options);assert.equal(first.kind,'reference_discovery');assert.equal(first.reason,'research_source_unavailable');assert.equal(reads,1);
     assert.equal(await new Store(runtime).prepareRenewableResearch(focus,options),null);assert.equal(reads,1);
     const [saved]=await admin`select state,reason from blog_worker.reference_discovery where url=${parent.related_urls[0]}`;
@@ -1908,7 +1909,6 @@ try{
     await store.syncPipeline({policy:hybridPolicy,sources,catalog:[]},identity);await store.ingest(a);await store.ingest(b);
     const auto={...googlePolicy,operator_commands_only:false};
     assert.equal((await store.prepareAutomaticResearch(auto,{read:async()=>{throw Error('Synthetic public HTML initially unavailable');}})).prepared,1);
-    const [v]=await admin`select document from blog_worker.dossier_version where candidate_id=${a.id} order by revision desc limit 1`;
     const claims=[{id:'C1',text:'O experimento sintético tem uma limitação metodológica documentada.',critical:true,cells:[{document_id:'E1',status:'supports',quote,note:'Synthetic primary limitation'},{document_id:'E2',status:'not_mentioned',quote:'',note:'Missing in the earlier independent excerpt'}]}];
     const comparison=await store.reserveComparison({...googleOptions(),policy:auto,candidateId:a.id});
     assert.equal((await store.finish(comparison,{outcome:'completed',text:JSON.stringify({claims}),usage:smallHybridUsage})).reason,'independence_unverified');

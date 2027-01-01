@@ -3,7 +3,7 @@
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {resolve,join,dirname,relative as relativePath} from 'node:path';
+import {resolve,join,dirname} from 'node:path';
 
 const site=fileURLToPath(new URL('../../make-it-fly-current/',import.meta.url));
 const dependencies=process.env.BLOG_TEST_CMS_DEPENDENCIES_FROM??site;

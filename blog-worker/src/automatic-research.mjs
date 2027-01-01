@@ -49,11 +49,23 @@ export function researchTopic(c){
   return null;
 }
 export function balancedResearchCandidates(rows,usage=[],limit=30,policy=null,at=new Date()){
-  const pools=TOPICS.map(topic=>({topic,rows:rows.filter(c=>{const t=researchTopic(c);return t&&t.category===topic.category&&((!focusedEditorial(policy)&&topic.subcategory===null)||t.subcategory===topic.subcategory);})}));
+  const focused=focusedEditorial(policy);
+  const pools=TOPICS.map(topic=>({topic,rows:[],next:0}));
+  for(const candidate of rows){
+    const topic=researchTopic(candidate);
+    if(!topic)continue;
+    for(const pool of pools){
+      if(pool.topic.category!==topic.category)continue;
+      if(pool.topic.subcategory===topic.subcategory||(!focused&&pool.topic.subcategory===null))pool.rows.push(candidate);
+    }
+  }
+  // A story can enter both a specialist and a general pool. Consume it only once.
   const selected=[],seen=new Set();
   for(let round=0;round<limit&&selected.length<limit;round++)for(const pool of pools){
     if(!topicAvailable(policy,usage,pool.topic,at))continue;
-    const candidate=pool.rows.find(c=>!seen.has(c.id));if(!candidate)continue;
+    while(pool.next<pool.rows.length&&seen.has(pool.rows[pool.next].id))pool.next++;
+    if(pool.next===pool.rows.length)continue;
+    const candidate=pool.rows[pool.next++];
     seen.add(candidate.id);selected.push({candidate,topic:pool.topic});if(selected.length===limit)break;
   }
   return selected;

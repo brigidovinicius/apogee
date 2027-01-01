@@ -314,9 +314,14 @@ export class Store {
     if(!policy.automatic_explainers_enabled)return null;
     const [control]=await this.sql`select paused from blog_worker.control where singleton=true`;if(control?.paused)return null;
     const usage=replenishmentDesks?[]:await this.productionUsage(this.sql,at,policy);
-    const stored=await this.sql`select explainer_key,artifact from blog_worker.candidate where content_kind='explainer' and post_id is null and explainer_key like 'auto-%' order by created_at desc limit 200`;
+    const stored=discoveryOnly?[]:await this.sql`select explainer_key,artifact from blog_worker.candidate where content_kind='explainer' and post_id is null and explainer_key like 'auto-%' order by created_at desc limit 200`;
     const approved=await this.sql`select id,definition from blog_worker.research_reference where definition->>'enabled'='true' and definition->>'content_approved'='true'`;
-    const permitted=url=>{const ref=referenceForUrl(url),definition=approved.find(r=>r.id==='ARTICLE_'+ref?.id)?.definition;return !!definition&&(!definition.allowed_urls||definition.allowed_urls.includes(url));};
+    const definitions=new Map(approved.map(row=>[row.id,row.definition]));
+    const permitted=url=>{
+      const ref=referenceForUrl(url);
+      const definition=ref&&definitions.get('ARTICLE_'+ref.id);
+      return !!definition&&(!definition.allowed_urls||definition.allowed_urls.includes(url));
+    };
     const blocked=await this.sql`select distinct doc->>'url' as url from blog_worker.dossier_version v join blog_worker.candidate c on c.id=v.candidate_id cross join lateral jsonb_array_elements(v.document->'documents') doc
       where c.post_id is not null or c.reason in ('operator_hold','source_changed_after_reservation','retention') or exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id)
       union select c.url from blog_worker.candidate c where c.post_id is not null or c.reason in ('operator_hold','source_changed_after_reservation','retention') or exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id)`;
@@ -333,15 +338,17 @@ export class Store {
     )
     select d.id as capture_id,d.candidate_id,d.source_id,
       case when ${discoveryOnly} then d.document else
-        (d.document-'related_urls'-'text')||jsonb_build_object('text',left(d.document->>'text',3000)) end as document,d.captured_at
+        -- A planning pass that can fall back to discovery still needs the observed links.
+        (case when ${allowDiscovery} then d.document else d.document-'related_urls' end - 'text')
+        ||jsonb_build_object('text',left(d.document->>'text',3000)) end as document,d.captured_at
     from ranked join blog_worker.captured_document d on d.id=ranked.id
     order by ranked.source_rank,ranked.captured_at desc,ranked.id`;
     const captures=rows.map(r=>({...r.document,capture_id:r.capture_id,candidate_id:r.candidate_id,source_id:r.source_id,captured_at:r.captured_at}));
-    const existing=await this.sql`select explainer_key,artifact from blog_worker.candidate where content_kind='explainer'`;
+    const existing=discoveryOnly?[]:await this.sql`select explainer_key,artifact from blog_worker.candidate where content_kind='explainer'`;
     // Used guides may be supporting context for a different, never-used primary
     // URL. Holds and rejected news stay excluded; native claim overlap still
     // rejects recycling prior material, and prior dossiers remain immutable.
-    const failedTopics=await this.sql`select case when v.document->>'category'='negocios' then 'negocios' when v.document->>'subcategory'='ia' then 'ia' else 'tecnologia' end as pool,count(*)::int as failed
+    const failedTopics=discoveryOnly?[]:await this.sql`select case when v.document->>'category'='negocios' then 'negocios' when v.document->>'subcategory'='ia' then 'ia' else 'tecnologia' end as pool,count(*)::int as failed
       from blog_worker.candidate c join lateral(select document,assessment from blog_worker.dossier_version where candidate_id=c.id order by revision desc limit 1)v on true
       where c.explainer_key like 'auto-%' and c.post_id is null and v.assessment->>'eligible'='false'
         and exists(select 1 from blog_worker.attempt a where a.candidate_id=c.id and a.kind='comparison' and a.day=${periodKeys(at).day}::date and a.state='confirmed' and not coalesce(a.usage->>'not_generated'='true',false)) group by 1`;

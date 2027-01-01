@@ -18,6 +18,17 @@ export function primaryDocument(document,reference=referenceForUrl(document.url)
     ||new RegExp('\\b(?:'+name+')\\s+(?:conversou|entrevistou|ouviu|apurou)\\b','i').test(document.text);
 }
 const host=u=>new URL(u).hostname.replace(/^www\./,'');
+// Catalogue order breaks ties. A matching path outranks a longer fallback path.
+const referencesByHost = new Map();
+for (const reference of referenceCatalog) {
+  const path = new URL(reference.url).pathname;
+  for (const domain of reference.hosts ?? [host(reference.url)]) {
+    if (!referencesByHost.has(domain)) referencesByHost.set(domain, []);
+    referencesByHost.get(domain).push({reference, path});
+  }
+}
+for (const entries of referencesByHost.values()) entries.sort((a,b) => b.path.length - a.path.length);
+
 export function referenceForUrl(value){
   try{const u=referenceUrl(value),h=host(u),path=new URL(u).pathname;
     if(h==='nature.com'&&path.startsWith('/articles/')){
@@ -27,8 +38,15 @@ export function referenceForUrl(value){
       const researchId=id??(/^\/articles\/s\d{4,5}-\d{2,4}-[a-z0-9-]+\/?$/i.test(path)?'PRIMARY_NATURE_RESEARCH':null);
       return referenceCatalog.find(r=>r.id===researchId)??null;
     }
-    return referenceCatalog.filter(r=>(r.hosts??[host(r.url)]).includes(h)&&(!r.allowed_urls||r.allowed_urls.includes(u)))
-    .sort((a,b)=>Number(new URL(u).pathname.startsWith(new URL(b.url).pathname))-Number(new URL(u).pathname.startsWith(new URL(a.url).pathname))||new URL(b.url).pathname.length-new URL(a.url).pathname.length)[0]??null;}catch{return null;}
+    let fallback = null;
+    for (const entry of referencesByHost.get(h) ?? []) {
+      const {reference} = entry;
+      if (reference.allowed_urls && !reference.allowed_urls.includes(u)) continue;
+      if (path.startsWith(entry.path)) return reference;
+      fallback ??= reference;
+    }
+    return fallback;
+  } catch { return null; }
 }
 const hostsFor=r=>[...new Set((r.hosts??[host(r.url)]).flatMap(h=>[h,'www.'+h]))];
 export function articleSource(r){return {id:'ARTICLE_'+r.id,reference_id:r.id,name:r.name,editoria:r.categories[0]==='negocios'?'startups':r.categories[0]==='ciencia'?'ciencia-espaco':'tecnologia',type:'article',url:r.url,

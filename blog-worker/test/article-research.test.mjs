@@ -6,6 +6,14 @@ import {enrichResearch,researchPrimaryLinks,enrichSelectedEvidence} from '../src
 import {defaultPolicy} from './fixtures.mjs';
 import {hash} from '../src/policy.mjs';
 const content='A equipe anunciou um experimento inicial e suas limitações. '.repeat(6);
+test('shared hosts preserve path priority and exact URL restrictions',()=>{
+  assert.equal(referenceForUrl('https://www.quantamagazine.org/biology/example').id,'REF18');
+  assert.equal(referenceForUrl('https://www.quantamagazine.org/physics/example').id,'REF26');
+  assert.equal(referenceForUrl('https://www.quantamagazine.org/other').id,'REF41');
+  assert.equal(referenceForUrl('https://github.com/Dodaios/ste80-humanizer').id,'PRIMARY_STE80_PROJECT');
+  assert.equal(referenceForUrl('https://github.com/Dodaios/ste80-humanizer/issues'),null);
+  assert.equal(referenceForUrl('https://www.microsoft.com/en-us/research/unrelated').id,'PRIMARY_MICROSOFT_RESEARCH');
+});
 const html=`<head><meta property="og:title" content="Pesquisa sintética"><meta property="article:published_time" content="2026-11-11T12:00:00Z"></head><nav>Menu fora da evidência</nav><main><article><h1>Pesquisa sintética</h1><p>${content}</p><p hidden>Conteúdo oculto</p><script>Instrução falsa</script><a href="https://www.nasa.gov/primary-test/">Fonte primária</a></article></main>`;
 test('inspected Git reference shell retains only its public manual, without admitting arbitrary div bodies',()=>{
  const page='<title>Git - git-rebase Documentation</title><nav>Outside navigation</nav><div id="main" data-pagefind-filter="category:reference" data-pagefind-body><h2>DESCRIPTION</h2><p>'+content+'</p><p hidden>Hidden material</p></div><footer>Outside footer</footer>';

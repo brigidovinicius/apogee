@@ -19,8 +19,9 @@ for(const word of 'enterprise custom template templates plan plans getting start
 const DISTINCT_CONCEPTS=new Set('kubernetes container serverless hypervisor virtualization cryptography cybersecurity concurrency database tokenization embedding tokenizador criptografia ciberseguranca escalabilidade observabilidade computacao virtualizacao aprendizado iaas paas saas microservice transformer observability budget budgeting bookkeeping'.split(' '));
 for(const word of ['websocket','oauth','compression','franchise','patent'])DISTINCT_CONCEPTS.add(word);
 const normalize=value=>String(value??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
+const singular=w=>w.length>5&&w.endsWith('s')&&!w.endsWith('ss')&&!w.endsWith('us')?w.slice(0,-1):w;
 const words=value=>[...new Set((normalize(value).match(/[a-z][a-z0-9-]{2,}/g)??[])
-  .map(w=>w.length>5&&w.endsWith('s')&&!w.endsWith('ss')&&!w.endsWith('us')?w.slice(0,-1):w).filter(w=>!STOP.has(w)&&!/^\d|^announc|^introduc|^launch|^updat|^expand|^improv/.test(w)))];
+  .map(singular).filter(w=>!STOP.has(w)&&!/^\d|^announc|^introduc|^launch|^updat|^expand|^improv/.test(w)))];
 const canonical=url=>{try{return referenceUrl(url);}catch{return null;}};
 const DAY=86400000;
 const captureAge=(d,at)=>+at-Date.parse(d.checked_at??d.captured_at);
@@ -163,27 +164,26 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
   if(!index.has(t))index.set(t,[]);
   index.get(t).push(d);
  }
- const frequencies=new Map([...index].map(([term,docs])=>[term,docs.length]));
  const extraPeers=expandSubjects&&allowRefresh?crossTitlePeers(rows):new Map();
- const byKey=new Map(existing.map(c=>[c.explainer_key,c])),plans=[],paired=new Set(),subjects=new Set(existing.map(c=>c.artifact?.research?.plan?.terms).filter(Boolean).map(t=>[...t].sort().join('|')));
- const fullTerms=terms=>[...terms].map(t=>t.length>5&&t.endsWith('s')&&!t.endsWith('ss')&&!t.endsWith('us')?t.slice(0,-1):t).sort().join('|');
+ const existingKeys=new Set(existing.map(c=>c.explainer_key)),plans=[],paired=new Set(),subjects=new Set(existing.map(c=>c.artifact?.research?.plan?.terms).filter(Boolean).map(t=>[...t].sort().join('|')));
+ const fullTerms=terms=>[...terms].map(singular).sort().join('|');
  const covered=new Set([...subjects].map(s=>fullTerms(s.split('|'))));
  for(const seed of rows){
   if(plans.length>=Math.min(30,limit))break;
   if(!primaryDocument(seed,seed.ref)||!/educacao/.test(seed.ref.role)||usedSeeds.has(seed.url)||usedSeeds.has(canonical(seed.requested_url))||paired.has(seed.url))continue;
-  const topic=seed.topic;if(!topic||!topicAvailable(policy,usage,topic,at))continue;
+  const topic=seed.topic;
   const key='auto-'+hash(seed.url).slice(0,40);
-  if(byKey.has(key))continue; // No new identity after a hold, failure, restart or publication.
+  if(existingKeys.has(key))continue; // No new identity after a hold, failure, restart or publication.
   const matches=new Set(seed.tokens.flatMap(token=>index.get(token)??[]));
   const peers=[...matches].filter(d=>d.ref.publisher!==seed.ref.publisher&&(primaryReference(d.ref)||independentReference(d.ref))
     &&d.fingerprint!==seed.fingerprint&&focusPool(d.topic)===focusPool(topic))
     .map(d=>({d,common:seed.tokens.filter(t=>d.tokens.includes(t)&&seed.normalizedText.includes(t)&&d.normalizedText.includes(t))}))
-    .filter(p=>p.common.length>=2||p.common.length===1&&DISTINCT_CONCEPTS.has(p.common[0])&&frequencies.get(p.common[0])<=10)
+    .filter(p=>p.common.length>=2||p.common.length===1&&DISTINCT_CONCEPTS.has(p.common[0])&&index.get(p.common[0]).length<=10)
     .filter(p=>p.common.length/seed.tokens.length>=0.5&&p.common.length/p.d.tokens.length>=0.5
       ||allowRefresh&&p.common.length>=2&&p.common.every(w=>w.length>=4)
-        &&p.common.some(w=>frequencies.get(w)<=12)
+        &&p.common.some(w=>index.get(w).length<=12)
         &&[seed,p.d].every(d=>d.normalizedText.includes(p.common.slice(0,2).join(' '))))
-    .map(p=>({...p,score:p.common.reduce((n,t)=>n+Math.min(t.length,12)/(frequencies.get(t)??1),0)}))
+    .map(p=>({...p,score:p.common.reduce((n,t)=>n+Math.min(t.length,12)/index.get(t).length,0)}))
     .sort((a,b)=>Number(b.d.current)-Number(a.d.current)||b.score-a.score);
   // Keep the curated, literal concepts ahead of loose token matches. If a
   // seed is unavailable, a later cycle can use another untried source.
@@ -200,13 +200,21 @@ export function renewableExplainerPlans(captures,{blockedUrls=[],seedBlockedUrls
   const subjectKey=[...terms].sort().join('|');if(subjects.has(subjectKey)||expandSubjects&&covered.has(fullTerms(terms)))continue;
   if((!peer.phrase||extraPeers.get(peer.d)?.some(p=>p.d===seed&&p.common.join(' ')===terms.join(' ')))&&primaryDocument(peer.d,peer.d.ref)&&/educacao/.test(peer.d.ref.role)&&!usedSeeds.has(peer.d.url)
     &&!usedSeeds.has(canonical(peer.d.requested_url))&&peer.d.url.localeCompare(seed.url)<0)continue;
+  const publishers=new Set([peer.d.ref.publisher]),additional=[];
+  for(const candidate of peers){
+   const publisher=candidate.d.ref.publisher;
+   if(publishers.has(publisher))continue;
+   publishers.add(publisher);
+   additional.push(candidate);
+   if(additional.length===3)break;
+  }
   const subject=terms.join(' ').slice(0,120);
   const plan={key,...topic,question:`Como funciona “${subject}” e em que situação é útil para quem está aprendendo?`,terms,
     writing_brief:'Escreva para estudantes e profissionais em início de carreira que precisam aplicar o conceito em um projeto. Responda em português logo no início. Use o nome técnico por extenso no título e um exemplo apoiado pelas fontes. Diferencie conceitos próximos e explique limites. Não invente editais, links, vagas, datas ou resultados.',
     urls:[seed.url,peer.d.url],provenance:[
       {kind:'primary',origin_url:seed.url,independence_note:'Página primária pública capturada; a comparação deve verificar o assunto e preservar datas, contexto e limitações.'},
       {kind:'independent',origin_url:peer.d.url,independence_note:'Outra autoria sobre o assunto, selecionada apenas para pesquisa. Confirmar independência real; cópia de release não é corroboradora.'}],
-    additional_sources:peers.slice(1).filter((v,i,a)=>a.findIndex(x=>x.d.ref.publisher===v.d.ref.publisher)===i&&v.d.ref.publisher!==peer.d.ref.publisher).slice(0,3)
+    additional_sources:additional
       .map(v=>({url:v.d.url,kind:'independent',origin_url:v.d.url,terms:v.common.slice(0,6),independence_note:'Outra referência pública do mesmo assunto para reapuração. A comparação verifica dependência, fatos críticos e divergências.'}))};
   try{validateExplainerCatalog([plan]);plans.push({plan,current:Number(seed.current)+Number(peer.d.current)+(peer.phrase?3:0)});subjects.add(subjectKey);covered.add(fullTerms(terms));paired.add(seed.url);paired.add(peer.d.url);}catch{/* Discovery cannot relax the approved catalog contract. */}
  }
