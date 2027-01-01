@@ -33,5 +33,9 @@ export default async function ProductPage(props: Props) {
   const product = await getProduct(props);
   if (product.slug !== AI_TEAM_SLUG) return <ProductSalesPage product={product} />;
   const checkout = await courseCheckout();
-  return <ProductSalesPage meta={metaReady()} product={{ ...product, offer: { ...product.offer, checkout } }} />;
+  const meta = metaReady();
+  const pixelId = meta && checkout && process.env.APOGEE_LOCAL_PREVIEW !== "1" &&
+    process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true" && process.env.APOGEE_BEHAVIOR_ENABLED === "true"
+    ? process.env.GROK_META_DATASET_ID : undefined;
+  return <ProductSalesPage meta={meta} pixelId={pixelId} product={{ ...product, offer: { ...product.offer, checkout } }} />;
 }

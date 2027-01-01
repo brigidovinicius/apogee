@@ -9,7 +9,7 @@ import Pricing from "@/components/ui/pricing-7";
 import { ProductSample, ProductFooter } from "./product-interactions";
 import { CourseFaq } from "./course-faq";
 import { CoursePath } from "./course-path";
-import { GrokCheckout, GrokPreferences } from "./grok-checkout";
+import { GrokCheckout, GrokPreferences, GrokPixelScope } from "./grok-checkout";
 import { BotDemo } from "./bot-demo";
 import styles from "./product.module.css";
 import "./grok-offer.css";
@@ -92,7 +92,7 @@ function Offer({ product, meta }: { product: Product; meta:boolean }) {
   );
 }
 
-export function ProductSalesPage({ product, meta=false }: { product: Product; meta?:boolean }) {
+export function ProductSalesPage({ product, meta=false, pixelId }: { product: Product; meta?:boolean; pixelId?:string }) {
   const { title, about, sample } = product;
   const botTheme = product.theme === "bot";
   const demo = botTheme && product.demo?.team.length ? product.demo : null;
@@ -221,6 +221,7 @@ export function ProductSalesPage({ product, meta=false }: { product: Product; me
             <small>{story.caption}</small>
           </div>
         </aside>}
+        <GrokPixelScope key={product.slug} id={isCourse ? pixelId : undefined}>
         <Offer product={product} meta={meta} />
 
         {isCourse ? <CourseFaq product={product} /> : (
@@ -240,6 +241,7 @@ export function ProductSalesPage({ product, meta=false }: { product: Product; me
           </section>
         )}
         {isCourse && <GrokPreferences meta={meta} />}
+        </GrokPixelScope>
       </main>
       <ProductFooter stripeCheckout={isCourse && Boolean(product.offer.checkout)} />
     </div>
