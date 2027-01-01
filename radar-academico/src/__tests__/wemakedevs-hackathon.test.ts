@@ -73,11 +73,23 @@ it('does not keep a started event open and does not assign an unstated currency'
 
 it.runIf(Boolean(process.env.RADAR_WEMAKEDEVS_FIXTURE))('checks the complete captured official page without making network requests', async () => {
   const captured=await readFile(process.env.RADAR_WEMAKEDEVS_FIXTURE!, 'utf8');
-  const result=await prepareDiscoveredPage(captured,source);
-  expect(result).toHaveProperty('candidate');
-  if(!('candidate'in result))throw Error(JSON.stringify(result));
-  expect(result.candidate.eventStartsAt).toBe('2026-11-26');
-  expect(publicationIssue(result.candidate,source,new Date('2026-11-14T12:00:00Z'))).toBeNull();
+  // Use the same clock for extraction and publication, then replay after the event.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  try {
+    vi.setSystemTime(new Date('2026-11-14T12:00:00Z'));
+    const result = await prepareDiscoveredPage(captured, source);
+    if (!('candidate' in result)) throw Error(result.reason);
+    expect(result.candidate).toMatchObject({ eventStartsAt: '2026-11-26', opportunityStatus: 'open' });
+    expect(publicationIssue(result.candidate, source)).toBeNull();
+
+    vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));
+    const expired = await prepareDiscoveredPage(captured, source);
+    if (!('candidate' in expired)) throw Error(expired.reason);
+    expect(expired.candidate.opportunityStatus).toBe('closed');
+    expect(publicationIssue(expired.candidate, source)).not.toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it.runIf(Boolean(process.env.RADAR_WEMAKEDEVS_INDEX))('discovers the event in the complete captured official index', async () => {

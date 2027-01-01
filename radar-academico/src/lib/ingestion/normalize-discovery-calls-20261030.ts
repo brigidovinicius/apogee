@@ -50,7 +50,7 @@ export const DISCOVERY_CALLS = [
   {
     id: "ufsc-experimenta-2026", title: "Experimenta — Mosaico das Artes UFSC 2026",
     url: "https://noticias.ufsc.br/2026/10/experimenta-2026-tera-programacao-com-musica-e-danca-na-ufsc-a-partir-de-3-de-novembro/",
-    checks: [/Experimenta.*Mosaico das Artes/i, /3 a 8 de novembro de 2026/i, /gratuitas e abertas às comunidades interna e externa/i,
+    checks: [/Experimenta.*Mosaico das Artes/i, /\b3 a 8 de novembro (?:de 2026\b|e oferece atividades\b.*?Quando: 3 de novembro de 2026\b)/i, /gratuitas e abertas às comunidades interna e externa/i,
       /Entrada: Gratuita e aberta à comunidade/i],
     application: null,
     start: "2026-11-03", applicant: "mixed", course: false,

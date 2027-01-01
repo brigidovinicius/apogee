@@ -48,6 +48,20 @@ it("treats the public festival start as an event date, without fabricating a reg
   const [started] = normalizeDiscoveryCall(htmlFor(call.id), sourceFor(call), new Date("2026-11-03T03:01:00Z"));
   expect(started.opportunityStatus).toBe("closed");
 });
+it("requires the full dated opening when the Experimenta date range omits its year", () => {
+  const call = DISCOVERY_CALLS[4], source = sourceFor(call);
+  const html = htmlFor(call.id).replace("3 a 8 de novembro de 2026", "3 a 8 de novembro e oferece atividades");
+  expect(html).not.toBe(htmlFor(call.id));
+  const [candidate] = normalizeDiscoveryCall(html, source, new Date("2027-01-01T12:00:00Z"));
+  expect(candidate).toMatchObject({ eventStartsAt: "2026-11-03", opportunityStatus: "closed" });
+  expect(candidate.deadlineAt).toBeUndefined();
+  for (const changed of [
+    html.replace("Quando: 3 de novembro de 2026", "Quando: 3 de novembro de 2027"),
+    html.replace("3 a 8 de novembro e", "3 a 9 de novembro e"),
+    html.replace("3 a 8 de novembro e", "3 a 8 de novembro de 2027 e"),
+  ]) expect(() => normalizeDiscoveryCall(changed, source, now)).toThrow(/Evidência/);
+});
+
 it("does not publish expired registration or silently accept a changed deadline, eligibility or registration URL", () => {
   const call = DISCOVERY_CALLS[0], source = sourceFor(call), html = htmlFor(call.id);
   const [expired] = normalizeDiscoveryCall(html, source, new Date("2026-10-31T12:00:00Z"));
