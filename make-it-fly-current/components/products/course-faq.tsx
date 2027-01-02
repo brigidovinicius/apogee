@@ -9,7 +9,7 @@ function isPurchase({ insight }: Product["faq"][number]) {
 
 export function CourseFaq({ product }: { product: Product }) {
   const groups = [
-    { title: "Sobre o curso", icon: BookOpen, items: product.faq.filter(item => !isPurchase(item)), references: product.references },
+    { title: "Sobre o curso", icon: BookOpen, items: product.faq.filter(item => !isPurchase(item)) },
     { title: "Compra e acesso", purchase: true, icon: CreditCard, items: product.faq.filter(isPurchase) },
   ];
 
@@ -17,7 +17,7 @@ export function CourseFaq({ product }: { product: Product }) {
     <section id="duvidas" className={styles.faq} aria-labelledby="faq-title">
       <h2 id="faq-title">Dúvidas <em>frequentes</em></h2>
       <div className={styles.groups}>
-        {groups.map(({ title, icon: Icon, items, references, purchase }) => (
+        {groups.map(({ title, icon: Icon, items, purchase }) => (
           <div className={styles.group} key={title}>
             <h3><Icon size={22} aria-hidden="true" />{title}</h3>
             {items.map(({ question, answer, link, insight }) => (
@@ -26,15 +26,6 @@ export function CourseFaq({ product }: { product: Product }) {
                 {link && <a href={link.url} target="_blank" rel="noreferrer">{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
               </CourseQuestion>
             ))}
-            {!!references?.length && (
-              <CourseQuestion question="Onde posso conhecer a ferramenta?">
-                <nav aria-label="Referências do conteúdo">
-                  {references.map(({ label, url }) => (
-                    <a key={url} href={url} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={16} aria-hidden="true" /></a>
-                  ))}
-                </nav>
-              </CourseQuestion>
-            )}
             {purchase && product.offer.checkout && (
               <a href="#oferta" data-ap-button="primary" data-ap-size="large">
                 Criar agora <ArrowUp size={18} aria-hidden="true" />

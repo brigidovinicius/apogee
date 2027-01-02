@@ -414,7 +414,7 @@
   inline-size: 100%;
   text-wrap: balance;
 }
-@media (max-width: 365px) {
+@container (max-width: 18rem) {
   .bot[data-course-offer] [id=oferta] .primary[data-ap-button] svg { display: none; }
 }
 .bot .purchase .primary svg { display: none; }
