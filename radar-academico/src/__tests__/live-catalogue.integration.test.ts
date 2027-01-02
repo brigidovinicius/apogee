@@ -6,6 +6,8 @@ import { beforeAll, afterAll, beforeEach, expect, it, vi } from "vitest";
 import type { PoolClient } from "pg";
 import type { OfficialSource, OpportunityCandidate } from "@/lib/ingestion/types";
 const state = vi.hoisted(() => ({ db: null as PGlite | null }));
+vi.mock("@/lib/auth/admin", () => ({ isAdmin: async () => true }));
+import { POST as importCsv } from "@/app/api/admin/import-csv/route";
 vi.mock("@/lib/db/client", () => ({
   withAdminTransaction: (work: (client: PoolClient) => Promise<unknown>) => state.db!.transaction(async (tx) => {
     await tx.exec("set local role radar_editor; select set_config('app.is_admin','true',true)");
@@ -142,6 +144,48 @@ beforeEach(async () => {
  await state.db!.query(`insert into official_sources (id,name,institution_name,institution_acronym,source_type,base_url,allowed_domains,allowed_path_prefixes,listing_urls,extraction_mode,audience_scope,geographic_scope,categories,priority,active,verification_status)
  values ($1,$2,$2,'IF','federal_institute',$3,$4,$5,$6,'html',$7,$8,$9,1,true,'verified')`,
  [source.id, source.name, source.baseUrl, source.allowedDomains, source.allowedPathPrefixes, source.listingUrls, source.audienceScope, source.geographicScope, []]);
+});
+const csvHeader = "official_source_name,source_page_url,title,institution,applicant_type,application_route,deadline,last_verified_at";
+const csvRow = (id: number) =>
+  `ufsc-propesq,https://propesq.ufsc.br/edital-${id},"Bolsa, ${id}",UFSC,undergraduate_student,direct_student_application,2035-01-15,2026-01-01`;
+const importRows = (body = [csvHeader, csvRow(1), csvRow(2)].join("\n")) =>
+  importCsv(new Request("https://radar.example/api/admin/import-csv", { method: "POST", body }));
+
+it("rolls back both opportunities and runs when the second CSV entry fails, then allows a clean retry", async () => {
+  await state.db!.exec("update official_sources set id='ufsc-propesq'");
+  // Fail only after both candidates have been processed, on the second run record.
+  await state.db!.exec("create unique index fail_second_csv_run on ingestion_runs(official_source_id)");
+  try {
+    const response = await importRows();
+    expect(response.ok).toBe(false);
+    expect(await response.text()).not.toMatch(/unique|ingestion_runs|fail_second_csv_run/i);
+    for (const table of ["opportunities", "opportunity_sources", "ingestion_runs"]) {
+      expect((await state.db!.query(`select 1 from ${table}`)).rows).toHaveLength(0);
+    }
+  } finally {
+    await state.db!.exec("drop index fail_second_csv_run");
+  }
+  const retry = await importRows();
+  expect(retry.status).toBe(200);
+  expect(await retry.json()).toEqual({ received: 2, saved: 2, published: 0, blocked: 2 });
+  expect((await state.db!.query("select title from opportunities order by title")).rows)
+    .toEqual([{ title: "Bolsa, 1" }, { title: "Bolsa, 2" }]);
+  expect((await state.db!.query("select items_created, items_discovered from ingestion_runs")).rows)
+    .toEqual(Array(2).fill({ items_created: 1, items_discovered: 1 }));
+});
+
+it("rejects invalid or oversized CSV before writing and reports a missing database", async () => {
+  await state.db!.exec("update official_sources set id='ufsc-propesq'");
+  expect((await importRows([csvHeader, csvRow(1), "incompleta"].join("\n"))).status).toBe(400);
+  expect((await importRows("x".repeat(1_000_001))).status).toBe(413);
+  const editor = process.env.DATABASE_EDITOR_URL;
+  vi.stubEnv("DATABASE_EDITOR_URL", undefined);
+  try {
+    expect((await importRows()).status).toBe(503);
+  } finally {
+    vi.stubEnv("DATABASE_EDITOR_URL", editor);
+  }
+  expect((await state.db!.query("select 1 from ingestion_runs")).rows).toHaveLength(0);
 });
 it("publishes automatically with real RLS and the same public/admin catalogue", async () => {
  expect(await save()).toMatchObject({ saved: 1, published: 1, blocked: 0 });
