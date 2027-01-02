@@ -6,7 +6,7 @@ export const GROK_OFFER_PATH = "/produtos/sua-equipe-de-funcionarios-ia";
 export const GROK_ZONES = ["hero", "team", "demo", "about", "contents", "faq", "offer", "footer"] as const;
 export const GROK_CTA = ["buy_header", "buy_hero", "buy_card"] as const;
 export const GROK_MODULES = ["module_agents", "module_setup", "module_examples"] as const;
-export const GROK_QUESTIONS = ["faq_delivery", "faq_cost", "faq_video", "faq_coding", "faq_membership", "faq_access"] as const;
+export const GROK_QUESTIONS = ["faq_coding", "faq_delivery", "faq_cost", "faq_video", "faq_membership", "faq_access"] as const;
 export const GROK_INTERACTIONS = ["buy_any", "subscriber", ...GROK_MODULES, ...GROK_QUESTIONS] as const;
 
 export const BLOG_RADAR_ARTICLES = [
