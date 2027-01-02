@@ -76,7 +76,7 @@ export function ProductFooter({ stripeCheckout = false }: { stripeCheckout?: boo
         <nav aria-label="Rodapé">
           <Link href="/comunidade" prefetch={false}>Comunidade</Link>
           <Link href="/membros" prefetch={false}>Membros</Link>
-          {legal.privacy && <Link href="/privacidade">Privacidade</Link>}
+          {legal.privacy && <Link href={stripeCheckout ? "/privacidade#medicao-curso" : "/privacidade"}>Privacidade</Link>}
           {legal.terms && <Link href="/termos">Termos de uso</Link>}
         </nav>
         {stripeCheckout && (

@@ -124,10 +124,17 @@ export async function fulfillCourseEvent(stripe: Stripe, event: Stripe.Event) {
     if (payment?.status === "paid") reference = payment.reference;
     return payment;
   });
-  if (notify) await notifyCourseBuyer(
-    sessionId,
-    (email, account) => prepareAccess(email, sessionId, account),
-    (email, encrypted) => sendAccess(email, sessionId, encrypted),
-  );
-  await syncGrokPurchase(stripe, sessionId, reference, config.livemode);
+  // Access has already committed. A failed receipt must not suppress the
+  // conversion, or vice versa. Await both before acknowledging the webhook.
+  const outcomes = await Promise.allSettled([
+    notify ? notifyCourseBuyer(
+      sessionId,
+      (email, account) => prepareAccess(email, sessionId, account),
+      (email, encrypted) => sendAccess(email, sessionId, encrypted),
+    ) : undefined,
+    syncGrokPurchase(stripe, sessionId, reference, config.livemode),
+  ]);
+  for (const outcome of outcomes) {
+    if (outcome.status === "rejected") throw outcome.reason;
+  }
 }

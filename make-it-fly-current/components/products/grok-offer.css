@@ -101,17 +101,3 @@
 @media(max-width:760px){
   [data-course-offer] .grok-mobile-offer{display:flex;justify-content:center;margin-block:.35rem .45rem}
 }
-[data-course-offer] .grok-choice{
-  color:var(--ap-muted);font-size:.86rem;line-height:1.45;text-align:left;min-width:0;
-}
-[data-course-offer] .grok-choice label{
-  min-height:44px;display:flex;align-items:center;gap:.7rem;cursor:pointer;padding-block:.4rem
-}
-[data-course-offer] .grok-choice input{width:1.18rem;height:1.18rem;flex:none;accent-color:var(--ap-accent)}
-[data-course-offer] .grok-choice p{margin:.5rem 0}
-[data-course-offer] .grok-choice a:not([data-ap-button]){text-decoration:underline;color:inherit}
-[data-course-offer] #oferta .grok-choice{margin-bottom:.95rem}
-[data-course-offer] #oferta .grok-choice>a{display:inline-block;margin-left:1.88rem;padding-block:.25rem}
-[data-course-offer] .grok-preferences{width:var(--ap-rail);margin:0 auto 1.5rem}
-[data-course-offer] .grok-preferences .grok-choice{max-width:68ch}
-[data-course-offer] #medicao-curso{scroll-margin-top:6rem;line-height:1.6;font-size:.975rem}

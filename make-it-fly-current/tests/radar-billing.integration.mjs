@@ -66,7 +66,9 @@ const stripe = new Stripe("sk_test_synthetic", { maxNetworkRetries: 0,
       body.status = "open"; body.payment_status = "unpaid";
       body.url = `https://checkout.stripe.com/c/pay/${body.id}`;
     } else if (parsed.pathname === "/v1/checkout/sessions") body = { object: "list", has_more: false,
-      data: [...sessions.values()].filter(session => session.payment_intent === parsed.searchParams.get("payment_intent")) };
+      data: [...sessions.values()].filter(session => parsed.searchParams.has("payment_link")
+        ? session.payment_link === parsed.searchParams.get("payment_link")
+        : session.payment_intent === parsed.searchParams.get("payment_intent")) };
     else if (parsed.pathname.endsWith("/line_items")) body = { object: "list", has_more: false, data: items.get(parsed.pathname.split("/").at(-2)) };
     else if (parsed.pathname.startsWith("/v1/checkout/sessions/")) {
       body = sessions.get(id);
@@ -103,7 +105,7 @@ function fixture(name, userId = null, email = "buyer@example.test", paymentLink 
 }
 function courseFixture(name, email) {
   const session = fixture(name, null, email, true);
-  Object.assign(session, { payment_link: "plink_course", amount_total: 9700, amount_subtotal: 9700,
+  Object.assign(session, { created: Math.floor(Date.now()/1000), payment_link: "plink_course", amount_total: 9700, amount_subtotal: 9700,
     automatic_tax: { enabled: false } });
   const intent = intents.get(session.payment_intent);
   Object.assign(intent, { amount: 9700, amount_received: 9700 });
@@ -740,8 +742,8 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
         assert.equal(requests.filter(r=>r.path==="/v1/checkout/sessions/"+session.id && r.method==="POST").length,1);
         const reportLoad=opportunityLoader({"./access":{requireAdmin:async()=>true},"@/lib/members/db":{getSql:()=>sql},
           "@/lib/billing/stripe":{stripeClient:()=>stripe}});
-        await sql`create table apogee_traffic_v2(day date,page text,event text,target text,traffic text,count bigint)`;
-        await sql`insert into apogee_traffic_v2 values(current_date,'P024','click','offer.buy','bot',3),(current_date,'P024','click','offer.buy','human',1)`;
+        await sql`create table apogee_traffic_v2(day date,page text,event text,target text,traffic text,count bigint,device text default 'mobile')`;
+        await sql`insert into apogee_traffic_v2 values((now() at time zone 'America/Sao_Paulo')::date,'P024','click','offer.buy','bot',3),((now() at time zone 'America/Sao_Paulo')::date,'P024','click','offer.buy','human',1)`;
         const {getGrokSales}=reportLoad("lib/admin/grok-sales.ts");
         const report=await getGrokSales(30);
         assert.equal(report.sales.find(r=>r.ad==="61001234").paid,1);
@@ -756,6 +758,79 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
         assert.equal(after.paid,0);
         assert.equal(after.refunded,1);
         assert.equal(conversions.length,2);
+
+        const r2 = campaignFrom("?utm_source=ig&utm_medium=paid_social&utm_campaign=120255963219660790&utm_term=120255963219670790&utm_content=120255963219650790&fbclid=testClickR2_abc");
+        const v2 = async payload => {
+          const result = await create({"x-grok-consent":"grok-v2"},{...payload,device:"desktop"});
+          assert.equal(result.status,200);
+          return (await result.json()).reference;
+        };
+        const card = courseFixture("r2card","r2card@example.test");
+        card.client_reference_id = await v2(r2);
+        const receipt = courseEvent(card);
+        failMail = true;
+        try { assert.equal((await deliver(receipt)).status,503); }
+        finally { failMail = false; }
+        assert.equal(conversions.length,3,"email failure must not suppress the paid conversion");
+        assert.equal(conversions[2].data[0].event_id,card.client_reference_id);
+        assert.match(conversions[2].data[0].user_data.fbc,/\.testClickR2_abc$/);
+        assert.equal((await deliver(receipt)).status,200);
+        assert.equal((await sql`select consent_version from grok_ad_order where session_id=${card.id}`)[0].consent_version,"grok-v2");
+
+        const noClick = courseFixture("r2noclick","r2noclick@example.test");
+        noClick.client_reference_id = await v2({...r2,ad:"120255963219640790",click:null});
+        assert.equal((await deliver(courseEvent(noClick))).status,200);
+        const direct = courseFixture("r2direct","r2direct@example.test");
+        assert.equal((await deliver(courseEvent(direct))).status,200);
+        assert.equal(conversions.length,3,"neither retry nor missing click or grant creates a Purchase");
+        assert.equal((await sql`select * from grok_ad_order where session_id=${direct.id}`).length,0);
+
+        for(const status of ["open","expired","complete"]) {
+          const target=courseFixture("funnel"+status,"funnel@example.test");
+          target.status=status;
+          target.payment_status="unpaid";
+        }
+        await sql`insert into apogee_traffic_v2 values
+          ((now() at time zone 'America/Sao_Paulo')::date,'P024','section','demo','human',5,'desktop'),
+          ((now() at time zone 'America/Sao_Paulo')::date,'P024','signal','E14.view.page','human',7,'mobile'),
+          ((now() at time zone 'America/Sao_Paulo')::date,'P024','click','faq.cost','human',2,'mobile'),
+          (current_date-100,'P024','click','faq.cost','human',999,'desktop')`;
+        const all = await getGrokSales(30);
+        assert.equal(all.sales.find(r=>!r.ad).paid,1+(report.sales.find(r=>!r.ad)?.paid??0));
+        assert.equal(all.sales.find(r=>r.ad===r2.ad).meta,1);
+        assert.equal(all.sales.find(r=>r.ad==="120255963219640790").meta,0);
+        assert.equal(all.sales.find(r=>r.ad==="120255963219640790").paid,1);
+        assert.equal(all.counts.find(r=>r.target==="demo").device,"desktop");
+        assert.equal(all.counts.find(r=>r.target==="E14.view.page").total,7);
+        assert.equal(all.counts.filter(r=>r.target==="faq.cost").length,1);
+        assert.ok(all.sessions.open && all.sessions.expired && all.sessions.awaiting && all.sessions.paid);
+        assert.doesNotMatch(JSON.stringify(all),/testClickR2|example.test|grk_/);
+        const daily = await getGrokSales(30,true);
+        assert.equal(daily.recent.length,0);
+        assert.equal(daily.sessions.days.reduce((n,day)=>n+day.total,0),all.sessions.total);
+        assert.ok(daily.sessions.days.every(row=>/^\d{4}-\d{2}-\d{2}$/.test(row.day)));
+        assert.ok([...daily.sales,...daily.counts].every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.day)));
+        const {GET} = reportLoad("app/api/admin/comportamento/exportar/route.ts");
+        const download = period => GET(new Request(origin+"/api/admin/comportamento/exportar?versao=grok&periodo="+period));
+        assert.equal((await download("60")).status,400);
+        const csv = await download("30");
+        assert.equal(csv.status,200);
+        assert.equal(csv.headers.get("cache-control"),"private, no-store");
+        const entries = await csv.text();
+        assert.ok(entries.trim().split("\r\n").every(line=>line.split(";").length===19));
+        assert.match(entries,/Checkout.*expired.*"1".*Completa/);
+        assert.match(entries,/Recorte de anúncio.*E14.view.page/);
+        assert.match(entries,/Vendas.*E14.*9700/);
+        assert.match(entries,/Vendas.*R01.*9700/);
+        assert.match(entries,/Vendas.*Sem atribuição/);
+        assert.doesNotMatch(entries,/testClickR2|example.test|grk_|cs_test|pi_|120255963/);
+        failProvider = true;
+        try {
+          const offline = await (await download("7")).text();
+          assert.match(offline,/Checkout.*total.*Indisponível/);
+          assert.match(offline,/Vendas.*E14.*9700/);
+          assert.ok(offline.trim().split("\r\n").every(line=>line.split(";").length===19));
+        } finally { failProvider = false; }
       }finally{globalThis.fetch=mailFetch;process.env=beforeEnv;}
     });
   } finally {

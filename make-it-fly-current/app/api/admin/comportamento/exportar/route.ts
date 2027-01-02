@@ -1,3 +1,5 @@
+import { getGrokSales } from "@/lib/admin/grok-sales";
+import { grokVariant, grokSignals } from "@/lib/grok-campaign";
 import { getTrafficOverview } from "@/lib/admin/traffic";
 import { trafficLabels } from "@/lib/traffic";
 import { actionName,trafficPages } from "@/lib/admin/traffic-report";
@@ -22,6 +24,38 @@ function cell(value: string) {
 
 export async function GET(request: Request) {
   const query = new URL(request.url).searchParams;
+  if (query.getAll("versao").includes("grok")) {
+    const period = query.get("periodo");
+    if (query.size !== 2 || (period !== "7" && period !== "30" && period !== "90"))
+      return new Response(null,{status:400,headers});
+    const data = await getGrokSales(period==="7"?7:period==="90"?90:30, true);
+    if (!data) return new Response(null,{status:503,headers});
+    const lines = [["Data","Ambiente","Base","Dispositivo","Tráfego","Evento","Alvo","Criativo","Origem",
+      "Contagem","Pagas","Receita em centavos BRL","Estornos","Disputas","Aceitas pela Meta","Falhas de sincronização",
+      "Acessos vinculados","Metadados na Stripe","Cobertura das sessões"]];
+    const mode = data.live ? "Produção" : "Teste";
+    for (const r of data.counts) {
+      const variant = r.event === "signal" && Object.hasOwn(grokSignals,r.target) ? r.target.split(".")[0] : "";
+      lines.push([r.day??"",mode,variant?"Recorte de anúncio":"Uso",r.device,r.traffic,r.event,r.target,variant,"",
+        String(r.total),"","","","","","","","",""]);
+    }
+    const checkout = data.sessions;
+    const coverage = !checkout ? "Indisponível" : checkout.partial ? "Parcial" : "Completa";
+    if (!checkout?.days.length) {
+      lines.push(["",mode,"Checkout","","","total","","","",checkout?"0":"","","","","","","","","",coverage]);
+    }
+    for (const row of checkout?.days ?? []) {
+      for (const key of ["total","open","expired","awaiting","paid"] as const) {
+        lines.push([row.day,mode,"Checkout","","",key,"","","",String(row[key]),"","","","","","","","",coverage]);
+      }
+    }
+    for (const r of data.sales) {
+      lines.push([r.day??"",mode,"Vendas",r.device??"","","","",grokVariant(r)??(r.ad?"Outro":"Sem atribuição"),r.source??"","",
+        ...[r.paid,r.revenue,r.refunded,r.disputed,r.meta,r.errors,r.assigned,r.stripe].map(String),""]);
+    }
+    return new Response("\uFEFF"+lines.map(row=>row.map(cell).join(";")).join("\r\n")+"\r\n",{headers:{
+      ...headers,"Content-Type":"text/csv; charset=utf-8","Content-Disposition":'attachment; filename="grok-'+period+'-dias.csv"'}});
+  }
   const params: BehaviorParams = {};
   for (const key of ["item", "pagina", "dias", "inicio", "fim", "dispositivo", "evento", "busca"]) {
     const values = query.getAll(key);

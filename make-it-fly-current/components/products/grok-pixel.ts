@@ -1,13 +1,12 @@
 import { AI_TEAM_PRICE_CENTS, AI_TEAM_SLUG } from "@/content/products";
-import { campaignFrom, validClick } from "@/lib/grok-campaign";
+import { campaignFrom, validClick, grokDataset } from "@/lib/grok-campaign";
 import { browserRefusesBehavior } from "@/components/analytics/behavior-client";
 
 // Public ID, never the Conversions API credential. The SDK sees the URL and referrer.
 const apogee = "https://www.apogee.community";
 const path = "/produtos/" + AI_TEAM_SLUG;
-const dataset = "1049371631565476";
 const anchors = new Set(["", "#experiencia", "#oferta", "#sobre", "#duvidas", "#simular", "#equipe", "#conteudo", "#medicao-curso"]);
-const adKeys = new Set(["utm_source","utm_medium","utm_campaign","utm_term","utm_content","campaign_id","ad_id","adset_id","fbclid"]);
+const adKeys = new Set(["utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_id","campaign_id","ad_id","adset_id","fbclid"]);
 
 export function publicOfferUrl(href: string, referrer: string) {
   try {
@@ -24,6 +23,7 @@ export function publicOfferUrl(href: string, referrer: string) {
     for (const [key,value] of params) {
       if (!adKeys.has(key) || params.getAll(key).length !== 1) return false;
       if (key === "fbclid" && !validClick(value)) return false;
+      if (key === "utm_id" && value !== ad?.campaign) return false;
       if (!["utm_source","utm_medium","fbclid"].includes(key) && !/^[1-9][0-9]{4,23}$/.test(value)) return false;
     }
     return true;
@@ -75,11 +75,11 @@ function install() {
 }
 
 export function grokPixelAllowed(id?: string) {
-  return id === dataset && typeof window !== "undefined" && !browserRefusesBehavior()
+  return id === grokDataset && typeof window !== "undefined" && !browserRefusesBehavior()
     && publicOfferUrl(window.location.href, document.referrer);
 }
 
-// A single offer mount owns its consent and event counts. No stored marketing preference.
+// Only the enclosing offer may grant permission. Counts are scoped to this mount.
 export function createGrokPixel(id?: string) {
   let active = false, viewed = false, started = false;
   const product = { content_ids: [AI_TEAM_SLUG], content_type: "product", currency: "BRL", value: AI_TEAM_PRICE_CENTS / 100 };

@@ -141,3 +141,25 @@
   .contents { grid-column: span 3; }
   .sections { grid-column: 5 / -1; }
 }
+
+.measurement {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  min-height: 2.75rem;
+  padding-block: .625rem;
+  cursor: pointer;
+}
+
+.measurement input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-top: .2rem;
+  accent-color: var(--ap-brand-sky);
+}
+
+.measurement input:focus-visible {
+  outline: 2px solid var(--ap-brand-sky);
+  outline-offset: 4px;
+}

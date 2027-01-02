@@ -4,6 +4,7 @@ import { modelId, pageModels } from "@/lib/page-contract";
 import { contentCode, contentId, contentPages } from "@/lib/content-contract";
 import { pilotId, pilotPages, type PilotEvent } from "@/lib/pilot-contract";
 import { behaviorAllowed, behaviorDevice, setMeasuredForm, subscribeBehavior, currentSample, trafficHeaders } from "./behavior-client";
+import { campaignFrom, grokSignals, grokVariant } from "@/lib/grok-campaign";
 import { createPilotReading } from "./pilot-reading";
 
 // One pending, allowlisted transition in this document only. Never store a route or a visitor key.
@@ -190,7 +191,16 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     if (pending.length >= 20 && (!traffic?.waiting() || pending.length>=60)) flush();
     else if (timer === undefined) timer = window.setTimeout(dispatchWhenReady, 850);
   }
-  let reading = createPilotReading(page, device, enqueue);
+  function startReading() {
+    const variant = page === "P024" ? grokVariant(campaignFrom(location.search)) : null;
+    return createPilotReading(page, device, row => {
+      enqueue(row);
+      if (!variant) return;
+      const target = variant + "." + row.event + "." + row.target;
+      if (Object.hasOwn(grokSignals, target)) enqueue({page, device, event: "signal", target});
+    });
+  }
+  let reading = startReading();
   reading.open(origin?.to === page && origin.until >= performance.now() ? origin.from : "unknown");
   const controls = new Map<Element,string>();
   const exposed = new Set<string>();
@@ -372,7 +382,7 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     device = behaviorDevice();
     traffic = currentSample();
     bindForm();
-    reading = createPilotReading(page, device, enqueue);
+    reading = startReading();
     exposed.clear(); suspended = false; dirty = true;
     reading.open("unknown"); sample();
   }
