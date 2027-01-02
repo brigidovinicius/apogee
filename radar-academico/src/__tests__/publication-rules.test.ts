@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { classifyApplicationRoute } from "@/lib/ingestion/classify-application-route";
 import { normalizeOpportunity } from "@/lib/ingestion/normalize-opportunity";
 import { detectDeadline } from "@/lib/ingestion/detect-deadline";
@@ -51,7 +51,15 @@ describe("regras de publicação", () => {
   });
 
   it("publica sem depender de revisão humana", () => {
-    expect(isPublishable(candidate)).toBe(true);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-10-13T12:00:00Z"));
+      expect(isPublishable(candidate)).toBe(true);
+      vi.setSystemTime(new Date("2027-10-21T12:00:00Z"));
+      expect(isPublishable(candidate)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("oculta oportunidade vencida", () => {
@@ -133,6 +141,6 @@ it("publication requires official evidence, source authorization and valid statu
   expect(publicationIssue(item, source, new Date("2026-10-13"))).toBeNull();
   expect(publicationIssue(item, { ...source, active: false })).toBe("invalid_source");
   expect(publicationIssue({ ...item, sourcePageUrl: "http://127.0.0.1/" }, source)).toBe("invalid_source");
-  expect(publicationIssue({ ...item, evidenceJson: {} }, source)).toBe("missing_evidence");
+  expect(publicationIssue({ ...item, evidenceJson: {} }, source, new Date("2026-10-13T12:00:00Z"))).toBe("missing_evidence");
   expect(publicationIssue({ ...item, sourceConflict: true }, source)).toBe("source_conflict");
 });
