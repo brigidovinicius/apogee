@@ -86,14 +86,6 @@
   letter-spacing: -0.055em;
 }
 
-.introCopy {
-  max-width: 31rem;
-  margin: 2rem 0 0;
-  color: rgba(239, 244, 239, 0.82);
-  font-size: clamp(1rem, 1.35vw, 1.22rem);
-  line-height: 1.55;
-}
-
 .processNote {
   display: grid;
   grid-template-columns: auto 1fr;
