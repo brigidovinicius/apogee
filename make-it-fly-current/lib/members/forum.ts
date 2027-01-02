@@ -225,7 +225,8 @@ export async function deleteOwnPost(input: { authorId: string; postId: number })
       .select({ id: forumPost.id, topicId: forumPost.topicId, isOpening: forumPost.isOpening })
       .from(forumPost)
       .where(and(eq(forumPost.id, input.postId), eq(forumPost.authorId, input.authorId)))
-      .limit(1);
+      .limit(1)
+      .for("update");
     if (!post) return { status: "not-found" };
 
     if (post.isOpening) {
@@ -236,6 +237,13 @@ export async function deleteOwnPost(input: { authorId: string; postId: number })
         .where(eq(forumTopic.id, post.topicId))
         .for("update");
       if (!topic || topic.replyCount > 0) return { status: "has-replies" };
+      // Um contador antigo pode estar zerado apesar de ainda haver respostas.
+      const [reply] = await tx
+        .select({ id: forumPost.id })
+        .from(forumPost)
+        .where(and(eq(forumPost.topicId, post.topicId), eq(forumPost.isOpening, false)))
+        .limit(1);
+      if (reply) return { status: "has-replies" };
       await tx.delete(forumTopic).where(eq(forumTopic.id, post.topicId));
       return { status: "deleted", topicDeleted: true, topicId: post.topicId };
     }

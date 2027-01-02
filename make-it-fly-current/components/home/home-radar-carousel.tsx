@@ -35,7 +35,7 @@ export function HomeRadarCarousel({ opportunities, capturedAt }: { opportunities
     element.scrollBy({ left: direction * ((card?.getBoundingClientRect().width ?? element.clientWidth) + gap), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
 
-  return <div className={styles.radarCarousel}>
+  return <div>
     <div className={styles.radarToolbar}>
       <nav className={styles.radarFilters} aria-label="Categorias de oportunidades">
         {homeRadarCategories.map(({ id, label }) => <button data-ap-chip="" key={id} type="button" aria-pressed={category === id} onClick={() => {

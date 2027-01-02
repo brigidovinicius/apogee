@@ -89,8 +89,7 @@ export function inspectMarkup(file, source, classes = new Map()) {
       if (!path || !ts.isStringLiteral(path)) return;
       const name = path.text.startsWith(".") ? relative(web, resolve(web, dirname(file), path.text)) : path.text.replace(/^@\//, "");
       if (/^components\/(?:ui\/(?:button|button-witn-icon|arrow-fill-button|landing-page|hyperdrive-hero)|landing\/scroll-landing|published\/.*)(?:\.tsx)?$/.test(name)
-        && !(file === "components/landing/scroll-landing.tsx" && name === "components/ui/landing-page")
-        && !(file === "components/ui/arrow-fill-button-demo.tsx" && name === "components/ui/arrow-fill-button")) report(node, "Componente histórico. Use ui/actions.");
+        && !(file === "components/landing/scroll-landing.tsx" && name === "components/ui/landing-page")) report(node, "Componente histórico. Use ui/actions.");
       return;
     }
     if (!ts.isJsxOpeningElement(node) && !ts.isJsxSelfClosingElement(node)) return;

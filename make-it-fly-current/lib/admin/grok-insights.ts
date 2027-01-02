@@ -13,7 +13,6 @@ export const grokLabels: Record<string, string> = {
 export type GrokDevice = "all" | "mobile" | "desktop";
 type Totals = Record<string, number>;
 const empty = (): Record<GrokDevice, Totals> => ({ all: {}, mobile: {}, desktop: {} });
-export type GrokReport = ReturnType<typeof buildGrokReport>;
 
 // Reduce on the server. The panel receives only the totals for its six views.
 export function buildGrokReport(today: string, rows: BehaviorDailyRow[]) {

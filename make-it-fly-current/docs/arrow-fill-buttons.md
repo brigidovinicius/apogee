@@ -1,5 +1,7 @@
 # Arrow Fill Button
 
+Registro histórico. A implementação atual fica em [ui/actions](../components/ui/actions.tsx).
+
 Substitui o Anti Metal nos três CTAs do topo da homepage, conforme a nova
 referência Hyperiux enviada pelo usuário. Os destinos de pagamento, catálogo
 do Radar e comunidade permanecem iguais. Make It Fly fica preservado.

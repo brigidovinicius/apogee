@@ -25,7 +25,7 @@ const steps = [
 const box=styles.surface+" "+ui.block;
 const money=(cents:number)=> (cents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const count=(value:number)=>value.toLocaleString("pt-BR");
-const medium=(v:string|null)=>v==="mobile"?"Celular":v==="desktop"?"Computador":"—";
+const medium=(v:string|null)=>v==="mobile"?"Celular":v==="desktop"?"Computador":"-";
 
 export function GrokSalesPanel({data}:{data:GrokSales|null}){
   const head=<AdminPageHeader title="Vendas do Grok Bot" description="Oferta avulsa • Horário de Brasília • Hoje é parcial." />;
@@ -77,7 +77,7 @@ export function GrokSalesPanel({data}:{data:GrokSales|null}){
       {sales.length?<div className={ui.scroll} tabIndex={0} role="region" aria-label="Totais por origem"><table>
         <thead><tr>{["Anúncio","Origem","Campanha","Conjunto","Aparelho","Pagas","Receita","Meta"].map(h=><th key={h} scope="col">{h}</th>)}</tr></thead>
         <tbody>{sales.map(r=><tr key={[r.source,r.campaign,r.adset,r.ad,r.device].join("-")}><th scope="row">{r.ad??"Sem atribuição"}</th>
-          <td>{r.source??"—"}</td><td>{r.campaign??"—"}</td><td>{r.adset??"—"}</td><td>{medium(r.device)}</td>
+          <td>{r.source??"-"}</td><td>{r.campaign??"-"}</td><td>{r.adset??"-"}</td><td>{medium(r.device)}</td>
           <td>{count(r.paid)}</td><td>{money(Number(r.revenue))}</td><td>{count(r.meta)}</td></tr>)}</tbody>
       </table></div>:<p>Nenhuma compra registrada neste período.</p>}
       <p className={ui.hint}>A origem vem dos parâmetros informados na visita e da autorização em Privacidade. Compras sem permissão, sem marcação válida ou fora da janela aparecem sem atribuição. A Meta aplica as próprias regras de crédito.</p>

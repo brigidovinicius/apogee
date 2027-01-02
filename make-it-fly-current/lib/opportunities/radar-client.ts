@@ -8,6 +8,7 @@ import {
   type OpportunityKind,
   type StudentOpportunity,
   isOpportunityCategory,
+  dateInBrazil,
 } from "@/lib/opportunities/types";
 import { normalizeBrazilianLocation } from "@/lib/opportunities/location";
 
@@ -45,18 +46,18 @@ function isHttpsUrl(value: string) {
   }
 }
 
-function deadlineLabel(deadline: string | null, precision: string) {
+const deadlineFormat = new Intl.DateTimeFormat("pt-BR", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+
+function deadlineLabel(day: string | null, precision: string) {
   if (precision === "not_informed") return "Prazo não informado";
   if (precision === "continuous_flow") return "Inscrições em fluxo contínuo";
-  if (!deadline) return "Prazo no edital oficial";
-  const dateOnlyValue = dateOnly(deadline, precision);
-  if (!dateOnlyValue) return "Prazo no edital oficial";
-  const date = new Intl.DateTimeFormat("pt-BR", {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  }).format(new Date(`${dateOnlyValue}T12:00:00Z`));
-  return `Inscrições até ${date}`;
+  if (!day) return "Prazo no edital oficial";
+  const date = new Date(`${day}T12:00:00Z`);
+  return `Inscrições até ${deadlineFormat.format(date)}`;
 }
 
 function dateOnly(value: string, precision = "exact_datetime") {
@@ -68,11 +69,7 @@ function dateOnly(value: string, precision = "exact_datetime") {
   }
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return null;
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts(parsed);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}`;
+  return dateInBrazil(parsed);
 }
 
 function kindFromRadar(value: string, isCourse: boolean): OpportunityKind {
@@ -183,7 +180,7 @@ export function toOpportunity(value: unknown): StudentOpportunity | null {
     eventStartsAt,
     deadlineUnknown,
     alertsAvailable: value.alertsAvailable === true,
-    deadlineLabel: deadlineLabel(deadlineAt, deadlinePrecision),
+    deadlineLabel: deadlineLabel(deadline, deadlinePrecision),
     officialUrl,
     verifiedAt,
     publishedAt: publishedAt && Number.isFinite(Date.parse(publishedAt)) ? new Date(publishedAt).toISOString() : undefined,

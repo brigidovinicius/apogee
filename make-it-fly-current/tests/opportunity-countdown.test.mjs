@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
-import ts from "typescript";
-const source = await readFile(new URL("../lib/opportunities/countdown.ts", import.meta.url), "utf8");
-const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
-const { opportunityCountdown: countdown } = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
+
+const { opportunityCountdown: countdown } = opportunityLoader()("lib/opportunities/countdown.ts");
 const base = { categories: ["bolsas"], deadline: "2026-10-14" };
 const now = Date.parse("2026-10-13T15:00:00Z");
 test("scholarships count down to closure using the original exact timestamp", () => {
@@ -62,4 +60,10 @@ test("calendar-day colors and event colors use the correct target; unknown dates
   const event = { ...base, categories: ["eventos"], deadlineAt: new Date(now + 1000).toISOString(), eventStartsAt: new Date(now + 10 * 86_400_000).toISOString() };
   assert.equal(countdown(event, now).tone, "safe");
   assert.equal(countdown({ ...event, eventStartsAt: null }, now).tone, null);
+});
+
+test("the Brazilian day changes at local midnight across the new year", () => {
+  const item = { ...base, deadlineAt: "2027-01-01T03:05:00Z" };
+  assert.equal(countdown(item, Date.parse("2027-01-01T02:59:59Z")).value, "Encerra amanhã às 00:05");
+  assert.equal(countdown(item, Date.parse("2027-01-01T03:00:00Z")).value, "Encerra hoje às 00:05");
 });

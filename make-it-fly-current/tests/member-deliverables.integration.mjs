@@ -256,10 +256,12 @@ test("benefits render real validity dates with the shared Drizzle driver and nev
   const page = opportunityLoader({
     "next/link": { __esModule: true, default: "a" },
     "@/lib/deliverables/store": store,
-    "@/lib/benefits/store": { memberBenefitDetail: async () => ({ ...state, benefit: { ...visible, last_success_at: new Date(), category_name: null, provider_label: "", provider_access: "unconfirmed", saved: false } }) },
+    "@/lib/benefits/store": { memberBenefitDetail: async () => ({ ...state, benefit: { ...visible, last_success_at: new Date("2026-12-31T12:00:00Z"), category_name: null, provider_label: "", provider_access: "unconfirmed", saved: false } }) },
     "@/components/benefits/member-forms": { BenefitSaveButton: () => null, BenefitStartForm: () => null },
     "@/components/members/member-bar": { MemberBar: () => null },
   })("app/membros/beneficios/[id]/page.tsx").default;
   const html = renderToStaticMarkup(await page({ params: Promise.resolve({ id: saved.id }) }));
-  assert.match(html, /Fim da vigência/);assert.match(html, /2026/);assert.doesNotMatch(html, /example.org\/agreement/);
+  assert.match(html, /Última verificação<\/dt><dd>31 de dezembro de 2026<\/dd>/);
+  assert.match(html, /Fim da vigência<\/dt><dd>1 de janeiro de 2099 \(fim exclusivo\)<\/dd>/);
+  assert.doesNotMatch(html, /example\.org\/agreement/);
 });

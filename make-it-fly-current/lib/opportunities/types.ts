@@ -1,3 +1,4 @@
+import { dateInBrazil } from "./dates";
 import { createOpportunitySearch } from "./search";
 import type { Discovery } from "./discovery";
 import { AREAS, OPPORTUNITY_CATEGORIES } from "./vocabulary";
@@ -10,6 +11,7 @@ import {
 
 export const OPPORTUNITY_KINDS = ["Emprego", "Bolsa", "Auxílio", "Estágio", "Intercâmbio", "Curso", "Prêmio", "Fomento", "Programa"] as const;
 export const EDUCATION_LEVELS = ["Ensino médio", "Graduação", "Pós-graduação", "Público diverso"] as const;
+export { dateInBrazil };
 export { AREAS, OPPORTUNITY_CATEGORIES } from "./vocabulary";
 
 /** One editorial category leads the card; other verified categories remain searchable. */
@@ -131,19 +133,6 @@ export type OpportunityFilterOptions = {
   citiesByState: Partial<Record<BrazilianStateCode, string[]>>;
 };
 
-export function dateInBrazil(now = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const value = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((part) => part.type === type)?.value ?? "";
-
-  return `${value("year")}-${value("month")}-${value("day")}`;
-}
-
 export function isOpportunityOpen(opportunity: StudentOpportunity, today = dateInBrazil(), now = Date.now()) {
   if (opportunity.employment) {
     const checked = Date.parse(opportunity.verificationTimestamp ?? opportunity.verifiedAt);
@@ -172,35 +161,34 @@ export function getOpportunityFilterOptions(
   now = Date.now(),
   includeClosed = false,
 ): OpportunityFilterOptions {
-  const openOpportunities = opportunities.filter((opportunity) =>
-    includeClosed || isOpportunityOpen(opportunity, today, now),
-  );
-  const hasNational = openOpportunities.some((opportunity) => opportunity.nationallyEligible === true);
+  const kinds = new Set<OpportunityKind>();
+  const levels = new Set<EducationLevel>();
+  const localCities = new Map<BrazilianStateCode, Set<string>>();
+  let hasNational = false;
+  for (const item of opportunities) {
+    if (!includeClosed && !isOpportunityOpen(item, today, now)) continue;
+    kinds.add(item.kind);
+    levels.add(item.level);
+    if (item.nationallyEligible === true) hasNational = true;
+    if (!item.stateCode) continue;
+    // A state can be confirmed even when the city is unknown.
+    const cities = localCities.get(item.stateCode) ?? new Set<string>();
+    if (item.cityName !== null) cities.add(item.cityName);
+    localCities.set(item.stateCode, cities);
+  }
 
+  const states = BRAZILIAN_STATE_CODES.filter(code => hasNational || localCities.has(code));
+  const citiesByState: OpportunityFilterOptions["citiesByState"] = {};
+  for (const code of states) {
+    const cities = new Set(hasNational ? SEARCH_CITIES_BY_STATE[code] : []);
+    for (const city of localCities.get(code) ?? []) cities.add(city);
+    if (cities.size) citiesByState[code] = [...cities].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  }
   return {
-    kinds: OPPORTUNITY_KINDS.filter((kind) =>
-      openOpportunities.some((opportunity) => opportunity.kind === kind),
-    ),
-    levels: EDUCATION_LEVELS.filter((level) =>
-      openOpportunities.some((opportunity) => opportunity.level === level),
-    ),
-    states: BRAZILIAN_STATE_CODES.filter((stateCode) =>
-      openOpportunities.some((opportunity) => opportunity.stateCode === stateCode || opportunity.nationallyEligible === true),
-    ),
-    citiesByState: Object.fromEntries(
-      BRAZILIAN_STATE_CODES.map((stateCode) => [
-        stateCode,
-        [...new Set([
-          ...(hasNational ? SEARCH_CITIES_BY_STATE[stateCode] : []),
-          ...(
-          openOpportunities
-            .filter((opportunity) => opportunity.stateCode === stateCode)
-            .map((opportunity) => opportunity.cityName)
-            .filter((cityName): cityName is string => cityName !== null)
-          ),
-        ])].sort((left, right) => left.localeCompare(right, "pt-BR")),
-      ]).filter(([, cities]) => cities.length > 0),
-    ) as Partial<Record<BrazilianStateCode, string[]>>,
+    kinds: OPPORTUNITY_KINDS.filter(kind => kinds.has(kind)),
+    levels: EDUCATION_LEVELS.filter(level => levels.has(level)),
+    states,
+    citiesByState,
   };
 }
 
@@ -304,28 +292,30 @@ export function filterOpportunities(
   includeClosed = false,
 ) {
   const search = createOpportunitySearch(filters.query);
-  return (preserveOrder ? [...opportunities] : sortByDeadline(opportunities))
-    .filter((opportunity) => includeClosed || isOpportunityOpen(opportunity, today, now))
-    .filter((opportunity) => {
-      if (filters.category === "vestibular") return isEntranceExamOpportunity(opportunity);
-      if (!includeAllAdmissions && isEntranceExamOpportunity(opportunity)) return false;
-      return !filters.category || opportunity.categories?.includes(filters.category);
-    })
-    .filter((opportunity) => !filters.area || opportunity.discovery?.areas.includes(filters.area))
-    .filter((opportunity) => filters.kind === null || opportunity.kind === filters.kind)
-    .filter((opportunity) => filters.level === null || opportunity.level === filters.level)
-    .filter((opportunity) => filters.stateCode === null || opportunity.stateCode === filters.stateCode || opportunity.nationallyEligible === true)
-    .filter((opportunity) => filters.cityName === null || (
-      opportunity.nationallyEligible === true ||
-      opportunity.stateCode === filters.stateCode && opportunity.cityName === filters.cityName
-    ))
-    .filter((opportunity) => !filters.workplace || opportunity.employment?.workplace === filters.workplace)
-    .filter((opportunity) => !filters.brazilJobs || opportunity.employment?.brazilEligibility === "confirmed")
-    .filter((opportunity) => !filters.format || opportunity.participationFormat === filters.format)
-    .filter((opportunity) => !filters.scope || opportunity.nationallyEligible === true)
-    .filter((opportunity) => matchesOpportunityBenefit(opportunity, filters.benefit))
-    .filter((opportunity) => matchesOpportunityDeadline(opportunity, filters.deadlineWindow, today))
-    .filter((opportunity) => search.score(opportunity) > 0);
+  const ordered = preserveOrder ? opportunities : sortByDeadline(opportunities);
+  return ordered.filter(item => {
+    if (!includeClosed && !isOpportunityOpen(item, today, now)) return false;
+    if (filters.category === "vestibular") {
+      if (!isEntranceExamOpportunity(item)) return false;
+    } else {
+      if (!includeAllAdmissions && isEntranceExamOpportunity(item)) return false;
+      if (filters.category && !item.categories?.includes(filters.category)) return false;
+    }
+    if (filters.area && !item.discovery?.areas.includes(filters.area)) return false;
+    if (filters.kind !== null && item.kind !== filters.kind) return false;
+    if (filters.level !== null && item.level !== filters.level) return false;
+    if (item.nationallyEligible !== true) {
+      if (filters.stateCode !== null && item.stateCode !== filters.stateCode) return false;
+      if (filters.cityName !== null && (item.stateCode !== filters.stateCode || item.cityName !== filters.cityName)) return false;
+      if (filters.scope) return false;
+    }
+    if (filters.workplace && item.employment?.workplace !== filters.workplace) return false;
+    if (filters.brazilJobs && item.employment?.brazilEligibility !== "confirmed") return false;
+    if (filters.format && item.participationFormat !== filters.format) return false;
+    return matchesOpportunityBenefit(item, filters.benefit)
+      && matchesOpportunityDeadline(item, filters.deadlineWindow, today)
+      && search.score(item) > 0;
+  });
 }
 
 export function countActiveOpportunityFilters(filters: OpportunityFilters) {

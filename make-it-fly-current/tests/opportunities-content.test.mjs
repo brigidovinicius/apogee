@@ -77,6 +77,20 @@ test("filter options come only from structured fields on open opportunities", ()
   });
 });
 
+test("filter options keep a state without a city and merge national and local cities once", () => {
+  const open = { ...catalogue.STUDENT_OPPORTUNITIES[0], deadline: null, stateCode: "SC", cityName: null };
+  const closed = { ...open, stateCode: "PR", cityName: "Curitiba", deadline: "2026-10-01" };
+  const local = logic.getOpportunityFilterOptions([open, closed], "2026-10-08");
+  assert.deepEqual(local.states, ["SC"]);
+  assert.deepEqual(local.citiesByState, {});
+
+  const national = { ...open, stateCode: null, nationallyEligible: true };
+  const cities = ["Tubarão", "Florianópolis", "Tubarão"].map(cityName => ({ ...open, cityName }));
+  const options = logic.getOpportunityFilterOptions([...cities, national], "2026-10-08");
+  assert.equal(options.states.length, 27);
+  assert.deepEqual(options.citiesByState.SC, ["Blumenau", "Florianópolis", "Joinville", "São José", "Tubarão"]);
+});
+
 test("filters combine, count active selections and clear without mutating the catalogue", () => {
   const opportunities = [
     {

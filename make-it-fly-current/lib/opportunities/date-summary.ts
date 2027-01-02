@@ -3,14 +3,19 @@ import type { StudentOpportunity } from "./types";
 
 type DateField = { label: string; text: string; dateTime: string | null; hasTime: boolean };
 
+const dateFormat = new Intl.DateTimeFormat("pt-BR", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+});
+const dateTimeFormat = new Intl.DateTimeFormat("pt-BR", {
+  day: "numeric", month: "long", year: "numeric",
+  timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit",
+});
+
 function confirmedDate(value: string | null | undefined) {
   if (!isOpportunityDate(value)) return null;
   const hasTime = value.length > 10;
-  const text = new Intl.DateTimeFormat("pt-BR", {
-    day: "numeric", month: "long", year: "numeric",
-    timeZone: hasTime ? "America/Sao_Paulo" : "UTC",
-    ...(hasTime ? { hour: "2-digit", minute: "2-digit" } : {}),
-  }).format(new Date(hasTime ? value : `${value}T12:00:00Z`));
+  const formatter = hasTime ? dateTimeFormat : dateFormat;
+  const text = formatter.format(new Date(hasTime ? value : `${value}T12:00:00Z`));
   return { text: `${text}${hasTime ? " (Brasília)" : ""}`, dateTime: value, hasTime };
 }
 

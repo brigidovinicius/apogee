@@ -165,3 +165,48 @@ test("the private 24-project batch validates and imports in a disposable databas
   assert.equal((await importMemberToolbox(sql, { ...parameters, apply: true })).insertedTools, 24);
   assert.equal((await importMemberToolbox(sql, { ...parameters, apply: true })).insertedTools, 0);
 });
+
+test("a synthetic 24-repository batch preserves all eight categories and annual access", async t => {
+  const categories = Array.from({ length: 8 }, (_, order) => ({
+    slug: `github-synthetic-${order}`, name: `Grupo de ensaio ${order}`,
+    description: "Categoria exclusiva do banco de teste.", order,
+  }));
+  const tools = categories.flatMap(({ slug: categorySlug }, group) =>
+    Array.from({ length: 3 }, (_, order) => {
+      const url = `https://github.com/example-integration/Synthetic-${group}-${order}`;
+      return {
+        name: `Projeto de ensaio ${group}-${order}`, categorySlug, order, url, sourceUrl: url,
+        description: "Ficha de teste sem repositório real.",
+        conditions: "No navegador. Consulte o README de demonstração.",
+      };
+    }));
+  const manifest = { ...toolboxCuration, id: "synthetic-24", kind: "github-repositories", categories, tools };
+  const parameters = { ...options, manifest, expectedSha256: curationFingerprint(manifest) };
+  const fixture = reviewFixture(t, tools);
+  const start = await counts();
+  fixture.enable();
+  const plan = await importMemberToolbox(sql, parameters);
+  assert.deepEqual(plan.conflicts, []);
+  assert.equal(plan.newTools.length, 24);
+  assert.equal(plan.newCategories.length, 8);
+  assert.deepEqual(await counts(), start);
+  const imported = await importMemberToolbox(sql, { ...parameters, apply: true });
+  assert.equal(imported.insertedTools, 24);
+  assert.equal(imported.insertedCategories, 8);
+  fixture.disable();
+  const repeat = await importMemberToolbox(sql, { ...parameters, apply: true });
+  assert.equal(repeat.insertedTools, 0);
+  assert.equal(repeat.insertedCategories, 0);
+  const store = load("lib/toolbox/store.ts");
+  current = "annual";
+  for (const { slug } of categories) {
+    const visible = await store.memberToolbox(slug);
+    assert.deepEqual(visible.tools.map(t => t.url), tools.filter(t => t.categorySlug === slug).map(t => t.url));
+  }
+  for (current of ["free", "legacy"]) {
+    const denied = await store.memberToolbox(categories[0].slug);
+    assert.equal(denied.access.allowed, false);
+    assert.deepEqual(denied.tools, []);
+    assert.deepEqual(denied.categories, []);
+  }
+});
