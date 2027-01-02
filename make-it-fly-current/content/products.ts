@@ -37,8 +37,6 @@ export type Product = {
   } & ({ text: string; story?: never } | {
     text?: never;
     story: {
-      caption: string;
-      portrait: { src: string; alt: string };
       travel: { src: string; alt: string };
       messages: { sender: "Grok Bot" | "Rosa"; text: string }[];
     };
@@ -110,14 +108,12 @@ const aiTeam: Product = {
     label: "Exemplo de uso",
     title: { text: "O Grok Bot em uma viagem de intercâmbio" },
     story: {
-      caption: "Conversa ilustrativa inspirada no relato de Rosa Maria no Out of Office da Apogee.",
       messages: [
-        { sender: "Grok Bot", text: "Sua visita à Universidade X com a professora Y começa em 1 hora." },
+        { sender: "Grok Bot", text: "Rosa, sua visita ao Instituto Superior Técnico começa em 1 hora. A professora Inês vai te receber." },
         { sender: "Rosa", text: "Será que vale a pena ir? Já estou super cansada. Fiz tanta coisa hoje!" },
-        { sender: "Grok Bot", text: "Vale muito a pena! A professora Y é muito conceituada na área X. Já pedi seu Uber. Pode esperar no saguão do hotel. Ele chega em 5 minutos." },
+        { sender: "Grok Bot", text: "Vale, sim! A Inês vai te mostrar quais projetos de IA aceitam alunos de intercâmbio. Já pedi seu Uber. Ele chega em 5 minutos na entrada do hotel." },
       ],
-      travel: { src: "/images/produtos/rosa-inglaterra.jpg", alt: "Rosa Maria ao lado de uma cabine telefônica na Inglaterra" },
-      portrait: { src: "/images/produtos/rosa-intercambio.jpg", alt: "Rosa Maria durante o intercâmbio em Portugal" },
+      travel: { src: "/images/produtos/rosa-inglaterra.jpg", alt: "Rosa Maria ao lado de uma cabine telefônica em Londres" },
     },
   },
   references: [

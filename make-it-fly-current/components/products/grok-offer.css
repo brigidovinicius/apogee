@@ -74,14 +74,6 @@
   padding-block:clamp(2rem,4vw,4rem) 1rem;
   border-top:1px solid var(--line);
 }
-.grok-example > figure figcaption {
-  margin-top:.75rem;
-  color:var(--ap-muted);
-  font-size:.875rem;
-  line-height:1.45;
-  text-align:center;
-  text-wrap:balance;
-}
 .grok-conversation {
   display:grid;
   gap:.75rem;
@@ -107,7 +99,6 @@
 .grok-conversation strong {display:block;margin-bottom:.2rem;font-size:.84rem;font-weight:650;}
 @media(max-width:760px){
   [data-course-offer] .grok-example {grid-template-columns:minmax(0,35rem);gap:1.25rem;}
-  .grok-example > figure {justify-self:center;max-width:20rem;}
   .grok-conversation li {max-width:92%;font-size:.96rem;}
 }
 

@@ -141,21 +141,21 @@ test("o exemplo de Rosa mostra a conversa ilustrativa em três balões antes da 
   assert.ok(html.indexOf('id="conteudo"') < html.indexOf('id="sobre"'));
   assert.ok(html.indexOf('id="sobre"') < html.indexOf('id="oferta"'));
   const story = html.split('id="sobre"')[1].split("</aside>")[0];
-  assert.match(story, /Conversa ilustrativa.*Rosa Maria.*Out of Office.*Apogee/);
+  assert.doesNotMatch(story, /inspirada no relato|Out of Office|rosa-intercambio|Universidade X|professora Y|área X/);
   assert.doesNotMatch(story, /cinco PDFs|confirmacao-visita-tecnico|Trecho do e-mail|melhores universidades/);
   const messages = [...story.matchAll(/<li data-sender="([^"]+)">(.+?)<\/li>/g)];
   assert.deepEqual(messages.map(match => match[1]), ["Grok Bot", "Rosa", "Grok Bot"]);
-  assert.match(messages[0][2], /Universidade X.*professora Y.*começa em 1 hora/);
+  assert.match(messages[0][2], /Instituto Superior Técnico.*começa em 1 hora.*professora Inês/);
   assert.match(messages[1][2], /vale a pena ir\?.*super cansada.*hoje/);
-  assert.match(messages[2][2], /Vale muito a pena!.*conceituada na área X.*pedi seu Uber.*saguão do hotel.*5 minutos/);
-  const { portrait, travel } = product.about.story;
-  for (const photo of [portrait, travel]) {
-    assert.ok(story.includes('alt="' + photo.alt + '"'));
-    assert.ok(story.includes(photo.src.split("/").pop()));
-  }
-  assert.equal((story.match(/<img\b/g) ?? []).length, 4);
+  assert.match(messages[2][2], /Vale, sim!.*projetos de IA.*intercâmbio.*pedi seu Uber.*5 minutos.*entrada do hotel/);
+  const photo = story.split("<ol")[0];
+  assert.equal((photo.match(/<img\b/g) ?? []).length, 1);
+  assert.match(photo, /cabine telefônica em Londres/);
+  assert.match(photo, /rosa-inglaterra\.jpg/);
+  assert.doesNotMatch(photo, /<figcaption/);
+  assert.equal((story.match(/<img\b/g) ?? []).length, 3);
   assert.ok(story.indexOf("uber-embarque.webp") > story.indexOf("</ol>"));
-  assert.match(story, /Seu Uber chega em 5 min.*Simulação.*entrada do hotel.*uber-motorista\.webp/);
+  assert.match(story, /Seu Uber chega em 5 min.*Simulação.*entrada do hotel.*uber-motorista\.webp.*Jonh · 4,9/);
   assert.doesNotMatch(html, /prova-977|out-of-office\.html|apresentacao\?|data:image\/jpeg/);
 });
 

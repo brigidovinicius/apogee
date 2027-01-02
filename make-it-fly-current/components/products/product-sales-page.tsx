@@ -203,14 +203,8 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
         )}
 
         {story && <aside id="sobre" className={styles.wrap+" grok-example"} aria-label="Exemplo de uso do Grok Bot">
-          <figure>
-            <div className={styles.portrait}>
-              {[story.portrait, story.travel].map(photo => (
-                <Image key={photo.src} src={photo.src} alt={photo.alt} width={132} height={176} sizes="132px" loading="lazy" />
-              ))}
-            </div>
-            <figcaption>{story.caption}</figcaption>
-          </figure>
+          <Image className={styles.portrait} src={story.travel.src} alt={story.travel.alt}
+            width={825} height={1100} sizes="(max-width: 760px) 176px, 272px" loading="lazy" />
           <div className="grok-story">
             <ol className="grok-conversation" aria-label="Conversa ilustrativa entre Rosa e o Grok Bot" role="list">
               {story.messages.map(({ sender, text }) => (
@@ -231,7 +225,7 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
                 <div className="grok-driver">
                   <Image src="/images/produtos/uber-motorista.webp" alt="" width={360} height={240} unoptimized loading="lazy" />
                   <div>
-                    <strong>André · 4,9 <span aria-label="estrelas" role="img">★</span></strong>
+                    <strong>Jonh · 4,9 <span aria-label="estrelas" role="img">★</span></strong>
                     <p>Toyota Corolla prata</p>
                   </div>
                   <span>AA 00 XX</span>
