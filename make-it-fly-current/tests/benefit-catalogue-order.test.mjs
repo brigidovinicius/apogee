@@ -44,7 +44,7 @@ async function renderView(view, params, benefits, allowed = true, toolbox = true
 test("default feed starts with search and features its best available offers exactly once", async () => {
   const html = await renderView("catalogue", {}, offers);
   assert.match(html, /Ofertas em destaque/);
-  assert.ok(html.indexOf('id="benefit-search"') < html.indexOf('data-offer="brand-included"'));
+  assert.match(html, /id="benefit-search".*?data-offer="brand-included"/s);
   assert.deepEqual([...html.matchAll(/data-offer="([^"]+)"/g)].map(match => match[1]),
     ["brand-included", "brand-paid", "alpha", "editorial"]);
   assert.match(await renderView("catalogue", {}, [offers[0]]), /data-offer="alpha"/);
@@ -83,6 +83,6 @@ test("search and category show only returned matches, saved keeps its own order 
   }
   const saved = await renderView("saved", {}, offers);
   assert.doesNotMatch(saved, /Ofertas em destaque/);
-  assert.ok(saved.indexOf('data-offer="alpha"') < saved.indexOf('data-offer="brand-paid"'));
+  assert.match(saved, /data-offer="alpha".*?data-offer="brand-paid"/s);
   assert.doesNotMatch(await renderView("history", {}, []), /Ofertas em destaque|data-offer/);
 });
