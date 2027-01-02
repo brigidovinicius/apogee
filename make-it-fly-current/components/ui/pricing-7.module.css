@@ -67,6 +67,7 @@
 .contents svg { flex: none; margin-top: .16em; color: var(--ap-brand-sky); }
 .plan {
   grid-area: plan;
+  container-type: inline-size;
   align-self: stretch;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -87,13 +88,22 @@
   letter-spacing: -.065em;
 }
 .secure {
-  display: block;
-  justify-self: center;
-  margin-top: 1rem;
-  width: min(100%, 150px);
-  height: auto;
-  border-radius: 4px;
-  background: white;
+  margin-top: .85rem;
+  color: var(--ap-text);
+  font-size: .875rem;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.secure svg,
+.secure img {
+  display: inline-block;
+  vertical-align: middle;
+}
+.secure svg { margin-inline-end: .35rem; }
+.secure img {
+  width: 3.5rem;
+  height: 1.95rem;
+  object-fit: cover;
 }
 .delivery { font-size: .92rem; margin-top: 1.25rem; padding-top: 1.15rem; border-top: 1px solid var(--ap-line); }
 .member { margin-top: .9rem; }
@@ -112,12 +122,12 @@
   .heading svg { width: 4.5rem; }
   .card .heading h2 { font-size: clamp(1.9rem, 8.5vw, 2.9rem); margin-top: .8rem; }
   .contents { padding: .25rem .6rem 1.25rem; }
-  .plan { padding: 1.3rem 1rem; }
+  .plan { padding: 1.3rem min(1rem, 4.25vw); }
   .price { font-size: clamp(2.7rem, 13vw, 3.75rem); }
   .delivery { margin-top: .96rem; padding-top: .96rem; }
 }
 @media (max-width: 380px) {
   .card { padding-inline: .55rem; }
-  .plan { padding-inline: .65rem; }
+  .plan { padding-inline: min(.65rem, 3.25vw); }
   .heading svg { width: 3.6rem; }
 }

@@ -36,7 +36,7 @@ test("a página fechada mantém conteúdo e contato sem prévia nem selo de paga
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
   assert.match(html, /<main[^>]+id="experiencia"/);
   assert.doesNotMatch(html, /x\.ai\/bot\/|Big Boss/);
-  assert.doesNotMatch(html, /Ver prévia|aria-haspopup="dialog"|<dialog|Compra segura|Pagamento via Stripe|powered-by-stripe/);
+  assert.doesNotMatch(html, /Ver prévia|aria-haspopup="dialog"|<dialog|Compra segura|Pagamento via Stripe|Pagamento seguro via|powered-by-stripe/);
   for (const [, id] of html.matchAll(/(?:href="#|aria-labelledby=")([^"]+)"/g)) {
     assert.ok(html.includes(`id="${id}"`), id);
   }
@@ -202,7 +202,7 @@ test("outro produto sem prévia exibe o preço em reais e o link de compra confi
   assert.match(html, /Como pesquisar/);
   assert.match(html, /R\$\s*123,45/);
   assert.ok(html.includes(`href="${checkout.url}"`));
-  assert.doesNotMatch(html, /Compra segura|Pagamento via Stripe|powered-by-stripe/);
+  assert.doesNotMatch(html, /Compra segura|Pagamento via Stripe|Pagamento seguro via|powered-by-stripe/);
   assert.doesNotMatch(html, /<dialog|Ver prévia|mailto:|Inscrições em breve|Referências do conteúdo|https:\/\/spacexsi\.com|Demonstração dos bots/);
 });
 
@@ -377,7 +377,8 @@ for (const live of [false, true]) {
     assert.match(card, /Seu primeiro agente em 9 passos/);
     assert.doesNotMatch(card, /Escolha um dos 27 roteiros|Pratique sem assinar o Grok|plano compatível|pago à parte/);
     assert.match(card, /Treinamento Grok Bot/);
-    assert.match(card, /data-ap-button="checkout"[^>]*>Comprar agora[^]*?powered-by-stripe\.svg/);
+    assert.match(card, /data-ap-button="checkout"[^>]*>Comprar agora[^]*?<\/a><p[^>]*>[^]*?Pagamento seguro via\s*<img[^>]*alt="Stripe"/);
+    assert.doesNotMatch(card, /Powered by Stripe|powered-by-stripe/i);
     assert.doesNotMatch(card, /Compra segura|Pagamento via Stripe|shield-check/);
     assert.match(card, /recebe o link por e-mail/);
     assert.match(card, /data-grok-subscriber/);
@@ -389,7 +390,7 @@ for (const live of [false, true]) {
     assert.equal((card.match(/data-ap-button="checkout"/g) ?? []).length, 1);
     for (const feature of product.offer.includes) assert.ok(card.includes(feature));
     assert.doesNotMatch(html, /Treinamento online com a Rosa|Configure o Grok Bot para priorizar|Ver prévia|<dialog/);
-    assert.equal((html.match(/alt="Powered by Stripe"/g) ?? []).length, 1);
+    assert.equal((html.match(/Pagamento seguro via/g) ?? []).length, 1);
     assert.match(html, /mesmo e-mail da compra/);
     assert.doesNotMatch(html, /Quero ser avisado|Avise-me|mailto:|Inscrições fechadas|Compra indisponível|whsec_|plink_/);
     process.env.STRIPE_GROK_SALES_ENABLED = "false";
