@@ -70,7 +70,7 @@ const aiTeam: Product = {
   theme: "bot",
   description: "Treinamento Grok Bot da Apogee com 3 módulos em texto, 40 práticas e 27 roteiros para criar agentes de IA.",
   action: "Ver o curso e o preço",
-  checkoutLabel: "Comprar o curso Grok Bot",
+  checkoutLabel: "Comprar agora",
   demo: {
     team: [
       {

@@ -37,7 +37,7 @@ export function CourseFaq({ product }: { product: Product }) {
             )}
             {purchase && product.offer.checkout && (
               <a href="#oferta" data-ap-button="primary" data-ap-size="large">
-                Ver a oferta do curso <ArrowUp size={18} aria-hidden="true" />
+                Criar agora <ArrowUp size={18} aria-hidden="true" />
               </a>
             )}
           </div>

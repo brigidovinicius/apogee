@@ -360,7 +360,10 @@ for (const live of [false, true]) {
     const [html] = await Promise.all([state.render(), state.render()]);
     assert.equal(state.reads, 1);
     assert.equal(html.split('href="' + state.link.url + '"').length - 1, 1);
-    assert.equal(html.split("Comprar o curso Grok Bot").length - 1, 1);
+    assert.doesNotMatch(html, /Comprar o curso Grok Bot|Ver a oferta do curso/);
+    assert.equal(html.split("Comprar agora").length - 1, 1);
+    assert.equal(html.split("Criar agora").length - 1, 1);
+    assert.match(html.split('id="duvidas"')[1], /<a href="#oferta"[^>]*data-ap-button="primary"[^>]*>Criar agora/);
     assert.doesNotMatch(html, /data-ap-consent|data-measurement-choice|type="checkbox"|Medir o uso do site|Permitir medição/);
     assert.equal(html.split('data-ap-button="checkout"').length - 1, 1);
     const intro = html.split('id="oferta"')[0];
@@ -374,7 +377,7 @@ for (const live of [false, true]) {
     assert.match(card, /Seu primeiro agente em 9 passos/);
     assert.doesNotMatch(card, /Escolha um dos 27 roteiros|Pratique sem assinar o Grok|plano compatível|pago à parte/);
     assert.match(card, /Treinamento Grok Bot/);
-    assert.match(card, /data-ap-button="checkout"[^]*?powered-by-stripe\.svg/);
+    assert.match(card, /data-ap-button="checkout"[^>]*>Comprar agora[^]*?powered-by-stripe\.svg/);
     assert.doesNotMatch(card, /Compra segura|Pagamento via Stripe|shield-check/);
     assert.match(card, /recebe o link por e-mail/);
     assert.match(card, /data-grok-subscriber/);
