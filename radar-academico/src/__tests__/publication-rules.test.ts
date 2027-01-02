@@ -111,6 +111,20 @@ describe("regras de publicação", () => {
     expect(() => parse('""')).toThrow(/título ou instituição inválidos/);
   });
 
+  const csvColumns = "official_source_name,source_page_url,title,institution,applicant_type,application_route,deadline,last_verified_at,evidence_excerpt";
+  const csvEntry = "ufsc-propesq,https://propesq.ufsc.br/edital,Bolsa,UFSC,undergraduate_student,direct_student_application,2026-10-10,2026-10-01,";
+
+  it("preserva quebras de linha na evidência sem criar registros extras", () => {
+    const rows = parseManualCsv('\uFEFF' + csvColumns + '\r\n' + csvEntry + '"Texto,\r\ncom ""aspas"""\r\n\r\n' + csvEntry + 'Outra\n');
+    expect(rows).toHaveLength(2);
+    expect(rows[0].candidate.evidenceJson.requirements?.excerpt).toBe('Texto,\r\ncom "aspas"');
+    expect(rows[1].candidate.evidenceJson.requirements?.excerpt).toBe("Outra");
+  });
+
+  it("recusa a última coluna com aspas abertas em vez de aceitar texto cortado", () => {
+    expect(() => parseManualCsv(csvColumns + "\n" + csvEntry + 'Ok\n' + csvEntry + '"incompleta')).toThrow(/aspas/i);
+  });
+
   it("importação manual aceita somente data civil válida ou fluxo contínuo", () => {
     const header = "official_source_name,source_page_url,title,institution,applicant_type,application_route,deadline,last_verified_at";
     const row = (deadline: string) => `ufsc-propesq,https://propesq.ufsc.br/edital,Bolsa,UFSC,undergraduate_student,direct_student_application,${deadline},2026-10-01`;
