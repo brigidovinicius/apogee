@@ -58,9 +58,8 @@ export function curationFingerprint(manifest) {
 }
 
 export async function importMemberToolbox(sql, { apply = false, releaseSha, expectedRole = "apogee_app", manifest, expectedSha256 } = {}) {
-  validateToolboxCuration(manifest);
+  const fingerprint = curationFingerprint(manifest);
   const repositories = manifest.kind === "github-repositories";
-  const fingerprint=curationFingerprint(manifest);
   if(apply && expectedSha256!==fingerprint) throw Error("Informe o SHA-256 exato da curadoria revisada; nada foi importado.");
   if(typeof releaseSha!=="string" || !/^[a-f0-9]{40}$/.test(releaseSha))throw Error("Informe o SHA exato do release operacional.");
   const schema = await migrateMemberToolbox(sql, { expectedRole });
