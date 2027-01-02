@@ -9,7 +9,6 @@ export const dynamic = "force-dynamic";
 interface Run {
   id: string;
   official_source_id: string;
-  started_at: string;
   status: string;
   pages_checked: number;
   items_discovered: number;
@@ -42,7 +41,10 @@ export default async function IngestionsPage({
     ? normalized.location
     : { stateCode: null, cityName: null };
   const [runs, location] = await Promise.all([
-    adminRows<Run>("select * from ingestion_runs order by started_at desc limit 100"),
+    adminRows<Run>(
+      `select id, official_source_id, status, pages_checked, items_discovered, items_created, items_failed
+       from ingestion_runs order by started_at desc limit 100`,
+    ),
     getLocationMonitoring(filters),
   ]);
 
