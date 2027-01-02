@@ -142,6 +142,7 @@ const aiTeam: Product = {
     },
   ],
   faq: [
+    { insight: "faq_coding", question: "Preciso saber programar?", answer: "Não, você não precisa saber programar. Você resolve tudo conversando." },
     { insight: "faq_delivery", question: "A equipe já vem pronta?", answer: "Você monta a sua equipe no curso. São 3 módulos em texto com 9 passos para você configurar e testar seu primeiro agente. Em “Materiais da compra”, há simulações, 40 práticas e 27 exemplos de agentes em seis áreas. Cada exemplo traz um roteiro para copiar, adaptar e testar na sua conta." },
     {
       insight: "faq_cost", question: "Além do curso, pago mais alguma coisa?",
@@ -149,7 +150,6 @@ const aiTeam: Product = {
       link: { label: "Consultar os planos do Grok", url: "https://grok.com/pricing" },
     },
     { insight: "faq_video", question: "O treinamento tem videoaulas?", answer: "O curso é em texto, com simulações interativas. Você pode seguir os passos no seu ritmo e retomar de onde parou. O material também traz links para um tutorial externo em vídeo, opcional." },
-    { insight: "faq_coding", question: "Preciso saber programar?", answer: "Não. Você começa com instruções em português, testa com exemplos e ajusta o pedido até obter o resultado que espera." },
     { insight: "faq_membership", question: "Já assino a Comunidade Apogee. Preciso comprar?", answer: "Quem tem assinatura anual ativa da Apogee já pode acessar o capítulo 2 da Trilha de Implementação. Na conta gratuita, a compra avulsa libera apenas esse capítulo e seus materiais." },
     { insight: "faq_access", question: "Como vou acessar o treinamento?", answer: "Após a confirmação do pagamento, abra o link enviado por e-mail. Entre ou crie uma conta gratuita na Apogee com o mesmo endereço da compra. Confirme o e-mail, se necessário, e selecione “Começar curso”. Para retomar, abra “Meu curso” na área de membros." },
   ],

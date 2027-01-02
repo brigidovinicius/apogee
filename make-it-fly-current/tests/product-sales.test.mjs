@@ -166,6 +166,10 @@ test("perguntas por assunto mantêm respostas, links e eventos no HTML sem JavaS
   const faq = html.split('id="duvidas"')[1].split("</section>")[0];
   const [course, purchase] = faq.split("Compra e acesso");
   assert.match(course, /Sobre o curso/);
+  const firstQuestion = course.split("<details")[1].split("</details>")[0];
+  assert.ok(firstQuestion.includes('data-grok-open="faq_coding"'));
+  assert.ok(firstQuestion.includes("Preciso saber programar?"));
+  assert.ok(firstQuestion.includes("Não, você não precisa saber programar. Você resolve tudo conversando."));
   assert.match(course, /Onde posso conhecer a ferramenta/);
   assert.match(purchase, /Além do curso, pago mais alguma coisa/);
   assert.doesNotMatch(faq, /<dialog|data-ap-button="checkout"/);
