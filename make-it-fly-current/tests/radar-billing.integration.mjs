@@ -487,6 +487,7 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
     });
 
     await sql.unsafe(await readFile(new URL("../drizzle/0033_course_purchase.sql", import.meta.url), "utf8"));
+    await sql.unsafe(await readFile(new URL("../drizzle/0037_course_offer_code.sql", import.meta.url), "utf8"));
     Object.assign(process.env, { STRIPE_GROK_PAYMENT_LINK_ID: "plink_course", STRIPE_GROK_PRODUCT_ID: "prod_course",
       STRIPE_GROK_PRICE_ID: "price_course" });
 
@@ -824,11 +825,49 @@ test("Radar: autenticação real, webhook assinado, PostgreSQL, concessão e pro
         assert.match(entries,/Vendas.*R01.*9700/);
         assert.match(entries,/Vendas.*Sem atribuição/);
         assert.doesNotMatch(entries,/testClickR2|example.test|grk_|cs_test|pi_|120255963/);
+        const oldOrders = (await sql`select count(*) as n from grok_ad_order`)[0].n;
+        const editions = [];
+        for (const code of ["E14","R01","invalid"]) {
+          const linked=courseFixture("link"+code,"link"+code.toLowerCase()+"@example.test");
+          editions.push(linked);
+          linked.client_reference_id="apogee_r2_"+code;
+          linked.payment_status="unpaid";
+          assert.equal((await deliver(courseEvent(linked))).status,200);
+          assert.equal((await sql`select 1 from course_purchase where session_id=${linked.id}`).length,0);
+          linked.payment_status="paid";
+          const completed=courseEvent(linked,"checkout.session.async_payment_succeeded");
+          assert.equal((await deliver(completed)).status,200);
+          assert.equal((await deliver(completed)).status,200);
+          const rows=await sql`select offer_code from course_purchase where session_id=${linked.id}`;
+          assert.equal(rows.length,1);
+          assert.equal(rows[0].offer_code,code==="invalid"?null:code);
+          assert.ok(!requests.some(r=>r.path==="/v1/checkout/sessions/"+linked.id && r.method==="POST"));
+        }
+        assert.equal(conversions.length,3);
+        assert.equal((await sql`select count(*) as n from grok_ad_order`)[0].n,oldOrders);
+        const byLink=await getGrokSales(7);
+        const {saleVariant}=load("lib/grok-campaign.ts");
+        for (const code of ["E14","R01"]) {
+          const rows=byLink.sales.filter(r=>saleVariant(r)===code);
+          assert.equal(rows.reduce((n,r)=>n+r.paid,0),2);
+          assert.equal(rows.find(r=>!r.ad).meta,0);
+          assert.equal(rows.find(r=>!r.ad).source,null);
+          assert.equal(byLink.recent.find(r=>r.offer_code===code).meta,false);
+        }
+        const [refunded]=editions;
+        intents.get(refunded.payment_intent).latest_charge.amount_refunded=9700;
+        assert.equal((await deliver(courseEvent(refunded,"charge.refunded"))).status,200);
+        const reversed=(await getGrokSales(7)).sales.find(r=>r.offer_code==="E14");
+        assert.equal(reversed.paid,0);
+        assert.equal(reversed.refunded,1);
+        assert.equal(Number(reversed.revenue),0);
         failProvider = true;
         try {
           const offline = await (await download("7")).text();
           assert.match(offline,/Checkout.*total.*Indisponível/);
           assert.match(offline,/Vendas.*E14.*9700/);
+          assert.match(offline,/Vendas.*"R01";"Link da oferta";"";"1";"9700"/);
+          assert.doesNotMatch(offline,/example.test|grk_|apogee_r2|120255963/);
           assert.ok(offline.trim().split("\r\n").every(line=>line.split(";").length===19));
         } finally { failProvider = false; }
       }finally{globalThis.fetch=mailFetch;process.env=beforeEnv;}

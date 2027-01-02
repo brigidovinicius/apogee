@@ -1,5 +1,37 @@
 # Medição da página do Grok Bot
 
+## Teste de anúncios E14 e R01
+
+A oferta é `/produtos/sua-equipe-de-funcionarios-ia`. O painel de vendas fica em [Comportamento, Grok Bot](https://www.apogee.community/admin/comportamento?versao=grok&periodo=7). O acesso exige permissão de administrador. Esta seção descreve a versão com a migração 0037. Os registros anteriores continuam com a origem que tinham.
+
+### Como interpretar as vendas
+
+- **Pagas** reúne as compras confirmadas pela Stripe e registradas pela Apogee. Uma sessão paga conta uma vez. Pix pendente, estornos e disputas ficam fora das pagas e da receita. A receita é bruta, antes das taxas.
+- **Só pelo link** é uma parte das pagas. Cada peça tem um código público. O servidor só o inclui no link de pagamento se os parâmetros identificarem a campanha, o conjunto e a peça cadastrados. Um link encaminhado continua com o mesmo código. Um acesso direto ou com marcação perdida pode terminar sem atribuição.
+- **Aceitas pela Meta** conta os eventos de compra que receberam confirmação da API. A Meta decide se dará crédito a um anúncio. O resultado do Gerenciador pode divergir das vendas por link.
+- **Visitas e cliques** abrangem quem autorizou a medição de uso. O quadro de comparação considera tráfego humano provável. Para analisar o uso da demonstração, do menu e das dúvidas por criativo, filtre a coluna Base do CSV por “Recorte de anúncio”. Esses eventos já fazem parte dos totais de uso.
+- **Checkouts na Stripe** são sessões por data de abertura. Uma pessoa pode abrir mais de uma. A consulta cobre até 400 sessões e indica quando está parcial ou indisponível. O relatório das compras confirmadas continua disponível se a lista de sessões falhar.
+
+### Escolhas do visitante
+
+Na primeira visita, a pessoa pode aceitar, recusar, ajustar separadamente ou seguir direto para a compra. Uma preferência anterior sobre a medição de uso do site permanece válida. O navegador guarda a escolha de publicidade por até 30 dias. A página de privacidade permite alterá-la. A recusa do navegador (DNT ou GPC) prevalece.
+
+| Situação | Pagamento e anúncio |
+| --- | --- |
+| Sem decisão, recusa, bloqueio ou falha da atribuição | A oferta identificada usa somente `apogee_r2_E14` ou `apogee_r2_R01` em `client_reference_id`. O código não contém dados do visitante. Não autoriza envio à Meta. |
+| Medição de anúncios permitida e parâmetros válidos | Uma referência aleatória substitui o código do link. A venda pode ser agrupada pelo anúncio. Para enviar Purchase, o servidor também exige dados válidos do clique e o pagamento confirmado. |
+| Marcação ausente ou inválida | O checkout continua disponível. Sem uma referência reconhecida, o pedido entra nas vendas sem atribuição. |
+
+O Pixel pode enviar PageView, ViewContent e InitiateCheckout após a autorização em uma URL permitida. Purchase sai somente do servidor. O código de oferta nunca concede acesso, seleciona produto ou determina preço.
+
+### Preparação da publicação
+
+1. Conferir a revisão ativa e o backup do banco. O verificador `scripts/course-purchase-migrate.mjs --check` aceita o histórico original da 0033 e indica a pendência da 0037. No procedimento de publicação autorizado, usar `--apply --backup-verified` e repetir `--check` antes de trocar o serviço web. A alteração adiciona apenas `course_purchase.offer_code` com os valores E14, R01 ou nulo em uma instalação com a 0033.
+2. Conferir as URLs finais com os IDs de campanha, conjunto e anúncios já substituídos pela plataforma. Se as peças forem duplicadas ou recriadas, verificar o mapeamento em `lib/grok-campaign.ts`. A origem é informada pelo link e pode ser editada por quem o recebe.
+3. Comparar o primeiro pagamento elegível na Stripe e no painel. Conferir separadamente se houve autorização e se a API confirmou o evento. A reversão do web pode preservar a coluna opcional, sem apagar dados.
+
+## Relatório anterior de uso da página
+
 O painel fica em `/admin/comportamento#grok-bot`. Ele usa as contagens diárias do site e a autorização de administrador. A oferta medida é exclusivamente `/produtos/sua-equipe-de-funcionarios-ia`. A medição não entra na sala, na conta do aluno nem no pagamento da Stripe.
 
 ## Como ler os dados

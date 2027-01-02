@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { nativeCommunityDatabase } from "./helpers/community-native-db.mjs";
 import { courseMigration } from "../scripts/course-purchase-migrate.mjs";
 
-test("0033 em PostgreSQL descartável, falha fechada, repetição e restauração", async t => {
+test("0033 e 0037 em PostgreSQL descartável, falha fechada, repetição e restauração", async t => {
   const { sql, url, dir, close } = await nativeCommunityDatabase();
   t.after(close);
   assert.equal(new URL(url).hostname,"127.0.0.1");
@@ -50,8 +50,14 @@ test("0033 em PostgreSQL descartável, falha fechada, repetição e restauraçã
   await absent();
   await sql`drop table course_purchase_owner_idx`;
   assert.deepEqual(await migrate(true),{pending:false,changed:true});
+  // Rehearse the upgrade from an existing 0033 with a real row shape.
+  await sql`alter table course_purchase drop column offer_code`;
   await sql`insert into course_purchase(session_id,payment_intent_id,course_slug,product_id,price_id,amount,currency,livemode,email,status)
     values ('fixture','p','example','test','price',13700,'brl',false,'student@example.test','paid')`;
+  assert.deepEqual(await migrate(),{pending:true,changed:false});
+  assert.deepEqual(await migrate(true),{pending:false,changed:true});
+  assert.equal((await sql`select offer_code from course_purchase`)[0].offer_code,null);
+  await assert.rejects(sql`update course_purchase set offer_code='untrusted'`, /course_purchase_offer_code_check/);
   assert.deepEqual(await migrate(),{pending:false,changed:false});
   assert.deepEqual(await migrate(true),{pending:false,changed:false});
   assert.equal((await sql`select * from course_purchase`).length,1);

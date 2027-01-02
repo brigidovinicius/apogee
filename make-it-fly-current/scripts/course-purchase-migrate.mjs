@@ -1,4 +1,4 @@
-// 0032 and 0033 are standalone SQL files. Never fill gaps in Drizzle's history.
+// 0032, 0033 and 0037 are standalone SQL files. Never fill gaps in Drizzle's history.
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -9,10 +9,12 @@ const read = name => readFileSync(new URL("../drizzle/" + name, import.meta.url)
 const hash = source => createHash("sha256").update(source).digest("hex");
 const history = JSON.parse(read("meta/_journal.json")).entries;
 const ddl = read("0033_course_purchase.sql");
+const offerDdl = read("0037_course_offer_code.sql");
+const offerPin = "ed003ca02bdf5a7abc309598890b07ba8b9e40453ae658fb7377555a5b37e78b";
 const pin = "bb7a6bb4b4b646ed7fdc7fcc70df486c70f8ee78066b96d7ca92dfca42ac701d";
 const fail = message => { throw new Error(message); };
 
-async function verify(tx, role) {
+async function verify(tx, role, requireOffer = false) {
   const [table] = await tx`select tableowner from pg_tables where schemaname='public' and tablename='course_purchase'`;
   if (table?.tableowner !== role) fail("Dono da tabela divergente.");
   const columns = await tx`select column_name, udt_name, is_nullable, column_default
@@ -26,6 +28,8 @@ async function verify(tx, role) {
   ];
   const actual = columns.map(c => c.column_name + ":" + c.udt_name + (c.is_nullable === "YES" ? "?" : "") +
     (c.column_default ? "=" + c.column_default : ""));
+  const hasOffer = columns.some(c=>c.column_name==="offer_code");
+  if (hasOffer || requireOffer) expected.push("offer_code:text?");
   if (actual.join() !== expected.join()) fail("Colunas divergentes.");
   const constraints = await tx`select pg_get_constraintdef(oid) as def from pg_constraint
     where conrelid='public.course_purchase'::regclass and contype in ('p','u','f','c') and convalidated`;
@@ -35,6 +39,7 @@ async function verify(tx, role) {
     "CHECK ((status = ANY (ARRAY['paid'::text, 'refunded'::text, 'disputed'::text])))",
     "CHECK (((amount > 0) AND (currency = 'brl'::text)))",
   ];
+  if (hasOffer) required.push("CHECK ((offer_code = ANY (ARRAY['E14'::text, 'R01'::text])))");
   if (constraints.length !== required.length || required.some(def => !constraints.some(c => c.def === def))) {
     fail("Restrições divergentes.");
   }
@@ -42,10 +47,11 @@ async function verify(tx, role) {
     where indrelid='public.course_purchase'::regclass and indexrelid=to_regclass('public.course_purchase_owner_idx')
       and indisvalid and indisready`;
   if (!index?.def.endsWith(" USING btree (course_slug, livemode, email, status)")) fail("Índice divergente.");
+  return hasOffer;
 }
 
 export async function courseMigration(sql, { apply = false, expectedRole = "apogee_app", expectedDb = "apogee_membros" } = {}) {
-  if (hash(ddl) !== pin || history.length !== 32 || history.at(-1).tag !== "0031_radar_preferences") {
+  if (hash(ddl) !== pin || hash(offerDdl) !== offerPin || history.length !== 32 || history.at(-1).tag !== "0031_radar_preferences") {
     fail("Revisão da migração divergente.");
   }
   return sql.begin(apply ? "read write" : "read only", async tx => {
@@ -74,8 +80,11 @@ export async function courseMigration(sql, { apply = false, expectedRole = "apog
     if (!state.purchases && state.idx) fail("Índice preexistente.");
     if (!state.purchases && !apply) return { pending: true, changed: false };
     if (!state.purchases) await tx.unsafe(ddl);
-    await verify(tx,expectedRole);
-    return { pending: false, changed: !state.purchases };
+    if (await verify(tx,expectedRole)) return { pending:false, changed:false };
+    if (!apply) return { pending:true, changed:false };
+    await tx.unsafe(offerDdl);
+    await verify(tx,expectedRole,true);
+    return { pending:false, changed:true };
   });
 }
 
@@ -91,7 +100,7 @@ async function main() {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(() => {
-    console.error("Verificação ou migração interrompida. Confira destino, TLS, papel, histórico, 0032, estrutura de 0033 e backup.");
+    console.error("Verificação ou migração interrompida. Confira destino, TLS, papel, histórico, 0032, estrutura de 0033 e 0037 e backup.");
     process.exitCode = 1;
   });
 }

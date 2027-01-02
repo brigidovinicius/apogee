@@ -338,9 +338,21 @@ function checkoutFixture(t, live = false) {
     } }) },
   });
   const page = loader("app/produtos/[slug]/page.tsx").default;
-  state.render = async () => renderToStaticMarkup(await page(route(product.slug)));
+  state.render = async (query={}) => renderToStaticMarkup(await page({...route(product.slug),searchParams:Promise.resolve(query)}));
   return state;
 }
+
+test("o mesmo link validado da Stripe separa ofertas simultâneas sem propagar IDs, mesmo sem JS", async t=>{
+  const state=checkoutFixture(t,true);
+  const query={utm_source:"ig",utm_medium:"paid_social",utm_campaign:"120255963219660790",
+    utm_term:"120255963219670790",utm_content:"120255963219650790",fbclid:"TestClickId1234"};
+  const pages=await Promise.all([state.render(query),state.render({...query,utm_content:"120255963219640790"}),
+    state.render(),state.render({...query,utm_content:[query.utm_content,query.utm_content]})]);
+  assert.equal(state.reads,1);
+  assert.deepEqual(pages.map(html=>html.match(/href="([^"]+)"[^>]+data-ap-button="checkout"/)?.[1]),
+    ["?client_reference_id=apogee_r2_E14","?client_reference_id=apogee_r2_R01","",""].map(s=>state.link.url+s));
+  for(const html of pages) assert.doesNotMatch(html,/utm_|fbclid|TestClickId1234|120255963/);
+});
 
 for (const live of [false, true]) {
   test("apenas o card final mostra preço e leva diretamente ao checkout · " + (live ? "produção simulada" : "teste"), async t => {

@@ -9,7 +9,7 @@ import Pricing from "@/components/ui/pricing-7";
 import { ProductSample, ProductFooter } from "./product-interactions";
 import { CourseFaq } from "./course-faq";
 import { CoursePath } from "./course-path";
-import { GrokCheckout, GrokPixelScope } from "./grok-checkout";
+import { GrokCheckout, GrokNotice, GrokPixelScope } from "./grok-checkout";
 import { BotDemo } from "./bot-demo";
 import styles from "./product.module.css";
 import "./grok-offer.css";
@@ -146,6 +146,7 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
                 )}
               </div>
             </div>
+            {isCourse && pixelId && <GrokNotice />}
             {demo && <BotDemo team={demo.team} />}
             <dl className={styles.facts}>
               {product.facts.map(({ icon, label, value }) => {

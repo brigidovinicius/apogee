@@ -138,6 +138,8 @@ export const pilotPages: Record<string, PilotSpec> = {
       "demo.start": ["Testar uma conversa", '#equipe a[href="#simular"]'],
       "demo.offer": ["Criar agentes", '#equipe a[href="#oferta"]'], "faq.offer": ["Rever oferta", '#duvidas a[href="#oferta"]'],
       "menu.contents": ["Ver conteúdo", 'header a[href="#conteudo"]'],
+      "menu.demo": ["Ver demonstração", 'header a[href="#equipe"]'],
+      "menu.faq": ["Ver dúvidas", 'header a[href="#duvidas"]'],
       "demo.agenda":["Encontrar um horário","#equipe button[data-grok-app=agenda]"],
       "demo.facebook":["Preparar uma publicação","#equipe button[data-grok-app=facebook]"],
       "demo.ifood":["Comparar opções de almoço","#equipe button[data-grok-app=ifood]"],
@@ -160,6 +162,7 @@ export const pilotPages: Record<string, PilotSpec> = {
       "faq.coding": ["Programação", "[data-grok-open=faq_coding] summary"],
       "faq.membership": ["Assinatura", "[data-grok-open=faq_membership] summary"],
       "faq.access": ["Acesso", "[data-grok-open=faq_access] summary"],
+      "faq.tool": ["Conhecer a ferramenta", "#duvidas details:not([data-grok-open]) summary"],
     }, signals: grokSignals,
   },
   P042: {

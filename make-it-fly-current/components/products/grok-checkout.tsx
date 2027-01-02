@@ -1,11 +1,49 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { behaviorDevice, getBehaviorSnapshot, subscribeBehavior } from "@/components/analytics/behavior-client";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { behaviorDevice, getBehaviorSnapshot, setBehaviorChoice, subscribeBehavior } from "@/components/analytics/behavior-client";
 import { campaignFrom } from "@/lib/grok-campaign";
 import { createGrokPixel } from "./grok-pixel";
-import { permissionExpiry, watchGrokPermission } from "./grok-permission";
+import { grokChoice, permissionExpiry, setGrokPermission, watchGrokPermission } from "./grok-permission";
 
 const PixelContext = createContext<ReturnType<typeof createGrokPixel> | null>(null);
+
+export function GrokNotice() {
+  const site = useSyncExternalStore(subscribeBehavior, getBehaviorSnapshot, () => "pending");
+  const ads = useSyncExternalStore(watchGrokPermission, grokChoice, () => "blocked");
+  const [custom, setCustom] = useState(false);
+  const [usage, setUsage] = useState(false);
+  const [marketing, setMarketing] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (failed) return <p role="status">Não foi possível salvar a escolha. O Pixel continua desligado.</p>;
+  if (site === "pending" || site === "refused" || ads !== "ask") return null;
+  function choose(allowAds:boolean, allowUsage:boolean) {
+    // A choice made elsewhere, including in another tab, takes precedence.
+    if (grokChoice() !== "ask") return;
+    if (!setGrokPermission(allowAds)) { setFailed(true); return; }
+    if (site === "ask" && getBehaviorSnapshot() === "ask") setBehaviorChoice(allowUsage ? "allow" : "deny");
+  }
+  return <aside className="grok-notice" data-ap-consent="" data-ap-panel="" data-measurement-choice=""
+    aria-label="Preferências de medição">
+    <p>{site === "ask" ? "Podemos medir o uso do site e compartilhar visitas e compras com a Meta pelo Pixel e cookies?" :
+        "Podemos usar o Pixel e cookies da Meta para medir visitas e compras deste curso?"}</p>
+    <div className="grok-decisions">
+      <button type="button" data-ap-button="secondary" aria-expanded={custom} aria-controls="grok-options"
+        onClick={()=>setCustom(!custom)}>{custom ? "Voltar" : "Ajustar"}</button>
+      {!custom && <>
+        <button type="button" data-ap-button="secondary" onClick={()=>choose(false,false)}>Recusar</button>
+        <button type="button" data-ap-button="secondary" onClick={()=>choose(true,true)}>Aceitar</button>
+      </>}
+    </div>
+    <div id="grok-options" hidden={!custom}>
+      {site === "ask" && <label><input type="checkbox" checked={usage} onChange={e=>setUsage(e.target.checked)} />
+        Permitir contagens de visitas, cliques e tempo de leitura no site.</label>}
+      <label><input type="checkbox" checked={marketing} onChange={e=>setMarketing(e.target.checked)} />
+        Permitir cookies da Meta, vincular a compra ao anúncio e compartilhar a medição com a Meta. A escolha vale por até 30 dias.</label>
+      <p>Você pode comprar de qualquer forma. O link de pagamento pode indicar a versão da oferta. Consulte ou altere suas escolhas em <a href="/privacidade#medicao-curso">Privacidade e medição</a>.</p>
+      <button type="button" data-ap-button="secondary" onClick={()=>choose(marketing,usage)}>Salvar escolhas</button>
+    </div>
+  </aside>;
+}
 
 function permission() {
   // A disabled tracker (including an internal/admin visit) must stay disabled.

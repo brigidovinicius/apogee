@@ -15,7 +15,8 @@ export function GrokPreferences() {
   return (
     <section id="medicao-curso" aria-labelledby="medicao-curso-titulo" data-measurement-choice="">
       <h2 id="medicao-curso-titulo">Anúncios do treinamento Grok Bot</h2>
-      <p>Você pode comprar e acessar o curso com esta opção desligada. A escolha vale por até 30 dias neste navegador e pode ser alterada aqui.</p>
+      <p>Na primeira visita à página do curso, você pode aceitar, recusar ou ajustar a medição. A escolha sobre anúncios vale por até 30 dias neste navegador e pode ser alterada aqui.</p>
+      <p>Você pode comprar com a medição desligada. Nesse caso, a Stripe e a Apogee podem registrar no pagamento um código fixo da oferta (E14 ou R01), igual para todas as pessoas que usam aquele link. Isso permite comparar vendas por link sem enviar a compra à Meta nem guardar um identificador de clique.</p>
       <label className={styles.measurement}>
         <input type="checkbox" name="grok-ads" autoComplete="off" checked={status === "allowed"}
           disabled={status === "blocked" || status === "loading"}

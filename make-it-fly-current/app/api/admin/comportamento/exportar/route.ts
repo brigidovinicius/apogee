@@ -1,5 +1,5 @@
 import { getGrokSales } from "@/lib/admin/grok-sales";
-import { grokVariant, grokSignals } from "@/lib/grok-campaign";
+import { saleVariant, grokSignals } from "@/lib/grok-campaign";
 import { getTrafficOverview } from "@/lib/admin/traffic";
 import { trafficLabels } from "@/lib/traffic";
 import { actionName,trafficPages } from "@/lib/admin/traffic-report";
@@ -50,7 +50,7 @@ export async function GET(request: Request) {
       }
     }
     for (const r of data.sales) {
-      lines.push([r.day??"",mode,"Vendas",r.device??"","","","",grokVariant(r)??(r.ad?"Outro":"Sem atribuição"),r.source??"","",
+      lines.push([r.day??"",mode,"Vendas",r.device??"","","","",saleVariant(r)??(r.ad?"Outro":"Sem atribuição"),r.source??(r.offer_code?"Link da oferta":""),"",
         ...[r.paid,r.revenue,r.refunded,r.disputed,r.meta,r.errors,r.assigned,r.stripe].map(String),""]);
     }
     return new Response("\uFEFF"+lines.map(row=>row.map(cell).join(";")).join("\r\n")+"\r\n",{headers:{
