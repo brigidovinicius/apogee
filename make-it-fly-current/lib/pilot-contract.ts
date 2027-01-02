@@ -131,7 +131,7 @@ export const pilotPages: Record<string, PilotSpec> = {
   P024: {
     label: "Oferta do Grok Bot", path: GROK_OFFER_PATH, legacy: "grok_offer", goal: "Acionar a compra avulsa",
     sections: { opening: ["Abertura","[aria-labelledby=product-name]"], team: ["Equipe","#equipe > section:first-child"],
-      demo: ["Demonstração","#equipe > section:last-child"], about: ["Sobre","#sobre"], contents: ["Módulos","#conteudo"],
+      demo: ["Demonstração","#simular"], about: ["Exemplo da Rosa","#sobre"], contents: ["Módulos","#conteudo"],
       faq: ["Dúvidas","#duvidas"], offer: ["Preço","#oferta"], footer: ["Rodapé","footer"] },
     actions: { "offer.buy": ["Comprar o curso", '#oferta a[data-ap-button=checkout]', true],
       "offer.included": ["Acesso incluído", "[data-grok-subscriber]"], "opening.offer": ["Ver oferta", '[data-grok-intro] a[href="#oferta"]'],
@@ -148,7 +148,7 @@ export const pilotPages: Record<string, PilotSpec> = {
       "demo.avatar":["Trocar bot","button[data-ap-control=avatar]"],
       "demo.reference":["Abrir referência",'#duvidas nav a[target=_blank]'],
       "demo.interval":["Testar intervalo entre reuniões","#simular .grok-interval button[data-ap-chip]"],
-      "demo.continue":["Continuar demonstração","#equipe button[data-ap-button=secondary]:not([aria-label])"],
+      "demo.continue":["Continuar demonstração","#simular button.grok-next"],
       "menu.offer":["Ver oferta pelo menu",'header a[href="#oferta"]'],
       "contents.agents": ["Agentes", "[data-grok-open=module_agents] summary"],
       "contents.setup": ["Configuração", "[data-grok-open=module_setup] summary"],

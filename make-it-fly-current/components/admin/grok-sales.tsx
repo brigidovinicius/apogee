@@ -7,11 +7,11 @@ import ui from "./behavior-report.module.css";
 const steps = [
   ["Visita","view","page"],["15 segundos em foco","focus","15"],["1 minuto em foco","focus","60"],
   ["Metade da página","depth","50"],["Fim da página","depth","100"],
-  ["Oferta no topo","click","opening.offer"],["Oferta no menu","click","menu.offer"],
+  ["Oferta no menu","click","menu.offer"],
   ["Demonstração vista","section","demo"],["Testar conversa","click","demo.start"],
   ["Encontrar horário","click","demo.agenda"],["Preparar publicação","click","demo.facebook"],
   ["Comparar almoço","click","demo.ifood"],["Planejar corrida","click","demo.uber"],["Ajustar intervalo","click","demo.interval"],
-  ["Trocar de agente pelo avatar","click","demo.avatar"],["Continuar simulação","click","demo.continue"],
+  ["Trocar de agente pelo avatar","click","demo.avatar"],["Exemplo da Rosa visto","section","about"],
   ["Oferta na demonstração","click","demo.offer"],["Módulos vistos","section","contents"],
   ["Preço visto","section","offer"],["Dúvidas vistas","section","faq"],
   ["Equipe pronta ou montada pelo aluno","click","faq.delivery"],["Custos extras","click","faq.cost"],
@@ -20,7 +20,7 @@ const steps = [
   ["Como acessar","click","faq.access"],["Oferta nas dúvidas","click","faq.offer"],
   ["Comprar","click","offer.buy"],["Comprar novamente na mesma visita","repeat","offer.buy"],
   ["Última seção vista · demonstração","last","demo"],["Última seção vista · módulos","last","contents"],
-  ["Última seção vista · preço","last","offer"],["Última seção vista · dúvidas","last","faq"],
+  ["Última seção vista · exemplo da Rosa","last","about"],["Última seção vista · preço","last","offer"],["Última seção vista · dúvidas","last","faq"],
 ];
 const box=styles.surface+" "+ui.block;
 const money=(cents:number)=> (cents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});

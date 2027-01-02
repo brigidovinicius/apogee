@@ -26,13 +26,26 @@ import {GrokSalesPanel} from "./components/admin/grok-sales";
 import {ProductSalesPage} from "./components/products/product-sales-page";
 import {SiteLegalLinksProvider} from "./components/site/site-legal-links";
 import {GrokPreferences} from "./app/privacidade/grok-preferences";
-import {configureBehavior} from "./components/analytics/behavior-client";
+import {configureBehavior,setBehaviorChoice} from "./components/analytics/behavior-client";
+import {observePilot} from "./components/analytics/pilot-observer";
+import {pilotPages,isPilotEvent} from "./lib/pilot-contract";
 import {setGrokPermission} from "./components/products/grok-permission";
 import {findProduct} from "./content/products";
 import css from "./app/privacidade/privacy.module.css";
 import admin from "./components/admin/admin.module.css";
 configureBehavior(true,true);
 window.withdraw=()=>setGrokPermission(false);
+window.measureOffer=()=>{
+  setBehaviorChoice("allow");
+  const spec=pilotPages.P024;
+  const keys=["offer.buy","faq.cost","faq.video","faq.delivery","faq.coding","faq.membership","faq.access",
+    "demo.avatar","demo.interval","demo.facebook","demo.agenda","demo.ifood","demo.uber"];
+  const missing=keys.filter(k=>!document.querySelector(spec.actions[k][1]));
+  for(const k of ["about","demo","contents","offer","faq"])if(!document.querySelector(spec.sections[k][1]))missing.push(k);
+  window.stopMeasurement=observePilot("P024");
+  return missing;
+};
+window.validateBatch=rows=>rows.every(isPilotEvent);
 const product=findProduct("sua-equipe-de-funcionarios-ia");
 const fixture=new URLSearchParams(location.search).get("data");
 const n=fixture==="empty"?0:fixture==="one"?1:fixture==="huge"?1000:2;
@@ -52,13 +65,13 @@ createRoot(document.getElementById("root")).render(
 });
 const css=bundle.outputFiles.find(f=>f.path.endsWith(".css")).text;
 const js=bundle.outputFiles.find(f=>f.path.endsWith(".js")).text;
-const html='<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:#051237}'+readFileSync("public/design-system/apogee.css","utf8")+css+'</style><div id="root"></div><script src="/test.js"></script></html>';
+const html='<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:#051237}'+readFileSync("public/design-system/apogee.css","utf8")+css+'</style><div id="root"></div><script src="/test.js"></script></html>';
 const browser=await chromium.launch({channel:"chrome",headless:true,args:["--disable-background-networking"]});
 try {
   const context=await browser.newContext({serviceWorkers:"block",reducedMotion:"reduce",offline:true});
   const p=await context.newPage();
   p.setDefaultTimeout(6000);
-  const errors=[],sent=[],checkouts=[];
+  const errors=[],sent=[],checkouts=[],batches=[];
   let scripts=0,mode="ok";
   p.on("pageerror",err=>{errors.push(err.message);console.error(err.message);});
   await context.route("**/*",async route=>{
@@ -73,6 +86,10 @@ try {
     }
     if(url.origin!==base)return route.abort();
     if(url.pathname==="/test.js")return route.fulfill({contentType:"text/javascript",body:js});
+    if(url.pathname==="/api/behavior"){
+      batches.push({headers:req.headers(),events:req.postDataJSON().events});
+      return route.fulfill({status:204});
+    }
     if(url.pathname==="/api/grok/atribuicao"){
       sent.push({headers:req.headers(),data:req.postDataJSON()});
       if(mode==="fail")return route.abort();
@@ -138,6 +155,26 @@ try {
   await open();await buy(checkout);
   assert.equal(scripts,before);
   assert.equal(sent.length,4);
+  await open();
+  assert.deepEqual(await p.evaluate(()=>window.measureOffer()),[]);
+  await p.locator('#equipe button[data-grok-app="uber"]').first().click();
+  await p.locator('#simular button[data-grok-app="facebook"]').first().click();
+  const lastBatch=p.waitForRequest(req=>req.url()===base+"/api/behavior" && req.postData()?.includes("faq.cost"));
+  await p.locator('#duvidas [data-grok-open=faq_cost] summary').click();
+  await p.keyboard.press("Escape");
+  await p.evaluate(()=>window.stopMeasurement());
+  await lastBatch;
+  await p.waitForLoadState("networkidle");
+  const rows=batches.flatMap(b=>b.events);
+  assert.ok(batches.length && batches.every(b=>b.headers["x-apogee-measurement"]==="allow-v2" && !b.headers.cookie && !b.headers.referer));
+  assert.ok(await p.evaluate(rows=>window.validateBatch(rows),rows));
+  for (const key of ["demo.uber","demo.facebook","faq.cost"]) {
+    assert.equal(rows.filter(r=>r.event==="click"&&r.target===key).length,1,key);
+  }
+  assert.equal(rows.filter(r=>r.target==="E14.view.page").length,1);
+  assert.doesNotMatch(JSON.stringify(rows),/utm_|fbclid|TestClick|120255963/);
+  assert.equal(scripts,before,"allowing usage alone never loads the Pixel");
+  console.log("PASS measured app and FAQ clicks, R2 attribution labels and checkout selectors");
   assert.deepEqual(errors,[]);
   console.log("PASS keyboard, optional grant, offline Pixel stub, no referral leakage, failures and withdrawal during checkout");
 }finally{await browser.close();}

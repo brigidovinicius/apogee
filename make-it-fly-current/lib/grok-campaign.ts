@@ -39,7 +39,7 @@ export function grokVariant(source: {campaign:string|null; adset:string|null; ad
 }
 export const grokStages: Record<string,string> = {
   "view.page": "Abertura", "section.demo": "Simulação vista", "section.contents": "Módulos vistos",
-  "section.offer": "Preço visto", "section.faq": "Dúvidas vistas", "click.offer.buy": "Comprar",
+  "section.about": "Exemplo da Rosa", "section.offer": "Preço visto", "section.faq": "Dúvidas vistas", "click.offer.buy": "Comprar",
 };
 export const grokSignals = Object.fromEntries(grokVariants.flatMap(variant =>
   Object.entries(grokStages).map(([key, label]) => [variant+"."+key, variant+" · "+label])));
