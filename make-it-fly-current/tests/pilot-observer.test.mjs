@@ -412,6 +412,32 @@ test("webdriver wins over focus and activation, and a new opening gets a new sig
   assert.equal(b.client.trafficContext(),undefined);
 });
 
+test("Grok counts a tap on a decorative app icon once, respecting untrusted, hidden and excluded controls",t=>{
+  const b=browser(t);
+  const spec=b.load("lib/pilot-contract.ts").pilotPages.P024;
+  b.location.pathname=spec.path;
+  b.client.setBehaviorChoice("allow");
+  const button=b.control;
+  const icon=Object.assign(new b.Element(),{parentElement:button});
+  let excluded=false, hidden=false;
+  b.document.querySelectorAll=s=>[spec.actions["demo.uber"][1],spec.actions["demo.preview"][1]].includes(s)?[button]:[];
+  icon.closest=s=>{
+    if(s==="button,a[href],summary")return button;
+    if(s.includes("[aria-hidden=true]") || (excluded && s.includes("[data-no-measurement]")))return icon;
+    return null;
+  };
+  button.closest=s=>hidden && s.includes("[aria-hidden=true]")?button:null;
+  const stop=b.observePilot("P024");
+  const tap=(isTrusted=true)=>b.handlers.get("click")(Object.assign(new b.Mouse(),{target:icon,isTrusted}));
+  tap(false);
+  excluded=true;tap();excluded=false;
+  hidden=true;tap();hidden=false;
+  b.flush();
+  assert.equal(b.rows().some(r=>r.event==="click"),false);
+  tap();stop();
+  assert.deepEqual(b.rows().filter(r=>["click","repeat"].includes(r.event)).map(r=>[r.event,r.target]),[["click","demo.uber"]]);
+});
+
 test("Grok tracks only fixed R2 categories once per authorized view, without URLs or raw marketing IDs",t=>{
   const b=browser(t);
   const {pilotPages,isPilotEvent}=b.load("lib/pilot-contract.ts");

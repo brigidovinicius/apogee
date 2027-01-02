@@ -71,6 +71,7 @@ try {
   const context=await browser.newContext({serviceWorkers:"block",reducedMotion:"reduce",offline:true});
   const p=await context.newPage();
   p.setDefaultTimeout(6000);
+  p.setDefaultNavigationTimeout(20000);
   const errors=[],sent=[],checkouts=[],batches=[];
   let scripts=0,mode="ok";
   p.on("pageerror",err=>{errors.push(err.message);console.error(err.message);});

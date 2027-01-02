@@ -24,8 +24,9 @@ function destination(link: HTMLAnchorElement) {
     "/membros/meu-calendario":"calendar", "/membros/trilha/implementacao":"track", "/membros/trilha/aprendizagem":"track",
   } as Record<string,string>)[path];
 }
+const excluded = ':disabled,[aria-disabled=true],[hidden],[inert],[data-measurement-choice],[data-ap-consent],[data-no-measurement]';
 function eligible(el: Element) {
-  return el.isConnected && !el.closest(':disabled,[aria-disabled=true],[hidden],[inert],[aria-hidden=true],[data-measurement-choice],[data-ap-consent],[data-no-measurement]');
+  return el.isConnected && !el.closest(excluded + ',[aria-hidden=true]');
 }
 // Only fixed kinds of semantic controls. Never inspect text, values, coordinates,
 // private link parameters or button IDs. A plain tap on a container is not an action.
@@ -267,8 +268,16 @@ export function observePilot(page: string, item?:string, root:Document|Element=d
     }
   }
   function action(event: Event) {
-    const el = event.target;
-    if (suspended || !event.isTrusted || !(el instanceof Element) || !focused() || !eligible(el) || !screenAvailable()) return;
+    const target = event.target;
+    if (suspended || !event.isTrusted || !(target instanceof Element) || !focused()) return;
+    let el = target;
+    // A pointer can land on the decorative mark inside an accessible control.
+    // Keep the original target's opt-outs, then check the control and its ancestors.
+    if (page === "P024" && event.type === "click" && el.closest('[data-icon][aria-hidden=true],svg[aria-hidden=true]')) {
+      if (!el.isConnected || el.closest(excluded)) return;
+      el = el.closest('button,a[href],summary') ?? el;
+    }
+    if (!eligible(el) || !screenAvailable()) return;
     if (spec.minimal) {
       if (event.type === "input" && el.closest("[data-pilot-auth]")) reading.signal("start");
       if (event.type === "submit" && el.matches("form[data-pilot-auth]")) {
