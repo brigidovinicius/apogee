@@ -14,7 +14,8 @@ export function CalendarView({items,filters,path='/membros/meu-calendario',query
   const month=filters.month??today.slice(0,7);
   const visible=filterCalendarEntries(entries,filters,today);
   const range=calendarPeriodRange(filters,today);
-  const undated=items.filter(i=>!entries.some(e=>e.item.id===i.id)&&!i.admissionProcess);
+  const datedIds = new Set(entries.map(entry => entry.item.id));
+  const undated = items.filter(item => !item.admissionProcess && !datedIds.has(item.id));
   const selectedDay=filters.day?.startsWith(month)?filters.day:today.startsWith(month)?today:month+'-01';
   const href=(patch:Record<string,string|null>)=>{
     const params=calendarNavigationQuery(new URLSearchParams(query));
