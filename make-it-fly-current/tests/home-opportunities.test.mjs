@@ -56,3 +56,19 @@ test("preview snapshots retain both category choices without duplicates or expir
   assert.equal(selectHomeOpportunities(snapshot, now, "competicoes").length, 6);
   assert.deepEqual(selectHomeOpportunities([], now), []);
 });
+
+test("each preview uses its own São Paulo day and keeps the category order at midnight", () => {
+  const items = [
+    item({ id: "last-day", categories: ["eventos"] }),
+    item({ id: "starts", deadline: null, deadlineUnknown: true, eventStartsAt: "2026-10-17", categories: ["competicoes", "eventos"] }),
+    item({ id: "later", deadline: null, deadlineUnknown: true, eventStartsAt: "2026-10-17T03:00:01Z", categories: ["competicoes"] }),
+    item({ id: "ongoing", deadline: null }),
+  ];
+  const before = new Date("2026-10-17T02:59:59.999Z");
+  const midnight = new Date("2026-10-17T03:00:00Z");
+  const ids = (time) => homeOpportunitySnapshot(items, time).map(entry => entry.id);
+  assert.deepEqual(ids(before), ["last-day", "starts", "later", "ongoing"]);
+  assert.deepEqual(ids(midnight), ["later", "ongoing"]);
+  assert.deepEqual(selectHomeOpportunities(items, midnight, "eventos"), []);
+  assert.deepEqual(selectHomeOpportunities(items, before, "competicoes", 1), [items[1]]);
+});
