@@ -145,7 +145,3 @@
   font-display:swap;
 }
 [data-course-offer]{--ap-display:"Apogee Curso","Apogee Didot",Georgia,serif}
-[data-course-offer] .grok-mobile-offer{display:none}
-@media(max-width:760px){
-  [data-course-offer] .grok-mobile-offer{display:flex;justify-content:center;margin-block:.35rem .45rem}
-}

@@ -12,13 +12,13 @@ export type Product = {
   subject: string;
   theme?: "bot";
   demo?: {
-    team: {
+    team: ({
       name: string;
-      greeting: string;
-      request: string;
-      reply: string;
       summary?: string;
-    }[];
+    } & (
+      | { kind: "schedule" }
+      | { kind?: "conversation"; greeting: string; request: string; reply: string }
+    ))[];
   };
   cover?: string;
   description: string;
@@ -85,9 +85,7 @@ const aiTeam: Product = {
       {
         name: "Reuniões",
         summary: "Encontra outro horário e respeita sua pausa entre reuniões.",
-        greeting: "Quanto tempo você quer entre as reuniões?",
-        request: "A Marina quer antecipar a apresentação das 10h para as 9h. Estou em reunião das 9h às 9h30.",
-        reply: "Às 9h você já tem uma reunião.",
+        kind: "schedule",
       },
       {
         name: "Mensagens",

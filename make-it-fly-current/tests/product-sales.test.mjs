@@ -92,20 +92,22 @@ test("a oferta apresenta os módulos do curso e a simulação de uma manhã de t
   assert.equal((gallery.match(/<button /g) ?? []).length, 6);
   assert.equal((gallery.match(/data-ap-control="preview-card"/g) ?? []).length, 2);
   assert.equal((gallery.match(/data-ap-button="secondary" data-ap-icon-only=/g) ?? []).length, 4);
-  assert.equal((html.match(/aria-label="Ver conversa de /g) ?? []).length, 2);
+  assert.match(gallery, /aria-label="Ver horário de Reuniões/);
+  assert.match(gallery, /aria-label="Ver conversa de Mensagens/);
   for (const app of ["Agenda", "Facebook", "iFood", "Uber"]) assert.ok(html.includes('aria-label="'+app+' · '));
   assert.deepEqual(product.demo.team.map(bot => bot.name), ["Apps", "Reuniões", "Mensagens"]);
   const [apps, meetings, messages] = product.demo.team;
-  assert.ok(html.includes(meetings.request));
+  assert.equal(meetings.kind, "schedule");
+  const demo = html.split('id="simular"')[1].split("</section>")[0];
+  assert.doesNotMatch(demo, /Grok Bot|Nada será enviado|Quanto tempo você quer|A Marina quer antecipar|Às 9h você já|Quero criar meus agentes|href="#oferta"/);
   assert.doesNotMatch(html, /Copiar pedido|E se a Marina pedir|Ver a resposta para a Marina|Voltar aos aplicativos|Ver exemplo de reuniões/);
   assert.match(html, /grok-equipe\.webp/);
   assert.match(apps.reply, /9h30 às 10h/);
-  assert.match(html, /15 minutos de intervalo.*9h45/);
+  assert.match(demo, /Próxima reunião às <strong>9h45<\/strong>/);
   assert.match(messages.request, /Não envie/);
   assert.match(messages.reply, /Marina.*9h/);
   assert.match(html, /Intervalo entre reuniões/);
   assert.equal((html.match(/viewBox="0 0 360 205"/g) ?? []).length, 3);
-  assert.match(html, /Nada será enviado/);
   assert.doesNotMatch(html, /Seu primeiro bot de e-mail|Copiar exemplo/);
   assert.match(html, /Referências do conteúdo/);
   for (const url of [

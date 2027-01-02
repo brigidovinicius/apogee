@@ -1,7 +1,6 @@
 .demo {
   display: grid;
   grid-template-columns: clamp(17.75rem, 24vw, 20.5rem) minmax(0, 1fr);
-  min-height: 30rem;
   padding: .65rem 1.2rem 1.2rem 1rem;
   gap: 2%;
   background: #fefefe;
@@ -63,6 +62,14 @@
   background: #f6f6f5;
   border-radius: var(--ap-card-radius);
 }
+.chat:has(.time) { justify-content: center; }
+.time {
+  margin-block: .5rem 1rem;
+  color: var(--ap-navy);
+  font-size: 1.05rem;
+  text-align: center;
+}
+.time strong { white-space: nowrap; }
 .toolbar {
   order: -1;
   display: flex;
