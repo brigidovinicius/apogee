@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Check, ShieldCheck } from "lucide-react";
+import Image from "next/image";
+import { Check } from "lucide-react";
 import styles from "./pricing-7.module.css";
 
 type PricingProps = {
@@ -46,13 +47,8 @@ export default function Pricing({ label, title, features, price, memberAccess, c
         <div className={styles.plan}>
           <p className={styles.price} data-grok-price>{price}</p>
           {children}
-          <div className={styles.secure}>
-            <ShieldCheck size={26} strokeWidth={1.8} aria-hidden="true" />
-            <div>
-              <strong>Compra segura</strong>
-              <span>Pagamento via Stripe</span>
-            </div>
-          </div>
+          <Image className={styles.secure} src="/brand/powered-by-stripe.svg" alt="Powered by Stripe"
+            width={150} height={34} unoptimized />
           <p className={styles.delivery}>Após a confirmação, você recebe o link por e-mail. Entre ou crie sua conta gratuita na Apogee com o mesmo e-mail da compra.</p>
           <div className={styles.member}>{memberAccess}</div>
         </div>

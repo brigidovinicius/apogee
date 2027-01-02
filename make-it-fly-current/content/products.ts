@@ -12,13 +12,11 @@ export type Product = {
   subject: string;
   theme?: "bot";
   demo?: {
-    team: ({
-      name: string;
-      summary?: string;
-    } & (
-      | { kind: "schedule" }
-      | { kind?: "conversation"; greeting: string; request: string; reply: string }
-    ))[];
+    team: [
+      { name: string; summary: string },
+      { name: string; summary: string; example: string },
+      { name: string; summary: string; example: string },
+    ];
   };
   cover?: string;
   description: string;
@@ -72,27 +70,22 @@ const aiTeam: Product = {
   theme: "bot",
   description: "Treinamento Grok Bot da Apogee com 3 módulos em texto, 40 práticas e 27 roteiros para criar agentes de IA.",
   action: "Ver o curso e o preço",
-  checkoutLabel: "Comprar o curso Grok Bot",
+  checkoutLabel: "Comprar agora",
   demo: {
     team: [
       {
         name: "Apps",
         summary: "Escolha um aplicativo para simular uma tarefa da sua rotina.",
-        greeting: "Qual é o plano para hoje?",
-        request: "Tenho reunião das 9h às 9h30 e apresento uma proposta à Marina às 10h. Quando posso revisar os valores?",
-        reply: "Você tem 30 minutos livres, das 9h30 às 10h. Dá para revisar os valores antes da conversa com a Marina.",
       },
       {
         name: "Reuniões",
         summary: "Encontra outro horário e respeita sua pausa entre reuniões.",
-        kind: "schedule",
+        example: "Sua reunião acaba às 9h30. Com a pausa de 15 minutos que você pediu, o primeiro horário livre é às 9h45.",
       },
       {
         name: "Mensagens",
         summary: "Prepara a resposta no seu tom e espera sua aprovação.",
-        greeting: "Vou deixar a resposta para você revisar.",
-        request: "Escreva uma resposta curta e simpática. Não envie.",
-        reply: "Oi, Marina! Às 9h já tenho uma reunião com a equipe.",
+        example: "“Oi, Marina! Já tenho uma reunião às 9h. Podemos conversar às 9h45? Assim consigo revisar a proposta antes.”",
       },
     ],
   },
