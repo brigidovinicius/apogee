@@ -91,6 +91,8 @@ it("304 uses a bounded cached body and retains MIME type", async () => {
   });
   const first = await fetchOfficialResource("https://example.edu.br/cached", source);
   const second = await fetchOfficialResource("https://example.edu.br/cached", source);
+  expect(first.finalUrl).toBe("https://example.edu.br/cached");
+  expect(second.finalUrl).toBe(first.finalUrl);
   expect(second.cached).toBe(true); expect(second.contentType).toBe("application/rss+xml"); expect(second.hash).toBe(first.hash);
 });
 it("robots errors fail closed before resource fetch", async () => {
@@ -145,7 +147,9 @@ it("follows the audited CPS canonical redirect but rejects any other path on the
  const canonical="https://arinter.cps.sp.gov.br/intercambio-cultural-cps-2026/";
  const cps={...source,id:"cps-cultural-15-2026",allowedDomains:["arinter.cps.sp.gov.br"],allowedPathPrefixes:[new URL(alias).pathname,new URL(canonical).pathname]};
  vi.mocked(safeRequest).mockImplementation(async url=>url.endsWith("/robots.txt") ? new Response("") : url===alias ? new Response(null,{status:301,headers:{location:canonical}}) : new Response("Confirmed official programme",{headers:{"content-type":"text/html"}}));
- expect((await fetchOfficialResource(alias,cps)).body.toString()).toBe("Confirmed official programme");
+ const resource = await fetchOfficialResource(alias, cps);
+ expect(resource.body.toString()).toBe("Confirmed official programme");
+ expect(resource.finalUrl).toBe(canonical);
  vi.mocked(safeRequest).mockImplementation(async url=>url.endsWith("/robots.txt") ? new Response("") : new Response(null,{status:301,headers:{location:"https://arinter.cps.sp.gov.br/unaudited/"}}));
  await expect(fetchOfficialResource(alias,cps)).rejects.toThrow("registro oficial");
 });
