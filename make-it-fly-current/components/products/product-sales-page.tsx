@@ -9,7 +9,7 @@ import Pricing from "@/components/ui/pricing-7";
 import { ProductSample, ProductFooter } from "./product-interactions";
 import { CourseFaq } from "./course-faq";
 import { CoursePath } from "./course-path";
-import { GrokCheckout, GrokPreferences, GrokPixelScope } from "./grok-checkout";
+import { GrokCheckout, GrokPixelScope } from "./grok-checkout";
 import { BotDemo } from "./bot-demo";
 import styles from "./product.module.css";
 import "./grok-offer.css";
@@ -259,10 +259,9 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
             </div>
           </section>
         )}
-        {isCourse && <GrokPreferences meta={meta} />}
         </GrokPixelScope>
       </main>
-      <ProductFooter />
+      <ProductFooter stripeCheckout={isCourse && Boolean(product.offer.checkout)} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import {notFound} from "next/navigation";
 import {privacyIdentity,privacyPolicyReady,privacySections,privacySectionsWithRadar,publishedPrivacyVersion} from "@/lib/privacy-policy";
 import {legalDocumentVersions} from "@/lib/legal-documents.mjs";
 import {radarAmplitudePrivacyAnchor} from "@/lib/radar-amplitude-contract";
+import {GrokPreferences} from "./grok-preferences";
 import styles from "./privacy.module.css";
 
 const radarPrivacyTitle = "Medição opcional de uso do Radar com Amplitude";
@@ -30,6 +31,7 @@ export default function PrivacyPage() {
       <p>O controlador responsável pelo tratamento descrito nesta política é <strong>{privacyIdentity.name}</strong>, CNPJ {privacyIdentity.document}, responsável pela Apogee.{privacyIdentity.location && <> Localização: {privacyIdentity.location}.</>}</p>
       <p>Canal de privacidade: {privacyIdentity.email?<a href={`mailto:${privacyIdentity.email}`}>{privacyIdentity.email}</a>:"a confirmar nesta minuta"}. Use este canal para pedidos sobre dados pessoais e para contato com o responsável por privacidade.</p>
     </section>
+    {(preview || (process.env.APOGEE_BEHAVIOR_ENABLED === "true" && process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true")) && <GrokPreferences />}
     <div className={styles.document}>
       <nav className={styles.contents} aria-labelledby="document-contents"><h2 id="document-contents">Nesta política</h2><ul>
         {sections.map(section=><li key={section.id}><a href={`#${section.id}`}>{section.title}</a></li>)}

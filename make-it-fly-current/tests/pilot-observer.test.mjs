@@ -411,3 +411,23 @@ test("webdriver wins over focus and activation, and a new opening gets a new sig
   second();
   assert.equal(b.client.trafficContext(),undefined);
 });
+
+test("Grok tracks only fixed R2 categories once per authorized view, without URLs or raw marketing IDs",t=>{
+  const b=browser(t);
+  const {pilotPages,isPilotEvent}=b.load("lib/pilot-contract.ts");
+  const spec=pilotPages.P024;
+  b.location.pathname=spec.path;
+  b.location.search="?utm_source=ig&utm_medium=paid_social&utm_campaign=120255963219660790&utm_term=120255963219670790&utm_content=120255963219650790&fbclid=TestClickId1234";
+  b.document.querySelectorAll=selector=>selector===spec.actions["offer.buy"][1]?[b.control]:[];
+  b.document.querySelector=selector=>selector===spec.sections.demo[1]?b.control:null;
+  assert.equal(b.observePilot("P024"),undefined);
+  b.client.setBehaviorChoice("allow");
+  const stop=b.observePilot("P024");
+  b.next(); b.next(); b.next();
+  b.click(); b.click(); b.flush(); stop();
+  assert.ok(b.rows().every(isPilotEvent));
+  assert.deepEqual(b.rows().filter(r=>r.event==="signal").map(r=>r.target).sort(),["E14.click.offer.buy","E14.section.demo","E14.view.page"]);
+  assert.equal(b.rows().filter(r=>r.event==="click" && r.target==="offer.buy").length,1);
+  assert.doesNotMatch(JSON.stringify(b.sent),/TestClickId|120255963|utm_|fbclid/);
+  assert.equal(isPilotEvent({page:"P024",event:"signal",target:"private.view.page",device:"mobile"}),false);
+});

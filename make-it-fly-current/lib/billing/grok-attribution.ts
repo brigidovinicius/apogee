@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { symmetricEncrypt, symmetricDecrypt } from "better-auth/crypto";
 import type Stripe from "stripe";
-import { validAdId, validSource, validClick } from "@/lib/grok-campaign";
+import { validAdId, validSource, validClick, grokDataset } from "@/lib/grok-campaign";
 import { getSql } from "@/lib/members/db";
 import { readRequestBody } from "@/lib/request-body";
 import { applicationOrigin } from "@/lib/members/mail";
@@ -12,7 +12,8 @@ import { AI_TEAM_PRICE_CENTS, AI_TEAM_SLUG } from "@/content/products";
 import { courseConfig } from "./course-store";
 
 export function metaReady(){
-  return /^\d{5,24}$/.test(process.env.GROK_META_DATASET_ID??"") &&
+  const dataset = process.env.GROK_META_DATASET_ID;
+  return (process.env.STRIPE_MODE === "live" ? dataset === grokDataset : /^\d{5,24}$/.test(dataset ?? "")) &&
     (process.env.GROK_META_CAPI_TOKEN?.length??0)>30 && !!process.env.BETTER_AUTH_SECRET;
 }
 
@@ -21,8 +22,9 @@ export async function createReference(req:Request){
   const skip=(status=204)=>new Response(null,{status,headers});
   try {
     const h=req.headers;
+    const consent = h.get("x-grok-consent");
     if(h.get("origin")!==applicationOrigin() || h.get("sec-fetch-site")!=="same-origin" ||
-        h.has("cookie") || h.get("x-grok-consent")!=="grok-v1" || h.get("content-type")!=="application/json")return skip(403);
+        h.has("cookie") || (consent!=="grok-v1" && consent!=="grok-v2") || h.get("content-type")!=="application/json")return skip(403);
     if (h.get("dnt")==="1" || h.get("sec-gpc")==="1" || process.env.APOGEE_GROK_BEHAVIOR_ENABLED!=="true" ||
         process.env.APOGEE_BEHAVIOR_ENABLED!=="true" || process.env.STRIPE_GROK_SALES_ENABLED!=="true")return skip();
     if (!consumeMeasurement(req))return skip(429);
@@ -44,8 +46,8 @@ export async function createReference(req:Request){
       await tx`delete from grok_ad_order where (created_at<now()-interval '7 days' and session_id is null)
         or created_at<now()-interval '90 days'`;
       await tx`update grok_ad_order set meta_payload=null where meta_payload is not null and created_at<now()-interval '7 days'`;
-      await tx`insert into grok_ad_order(reference,livemode,source,campaign,adset,ad,device,meta_payload)
-        values (${reference},${config.livemode},${source},${campaign},${adset},${ad},${device},${payload})`;
+      await tx`insert into grok_ad_order(reference,livemode,source,campaign,adset,ad,device,meta_payload,consent_version)
+        values (${reference},${config.livemode},${source},${campaign},${adset},${ad},${device},${payload},${consent})`;
     });
     return Response.json({reference},{headers});
   } catch { return skip(400); }

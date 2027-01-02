@@ -67,7 +67,7 @@ export function ProductSample({ sample, name }: { sample: NonNullable<Product["s
   </>;
 }
 
-export function ProductFooter() {
+export function ProductFooter({ stripeCheckout = false }: { stripeCheckout?: boolean }) {
   const legal = useSiteLegalLinks();
   return (
     <footer className={styles.footer}>
@@ -76,7 +76,7 @@ export function ProductFooter() {
         <nav aria-label="Rodapé">
           <Link href="/comunidade" prefetch={false}>Comunidade</Link>
           <Link href="/membros" prefetch={false}>Membros</Link>
-          {legal.privacy && <Link href="/privacidade">Privacidade</Link>}
+          {legal.privacy && <Link href={stripeCheckout ? "/privacidade#medicao-curso" : "/privacidade"}>Privacidade</Link>}
           {legal.terms && <Link href="/termos">Termos de uso</Link>}
         </nav>
       </div>

@@ -1,3 +1,4 @@
+import { grokSignals } from "./grok-campaign";
 import { otherAction } from "./journey-actions";
 import { GROK_OFFER_PATH } from "./behavior-contract";
 
@@ -130,19 +131,24 @@ export const pilotPages: Record<string, PilotSpec> = {
   P024: {
     label: "Oferta do Grok Bot", path: GROK_OFFER_PATH, legacy: "grok_offer", goal: "Acionar a compra avulsa",
     sections: { opening: ["Abertura","[aria-labelledby=product-name]"], team: ["Equipe","#equipe > section:first-child"],
-      demo: ["Demonstração","#equipe > section:last-child"], about: ["Sobre","#sobre"], contents: ["Módulos","#conteudo"],
+      demo: ["Demonstração","#simular"], about: ["Exemplo da Rosa","#sobre"], contents: ["Módulos","#conteudo"],
       faq: ["Dúvidas","#duvidas"], offer: ["Preço","#oferta"], footer: ["Rodapé","footer"] },
     actions: { "offer.buy": ["Comprar o curso", '#oferta a[data-ap-button=checkout]', true],
       "offer.included": ["Acesso incluído", "[data-grok-subscriber]"], "opening.offer": ["Ver oferta", '[data-grok-intro] a[href="#oferta"]'],
       "demo.start": ["Testar uma conversa", '#equipe a[href="#simular"]'],
       "demo.offer": ["Criar agentes", '#equipe a[href="#oferta"]'], "faq.offer": ["Rever oferta", '#duvidas a[href="#oferta"]'],
       "menu.contents": ["Ver conteúdo", 'header a[href="#conteudo"]'],
+      "demo.agenda":["Encontrar um horário","#equipe button[data-grok-app=agenda]"],
+      "demo.facebook":["Preparar uma publicação","#equipe button[data-grok-app=facebook]"],
+      "demo.ifood":["Comparar opções de almoço","#equipe button[data-grok-app=ifood]"],
+      "demo.uber":["Planejar uma corrida","#equipe button[data-grok-app=uber]"],
       "demo.preview":["Escolher prévia","#equipe button[data-ap-control=preview-card], #equipe > section:first-child button[data-ap-icon-only]"],
       "demo.previous":["Bot anterior",'button[aria-label="Bot anterior"]'],
       "demo.next":["Próximo bot",'button[aria-label="Próximo bot"]'],
       "demo.avatar":["Trocar bot","button[data-ap-control=avatar]"],
       "demo.reference":["Abrir referência",'#duvidas nav a[target=_blank]'],
-      "demo.continue":["Continuar demonstração","#equipe button[data-ap-button=secondary]:not([aria-label])"],
+      "demo.interval":["Testar intervalo entre reuniões","#simular .grok-interval button[data-ap-chip]"],
+      "demo.continue":["Continuar demonstração","#simular button.grok-next"],
       "menu.offer":["Ver oferta pelo menu",'header a[href="#oferta"]'],
       "contents.agents": ["Agentes", "[data-grok-open=module_agents] summary"],
       "contents.setup": ["Configuração", "[data-grok-open=module_setup] summary"],
@@ -154,7 +160,7 @@ export const pilotPages: Record<string, PilotSpec> = {
       "faq.coding": ["Programação", "[data-grok-open=faq_coding] summary"],
       "faq.membership": ["Assinatura", "[data-grok-open=faq_membership] summary"],
       "faq.access": ["Acesso", "[data-grok-open=faq_access] summary"],
-    }, signals: {},
+    }, signals: grokSignals,
   },
   P042: {
     label: "Curso Grok Bot", path: "/membros/cursos/sua-equipe-de-funcionarios-ia", legacy: null, goal: "Abrir a primeira aula",

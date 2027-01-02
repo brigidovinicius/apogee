@@ -349,6 +349,7 @@ for (const live of [false, true]) {
     assert.equal(state.reads, 1);
     assert.equal(html.split('href="' + state.link.url + '"').length - 1, 1);
     assert.equal(html.split("Comprar o curso Grok Bot").length - 1, 1);
+    assert.doesNotMatch(html, /data-ap-consent|data-measurement-choice|type="checkbox"|Medir o uso do site|Permitir medição/);
     assert.equal(html.split('data-ap-button="checkout"').length - 1, 1);
     const intro = html.split('id="oferta"')[0];
     assert.ok(html.indexOf('id="duvidas"') > html.indexOf('id="oferta"'));

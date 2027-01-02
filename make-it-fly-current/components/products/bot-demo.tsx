@@ -100,7 +100,7 @@ export function BotDemo({ team }: Props) {
               <div className={styles.dock}>
                 {apps.map((item,k)=><span key={item.id}>
                   <button type="button" data-ap-button="secondary" data-ap-icon-only=""
-                  aria-label={item.name+" · "+item.task} title={item.task} onClick={()=>{setApp(k);selectBot(0);}}>
+                  data-grok-app={item.id} aria-label={item.name+" · "+item.task} title={item.task} onClick={()=>{setApp(k);selectBot(0);}}>
                     <AppMark id={item.id}/>
                   </button>
                   {item.name}
@@ -140,7 +140,7 @@ export function BotDemo({ team }: Props) {
         <div className={styles.chat}>
           {hasCards && (index===0 ?
             <div className="app-picker" role="group" aria-label="Simular uma tarefa por aplicativo">
-              {apps.map((item,i)=><button key={item.id} type="button" data-ap-chip="" aria-pressed={app===i} onClick={()=>setApp(i)}>{item.name}</button>)}
+              {apps.map((item,i)=><button key={item.id} type="button" data-grok-app={item.id} data-ap-chip="" aria-pressed={app===i} onClick={()=>setApp(i)}>{item.name}</button>)}
             </div> :
             <div role="group" className="grok-interval" aria-label="Intervalo entre reuniões">
               <span>Meu intervalo</span>
