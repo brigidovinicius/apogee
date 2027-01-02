@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const origin = process.argv[2] || "http://127.0.0.1:3107";
 const localOrigin = ["127.0.0.1", "localhost", "[::1]"].includes(new URL(origin).hostname);
 const canonicalOrigin = "https://www.apogee.community";
-const publicPaths = ["/", "/oportunidades", "/galeria", "/loja", "/makeitfly"];
+const publicPaths = ["/", "/oportunidades", "/galeria", "/loja", "/comunidade"];
 const titles = new Set();
 
 function attributes(tag) {
@@ -17,6 +17,16 @@ function metaValues(html, name) {
 async function read(path) {
   const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(35_000) });
   return { response, html: await response.text() };
+}
+
+// Archived event routes must redirect to the canonical community page.
+for (const path of ["/makeitfly", "/makeitfly/participar", "/participar"]) {
+  const response = await fetch(new URL(path, origin), { redirect: "manual", signal: AbortSignal.timeout(35_000) });
+  assert.equal(response.status, 307, `${path}: expected a temporary redirect`);
+  const location = response.headers.get("location");
+  assert.ok(location, `${path}: missing redirect destination`);
+  assert.equal(new URL(location, origin).href, new URL("/comunidade", origin).href);
+  console.log(`PASS ${path}: temporary redirect to /comunidade`);
 }
 
 for (const path of publicPaths) {
@@ -44,7 +54,7 @@ for (const path of publicPaths) {
   console.log(`PASS ${path}: title, canonical, social metadata, language and images`);
 }
 
-for (const path of ["/membros/entrar", "/membros/cadastro", "/makeitfly/participar", "/home-robonauta", "/membros", "/admin", "/gerenciar-galeria", "/login"]) {
+for (const path of ["/membros/entrar", "/membros/cadastro", "/home-robonauta", "/membros", "/admin", "/gerenciar-galeria", "/login"]) {
   const { response, html } = await read(path);
   if (response.status >= 500) {
     assert.ok(localOrigin, `${path}: server error ${response.status}`);
@@ -71,7 +81,20 @@ console.log("PASS missing and invalid pages: not indexed, real 404 for missing r
 const sitemap = await read("/sitemap.xml");
 assert.equal(sitemap.response.status, 200);
 const urls = [...sitemap.html.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-assert.deepEqual(urls, publicPaths.map(path => new URL(path, canonicalOrigin).href));
+const required = new Set([
+  ...publicPaths, "/beneficios", "/competicoes", "/evento-openai", "/eventos/out-of-office", "/blog",
+  "/guias/prototipo-hackathon-ia", "/guias/testar-agente-ia", "/calendarios", "/calendarios/olimpiadas-cientificas",
+  "/calendarios/vestibulares", "/calendarios/eventos", "/calendarios/hackathons",
+]);
+assert.equal(new Set(urls).size, urls.length, "duplicate sitemap URL");
+for (const url of urls) {
+  const { pathname } = new URL(url);
+  assert.equal(url, canonicalOrigin + pathname, "expected a canonical public URL without query or fragment");
+  const dynamic = /^\/(blog|oportunidades)\/[^/]+$/.test(pathname);
+  assert.ok(required.delete(pathname) || dynamic || pathname === "/termos" || pathname === "/privacidade",
+    `unexpected sitemap entry: ${pathname}`);
+}
+assert.deepEqual([...required], [], "missing public sitemap entries");
 const robots = await read("/robots.txt");
 assert.equal(robots.response.status, 200);
 assert.match(robots.html, /Allow: \/\s/);
