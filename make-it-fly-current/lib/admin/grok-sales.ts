@@ -4,11 +4,12 @@ import { getSql } from "@/lib/members/db";
 import { courseConfig, COURSE_SLUG } from "@/lib/billing/course-store";
 import { stripeClient } from "@/lib/billing/stripe";
 import { metaReady } from "@/lib/billing/grok-attribution";
+import type { GrokVariant } from "@/lib/grok-campaign";
 
 type Counts={day:string|null;device:string;traffic:string;event:string;target:string;total:number};
-type Sales={day:string|null;source:string|null;ad:string|null;campaign:string|null;adset:string|null;device:string|null;
+type Sales={day:string|null;source:string|null;ad:string|null;campaign:string|null;adset:string|null;device:string|null;offer_code:GrokVariant|null;
   paid:number;assigned:number;refunded:number;disputed:number;revenue:number;stripe:number;meta:number;errors:number};
-type Recent={payment_intent_id:string;day:string;status:string;source:string|null;campaign:string|null;adset:string|null;
+type Recent={payment_intent_id:string;day:string;status:string;source:string|null;campaign:string|null;adset:string|null;offer_code:GrokVariant|null;
   ad:string|null;device:string|null;stripe:boolean;meta:boolean;last_error:string|null};
 
 const localDay = new Intl.DateTimeFormat("sv-SE", {timeZone:"America/Sao_Paulo", year:"numeric",month:"2-digit",day:"2-digit"});
@@ -59,7 +60,7 @@ export async function getGrokSales(days:7|30|90, daily = false){
     group by 1,device,traffic,event,target order by 1,event,target,device,traffic`;
   const sales=await sql<Sales[]>`
     select case when ${daily}::boolean then (p.recorded_at at time zone 'America/Sao_Paulo')::date::text end as day,
-      a.source,a.ad,a.campaign,a.adset,a.device,
+      a.source,a.ad,a.campaign,a.adset,a.device,p.offer_code,
       count(*) filter(where p.status='paid')::int as paid,
       count(*) filter(where p.status='paid' and p.user_id is not null)::int as assigned,
       count(*) filter(where p.status='refunded')::int as refunded,
@@ -71,10 +72,10 @@ export async function getGrokSales(days:7|30|90, daily = false){
     from course_purchase p left join grok_ad_order a on p.session_id=a.session_id and a.livemode=p.livemode
     where p.course_slug=${COURSE_SLUG} and p.livemode=${cfg.livemode}
       and p.recorded_at>=to_timestamp(${bounds.from_ts}) and p.recorded_at<to_timestamp(${bounds.until_ts+1})
-    group by 1,a.source,a.ad,a.campaign,a.adset,a.device order by 1,paid desc,a.ad`;
+    group by 1,a.source,a.ad,a.campaign,a.adset,a.device,p.offer_code order by 1,paid desc,a.ad,p.offer_code`;
   const recent=daily ? [] : await sql<Recent[]>`select p.payment_intent_id,
     to_char(p.recorded_at at time zone 'America/Sao_Paulo','DD/MM HH24:MI') as day,
-    p.status,a.source,a.campaign,a.adset,a.ad,a.device,a.stripe_at is not null as stripe,
+    p.status,p.offer_code,a.source,a.campaign,a.adset,a.ad,a.device,a.stripe_at is not null as stripe,
     a.meta_at is not null as meta,a.last_error
     from course_purchase p left join grok_ad_order a on p.session_id=a.session_id and a.livemode=p.livemode
     where p.course_slug=${COURSE_SLUG} and p.livemode=${cfg.livemode}

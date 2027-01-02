@@ -12,13 +12,13 @@ export type Product = {
   subject: string;
   theme?: "bot";
   demo?: {
-    team: {
+    team: ({
       name: string;
-      greeting: string;
-      request: string;
-      reply: string;
       summary?: string;
-    }[];
+    } & (
+      | { kind: "schedule" }
+      | { kind?: "conversation"; greeting: string; request: string; reply: string }
+    ))[];
   };
   cover?: string;
   description: string;
@@ -37,8 +37,6 @@ export type Product = {
   } & ({ text: string; story?: never } | {
     text?: never;
     story: {
-      caption: string;
-      portrait: { src: string; alt: string };
       travel: { src: string; alt: string };
       messages: { sender: "Grok Bot" | "Rosa"; text: string }[];
     };
@@ -87,9 +85,7 @@ const aiTeam: Product = {
       {
         name: "Reuniões",
         summary: "Encontra outro horário e respeita sua pausa entre reuniões.",
-        greeting: "Quanto tempo você quer entre as reuniões?",
-        request: "A Marina quer antecipar a apresentação das 10h para as 9h. Estou em reunião das 9h às 9h30.",
-        reply: "Às 9h você já tem uma reunião.",
+        kind: "schedule",
       },
       {
         name: "Mensagens",
@@ -110,14 +106,12 @@ const aiTeam: Product = {
     label: "Exemplo de uso",
     title: { text: "O Grok Bot em uma viagem de intercâmbio" },
     story: {
-      caption: "Conversa ilustrativa inspirada no relato de Rosa Maria no Out of Office da Apogee.",
       messages: [
-        { sender: "Grok Bot", text: "Sua visita à Universidade X com a professora Y começa em 1 hora." },
+        { sender: "Grok Bot", text: "Rosa, sua visita ao Instituto Superior Técnico começa em 1 hora. A professora Inês vai te receber." },
         { sender: "Rosa", text: "Será que vale a pena ir? Já estou super cansada. Fiz tanta coisa hoje!" },
-        { sender: "Grok Bot", text: "Vale muito a pena! A professora Y é muito conceituada na área X. Já pedi seu Uber. Pode esperar no saguão do hotel. Ele chega em 5 minutos." },
+        { sender: "Grok Bot", text: "Vale, sim! A Inês vai te mostrar quais projetos de IA aceitam alunos de intercâmbio. Já pedi seu Uber. Ele chega em 5 minutos na entrada do hotel." },
       ],
-      travel: { src: "/images/produtos/rosa-inglaterra.jpg", alt: "Rosa Maria ao lado de uma cabine telefônica na Inglaterra" },
-      portrait: { src: "/images/produtos/rosa-intercambio.jpg", alt: "Rosa Maria durante o intercâmbio em Portugal" },
+      travel: { src: "/images/produtos/rosa-inglaterra.jpg", alt: "Rosa Maria ao lado de uma cabine telefônica em Londres" },
     },
   },
   references: [
@@ -146,6 +140,7 @@ const aiTeam: Product = {
     },
   ],
   faq: [
+    { insight: "faq_coding", question: "Preciso saber programar?", answer: "Não, você não precisa saber programar. Você resolve tudo conversando." },
     { insight: "faq_delivery", question: "A equipe já vem pronta?", answer: "Você monta a sua equipe no curso. São 3 módulos em texto com 9 passos para você configurar e testar seu primeiro agente. Em “Materiais da compra”, há simulações, 40 práticas e 27 exemplos de agentes em seis áreas. Cada exemplo traz um roteiro para copiar, adaptar e testar na sua conta." },
     {
       insight: "faq_cost", question: "Além do curso, pago mais alguma coisa?",
@@ -153,7 +148,6 @@ const aiTeam: Product = {
       link: { label: "Consultar os planos do Grok", url: "https://grok.com/pricing" },
     },
     { insight: "faq_video", question: "O treinamento tem videoaulas?", answer: "O curso é em texto, com simulações interativas. Você pode seguir os passos no seu ritmo e retomar de onde parou. O material também traz links para um tutorial externo em vídeo, opcional." },
-    { insight: "faq_coding", question: "Preciso saber programar?", answer: "Não. Você começa com instruções em português, testa com exemplos e ajusta o pedido até obter o resultado que espera." },
     { insight: "faq_membership", question: "Já assino a Comunidade Apogee. Preciso comprar?", answer: "Quem tem assinatura anual ativa da Apogee já pode acessar o capítulo 2 da Trilha de Implementação. Na conta gratuita, a compra avulsa libera apenas esse capítulo e seus materiais." },
     { insight: "faq_access", question: "Como vou acessar o treinamento?", answer: "Após a confirmação do pagamento, abra o link enviado por e-mail. Entre ou crie uma conta gratuita na Apogee com o mesmo endereço da compra. Confirme o e-mail, se necessário, e selecione “Começar curso”. Para retomar, abra “Meu curso” na área de membros." },
   ],

@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { symmetricEncrypt, symmetricDecrypt } from "better-auth/crypto";
 import type Stripe from "stripe";
-import { validAdId, validSource, validClick, grokDataset } from "@/lib/grok-campaign";
+import { validAdId, validSource, validClick, grokDataset, offerFromReference } from "@/lib/grok-campaign";
 import { getSql } from "@/lib/members/db";
 import { readRequestBody } from "@/lib/request-body";
 import { applicationOrigin } from "@/lib/members/mail";
@@ -74,6 +74,14 @@ export async function sendMetaPurchase(order:Order){
 // Runs after fulfillment. Concurrent and delayed webhook retries share one reference.
 // Attribution is never an authorization to grant access or a source of the amount.
 export async function syncGrokPurchase(stripe:Stripe,session:string,ref:string|null|undefined,live:boolean){
+  const edition = offerFromReference(ref);
+  if (edition) {
+    // Never turn a shared link into a tracking grant. Access is committed already.
+    await getSql()`update course_purchase set offer_code=${edition}
+      where session_id=${session} and livemode=${live} and course_slug=${AI_TEAM_SLUG}
+      and amount=${AI_TEAM_PRICE_CENTS} and currency='brl' and offer_code is null`;
+    return;
+  }
   if(!ref || !/^grk_[0-9a-f]{32}$/.test(ref))return;
   const sql=getSql();
   const [order]=await sql<Order[]>`update grok_ad_order a set session_id=p.session_id,

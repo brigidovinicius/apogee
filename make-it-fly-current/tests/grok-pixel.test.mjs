@@ -82,12 +82,22 @@ test("Consent withdrawal and re-grant do not duplicate the product view",t=>{
 test("public parameters from both R2 ads resolve to a single variant without conflicting IDs",()=>{
   const load=opportunityLoader();
   const {publicOfferUrl}=load(file);
-  const {grokVariant,campaignFrom,metaParams}=load("lib/grok-campaign.ts");
+  const {grokVariant,campaignFrom,metaParams,offerLink,offerFromReference}=load("lib/grok-campaign.ts");
+  const payment="https://buy.stripe.com/mock";
+  for (const ref of [null,"","E14","apogee_r2_E14x","apogee_r2_R01\n","grk_"+"a".repeat(32)]) assert.equal(offerFromReference(ref),null);
   for(const [adId,name] of [["120255963219650790","E14"],["120255963219640790","R01"]]){
     for(const source of ["fb","ig","an","msg","th","wa","whatsapp"]){
       const url="?"+metaParams.replace("{{site_source_name}}",source).replace("{{campaign.id}}","120255963219660790")
         .replace("{{adset.id}}","120255963219670790").replace("{{ad.id}}",adId)+"&fbclid=TestClickId1234";
       assert.equal(grokVariant(campaignFrom(url)),name);
+      const query=Object.fromEntries(new URLSearchParams(url));
+      const link=offerLink(payment,query);
+      assert.equal(link,payment+"?client_reference_id=apogee_r2_"+name);
+      assert.equal(offerFromReference(new URL(link).searchParams.get("client_reference_id")),name);
+      assert.equal(offerLink(payment,{...query,utm_content:[adId,adId]}),payment);
+      assert.equal(offerLink(payment,{...query,utm_id:"99999"}),payment);
+      assert.equal(offerLink(payment,{...query,email:"person@example.test"}),payment);
+      assert.equal(offerLink(payment,{client_reference_id:"apogee_r2_E14"}),payment);
       assert.equal(campaignFrom(url).source,["wa","whatsapp"].includes(source)?"meta":source);
       assert.equal(publicOfferUrl(offer+url+"&utm_id=120255963219660790",""),true);
       assert.equal(publicOfferUrl(offer+url+"&utm_id=99999",""),false);
@@ -107,17 +117,21 @@ test("grant in Privacy expires, stops on browser refusal, fails closed and never
   const localStorage = {getItem:key=>values.get(key),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
   globalThis.window=Object.assign(new EventTarget(),{localStorage,setTimeout,clearTimeout});
   const load=opportunityLoader({"@/components/analytics/behavior-client":{browserRefusesBehavior:()=>refused}});
-  const {setGrokPermission,permissionExpiry,watchGrokPermission}=load("components/products/grok-permission.ts");
+  const {setGrokPermission,permissionExpiry,watchGrokPermission,grokChoice}=load("components/products/grok-permission.ts");
   const states=[];
   const stop=watchGrokPermission(()=>states.push(Boolean(permissionExpiry())));
   t.after(()=>{stop();delete globalThis.window;});
   assert.equal(permissionExpiry(),0);
+  assert.equal(grokChoice(),"ask");
   assert.equal(setGrokPermission(true),true);
+  assert.equal(grokChoice(),"allow");
   const [[key,expiry]]=[...values];
   assert.equal(values.size,1);
   assert.match(expiry,/^\d{13}$/);
   assert.ok(+expiry > Date.now()+29*86400000 && +expiry <= Date.now()+30*86400000);
   refused=true;
+  assert.equal(grokChoice(),"blocked");
+  assert.equal(setGrokPermission(true),false);
   assert.equal(permissionExpiry(),0);
   refused=false;
   values.set(key,String(Date.now()-1));
@@ -126,9 +140,25 @@ test("grant in Privacy expires, stops on browser refusal, fails closed and never
   assert.equal(permissionExpiry(),0);
   setGrokPermission(false);
   assert.deepEqual(states,[true,false]);
-  assert.equal(values.size,0);
+  assert.equal(values.size,1);
+  assert.match(values.get(key),/^-\d{13}$/);
+  assert.equal(grokChoice(),"deny");
+  assert.equal(permissionExpiry(),0);
+  const reload=opportunityLoader({"@/components/analytics/behavior-client":{browserRefusesBehavior:()=>false}})("components/products/grok-permission.ts");
+  assert.equal(reload.grokChoice(),"deny");
+  values.set(key,String(-(Date.now()-1)));
+  assert.equal(grokChoice(),"ask");
+  values.set(key,String(Date.now()+5000));
+  window.dispatchEvent(Object.assign(new Event("storage"),{key,storageArea:localStorage}));
+  assert.equal(grokChoice(),"allow");
+  assert.equal(states.at(-1),true);
+  values.set(key,String(-(Date.now()+5000)));
+  window.dispatchEvent(Object.assign(new Event("storage"),{key,storageArea:localStorage}));
+  assert.equal(states.at(-1),false);
+  assert.equal(grokChoice(),"deny");
   Object.defineProperty(window,"localStorage",{get(){throw new Error("blocked");}});
   assert.equal(setGrokPermission(true),false);
+  assert.equal(grokChoice(),"blocked");
   assert.equal(permissionExpiry(),0);
 });
 

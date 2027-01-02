@@ -416,6 +416,7 @@ test("Grok counts a tap on a decorative app icon once, respecting untrusted, hid
   const b=browser(t);
   const spec=b.load("lib/pilot-contract.ts").pilotPages.P024;
   b.location.pathname=spec.path;
+  b.location.search="?utm_source=fb&utm_medium=paid_social&utm_campaign=120255963219660790&utm_term=120255963219670790&utm_content=120255963219640790";
   b.client.setBehaviorChoice("allow");
   const button=b.control;
   const icon=Object.assign(new b.Element(),{parentElement:button});
@@ -436,6 +437,7 @@ test("Grok counts a tap on a decorative app icon once, respecting untrusted, hid
   assert.equal(b.rows().some(r=>r.event==="click"),false);
   tap();stop();
   assert.deepEqual(b.rows().filter(r=>["click","repeat"].includes(r.event)).map(r=>[r.event,r.target]),[["click","demo.uber"]]);
+  assert.deepEqual(b.rows().filter(r=>r.event==="signal").map(r=>r.target),["R01.view.page","R01.click.demo.uber"]);
 });
 
 test("Grok tracks only fixed R2 categories once per authorized view, without URLs or raw marketing IDs",t=>{

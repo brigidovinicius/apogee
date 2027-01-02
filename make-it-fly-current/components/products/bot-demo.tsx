@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, CalendarDays, ShoppingBag, MessageSquareText, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, CalendarDays, ShoppingBag, MessageSquareText, ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { BotIllustration } from "./bot-illustration";
 import type { Product } from "@/content/products";
@@ -45,7 +45,7 @@ function BotCard({bot, index, when, pause, onSelect}: {
   const hint = meeting ? (pause ? `Pausa de ${pause} min` : "Sem pausa") : "Rascunho para a Marina";
   return (
     <button data-ap-control="preview-card" className={styles.card} type="button" onClick={onSelect}
-      aria-label={`Ver conversa de ${bot.name} · ${hint} · ${when}`}>
+      aria-label={`Ver ${meeting ? "horário de" : "conversa de"} ${bot.name} · ${hint} · ${when}`}>
       <span className={styles.cardName}>{bot.name}<small>Bot 0{index+1}</small></span>
       <span className={styles.summary}>{bot.summary}</span>
       <span className={styles.art}><BotIllustration index={index} when={when} /></span>
@@ -67,18 +67,9 @@ export function BotDemo({ team }: Props) {
   const panel = useRef<HTMLElement>(null);
   const hasCards = team.length === 3 && team.every(bot => bot.summary);
   const when = breakTime === 0 ? "9h30" : breakTime === 15 ? "9h45" : "10h";
-  const rule = breakTime ? "Deixe " + breakTime + " minutos livres entre as reuniões." : "Posso emendar as duas reuniões.";
-  const request = (team[1]?.request ?? "") + " " + rule;
-  const reply = breakTime === 30
-    ? "Você termina às 9h30. Para ter meia hora de pausa, mantenha a apresentação às 10h. Posso preparar uma resposta para a Marina."
-    : (team[1]?.reply ?? "") + " " + (breakTime ? "Com 15 minutos de intervalo, " : "Sem intervalo, ") + "você pode sugerir " + when + " à Marina.";
-  const current = team.length !== 3 ? team[index] : index === 0 ? {...team[0], ...apps[app]} : index === 1 ? {
-     ...team[1], request, reply
-  } : {
-     ...team[2], request:request + " " + team[2].request,
-     reply:team[2].reply + " " +
-       (breakTime===30 ? "Podemos manter a apresentação às 10h?" : "Podemos conversar às " + when + "?")
-  };
+  const bot = team[index];
+  const current = hasCards && index === 0 ? { ...bot, ...apps[app] } : bot;
+  const schedule = current.kind === "schedule";
   const next = (index + 1) % team.length;
 
   function selectBot(i: number) {
@@ -91,7 +82,7 @@ export function BotDemo({ team }: Props) {
     <div id="equipe">
       {hasCards && (
         <section className={styles.gallery} aria-label="Conheça a equipe">
-          <p className="grok-gallery-caption">O que você delegaria hoje? <a href="#simular">Testar uma conversa <ArrowRight size={16} aria-hidden="true" /></a></p>
+          <p className="grok-gallery-caption">O que você quer que sua equipe execute hoje?</p>
           <div>
             <section className={styles.card} aria-label="Acessar aplicativos">
               <span className={styles.cardName}>Acessar aplicativos<small>Bot 01</small></span>
@@ -134,10 +125,10 @@ export function BotDemo({ team }: Props) {
           {hasCards && <div className="grok-lesson">
             <strong>Você escolhe as regras.</strong>
             <p>{index ? "Prefere uma pausa ou duas reuniões seguidas? Mude o intervalo e veja como seu agente ajusta a sugestão e a resposta para a Marina." : "Diga quanto você pode gastar, a que horas precisa chegar ou como gosta de escrever. O agente usa esses limites para responder."}</p>
-            <a href="#oferta" data-ap-button="primary">Quero criar meus agentes <ArrowRight size={16} aria-hidden="true" /></a>
           </div>}
         </div>
         <div className={styles.chat}>
+          {schedule && <output className={styles.time}>Próxima reunião às <strong>{when}</strong></output>}
           {hasCards && (index===0 ?
             <div className="app-picker" role="group" aria-label="Simular uma tarefa por aplicativo">
               {apps.map((item,i)=><button key={item.id} type="button" data-grok-app={item.id} data-ap-chip="" aria-pressed={app===i} onClick={()=>setApp(i)}>{item.name}</button>)}
@@ -147,21 +138,22 @@ export function BotDemo({ team }: Props) {
               {[0,15,30].map(n=><button key={n} type="button" data-ap-chip="" aria-pressed={n===breakTime} onClick={()=>setBreakTime(n)}>{n ? n+" min" : "Sem pausa"}</button>)}
             </div>
           )}
-          <div className={styles.toolbar}>
-            <BotAvatar index={index} size={30} />
-            <strong>Grok Bot</strong>
-            <span>{current.name}</span>
-          </div>
-          <div className={styles.messages} aria-live="polite" aria-atomic="true">
-            <span>{index ? "Simulação · Nada será enviado." : "Simulação · Nenhum aplicativo conectado."}</span>
-            <p>{current.greeting}</p>
-            <p className={styles.request}>{current.request}</p>
-            <p>{current.reply}</p>
-          </div>
+          {!schedule && <>
+            <div className={styles.toolbar}>
+              <BotAvatar index={index} size={30} />
+              <strong>Grok Bot</strong>
+              <span>{current.name}</span>
+            </div>
+            <div className={styles.messages} aria-live="polite" aria-atomic="true">
+              <span>{index ? "Rascunho" : "Simulação · Nenhum aplicativo conectado."}</span>
+              <p>{current.greeting}</p>
+              <p className={styles.request}>{current.request}</p>
+              <p>{current.reply}{hasCards && index === 2 && (breakTime === 30
+                ? " Podemos manter a apresentação às 10h?"
+                : ` Podemos conversar às ${when}?`)}</p>
+            </div>
+          </>}
         </div>
-        {hasCards && <div className="grok-mobile-offer">
-          <a href="#oferta" data-ap-button="primary">Quero criar meus agentes <ArrowRight size={16} aria-hidden="true" /></a>
-        </div>}
       </section>
     </div>
   );

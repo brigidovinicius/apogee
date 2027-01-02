@@ -4,10 +4,11 @@ import { ProductSalesPage } from "@/components/products/product-sales-page";
 import { AI_TEAM_SLUG, findProduct, productTitle } from "@/content/products";
 import { metaReady } from "@/lib/billing/grok-attribution";
 import { courseCheckout } from "@/lib/billing/course-checkout";
+import { offerLink } from "@/lib/grok-campaign";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string,string|string[]|undefined>> };
 
 async function getProduct({ params }: Props) {
   const { slug } = await params;
@@ -32,7 +33,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function ProductPage(props: Props) {
   const product = await getProduct(props);
   if (product.slug !== AI_TEAM_SLUG) return <ProductSalesPage product={product} />;
-  const checkout = await courseCheckout();
+  const link = await courseCheckout();
+  // Never mutate the cached Stripe response or share an edition between requests.
+  const checkout = link && { ...link, url: offerLink(link.url, await props.searchParams ?? {}) };
   const meta = metaReady();
   const pixelId = meta && checkout && process.env.APOGEE_LOCAL_PREVIEW !== "1" &&
     process.env.APOGEE_GROK_BEHAVIOR_ENABLED === "true" && process.env.APOGEE_BEHAVIOR_ENABLED === "true"

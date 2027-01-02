@@ -2,32 +2,44 @@
 
 import { browserRefusesBehavior } from "@/components/analytics/behavior-client";
 
-// Independent of the site's aggregate analytics preference. Only the expiry
-// of an explicit grant is stored, never the URL, click ID or visitor ID.
+// The existing positive expiry means granted. A negative expiry remembers a
+// refusal for the same period, without a URL, click ID or visitor ID.
 const storageKey = "apogee:grok-ads:v1";
 const changed = "apogee:grok-ads-change";
 const maxAge = 30 * 24 * 60 * 60 * 1000;
-let denied = false;
+let storageFailed = false;
+
+function decision() {
+  if (typeof window === "undefined" || storageFailed || browserRefusesBehavior()) return null;
+  try {
+    const stored = window.localStorage.getItem(storageKey) ?? "";
+    if (!/^-?[1-9]\d{12}$/.test(stored)) return 0;
+    const until = Math.abs(Number(stored));
+    const now = Date.now();
+    return until > now && until <= now + maxAge ? Number(stored) : 0;
+  } catch { return null; }
+}
+
+export function grokChoice() {
+  const value = decision();
+  return value === null ? "blocked" : value === 0 ? "ask" : value > 0 ? "allow" : "deny";
+}
 
 export function permissionExpiry() {
-  if (typeof window === "undefined" || denied || browserRefusesBehavior()) return 0;
-  try {
-    const until = Number(window.localStorage.getItem(storageKey));
-    const now = Date.now();
-    return Number.isSafeInteger(until) && until > now && until <= now + maxAge ? until : 0;
-  } catch { return 0; }
+  return Math.max(0, decision() ?? 0);
 }
 
 export function setGrokPermission(allow: boolean) {
-  denied = !allow || browserRefusesBehavior();
-  let saved = false;
+  if (allow && browserRefusesBehavior()) return false;
   try {
-    if (denied) window.localStorage.removeItem(storageKey);
-    else window.localStorage.setItem(storageKey, String(Date.now() + maxAge));
-    saved = true;
-  } catch { denied = true; }
+    window.localStorage.setItem(storageKey, String((allow ? 1 : -1) * (Date.now() + maxAge)));
+    storageFailed = false;
+  } catch {
+    storageFailed = true;
+    try { window.localStorage.removeItem(storageKey); } catch { /* Fail closed in this tab. */ }
+  }
   window.dispatchEvent(new Event(changed));
-  return saved && Boolean(permissionExpiry()) === allow;
+  return grokChoice() === (allow ? "allow" : "deny");
 }
 
 export function watchGrokPermission(listener: () => void) {
@@ -38,7 +50,7 @@ export function watchGrokPermission(listener: () => void) {
   };
   function schedule() {
     window.clearTimeout(timer);
-    const until = permissionExpiry();
+    const until = Math.abs(decision() ?? 0);
     // setTimeout cannot represent 30 days in a single call.
     if (until) timer = window.setTimeout(refresh, Math.min(2_000_000_000, Math.max(1, until - Date.now())));
   }
@@ -46,8 +58,8 @@ export function watchGrokPermission(listener: () => void) {
     if (event.key !== null && event.key !== storageKey) return;
     try {
       if (event.storageArea !== window.localStorage) return;
-      denied = false;
-    } catch { denied = true; }
+      storageFailed = false;
+    } catch { storageFailed = true; }
     refresh();
   };
   schedule();

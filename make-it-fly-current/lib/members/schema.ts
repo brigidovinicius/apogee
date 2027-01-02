@@ -393,6 +393,7 @@ export const coursePurchase = pgTable("course_purchase", {
   sessionId: text("session_id").primaryKey(),
   paymentIntentId: text("payment_intent_id").notNull().unique(),
   courseSlug: text("course_slug").notNull(),
+  offerCode: text("offer_code", { enum: ["E14", "R01"] }),
   productId: text("product_id").notNull(),
   priceId: text("price_id").notNull(),
   amount: integer("amount").notNull(),
@@ -408,6 +409,7 @@ export const coursePurchase = pgTable("course_purchase", {
 }, table => [
   index("course_purchase_owner_idx").on(table.courseSlug, table.livemode, table.email, table.status),
   check("course_purchase_status_check", sql`${table.status} in ('paid','refunded','disputed')`),
+  check("course_purchase_offer_code_check", sql`${table.offerCode} in ('E14','R01')`),
   check("course_purchase_amount_check", sql`${table.amount} > 0 and ${table.currency} = 'brl'`),
 ]);
 

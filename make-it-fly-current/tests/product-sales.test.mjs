@@ -87,23 +87,27 @@ test("a oferta apresenta os módulos do curso e a simulação de uma manhã de t
   assert.match(html, /Simulação/);
   assert.match(html, /Conheça a equipe/);
   const gallery = html.split('id="equipe"')[1].split('id="simular"')[0];
+  assert.ok(gallery.includes("O que você quer que sua equipe execute hoje?"));
+  assert.doesNotMatch(html, /O que você delegaria hoje|Testar uma conversa|href="#simular"/);
   assert.equal((gallery.match(/<button /g) ?? []).length, 6);
   assert.equal((gallery.match(/data-ap-control="preview-card"/g) ?? []).length, 2);
   assert.equal((gallery.match(/data-ap-button="secondary" data-ap-icon-only=/g) ?? []).length, 4);
-  assert.equal((html.match(/aria-label="Ver conversa de /g) ?? []).length, 2);
+  assert.match(gallery, /aria-label="Ver horário de Reuniões/);
+  assert.match(gallery, /aria-label="Ver conversa de Mensagens/);
   for (const app of ["Agenda", "Facebook", "iFood", "Uber"]) assert.ok(html.includes('aria-label="'+app+' · '));
   assert.deepEqual(product.demo.team.map(bot => bot.name), ["Apps", "Reuniões", "Mensagens"]);
   const [apps, meetings, messages] = product.demo.team;
-  assert.ok(html.includes(meetings.request));
+  assert.equal(meetings.kind, "schedule");
+  const demo = html.split('id="simular"')[1].split("</section>")[0];
+  assert.doesNotMatch(demo, /Grok Bot|Nada será enviado|Quanto tempo você quer|A Marina quer antecipar|Às 9h você já|Quero criar meus agentes|href="#oferta"/);
   assert.doesNotMatch(html, /Copiar pedido|E se a Marina pedir|Ver a resposta para a Marina|Voltar aos aplicativos|Ver exemplo de reuniões/);
   assert.match(html, /grok-equipe\.webp/);
   assert.match(apps.reply, /9h30 às 10h/);
-  assert.match(html, /15 minutos de intervalo.*9h45/);
+  assert.match(demo, /Próxima reunião às <strong>9h45<\/strong>/);
   assert.match(messages.request, /Não envie/);
   assert.match(messages.reply, /Marina.*9h/);
   assert.match(html, /Intervalo entre reuniões/);
   assert.equal((html.match(/viewBox="0 0 360 205"/g) ?? []).length, 3);
-  assert.match(html, /Nada será enviado/);
   assert.doesNotMatch(html, /Seu primeiro bot de e-mail|Copiar exemplo/);
   assert.match(html, /Referências do conteúdo/);
   for (const url of [
@@ -141,21 +145,21 @@ test("o exemplo de Rosa mostra a conversa ilustrativa em três balões antes da 
   assert.ok(html.indexOf('id="conteudo"') < html.indexOf('id="sobre"'));
   assert.ok(html.indexOf('id="sobre"') < html.indexOf('id="oferta"'));
   const story = html.split('id="sobre"')[1].split("</aside>")[0];
-  assert.match(story, /Conversa ilustrativa.*Rosa Maria.*Out of Office.*Apogee/);
+  assert.doesNotMatch(story, /inspirada no relato|Out of Office|rosa-intercambio|Universidade X|professora Y|área X/);
   assert.doesNotMatch(story, /cinco PDFs|confirmacao-visita-tecnico|Trecho do e-mail|melhores universidades/);
   const messages = [...story.matchAll(/<li data-sender="([^"]+)">(.+?)<\/li>/g)];
   assert.deepEqual(messages.map(match => match[1]), ["Grok Bot", "Rosa", "Grok Bot"]);
-  assert.match(messages[0][2], /Universidade X.*professora Y.*começa em 1 hora/);
+  assert.match(messages[0][2], /Instituto Superior Técnico.*começa em 1 hora.*professora Inês/);
   assert.match(messages[1][2], /vale a pena ir\?.*super cansada.*hoje/);
-  assert.match(messages[2][2], /Vale muito a pena!.*conceituada na área X.*pedi seu Uber.*saguão do hotel.*5 minutos/);
-  const { portrait, travel } = product.about.story;
-  for (const photo of [portrait, travel]) {
-    assert.ok(story.includes('alt="' + photo.alt + '"'));
-    assert.ok(story.includes(photo.src.split("/").pop()));
-  }
-  assert.equal((story.match(/<img\b/g) ?? []).length, 4);
+  assert.match(messages[2][2], /Vale, sim!.*projetos de IA.*intercâmbio.*pedi seu Uber.*5 minutos.*entrada do hotel/);
+  const photo = story.split("<ol")[0];
+  assert.equal((photo.match(/<img\b/g) ?? []).length, 1);
+  assert.match(photo, /cabine telefônica em Londres/);
+  assert.match(photo, /rosa-inglaterra\.jpg/);
+  assert.doesNotMatch(photo, /<figcaption/);
+  assert.equal((story.match(/<img\b/g) ?? []).length, 3);
   assert.ok(story.indexOf("uber-embarque.webp") > story.indexOf("</ol>"));
-  assert.match(story, /Seu Uber chega em 5 min.*Simulação.*entrada do hotel.*uber-motorista\.webp/);
+  assert.match(story, /Seu Uber chega em 5 min.*Simulação.*entrada do hotel.*uber-motorista\.webp.*Jonh · 4,9/);
   assert.doesNotMatch(html, /prova-977|out-of-office\.html|apresentacao\?|data:image\/jpeg/);
 });
 
@@ -164,6 +168,10 @@ test("perguntas por assunto mantêm respostas, links e eventos no HTML sem JavaS
   const faq = html.split('id="duvidas"')[1].split("</section>")[0];
   const [course, purchase] = faq.split("Compra e acesso");
   assert.match(course, /Sobre o curso/);
+  const firstQuestion = course.split("<details")[1].split("</details>")[0];
+  assert.ok(firstQuestion.includes('data-grok-open="faq_coding"'));
+  assert.ok(firstQuestion.includes("Preciso saber programar?"));
+  assert.ok(firstQuestion.includes("Não, você não precisa saber programar. Você resolve tudo conversando."));
   assert.match(course, /Onde posso conhecer a ferramenta/);
   assert.match(purchase, /Além do curso, pago mais alguma coisa/);
   assert.doesNotMatch(faq, /<dialog|data-ap-button="checkout"/);
@@ -338,9 +346,21 @@ function checkoutFixture(t, live = false) {
     } }) },
   });
   const page = loader("app/produtos/[slug]/page.tsx").default;
-  state.render = async () => renderToStaticMarkup(await page(route(product.slug)));
+  state.render = async (query={}) => renderToStaticMarkup(await page({...route(product.slug),searchParams:Promise.resolve(query)}));
   return state;
 }
+
+test("o mesmo link validado da Stripe separa ofertas simultâneas sem propagar IDs, mesmo sem JS", async t=>{
+  const state=checkoutFixture(t,true);
+  const query={utm_source:"ig",utm_medium:"paid_social",utm_campaign:"120255963219660790",
+    utm_term:"120255963219670790",utm_content:"120255963219650790",fbclid:"TestClickId1234"};
+  const pages=await Promise.all([state.render(query),state.render({...query,utm_content:"120255963219640790"}),
+    state.render(),state.render({...query,utm_content:[query.utm_content,query.utm_content]})]);
+  assert.equal(state.reads,1);
+  assert.deepEqual(pages.map(html=>html.match(/href="([^"]+)"[^>]+data-ap-button="checkout"/)?.[1]),
+    ["?client_reference_id=apogee_r2_E14","?client_reference_id=apogee_r2_R01","",""].map(s=>state.link.url+s));
+  for(const html of pages) assert.doesNotMatch(html,/utm_|fbclid|TestClickId1234|120255963/);
+});
 
 for (const live of [false, true]) {
   test("apenas o card final mostra preço e leva diretamente ao checkout · " + (live ? "produção simulada" : "teste"), async t => {
