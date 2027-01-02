@@ -87,6 +87,8 @@ test("a oferta apresenta os módulos do curso e a simulação de uma manhã de t
   assert.match(html, /Simulação/);
   assert.match(html, /Conheça a equipe/);
   const gallery = html.split('id="equipe"')[1].split('id="simular"')[0];
+  assert.ok(gallery.includes("O que você quer que sua equipe execute hoje?"));
+  assert.doesNotMatch(html, /O que você delegaria hoje|Testar uma conversa|href="#simular"/);
   assert.equal((gallery.match(/<button /g) ?? []).length, 6);
   assert.equal((gallery.match(/data-ap-control="preview-card"/g) ?? []).length, 2);
   assert.equal((gallery.match(/data-ap-button="secondary" data-ap-icon-only=/g) ?? []).length, 4);

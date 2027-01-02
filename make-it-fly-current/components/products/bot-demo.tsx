@@ -91,7 +91,7 @@ export function BotDemo({ team }: Props) {
     <div id="equipe">
       {hasCards && (
         <section className={styles.gallery} aria-label="Conheça a equipe">
-          <p className="grok-gallery-caption">O que você delegaria hoje? <a href="#simular">Testar uma conversa <ArrowRight size={16} aria-hidden="true" /></a></p>
+          <p className="grok-gallery-caption">O que você quer que sua equipe execute hoje?</p>
           <div>
             <section className={styles.card} aria-label="Acessar aplicativos">
               <span className={styles.cardName}>Acessar aplicativos<small>Bot 01</small></span>
