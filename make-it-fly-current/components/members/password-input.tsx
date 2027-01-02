@@ -12,7 +12,7 @@ export function PasswordInput(props: Omit<ComponentPropsWithoutRef<"input">, "ty
     <input {...props} type={visible ? "text" : "password"} spellCheck={false} autoCapitalize="none" />
     <button type="button" aria-controls={props.id}
       aria-label={(visible ? "Ocultar " : "Mostrar ") + target}
-      data-ap-button="secondary" data-ap-icon-only="" onClick={() => setVisible(current => !current)}>
+      data-ap-auth-action="visibility" data-ap-button="secondary" data-ap-icon-only="" onClick={() => setVisible(current => !current)}>
       <Icon size={19} aria-hidden="true" />
     </button>
   </div>;

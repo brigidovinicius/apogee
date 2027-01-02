@@ -33,6 +33,12 @@ O azul principal (`--ap-cobalt`) destaca ações. O texto corrido continua em ma
 - Na Comunidade, a fotografia é o conteúdo principal. O carimbo e o papel ficam fora da área de interação. No Radar, a grade da antena ocupa o espaço disponível na abertura e preserva a posição da busca.
 - Animações de entrada são progressivas. O conteúdo continua visível com movimento reduzido ou sem suporte a timelines de rolagem. Não inclua animações de rolagem automática ou dados congelados das prévias no site.
 
+## Acesso à conta
+
+Use `data-ap-auth` no contêiner de entrada, convite, cadastro, conclusão do perfil e recuperação. O formulário mantém a ação principal em destaque. Recuperação, troca de fluxo e ajuda usam links de texto. O link de recuperação fica na linha do rótulo de senha, depois do campo e do controle de visibilidade na ordem do teclado.
+
+Reutilize `LoginPassword`, `AuthDivider` e `GoogleMark` de [auth-controls.tsx](../components/members/auth-controls.tsx). As duas apresentações secundárias de acesso ficam em [apogee.css](../public/design-system/apogee.css). Use `data-ap-auth-action="google"` para o provedor e `data-ap-auth-action="visibility"` somente dentro de `PasswordInput`. O login do Radar por MCP mantém seu próprio fluxo de autorização. O álbum e a pesquisa preservam o convite e o cadastro antes do login por e-mail.
+
 ## Janelas e menus flutuantes
 
 Use [GlassDialog](../components/ui/glass-dialog.tsx) para cada janela. Passe o título em `heading` e abra o elemento por `dialogRef.current?.showModal()`. O navegador mantém foco e Escape. O conteúdo rola abaixo da barra. O vermelho fecha, o amarelo guarda a janela com seu estado no rodapé e o verde amplia ou restaura o tamanho. `busy` protege o fechamento durante uma gravação. Use `dismissOutside` somente quando o clique no fundo puder descartar a janela.

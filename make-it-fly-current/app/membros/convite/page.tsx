@@ -19,10 +19,10 @@ export default async function InvitationPage({ searchParams }: { searchParams: P
   }
   const member = await getCurrentMember();
   const next = `/membros/convite?token=${encodeURIComponent(token)}`;
-  return <div className={styles.narrow}>
+  return <div className={styles.narrow} data-ap-auth="">
     <header className={styles.authIntro}><p className={styles.eyebrow}>Apogee</p><h1 className={styles.title}>Seu convite de {invite.role === "admin" ? "administrador" : "membro"}</h1>
       {invite.status === "pending" && <p className={styles.lead}>Entre com o e-mail que recebeu o convite e confirme seu nome para aceitar.</p>}</header>
-    <div className={`${styles.panel} ${styles.authPanel}`}>
+    <div className={`${styles.panel} ${styles.authPanel} ${styles.form}`}>
       {invite.status === "accepted" ? <>
         <p>Este convite já foi aceito. Acesse a comunidade com a conta que recebeu o convite.</p>
         <Link data-ap-button="primary" href={member ? "/membros" : "/membros/entrar"}>{member ? "Minha comunidade" : actionLabels.signIn}</Link>
@@ -31,8 +31,8 @@ export default async function InvitationPage({ searchParams }: { searchParams: P
         <Link data-ap-button="secondary" href="/membros/suporte">Pedir ajuda</Link>
       </> :
         !member ? <><p>Já tem uma conta? Entre com suas credenciais habituais</p>
-          <Link data-ap-button="primary" href={`/membros/entrar?next=${encodeURIComponent(next)}`}>{actionLabels.signIn}</Link>{" "}
-          <Link data-ap-button="secondary" href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>{actionLabels.register}</Link></> :
+          <Link data-ap-button="primary" href={`/membros/entrar?next=${encodeURIComponent(next)}`}>{actionLabels.signIn}</Link>
+          <p className={styles.switchAuth}><Link href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>{actionLabels.register}</Link></p></> :
           <InvitationAcceptance token={token} initialName={nameSchema.safeParse(member.name).success && !member.nameNeedsConfirmation ? member.name : ""} />}
     </div>
   </div>;

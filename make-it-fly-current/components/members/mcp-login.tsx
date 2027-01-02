@@ -1,6 +1,6 @@
 "use client";
 
-import { PasswordInput } from "./password-input";
+import { AuthDivider, GoogleMark, LoginPassword } from "./auth-controls";
 import { useState, type FormEvent } from "react";
 import { createAuthClient } from "better-auth/client";
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
@@ -33,9 +33,10 @@ export function McpLogin() {
   }
   return <form className={styles.form} onSubmit={emailLogin}>
     <FormMessage message={message} />
-    <Field name="email" label="E-mail">{props => <input {...props} name="email" type="email" autoComplete="email" required maxLength={320} />}</Field>
-    <Field name="password" label="Senha">{props => <PasswordInput {...props} name="password" autoComplete="current-password" required maxLength={128} />}</Field>
+    <Field name="email" label="E-mail">{props => <input {...props} name="email" type="email" autoComplete="email" placeholder="nome@exemplo.com" required maxLength={320} />}</Field>
+    <LoginPassword recoveryHref="/membros/esqueci-senha" maxLength={128} />
     <button className={styles.primary} data-ap-button="primary" disabled={pending} aria-busy={pending} type="submit">{pending ? "Entrando…" : "Entrar na Apogee"}</button>
-    <button className={styles.googleButton} data-ap-button="secondary" disabled={pending} aria-busy={pending} type="button" onClick={googleLogin}>Entrar com Google</button>
+    <AuthDivider>ou</AuthDivider>
+    <button data-ap-auth-action="google" className={styles.googleButton} data-ap-button="secondary" disabled={pending} aria-busy={pending} type="button" onClick={googleLogin}><GoogleMark />Entrar com Google</button>
   </form>;
 }

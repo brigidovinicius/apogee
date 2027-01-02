@@ -27,7 +27,7 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
   }
 
   return (
-    <div className={`${styles.narrow} ${styles.signup}`}>
+    <div className={`${styles.narrow} ${styles.signup}`} data-ap-auth="">
       <header className={styles.authIntro}>
         <h1 className={styles.title}>{activation ? "Crie sua conta para ativar a assinatura" : annual ? "Crie sua conta para continuar a assinatura" : "Crie sua conta gratuita"}</h1>
         {intent && !course && !annual && <p className={styles.lead}>Crie sua conta para {intent}.</p>}
@@ -37,9 +37,9 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
         <SignUpForm next={next} course={course} annual={annual} googleError={googleOAuthErrorMessage(params.error)}/>
       </div>
       <p className={styles.switchAuth}>
-        Já tem conta? <Link data-ap-button="secondary" href={`/membros/entrar?next=${encodeURIComponent(next)}`}>Entrar</Link>
+        Já tem conta? <Link href={`/membros/entrar?next=${encodeURIComponent(next)}`}>Entrar</Link>
       </p>
-      <p className={styles.switchAuth}><Link data-ap-button="secondary" href="/membros/suporte">Preciso de ajuda com meu cadastro</Link></p>
+      <p className={styles.switchAuth}><Link href="/membros/suporte">Preciso de ajuda com meu cadastro</Link></p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useFormErrorFocus } from "@/components/ui/use-form-error-focus";
 import { completeUsername, type FormState } from "@/app/membros/actions";
 import { NameInput } from "./name-input";
 import { Field, FormMessage } from "./form-field";
@@ -8,8 +9,9 @@ import styles from "./members.module.css";
 
 export function UsernameForm({ next, name, username }: { next: string; name: string; username: string }) {
   const [state, action, pending] = useActionState(completeUsername, {} as FormState);
+  const formRef = useFormErrorFocus(state);
   return (
-    <form className={styles.form} action={action} noValidate>
+    <form ref={formRef} className={styles.form} action={action} noValidate>
       <FormMessage message={state.message} />
       <input type="hidden" name="next" value={next} />
       <Field name="name" label="Nome" error={state.errors?.name}>

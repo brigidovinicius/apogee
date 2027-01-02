@@ -14,13 +14,12 @@ export default async function McpLoginPage({ searchParams }: { searchParams: Pro
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams)) for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) params.append(key, item);
   const query = await verifiedMcpQuery(params);
-  return <div className={styles.narrow}>
-    <h1 className={styles.title}>Conectar o Radar</h1>
-    {query ? <>
-      <p className={styles.lead}>Entre para autorizar o aplicativo a consultar o Radar com o acesso da sua conta.</p>
-      <div className={styles.panel}><McpLogin /></div>
-      <p><Link data-ap-button="secondary" href="/membros/esqueci-senha">Esqueci minha senha</Link></p>
-    </> : <><p role="alert">Esta solicitação expirou ou é inválida. Volte ao aplicativo e conecte a Apogee novamente.</p>
+  return <div className={styles.narrow} data-ap-auth="">
+    <header className={styles.authIntro}>
+      <h1 className={styles.title}>Conectar o Radar</h1>
+      {query && <p className={styles.lead}>Entre para autorizar o aplicativo a consultar o Radar com o acesso da sua conta.</p>}
+    </header>
+    {query ? <div className={`${styles.panel} ${styles.authPanel}`}><McpLogin /></div> : <><p role="alert">Esta solicitação expirou ou é inválida. Volte ao aplicativo e conecte a Apogee novamente.</p>
       <Link href="/membros/integracoes/mcp" data-ap-button="primary">Ver instruções de conexão</Link></>}
   </div>;
 }

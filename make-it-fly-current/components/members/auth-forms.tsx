@@ -9,7 +9,7 @@ import { createGoogleLoginFlow, googleLoginChannel } from "@/lib/members/google-
 import { Field, FormMessage } from "./form-field";
 import { NameInput } from "./name-input";
 import { useFormErrorFocus } from "@/components/ui/use-form-error-focus";
-import Link from "next/link";
+import { AuthDivider, GoogleMark, LoginPassword } from "./auth-controls";
 import styles from "./members.module.css";
 
 const initial: FormState = {};
@@ -68,13 +68,8 @@ function GoogleAuth({ next, errorMessage, requestSignUp = false }: GoogleAuthPro
   return (
     <>
       <FormMessage message={message ?? errorMessage} />
-      <button data-pilot-google="" className={styles.googleButton} data-ap-button="secondary" type="button" disabled={pending} aria-busy={pending} onClick={continueWithGoogle}>
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path fill="#4285F4" d="M21.35 12.24c0-.71-.06-1.39-.18-2.04H12v3.86h5.24a4.48 4.48 0 0 1-1.94 2.94v2.5h3.14c1.84-1.7 2.91-4.2 2.91-7.26Z" />
-          <path fill="#34A853" d="M12 21.75c2.63 0 4.84-.87 6.46-2.36L15.32 17a5.82 5.82 0 0 1-8.67-3.06H3.4v2.58A9.76 9.76 0 0 0 12 21.75Z" />
-          <path fill="#FBBC05" d="M6.65 13.94A5.87 5.87 0 0 1 6.32 12c0-.67.12-1.32.33-1.94V7.48H3.4A9.75 9.75 0 0 0 2.25 12c0 1.62.39 3.16 1.15 4.52l3.25-2.58Z" />
-          <path fill="#EA4335" d="M12 6.25c1.52 0 2.89.52 3.97 1.55l2.98-2.98C16.83 2.85 14.63 1.75 12 1.75a9.76 9.76 0 0 0-8.6 5.73l3.25 2.58A5.82 5.82 0 0 1 12 6.25Z" />
-        </svg>
+      <button data-pilot-google="" data-ap-auth-action="google" className={styles.googleButton} data-ap-button="secondary" type="button" disabled={pending} aria-busy={pending} onClick={continueWithGoogle}>
+        <GoogleMark />
         {pending ? "Conclua na janela do Google…" : requestSignUp ? "Criar conta com Google" : "Entrar com Google"}
       </button>
       {pending && <p className={styles.hint}>
@@ -82,10 +77,6 @@ function GoogleAuth({ next, errorMessage, requestSignUp = false }: GoogleAuthPro
       </p>}
     </>
   );
-}
-
-function AuthDivider({ children }: { children: string }) {
-  return <div className={styles.oauthDivider}><span aria-hidden="true" />{children}<span aria-hidden="true" /></div>;
 }
 
 export function SignInForm({ next, googleError, survey = false }: { next: string; googleError?: string; survey?: boolean }) {
@@ -103,27 +94,23 @@ export function SignInForm({ next, googleError, survey = false }: { next: string
   // Wait for the client action, which honors RedirectType.replace.
   const hydrated = useSyncExternalStore(subscribeToHydration, clientHydrated, serverHydrated);
   const google = <GoogleAuth next={next} errorMessage={googleError} />;
-  const recovery = <Link data-ap-button={survey ? undefined : "secondary"} href={`/membros/esqueci-senha?next=${encodeURIComponent(next)}`}>Esqueci minha senha</Link>;
   return (
-    <form data-pilot-auth="" ref={survey ? formRef : undefined} className={styles.form} action={action} noValidate>
+    <form data-pilot-auth="" ref={formRef} className={styles.form} action={action} noValidate>
       {survey && <>{google}<AuthDivider>ou use seu e-mail</AuthDivider></>}
       <FormMessage message={state.message} />
       <input type="hidden" name="next" value={next} />
       <Field name="email" label="E-mail" error={state.errors?.email}>
         {(props) => (
-          <input {...props} name="email" type="email" autoComplete="email" required defaultValue={state.values?.email} />
+          <input {...props} name="email" type="email" autoComplete="email" placeholder="nome@exemplo.com" required defaultValue={state.values?.email} />
         )}
       </Field>
-      <Field name="password" label="Senha" error={state.errors?.password}>
-        {(props) => <PasswordInput {...props} name="password" autoComplete="current-password" required />}
-      </Field>
-      {!survey && <div className={styles.actions}>{recovery}</div>}
+      <LoginPassword error={state.errors?.password} recoveryHref={`/membros/esqueci-senha?next=${encodeURIComponent(next)}`} />
       <div className={styles.actions}>
         <button className={styles.primary} data-ap-button="primary" type="submit" disabled={!hydrated || pending} aria-busy={pending}>
           {pending ? "Entrando…" : "Entrar"} <span aria-hidden>→</span>
         </button>
       </div>
-      {survey ? <p className={styles.surveyRecovery}>{recovery}</p> : <><AuthDivider>ou</AuthDivider>{google}</>}
+      {!survey && <><AuthDivider>ou</AuthDivider>{google}</>}
     </form>
   );
 }
@@ -181,7 +168,7 @@ export function SignUpForm({ next, googleError, course = false, annual = false, 
         </Field>
         <Field name="email" label="E-mail" error={state.errors?.email} hint="Use um endereço ao qual você tem acesso para recuperar sua senha.">
           {(props) => (
-            <input {...props} name="email" type="email" autoComplete="email" required defaultValue={state.values?.email} />
+            <input {...props} name="email" type="email" autoComplete="email" placeholder="nome@exemplo.com" required defaultValue={state.values?.email} />
           )}
         </Field>
         <Field name="confirmEmail" label="Confirme seu e-mail" error={state.errors?.confirmEmail}>

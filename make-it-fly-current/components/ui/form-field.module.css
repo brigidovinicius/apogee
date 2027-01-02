@@ -87,3 +87,67 @@ textarea.control {
 :global(html [data-ap-interface]) .field :is(.error,.hint) { font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
 :global(html [data-ap-interface]) .field .hint { color: var(--ap-muted); }
 :global(html [data-ap-interface]) .field .error { color: var(--ap-destructive); font-weight: 550; }
+
+/* Keep the link after the password control in the tab order. */
+.field:has(> .labelAction) {
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+}
+.field:has(> .labelAction) > :not(.label, .labelAction) { grid-column: 1 / -1; }
+.field > .labelAction {
+  grid-area: 1 / 2;
+  justify-self: end;
+  margin-block-start: -8px;
+  text-align: end;
+}
+.labelAction a[href] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ap-accent);
+  font-size: .8125rem;
+  font-weight: 550;
+  text-underline-offset: .2em;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+:global(html [data-ap-interface] [data-ap-auth]) .field {
+  min-width: 0;
+  gap: .375rem .625rem;
+}
+:global(html [data-ap-interface] [data-ap-auth]) .field .label {
+  font-size: .875rem;
+  line-height: 1.5;
+}
+:global(html [data-ap-interface] [data-ap-auth]) .field .control {
+  min-height: calc(var(--ap-control-height) + 2px);
+  padding-block: .625rem;
+  line-height: 1.5;
+  border-color: color-mix(in srgb, var(--ap-muted) 70%, var(--ap-surface));
+  background: light-dark(white, var(--ap-canvas));
+  caret-color: var(--ap-accent);
+}
+:global(html [data-ap-interface] [data-ap-auth]) .field .control:focus {
+  border-color: var(--ap-focus);
+}
+:global(html [data-ap-interface] [data-ap-auth]) .field .control[aria-invalid=true] {
+  border-color: var(--ap-destructive);
+}
+:global(html [data-ap-interface] [data-ap-auth]) .field .hint {
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+:global([data-ap-auth]) .message,
+:global([data-ap-auth]) .field [role=alert] {
+  color: var(--ap-destructive);
+  font-size: .875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+:global([data-ap-auth]) .message {
+  background: color-mix(in srgb, var(--ap-destructive) 6%, var(--ap-surface));
+  border: 1px solid currentColor;
+  border-radius: var(--ap-control-radius);
+  scroll-margin-block: 7rem 2rem;
+}

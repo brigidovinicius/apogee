@@ -4,6 +4,7 @@ import styles from "./form-field.module.css";
 type FieldProps = {
   name: string;
   label: string;
+  labelAction?: ReactNode;
   error?: string;
   hint?: ReactNode;
   children: (props: {
@@ -14,7 +15,7 @@ type FieldProps = {
   }) => ReactNode;
 };
 
-export function FormField({ name, label, error, hint, children }: FieldProps) {
+export function FormField({ name, label, labelAction, error, hint, children }: FieldProps) {
   const id = `field-${name}`;
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ");
 
@@ -27,6 +28,7 @@ export function FormField({ name, label, error, hint, children }: FieldProps) {
         "aria-invalid": error ? true : undefined,
         "aria-describedby": describedBy || undefined,
       })}
+      {labelAction && <div className={styles.labelAction}>{labelAction}</div>}
       {hint ? <span className={styles.hint} id={`${id}-hint`}>{hint}</span> : null}
       {error ? <span className={styles.error} id={`${id}-error`}>{error}</span> : null}
     </div>

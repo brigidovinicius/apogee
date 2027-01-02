@@ -15,7 +15,7 @@ export default async function CompleteProfilePage({ searchParams }: { searchPara
   if (!isGeneratedGoogleUsername(member.username) && !member.nameNeedsConfirmation) redirect(next);
 
   return (
-    <div className={styles.narrow}>
+    <div className={styles.narrow} data-ap-auth="">
       <header className={styles.authIntro}>
         <p className={styles.eyebrow}>Área de membros</p>
         <h1 className={styles.title}>Confirme seu nome e usuário</h1>

@@ -31,7 +31,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   }
 
   return (
-    <div className={course ? `${styles.narrow} ${styles.signup}` : styles.narrow}>
+    <div className={course ? `${styles.narrow} ${styles.signup}` : styles.narrow} data-ap-auth="">
       <header className={styles.authIntro}>
         <p className={styles.eyebrow}>{annual ? "Comunidade Apogee · Plano anual" : "Área de membros"}</p>
         <h1 className={styles.title}>{event ? "Out of Office" : course ? "Acesse seu curso" : activation ? "Entre para ativar a assinatura" : annual ? "Entre para continuar a assinatura" : "Entrar"}</h1>
@@ -44,18 +44,18 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
       </header>
       <div className={`${styles.panel} ${styles.authPanel}`}>
         {params.senha === "redefinida" && <p role="status">Senha redefinida. Entre com sua nova senha.</p>}
-        <div className={course ? styles.form : undefined}>
+        <div className={course || event ? styles.form : undefined}>
           {(course || event) && <>
-            <Link data-ap-button="secondary" href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>{actionLabels.register}</Link>
+            <p className={styles.switchAuth}><Link href={`/membros/cadastro?next=${encodeURIComponent(next)}`}>{actionLabels.register}</Link></p>
             <div className={styles.oauthDivider}><span aria-hidden="true" />Já tenho conta<span aria-hidden="true" /></div>
           </>}
           <SignInForm next={next} googleError={googleOAuthErrorMessage(params.error)} />
         </div>
       </div>
       {!course && !event && <p className={styles.switchAuth}>
-        Ainda não tem conta? <Link data-ap-button="secondary" href={registration}>{actionLabels.register}</Link>
+        Ainda não tem conta? <Link href={registration}>{actionLabels.register}</Link>
       </p>}
-      <p className={styles.switchAuth}><Link data-ap-button="secondary" href="/membros/suporte">Preciso de ajuda para entrar</Link></p>
+      <p className={styles.switchAuth}><Link href="/membros/suporte">Preciso de ajuda para entrar</Link></p>
     </div>
   );
 }

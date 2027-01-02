@@ -624,6 +624,33 @@ html :is(body [data-ap-interface], body[data-ap-standalone]) :is([data-ap-chip],
 }
 /* actions:end */
 
+/* Member access only. The Google mark needs a quiet surface and the eye belongs to its field. */
+html body [data-ap-interface] button[data-ap-button][data-ap-auth-action]:enabled {
+  background: var(--ap-auth-fill, var(--ap-surface));
+  color: var(--ap-text);
+  border-color: color-mix(in srgb, var(--ap-muted) 70%, var(--ap-surface));
+  box-shadow: none;
+}
+html body [data-ap-interface] button[data-ap-button][data-ap-auth-action=visibility]:enabled {
+  --ap-auth-fill: transparent;
+  border-color: transparent;
+  color: var(--ap-muted);
+  border-radius: var(--ap-control-radius);
+}
+@media (hover: hover) {
+  html body [data-ap-interface] button[data-ap-button][data-ap-auth-action]:enabled:hover {
+    --ap-auth-fill: var(--ap-frost);
+    color: var(--ap-accent);
+  }
+}
+html body [data-ap-interface] button[data-ap-button][data-ap-auth-action]:enabled:active {
+  --ap-auth-fill: var(--ap-section);
+  transform: none;
+}
+html body [data-ap-interface] button[data-ap-button][data-ap-auth-action=visibility]:focus-visible {
+  outline-offset: -4px;
+}
+
 /* Standalone responses load only the shared design sheet. */
 html[data-ap-interface] body[data-ap-standalone] {
   margin: 0;

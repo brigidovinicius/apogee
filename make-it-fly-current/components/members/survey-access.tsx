@@ -20,7 +20,7 @@ export function SurveyAccess({ next, mode, googleError, passwordReset }: SurveyA
   const signup = mode === "signup";
   const query = `?next=${encodeURIComponent(next)}`;
   return (
-    <div className={styles.surveyAccess}>
+    <div className={styles.surveyAccess} data-ap-auth="">
       <header className={styles.surveyIntro}>
         <h1>{album ? "Fotos e vídeos" : "Pesquisa"} <span>Out of Office</span></h1>
         <p>{album
