@@ -4,19 +4,36 @@ import { canStoreExternalApplicationUrl, isOfficialSourceUrl } from "./validate-
 import type { ApplicantType, ApplicationRoute, OpportunityCandidate } from "./types";
 import { normalizeBrazilianLocation } from "@/lib/location";
 
-function parseLine(line: string) {
-  const values: string[] = [];
+function parseRecords(csv: string) {
+  const records: string[][] = [];
+  let values: string[] = [];
   let current = "";
   let quoted = false;
-  for (let index = 0; index < line.length; index += 1) {
-    const char = line[index];
-    if (quoted && char === '"' && line[index + 1] === '"') { current += '"'; index += 1; }
-    else if (char === '"') quoted = !quoted;
-    else if (char === "," && !quoted) { values.push(current.trim()); current = ""; }
-    else current += char;
+  let start = 0;
+  for (let index = 0; index < csv.length; index += 1) {
+    const char = csv[index];
+    if (char === '"') {
+      if (quoted && csv[index + 1] === '"') { current += '"'; index += 1; }
+      else quoted = !quoted;
+    } else if (!quoted && char === ",") {
+      values.push(current.trim());
+      current = "";
+    } else if (!quoted && (char === "\n" || char === "\r")) {
+      if (index > start) {
+        values.push(current.trim());
+        records.push(values);
+        values = [];
+        current = "";
+      }
+      start = index + 1;
+    } else current += char;
   }
-  values.push(current.trim());
-  return values;
+  if (quoted) throw new Error("CSV com aspas não fechadas");
+  if (start < csv.length) {
+    values.push(current.trim());
+    records.push(values);
+  }
+  return records;
 }
 
 const applicants = new Set(["undergraduate_student","postgraduate_student","high_school_student","graduate_professional","professor","researcher","company","institution","mixed"]);
@@ -29,13 +46,12 @@ function validDateOnly(value: string) {
 }
 
 export function parseManualCsv(csv: string) {
-  const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
-  const headers = parseLine(lines.shift() ?? "");
+  const records = parseRecords(csv.replace(/^\uFEFF/, ""));
+  const headers = records.shift() ?? [];
   const required = ["official_source_name","source_page_url","title","institution","applicant_type","application_route","deadline","last_verified_at"];
   if (required.some((field) => !headers.includes(field))) throw new Error("CSV sem colunas obrigatórias");
 
-  return lines.map((line, rowIndex) => {
-    const values = parseLine(line);
+  return records.map((values, rowIndex) => {
     const row = Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ""]));
     const source = officialSourceRegistry.find((item) => item.id === row.official_source_name || item.name === row.official_source_name);
     if (!source) throw new Error(`Linha ${rowIndex + 2}: fonte não cadastrada`);
