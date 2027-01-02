@@ -333,7 +333,6 @@
   font-family: var(--apogee-font-heading);
   letter-spacing: -.018em;
 }
-.bot .wrap { width: min(94.6%, 85rem); }
 .bot .header {
   position: relative;
   height: 4.125rem;
@@ -372,8 +371,6 @@
 .bot em { font-style: normal; color: inherit; padding: 0; }
 .bot .pitch h1 {
   max-width: none;
-  font-size: clamp(3rem, 5.6vw, 5.1rem);
-  line-height: 1.01;
   margin: -.025em 0 0 -.055em;
 }
 .bot .pitch h1 em { display: block; }
@@ -449,16 +446,13 @@
 }
 @media (max-width: 760px) {
   .bot .references[data-in-demo] { display: flex; }
-  .bot .wrap { width: calc(100% - 2.5rem); }
   .bot .pitch { grid-template-columns: 100%; row-gap: 1.4rem; padding-block: 2.5rem 3rem; }
-  .bot .pitch h1 { font-size: clamp(2rem, 12vw, 4.25rem); }
   .bot .pitch > p { max-width: 31rem; }
   .bot .split h2 { font-size: clamp(2rem, 9vw, 3.25rem); }
   .bot .actions { gap: .5rem; }
   .bot :is(.primary, .headerAction, .preview):not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { min-height: 2.75rem; font-size: .875rem; padding-inline: .85rem; }
 }
 @media (max-width: 355px) {
-  .bot .wrap { width: calc(100% - 2rem); }
   .bot .actions :is(.primary, .preview):not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { padding-inline: .7rem; }
 }
 
