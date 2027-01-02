@@ -30,21 +30,15 @@
 .group > h3 svg { color: var(--ap-accent); }
 .group details { min-width: 0; }
 .faq .group summary[data-ap-disclosure] { inline-size: 100%; }
-.group summary svg { margin-left: auto; flex: none; }
-.group .window { --window-width: 34rem; }
-.faq .window h3 {
-  font: 400 clamp(1.7rem, 4.5vw, 2.35rem)/1.14 var(--ap-display);
-  letter-spacing: -.032em;
-  text-wrap: balance;
-}
-.inline, .answer {
+.group summary span { margin-inline-end: auto; }
+.answer {
+  padding: 1rem 1.2rem;
   font: 400 1rem/1.55 var(--ap-font);
   text-wrap: pretty;
-  color: var(--ap-popup-muted, var(--ap-muted));
+  overflow-wrap: anywhere;
+  color: var(--ap-muted);
 }
-.inline { padding: 1rem 1.2rem; }
-.answer { margin-block: 1rem 1.45rem; }
-.faq :is(.answer,.inline) a {
+.faq .answer a {
   display: flex;
   width: fit-content;
   min-height: 44px;
@@ -53,9 +47,9 @@
   font-weight: 560;
   text-decoration: underline;
   text-underline-offset: .2em;
-  color: var(--ap-popup-tint, var(--ap-accent));
+  color: var(--ap-accent);
 }
-.faq :is(.answer,.inline) p + a { margin-top: .6rem; }
+.faq .answer p + a { margin-top: .6rem; }
 @media (max-width: 850px) {
   .groups { grid-template-columns: minmax(0, 1fr); max-width: 35rem; }
   .faq h2[id] { font-size: clamp(2rem, 8vw, 3rem); }

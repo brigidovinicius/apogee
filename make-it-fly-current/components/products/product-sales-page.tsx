@@ -53,7 +53,7 @@ function Offer({ product, meta }: { product: Product; meta:boolean }) {
   const email = "contato@apogee.community";
   if (product.slug === AI_TEAM_SLUG && checkout) {
     return (
-      <Pricing label="Treinamento Grok Bot" title={<>Monte sua equipe de IA <em>sob medida</em></>}
+      <Pricing label="Treinamento Grok Bot" title={<>Aprenda a criar agentes de IA que trabalham <em>enquanto você dorme</em></>}
         features={includes} price={money(checkout.priceInCents)} memberAccess={<CourseAccess />}>
         <GrokCheckout url={checkout.url} className={styles.primary} meta={meta}>
           {product.checkoutLabel ?? "Comprar agora"}<ArrowUpRight size={18} aria-hidden="true" />
@@ -100,7 +100,7 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
   const story = isCourse ? about.story : undefined;
   const aboutCopy = (
     <div>
-      <p className={styles.copy}>{about.text}</p>
+      {about.text && <p className={styles.copy}>{about.text}</p>}
       <a data-ap-button="secondary" className={styles.jump} href="#conteudo">Ver conteúdo <ArrowDown size={17} aria-hidden="true" /></a>
     </div>
   );
@@ -134,15 +134,10 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
               {product.category && <p><strong>{product.category}</strong>{" "}{product.description}</p>}
               <div className={styles.decision}>
                 {isCourse ? (
-                  <>
-                    <p className="grok-intro-copy">
-                      <strong>Treinamento Grok Bot</strong>
-                      <span>Aprenda a criar agentes que organizam sua agenda, preparam reuniões e escrevem no seu tom. Adapte um dos 27 roteiros ao seu jeito de trabalhar, sem programar.</span>
-                    </p>
-                    <a className="grok-course" data-ap-button="primary" data-ap-size="large" href="#oferta">
-                      {product.offer.checkout ? product.action : "Ver detalhes do curso"} <ArrowDown size={17} aria-hidden="true" />
-                    </a>
-                  </>
+                  <p className="grok-intro-copy">
+                    <strong>Treinamento Grok Bot</strong>
+                    <span>que trabalham por você</span>
+                  </p>
                 ) : (
                   <div className={styles.actions}>
                     <PurchaseLink product={product} />
@@ -208,17 +203,41 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
         )}
 
         {story && <aside id="sobre" className={styles.wrap+" grok-example"} aria-label="Exemplo de uso do Grok Bot">
-          <span className={styles.portrait}>
-            {[story.portrait, story.travel].map(photo => (
-              <Image key={photo.src} src={photo.src} alt={photo.alt} width={132} height={176} sizes="132px" loading="lazy" />
-            ))}
-          </span>
-          <div>
-            <p>{about.text}</p>
-            <div className="grok-confirmation">
-              <Image src={story.confirmation.src} alt={story.confirmation.alt} width={497} height={128} unoptimized loading="lazy" />
+          <figure>
+            <div className={styles.portrait}>
+              {[story.portrait, story.travel].map(photo => (
+                <Image key={photo.src} src={photo.src} alt={photo.alt} width={132} height={176} sizes="132px" loading="lazy" />
+              ))}
             </div>
-            <small>{story.caption}</small>
+            <figcaption>{story.caption}</figcaption>
+          </figure>
+          <div className="grok-story">
+            <ol className="grok-conversation" aria-label="Conversa ilustrativa entre Rosa e o Grok Bot" role="list">
+              {story.messages.map(({ sender, text }) => (
+                <li key={text} data-sender={sender}>
+                  <strong>{sender}</strong>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ol>
+            <figure className="grok-ride">
+              <Image src="/images/produtos/uber-embarque.webp" alt="Mapa do trajeto do carro até o hotel" width={1860} height={846} unoptimized loading="lazy" />
+              <figcaption>
+                <div className="grok-arrival">
+                  <strong>Seu Uber chega em 5 min</strong>
+                  <span>Simulação</span>
+                </div>
+                <p>Embarque na entrada do hotel</p>
+                <div className="grok-driver">
+                  <Image src="/images/produtos/uber-motorista.webp" alt="" width={360} height={240} unoptimized loading="lazy" />
+                  <div>
+                    <strong>André · 4,9 <span aria-label="estrelas" role="img">★</span></strong>
+                    <p>Toyota Corolla prata</p>
+                  </div>
+                  <span>AA 00 XX</span>
+                </div>
+              </figcaption>
+            </figure>
           </div>
         </aside>}
         <GrokPixelScope key={product.slug} id={isCourse ? pixelId : undefined}>
@@ -243,7 +262,7 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
         {isCourse && <GrokPreferences meta={meta} />}
         </GrokPixelScope>
       </main>
-      <ProductFooter stripeCheckout={isCourse && Boolean(product.offer.checkout)} />
+      <ProductFooter />
     </div>
   );
 }

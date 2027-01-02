@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { opportunityLoader } from "./helpers/load-opportunity-module.mjs";
@@ -45,7 +43,7 @@ test("a página fechada mantém conteúdo e contato sem prévia nem selo de paga
   assert.equal((html.match(/<summary\b/g) ?? []).length, product.faq.length + 1);
   for (const item of product.contents) assert.ok(html.includes(item.title));
   for (const item of product.faq) assert.ok(html.includes(item.question));
-  assert.match(html, /data-ap-button="primary"[^>]*href="#oferta">Ver detalhes do curso/);
+  assert.doesNotMatch(html, /Ver detalhes do curso|Ver o curso e o preço/);
   assert.ok(html.indexOf('id="duvidas"') > html.indexOf('id="oferta"'));
   assert.match(html, /href="mailto:contato@apogee\.community"/);
   assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 1);
@@ -59,7 +57,7 @@ test("a página fechada mantém conteúdo e contato sem prévia nem selo de paga
 test("a oferta apresenta os módulos do curso e a simulação de uma manhã de trabalho", async () => {
   const html = renderToStaticMarkup(await ProductPage(route(product.slug)));
   assert.doesNotMatch(html, /dragon-orbita|anel de luz azul/);
-  assert.ok(html.includes(product.about.text));
+  assert.match(html, /<strong>Treinamento Grok Bot<\/strong><span>que trabalham por você<\/span>/);
   assert.doesNotMatch(html, /Treinamento online com a Rosa|Configure o Grok Bot para priorizar/);
   assert.match(html, /SpaceX Super Intelligence/);
   assert.equal(product.contents.length, 3);
@@ -97,13 +95,12 @@ test("a oferta apresenta os módulos do curso e a simulação de uma manhã de t
   assert.deepEqual(product.demo.team.map(bot => bot.name), ["Apps", "Reuniões", "Mensagens"]);
   const [apps, meetings, messages] = product.demo.team;
   assert.ok(html.includes(meetings.request));
-  assert.ok(html.includes(meetings.nextLabel));
+  assert.doesNotMatch(html, /Copiar pedido|E se a Marina pedir|Ver a resposta para a Marina|Voltar aos aplicativos|Ver exemplo de reuniões/);
+  assert.match(html, /grok-equipe\.webp/);
   assert.match(apps.reply, /9h30 às 10h/);
   assert.match(html, /15 minutos de intervalo.*9h45/);
-  assert.match(meetings.nextLabel, /Marina/);
   assert.match(messages.request, /Não envie/);
   assert.match(messages.reply, /Marina.*9h/);
-  assert.match(messages.nextLabel, /Voltar/);
   assert.match(html, /Intervalo entre reuniões/);
   assert.equal((html.match(/viewBox="0 0 360 205"/g) ?? []).length, 3);
   assert.match(html, /Nada será enviado/);
@@ -136,7 +133,7 @@ test("os três módulos ficam visíveis em sequência, sem abrir controles", asy
   assert.match(html.split('id="duvidas"')[1], /<summary data-ap-disclosure/);
 });
 
-test("a prova social fica junto à oferta e não ocupa a abertura", async () => {
+test("o exemplo de Rosa mostra a conversa ilustrativa em três balões antes da oferta", async () => {
   const html = renderToStaticMarkup(await ProductPage(route(product.slug)));
   const intro = html.split('id="equipe"')[0];
   assert.match(intro, /Feita sob medida para o seu dia a dia/);
@@ -144,21 +141,21 @@ test("a prova social fica junto à oferta e não ocupa a abertura", async () => 
   assert.ok(html.indexOf('id="conteudo"') < html.indexOf('id="sobre"'));
   assert.ok(html.indexOf('id="sobre"') < html.indexOf('id="oferta"'));
   const story = html.split('id="sobre"')[1].split("</aside>")[0];
-  assert.match(story, /cinco PDFs.*roteiro/);
-  assert.match(story, /Em Lisboa,.*universidades.*professores.*Uber/);
-  assert.match(story, /Experiência de Rosa Maria.*Out of Office.*Apogee/);
+  assert.match(story, /Conversa ilustrativa.*Rosa Maria.*Out of Office.*Apogee/);
+  assert.doesNotMatch(story, /cinco PDFs|confirmacao-visita-tecnico|Trecho do e-mail|melhores universidades/);
+  const messages = [...story.matchAll(/<li data-sender="([^"]+)">(.+?)<\/li>/g)];
+  assert.deepEqual(messages.map(match => match[1]), ["Grok Bot", "Rosa", "Grok Bot"]);
+  assert.match(messages[0][2], /Universidade X.*professora Y.*começa em 1 hora/);
+  assert.match(messages[1][2], /vale a pena ir\?.*super cansada.*hoje/);
+  assert.match(messages[2][2], /Vale muito a pena!.*conceituada na área X.*pedi seu Uber.*saguão do hotel.*5 minutos/);
   const { portrait, travel } = product.about.story;
   for (const photo of [portrait, travel]) {
     assert.ok(story.includes('alt="' + photo.alt + '"'));
     assert.ok(story.includes(photo.src.split("/").pop()));
   }
-  const { confirmation } = product.about.story;
-  assert.equal(confirmation.src, "/images/produtos/confirmacao-visita-tecnico.jpg");
-  assert.ok(story.includes('src="' + confirmation.src + '"'));
-  assert.match(story, /alt="Trecho do e-mail que confirma a visita ao Técnico \(Alameda\) em 5 de novembro, quinta-feira, às 17h\."/);
-  // Evita que o print completo com dados pessoais substitua o recorte conferido.
-  const crop = readFileSync(new URL("../public" + confirmation.src, import.meta.url));
-  assert.equal(createHash("sha256").update(crop).digest("hex"), "691f72060ab0ed4726c40da044ebd475787a14edabb96881bc4fcdeb4fe7da8b");
+  assert.equal((story.match(/<img\b/g) ?? []).length, 4);
+  assert.ok(story.indexOf("uber-embarque.webp") > story.indexOf("</ol>"));
+  assert.match(story, /Seu Uber chega em 5 min.*Simulação.*entrada do hotel.*uber-motorista\.webp/);
   assert.doesNotMatch(html, /prova-977|out-of-office\.html|apresentacao\?|data:image\/jpeg/);
 });
 
@@ -195,13 +192,14 @@ test("outro produto sem prévia exibe o preço em reais e o link de compra confi
   const checkout = { priceInCents: 12345, url: "https://example.com/checkout/guia" };
   const guide = {
     ...product, slug: "guia", title: { text: "Guia de pesquisa" }, theme: undefined, sample: undefined, references: undefined,
-    cover: "/capa.webp", about: { ...product.about, illustration: "/apoio.webp", alt: "Imagem de apoio" },
+    cover: "/capa.webp", about: { label: "Guia", title: { text: "Sobre o guia" }, text: "Como pesquisar", illustration: "/apoio.webp", alt: "Imagem de apoio" },
     offer: { includes: ["Guia digital"], checkout },
   };
   const html = renderToStaticMarkup(React.createElement(ProductSalesPage, { product: guide }));
   assert.match(html, /<h1[^>]*>Guia de pesquisa<\/h1>/);
   assert.match(html, /src="\/capa.webp"/);
   assert.match(html, /alt="Imagem de apoio"/);
+  assert.match(html, /Como pesquisar/);
   assert.match(html, /R\$\s*123,45/);
   assert.ok(html.includes(`href="${checkout.url}"`));
   assert.doesNotMatch(html, /Compra segura|Pagamento via Stripe/);
@@ -354,16 +352,16 @@ for (const live of [false, true]) {
     assert.equal(html.split('data-ap-button="checkout"').length - 1, 1);
     const intro = html.split('id="oferta"')[0];
     assert.ok(html.indexOf('id="duvidas"') > html.indexOf('id="oferta"'));
-    assert.equal(intro.split('href="#oferta">Ver o curso e o preço').length - 1, 1);
+    assert.doesNotMatch(intro.split('data-grok-intro=')[1].split('id="equipe"')[0], /href="#oferta"|Ver o curso e o preço/);
     assert.doesNotMatch(intro, /R\$|data-ap-button="checkout"|Comprar o curso|data-grok-subscriber/);
     assert.equal((html.match(/R\$\s*97,00/g) ?? []).length, 1);
     const card = html.split('id="oferta"')[1].split("</section>")[0];
-    assert.match(card, /Pagamento único.*sem renovação automática/);
+    assert.match(card, /Aprenda a criar agentes de IA que trabalham <em>enquanto você dorme<\/em>/);
+    assert.doesNotMatch(card, /Pagamento único|Pix ou cartão|sem renovação automática/);
     assert.match(card, /Seu primeiro agente em 9 passos/);
-    assert.match(card, /Pix ou cartão/);
     assert.doesNotMatch(card, /Escolha um dos 27 roteiros|Pratique sem assinar o Grok|plano compatível|pago à parte/);
     assert.match(card, /Treinamento Grok Bot/);
-    assert.match(card, /Pagamento pela Stripe/);
+    assert.match(card, /data-ap-button="checkout"[^]*?<strong>Compra segura<\/strong><span>Pagamento via Stripe<\/span>/);
     assert.match(card, /recebe o link por e-mail/);
     assert.match(card, /data-grok-subscriber/);
     assert.match(card, /data-grok-price/);
@@ -374,7 +372,6 @@ for (const live of [false, true]) {
     assert.equal((card.match(/data-ap-button="checkout"/g) ?? []).length, 1);
     for (const feature of product.offer.includes) assert.ok(card.includes(feature));
     assert.doesNotMatch(html, /Treinamento online com a Rosa|Configure o Grok Bot para priorizar|Ver prévia|<dialog/);
-    assert.match(html, /<footer\b[^]*?<strong>Compra segura<\/strong><span>Pagamento via Stripe<\/span>[^]*?<\/footer>/);
     assert.equal((html.match(/Compra segura/g) ?? []).length, 1);
     assert.match(html, /mesmo e-mail da compra/);
     assert.doesNotMatch(html, /Quero ser avisado|Avise-me|mailto:|Inscrições fechadas|Compra indisponível|whsec_|plink_/);

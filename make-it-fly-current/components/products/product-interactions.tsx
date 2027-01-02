@@ -3,7 +3,7 @@
 import { GlassDialog } from "@/components/ui/glass-dialog";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Copy, Play, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, Play } from "lucide-react";
 import { useRef, useState } from "react";
 import { useSiteLegalLinks } from "@/components/site/site-legal-links";
 import type { Product } from "@/content/products";
@@ -67,7 +67,7 @@ export function ProductSample({ sample, name }: { sample: NonNullable<Product["s
   </>;
 }
 
-export function ProductFooter({ stripeCheckout = false }: { stripeCheckout?: boolean }) {
+export function ProductFooter() {
   const legal = useSiteLegalLinks();
   return (
     <footer className={styles.footer}>
@@ -79,15 +79,6 @@ export function ProductFooter({ stripeCheckout = false }: { stripeCheckout?: boo
           {legal.privacy && <Link href="/privacidade">Privacidade</Link>}
           {legal.terms && <Link href="/termos">Termos de uso</Link>}
         </nav>
-        {stripeCheckout && (
-          <div className={styles.securePurchase}>
-            <ShieldCheck size={26} strokeWidth={1.8} aria-hidden="true" />
-            <div>
-              <strong>Compra segura</strong>
-              <span>Pagamento via Stripe</span>
-            </div>
-          </div>
-        )}
       </div>
     </footer>
   );

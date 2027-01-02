@@ -17,7 +17,6 @@ export type Product = {
       greeting: string;
       request: string;
       reply: string;
-      nextLabel?: string;
       summary?: string;
     }[];
   };
@@ -33,16 +32,17 @@ export type Product = {
   about: {
     label: string;
     title: ProductTitle;
-    text: string;
-    story?: {
+    illustration?: string;
+    alt?: string;
+  } & ({ text: string; story?: never } | {
+    text?: never;
+    story: {
       caption: string;
       portrait: { src: string; alt: string };
       travel: { src: string; alt: string };
-      confirmation: { src: string; alt: string };
+      messages: { sender: "Grok Bot" | "Rosa"; text: string }[];
     };
-    illustration?: string;
-    alt?: string;
-  };
+  });
   sample?: {
     title: string;
     steps: [SampleStep, ...SampleStep[]];
@@ -83,7 +83,6 @@ const aiTeam: Product = {
         greeting: "Qual é o plano para hoje?",
         request: "Tenho reunião das 9h às 9h30 e apresento uma proposta à Marina às 10h. Quando posso revisar os valores?",
         reply: "Você tem 30 minutos livres, das 9h30 às 10h. Dá para revisar os valores antes da conversa com a Marina.",
-        nextLabel: "E se a Marina pedir para mudar?",
       },
       {
         name: "Reuniões",
@@ -91,7 +90,6 @@ const aiTeam: Product = {
         greeting: "Quanto tempo você quer entre as reuniões?",
         request: "A Marina quer antecipar a apresentação das 10h para as 9h. Estou em reunião das 9h às 9h30.",
         reply: "Às 9h você já tem uma reunião.",
-        nextLabel: "Ver a resposta para a Marina",
       },
       {
         name: "Mensagens",
@@ -99,7 +97,6 @@ const aiTeam: Product = {
         greeting: "Vou deixar a resposta para você revisar.",
         request: "Escreva uma resposta curta e simpática. Não envie.",
         reply: "Oi, Marina! Às 9h já tenho uma reunião com a equipe.",
-        nextLabel: "Voltar aos aplicativos",
       },
     ],
   },
@@ -112,13 +109,13 @@ const aiTeam: Product = {
   about: {
     label: "Exemplo de uso",
     title: { text: "O Grok Bot em uma viagem de intercâmbio" },
-    text: "Rosa usou o Grok Bot para transformar cinco PDFs em um roteiro de intercâmbio. Em Lisboa, o agente marcou visitas às melhores universidades do mundo com os melhores professores e agendou o Uber.",
     story: {
-      caption: "Experiência de Rosa Maria, apresentada no Out of Office da Apogee.",
-      confirmation: {
-        src: "/images/produtos/confirmacao-visita-tecnico.jpg",
-        alt: "Trecho do e-mail que confirma a visita ao Técnico (Alameda) em 5 de novembro, quinta-feira, às 17h.",
-      },
+      caption: "Conversa ilustrativa inspirada no relato de Rosa Maria no Out of Office da Apogee.",
+      messages: [
+        { sender: "Grok Bot", text: "Sua visita à Universidade X com a professora Y começa em 1 hora." },
+        { sender: "Rosa", text: "Será que vale a pena ir? Já estou super cansada. Fiz tanta coisa hoje!" },
+        { sender: "Grok Bot", text: "Vale muito a pena! A professora Y é muito conceituada na área X. Já pedi seu Uber. Pode esperar no saguão do hotel. Ele chega em 5 minutos." },
+      ],
       travel: { src: "/images/produtos/rosa-inglaterra.jpg", alt: "Rosa Maria ao lado de uma cabine telefônica na Inglaterra" },
       portrait: { src: "/images/produtos/rosa-intercambio.jpg", alt: "Rosa Maria durante o intercâmbio em Portugal" },
     },

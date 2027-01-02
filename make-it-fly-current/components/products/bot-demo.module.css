@@ -15,7 +15,7 @@
 }
 .demo button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { min-height: 0; }
 .demo button { display: flex; align-items: center; justify-content: center; }
-.tools, .toolbar { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; }
+.tools { display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; }
 .tools span {
   margin: 0 auto .65rem 0;
   width: .75rem;
@@ -24,7 +24,7 @@
   border-radius: 100%;
   box-shadow: 1.25rem 0 #ffbd31, 2.5rem 0 #29c840;
 }
-.toolbar span, .tools button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), .toolbar button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), .handoff:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
+.tools button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   border: 1px solid #e9e9e7;
   border-radius: 3rem;
   box-shadow: 0 2px 6px #00000008;
@@ -46,73 +46,74 @@
 .team button[aria-pressed="true"]:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { background: #f0f0ef; }
 .team svg { transition: transform .25s; }
 .team button:hover svg { transform: translateY(-3px) rotate(6deg); }
-.links { padding: 1.25rem .4rem 0; }
-.links p { color: #6d6d6b; font-size: .8125rem; margin-bottom: .45rem; }
-.links a {
+.teamPhoto {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  margin-top: .5rem;
+  border-radius: var(--ap-card-radius);
+}
+.chat {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(.8rem, 2vw, 1.7rem);
+  background: #f6f6f5;
+  border-radius: var(--ap-card-radius);
+}
+.toolbar {
+  order: -1;
   display: flex;
   align-items: center;
-  gap: .625rem;
-  min-height: 3.25rem;
-  color: #363634;
-  font-size: .875rem;
+  gap: .45rem;
+  margin-bottom: 1rem;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid #dededb;
+  font-size: 1rem;
+  color: #171717;
 }
-.links small { display: block; color: #70706d; font-size: .765rem; }
-.links svg:first-child {
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  padding: .38rem;
-  border-radius: .75rem;
-  background: #e9f2ff;
-  color: #377ae1;
-  transform: rotate(-12deg);
+.toolbar span { margin-inline-start: auto; font-size: .88rem; color: #525252; }
+.messages {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 0;
+  color: #141414;
+  font-size: clamp(.94rem, 1.2vw, 1.05rem);
+  line-height: 1.5;
 }
-.links a:nth-of-type(2) svg:first-child { color: #2c9252; background: #dff6e9; }
-.links a:nth-of-type(3) svg:first-child { color: #cf5318; background: #ffecdc; }
-.links a:nth-of-type(4) svg:first-child { color: #7251d3; background: #f0ebff; }
-.links svg:last-child { flex: none; color: #8c8c89; margin-left: auto; }
-.links a:hover svg:last-child { color: #171715; }
-.chat { display: flex; flex-direction: column; }
-.toolbar { display: grid; grid-template-columns: 1fr auto 1fr; }
-.toolbar span, .toolbar button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
-  gap: .4rem;
-  padding: .35rem .7rem;
-  font-size: .8125rem;
-}
-.toolbar span, .toolbar button {
-  display: flex;
-  align-items: center;
+.messages span { text-align: center; color: #595957; font-size: .8rem; }
+.messages p {
+  justify-self: start;
+  max-width: min(83%, 35rem);
+  border-radius: 1.15rem 1.15rem 1.15rem .3rem;
+  padding: .7rem 1rem;
+  background: white;
+  text-wrap: pretty;
   overflow-wrap: anywhere;
 }
-.toolbar span { grid-column: 2; padding-left: .45rem; box-shadow: 0 3px 9px #1616090c; }
-.toolbar button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { box-shadow: none; }
-.toolbar button { justify-self: end; }
-.toolbar small { grid-column: 1/-1; color: #646462; text-align: right; }
-.messages { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin: .9rem 0 2.5rem; }
-.messages span { align-self: center; color: #71716f; font-size: .75rem; }
-.messages p { max-width: min(71%, 36rem); border-radius: 1rem; background: #f3f3f2; padding: .5rem .8rem; text-wrap: pretty; }
-.messages .request { background: #111110; color: white; align-self: flex-end; user-select: all; }
-.chat .handoff:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { min-height: 2.875rem; padding: .35rem .4rem .35rem 1rem; }
-.chat .handoff { justify-content: space-between; }
-.handoff svg { flex: none; background: #111110; border-radius: 50%; color: white; width: 2rem; height: 2rem; padding: .42rem; }
+.messages .request {
+  justify-self: end;
+  border-radius: 1.15rem 1.15rem .3rem 1.15rem;
+  background: #151515;
+  color: white;
+}
 .demo button:hover:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { background: #f4f4f2; }
 @media (max-width: 960px) {
   .demo { grid-template-columns: 15rem minmax(0,1fr); font-size: .875rem; }
   .team button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: .72rem; }
   .team svg { width: 3rem; height: 3rem; }
   .messages p { max-width: 86%; }
-  .toolbar span { grid-column: 1 / 3; justify-self: start; }
 }
 @media (max-width: 760px) {
   .demo { grid-template-columns: minmax(0,1fr); gap: 1rem; padding: .75rem; border-radius: 1.4rem; }
-  .tools, .links, .toolbar span { display: none; }
+  .tools { display: none; }
+  .teamPhoto { aspect-ratio: 2.2 / 1; margin: 0 0 .7rem; }
   .team { margin: 0; }
   .team button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { font-size: clamp(.68rem, 3.1vw, .8125rem); }
-  .toolbar { display: flex; justify-content: flex-end; flex-wrap: wrap; order: 1; margin-bottom: .75rem; }
-  .toolbar button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) { padding: .5rem .8rem; min-height: 2.75rem; }
-  .messages { margin: 0 0 1rem; gap: .7rem; }
+  .messages { margin-top: .8rem; gap: .7rem; }
   .messages p { max-width: 91%; }
-  .handoff { order: 2; }
 }
 
 .gallery { position: relative; border-top: 1px solid var(--line); padding-top: 1.45rem; margin-bottom: clamp(2rem, 4.4vw, 4rem); }
@@ -187,7 +188,7 @@
   .card:is(:hover,:focus-visible) .result > svg {transform:translate(2px,-2px);}
   .dock button:is(:hover,:focus-visible) .mark {transform:translateY(-.15rem);}
 }
-.demo :is(.team, .toolbar, .tools) button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])), .demo .handoff:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
+.demo .team button:not(:where([data-ap-button],[data-ap-chip],[data-ap-disclosure])) {
   color: #fffdf7;
   background: #46648c;
   border-radius: .8125rem;

@@ -407,12 +407,13 @@
 .bot[data-course-offer] .decision .actions { align-items: stretch; margin-block-start: 1rem; }
 .portrait {
   display: flex;
-  flex: none;
+  justify-content: center;
   align-items: center;
   gap: .5rem;
 }
 .portrait img {
   width: clamp(6.5rem, 10vw, 8.25rem);
+  max-width: calc(50% - .25rem);
   height: auto;
   border-radius: .85rem;
 }
@@ -447,19 +448,6 @@
 .bot .purchase :is(h3, .price) { font-size: clamp(2rem, 3.2vw, 3rem); }
 .bot .footer { border-top: 1px solid var(--line); background: inherit; }
 .bot .footer .wrap { flex-wrap: wrap; gap: 1.25rem; }
-.securePurchase {
-  display: inline-flex;
-  align-items: center;
-  gap: .625rem;
-  padding: .625rem .875rem;
-  border: 1px solid var(--line);
-  border-radius: var(--ap-control-radius);
-  color: var(--ink);
-  line-height: 1.35;
-}
-.securePurchase svg { color: #145845; }
-.securePurchase strong { display: block; font-size: .9375rem; font-weight: 620; }
-.securePurchase span { display: block; font-size: .8125rem; color: var(--muted); }
 .bot .dialog h2 { font-size: clamp(2rem, 4vw, 2.8rem); }
 .bot .step h3 { letter-spacing: -.02em; font-weight: 550; }
 .bot .example { background: #f3f3f1; }

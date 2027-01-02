@@ -148,10 +148,15 @@ export async function testJourney({ browser, sql, site, secret, token, output, r
   await go("/");
   await until(async()=>await total()===1,"First authorized reading");
   await go(routePath+"?token=never-send");
-  const question = page.locator("[data-grok-open=faq_cost] summary");
+  const cost = page.locator("[data-grok-open=faq_cost]");
+  const question = cost.locator("summary");
   await question.press("Enter");
   await wait(1100);
+  assert.ok(await cost.locator("p").isVisible());
+  assert.equal(await page.locator("dialog[open]").count(), 0);
+  assert.ok(await question.evaluate(el => el === document.activeElement));
   await question.click();
+  assert.ok(await cost.locator("p").isHidden());
   await question.click();
   await page.locator("#oferta").evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
   await until(()=>has("grok_offer","zone_pause","offer"),"Offer pause");

@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, CalendarDays, ShoppingBag, MessageSquareText, ChevronLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, ShoppingBag, MessageSquareText, ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { BotIllustration } from "./bot-illustration";
 import type { Product } from "@/content/products";
 import { BotAvatar } from "./bot-avatar";
-import { CopyButton } from "./product-interactions";
+import Image from "next/image";
 import styles from "./bot-demo.module.css";
 
 type Props = NonNullable<Product["demo"]>;
@@ -16,21 +16,18 @@ const apps = [
     greeting:"Qual é a novidade que você quer compartilhar?",
     request:"Escreva um convite curto para o encontro de quinta, às 19h, sobre IA no trabalho. Deixe o post para eu revisar.",
     reply:"Que tarefa você gostaria de tirar da sua lista? Quinta, às 19h, traga um exemplo do seu trabalho e aprenda a delegá-lo à IA. Quem vem?",
-    nextLabel:"Ver exemplo de reuniões"
   },
   {
     name:"iFood", id:"ifood", task:"Comparar opções de almoço",
     greeting:"Vamos escolher o almoço antes da próxima reunião?",
     request:"Tenho R$ 40 e só 30 minutos. O prato do dia custa R$ 28 mais R$ 6 de entrega e chega em 20 minutos. A massa custa R$ 32 com frete grátis e demora 45 minutos. Qual cabe na minha rotina?",
     reply:"O prato do dia chega em 20 minutos e sai por R$ 34 com a entrega. Sobram R$ 6 e dez minutos antes da reunião. A massa chegaria tarde.",
-    nextLabel:"Ver exemplo de reuniões"
   },
   {
     name:"Uber", id:"uber", task:"Planejar uma corrida",
     greeting:"A que horas você precisa chegar?",
     request:"Minha visita começa às 17h. O trajeto leva 25 minutos e quero chegar 15 minutos antes. Para que horas devo agendar o Uber?",
     reply:"Programe a saída para as 16h20. Com 25 minutos de trajeto, a chegada prevista é às 16h45. Confira o local de embarque e a tarifa antes de confirmar a corrida.",
-    nextLabel:"Ver exemplo de reuniões"
   }
 ];
 
@@ -126,6 +123,7 @@ export function BotDemo({ team }: Props) {
               <ChevronRight size={18} />
             </button>
           </div>
+          <Image className={styles.teamPhoto} src="/images/produtos/grok-equipe.webp" width={900} height={600} unoptimized loading="lazy" alt="" />
           <div className={styles.team} role="group" aria-label="Escolha um bot">
             {team.map(({ name }, i) => (
               <button data-ap-control="avatar" key={i} type="button" aria-pressed={index === i} onClick={() => setIndex(i)}>
@@ -150,8 +148,9 @@ export function BotDemo({ team }: Props) {
             </div>
           )}
           <div className={styles.toolbar}>
-            <span><BotAvatar index={index} size={18} />{current.name}</span>
-            <CopyButton key={[index,app,breakTime].join("-")} label="Copiar pedido" text={current.request} />
+            <BotAvatar index={index} size={30} />
+            <strong>Grok Bot</strong>
+            <span>{current.name}</span>
           </div>
           <div className={styles.messages} aria-live="polite" aria-atomic="true">
             <span>{index ? "Simulação · Nada será enviado." : "Simulação · Nenhum aplicativo conectado."}</span>
@@ -159,10 +158,6 @@ export function BotDemo({ team }: Props) {
             <p className={styles.request}>{current.request}</p>
             <p>{current.reply}</p>
           </div>
-          <button data-ap-button="secondary" type="button" className={styles.handoff+" grok-next"} onClick={() => setIndex(next)}>
-            {current.nextLabel ?? (next === 0 ? "Rever conversa" : `Continuar com ${team[next].name}`)}
-            {next === 0 ? <RotateCcw size={18} aria-hidden="true" /> : <ArrowRight size={18} aria-hidden="true" />}
-          </button>
         </div>
         {hasCards && <div className="grok-mobile-offer">
           <a href="#oferta" data-ap-button="primary">Quero criar meus agentes <ArrowRight size={16} aria-hidden="true" /></a>
