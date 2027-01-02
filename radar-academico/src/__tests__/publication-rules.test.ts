@@ -92,6 +92,17 @@ describe("regras de publicação", () => {
     expect(item).toMatchObject({ isCourse: true, reviewStatus: "needs_information", benefitType: "other" });
   });
 
+  it("lê campo vazio entre aspas e mantém aspas literais no CSV", () => {
+    const header = "official_source_name,source_page_url,title,institution,applicant_type,application_route,deadline,last_verified_at,opportunity_kind,evidence_excerpt";
+    const base = 'ufsc-propesq,https://propesq.ufsc.br/edital,';
+    const rest = ',UFSC,undergraduate_student,direct_student_application,2026-10-10,2026-10-01,"","Texto, com ""aspas"""';
+    const parse = (title: string) => parseManualCsv(header + "\r\n" + base + title + rest);
+    expect(parse('"Bolsa, ""A"""')[0].candidate).toMatchObject({
+      title: 'Bolsa, "A"', isCourse: false, evidenceJson: { requirements: { excerpt: 'Texto, com "aspas"' } },
+    });
+    expect(() => parse('""')).toThrow(/título ou instituição inválidos/);
+  });
+
   it("importação manual aceita somente data civil válida ou fluxo contínuo", () => {
     const header = "official_source_name,source_page_url,title,institution,applicant_type,application_route,deadline,last_verified_at";
     const row = (deadline: string) => `ufsc-propesq,https://propesq.ufsc.br/edital,Bolsa,UFSC,undergraduate_student,direct_student_application,${deadline},2026-10-01`;
