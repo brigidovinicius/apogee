@@ -98,6 +98,17 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
   const demo = botTheme && product.demo?.team.length ? product.demo : null;
   const isCourse = product.slug === AI_TEAM_SLUG;
   const story = isCourse ? about.story : undefined;
+  const facts = (
+    <dl className={styles.facts}>
+      {product.facts.map(({ icon, label, value }) => {
+        const Icon = icons[icon];
+        return <div key={label}>
+          <dt><Icon size={30} strokeWidth={1.45} aria-hidden="true" />{label}</dt>
+          <dd>{value}</dd>
+        </div>;
+      })}
+    </dl>
+  );
   const aboutCopy = (
     <div>
       {about.text && <p className={styles.copy}>{about.text}</p>}
@@ -147,16 +158,7 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
               </div>
             </div>
             {isCourse && pixelId && <GrokNotice />}
-            {demo && <BotDemo team={demo.team} />}
-            <dl className={styles.facts}>
-              {product.facts.map(({ icon, label, value }) => {
-                const Icon = icons[icon];
-                return <div key={label}>
-                  <dt><Icon size={30} strokeWidth={1.45} aria-hidden="true" />{label}</dt>
-                  <dd>{value}</dd>
-                </div>;
-              })}
-            </dl>
+            {demo ? <div id="equipe"><BotDemo team={demo.team} />{facts}</div> : facts}
           </div>
         </section>
 
@@ -203,9 +205,19 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
           </section>
         )}
 
-        {story && <aside id="sobre" className={styles.wrap+" grok-example"} aria-label="Exemplo de uso do Grok Bot">
-          <Image className={styles.portrait} src={story.travel.src} alt={story.travel.alt}
-            width={825} height={1100} sizes="(max-width: 760px) 176px, 272px" loading="lazy" />
+        {story && <aside id="sobre" className={styles.wrap+" grok-example"} aria-labelledby="rosa-title">
+          <div className="grok-travel">
+            <h2 id="rosa-title">O intercâmbio <em>da Rosa</em></h2>
+            <div className="grok-photo">
+              <Image src={story.travel.src} alt={story.travel.alt} width={825} height={1100}
+                sizes="(max-width: 760px) 62vw, (max-width: 1100px) 32vw, 364px" loading="lazy" />
+              <svg className="grok-flight" viewBox="0 0 165 102" fill="none" aria-hidden="true">
+                <path d="M3 94C45 99 110 57 80 39C56 26 43 101 133 24" stroke="currentColor" strokeWidth="2.5" strokeDasharray="4 6" strokeLinecap="round"/>
+                <path d="M121 15L159 4L140 42L136 25Z" fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round"/>
+                <path d="M136 25L153 10" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+            </div>
+          </div>
           <div className="grok-story">
             <ol className="grok-conversation" aria-label="Conversa ilustrativa entre Rosa e o Grok Bot" role="list">
               {story.messages.map(({ sender, text }) => (
@@ -216,7 +228,9 @@ export function ProductSalesPage({ product, meta=false, pixelId }: { product: Pr
               ))}
             </ol>
             <figure className="grok-ride">
-              <Image src="/images/produtos/uber-embarque.webp" alt="Mapa do trajeto do carro até o hotel" width={1860} height={846} unoptimized loading="lazy" />
+              <div className="grok-map">
+                <Image src="/images/produtos/uber-embarque.webp" alt="Mapa do trajeto do carro até o hotel" width={1860} height={846} unoptimized loading="lazy" />
+              </div>
               <figcaption>
                 <div className="grok-arrival">
                   <strong>Seu Uber chega em 5 min</strong>

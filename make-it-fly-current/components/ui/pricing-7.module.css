@@ -87,20 +87,14 @@
   letter-spacing: -.065em;
 }
 .secure {
-  margin-top: .9rem;
-  display: flex;
+  display: block;
   justify-self: center;
-  align-items: center;
-  gap: .625rem;
-  padding: .55rem .875rem;
-  border: 1px solid var(--ap-line);
-  border-radius: var(--ap-control-radius);
-  line-height: 1.35;
-  text-align: start;
+  margin-top: 1rem;
+  width: min(100%, 150px);
+  height: auto;
+  border-radius: 4px;
+  background: white;
 }
-.secure svg { flex: none; color: var(--ap-checkout-edge); }
-.secure strong { display: block; color: var(--ap-navy); font-size: .9375rem; font-weight: 620; }
-.secure span { display: block; font-size: .8125rem; }
 .delivery { font-size: .92rem; margin-top: 1.25rem; padding-top: 1.15rem; border-top: 1px solid var(--ap-line); }
 .member { margin-top: .9rem; }
 .member a { display: block; font-weight: 580; }

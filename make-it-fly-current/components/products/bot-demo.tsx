@@ -1,160 +1,81 @@
 "use client";
 
-import { ArrowUpRight, CalendarDays, ShoppingBag, MessageSquareText, ChevronLeft, ChevronRight } from "lucide-react";
-import { useRef, useState } from "react";
-import { BotIllustration } from "./bot-illustration";
+import { CalendarDays, ChevronDown, MessageSquareText, ShoppingBag } from "lucide-react";
+import { useState } from "react";
 import type { Product } from "@/content/products";
-import { BotAvatar } from "./bot-avatar";
-import Image from "next/image";
+import { BotIllustration } from "./bot-illustration";
 import styles from "./bot-demo.module.css";
 
 type Props = NonNullable<Product["demo"]>;
 const apps = [
-  { name: "Agenda", id:"agenda", task:"Encontrar um horário livre" },
-  {
-    name:"Facebook", id:"facebook", task:"Preparar uma publicação",
-    greeting:"Qual é a novidade que você quer compartilhar?",
-    request:"Escreva um convite curto para o encontro de quinta, às 19h, sobre IA no trabalho. Deixe o post para eu revisar.",
-    reply:"Que tarefa você gostaria de tirar da sua lista? Quinta, às 19h, traga um exemplo do seu trabalho e aprenda a delegá-lo à IA. Quem vem?",
-  },
-  {
-    name:"iFood", id:"ifood", task:"Comparar opções de almoço",
-    greeting:"Vamos escolher o almoço antes da próxima reunião?",
-    request:"Tenho R$ 40 e só 30 minutos. O prato do dia custa R$ 28 mais R$ 6 de entrega e chega em 20 minutos. A massa custa R$ 32 com frete grátis e demora 45 minutos. Qual cabe na minha rotina?",
-    reply:"O prato do dia chega em 20 minutos e sai por R$ 34 com a entrega. Sobram R$ 6 e dez minutos antes da reunião. A massa chegaria tarde.",
-  },
-  {
-    name:"Uber", id:"uber", task:"Planejar uma corrida",
-    greeting:"A que horas você precisa chegar?",
-    request:"Minha visita começa às 17h. O trajeto leva 25 minutos e quero chegar 15 minutos antes. Para que horas devo agendar o Uber?",
-    reply:"Programe a saída para as 16h20. Com 25 minutos de trajeto, a chegada prevista é às 16h45. Confira o local de embarque e a tarifa antes de confirmar a corrida.",
-  }
+  { name: "Agenda", id: "agenda", task: "Encontrar um horário livre", example: "Sua reunião termina às 9h30. Até a apresentação das 10h, você tem meia hora para revisar a proposta." },
+  { name: "Facebook", id: "facebook", task: "Preparar uma publicação", example: "“Qual tarefa você gostaria de delegar? Quinta, às 19h, traga um exemplo para o nosso encontro sobre IA.”" },
+  { name: "iFood", id: "ifood", task: "Comparar opções de almoço", example: "O prato do dia chega em 20 minutos e custa R$ 34 com entrega. Sobram R$ 6 e dez minutos antes da reunião." },
+  { name: "Uber", id: "uber", task: "Planejar uma corrida", example: "Para chegar 15 minutos antes da visita das 17h, saia às 16h20. O trajeto leva 25 minutos." },
 ];
 
-
-function AppMark({id}: {id: string}) {
+function AppMark({ id }: { id: string }) {
   return <span className={styles.mark} data-icon={id} aria-hidden="true">
-    {id==="agenda" ? "31" : id==="facebook" ? "f" : id==="ifood" ? <ShoppingBag size={23}/> : "Uber"}
+    {id === "agenda" ? "31" : id === "facebook" ? "f" : id === "ifood" ? <ShoppingBag size={23} /> : "Uber"}
   </span>;
 }
 
-function BotCard({bot, index, when, pause, onSelect}: {
-  bot: Props["team"][number]; index: 1 | 2; when: string; pause: number; onSelect: () => void;
-}) {
-  const meeting = index === 1;
-  const hint = meeting ? (pause ? `Pausa de ${pause} min` : "Sem pausa") : "Rascunho para a Marina";
+function CardArt({ index, example }: { index: 0 | 1 | 2; example?: string }) {
   return (
-    <button data-ap-control="preview-card" className={styles.card} type="button" onClick={onSelect}
-      aria-label={`Ver ${meeting ? "horário de" : "conversa de"} ${bot.name} · ${hint} · ${when}`}>
-      <span className={styles.cardName}>{bot.name}<small>Bot 0{index+1}</small></span>
+    <span className={styles.art} data-open={Boolean(example)}>
+      <BotIllustration index={index} when="9h45" />
+      <span className={styles.example} aria-live="polite" aria-atomic="true">{example}</span>
+    </span>
+  );
+}
+
+function BotCard({ bot, index }: { bot: Props["team"][1 | 2]; index: 1 | 2 }) {
+  const [open, setOpen] = useState(false);
+  const meeting = index === 1;
+  const Icon = meeting ? CalendarDays : MessageSquareText;
+  return (
+    <button data-ap-control="preview-card" className={styles.card} type="button"
+      aria-expanded={open} onClick={() => setOpen(!open)}>
+      <span className={styles.cardName}>{bot.name}<small>Bot 0{index + 1}</small></span>
       <span className={styles.summary}>{bot.summary}</span>
-      <span className={styles.art}><BotIllustration index={index} when={when} /></span>
+      <CardArt index={index} example={open ? bot.example : undefined} />
       <span className={styles.result}>
         <span>
-          <small>{meeting ? <CalendarDays size={15} aria-hidden="true"/> : <MessageSquareText size={15} aria-hidden="true"/>}{hint}</small>
-          <strong>{meeting ? `Reunião com Marina às ${when}` : `“Oi, Marina! Pode ser às ${when}?”`}</strong>
+          <small><Icon size={15} aria-hidden="true"/>{meeting ? "Pausa de 15 min" : "Rascunho para a Marina"}</small>
+          <strong>{meeting ? "Reunião com Marina às 9h45" : "“Oi, Marina! Pode ser às 9h45?”"}</strong>
         </span>
-        <ArrowUpRight size={18} aria-hidden="true"/>
+        <ChevronDown size={18} aria-hidden="true" />
       </span>
     </button>
   );
 }
 
 export function BotDemo({ team }: Props) {
-  const [index, setIndex] = useState(team.length === 3 ? 1 : 0);
-  const [app,setApp] = useState(0);
-  const [breakTime,setBreakTime] = useState(15);
-  const panel = useRef<HTMLElement>(null);
-  const hasCards = team.length === 3 && team.every(bot => bot.summary);
-  const when = breakTime === 0 ? "9h30" : breakTime === 15 ? "9h45" : "10h";
-  const bot = team[index];
-  const current = hasCards && index === 0 ? { ...bot, ...apps[app] } : bot;
-  const schedule = current.kind === "schedule";
-  const next = (index + 1) % team.length;
-
-  function selectBot(i: number) {
-    setIndex(i);
-    panel.current?.focus({ preventScroll: true });
-    panel.current?.scrollIntoView({ block: "center" });
-  }
-
+  const [selected, setSelected] = useState<string | null>(null);
   return (
-    <div id="equipe">
-      {hasCards && (
-        <section className={styles.gallery} aria-label="Conheça a equipe">
-          <p className="grok-gallery-caption">O que você quer que sua equipe execute hoje?</p>
-          <div>
-            <section className={styles.card} aria-label="Acessar aplicativos">
-              <span className={styles.cardName}>Acessar aplicativos<small>Bot 01</small></span>
-              <span className={styles.summary}>{team[0].summary}</span>
-              <span className={styles.art}><BotIllustration index={0}/></span>
-              <div className={styles.dock}>
-                {apps.map((item,k)=><span key={item.id}>
-                  <button type="button" data-ap-button="secondary" data-ap-icon-only=""
-                  data-grok-app={item.id} aria-label={item.name+" · "+item.task} title={item.task} onClick={()=>{setApp(k);selectBot(0);}}>
-                    <AppMark id={item.id}/>
-                  </button>
-                  {item.name}
-                </span>)}
-              </div>
-            </section>
-            <BotCard bot={team[1]} index={1} when={when} pause={breakTime} onSelect={()=>selectBot(1)} />
-            <BotCard bot={team[2]} index={2} when={when} pause={breakTime} onSelect={()=>selectBot(2)} />
-          </div>
-        </section>
-      )}
-      <section id="simular" ref={panel} tabIndex={-1} className={styles.demo} aria-label="Demonstração dos bots">
-        <div className={styles.side}>
-          <div className={styles.tools}>
-            <span aria-hidden="true" />
-            <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Bot anterior" onClick={() => setIndex((index + team.length - 1) % team.length)}>
-              <ChevronLeft size={18} />
-            </button>
-            <button data-ap-button="secondary" data-ap-icon-only="" type="button" aria-label="Próximo bot" onClick={() => setIndex(next)}>
-              <ChevronRight size={18} />
-            </button>
-          </div>
-          <Image className={styles.teamPhoto} src="/images/produtos/grok-equipe.webp" width={900} height={600} unoptimized loading="lazy" alt="" />
-          <div className={styles.team} role="group" aria-label="Escolha um bot">
-            {team.map(({ name }, i) => (
-              <button data-ap-control="avatar" key={i} type="button" aria-pressed={index === i} onClick={() => setIndex(i)}>
-                <BotAvatar index={i} size={60} />{name}
-              </button>
+    <section className={styles.gallery} aria-labelledby="team-heading">
+      <h2 id="team-heading">O que você quer que <em>sua equipe</em> execute hoje?</h2>
+      <div>
+        <section className={styles.card} aria-label="Acessar aplicativos">
+          <span className={styles.cardName}>Acessar aplicativos<small>Bot 01</small></span>
+          <span className={styles.summary}>{team[0].summary}</span>
+          <CardArt index={0} example={apps.find(item => item.id === selected)?.example} />
+          <div className={styles.dock}>
+            {apps.map(item => (
+              <span key={item.id}>
+                <button type="button" data-ap-button="secondary" data-ap-icon-only=""
+                  data-grok-app={item.id} aria-label={item.name + " · " + item.task} title={item.task}
+                  aria-pressed={selected === item.id} onClick={() => setSelected(selected === item.id ? null : item.id)}>
+                  <AppMark id={item.id}/>
+                </button>
+                {item.name}
+              </span>
             ))}
           </div>
-          {hasCards && <div className="grok-lesson">
-            <strong>Você escolhe as regras.</strong>
-            <p>{index ? "Prefere uma pausa ou duas reuniões seguidas? Mude o intervalo e veja como seu agente ajusta a sugestão e a resposta para a Marina." : "Diga quanto você pode gastar, a que horas precisa chegar ou como gosta de escrever. O agente usa esses limites para responder."}</p>
-          </div>}
-        </div>
-        <div className={styles.chat}>
-          {schedule && <output className={styles.time}>Próxima reunião às <strong>{when}</strong></output>}
-          {hasCards && (index===0 ?
-            <div className="app-picker" role="group" aria-label="Simular uma tarefa por aplicativo">
-              {apps.map((item,i)=><button key={item.id} type="button" data-grok-app={item.id} data-ap-chip="" aria-pressed={app===i} onClick={()=>setApp(i)}>{item.name}</button>)}
-            </div> :
-            <div role="group" className="grok-interval" aria-label="Intervalo entre reuniões">
-              <span>Meu intervalo</span>
-              {[0,15,30].map(n=><button key={n} type="button" data-ap-chip="" aria-pressed={n===breakTime} onClick={()=>setBreakTime(n)}>{n ? n+" min" : "Sem pausa"}</button>)}
-            </div>
-          )}
-          {!schedule && <>
-            <div className={styles.toolbar}>
-              <BotAvatar index={index} size={30} />
-              <strong>Grok Bot</strong>
-              <span>{current.name}</span>
-            </div>
-            <div className={styles.messages} aria-live="polite" aria-atomic="true">
-              <span>{index ? "Rascunho" : "Simulação · Nenhum aplicativo conectado."}</span>
-              <p>{current.greeting}</p>
-              <p className={styles.request}>{current.request}</p>
-              <p>{current.reply}{hasCards && index === 2 && (breakTime === 30
-                ? " Podemos manter a apresentação às 10h?"
-                : ` Podemos conversar às ${when}?`)}</p>
-            </div>
-          </>}
-        </div>
-      </section>
-    </div>
+        </section>
+        <BotCard bot={team[1]} index={1} />
+        <BotCard bot={team[2]} index={2} />
+      </div>
+    </section>
   );
 }

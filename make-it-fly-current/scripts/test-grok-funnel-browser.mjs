@@ -175,7 +175,7 @@ try {
   await open();
   assert.deepEqual(await p.evaluate(()=>window.measureOffer()),[]);
   await p.locator('#equipe button[data-grok-app="uber"]').first().click();
-  await p.locator('#simular button[data-grok-app="facebook"]').first().click();
+  await p.locator('#equipe button[data-grok-app="facebook"]').first().click();
   const lastBatch=p.waitForRequest(req=>req.url()===base+"/api/behavior" && req.postData()?.includes("faq.cost"));
   await p.locator('#duvidas [data-grok-open=faq_cost] summary').click();
   await p.keyboard.press("Escape");
